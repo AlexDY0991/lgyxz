@@ -146,7 +146,8 @@ export class Controls extends Social {
   const key=[mx,my,run,attack].join(':')
   if(!force&&key===this.lastInput&&(!mx&&!my&&!run&&!attack||t<this.nextSend))return
   this.nextSend=t+(attack?72:274);this.lastInput=key
-  this.send({op:'input',mx,my,run,attack,...(attack?this.aim():{})})
+  if(this.online&&(mx||my)&&this.pred)return   // predicted walking reports itself (wire.js drive)
+  this.send({op:'input',mx,my,run,attack,...(attack?this.aim():{}),...this.drivePos()})
  }
  locate(){
   const f=this.frame,e=this.engine,p=this.pointer

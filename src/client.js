@@ -102,6 +102,7 @@ export class Client extends Wire {
   const scene=!last||last.zone!==f.zone||last.scene!==f.scene||f.mail.some(m=>m.kind==='arrive')
   this.previous=scene?null:last
   this.arrived=performance.now()
+  if(this.online)this.remember(f,scene)
   this.frame=u.frame=f
   if(f.data)u.profile=f.data
   if(scene){
@@ -168,7 +169,10 @@ export class Client extends Wire {
  paint(now,dt,snap=false){
   const e=this.engine,u=this.ui
   if(!this.frame||!e||this.loading||u.screen!=='play')return
+  if(!this.demo)this.drive(Math.min(dt,.25))
+  this.fps=this.fps?this.fps*.95+.05/Math.max(dt,.001):60
   const f=this.demo?this.frame:this.interpolated(now)
+  if(this.qa)this.qa.push({t:now,x:f.me.x,y:f.me.y,lx:this.frame.me.x,pose:this.frame.me.pose,act:!!this.pred?.active,others:f.units.filter(u=>u.player&&u.id!==f.me.id).map(u=>[u.id,u.x,u.y])})
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings
   detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.focusRing=opts.ring
@@ -231,6 +235,8 @@ function fatal(text){
 }
 export async function boot(){
  const game=new Client()
+ // ?qa records drawn positions for the latency test (qa/latency.mjs).
+ if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
  return game
 }

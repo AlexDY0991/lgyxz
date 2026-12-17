@@ -1,6 +1,11 @@
 import {Controls} from './controls.js'
-import {zones} from './world.js'
-import {clamp,lerp,dst} from './core.js'
+import {zones,nav} from './world.js'
+import {clamp,lerp,dst,S} from './core.js'
+// Online rendering runs this far behind the freshest snapshot so that late
+// packets still have a neighbour to blend towards.
+const BUFFER=.1
+// Skills that carry the caster somewhere (combat.js impel/rush): treated like a roll.
+const movers=new Set(['H01E','H02E','H03E','H03R','H06E','F02','B01'])
 const ramp=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 export class Wire extends Controls {
  connect(hero,retry=false){
@@ -26,7 +31,7 @@ export class Wire extends Controls {
    let m
    try{m=JSON.parse(e.data)}catch{return}
    if(m.type==='welcome'){
-    this.latency=Math.floor(performance.now()-this.pingTime)
+    this.latency=Math.floor(performance.now()-this.pingTime);this.pings=[]
     this.room=c.room=m.room
     this.roomBase=m.base||''
     c.restore=false;accepted=true;this.rejoining=false
@@ -42,7 +47,11 @@ export class Wire extends Controls {
     if(performance.now()-this.pingTime>4000){
      this.pingTime=performance.now();this.send({op:'pingTime'})
     }
-   }else if(m.type==='pong')this.latency=Math.ceil(performance.now()-this.pingTime)
+   }else if(m.type==='pong'){
+    // Median of the last few, so one late reply does not show as the delay.
+    const pings=this.pings=[...(this.pings||[]).slice(-4),performance.now()-this.pingTime]
+    this.latency=Math.ceil([...pings].sort((x,y)=>x-y)[pings.length>>1])
+   }
    else if(this.social(m)){}
    else if(m.type==='error'){
     this.home()
@@ -73,25 +82,115 @@ export class Wire extends Controls {
  }
  send(c){
   if(this.online){
+   // The server rolls from where it last heard we were: wait there for it
+   // rather than walking on and being pulled back.
+   if(this.pred?.active&&(c.op==='roll'&&this.frame?.me?.roll>0||c.op==='cast'&&movers.has(this.frame?.me?.book?.[c.i])))this.pred.waitUntil=performance.now()+Math.min(1500,(this.latency||200)+400)
    if(!this.rejoining&&this.ws?.readyState===1)this.ws.send(JSON.stringify(c))
   }else if(this.world&&this.actor){
    this.world.send(this.actor,c)
    if(c.op!=='input')this.dirty=true
   }
  }
+ /** Called for every snapshot received while online. */
+ remember(f,scene){
+  const sec=performance.now()/1000
+  if(scene||!this.snaps){this.snaps=[];this.offs=[]}
+  this.snaps.push(f);if(this.snaps.length>14)this.snaps.shift()
+  this.offs.push(f.t-sec);if(this.offs.length>45)this.offs.shift()
+  this.clockOff=Math.max(...this.offs)
+ }
  interpolated(now){
-  const f=this.frame,last=this.previous
+  const f=this.frame
+  if(this.online&&!this.legacyNet)return this.applyPrediction(this.buffered(now))
+  const last=this.previous
   if(!last||last.zone!==f.zone||last.scene!==f.scene||f.t<=last.t||this.ui.paused)return f
   const span=(f.t-last.t),alpha=clamp((now-this.arrived)/1000/Math.min(.114,span),0,1)
   if(alpha>=1)return f
-  const units=f.units.map(u=>{
-   const a=last.units.find(q=>u.id===q.id)
-   if(!a||a.dead||u.dead||dst(a,u)>42)return u
-   const angle=ramp(a.a,u.a,alpha)
-   const v={...u,x:lerp(a.x,u.x,alpha),y:lerp(a.y,u.y,alpha),a:angle}
-   if(a.pose&&u.pose===a.pose&&a.phase<u.phase)v.phase=lerp(a.phase,u.phase,alpha)
+  return this.blend(last,f,alpha,f)
+ }
+ blend(a,b,alpha,latest){
+  const units=b.units.map(u=>{
+   const o=a.units.find(q=>u.id===q.id)
+   if(!o||o.dead||u.dead||dst(o,u)>42)return u
+   const v={...u,x:lerp(o.x,u.x,alpha),y:lerp(o.y,u.y,alpha),a:ramp(o.a,u.a,alpha)}
+   if(o.pose&&u.pose===o.pose&&o.phase<u.phase)v.phase=lerp(o.phase,u.phase,alpha)
    return v
   })
-  return {...f,units,me:units.find(u=>u.id===f.id),t:lerp(last.t,f.t,alpha)}
+  const mine=units.find(u=>u.id===latest.id)
+  const me=mine?{...latest.me,x:mine.x,y:mine.y,a:mine.a,speed:mine.speed,pose:mine.pose,phase:mine.phase}:latest.me
+  return {...latest,units:units.map(u=>u.id===latest.id?me:u),me,t:lerp(a.t,b.t,alpha)}
+ }
+ /** Positions from a short jitter buffer: the pair of snapshots around
+  * (estimated server time - BUFFER). Everything else is the newest frame. */
+ buffered(now){
+  const f=this.frame,list=this.snaps
+  if(!list||list.length<2||this.ui.paused)return f
+  const rt=now/1000+this.clockOff-BUFFER
+  const i=list.findIndex(s=>s.t>=rt)
+  if(i<=0)return i===0?this.blend(list[0],list[0],0,f):f
+  const a=list[i-1],b=list[i]
+  if(a.zone!==b.zone||a.scene!==b.scene||b.t<=a.t)return f
+  return this.blend(a,b,clamp((rt-a.t)/(b.t-a.t),0,1),f)
+ }
+ /** WASD movement is simulated here first and reported to the server, which
+  * checks it. The server's position takes over while it moves the hero
+  * itself (dodges, dashes, stuns, zone changes) or when it disagrees. */
+ drive(dt){
+  const f=this.frame
+  if(!this.online||this.legacyNet||!f?.me||this.settings.control!=='wasd'){this.pred=null;return}
+  const me=f.me,now=performance.now()
+  const held=this.ui.inGame&&!this.typing&&!this.rejoining
+  const k=c=>held&&this.keys?.has('Key'+c)?1:0
+  const mx=k('D')-k('A'),my=k('S')-k('W')
+  const forced=me.dead||me.stun||me.lift||me.dash||me.pose==='dodge'||me.hold
+  let p=this.pred
+  const decay=Math.exp(-dt*11)
+  if(forced||!p||p.zone!==f.zone||p.scene!==f.scene||p.fix!==me.fix||dst(p,me)>150){
+   // Glide from where the hero was drawn instead of popping (applyPrediction).
+   const from=p&&p.zone===f.zone&&p.scene===f.scene&&p.drawn&&dst(p.drawn,me)<150?p.drawn:null
+   p=this.pred={x:me.x,y:me.y,a:me.a,zone:f.zone,scene:f.scene,fix:me.fix,active:false,ox:0,oy:0,last:0,sent:0,speed:0,from,decay}
+   if(forced)return
+  }
+  p.ox*=decay;p.oy*=decay
+  const moving=(mx||my)&&!(p.waitUntil>now)
+  if(moving){
+   const run=this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
+   const speed=(run?84:61)*(1+(me.stat?.pace||0))*(me.slow?.58:1)*(me.trail?1.2:1)
+   const len=Math.hypot(mx,my),grid=nav(f.zone)
+   // Small steps, so a slow frame still covers the full distance.
+   for(let left=dt;left>0;left-=.05){const h=Math.min(.05,left);grid.move(p,speed*h*mx/len,speed*h*my*S/len)}
+   p.a=Math.atan2(mx,my);p.active=true;p.last=now;p.speed=speed;p.caught=0
+  }else{
+   p.speed=0
+   // Once the server has caught up with where we stopped, hand back.
+   // (a moment longer than that, so the buffered view has caught up too)
+   if(p.active&&dst(p,me)<1.5)p.caught||=now
+   if(p.active&&(p.caught&&now-p.caught>(BUFFER*1000+80)||now-p.last>1600)){p.active=false;p.caught=0}
+   if(!p.active){p.x=me.x;p.y=me.y;p.a=me.a}
+  }
+  // While waiting for a roll, our position is about to be replaced: don't report it.
+  if(p.active&&!(p.waitUntil>now)&&(moving&&now>=p.sent+50||!moving&&p.wasMoving)){
+   p.sent=now
+   const run=this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
+   this.send({op:'input',mx,my,run,attack:this.holdAttack,...(this.holdAttack?this.aim():{}),x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100})
+   this.lastInput=[mx,my,run,this.holdAttack].join(':');this.nextSend=now+274
+  }
+  p.wasMoving=moving
+ }
+ /** The hero's own unit drawn where it is predicted to be. */
+ applyPrediction(f){
+  const p=this.pred
+  if(!p||!f?.me||p.zone!==f.zone||p.scene!==f.scene)return f
+  const base=p.active?p:f.me
+  if(p.from){p.ox=(p.from.x-base.x)*p.decay;p.oy=(p.from.y-base.y)*p.decay;p.from=null}
+  if(!p.active&&Math.abs(p.ox)+Math.abs(p.oy)<.3){p.drawn={x:f.me.x,y:f.me.y};return f}
+  const me={...f.me,x:base.x+p.ox,y:base.y+p.oy,...(p.active?{a:p.a,speed:p.speed}:{})}
+  p.drawn={x:me.x,y:me.y}
+  return {...f,me,units:f.units.map(u=>u.id===me.id?me:u)}
+ }
+ /** Position to attach to input messages while the hero is predicted. */
+ drivePos(){
+  const p=this.pred
+  return p?.active&&!(p.waitUntil>performance.now())?{x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100}:{}
  }
 }
