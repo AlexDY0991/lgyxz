@@ -195,8 +195,12 @@ export class Game {
   if(c.op==='input')p.lastAction=this.time
   if(c.op==='input'){
    let mx=limited(c.mx,-1,1,0),my=limited(c.my,-1,1,0)
-   p.input={mx,my,run:!!c.run,attack:!!c.attack,aim:where}
+   // Online clients move their own hero locally and report where it is; the
+   // scene checks the step against speed and walls before accepting it.
+   const drive=this.online&&finite(c.x)&&finite(c.y)
+   p.input={mx,my,run:!!c.run,attack:!!c.attack,aim:where,drive}
    if(mx||my){p.hold=null;p.lock=0;p.autoUse=null;p.route=null;p.engaged=Math.min(p.engaged,t+1.4)}
+   if(drive)g.steer(p,c.x,c.y,mx,my)
    return
   }
   if(c.op==='travel'){
@@ -273,8 +277,8 @@ export class Game {
   const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone)
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
-  Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:p.potion,extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,
-   lock:p.lock,target:p.target,insulated:p.insulated,loan:!!p.loan,used:p.usedRevive,
+  Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:p.potion,extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
+   lock:p.lock,target:p.target,insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:null})
   const peers=[...this.people.values()].concat(g.players.filter(q=>q.bot)).map(q=>({

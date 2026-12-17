@@ -13,7 +13,7 @@ import {WebSocketServer,WebSocket} from 'ws'
 import {Game,frameDt} from './src/game.js'
 import {Records,userId} from './src/records.js'
 import {codeRE,secretRE} from './src/saves.js'
-import {Accounts,callerOf} from './src/accounts.js'
+import {Accounts,callerOf,accountKey} from './src/accounts.js'
 const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
 const assets=resolve(root,'public'),build=resolve(root,'build')
@@ -50,7 +50,7 @@ function publicFile(req,res){
  let file,mime
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
- else if(/^\/public\/[a-zA-Z0-9]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
+ else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
  else return reply(404)
  if(!existsSync(file))return reply(404)
  const st=statSync(file),etag='"'+st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)+'"'
@@ -73,6 +73,65 @@ export async function startHost(opts={}){
  const slots=Number(opts.slots||mode.GAME_ROOMS||24)
  const db=new Records(file),rooms=new Map(),members=new Map()
  const accounts=new Accounts(db.db)
+ const online=new Map() // account name -> member
+ const clean=t=>typeof t==='string'?t.normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim():''
+ const announce=(room,text)=>{
+  const msg={type:'chat',sys:true,text,t:Date.now()}
+  room.chat.push(msg);if(room.chat.length>24)room.chat.shift()
+  for(const q of room.people)send(q.ws,msg)
+ }
+ const recent=(m,list,limit,ms)=>{
+  const now=Date.now();while(list.length&&now-list[0]>ms)list.shift()
+  if(list.length>=limit)return false
+  list.push(now);return true
+ }
+ const chat=(m,text)=>{
+  text=clean(text).slice(0,60)
+  if(!text)return
+  const last=m.chatTimes.at(-1)||0
+  if(Date.now()-last<600||!recent(m,m.chatTimes,6,10000))return send(m.ws,{type:'chat',sys:true,text:'发言太快了，稍等一下。',t:Date.now()})
+  const msg={type:'chat',id:m.p.id,from:m.display,hero:m.p.hero,text,t:Date.now()}
+  m.room.chat.push(msg);if(m.room.chat.length>24)m.room.chat.shift()
+  for(const q of m.room.people)send(q.ws,msg)
+ }
+ const friendList=m=>{
+  const f=accounts.friends(m.account)
+  const status=r=>{
+   const q=online.get(r.name)
+   return {name:r.display,online:!!q?.ws,room:q?.ws?q.room.code:'',here:q?.room===m.room,hero:q?.p.hero||0,lv:q?q.p.stat.lv:0}
+  }
+  send(m.ws,{type:'friends',friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display)})
+ }
+ const social=(m,c)=>{
+  if(!m.account)return send(m.ws,{type:'social',text:'注册账号后才能使用好友功能。'})
+  if(c.op!=='friends'&&!recent(m,m.socialTimes,20,60000))return send(m.ws,{type:'social',text:'操作太频繁，请稍后再试。'})
+  const name=typeof c.name==='string'?c.name.slice(0,24):''
+  const tell=text=>send(m.ws,{type:'social',text})
+  if(c.op==='friends')return friendList(m)
+  if(c.op==='friendAdd'||c.op==='friendAccept'){
+   const r=accounts.befriend(m.account,name)
+   tell(r.text)
+   const q=r.to&&online.get(r.to)
+   if(q?.ws){
+    if(r.state==='pending')send(q.ws,{type:'friendRequest',from:m.display})
+    if(r.state==='friends'){send(q.ws,{type:'social',text:'「'+m.display+'」和你成为了好友。'});friendList(q)}
+   }
+   return friendList(m)
+  }
+  if(c.op==='friendRemove'){
+   const b=accounts.unfriend(m.account,name)
+   const q=online.get(b);if(q?.ws)friendList(q)
+   return friendList(m)
+  }
+  if(c.op==='invite'){
+   const b=accountKey(name),q=online.get(b)
+   if(!accounts.areFriends(m.account,b))return tell('只能邀请好友。')
+   if(!q?.ws)return tell('对方现在不在线。')
+   if(q.room===m.room)return tell('对方已经在这个房间里。')
+   send(q.ws,{type:'invite',from:m.display,room:m.room.code})
+   return tell('已邀请「'+q.display+'」。')
+  }
+ }
  const accountRoute=(req,res)=>{
   const reply=(code,obj)=>{
    res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store')
@@ -97,7 +156,7 @@ export async function startHost(opts={}){
   threshold:740,serverNoContextTakeover:true,clientNoContextTakeover:true,concurrencyLimit:4,zlibDeflateOptions:{level:3}
  }})
  const newRoom=(code,trial)=>{
-  const match={code,trial,people:new Set(),empty:0,frame:0}
+  const match={code,trial,people:new Set(),empty:0,frame:0,chat:[]}
   const game=match.game=new Game({online:true,tag:randomUUID(),paid:(p,run,result)=>{
    const m=members.get(p.tag)
    if(m)m.receipts.push({run:run.id,result})
@@ -123,12 +182,15 @@ export async function startHost(opts={}){
  const retire=(m,leave=true)=>{
   if(leave)m.room.game.remove(m.p)
   save([m],true)
+  if(m.account&&online.get(m.account)===m)online.delete(m.account)
+  m.room.people.delete(m)
+  if(m.room.people.size)announce(m.room,m.display+' 离开了房间')
   members.delete(m.tag);m.room.people.delete(m);m.ws=null
  }
  const reportError=(err,room)=>{
   console.error('Room halted.',err.message)
   if(!room)return
-  for(const m of room.people){members.delete(m.tag);reject(m.ws,'房间已中止，请重新连接读取最后一次成功保存的进度。');m.ws=null}
+  for(const m of room.people){members.delete(m.tag);if(online.get(m.account)===m)online.delete(m.account);reject(m.ws,'房间已中止，请重新连接读取最后一次成功保存的进度。');m.ws=null}
   rooms.delete(room.code);room.people.clear()
  }
  let bound,baseUrl,share=''
@@ -159,9 +221,13 @@ export async function startHost(opts={}){
    if(room.people.size>=7)return reject(ws,'房间已有 7 人，断线的成员保留席位 60 秒。')
    const name=c.nick.trim().replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,9)
    const p=room.game.join(db.load(tag,c.hero,c.trial),name)
-   m={p,tag,room,version:-1,received:-1,receipts:[],saved:0,ws:null}
+   const who=accounts.nameOf(c.key)
+   m={p,tag,room,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
+    account:who?.name||null,display:who?.display||name||p.name}
    p.tag=tag;members.set(tag,m);room.people.add(m)
+   if(m.account){const old=online.get(m.account);if(old&&old!==m&&old.ws)reject(old.ws,'账号已在其他地方登录。');online.set(m.account,m)}
    save([m],true)
+   announce(room,m.display+' 加入了房间')
   }else{
    code=m.room.code
    if(m.ws&&m.ws!==ws)reject(m.ws,'此账号已在另一连接恢复。')
@@ -170,7 +236,8 @@ export async function startHost(opts={}){
   db.updateParty.run(Date.now(),code)
   m.ws=ws;m.received=-1;ws.member=m
   clearTimeout(ws.authTimer)
-  send(ws,{type:'welcome',room:code,trial:c.trial,base:share,id:m.p.id})
+  send(ws,{type:'welcome',room:code,trial:c.trial,base:share,id:m.p.id,account:m.account?m.display:null})
+  send(ws,{type:'chatlog',list:m.room.chat.slice(-12)})
   deliver(m)
  }
  const deliver=m=>{
@@ -198,6 +265,8 @@ export async function startHost(opts={}){
    retire(m);ws.member=null;ws.close(1000,'left');return
   }
   if(c.op==='hello')return
+  if(c.op==='chat')return chat(m,c.text)
+  if(c.op==='friends'||c.op==='friendAdd'||c.op==='friendAccept'||c.op==='friendRemove'||c.op==='invite')return social(m,c)
   m.room.game.send(m.p,c)
  }
  web.on('upgrade',(req,socket,head)=>{

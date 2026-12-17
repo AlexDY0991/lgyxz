@@ -175,7 +175,7 @@ export class Panels extends Sheets {
   if(net){
    this.button('invite','复制邀请链接',a,y+600,166,41,()=>this.app.invite(),true)
    this.button('backup','保管登录密钥',a+177,y+600,170,41,()=>this.app.accountKey())
-   this.text((this.app.latency||0)+' ms',a+506,y+621,13.5,jade,'right',number)
+   this.text('延迟 '+(this.app.latency||0)+' ms   ·   '+Math.round(this.app.fps||0)+' 帧/秒',a+506,y+621,13.5,jade,'right',number)
   }else{
    let ay=y+Math.max(255,Math.min(470,160+f.peers.length*59+18))
    if(f.peers.length===1){

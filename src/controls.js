@@ -1,4 +1,4 @@
-import {Door} from './door.js'
+import {Social} from './social.js'
 import {spellButtons} from './ui/atlas.js'
 import {clamp,dir,dst,step,skills,S,U} from './core.js'
 import {zones} from './world.js'
@@ -12,7 +12,7 @@ const shapes={
  H05R:['spot',8,4],H06Q:['spot',8,1.1],H06R:['spot',8,4],H07Q:['line',9,.66],H07E:['fan',5,5,.98],
  F02:['line',4,1],F03:['spot',8,3],F04:['fan',6,6,.96],B01:['spot',5,3],B03:['line',10,1.4],B04:['spot',8,4]
 }
-export class Controls extends Door {
+export class Controls extends Social {
  listen(){
   this.keys=new Set();this.pointer={x:0,y:0,seen:false};this.nextSend=0;this.nextPoint=0
   this.lastInput='';this.holdAttack=false;this.right=false;this.manual=null
@@ -28,6 +28,7 @@ export class Controls extends Door {
     }
     return
    }
+   if(this.typing)return
    if(e.metaKey||e.isComposing)return
    const code=e.code
    if(this.rejoining){
@@ -40,6 +41,8 @@ export class Controls extends Door {
    if(e.repeat)return
    if(this.ui.key(code)){e.preventDefault();return}
    if(!this.ui.inGame)return
+   if((code==='Enter'||code==='NumpadEnter')&&this.online){this.openChat();return}
+   if(code==='KeyO'&&this.online){this.friends();return}
    this.keys.add(code)
    if(skillIndex!==-1){
     if((e.ctrlKey||this.keys.has('KeyV'))&&shapes[this.frame.me.book[skillIndex]])this.manual={i:skillIndex,code}
@@ -56,6 +59,7 @@ export class Controls extends Door {
   })
   document.addEventListener('keyup',e=>{
    this.keys.delete(e.code)
+   if(this.typing)return
    if(e.code==='Tab')this.ui.tab=false
    if(this.modal||!this.ui.inGame)return
    if(this.manual?.code===e.code){
@@ -142,7 +146,8 @@ export class Controls extends Door {
   const key=[mx,my,run,attack].join(':')
   if(!force&&key===this.lastInput&&(!mx&&!my&&!run&&!attack||t<this.nextSend))return
   this.nextSend=t+(attack?72:274);this.lastInput=key
-  this.send({op:'input',mx,my,run,attack,...(attack?this.aim():{})})
+  if(this.online&&(mx||my)&&this.pred)return   // predicted walking reports itself (wire.js drive)
+  this.send({op:'input',mx,my,run,attack,...(attack?this.aim():{}),...this.drivePos()})
  }
  locate(){
   const f=this.frame,e=this.engine,p=this.pointer

@@ -55,6 +55,49 @@ export class Accounts{
   this.reseal=q('UPDATE account SET salt=?,iv=?,tag=?,box=?,seen=? WHERE name=?')
   this.touch=q('UPDATE account SET seen=? WHERE name=?')
   this.names=new Limiter(8,600000,now);this.addrs=new Limiter(40,600000,now)
+  // Friendships are stored as directed rows: (a,b,0) is a request from a to
+  // b; an accepted pair has (a,b,1) and (b,a,1).
+  db.exec(`CREATE TABLE IF NOT EXISTS friend(
+   a TEXT NOT NULL, b TEXT NOT NULL, state INTEGER NOT NULL, since INTEGER NOT NULL,
+   PRIMARY KEY(a,b)
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS friend_b ON friend(b);`)
+  this.db=db
+  this.fOne=q('SELECT state FROM friend WHERE a=? AND b=?')
+  this.fPut=q('INSERT INTO friend VALUES(?,?,?,?) ON CONFLICT(a,b) DO UPDATE SET state=excluded.state')
+  this.fDel=q('DELETE FROM friend WHERE (a=? AND b=?) OR (a=? AND b=?)')
+  this.fCount=q('SELECT count(*) n FROM friend WHERE a=?')
+  this.fMine=q('SELECT f.b name,c.display display FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=1 ORDER BY c.display')
+  this.fIn=q('SELECT f.a name,c.display display FROM friend f JOIN account c ON c.name=f.a WHERE f.b=? AND f.state=0')
+  this.fOut=q('SELECT f.b name,c.display display FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=0')
+ }
+ /** The account a progress key belongs to, if any. */
+ nameOf(key){
+  const row=secretRE.test(key||'')?this.findOwner.get(digest(key)):null
+  return row?{name:row.name,display:row.display}:null
+ }
+ friends(name){return {friends:this.fMine.all(name),incoming:this.fIn.all(name),outgoing:this.fOut.all(name)}}
+ areFriends(a,b){return this.fOne.get(a,b)?.state===1}
+ /** Send or accept a request. Returns {text, to?, state} where state is
+  * 'pending', 'friends' or 'none'. */
+ befriend(from,target){
+  const to=nameKey(target),row=this.find.get(to)
+  if(!row)return {state:'none',text:'找不到用户「'+cleanName(target)+'」。'}
+  if(to===from)return {state:'none',text:'不能添加自己。'}
+  if(this.areFriends(from,to))return {state:'none',text:'你们已经是好友了。'}
+  if(this.fCount.get(from).n>=200)return {state:'none',text:'好友数量已达上限。'}
+  const t=this.now()
+  if(this.fOne.get(to,from)?.state===0){
+   this.db.exec('BEGIN');this.fPut.run(from,to,1,t);this.fPut.run(to,from,1,t);this.db.exec('COMMIT')
+   return {state:'friends',to,display:row.display,text:'已和「'+row.display+'」成为好友。'}
+  }
+  this.fPut.run(from,to,0,t)
+  return {state:'pending',to,display:row.display,text:'已向「'+row.display+'」发送好友申请。'}
+ }
+ unfriend(a,target){
+  const b=nameKey(target)
+  this.fDel.run(a,b,b,a)
+  return b
  }
  /** Handles one request body; returns {ok,...} or {ok:false,error}. */
  async handle(c,addr){
@@ -113,3 +156,5 @@ export function callerOf(req){
  if(local&&typeof fwd==='string'&&fwd)return fwd.split(',').at(-1).trim()
  return peer
 }
+
+export const accountKey=nameKey

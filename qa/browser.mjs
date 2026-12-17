@@ -7,8 +7,9 @@ import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
 const edge='/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
 export const launch=()=>chromium.launch({headless:true,...process.env.BROWSER_BIN||fs.existsSync(edge)?{executablePath:process.env.BROWSER_BIN||edge}:{},args:['--mute-audio','--no-default-browser-check','--enable-unsafe-swiftshader','--disable-background-networking','--disable-extensions']})
-export const execGame=async(browser,url,W=1420,H=820)=>{
+export const execGame=async(browser,url,W=1420,H=820,init=null)=>{
  const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:1})
+ if(init)await ctx.addInitScript(init)
  const page=await ctx.newPage()
  const errors=[],requests=[]
  page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,220))}})

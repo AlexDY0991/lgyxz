@@ -34,6 +34,7 @@ export function expose(v,h){
  if(h.shape==='all')return true
  return d<=h.r+margin
 }
+const lerpSpeed=(a,b)=>(a||0)*.5+b*.5
 export function animate(u,pose,time,duration){
  u.pose=pose;u.animAt=time;u.animEnd=time+duration
 }
@@ -55,7 +56,7 @@ export function rest(p,t,clear=false){
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,wolfAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,potion:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
-  flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9})
+  flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,budget:0,drove:0,fix:(p.fix|0)+1})
  if(clear)p.cool={}
 }
 const shift=(unit,target,d)=>dst(unit,target)<=d?at(target):step(unit,dir(unit,target),d)
@@ -648,6 +649,26 @@ export class Combat {
    else this.chase(q,p,76,dt,26)
   }
  }
+ /** Accept a client-reported position for its own hero, within what it
+  * could have walked since the last report. Anything else is clamped, and
+  * the client is told (p.fix) to take the server's position. */
+ steer(p,x,y,mx,my){
+  const t=this.t
+  if(!live(p)||p.dash||p.stun>t||p.hold?.until>t){p.fix=(p.fix|0)+1;return}
+  const dx=x-p.x,dy=y-p.y,len=Math.hypot(dx,dy/S)
+  if(len<.01)return
+  const room=Math.min(len,p.budget||0)
+  if(room<len-1.5)p.fix=(p.fix|0)+1
+  if(room<=0)return
+  const k=room/len,bx=p.x,by=p.y
+  this.grid.move(p,dx*k,dy*k)
+  const moved=Math.hypot(p.x-bx,(p.y-by)/S)
+  p.budget-=moved
+  if(moved<room-1.5)p.fix=(p.fix|0)+1  // a wall stopped it
+  p.drove=(p.drove||0)+moved
+  if(t>=p.busy&&p.state.block<=t||t>=p.busy&&!p.state.block){if(mx||my)p.a=Math.atan2(mx,my)}
+  p.route=null;p.autoUse=null
+ }
  tickPlayer(p,dt){
   if(!live(p))return
   const t=this.t
@@ -673,6 +694,15 @@ export class Combat {
   let v=this.mobs.find(v=>live(v)&&v.id===p.lock)
   if(!v)p.lock=0
   let moved=0
+  // Walking budget for client-driven movement: what the hero could cover at
+  // full speed (plus slack for network bunching), capped at half a second.
+  p.budget=Math.min(speed*1.3*.5,(p.budget||0)+speed*1.3*dt)
+  if(q.drive&&manual){
+   moved=p.drove||0;p.drove=0
+   p.speed=lerpSpeed(p.speed,moved/dt)
+   return
+  }
+  p.drove=0
   if(manual){
    const len=Math.max(1,Math.hypot(q.mx,q.my))
    moved=this.grid.move(p,speed*dt*q.mx/len,speed*dt*q.my*S/len)
