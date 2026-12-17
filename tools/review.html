@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>龙哥英雄传 · 工程审查室</title><meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1"><title>龙哥英雄传 · 工程审查室</title><meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 :root{--body:#101417;--paper:#151b1f;--line:#333b3d;--gold:#e8c788;--text:#f4ecdb;--dim:#aab5b8;--jade:#9fcec6;--serif:Georgia,"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -100,23 +100,35 @@ details .digest{padding-left:0}
 @media(max-width:1080px){nav{gap:11px}.brand{font-size:19px}.brand svg{width:27px}.linkset{gap:15px}.rail{top:130px}.frames{gap:12px}.frame .row{gap:7px}.hero{padding:40px}}
 @media(max-width:890px){nav{flex-wrap:wrap;padding-top:11px;gap:6px}.linkset{order:4;width:100%;overflow-x:auto;justify-content:space-between;gap:21px}nav button{padding:9px 0 12px}.side{grid-template-columns:1fr}.rail{display:flex;position:relative;top:auto;overflow-x:auto;max-height:222px}.rail button{min-width:max-content;width:auto}.rail img{width:36px;height:36px}.code{height:65vh}.person{gap:16px}main{padding-top:22px}.cards,.frames{grid-template-columns:1fr 1fr}.ledger{grid-template-columns:1fr 1fr}.hero{padding:29px;background-position:63% 35%}.note{flex-direction:column;gap:3px}.person>div{padding:16px}.brand{gap:7px}.btn{padding:9px 14px}}
 @media(max-width:560px){.hero{padding:20px;min-height:390px;align-items:end;background-image:linear-gradient(0deg,#080c12fb,#0a1017ad 53%,#080c1324),url('public/land15.webp');background-position:69% 15%}.hero p{font-size:15px}.hero h1{font-size:2.4rem}.cards,.frames{grid-template-columns:1fr}.person{display:block}.person img{width:100%;height:223px}.ledger b{font-size:24px}.skill{gap:12px}.skill img{width:48px;height:48px}.ln{padding-left:50px}.ln:before{width:34px}.head{gap:12px}.hero .row{gap:8px}.row .btn{font-size:14px}.rail button{padding:10px 14px}.brand{font-size:18px}}
+.release{display:flex;gap:13px;align-items:baseline;flex-wrap:wrap;margin:-8px 0 19px;font-size:14px;color:var(--dim)}
+.release>a{color:var(--gold)}
+.buildid{font:13px var(--mono);letter-spacing:.03em}
+.release button{font-size:14px;color:var(--jade);padding:2px 0}
+#refresh{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:24px;max-width:92vw;background:#122122;border:1px solid #588b7c;box-shadow:0 12px 56px #0009;padding:13px 22px;color:#d4e4d8;white-space:normal}
+#refresh button{display:inline;background:none;border:none;padding:6px 8px;color:var(--gold);text-decoration:underline}
+.releases h3{margin:30px 0 12px}
+.releases li{line-height:1.9;color:#d0d5d5}
+.releases p{margin-top:12px}
+@media(max-width:600px){.release{gap:6px 12px;font-size:13px}#refresh{width:90vw;bottom:12px}.hero .row{gap:8px}.hero .btn{font-size:14px;padding:8px 11px}}
 </style></head>
 <body>
 <nav><a class="brand" href="#home"><svg viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M24 2 39 11v17Q39 41 24 51 9 41 9 28V11Z M24 9 12 17l8 2 4 18 4-18 8-2Z M2 10l9 17 8 5M46 10l-9 17-8 5 M24 14v13"/></svg>龙哥英雄传</a><div class="linkset" id="nav"></div><a id="play" class="btn main" target="_blank" rel="noopener" href="build/龙哥英雄传-直接游玩.html">进入游戏</a></nav>
-<main id="main"></main>
+<main><div id="release" class="release"></div><div id="main"></div></main>
+<div id="refresh" role="status" hidden><span id="new-title"></span>　<button id="switch-build">载入新版本</button><button id="later">稍后</button></div>
 <dialog id="zoom"><img id="zoomimage" alt=""><div class="row space"><p id="caption"></p><a class="simple" id="full" target="_blank" rel="noopener">查看大图</a><button class="btn" onclick="document.querySelector('dialog').close()">关闭</button></div></dialog>
 <!-- REVIEW_DATA -->
 <script>
 const el=id=>document.getElementById(id),root=el('main')
-const {version,files,maps,web}=JSON.parse(el('records').textContent)
+const {version,files,maps,web,revision}=JSON.parse(el('records').textContent)
 const get=name=>files.find(f=>f.name===name),src=name=>get(name)?.src||''
 const spec=JSON.parse(src('src/design.json'))
 const arr=(a,fn)=>a.map(fn).join(''),nav={home:'总览',code:'源码',hero:'英雄与技能',map:'地图',loot:'装备与经济',art:'美术',checks:'验收'}
-const icons=v=>'public/'+v+'.webp'
+const stamp=url=>web&&url?url+'?v='+revision:url
+const icons=v=>stamp('public/'+v+'.webp')
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const size=n=>n>1e6?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB'
-if(web)el('play').href='play/'
-const fileHref=f=>web?(f.webpath||''):f.name
+if(web)el('play').href=stamp('play/')
+const fileHref=f=>!f?'':web?stamp(f.webpath||''):f.name
 const go=hash=>location.hash=hash
 const name=(s)=>s.split('/').pop().split('.')[0]
 const head=(s,b='')=>'<div class="head"><h2>'+s+'</h2>'+b+'</div>'
@@ -131,17 +143,17 @@ const thumb=(k,label,meta='')=>{
 const titleMap={vanguard:'龙哥',hero2:'卓行',hero3:'皓文',hero4:'崔敏',hero5:'小孟',hero6:'文举',hero7:'好帅',land15:'第十三响',icons1:'本职技能 · 上',icons2:'本职与首领技能',icons3:'被动与野外技能',scenegear:'装备与圣物',spritehud:'生命球饰框',atlasmat:'金属、编织与皮革',waycamp:'旧驿道营地',beast:'异兽设定',field:'钟庭早期构图',warden:'守钟巨像',scenep0:'云冠港草图',scenep1:'风铃牧野草图',scenep2:'坠星海崖草图',scenes1:'棘冠兽穴草图',scenes2:'倒影书库草图',scenem2:'黑日王座草图'}
 maps.forEach(m=>titleMap['land'+String(m.id).padStart(2,'0')]=m.title.split(' · ').pop())
 spec.heroes.forEach((h,i)=>titleMap['unit'+(i+1)]=h.name+' · 动作参考')
-const galleryLabels={boot:'标题界面',first:'旧驿道 · 初次进入',guided:'追击苔团',teamfull:'多人集结',teamPlay:'七人同场',victory:'结算样例',skills:'招式重组',map:'旅图',loc3:'逆潮钟庭 · 场景测试',loc4:'棘冠兽穴 · 场景测试',loc7:'黑日王座 · 场景测试',wish:'心愿装备'}
+const galleryLabels={attack:'龙哥 · 拍岸',vfxH01R:'龙哥 · 龙翼壁垒',vfxH02R:'卓行 · 压哨三分',vfxH03R:'皓文 · 全场焦点',vfxH04R:'崔敏 · 安可浪潮',vfxH05R:'小孟 · 月下圣堂',vfxH06R:'文举 · 群星猎场',vfxH07R:'好帅 · 巡游终章',vfxB04:'首领传承 · 黑日坠落',boot:'标题界面',first:'旧驿道 · 初次进入',guided:'追击苔团',teamfull:'多人集结',teamPlay:'七人同场',victory:'结算样例',skills:'招式重组',map:'旅图',loc3:'逆潮钟庭 · 场景测试',loc4:'棘冠兽穴 · 场景测试',loc7:'黑日王座 · 场景测试',wish:'心愿装备'}
 const pic=k=>'docs/screens/cap-'+k+'.jpg'
 function home(){
  const pdf=fileHref(files.find(f=>f.name.endsWith('.pdf')))
- const more=web?'<a class="btn" href="source.zip" download>下载源码</a>':btn('README.md','工程说明')
- root.innerHTML='<div class="hero"><div><span class="over">工程审查室　 /　 V '+version+'</span><h1>第十三响</h1><p>从第一声港钟到黑日王座。读战斗代码，核对一招技能的伤害、来源和装备联动，也可以直接进入游戏试手感。</p><div class="row">'+btn('#code/src/combat.js','阅读战斗源码')+more+'</div></div></div>'+
+ const more=web?'<a class="btn" href="'+stamp('source.zip')+'" download>下载源码</a>':btn('README.md','工程说明')
+ root.innerHTML='<div class="hero"><div><span class="over">工程审查室　 /　 第一卷</span><h1>第十三响</h1><p>从第一声港钟到黑日王座。读战斗代码，核对一招技能的伤害、来源和装备联动，也可以直接进入游戏试手感。</p><div class="row">'+btn(el('play').getAttribute('href')+'#demo=H01R','技能演武')+btn('#code/src/combat.js','阅读战斗源码')+more+'</div></div></div>'+
  '<div class="ledger">'+arr([['hero','7','位英雄'],['hero/7','43','项技能'],['map','14','张地形'],['loot','14','件传说与圣物']],q=>'<a href="#'+q[0]+'"><b>'+q[1]+'</b>'+q[2]+'</a>')+'</div>'+
- '<div class="row space block"><h3>实际画面</h3><a class="simple" href="#art/4">全部截图</a></div><div class="frames">'+arr(['first','teamPlay','skills'],id=>thumb(pic(id),galleryLabels[id]))+'</div>'+
+ '<div class="row space block"><h3>实际画面</h3><a class="simple" href="#art/4">全部截图</a></div><div class="frames">'+arr(['first','vfxH01R','teamPlay'],id=>thumb(pic(id),galleryLabels[id]))+'</div>'+
  '<div class="row space block"><h3>设计与验证</h3><div class="row">'+(pdf?btn(pdf,'设计书 PDF'):'')+btn('#checks','查看验收')+'</div></div>'+
- row('当前版本',version==='0.3.0'?'房间码、邀请链接和多人集结已实现。此快照采用基础技能特效，在线好友功能待接入。设计书含早期规划，请同时核对验收记录。':'该版本可在工程内检索功能实现和验收结果。')+
- row('试玩范围',web?'此审查网站提供单机网页试玩，进度留在当前浏览器。真人组队请启动工程内的房间服务。':'直接打开随包单文件即可游玩。联机请在电脑上启动房间服务。')+
+ row('本次更新',esc(historyData[0].notes[0])+'　<a class="simple" href="#releases">查看版本记录</a>')+
+  row('试玩范围',web?esc(historyData[0].scope):'直接打开随包单文件即可游玩。联机请在电脑上启动房间服务。')+
  row('审查建议','先读 <a class="simple" href="#code/README.md">工程说明</a>，再看 <a class="simple" href="#code/src/game.js">房间逻辑</a>、<a class="simple" href="#code/src/loot.js">奖励结算</a> 和 <a class="simple" href="#code/qa/rooms.mjs">联机验证脚本</a>。')
 }
 function code(requested){
@@ -191,7 +203,7 @@ function code(requested){
  if(focus)el('paths').scrollTop=Math.max(0,focus.offsetTop-75)
 }
 function skill(s){
- return '<div class="skill"><img src="'+icons(s.icon)+'" alt=""><div><h4>'+s.name+'　<small>'+(s.slot==='被动'?'被动':s.cd+' 秒冷却')+'</small></h4><p>'+s.detail+'</p>'+(s.loc?'<div class="quiet">'+s.loc+' · '+s.enemy+'　'+s.drop+'</div>':'')+'<a target="_blank" rel="noopener" href="'+s.ref.link+'">机制参考　'+s.ref.label+'</a></div></div>'
+ return '<div class="skill"><img src="'+icons(s.icon)+'" alt=""><div><h4>'+s.name+'　<small>'+(s.slot==='被动'?'被动':s.cd+' 秒冷却')+'</small></h4><p>'+s.detail+'</p>'+(s.loc?'<div class="quiet">'+s.loc+' · '+s.enemy+'　'+s.drop+'</div>':'')+'<a target="_blank" rel="noopener" href="'+el('play').getAttribute('href')+'#demo='+s.id+'">实机演示 ↗</a>　　 <a target="_blank" rel="noopener" href="'+s.ref.link+'">机制参考　'+s.ref.label+'</a></div></div>'
 }
 function hero(i){
  const h=spec.heroes[i]
@@ -221,12 +233,49 @@ function art(id){
 }
 function checks(){
  const records=src('docs/验收记录.md')
- root.innerHTML=head('验收与文件完整性',btn('#code/qa/rooms.mjs','联机验证脚本'))+'<article class="document">'+esc(records).replace(/^# (.*)$/gm,'<h2>$1</h2>').replace(/^## (.*)$/gm,'<h3>$1</h3>')+'</article><hr class="sep"><div class="row space"><h3>工程清单</h3>'+btn('SHA256SUMS.txt','下载校验清单')+'</div><p class="block">校验值对应随包原文件。展开查看 SHA-256。可在工程根目录运行 shasum -a 256 -c SHA256SUMS.txt。</p>'+arr(files,f=>'<details><summary>'+esc(f.name)+'　<small>'+size(f.size)+'</small></summary><div class="digest">'+f.sha+'</div>'+(f.src?btn('#code/'+f.name,'阅读源码'):fileHref(f)?btn(fileHref(f),'打开文件'):'请查看本地完整工程')+'</details>')
+ root.innerHTML=head('验收与文件完整性',btn('#code/qa/rooms.mjs','联机验证脚本'))+'<article class="document">'+esc(records).replace(/^# (.*)$/gm,'<h2>$1</h2>').replace(/^## (.*)$/gm,'<h3>$1</h3>')+'</article><hr class="sep"><div class="row space"><h3>工程清单</h3>'+btn(stamp('SHA256SUMS.txt'),'下载校验清单')+'</div><p class="block">校验值对应随包原文件。展开查看 SHA-256。可在工程根目录运行 shasum -a 256 -c SHA256SUMS.txt。</p>'+arr(files,f=>'<details><summary>'+esc(f.name)+'　<small>'+size(f.size)+'</small></summary><div class="digest">'+f.sha+'</div>'+(f.src?btn('#code/'+f.name,'阅读源码'):fileHref(f)?btn(fileHref(f),'打开文件'):'请查看本地完整工程')+'</details>')
+}
+const historyData=JSON.parse(src('docs/版本记录.json'))
+function releases(){
+ root.innerHTML=head('版本记录',btn('#checks','查看验收'))+'<div class="releases">'+arr(historyData,v=>'<h3>v'+esc(v.version)+'　'+esc(v.title)+'</h3><ol>'+arr(v.notes,s=>'<li>'+esc(s)+'</li>')+'</ol>'+(v.scope?'<p>'+esc(v.scope)+'</p>':'')+'<hr class="sep">')+'</div><p>内容指纹　<span class="digest">'+revision+'</span></p>'
+}
+el('release').innerHTML='<a href="#releases">v'+esc(version)+'　'+esc(historyData[0].title)+'</a><span class="buildid" title="'+revision+'">'+revision.slice(0,12)+'</span>'+(web?'<button id="check-release">检查更新</button><span id="sync-status" role="status"></span>':'<span>本地快照</span>')
+if(web){
+ let next='',later='',busy=false
+ const check=async(force=false)=>{
+  if(busy||document.hidden&&!force)return
+  busy=true
+  const out=el('sync-status')
+  if(force)out.textContent='正在核对…'
+  try{
+   const res=await fetch('/release.json?check='+Date.now(),{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(9500)})
+   if(!res.ok)throw Error()
+   const stamp=await res.json()
+   if(!/^[a-f0-9]{64}$/.test(stamp.revision)||typeof stamp.version!=='string')throw Error()
+   if(stamp.revision!==revision){
+    next=stamp.revision
+    el('new-title').textContent='新版本 v'+stamp.version+' 已发布'
+    el('refresh').hidden=!force&&next===later
+    out.textContent='有新版本'
+   }else{
+    el('refresh').hidden=true;out.textContent=force?'已是最新版本':''
+   }
+  }catch{out.textContent='暂时无法核对版本'}
+  finally{busy=false}
+ }
+ el('check-release').onclick=()=>check(true)
+ el('later').onclick=()=>{later=next;el('refresh').hidden=true}
+ el('switch-build').onclick=()=>{
+  const url=new URL(location.href);url.searchParams.set('v',next);location.replace(url)
+ }
+ window.addEventListener('pageshow',()=>check())
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})
+ setInterval(()=>check(),60000)
 }
 function render(){
  const [key,...rest]=decodeURIComponent(location.hash.substring(1)).split('/'),section=key||'home',opt=rest.join('/')
  el('nav').innerHTML=arr(Object.entries(nav),([k,v])=>'<button data-nav="'+k+'" class="'+(section===k?'now':'')+'">'+v+'</button>')
- const fn={home,code,hero,map:terrain,art,loot,checks}[section]
+ const fn={home,releases,code,hero,map:terrain,art,loot,checks}[section]
  if(typeof fn!=='function'){home();return}
  fn(section==='code'?opt:parseInt(opt)||0)
  window.scrollTo(0,0)

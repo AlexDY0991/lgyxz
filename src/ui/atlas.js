@@ -100,9 +100,10 @@ export class Atlas extends Base {
   this.homeMenu('venture',saved?'继续旅程':'踏上旅程',x,p,()=>saved?this.app.enter(saved.hero,false):this.choose(false),true)
   this.homeMenu('trial',trySaved?'继续满级试炼':'满级试炼',x,p+65,()=>trySaved?this.app.enter(trySaved.hero,true):this.choose(true))
   this.homeMenu('online','好友联机',x,p+115,()=>this.open('connect'))
-  this.homeMenu('journal','旅人手册',x,p+165,()=>this.open('codex'))
+  this.homeMenu('demo','技能演武',x,p+165,()=>this.app.rehearse())
+  this.homeMenu('journal','旅人手册',x,p+215,()=>this.open('codex'))
   const old=saved?'冒险存档     '+heroes[saved.hero-1].name+'   ·   '+level(saved)+' 级':this.moused==='trial'?'20 级独立存档     四座副本即刻开放':''
-  if(old)this.text(old,x,p+214,13.6,'#bcb09a','center',ui,400,.6,385,true)
+  if(old)this.text(old,x,p+259,13.6,'#bcb09a','center',ui,400,.6,385,true)
   this.iconButton('settings','gear','游戏设置',49,h-45,()=>this.open('settings'),40)
   this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',101,h-45,()=>this.app.sound(),40)
   this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)

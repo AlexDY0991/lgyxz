@@ -1,3 +1,4 @@
+import {Playbill,reels} from './playbill.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media} from './ui/base.js'
@@ -18,7 +19,7 @@ export class Client extends Wire {
  resize(){
   const w=window.innerWidth,h=window.innerHeight,dpr=devicePixelRatio||1
   this.ui.resize(w,h,dpr)
-  this.engine?.resize(w,h,dpr,this.settings.quality)
+  this.engine?.resize(w,h,dpr,this.settings.quality);this.demoWidth()
   this.lastPaint=0
  }
  async start(){
@@ -29,14 +30,46 @@ export class Client extends Wire {
   $('loading').hidden=true
   this.startLoop()
   if(this.invitation||location.hash==='#lobby')this.lobby()
+  else if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
   if(this.vault.unreadable.length)this.ui.notice('浏览器存档不可用，请用导入与导出功能保留进度。')
   $('stage').addEventListener('webglcontextlost',e=>{
    e.preventDefault();this.persist(true);this.home()
    this.error('显卡环境中断。已保留进度，请刷新浏览器或降低画质后重试。')
   })
  }
+ rehearse(key='H01R'){
+  if(!reels.includes(key))return
+  if(!this.demo&&(this.online||this.actor))return
+  if(this.demo){this.demo.reset(key);this.resetReel();return}
+  this.demo=new Playbill(key)
+  this.ui.refresh();this.ui.notes=[];this.playTime=0
+  this.receive(this.demo.advance(0))
+  this.demoHash()
+ }
+ demoWidth(){
+  const e=this.engine
+  if(this.demo&&e)e.targetWidth=this.demo.width*Math.max(1,e.W/e.H/1.79)
+ }
+ demoHash(){
+  try{history.replaceState(null,'',location.pathname+location.search+(this.demo?'#demo='+this.demo.key:''))}catch{}
+ }
+ resetReel(){
+  this.queue=[];this.ec=0;this.previous=null
+  this.frame=this.ui.frame=this.demo.advance(0)
+  this.ui.profile=this.frame.data
+  if(this.engine?.zone){this.engine.detail.reset(this.engine.zone);this.demoWidth()}
+  this.demoHash()
+ }
+ demoKey(code){
+  if(code==='Escape'){this.home();return}
+  if(this.loading)return
+  const d=this.demo,old=d.world
+  d.command(code)
+  if(d.world!==old)this.resetReel()
+ }
  home(){
   this.persist(true)
+  if(this.demo){this.demo=null;this.demoHash()}
   this.closeConnection()
   this.actor=null;this.world=null;this.ui.profile=null;this.ui.frame=null;this.justJoined=null
   this.revision++;this.frame=null;this.previous=null;this.loading=false;this.queue=[]
@@ -98,7 +131,7 @@ export class Client extends Wire {
     this.engine=new Theatre($('stage'),$('weather'))
     this.resize()
    }
-   this.engine.targetWidth=this.settings.zoom
+   this.engine.targetWidth=this.settings.zoom;this.demoWidth()
    await this.engine.setZone(this.wantedZone,f.me)
    if(key!==this.revision)return
    this.loading=false;this.playTime=0;this.ec=0;this.ui.present('play')
@@ -114,6 +147,12 @@ export class Client extends Wire {
  }
  simulate(dt){
   const u=this.ui
+  if(this.demo&&!this.loading){
+   const d=this.demo
+   if(d.paused||document.hidden)return
+   if(d.time>=d.duration){d.reset();this.resetReel()}
+   this.receive(d.advance(dt*d.slow));return
+  }
   if(!this.frame||!this.world||this.loading)return
   this.ec+=u.paused?0:dt
   let n=0
@@ -129,10 +168,10 @@ export class Client extends Wire {
  paint(now,dt,snap=false){
   const e=this.engine,u=this.ui
   if(!this.frame||!e||this.loading||u.screen!=='play')return
-  const f=this.interpolated(now)
+  const f=this.demo?this.frame:this.interpolated(now)
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings
-  detail.hidden=u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.focusRing=opts.ring
+  detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.focusRing=opts.ring
   e.shake=opts.motion
   if(u.inGame)this.locate()
   detail.hover=u.inGame&&this.hover?.id;detail.hotPoint=u.inGame&&this.hotPoint?.id
@@ -154,7 +193,7 @@ export class Client extends Wire {
   }
   this.queue=[]
   if(!u.paused||snap||now-this.lastPaint>160||!this.lastPaint){
-   e.draw(f,focus,u.paused?0:dt,snap)
+   e.draw(f,this.demo?.focus||focus,u.paused?0:dt*(this.demo?.slow||1),snap)
    this.lastPaint=now
   }
  }

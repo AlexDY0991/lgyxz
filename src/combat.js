@@ -198,7 +198,7 @@ export class Combat {
    v.threat.set(p.id,(v.threat.get(p.id)||0)+amount)
    v.tags.set(p.id,this.t)
   }
-  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:14,source:p.id})
+  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:14,source:p.id,key:ctx?.key,crit:kind==='crit',a:dir(p,v)})
   this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:ctx?.ult||kind==='crit'?'crit':'',source:p.id})
   if(v.dummy)v.hp=v.mhp
   if(first)ctx.seen.add(v.id)
@@ -299,8 +299,8 @@ export class Combat {
   p.attackAt=this.t+1
   p.target=v.id
   const span=dst(p,v)
-  if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id})
-  else this.fx('slash',p,{r:Math.min(span+10,46),a:p.a,angle:.97,c,source:p.id})
+  if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
+  else this.fx('slash',p,{r:Math.min(span+10,46),a:p.a,angle:.97,c,source:p.id,basic:p.hero})
   this.after(ranged?span/475+.05:.125,()=>{
    if(!live(v))return
    this.hit(p,v,.70*(crit?1.5:1),null,crit?'crit':'basic')
@@ -311,7 +311,7 @@ export class Combat {
     if(p.stack===3)this.fx('number',p,{text:'手感已满',c:sky,style:'word'})
    }
    if(p.hero===5&&++p.stack>=3){
-    p.stack=0;this.hit(p,v,.9);this.fx('beam',p,{to:at(v),c:moon})
+    p.stack=0;this.hit(p,v,.9);this.fx('beam',p,{to:at(v),c:moon,key:'H05P',source:p.id})
     const q=unitsIn(this.players,p,8*U).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
     if(q)this.heal(p,q,p.stat.power*.60)
    }
@@ -330,7 +330,7 @@ export class Combat {
   let a=q.mx||q.my?Math.atan2(q.mx,q.my):aim?dir(p,aim):p.a
   const to=step(p,a,3*U)
   animate(p,'dodge',this.t,.32);this.impel(p,to,3*U,.265,.12)
-  this.fx('rush',p,{to,c:sky,r:12})
+  this.fx('rush',p,{to,c:sky,r:12,source:p.id,basic:8})
   if(has(p,'GA04')&&ready(p,'GA04',this.t)){
    cd(p,'GA04',this.t,5);this.field('wind',p,22,2,sky,{to})
   }
@@ -369,14 +369,16 @@ export class Combat {
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(isDamaging&&target)p.target=target.id
   animate(p,ult?'R':isDamaging?'Q':'guard',t,ult?.7:.45)
-  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,flash:ult?.38:.13,r:ult?24:13})
+  const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
+   ['H05W','H05E'].includes(key)?at(this.ally(p,aim)):spot
+  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:spotFx,ally:['H05W','H05E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
     const place=at(v)
     this.after(.245,()=>{
      if(!live(v)||dst(place,v)>55)return
-     this.fx('beam',echo.from,{to:at(v),c:lilac,echo:true})
+     this.fx('beam',echo.from,{to:at(v),c:lilac,echo:true,key:echo.key,source:p.id})
      this.hit(p,v,amount*echo.power,null,'echo')
     },p)
    }
@@ -384,7 +386,7 @@ export class Combat {
   }
   const later=(time,fn)=>this.after(time,fn,p)
   const ring=(o,r,d,c=tint,fn=null,props={})=>{
-   this.fx(ult?'nova':'burst',o,{c,r,flash:ult?.48:.26,shake:ult?1.1:.24,source:p.id,...props})
+   this.fx(ult?'nova':'burst',o,{c,r,flash:ult?.48:.26,shake:ult?1.1:.24,source:p.id,key,...props})
    for(const v of unitsIn(this.mobs,o,r)){
     const ratio=typeof d==='function'?d(v):d
     if(fn)fn(v)
@@ -392,14 +394,14 @@ export class Combat {
    }
   }
   const fan=(r,angle,value,c=tint,fn=null)=>{
-   this.fx('slash',p,{c,r,angle,a,flash:.22,source:p.id,shake:.22})
+   this.fx('slash',p,{c,r,angle,a,flash:.22,source:p.id,key,shake:.22})
    for(const v of unitsIn(this.mobs,p,r))if(dst(p,v)<17||angleDist(a,dir(p,v))<angle){
     if(fn)fn(v)
     hit(v,value)
    }
   }
   const sweep=(from,to,r,fn,c=tint,type='wave')=>{
-   this.fx(type,from,{to:at(to),c,r,flash:.16,source:p.id})
+   this.fx(type,from,{to:at(to),c,r,flash:.16,source:p.id,key})
    const list=this.mobs.filter(v=>live(v)&&ray(v,from,to,v.radius)<r).sort((v,w)=>dst(from,v)-dst(from,w))
    for(const v of list)fn(v)
    return list
@@ -439,11 +441,11 @@ export class Combat {
    const to=step(p,a+Math.PI,4*U)
    this.field('frost',p,24,3,sky,{to})
    this.impel(p,to,4*U,.29,.38);p.a=a;animate(p,'dodge',t,.36)
-   this.fx('rush',here,{to,c:sky,r:16});break
+   this.fx('rush',here,{to,c:sky,r:16,key,source:p.id});break
   }
   case 'H02R':{
    const to=shift(p,aimAt,10*U)
-   this.fx('bolt',here,{to,c:moon,r:9,arch:63,duration:.9,ball:true})
+   this.fx('bolt',here,{to,c:moon,r:9,arch:63,duration:.9,ball:true,key,source:p.id})
    this.field('aim',to,3.25*U,.9,moon)
    later(.9,()=>ring(to,3.25*U,v=>3.2+(dst(v,to)<1.5*U?1.2:0),sky,null,{shake:1.8,flash:.75}))
    break
@@ -465,7 +467,7 @@ export class Combat {
    this.impel(p,spot,8*U,.44,1.74)
    later(.445,()=>ring(p,3.25*U,v=>3.4+(dst(v,p)<1.45*U?.8:0),mint,v=>this.stagger(p,v,30)));break
   case 'H04Q':
-   this.fx('bolt',here,{to:spot,c:sky,r:6,duration:.22})
+   this.fx('bolt',here,{to:spot,c:sky,r:6,duration:.22,key,source:p.id})
    later(.22,()=>ring(spot,3*U,v=>1.55+(dst(v,spot)<1.12*U?.35:0),sky));break
   case 'H04W':
    this.field('vortex',spot,4*U,.6,sky)
@@ -495,7 +497,7 @@ export class Combat {
   case 'H05E':{
    const q=this.ally(p,aim),over=this.heal(p,q,stat.power*1.8),v=closest(this.mobs,q,8*U)
    this.fx('heal',q,{c:moon,r:24})
-   if(v&&over>0){this.fx('beam',q,{to:at(v),c:moon});hit(v,over*.5/stat.power)}
+   if(v&&over>0){this.fx('beam',q,{to:at(v),c:moon,key,source:p.id});hit(v,over*.5/stat.power)}
    break
   }
   case 'H05R':
@@ -515,7 +517,7 @@ export class Combat {
   case 'H06Q':{
    let wolf=this.pets.find(q=>q.owner===p&&q.family==='wolf'&&live(q))
    const to=target?at(target):spot
-   this.fx('rush',wolf||p,{to,c:lilac,r:16})
+   this.fx('rush',wolf||p,{to,c:lilac,r:16,key,source:p.id})
    if(wolf)this.impel(wolf,to,12*U,.21,.46)
    later(.21,()=>ring(to,1.85*U,1.45,lilac,v=>this.stagger(p,v,20,true)))
    break
@@ -530,7 +532,7 @@ export class Combat {
   case 'H06E':{
    let wolf=this.pets.find(q=>q.owner===p&&q.family==='wolf'&&live(q))
    if(wolf){
-    this.fx('rush',p,{to:at(wolf),c:lilac,r:19})
+    this.fx('rush',p,{to:at(wolf),c:lilac,r:19,key,source:p.id})
     if(has(p,'GB03')&&ready(p,'GB03',this.t))p.echo.push({key:'GB03',power:.35,end:t+3,from:here})
     Object.assign(p,at(wolf),{route:null,dash:null,lift:0});Object.assign(wolf,here,{route:null,dash:null,lift:0})
    }else this.impel(p,step(p,a+Math.PI,3*U),3*U,.26)
@@ -538,11 +540,11 @@ export class Combat {
   }
   case 'H07Q':{
    let from=here,to=target,seen=new Set()
-   if(!to){this.fx('bolt',p,{to:spot,c:moon});break}
+   if(!to){this.fx('bolt',p,{to:spot,c:moon,key,source:p.id});break}
    for(let i=0;i<3;i++){
     if(!to)break
     const src=from,dest=to
-    later(.16*i,()=>{this.fx('bolt',src,{to:at(dest),c:moon,duration:.16});hit(dest,i===0?1.35:.7)})
+    later(.16*i,()=>{this.fx('bolt',src,{to:at(dest),c:moon,duration:.16,key,source:p.id});hit(dest,i===0?1.35:.7)})
     seen.add(dest);from=at(dest)
     to=closest(this.mobs,dest,5*U,v=>!seen.has(v))
     if(!to&&i<2){
@@ -625,7 +627,7 @@ export class Combat {
    this.chase(q,target,94,dt,target.radius+13)
    if(inside(target,q,22)&&q.attackAt<=this.t){
     q.a=dir(q,target);animate(q,'attack',this.t,.44);q.attackAt=this.t+1.5
-    this.hit(p,target,.48);this.fx('slash',q,{a:q.a,angle:.91,c:lilac,r:20})
+    this.hit(p,target,.48);this.fx('slash',q,{a:q.a,angle:.91,c:lilac,r:20,key:'H06P',source:p.id})
    }
   }else{
    if(dst(q,p)>218){Object.assign(q,at(p));q.speed=0}

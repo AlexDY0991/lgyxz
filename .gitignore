@@ -6,4 +6,5 @@ qa/cap-*
 qa/render-profile-*
 qa/test*.jpg
 qa/grid*.jpg
+review-site/
 build/

@@ -21,3 +21,7 @@ if(!process.argv.includes('--fast')){
  fs.writeFileSync('build/龙哥英雄传-直接游玩.html',template.replace('<!-- GAME_SOURCE -->',()=>body))
  console.log('离线版本已嵌入 '+names.length+' 份本地绘制资源')
 }
+if(!process.argv.includes('--fast')&&!process.argv.includes('--web-only')&&fs.existsSync('server.mjs')){
+ const {buildStamp}=await import('./tools/revision.mjs')
+ fs.writeFileSync('build/revision.json',JSON.stringify(buildStamp(process.cwd()),null,2)+'\n')
+}

@@ -1,3 +1,4 @@
+import {drawDemo} from './demo.js'
 import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
@@ -5,8 +6,8 @@ import {clamp,heroes} from '../core.js'
 import {active} from '../loot.js'
 const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',wish:'wishes',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',confirm:'confirm',story:'story',victory:'victory',settings:'settings'}
 export class UI extends Panels {
- get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal}
- get paused(){return !this.app.online&&!this.inGame}
+ get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
+ get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
  refresh(){this.areas=[];this.tip=null;this.focusId='';this.tab=false;this.app.release?.()}
  present(screen){
   this.screen=screen;this.panel='';this.trail=[];this.refresh()
@@ -85,6 +86,7 @@ export class UI extends Panels {
  }
  key(code){
   if(this.app.modal)return false
+  if(this.app.demo){this.app.demoKey(code);return true}
   if(code==='Escape'){this.back();return true}
   const home=this.screen==='home',pick=this.screen==='choose'||this.screen==='change',left=code==='ArrowLeft',right=code==='ArrowRight'
   if(pick&&!this.panel&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){
@@ -93,7 +95,7 @@ export class UI extends Panels {
   }
   if(pick&&!this.panel&&/^Digit[1-7]$/.test(code)){this.select=Number(code.slice(-1));return true}
   if(home&&!this.panel&&['ArrowUp','ArrowDown','Tab'].includes(code)){
-   const ids=['venture','trial','online','journal','settings','sound','full','manage']
+   const ids=['venture','trial','online','demo','journal','settings','sound','full','manage']
    let i=ids.indexOf(this.focusId)
    this.focusId=ids[(i+(code==='ArrowUp'?ids.length-1:1))%ids.length]
    return true
@@ -127,6 +129,7 @@ export class UI extends Panels {
   else if(this.screen==='choose'||this.screen==='change')this.selectScreen()
   else if(this.screen==='loading')this.loading()
   else if(this.screen==='play'){
+   if(this.app.demo){drawDemo(this,this.app.demo);this.tipDraw();return}
    this.hud()
    if(!this.hidden&&!this.panel){
     const dt=this.time-this.startTime

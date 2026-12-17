@@ -1,0 +1,122 @@
+/**
+ * Replays run in an isolated Game, with the real damage and casting code.
+ * No browser storage, no room connection and no permanent rewards.
+ */
+import {Game,frameDt} from './game.js'
+import {heroes,learned,skills,dir,step,seedRng} from './core.js'
+import {createProfile} from './loot.js'
+
+export const decks=heroes.map(h=>[h.passiveSkill,...h.skills].map(sk=>sk.id))
+decks.push(learned.map(s=>s.id))
+export const reels=decks.flat()
+const hold={H01P:3,H01W:3.3,H01R:6.56,H02P:5.42,H02R:3.25,H02E:4,H04E:4,H05P:4.6,H05R:6.24,
+ H05W:5.61,H06W:4.56,H06P:4.2,H06R:7.21,H07P:4.5,H07W:4.3,H07R:7.05,F01:3.44,F02:2.89,F03:5.68,B04:3.36}
+const ages={H01P:.96,H01Q:.32,H01W:.55,H01E:.19,H01R:.49,H02P:3.76,H02Q:.2,H02W:1,H02E:.17,H02R:.47,
+ H03P:.76,H03Q:.39,H03W:.27,H03E:.2,H03R:.65,H04P:.39,H04Q:.43,H04W:.32,H04E:.62,H04R:.31,H05P:2.55,H05Q:.14,H05W:.4,H05E:.46,H05R:.94,
+ H06P:.82,H06Q:.32,H06W:.51,H06E:.15,H06R:.57,H07P:2.87,H07Q:.29,H07W:.43,H07E:.36,H07R:.57,F01:.47,F02:.36,F03:.48,F04:.39,
+ B01:.49,B02:.95,B03:.28,B04:.86}
+const temp={F01:1,F02:7,F03:5,F04:4,B01:3,B02:2,B03:4,B04:6}
+const close=['H01P','H01W','H03P','H03W','H03Q','H01Q','F01','F02','H01R','H07R','H04E','H05W']
+export class Playbill{
+ constructor(key){
+  this.paused=false;this.slow=1;this.clean=false;this.reset(key)
+ }
+ reset(key=this.key){
+  this.key=reels.includes(key)?key:'H01R'
+  key=this.key
+  const group=this.group=decks.findIndex(l=>l.includes(key))
+  const hero=group===7?temp[key]:group+1
+  this.page=decks[group];this.index=this.page.indexOf(key)
+  this.info=skills[key];this.hero=hero
+  this.duration=hold[key]||2.68
+  this.highlight=.39+ages[key];this.elapsed=0;this.bank=0;this.paused=false
+  this.clean=false;this.raised=false
+  const world=this.world=new Game({rng:seedRng(948)}),p=this.actor=world.join(createProfile(hero,true))
+  p.scene.leave(p)
+  const b=world.scene(7)
+  const range=close.includes(key)?(key==='H01P'?24:44):key==='H02P'?119:key==='H07P'?190:
+   ['H02R','H02Q','H04R','H05Q','B03'].includes(key)?116:key==='B01'?72:83
+  const actor={x:441-range*.44,y:294+range*.163}
+  b.enter(p,actor)
+  b.clear=true
+  b.mobs=[];b.pets=[]
+  const origin=2.14,aim=step(p,origin,range)
+  const add=(d,a)=>{
+   const v=b.spawn('dummy',step(aim,a,d),'training')
+   v.a=dir(v,p);v.attackAt=Number.MAX_VALUE;return v
+  }
+  const v=add(0,0)
+  if(!['H01P','H03P','H03W','H05P','H06P','H02P'].includes(key)){
+   const narrow=key==='H02Q'?16:24
+   add(narrow,origin+1.54);add(narrow,origin-1.54)
+  }
+  if(hero===6)b.pet(p,'wolf',step(p,1.15,24))
+  p.a=dir(p,v);p.invuln=0;p.hp=p.mhp*.64
+  p.attackAt=Number.MAX_VALUE;p.mail=[]
+  this.focus={x:key==='H07R'?426:441,y:292,dx:0,dy:
+   key==='B04'?-28:['H02R','H02P','H05R'].includes(key)?-15:key==='H07R'?14:2}
+  this.width=['B04','H07R','H04R'].includes(key)?393:349
+  const slot=['Q','W','E','R'].indexOf(key[3])
+  const i=slot>=0?slot:(key==='B04'?3:1)
+  if(!key.endsWith('P'))p.book[i]=key
+  const cast=n=>world.send(p,{op:'cast',i:n,x:v.x,y:v.y,manual:true})
+  const strike=()=>{p.attackAt=0;b.basic(p,v);p.attackAt=Number.MAX_VALUE}
+  const incoming=()=>{
+   b.fx('slash',v,{a:dir(v,p),r:42,angle:.78,c:'#ff7639'})
+   v.dummy=false;b.hurt(p,v,.12);v.dummy=true
+  }
+  const after=(sec,fn)=>b.after(.39+sec,fn,p)
+  const show=()=>{this.raised=true}
+  after(0,show)
+  if(!key.endsWith('P'))after(0,()=>cast(i))
+  switch(key){
+  case 'H01P':
+   after(0,()=>cast(1));after(.42,incoming);after(.78,strike);break
+  case 'H01W':case 'F01':after(.6,incoming);break
+  case 'H03W':after(.46,incoming);break
+  case 'H02P':case 'H05P':
+   for(let j=0;j<3;j++)after(j*1.1,strike)
+   if(hero===2)after(3.3,()=>cast(3))
+   break
+  case 'H03P':
+   after(0,()=>b.dodge(p,step(p,origin+.59,41)));after(.13,incoming);after(.52,()=>cast(0));break
+  case 'H04P':after(0,()=>cast(0));break
+  case 'H06P':after(0,()=>{p.target=v.id});break
+  case 'H07P':
+   after(0,()=>{p.route=b.grid.path(p,v)})
+   after(2.55,()=>{p.route=null;cast(0)})
+   break
+  case 'H02W':case 'B02':after(.8,()=>cast(0));break
+  }
+  world.flush()
+ }
+ get time(){return this.world.time}
+ change(step){this.reset(reels[(reels.indexOf(this.key)+reels.length+step)%reels.length])}
+ choose(group){
+  const page=decks[(group+8)%8]
+  this.reset(page[Math.min(page.length-1,this.index)])
+ }
+ command(code){
+  switch(code){
+  case 'ArrowLeft':this.change(-1);break
+  case 'ArrowRight':this.change(1);break
+  case 'ArrowUp':this.choose(this.group-1);break
+  case 'ArrowDown':this.choose(this.group+1);break
+  case 'Space':this.paused=!this.paused;break
+  case 'KeyX':this.slow=this.slow===1?.42:1;break
+  case 'KeyH':this.clean=!this.clean;break
+  case 'KeyR':case 'Enter':this.reset();break
+  default:if(/^Digit[1-8]$/.test(code))this.choose(+code.slice(-1)-1)
+  }
+ }
+ advance(dt){
+  this.elapsed+=dt
+  this.bank+=dt
+  while(this.bank>=frameDt){this.bank-=frameDt;this.world.tick()}
+  const f=this.world.snapshot(this.actor)
+  f.points=[];f.interact=null;f.objective=null
+  f.units.forEach(u=>{if(u.dummy){u.aggressive=false;u.name='演武甲胄'}})
+  this.world.flush()
+  return f
+ }
+}

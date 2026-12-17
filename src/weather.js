@@ -3,6 +3,7 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {SpellLayer} from './sorcery.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random
@@ -12,12 +13,13 @@ const life={number:1.04,hit:.26,cast:.32,slash:.35,bolt:.324,beam:.34,burst:.48,
 export class Details {
  constructor(canvas){
   this.canvas=canvas;this.g=canvas.getContext('2d')
+  this.spells=new SpellLayer()
   this.floor=makeCanvas(1024,640);this.f=this.floor.getContext('2d')
   this.time=0;this.dpr=1;this.particles=[];this.fx=[];this.stride=new Map()
   this.hidden=false;this.reduced=false;this.W=1280;this.H=720
  }
  reset(z){
-  this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
+  this.spells.clear();this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
   const r=seedRng(z.id+395)
   this.air=Array.from({length:228},()=>({x:r(),y:r(),z:.18+r()*.82,t:r()*tau,s:r()}))
  }
@@ -38,6 +40,7 @@ export class Details {
  }
  event(o){
   if(!o.type||!Number.isFinite(o.x)||!Number.isFinite(o.y))return
+  if(this.spells.add(o))return
   const duration=o.duration||life[o.type]||.42,c=o.c||GOLD
   if(o.type==='number'&&this.hideText)return
   const recent=o.type==='number'?this.fx.filter(a=>a.type==='number'&&a.who===o.who&&a.t<.4).length:0
@@ -73,6 +76,7 @@ export class Details {
    g.restore()
   }
   for(const x of frame.fields||[])this.field(x,g,frame.t)
+  this.spells.draw(this,g,true)
   for(const x of frame.threats||[])this.warning(x,g,frame.t)
   for(const u of frame.units){
    if(u.dead||u.gone)continue
@@ -258,6 +262,7 @@ export class Details {
    }
   }
   for(const v of this.fx)if(v.type!=='number'){this.visual(g,v);v.t+=dt}
+  this.spells.draw(this,g,false,dt)
   this.advanceParticles(g,dt);g.restore()
   if(!this.hidden)this.names(g)
   for(const v of this.fx)if(v.type==='number'){
@@ -277,15 +282,6 @@ export class Details {
    grd.addColorStop(0,shade(c,0));grd.addColorStop(1,shade(c,u.invuln?.13:.248))
    dot(g,0,0,r,grd)
    for(let j=0;j<3;j++)arc(g,r*(.98+j*.023),shade(c,.48),1.0,h+j*2.09,h+j*2.09+.917)
-   g.restore()
-  }
-  if(u.wings)for(let d of [-1,1]){
-   g.save();g.translate(x,y);g.scale(s*d,s)
-   for(let j=0;j<7;j++){
-    const k=1-j*.104
-    poly(g,[1,-3,13*k,-6*k,27*k,(-19+sin(4*h))*k+j*1.5,18*k,-5*k+j*1.15,6,1+j*.72],shade(GOLD,.16))
-    line(g,[1,-3,13*k,-6*k,27*k,-19*k+j*1.5],shade(GOLD,.69),.225)
-   }
    g.restore()
   }
   if(u.chorus)glowAt(g,GOLD,x,y-4*s,11*s,.21)

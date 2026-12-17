@@ -67,20 +67,20 @@ export class Door {
  }
  lobby(){
   if(globalThis.CATALOG_PREVIEW){
-   this.dialog('当前为私有审查版','<p>这里可体验单机冒险、满级试炼和随行演练。好友联机需要所有人访问同一个独立游戏服务器。</p><p>请在完整工程中运行启动脚本，或查看服务端源码和部署说明。</p><a class="btn go" href="/#code/README.md" target="_blank" rel="noopener">查看联机说明</a>')
+   this.dialog('网页审查版','<p>这里可体验单机冒险、满级试炼和随行演练。好友联机需要所有人访问同一个独立游戏服务器。</p><p>请在完整工程中运行启动脚本，或查看服务端源码和部署说明。</p><a class="btn go" href="/#code/README.md" target="_blank" rel="noopener">查看联机说明</a>')
    return
   }
   if(this.local){
-   this.dialog('好友联机','<p>单文件版支持离线冒险与随行演练。真人组队需要连接游戏房主。</p><p>本机开房请先运行完整工程内的「启动游戏.command」。也可以在浏览器里直接打开朋友的邀请链接。</p><a class="btn go" href="http://127.0.0.1:43971/#lobby" target="_blank" rel="noopener">打开本机联机入口</a><p>本地单人存档与联机账号分开保存。</p>')
+   this.dialog('好友联机','<p>单文件版支持离线冒险与随行演练。真人组队需要连接游戏房主。</p><p>本机开房请先运行完整工程内的「启动游戏.command」。也可以在浏览器里直接打开朋友的邀请链接。</p><a class="btn go" href="http://127.0.0.1:43971/#lobby" target="_blank" rel="noopener">打开本机联机入口</a><p>本地单人存档与联机进度分开保存。</p>')
    return
   }
   const choice=this.invitation,remember=this.vault.get('last')||{}
   this.dialog('好友联机',
-   '<p>首次进入会创建账号，回来时自动读取。每个房间最多七人。满级试炼与 1 级冒险进度分开保存。</p>'+
+   '<p>无需注册或登录，进度自动绑定当前浏览器。每个房间最多七人。满级试炼与 1 级冒险进度分开保存。</p>'+
    '<div class="rows"><label>称呼（可留空）<input type="text" id="nick" placeholder="默认使用英雄名" maxlength="9"></label>'+
    '<label>进度<select id="mode"><option value="adventure">冒险 · 1 级起</option><option value="trial">试炼 · 20 级起</option></select></label></div>'+
    '<label>好友房间码<input id="room" autocomplete="off" placeholder="留空新建，或输入六位房间码" maxlength="6" autocapitalize="characters" spellcheck="false"></label>'+
-   '<details><summary>换设备登录或恢复账号</summary><label>个人登录密钥<input type="password" id="key" autocomplete="off" placeholder="新设备上粘贴 LG- 开头的密钥"></label><p>密钥等同密码，请单独保管。加入朋友的房间只需房间码。个人密钥仅适用于同一台游戏服务器。</p></details>'+
+   '<details><summary>换设备或恢复联机进度</summary><label>进度恢复密钥<input type="password" id="key" autocomplete="off" placeholder="新设备上粘贴 LG- 开头的密钥"></label><p>密钥等同密码，请单独保管。加入朋友的房间只需房间码。个人密钥仅适用于同一台游戏服务器。</p></details>'+
    '<p id="netdesc"></p>',()=>{
     const nick=$('nick').value.trim().slice(0,9),room=$('room').value.trim().toUpperCase()
     const trial=$('mode').value==='trial',other=$('key').value.trim()
@@ -103,7 +103,7 @@ export class Door {
  }
  accountKey(){
   if(!this.online)return
-  this.dialog('个人登录密钥','<p>换设备时，打开同一个游戏服务器的好友联机，展开「换设备登录」，粘贴以下密钥。请勿把它发给队友。</p><label>只在此设备上显示<input readonly class="key" id="secret" type="password" autocomplete="off"></label><button type="button" id="reveal">显示或隐藏</button>',async()=>{
+  this.dialog('进度恢复密钥','<p>换设备时，打开同一个游戏服务器的好友联机，展开「换设备或恢复联机进度」，粘贴以下密钥。请勿把它发给队友。</p><label>只在此设备上显示<input readonly class="key" id="secret" type="password" autocomplete="off"></label><button type="button" id="reveal">显示或隐藏</button>',async()=>{
    const a=$('secret')
    if(await copy(a.value))this.say('已复制个人密钥，请妥善保管。')
    else{a.type='text';a.focus();a.select();this.say('请用系统复制快捷键保存密钥。')}
@@ -122,7 +122,7 @@ export class Door {
   },'复制地址')
   $('what').textContent=(c.trial?'满级试炼':'冒险')+'房间  '+this.room+'。在同一台服务器上打开链接，或选择相同模式并输入房间码。'
   $('invite-link').value=url
-  $('sharemsg').textContent=loop?'现在仅限本机。和朋友在同一网络玩，请从完整工程运行局域网启动脚本，使用它给出的地址。':'链接只包含房间码。每位玩家使用自己的浏览器登录并选人。'
+  $('sharemsg').textContent=loop?'现在仅限本机。和朋友在同一网络玩，请从完整工程运行局域网启动脚本，使用它给出的地址。':'链接只包含房间码。每位玩家从自己的浏览器进入并选人。'
  }
  exportSave(){
   if(!this.actor)return
@@ -134,7 +134,7 @@ export class Door {
  manage(){
   const p=this.saved(false),q=this.saved(true)
   const line=t=>t?heroes[t.hero-1].name+' · '+level(t)+' 级':'尚未开始'
-  this.dialog('本地存档','<p>游戏自动保存到当前浏览器。移动单文件、换浏览器或清理网站数据前，请导出存档。联机账号使用独立密钥。</p>'+
+  this.dialog('本地存档','<p>游戏自动保存到当前浏览器。移动单文件、换浏览器或清理网站数据前，请导出存档。联机进度使用独立密钥。</p>'+
    '<div class="rows"><button type="button" id="saveA">导出冒险</button><button type="button" id="saveB">导出试炼</button></div>'+
    '<p id="save-info"></p><label>导入本地存档<input id="import" type="file" accept=".json,application/json"></label>',async()=>{
     try{
