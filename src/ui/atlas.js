@@ -4,7 +4,7 @@ import {heroes,skills,learned,clamp,lerp} from '../core.js'
 import {level} from '../loot.js'
 export const spellButtons=(input)=>input==='mouse'?['Q','W','E','R']:['Q','E','R','T']
 export function skillHelp(s,kind=''){
- return {title:s.name,icon:s.icon,line:kind+(s.slot==='被动'?'专属被动':s.cd+' 秒冷却'),detail:s.detail,note:'机制参考  '+s.ref?.label}
+ return {title:s.name,icon:s.icon,line:kind+(s.slot==='被动'?'专属被动':s.cd+' 秒冷却'),detail:s.detail}
 }
 export class Atlas extends Base {
  paintedTitle(label,cx,cy,size){

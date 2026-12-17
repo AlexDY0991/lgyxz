@@ -233,8 +233,7 @@ export class Sheets extends HUD {
   this.artIcon(s.icon,b,y+103,66,gold)
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
-  this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,4)
-  this.text('机制参考   '+s.ref.label,b,y+307,14.5,antique,'left',ui,400,0,rw)
+  this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
   const progress=!p.learn.includes(s.id)&&['F02','F03'].includes(s.id)?'   ·   已遇 '+p.fix[Number(s.id.at(-1))-1]+' / 4':''
   this.text(s.loc?s.loc+'  ·  '+s.enemy:'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
   this.text(s.drop?s.drop+progress:s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)

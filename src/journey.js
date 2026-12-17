@@ -690,13 +690,16 @@ export class Journey extends Encounters {
    if(a.dummy||!a.aggro&&!a.player||a.cast||a.dash)continue
    for(let j=0;j<actors.length;j++){
     const b=actors[j]
-    if(i===j||b.dash||a.player&&!a.bot)continue
+    // Human players are only nudged apart from each other, so a party
+    // standing on one spot fans out instead of rendering as one body.
+    const human=a.player&&!a.bot
+    if(i===j||b.dash||human&&!b.player)continue
     const dx=a.x-b.x,dy=a.y-b.y
     const r=(a.player===b.player?.92:.74)*(a.radius+b.radius)
     if(Math.abs(dx)>r||Math.abs(dy)>r*S)continue
     const d=dst(a,b)
     if(d<r){
-     const force=Math.min(1.7,(r-d)*.29)
+     const force=Math.min(human?.5:1.7,(r-d)*(human?.16:.29))
      if(d>.01)this.grid.move(a,dx/d*force,dy/d*force)
      else this.grid.move(a,i%2?1.1:-1,-.5)
     }
