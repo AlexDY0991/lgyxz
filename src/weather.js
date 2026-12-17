@@ -43,6 +43,16 @@ export class Details {
   if(this.spells.add(o))return
   const duration=o.duration||life[o.type]||.42,c=o.c||GOLD
   if(o.type==='number'&&this.hideText)return
+  // Rapid hits from one source on one target fold into a single growing
+  // number instead of a stack of small ones.
+  if(o.type==='number'&&o.source!=null&&/^\d+$/.test(o.text)){
+   const a=this.fx.find(q=>q.type==='number'&&q.who===o.who&&q.source===o.source&&q.t<.22&&/^\d+$/.test(q.text))
+   if(a){
+    a.text=String(+a.text+ +o.text);a.t=Math.min(a.t,.04);a.bump=1
+    if(o.style==='crit'){a.style='crit';a.c=o.c}
+    return
+   }
+  }
   const recent=o.type==='number'?this.fx.filter(a=>a.type==='number'&&a.who===o.who&&a.t<.4).length:0
   this.fx.push({...o,c,t:0,duration,seed:rnd(),shift:recent%3*.62,dx:rnd()*9-4.5})
   if(this.fx.length>148)this.fx.shift()
@@ -397,7 +407,7 @@ export class Details {
   const [x,y]=this.screen(e)
   if(x<-45||x>this.W+45||y<-65||y>this.H+145)return
   const word=e.style==='word',critical=e.style==='crit'
-  const size=clamp(this.W/113,12,16)*(critical?1.35:word?1.05:.99)*(1+.28*sin(px(f/.43)*PI))
+  const size=clamp(this.W/113,12,16)*(critical?1.7:word?1.05:.99)*(1+(critical?.5:.28)*sin(px(f/.43)*PI))*(e.bump?1.08:1)
   g.save();g.globalAlpha=px((1-f)*2.27)
   g.font='600 '+size+'px '+(word?uiFace:'"Avenir Next",Georgia,serif');g.textAlign='center'
   g.shadowColor='#0c0703';g.shadowBlur=4;g.shadowOffsetY=1

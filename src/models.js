@@ -810,13 +810,18 @@ export function makeActor(type){
   gait+=dt*(9.4+Math.min(1.4,speed/58)*3.3)*move
   const breathing=Math.sin(sec*2.36),stride=Math.sin(gait)*move
   const windup=action==='wind'?Math.sin(half*phase):0,punch=phase>0?Math.sin(PI*phase):0
-  let swing=['attack','Q','E','R','shot','slam'].includes(action)?punch:0
+  // Basic swings: a short pull-back, a fast strike and a slower settle read
+  // as a hit; the symmetric bell used by skills reads as a wave.
+  const combo=action==='attack2'?2:action==='attack3'?3:action==='attack'?1:0
+  const crack=phase<=0||phase>=1?0:phase<.3?-.42*Math.sin(half*phase/.3):phase<.44?-.42+1.52*Math.sin(half*(phase-.3)/.14):1.1-1.1*Math.pow((phase-.44)/.56,.8)
+  let swing=combo?crack:['Q','E','R','shot','slam'].includes(action)?punch:0
   const block=action==='W'||action==='guard'?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
   const isArcher=type===2
   loss=damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
   hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
-  ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash,.25*stride+.81*windup-.96*swing+.34*block,-.049*stride-.048*turn)
+  ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash+(combo===3?.34*swing:0),.25*stride+.81*windup-(combo===2?-.78:.96)*swing+.34*block,-.049*stride-.048*turn)
+  if(combo===3)hips.position.y-=.07*Math.max(0,swing)
   if(swim){
    const flight=type==='whale'?sec*1.65+move*.28:sec*3.85+move*1.91
    hips.position.y+=Math.sin(flight)*.077

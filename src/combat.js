@@ -55,7 +55,7 @@ export function rest(p,t,clear=false){
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,wolfAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,potion:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
-  flash:0,slowUntil:0,stagger:0,shell:0,mark:0})
+  flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9})
  if(clear)p.cool={}
 }
 const shift=(unit,target,d)=>dst(unit,target)<=d?at(target):step(unit,dir(unit,target),d)
@@ -188,7 +188,7 @@ export class Combat {
   this.fx('burst',where,{r,c,flash:.21})
   for(let v of unitsIn(this.mobs,where,r))if(!filter||filter(v))this.hit(p,v,ratio)
  }
- hit(p,v,ratio,ctx=null,kind='proc'){
+ hit(p,v,ratio,ctx=null,kind='proc',heavy=false){
   if(!live(v)||v.invuln>this.t||p.scene!==this||!live(p)||ratio<=0)return
   const first=ctx&&!ctx.seen.has(v.id),direct=!!ctx||kind==='basic'
   const broken=v.stagger>this.t
@@ -200,7 +200,14 @@ export class Combat {
    v.threat.set(p.id,(v.threat.get(p.id)||0)+amount)
    v.tags.set(p.id,this.t)
   }
-  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:14,source:p.id,key:ctx?.key,crit:kind==='crit',a:dir(p,v)})
+  const a=dir(p,v)
+  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
+  // Direct hits shove ordinary foes back a little; elites barely, bosses not
+  // at all, and nothing is moved out of its own wind-up.
+  if(direct&&!v.boss&&!v.dummy&&!v.cast&&!v.dash&&v.hp>0){
+   const k=(heavy?6.5:ctx?3.8:2.2)*(v.elite?.3:1)
+   this.grid.move(v,Math.sin(a)*k,Math.cos(a)*k*S)
+  }
   this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:ctx?.ult||kind==='crit'?'crit':'',source:p.id})
   if(v.dummy)v.hp=v.mhp
   if(first)ctx.seen.add(v.id)
@@ -297,15 +304,20 @@ export class Combat {
   p.a=dir(p,v)
   const ranged=p.stat.reach>=6,c=playerColor(p)
   const crit=this.rng()<p.stat.crit
-  animate(p,ranged?'shot':'attack',this.t,.46)
-  p.attackAt=this.t+1
+  // Melee chains three swings; the third is a heavier finisher with a longer
+  // recovery. Ranged fires a steady stream. Both stay near the old 0.7/s.
+  const swing=ranged?0:p.comboAt>this.t-1.3?p.combo%3+1:1
+  const heavy=swing===3
+  p.combo=swing;p.comboAt=this.t
+  animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,ranged?.42:heavy?.5:.38)
+  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)
   p.target=v.id
   const span=dst(p,v)
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
-  else this.fx('slash',p,{r:Math.min(span+10,46),a:p.a,angle:.97,c,source:p.id,basic:p.hero})
-  this.after(ranged?span/475+.05:.125,()=>{
+  else this.after(heavy?.12:.06,()=>this.fx('slash',p,{r:Math.min(span+10,heavy?54:46),a:p.a,angle:heavy?1.25:.97,c,source:p.id,basic:p.hero,heavy,flip:swing===2}),p)
+  this.after(ranged?span/475+.05:heavy?.2:.13,()=>{
    if(!live(v))return
-   this.hit(p,v,.70*(crit?1.5:1),null,crit?'crit':'basic')
+   this.hit(p,v,(ranged?.56:heavy?.66:.42)*(crit?1.5:1),null,crit?'crit':'basic',heavy)
    if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,.8,fire);this.heal(p,p,p.mhp*.05)}
    if(p.state.roots){p.state.roots=false;this.heal(p,p,p.mhp*.04)}
    if(p.hero===2&&span>=6*U&&p.stack<3){

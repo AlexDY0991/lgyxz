@@ -158,7 +158,7 @@ export class Theatre{
   guide.frustumCulled=false;guide.renderOrder=-10;this.scene.add(guide)
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
   this.ready=Promise.all(tags.map(loadT)).then(arr=>setFabric(arr))
-  this.clock=0;this.tremor=0;this.W=1280;this.H=720
+  this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.stop=0;this.stopFree=0;this.held=null
  }
  resize(W,H,dpr=1,q='high'){
   this.W=W;this.H=H;this.quality=q
@@ -205,10 +205,27 @@ export class Theatre{
    this.spark.color.set(e.c||'#ffd39c');this.spark.position.set(e.x/U,.9,e.y/(S*U))
   }
   if(e.shake&&this.shake!==false)this.tremor=Math.max(this.tremor,e.shake)
+  if(e.type==='hit'&&e.who!=null&&e.a!=null)this.kicks.set(e.who,{t:this.clock,a:e.a,m:e.heavy?1.6:e.crit?1.3:1})
+  // Hitstop: only for blows the local player lands, so a full party does not
+  // stutter everyone's screen. Short, capped, and never back to back.
+  if(this.me!=null&&this.shake!==false){
+   let hold=0
+   if(e.type==='hit'&&e.source===this.me)hold=e.heavy?.075:e.crit?.06:.035
+   if(e.type==='death'&&e.big)hold=.12
+   if(hold&&this.clock>=this.stopFree){
+    this.stop=Math.max(this.stop,hold);this.stopFree=this.clock+hold+.09
+    if(e.heavy||e.crit)this.tremor=Math.max(this.tremor,e.heavy?.55:.32)
+   }
+  }
   this.detail.event(e)
  }
  draw(frame,focus,dt=1/60,snap=false){
   if(!this.zone)return
+  this.me=frame.me?.id
+  // While a hitstop holds, keep showing the frame it started on and let time
+  // crawl; afterwards the live frame resumes.
+  if(this.stop>0){this.stop-=dt;frame=this.held||frame;dt*=.07}
+  else this.held=frame
   this.clock+=dt;this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap)
   let best=null,p=1e8
   for(let q of this.zone.fire||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}
@@ -232,6 +249,17 @@ export class Theatre{
    }
    a.group.visible=true
    a.group.position.set(e.x/U,.005,e.y/(U*S))
+   const kick=this.kicks.get(e.id)
+   if(kick){
+    const age=this.clock-kick.t,span=.2
+    if(age>span||e.dead)this.kicks.delete(e.id)
+    else{
+     // Recoil away from the blow: big for ordinary foes, slight for elites,
+     // none for bosses (they only flash).
+     const m=kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*(1-age/span)**2*.34
+     a.group.position.x+=Math.sin(kick.a)*m;a.group.position.z+=Math.cos(kick.a)*m
+    }
+   }
    a.group.scale.setScalar(e.scale||1)
    a.space.position.y=e.lift||0
    a.pose(e.a||0,e.speed||0,this.clock+e.id*.07,dt,e.pose||'',e.phase||0,e.dead,e.dye||0)

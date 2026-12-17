@@ -111,7 +111,9 @@ export class Journey extends Encounters {
  kill(e,attacker){
   if(e.dead)return
   this.cancel(e);e.dead=true;e.hp=0;e.deadAt=this.t;e.speed=0
-  this.fx('death',e,{who:e.id,c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
+  // The killing blow throws ordinary foes back before they fall.
+  if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
+  this.fx('death',e,{who:e.id,big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(e===this.boss){this.victory();return}
   const z=this.z
   if(e.kind==='thorn')this.openRoot()

@@ -196,7 +196,7 @@ function erupt(g,e,P,k,low){
 
 function slash(g,e,P,k,t,floor,low){
  const R=e.r,a=PI*.5-e.a,jab=e.key==='H03Q',bell=e.key==='F04'||e.key==='H07E'
- const sgn=jab&&e.salt%2?-1:1
+ const sgn=jab&&e.salt%2||e.flip?-1:1
  const span=e.angle||1,fin=out(px(k*(bell?1.37:1.65)))
  const pos=a-sgn*span+sgn*span*2*fin,len=sgn*span*2*fin
  const fadeout=peak(k,.08,.41),z=e.salt
@@ -221,7 +221,7 @@ function slash(g,e,P,k,t,floor,low){
   g.restore();return
  }
  fade(g,fadeout)
- const edge=e.basic?.092:jab?.124:.164
+ const edge=e.basic?e.heavy?.15:.092:jab?.124:.164
  if(!low&&!e.basic)for(let i=0;i<16;i++){
   const b=pos-len*r(z+i*17),x=radius*cos(b),y=radius*sin(b)
   plume(g,x,y,16+R*.23,8+R*.184,b+PI/2+t*.28,i,P[0],.62*(1-k))
