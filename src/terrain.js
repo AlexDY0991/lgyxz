@@ -7,6 +7,7 @@ import * as T from 'three'
 import { S, U, MW, MH, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
+import { loadBodies } from './bodies.js'
 import { Details } from './weather.js'
 import { Fixtures } from './props.js'
 import { Covers,coverShader } from './covers.js'
@@ -160,7 +161,7 @@ export class Theatre{
   }))
   guide.frustumCulled=false;guide.renderOrder=-10;this.scene.add(guide)
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
-  this.ready=Promise.all(tags.map(loadT)).then(arr=>setFabric(arr))
+  this.ready=Promise.all([Promise.all(tags.map(loadT)).then(arr=>setFabric(arr)),loadBodies().catch(()=>{})])
   this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.stop=0;this.stopFree=0;this.held=null
  }
  resize(W,H,dpr=1,q='high'){

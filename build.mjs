@@ -16,6 +16,7 @@ if(!process.argv.includes('--web-only')&&fs.existsSync('server.mjs')){
 if(!process.argv.includes('--fast')){
  const names=fs.readdirSync('public').filter(f=>/^[a-zA-Z0-9]+\.webp$/.test(f)).sort()
  const files=Object.fromEntries(names.map(n=>[n.slice(0,-5),'data:image/webp;base64,'+fs.readFileSync('public/'+n).toString('base64')]))
+for(const n of fs.existsSync('public/models')?fs.readdirSync('public/models').filter(f=>/^[a-zA-Z0-9]+\.glb$/.test(f)):[])files['model:'+n.slice(0,-4)]='data:model/gltf-binary;base64,'+fs.readFileSync('public/models/'+n).toString('base64')
  const code=fs.readFileSync('build/game.js','utf8').replace(/<\/script/gi,'<\\/script')
  const body='<script>globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code+'</script>'
  fs.writeFileSync('build/龙哥英雄传-直接游玩.html',template.replace('<!-- GAME_SOURCE -->',()=>body))

@@ -7,6 +7,7 @@ import {forgedSurface} from './surface.js'
  */
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { bodyFor, joints, skin } from './bodies.js'
 const v=(...a)=>new T.Vector3(...a), col=c=>new T.Color(c), PI=Math.PI, half=PI/2
 const z=[0,0,0], whiteGold=0xf4d79a, gilt=0x916636, darkgold=0x76512d, black=0x17151b, steel=0x565765, silver=0xadb0ac, raw=0x2f2021
 const palettes=[null,
@@ -61,13 +62,14 @@ function extrude(b,c,points,thick,pos,rot=z,k='metal',edge=.008){
 }
 function part(p,x,y,h=0){return[p[0]+x,p[1]+y,p[2]+h]}
 function tip(b,c,A,B,C,r,k='metal'){link(b,c,A,B,r,r*.65,k);link(b,c,B,C,r*.69,.001,k)}
-function freezeParts(root){
+function freezeParts(root,keep=null){
  root.updateMatrixWorld(true)
  const bones=[],pieces=[],erase=[]
  root.traverse(o=>{
   if(o.isBone)bones.push(o)
   if(!o.isMesh)return
   erase.push(o)
+  if(keep&&!keep(o))return
   const g=o.geometry;g.applyMatrix4(o.matrixWorld)
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   const m=g.attributes.position.count,c=col(o.userData.c),colors=new Float32Array(m*3),typ=new Float32Array(m),ind=new Uint16Array(m*4),weights=new Float32Array(m*4),bi=bones.indexOf(o.parent)
@@ -311,7 +313,23 @@ function trinket(b,h,t,g){
   for(const s of [-1,1])tip(b,t,[0,.374,0],[.104*s,.471,0],[.142*s,.623,0],.019)
  }
 }
-function makeHuman(h){
+const heldBones=new Set(['heldL','heldR','halberdHead'])
+const held=o=>{for(let p=o.parent;p;p=p.parent)if(heldBones.has(p.name))return true;return false}
+/** Moves the procedural skeleton onto a painted body's joints, arms raised
+ * into its A-pose; only the held props are kept from the procedural model. */
+function fitSkeleton(base,body){
+ const j=joints(body.rig,body.k),b=n=>base.getObjectByName(n)
+ b('hips').position.set(0,j.hips,0);b('chest').position.set(0,j.chest,0);b('neck').position.set(0,j.neck,0)
+ for(const [k,s] of [['L',-1],['R',1]]){
+  b('arm'+k).position.set(s*j.arm[0],j.arm[1],0);b('arm'+k).rotation.set(0,0,s*j.armTurn)
+  b('fore'+k).position.set(0,-j.upper,0);b('fore'+k).rotation.set(0,0,s*j.foreTurn)
+  b('hand'+k).position.set(0,-j.lower,0)
+  b('thigh'+k).position.set(s*j.thigh[0],j.thigh[1],0);b('calf'+k).position.set(0,j.calf,0);b('foot'+k).position.set(0,j.foot,0)
+ }
+ b('heldR').scale.setScalar(.85)
+ return freezeParts(base,held)
+}
+function makeHuman(h,painted=null){
  const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5,bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:female?.811:.945
  const base=bone(null,'base'),hips=bone(base,'hips',0,.91,0),body=bone(hips,'chest',0,.10,0),neck=bone(body,'neck',0,.565,.02)
  // Torso and laminated waist
@@ -385,7 +403,7 @@ function makeHuman(h){
   ring(body,gilt,[0,.624,-.195],.325,.008,[.16,.1,.34])
   for(let i=0;i<6;i++)lozenge(body,fire,[.31*Math.sin(i*PI/3),.625+.31*Math.cos(i*PI/3),-.18],[.017,.041,.014],[0,0,-i*PI/3],'glow')
  }
- return freezeParts(base)
+ return painted?fitSkeleton(base,painted):freezeParts(base)
 }
 function cape(h,body){
  const [c,,trim]=palettes[h]
@@ -822,17 +840,35 @@ export function makeActor(type){
  const isHuman=typeof type==='number',quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
- if(!prototypes.has(type))prototypes.set(type,f(type))
- const {geo,template}=prototypes.get(type)
+ const painted=isHuman?bodyFor(type):null,key=painted?type+':painted':type
+ if(!prototypes.has(key)){
+  const made=f(type,painted)
+  if(painted){
+   // Skin the painted body once, against the fitted skeleton in its bind pose.
+   const bones=[];made.template.updateMatrixWorld(true);made.template.traverse(b=>bones.push(b))
+   made.body=painted.geometry.clone();skin(made.body,bones,painted.rig,painted.k)
+  }
+  prototypes.set(key,made)
+ }
+ const {geo,template,body}=prototypes.get(key)
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
  const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=mat.onBeforeCompile
- const mesh=new T.SkinnedMesh(geo,bodyMat)
- mesh.add(root);mesh.bind(new T.Skeleton(skel));mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
+ const props=new T.SkinnedMesh(geo,bodyMat)
+ props.add(root);root.updateMatrixWorld(true)
+ const skeleton=new T.Skeleton(skel)
+ props.bind(skeleton);props.castShadow=true;props.receiveShadow=true;props.frustumCulled=false
+ let mesh=props,skinMat=null
+ if(body){
+  skinMat=painted.material.clone()
+  mesh=new T.SkinnedMesh(body,skinMat)
+  mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
+  space.add(mesh)
+ }
  const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015][type]:mobScale[type]||1.)
- space.add(mesh)
+ space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
- let cloth=isHuman?cape(type,ch):null
+ let cloth=isHuman&&!body?cape(type,ch):null
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0
  const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,alt=0)=>{
   let f=1-Math.exp(-dt*14)
@@ -909,7 +945,7 @@ export function makeActor(type){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,setScale(x){altScale=x},dispose(){mesh.skeleton.dispose();bodyMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,setScale(x){altScale=x},dispose(){skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

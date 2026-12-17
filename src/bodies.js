@@ -1,0 +1,132 @@
+/** Painted hero bodies made with an image-to-3D tool, bound onto the game's
+ * own hero skeleton so every existing pose, swing and skill keeps working.
+ *
+ * Each body is one textured mesh standing in an A-pose, facing +Z, feet on
+ * y = 0. `rigs` says, in the mesh's own units, where its joints are; makeHuman
+ * moves its bones there, and `skin` gives every vertex weights for the
+ * nearest bones. Held props (shield, halberd) stay procedural, on hand bones. */
+import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+
+const S=Math.sin,C=Math.cos
+export const linkModel=n=>globalThis.CHIME_FILES?.['model:'+n]||'public/models/'+n+'.glb'
+
+/** Joints of each body in its source units; x is the +X (shield) side. */
+export const rigs={
+ 1:{file:'longge',height:1.093,stand:1.86,
+  hips:.44,chest:.56,neck:.93,crown:1.09,
+  shoulder:[.165,.84],elbow:[.235,.70],wrist:[.28,.56],fingers:[.30,.47],
+  hip:[.097,.40],knee:.215,ankle:.06,toe:.07,
+  // Behind this depth, below this height, a vertex belongs to the cape.
+  cape:{z:-.085,below:.66}}
+}
+const bodies=new Map()
+export const bodyFor=type=>bodies.get(type)
+
+export async function loadBodies(){
+ if(typeof document==='undefined')return
+ const loader=new GLTFLoader()
+ await Promise.all(Object.entries(rigs).map(async([type,r])=>{
+  try{
+   const g=await loader.loadAsync(linkModel(r.file))
+   let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o})
+   if(!mesh)return
+   const k=r.stand/r.height,geometry=mesh.geometry.clone()
+   geometry.applyMatrix4(new T.Matrix4().makeScale(k,k,k))
+   const material=mesh.material
+   // Without an environment map fully metallic armour renders near black.
+   const tune=globalThis.BODY_TUNE||{metal:.85,tint:.78}
+   material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint)
+   bodies.set(Number(type),{geometry,material,rig:r,k})
+  }catch(e){console.warn('body',r.file,e)}
+ }))
+}
+
+/** Bone placement for makeHuman, in game units, from a rig. */
+export function joints(r,k){
+ const y=v=>v*k,dx=(a,b)=>(b[0]-a[0])*k,dy=(a,b)=>(b[1]-a[1])*k
+ const up=Math.atan2(dx(r.shoulder,r.elbow),-dy(r.shoulder,r.elbow))
+ const low=Math.atan2(dx(r.elbow,r.wrist),-dy(r.elbow,r.wrist))
+ return {hips:y(r.hips),chest:y(r.chest-r.hips),neck:y(r.neck-r.chest),
+  arm:[r.shoulder[0]*k,y(r.shoulder[1]-r.chest)],armTurn:up,upper:Math.hypot(dx(r.shoulder,r.elbow),dy(r.shoulder,r.elbow)),
+  foreTurn:low-up,lower:Math.hypot(dx(r.elbow,r.wrist),dy(r.elbow,r.wrist)),
+  thigh:[r.hip[0]*k,y(r.hip[1]-r.hips)],calf:y(r.knee-r.hip[1]),foot:y(r.ankle-r.knee)}
+}
+
+// Rough limb thickness, so distance is measured in "how far outside the limb".
+const reach={hips:.2,chest:.24,neck:.12,arm:.1,fore:.085,hand:.075,thigh:.11,calf:.1,foot:.09}
+const kind=n=>n.replace(/[LR]$/,'')
+
+/** Adds skinIndex / skinWeight to a body geometry for the given bones (in
+ * skeleton order, posed at bind and with world matrices updated). */
+export function skin(geometry,bones,r,k){
+ const at=b=>new T.Vector3().setFromMatrixPosition(b.matrixWorld)
+ const named=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
+ const segs=[]
+ const seg=(name,a,b)=>{if(named[name]!==undefined)segs.push({i:named[name],name,a,b,r:reach[kind(name)]||.1})}
+ const P=n=>at(bones[named[n]])
+ seg('hips',P('hips'),P('chest'))
+ seg('chest',P('chest'),P('neck'))
+ seg('neck',P('neck'),new T.Vector3(0,r.crown*k,0))
+ for(const s of ['L','R']){
+  const hand=P('hand'+s),f=new T.Vector3(Math.sign(hand.x)*r.fingers[0]*k,r.fingers[1]*k,0)
+  seg('arm'+s,P('arm'+s),P('fore'+s));seg('fore'+s,P('fore'+s),hand);seg('hand'+s,hand,f)
+  const foot=P('foot'+s)
+  seg('thigh'+s,P('thigh'+s),P('calf'+s));seg('calf'+s,P('calf'+s),foot);seg('foot'+s,foot,new T.Vector3(foot.x,0,r.toe*k))
+ }
+ const parent=new Map(bones.map((b,i)=>[i,bones.indexOf(b.parent)]))
+ const near=(i,j)=>parent.get(i)===j||parent.get(j)===i
+ const pos=geometry.attributes.position,n=pos.count
+ const idx=new Uint16Array(n*4),wt=new Float32Array(n*4),v=new T.Vector3(),q=new T.Vector3(),ab=new T.Vector3()
+ const hips=named.hips,chest=named.chest,capeZ=r.cape.z*k,capeY=r.cape.below*k
+ const dist=(s)=>{ab.subVectors(s.b,s.a);const t=Math.max(0,Math.min(1,q.subVectors(v,s.a).dot(ab)/ab.lengthSq()));return q.copy(s.a).addScaledVector(ab,t).distanceTo(v)/s.r}
+ for(let i=0;i<n;i++){
+  v.fromBufferAttribute(pos,i)
+  if(v.z<capeZ&&v.y<capeY){
+   // Cape: hangs from the back, never follows legs or arms.
+   const w=Math.max(0,Math.min(1,(v.y-capeY*.55)/(capeY*.45)))
+   idx[i*4]=chest;wt[i*4]=w;idx[i*4+1]=hips;wt[i*4+1]=1-w;continue
+  }
+  let best=null,next=null,bd=1e9,nd=1e9
+  for(const s of segs){const d=dist(s);if(d<bd){next=best;nd=bd;best=s;bd=d}else if(d<nd){next=s;nd=d}}
+  if(next&&near(best.i,next.i)&&nd<bd*1.8){
+   const a=1/Math.pow(bd+.05,4),b=1/Math.pow(nd+.05,4)
+   idx[i*4]=best.i;wt[i*4]=a/(a+b);idx[i*4+1]=next.i;wt[i*4+1]=b/(a+b)
+  }else{idx[i*4]=best.i;wt[i*4]=1}
+ }
+ smooth(geometry,idx,wt,bones.length)
+ geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))
+ geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(wt,4))
+}
+
+/** Averages weights over mesh neighbours a few times, keeping four per vertex. */
+function smooth(geometry,idx,wt,nb){
+ const n=geometry.attributes.position.count,ix=geometry.index?.array
+ if(!ix)return
+ // Vertices split at UV seams share a position: treat them as one.
+ const key=new Map(),rep=new Int32Array(n),pos=geometry.attributes.position
+ for(let i=0;i<n;i++){const h=Math.round(pos.getX(i)*2e3)+','+Math.round(pos.getY(i)*2e3)+','+Math.round(pos.getZ(i)*2e3);if(!key.has(h))key.set(h,i);rep[i]=key.get(h)}
+ const adj=Array.from({length:n},()=>new Set())
+ for(let t=0;t<ix.length;t+=3)for(const [a,b] of [[0,1],[1,2],[2,0]]){const u=rep[ix[t+a]],w=rep[ix[t+b]];if(u!==w){adj[u].add(w);adj[w].add(u)}}
+ let W=new Float32Array(n*nb)
+ for(let i=0;i<n;i++)for(let j=0;j<4;j++)if(wt[i*4+j])W[rep[i]*nb+idx[i*4+j]]+=wt[i*4+j]
+ for(let i=0;i<n;i++)if(rep[i]===i){let s=0;for(let b=0;b<nb;b++)s+=W[i*nb+b];if(s>0)for(let b=0;b<nb;b++)W[i*nb+b]/=s}
+ for(let it=0;it<3;it++){
+  const N=new Float32Array(W.length)
+  for(let i=0;i<n;i++){
+   if(rep[i]!==i)continue
+   const m=adj[i].size
+   for(let b=0;b<nb;b++)N[i*nb+b]=W[i*nb+b]*.5
+   if(!m){for(let b=0;b<nb;b++)N[i*nb+b]=W[i*nb+b];continue}
+   for(const u of adj[i])for(let b=0;b<nb;b++)N[i*nb+b]+=W[u*nb+b]*.5/m
+  }
+  W=N
+ }
+ for(let i=0;i<n;i++){
+  const r=rep[i],top=[]
+  for(let b=0;b<nb;b++){const w=W[r*nb+b];if(w>.01)top.push([w,b])}
+  top.sort((a,b)=>b[0]-a[0]);top.length=Math.min(4,top.length)
+  const s=top.reduce((a,x)=>a+x[0],0)||1
+  for(let j=0;j<4;j++){idx[i*4+j]=top[j]?.[1]||0;wt[i*4+j]=top[j]?top[j][0]/s:0}
+ }
+}

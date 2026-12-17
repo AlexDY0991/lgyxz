@@ -40,7 +40,7 @@ function publicFile(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('Cross-Origin-Resource-Policy','same-origin')
- res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' ws: wss:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: ws: wss:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
  if(!['GET','HEAD'].includes(req.method))return reply(405)
  const key=req.url.split('?')[0]
  if(key==='/health'){
@@ -51,11 +51,12 @@ function publicFile(req,res){
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
+ else if(/^\/public\/models\/[a-zA-Z0-9_]+\.glb$/.test(key)){file=resolve(assets,key.slice(8));mime='model/gltf-binary'}
  else return reply(404)
  if(!existsSync(file))return reply(404)
  const st=statSync(file),etag='"'+st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)+'"'
  res.setHeader('Content-Type',mime);res.setHeader('ETag',etag)
- res.setHeader('Cache-Control',mime==='image/webp'?'private, max-age=600, must-revalidate':'no-cache')
+ res.setHeader('Cache-Control',mime==='image/webp'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
  if(req.headers['if-none-match']===etag)return reply(304)
  res.setHeader('Content-Length',st.size)
  if(req.method==='HEAD')return res.end()
