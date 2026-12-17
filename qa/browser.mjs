@@ -1,0 +1,68 @@
+/** Black-box regression on our local executable. Uses a temporary isolated
+ * browser profile, never the player's tabs, credentials or sound settings. */
+import { chromium } from 'playwright'
+import {pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import {strict as assert} from 'node:assert'
+import fs from 'node:fs'
+const edge='/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
+export const launch=()=>chromium.launch({headless:true,...process.env.BROWSER_BIN||fs.existsSync(edge)?{executablePath:process.env.BROWSER_BIN||edge}:{},args:['--mute-audio','--no-default-browser-check','--enable-unsafe-swiftshader','--disable-background-networking','--disable-extensions']})
+export const execGame=async(browser,url,W=1420,H=820)=>{
+ const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:1})
+ const page=await ctx.newPage()
+ const errors=[],requests=[]
+ page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text().slice(0,220))}})
+ page.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)})
+ page.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url())})
+ page.on('requestfailed',r=>{console.error('Request failure',r.url().slice(0,150))})
+ await page.goto(url)
+ await page.locator('#loading').waitFor({state:'hidden',timeout:12000})
+ const scale=Math.min(W/1336,H/790,1.6),w=W/scale,h=H/scale
+ const wait=n=>page.waitForTimeout(n)
+ const click=(x,y,b='left')=>page.mouse.click(x*scale,y*scale,{button:b})
+ const test=async(name,delay=450)=>{
+  await wait(delay)
+  if(!await page.locator('#loading').isHidden())throw Error(await page.locator('#loadline').textContent())
+  if(errors.length)throw Error(errors[0])
+  if(name)await page.screenshot({path:'qa/cap-'+name+'.jpg',type:'jpeg',quality:95})
+ }
+ const press=async key=>{await page.keyboard.press(key);await wait(400)}
+ const data=(k='adventure')=>page.evaluate(key=>JSON.parse(localStorage.getItem('longge.chimes.v3.'+key)),k)
+ return {ctx,page,click,test,press,wait,errors,requests,w,h,data,scale}
+}
+if(process.argv[1]?.endsWith('/browser.mjs')){
+ const browser=await launch()
+ try{
+  const url=process.argv[2]||pathToFileURL(resolve('build/龙哥英雄传-直接游玩.html')).href
+  const {ctx,page,click,test,press,wait,errors,requests,w,h,data}=await execGame(browser,url)
+  await test('boot')
+  await press('Enter')
+  await test('choose-real')
+  await press('Enter')
+  await page.waitForFunction(()=>!!localStorage.getItem('longge.chimes.v3.adventure'),{},{timeout:5000})
+  await test('first',2300)
+  const before=await data()
+  console.log('Start',before.hero,before.pos)
+  await press('g');await test('guided',1950)
+  for(let k of ['q','e','r','t'])await press(k)
+  await test('fought',3200)
+  await press('m');await test('realmap')
+  await press('Escape')
+  await press('k');await test('realbook');await press('Escape')
+  await press('b');await test('realbag');await press('Escape')
+  await press('Escape');await test('realcamp')
+  await click(w/2+154,h/2+185)
+  await test('realhome',800)
+  let after=await data()
+  console.log('After',after.xp,after.pos)
+  assert.notDeepEqual(before.pos,after.pos)
+  await page.reload()
+  await page.locator('#loading').waitFor({state:'hidden'})
+  await test('',460)
+  await press('Enter');await test('reloaded',1670)
+  assert.equal((await data()).xp,after.xp)
+  assert.deepEqual((await data()).pos,after.pos)
+  if(url.startsWith('file:'))assert.ok(requests.every(k=>k.startsWith('file:')),requests.join(','))
+  console.log('PASS',url.split('/')[0],'requests',requests.length,'errors',errors.length)
+ }finally{await browser.close()}
+}

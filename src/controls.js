@@ -1,0 +1,217 @@
+import {Door} from './door.js'
+import {spellButtons} from './ui/atlas.js'
+import {clamp,dir,dst,step,skills,S,U} from './core.js'
+import {zones} from './world.js'
+const basic=['Space','Digit1','Digit2']
+const inputSet=new Set(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'])
+const wantsKeyboard=new Set(['Tab','Space','Escape','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'])
+const shapes={
+ H01Q:['fan',3.45,3.45,1.34],H01E:['line',6,.8],H02Q:['fan',10,10,.14],H02R:['spot',10,3.25],
+ H03Q:['fan',3.12,3.12,1.38],H03E:['line',5,.8],H03R:['spot',8,3.25],H04Q:['spot',8,3],
+ H04W:['spot',8,4],H04R:['line',10,1.4],H05Q:['line',9,.6],H05E:['spot',8,1],
+ H05R:['spot',8,4],H06Q:['spot',8,1.1],H06R:['spot',8,4],H07Q:['line',9,.66],H07E:['fan',5,5,.98],
+ F02:['line',4,1],F03:['spot',8,3],F04:['fan',6,6,.96],B01:['spot',5,3],B03:['line',10,1.4],B04:['spot',8,4]
+}
+export class Controls extends Door {
+ listen(){
+  this.keys=new Set();this.pointer={x:0,y:0,seen:false};this.nextSend=0;this.nextPoint=0
+  this.lastInput='';this.holdAttack=false;this.right=false;this.manual=null
+  const c=this.ui.canvas
+  document.addEventListener('keydown',e=>{
+   if(this.modal){
+    if(e.code==='Escape'){e.preventDefault();this.closeModal()}
+    else if(e.code==='Tab'){
+     const list=[...document.querySelectorAll('#dialog input,#dialog button,#dialog summary,#dialog select,#dialog a')].filter(t=>t.offsetWidth&&!t.disabled)
+     if(!list.length)return
+     if(document.activeElement===list.at(-1)&&!e.shiftKey){e.preventDefault();list[0].focus()}
+     else if(document.activeElement===list[0]&&e.shiftKey){e.preventDefault();list.at(-1).focus()}
+    }
+    return
+   }
+   if(e.metaKey||e.isComposing)return
+   const code=e.code
+   if(this.rejoining){
+    if(code==='Escape')this.home()
+    return
+   }
+   const skillIndex=this.keyIndex(code)
+   if(e.ctrlKey&&!(this.ui.inGame&&skillIndex!==-1)&&!code.startsWith('Control'))return
+   if(wantsKeyboard.has(code)||skillIndex!==-1||code.startsWith('Alt'))e.preventDefault()
+   if(e.repeat)return
+   if(this.ui.key(code)){e.preventDefault();return}
+   if(!this.ui.inGame)return
+   this.keys.add(code)
+   if(skillIndex!==-1){
+    if((e.ctrlKey||this.keys.has('KeyV'))&&shapes[this.frame.me.book[skillIndex]])this.manual={i:skillIndex,code}
+    else this.skill(skillIndex,e.ctrlKey)
+    return
+   }
+   if(basic.includes(code)){this.skill(4+basic.indexOf(code));return}
+   if(code==='KeyF'){this.send({op:'use'});return}
+   if(code==='KeyG'){this.track();return}
+   if(code==='KeyC'){this.ui.changeHero();return}
+   if(code==='KeyX'||(code==='KeyS'&&this.settings.control==='mouse')){this.release();this.send({op:'stop'});return}
+   if(this.settings.control==='mouse'&&code==='KeyA'){this.send({op:'attack'});return}
+   if(inputSet.has(code))this.input(true)
+  })
+  document.addEventListener('keyup',e=>{
+   this.keys.delete(e.code)
+   if(e.code==='Tab')this.ui.tab=false
+   if(this.modal||!this.ui.inGame)return
+   if(this.manual?.code===e.code){
+    const i=this.manual.i;this.manual=null;this.skill(i,true)
+   }
+   if(inputSet.has(e.code))this.input(true)
+  })
+  c.addEventListener('contextmenu',e=>e.preventDefault())
+  const move=e=>{
+   const box=c.getBoundingClientRect()
+   const x=e.clientX-box.left,y=e.clientY-box.top
+   this.pointer={x,y,seen:true}
+   this.ui.mouse={x:x/this.ui.scale,y:y/this.ui.scale}
+   this.ui.focusId=''
+   if(this.ui.inGame)this.locate()
+  }
+  c.addEventListener('pointermove',e=>{move(e);if(!this.ui.inGame)return
+   if(this.right&&performance.now()>this.nextPoint&&!this.hover&&!this.hotPoint&&!this.over()){
+    this.nextPoint=performance.now()+107;this.walk()
+   }
+  })
+  c.addEventListener('pointerleave',()=>{if(!this.right&&!this.holdAttack)this.ui.mouse={x:-1,y:-1}})
+  c.addEventListener('pointerdown',e=>{
+   if(this.modal||this.rejoining)return
+   e.preventDefault();move(e)
+   c.focus({preventScroll:true})
+   if(e.button===0&&this.ui.click(this.ui.mouse.x,this.ui.mouse.y))return
+   if(!this.ui.inGame)return
+   if(e.button===2&&this.manual){this.manual=null;return}
+   if(this.over())return
+   c.setPointerCapture?.(e.pointerId)
+   const aim=this.aim()
+   if(e.altKey||e.button===1){this.send({op:'ping',...aim});return}
+   const point=this.hotPoint,foe=this.hover
+   if(foe&&foe.foe){this.send({op:'go',id:foe.id,x:foe.x,y:foe.y})}
+   else if(foe?.player){
+    if(foe.dead)this.send({op:'go',point:foe.id,x:foe.x,y:foe.y})
+    else this.ally(foe.id)
+   }else if(point)this.send({op:'go',point:point.id,x:point.x,y:point.y})
+   else if(e.button===0&&this.keys.has('Space'))this.send({op:'attack'})
+   else this.walk()
+   if(e.button===0&&!point&&!foe?.player){this.holdAttack=!!foe||this.settings.control==='wasd';this.input(true)}
+   if(e.button===2&&!point&&!foe){this.right=true;this.nextPoint=performance.now()+213}
+  })
+  document.addEventListener('pointerup',e=>{
+   if(e.button===2)this.right=false
+   if(e.button===0){this.holdAttack=false;if(this.ui.inGame)this.input(true)}
+  })
+  c.addEventListener('pointercancel',()=>this.release())
+  c.addEventListener('wheel',e=>{
+   e.preventDefault()
+   if(this.ui.inGame){
+    const zoom=clamp(this.settings.zoom*Math.exp(clamp(e.deltaY,-100,100)*.00134),245,580)
+    this.setting('zoom',zoom)
+   }
+  },{passive:false})
+  window.addEventListener('blur',()=>{
+   this.release()
+   if(!this.online&&this.ui.inGame)this.ui.open('camp')
+   if(this.bells.active)this.bells.ctx.suspend().catch(()=>{})
+   this.persist(true)
+  })
+  window.addEventListener('focus',()=>{
+   if(this.bells.active)this.bells.ctx.resume().catch(()=>{})
+  })
+  window.addEventListener('pagehide',()=>{this.persist(true);if(this.online&&this.ws?.readyState===1)this.ws.close(1000,'page-hidden')})
+  window.addEventListener('resize',()=>this.resize())
+  window.addEventListener('contextmenu',e=>{if(e.target===c)e.preventDefault()})
+ }
+ keyIndex(code){return spellButtons(this.settings.control).findIndex(k=>'Key'+k===code)}
+ over(){return this.ui.hit(this.ui.mouse.x,this.ui.mouse.y)}
+ walk(){this.send({op:'go',...this.aim(true)})}
+ release(){
+  this.keys?.clear();this.holdAttack=false;this.right=false;this.manual=null
+  if(this.frame)this.send({op:'input'})
+  this.lastInput='';this.nextSend=0
+ }
+ input(force=false){
+  if(!this.ui.inGame||this.rejoining)return
+  const a=this.keys,k=c=>Number(a.has('Key'+c)),w=this.settings.control==='wasd'
+  const mx=w?k('D')-k('A'):0,my=w?k('S')-k('W'):0
+  const run=a.has('ShiftLeft')||a.has('ShiftRight'),attack=this.holdAttack
+  const t=performance.now()
+  const key=[mx,my,run,attack].join(':')
+  if(!force&&key===this.lastInput&&(!mx&&!my&&!run&&!attack||t<this.nextSend))return
+  this.nextSend=t+(attack?72:274);this.lastInput=key
+  this.send({op:'input',mx,my,run,attack,...(attack?this.aim():{})})
+ }
+ locate(){
+  const f=this.frame,e=this.engine,p=this.pointer
+  this.hover=null;this.hotPoint=null
+  if(!p.seen||!f||!e?.zone||this.over())return
+  const q=e.toMap(p.x,p.y),min=11/e.scale
+  let best=999
+  for(let u of f.units){
+   if(u.id===f.id||u.pet||u.dead&&!u.player)continue
+   let r=Math.max(u.radius*1.3,min,7)
+   let lift=u.boss?r*1.16:u.elite?r*1.22:13.2
+   let hit=Math.hypot((q.x-u.x)/r,(q.y-u.y+lift*.68)/Math.max(lift,11))
+   if(hit<1.24&&hit<best){this.hover=u;best=hit}
+  }
+  if(this.hover?.foe)return
+  best=Infinity
+  for(let b of f.points){
+   if(b.kind==='mechanism'&&!b.marked&&!['root','mirror1','mirror2','mirror3'].includes(b.id))continue
+   const d=Math.hypot(q.x-b.x,q.y-b.y+3)
+   let label= !this.ui.hidden&&Math.abs(q.x-b.x)<36/e.scale&&Math.abs(q.y-b.y+19/e.scale)<10/e.scale
+   if((d<Math.max(9,min)||label)&&d<best){this.hotPoint=b;best=d;this.hover=null}
+  }
+ }
+ aim(ground=false){
+  const p=this.frame.me,s=this.pointer
+  if(!ground&&this.hover)return {x:this.hover.x,y:this.hover.y}
+  if(s.seen&&this.engine?.zone&&!this.over())return this.engine.toMap(s.x,s.y)
+  const enemy=this.frame.units.find(u=>u.id===p.lock&&!u.dead)
+  return enemy?{x:enemy.x,y:enemy.y}:step(p,p.a,68)
+ }
+ ally(id){
+  const q=this.frame.units.find(q=>q.id===id)
+  if(!q)return
+  if(q.dead){this.send({op:'go',point:id,x:q.x,y:q.y});return}
+  this.allyId=this.allyId===id?0:id
+  this.ui.notice(this.allyId?'辅助目标  ·  '+q.name:'取消辅助目标')
+ }
+ track(){
+  const f=this.frame,g=f.objective
+  if(f.me.dead){this.send({op:'use'});return}
+  if(f.clear){this.ui.open('victory');return}
+  if(g.x==null){
+   if(g.zone!==f.zone){this.ui.open('map');this.ui.mapAt=g.zone}
+   else this.ui.notice(g.hint)
+   return
+  }
+  this.send({op:'go',x:g.x,y:g.y,...typeof g.id==='string'?{point:g.id}:Number.isInteger(g.id)?{id:g.id}:{}})
+ }
+ skill(i,manual=false){
+  if(!this.ui.inGame||this.rejoining)return
+  const f=this.frame,me=f.me
+  if(me.dead)return
+  let aim=this.aim()
+  if(i<4){
+   const key=me.book[i]
+   if((me.cd[key]||0)>f.t+.09)return
+   if(['H05W','H05E'].includes(key)&&!manual&&this.allyId&&this.hover?.player!==true){
+    const q=f.units.find(q=>q.id===this.allyId&&!q.dead)
+    if(q)aim={x:q.x,y:q.y}
+   }
+   this.send({op:'cast',i,...aim,manual})
+  }else if(i===4)this.send({op:'roll',...aim})
+  else this.send({op:i===5?'potion':'extra'})
+ }
+ preview(){
+  if(!this.manual)return null
+  const p=this.frame.me,aim=this.aim(),shape=shapes[p.book[this.manual.i]]
+  if(!shape)return null
+  const [type,len,width,angle]=shape,range=len*U
+  return {type,range,r:width*U,angle,...dst(p,aim)>range?step(p,dir(p,aim),range):aim}
+ }
+}

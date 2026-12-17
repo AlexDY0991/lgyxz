@@ -1,0 +1,289 @@
+import {Atlas,skillHelp,spellButtons} from './atlas.js'
+import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
+import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
+import {heroes,skills,learned,clamp,code,lerp,dst} from '../core.js'
+import {level,required,gearName,rarity} from '../loot.js'
+import {zones,nav,regions,routes} from '../world.js'
+
+const chart=new Map()
+export function walkMask(id){
+ if(chart.has(id))return chart.get(id)
+ const map=makeCanvas(300,200),g=map.getContext('2d')
+ const mask=nav(id).cells
+ let data=g.createImageData(300,200)
+ for(let i=0;i<60000;i++){
+  const open=mask[i]
+  if(!open)continue
+  const edge=!mask[i+1]||!mask[i-1]||!mask[i+300]||!mask[i-300]
+  data.data.set(edge?[231,212,167,202]:[204,187,157,50],4*i)
+ }
+ g.putImageData(data,0,0)
+ chart.set(id,map);return map
+}
+const extras={S1:['sap','琥珀树脂','获得 25% 生命护盾，持续 4 秒。'],S2:['ink','显影墨水','照亮真镜或真身，持续 4 秒。'],M2:['seed','光种','在暗坛按 F 点亮，也可按 2 引导 1.3 秒远程救火。'],M1:['g13','隔音','自动抵消一次回波减速。']}
+function readout(frame){
+ const a=frame.me.status||{},t=frame.t
+ if(frame.me.hold)return frame.me.hold.text
+ if(a.retort)return '反震就绪'
+ if(a.final)return '漂亮收场'
+ if(a.roots)return '树甲生效'
+ if(a.parry>t)return '招架'
+ if(a.block>t)return '格挡'
+ if(a.chorus>t)return '合奏'
+ if(a.song>t)return '旅歌'
+ if(a.shell>t)return '回壳'
+ if(frame.me.echo?.length)return '重演就绪'
+ return ''
+}
+export class HUD extends Atlas {
+ orb(x,y,size,hp,max,shield,lv){
+  const g=this.g,f=clamp(hp/max,0,1),t=this.time
+  g.save();g.translate(x,y)
+  const r=size*.31
+  g.shadowColor='#050405e0';g.shadowBlur=13;g.shadowOffsetY=4
+  dot(g,0,0,r+6,'#070609');g.shadowBlur=0;g.shadowOffsetY=0
+  const bg=g.createRadialGradient(-r*.25,-r*.38,3,0,0,r)
+  bg.addColorStop(0,'#342937');bg.addColorStop(1,'#050305')
+  g.save();g.beginPath();g.arc(0,0,r+.7,0,tau);g.clip();this.rect(-r-1,-r-1,2*r+2,2*r+2,bg)
+  let q=(1-2*f)*r
+  for(let j=0;j<2;j++){
+   const liquid=g.createRadialGradient(r*.21,r*.48,2,0,0,r*1.14)
+   liquid.addColorStop(0,'#f34a28');liquid.addColorStop(.43,'#ae1118');liquid.addColorStop(.77,'#6a0914');liquid.addColorStop(1,'#24050b')
+   g.beginPath();g.moveTo(-r-2,r+2)
+   for(let u=-r-2;u<r+4;u+=2)g.lineTo(u,q+sin(t*1.9+j+u*.138)*1.03+cos(u*.171-t*2+j)*1.51)
+   g.lineTo(r+2,r+2);g.closePath();g.fillStyle=j?liquid:'#f3694d';g.fill()
+   if(j){g.strokeStyle='#ea8066a9';g.lineWidth=1.31;g.stroke()}
+  }
+  for(let j=0;j<21;j++){
+   let a=sin(j*3.73)*r*.88,b=r-wrap(t*5+j*.704*r,2*r)
+   if(b>q+2)dot(g,a+2*cos(t+j),b,j%3===0?.97:.65,shade('#ff987b',.43))
+  }
+  g.save();g.translate(-r*.23,-r*.45);g.rotate(-.29);g.scale(1,.46)
+  glowAt(g,'#ffb79a',-5,-11,r*.91,.12)
+  g.restore()
+  arc(g,r*.869,'#fff3cb6a',.86,3.75,4.47);arc(g,r*.93,'#ffe1aa94',.8,1.22,2.56)
+  g.restore()
+  if(shield>0){arc(g,r,shade(jade,.92),3.2,PI*1.5,PI*(1.5+2*px(shield/max)));glowAt(g,jade,0,-r,r*.6,.24)}
+  this.image('sigil',-size/2,-size/2,size,size)
+  this.text(hp,0,-6,21.5,'#fff6e3','center',latin,600,.26,72,true)
+  line(g,[-18,5,18,5],'#e6c4aa7f',.84)
+  this.text(max,0,15,13.2,'#ead7c0','center',latin,500,1,70,true)
+  dot(g,0,r+12,12.5,'#1d1714')
+  g.save();g.translate(0,r+12);arc(g,11.2,'#b1925b',1.15);g.restore()
+  this.text(lv,0,r+12.6,14.5,'#ffe1a2','center',latin,600,.3,19,true)
+  if(shield>0)this.text('+'+shield,0,-r-14,13.8,'#b8eafd','center',number,600,0,46,true)
+  g.restore()
+ }
+ keyTag(x,y,w,label,active=false){
+  const g=this.g
+  trim(g,x-w/2,y-8,w,16,active?'#b29062':'#6e5b41','#101016f0',1.9,.85)
+  this.center(label,x,y+.55,label.length>1?10.4:12.5,active?ivory:'#e5d4b7',0,label.length>1?ui:latin,600,w-2)
+ }
+ bar(f,p){
+  const g=this.g,b=this.H-27,me=f.me,t=f.t,h=heroes[me.model-1],lv=me.stat.lv
+  const extent=476
+  glowAt(g,'#030407',160,b+32,731,.99,188)
+  this.orb(85,b-53,146,me.hp,me.mhp,me.shield,lv)
+  const onOrb=this.action('vitals','角色状态',18,b-119,127,132,()=>this.open('bag'),{
+   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.role+'   /   威力 '+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
+  const x0=155,y0=b-54,k=46
+  const width=6*52+21
+  const strip=y0-11,exp=lv<20?(p.xp-required(lv))/(lv*100):1
+  this.text(me.name,x0+1,y0-24,15.8,ivory,'left',serif,600,1.7,100,true)
+  const nameW=me.name.length*17+1
+  this.text('·  '+h.role,x0+nameW+6,y0-24,12.5,antique,'left',ui,400,.34,120,true)
+  this.rect(x0,strip,width-4,2.5,'#100d0e')
+  this.rect(x0,strip,(width-4)*exp,1.62,horiz(g,x0,width,'#bb8441','#f8d18c','#ad7c49'))
+  if(lv<20)star(g,x0+(width-4)*exp,strip,3.7,'#ffedb2')
+  const pass=readout(f)
+  if(pass)this.text(pass,x0+width-6,y0-24,13.1,jade,'right',ui,400,.3,157,true)
+  const extrasInfo=extras[zones[f.zone].region]
+  const list=me.book.map(k=>skills[k])
+  const keys=spellButtons(this.app.settings.control)
+  const pot={icon:'potion',name:'赤露药水',cd:25,detail:'恢复 30% 生命。进入副本、首领重试或野外脱战 30 秒补满。'}
+  const dash={icon:'dodge',name:'闪避',cd:6,detail:'顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。分摊与点坛仍须配合。'}
+  list.push(dash,pot);keys.push('空格','1')
+  if(extrasInfo&&(me.extra>0||me.insulated)){
+   list.push({name:extrasInfo[1],icon:extrasInfo[0],detail:extrasInfo[2]})
+   keys.push(me.insulated?'被动':'2')
+  }
+  for(let i=0;i<list.length;i++){
+   const x=x0+i*52+(i>=4?15:0),y=y0
+   const s=list[i],extra=i>=4,title=s.name
+   const on=this.action('cast'+i,title,x-1,y-2,k+3,k+15,()=>this.app.skill(i),!extra?skillHelp(s):{title:s.name,icon:s.icon,line:i===4?'两次充能':i===5?'药剂':'本场道具',detail:s.detail})
+   const remain=Math.max(0,(i===4?me.rollAt:me.cd[i===5?'potion':s.id])||0)
+   const remainTime=Math.max(0,remain-t)
+   const off=i===4?me.roll===0:i===5?me.potion===0||remainTime>0:i>5?false:remainTime>0
+   const ratio=px(remainTime/((s.cd||1)*(extra?1:1-me.stat.haste)))
+   if(i===4){
+    line(g,[x-9,y+5,x-9,y+k-4],'#96754a',.71)
+    lozenge(g,x-9,y+k/2,2.73,antique,'#5c3b26')
+   }
+   this.artIcon(s.icon,x,y,k,i===3?'#ce9d58':on?gold:null,on)
+   if(off){
+    g.save();g.beginPath();g.rect(x+3,y+3,k-6,k-6);g.clip()
+    this.rect(x,y,k,k,'#06070aad')
+    if(ratio>0){
+     g.beginPath();g.moveTo(x+k/2,y+k/2);g.arc(x+k/2,y+k/2,k,-PI/2,-PI/2+ratio*tau);g.fillStyle='#02030aba';g.fill()
+    }
+    if(remainTime>0)this.text(remainTime>1?Math.ceil(remainTime):remainTime.toFixed(1),x+k/2,y+k/2,18,ivory,'center',number,600,0,k-5,true)
+    g.restore()
+   }else if(!extra&&remain>0&&t-remain<.41){
+    g.save();g.globalCompositeOperation='lighter';glowAt(g,GOLD,x+k/2,y+k/2,32,1-(t-remain)/.41);g.restore()
+   }
+   if(i===4||i===5){
+    const count=i===4?me.roll:me.potion
+    this.text(count,x+k-5,y+10,13.7,ivory,'right',number,600,0,15,true)
+    if(i===4&&count<2)this.rect(x+3,y+2,(k-6)*(1-ratio),1.93,jade)
+   }
+   this.keyTag(x+k/2,y+k+2,keys[i].length>1?32:20,keys[i],on)
+  }
+  if(f.me.hold){
+   const {start,end,text}=f.me.hold
+   this.meter(this.W/2,this.H*.697,242,px((t-start)/(end-start)),jade,text)
+  }
+  if(this.app.settings.hints&&this.app.playTime<18&&!f.boss){
+   const str=this.app.settings.control==='mouse'?'右键移动   ·   Q W E R 施法   ·   空格闪避   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   空格闪避   ·   F 互动'
+   g.save();g.globalAlpha=px((18-this.app.playTime)*.5)
+   this.text(str,this.W/2+66,b-12,13.54,'#d7c9ad','center',ui,400,.16,400,true)
+   g.restore()
+  }
+ }
+ meter(x,y,w,ratio,c,label){
+  const g=this.g
+  this.rect(x-w/2-1,y-1,w+2,6,'#080709d9')
+  this.rect(x-w/2,y,w,4,'#23212a')
+  this.rect(x-w/2,y,w*ratio,4,c)
+  if(label)this.text(label,x,y-12,14.4,ivory,'center',ui,500,.6,w+66,true)
+ }
+ minimap(f,x,y,r){
+  const g=this.g,p=f.me,k=r/238,zone=zones[f.zone]
+  const on=this.action('minimap','展开地图',x-r-8,y-r-8,2*r+16,2*r+16,()=>this.open('map'))
+  g.save();g.translate(x,y)
+  dot(g,0,0,r+2,'#09090970')
+  g.save();g.beginPath();g.arc(0,0,r,0,tau);g.clip()
+  const grad=g.createRadialGradient(0,0,10,0,0,r);grad.addColorStop(0,'#17201e2f');grad.addColorStop(1,'#0a0b0c80')
+  this.rect(-r,-r,2*r,2*r,grad)
+  g.drawImage(walkMask(f.zone),-p.x*k,-p.y*k,900*k,600*k)
+  if(f.path?.length){
+   g.setLineDash([2.2,3.6]);line(g,[0,0,...f.path.flatMap(q=>[(q.x-p.x)*k,(q.y-p.y)*k])],'#f9dec5b8',.96);g.setLineDash([])
+  }
+  for(const b of f.points){
+   if(b.spent||b.kind==='mechanism'&&!b.marked)continue
+   const x=(b.x-p.x)*k,y=(b.y-p.y)*k
+   if(b.kind==='gate')lozenge(g,x,y,3.2,'#dcecee','#427e7b')
+   else if(b.id===f.objective?.id||b.marked){star(g,x,y,5.4,GOLD)}
+   else dot(g,x,y,1.66,'#d7ba8a')
+  }
+  for(const q of f.units)if(!q.dead&&q.id!==p.id){
+   const vx=(q.x-p.x)*k,vy=(q.y-p.y)*k
+   if(q.player)dot(g,vx,vy,2.86,'#81e6db')
+   if(q.foe&&!q.dummy){
+    const r=q.boss?4.7:q.elite?2.41:1.38
+    dot(g,vx,vy,r+.71,'#371711')
+    dot(g,vx,vy,r,q.boss?'#ffc084':q.elite?'#ff8752':'#e87057')
+   }
+  }
+  if(f.star)star(g,(f.star.x-p.x)*k,(f.star.y-p.y)*k,4,ICE)
+  g.save();g.rotate(PI-p.a)
+  poly(g,[0,-6,4.7,5,0,3,-4.7,5],ivory)
+  g.restore();g.restore()
+  arc(g,r,shade('#c4a875',on?.97:.52),.93)
+  arc(g,r+2.98,'#100f0ede',.95)
+  for(let j=0;j<4;j++){g.rotate(PI/2);line(g,[0,r-3,0,r+5],'#dec18c',.94)}
+  arc(g,r+2.4,shade('#f7dc9d',.76),1.6,-1.91,-1.24)
+  this.text('N',0,-r-11,11,'#f6d9a6','center',latin,600,0,18,true)
+  const goal=f.objective
+  if(goal?.x!=null){
+   const dx=(goal.x-p.x)*k,dy=(goal.y-p.y)*k
+   if(Math.hypot(dx,dy)>=r-6){
+    g.save();g.rotate(Math.atan2(dy,dx))
+    poly(g,[r-7,-4,r+5,0,r-7,4,r-4,0],gold)
+    glowAt(g,GOLD,r,0,13,.37);g.restore()
+   }
+  }
+  g.restore()
+  if(f.elapsed)this.text(timer(f.elapsed)+(f.training?'   演练':''),x,y+r+20,13.2,pale,'center',number,500,.8,165,true)
+ }
+ compass(f){
+  const w=this.W,g=this.g,zone=zones[f.zone]
+  const b=f.units.find(q=>q.id===f.boss)
+  if(this.app.settings.map)this.minimap(f,w-108,111,73)
+  glowAt(g,'#050609',45,41,425,.66,189)
+  this.text(zone.name,35,39,22.5,ivory,'left',serif,600,2.8,320,true)
+  const goal=f.objective
+  if(!b&&goal){
+   const on=this.action('objective','指引目标',26,59,301,59,()=>this.app.track())
+   line(g,[34,61,265,61],horiz(g,34,231,'#e7c487b6','#96745100'),.91)
+   lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
+   this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
+   this.text(goal.hint,56,106,13.56,'#d3cdc1','left',ui,400,.2,284,true)
+  }
+  if(b){
+   const x=w*.5,ww=431,l=x-ww/2
+   glowAt(g,'#030306',x,32,468,.91,161)
+   this.text(b.name,x,28,23.4,'#f1dfbf','center',serif,700,4.4,340,true)
+   const ratio=b.hp/b.mhp,thick=10
+   gild(g,l-7,45,ww+14,thick+7,false,6)
+   this.rect(l,49,ww,thick-1,'#281319')
+   this.rect(l,49,ww*ratio,thick-1,vert(g,49,thick,'#ee8c65','#aa392d','#7a201d'))
+   for(let i=1;i<4;i++)this.rect(l+ww*i/4,49,1.0,9,'#26171c7e')
+   for(let s of [-1,1]){
+    lozenge(g,x+s*(ww/2+9),54,7.3,antique,'#1a1919')
+    lozenge(g,x+s*(ww/2+9),54,3.2,gold,'#a15b3e')
+   }
+   this.rect(l+8,64,(ww-16),3.3,'#0b0c0ebe')
+   this.rect(l+8,64,(ww-16)*(b.tough/b.mtough),3.3,'#acd8da')
+   this.text(Math.ceil(ratio*100)+'%',l+ww+25,53,13,'#efd5b2','left',number,600,0,55,true)
+   if(b.stagger>f.t)this.meter(x,94,227,(b.stagger-f.t)/5,jade,'破韧 · 伤害提高 25%')
+   else if(b.cast){
+    this.meter(x,94,227,px((f.t-b.cast.start)/(b.cast.end-b.cast.start)),b.cast.blue?ICE:'#eda363',b.cast.text+(b.cast.blue?'  /  可打断':''))
+    this.text(f.advice,x,117,14.6,'#ffebc3','center',ui,500,.33,565,true)
+   }
+  }
+  const peers=f.peers.filter(q=>q.same&&q.id!==f.id)
+  const y=b?75:145
+  for(let [i,m] of peers.entries()){
+   const yy=y+39*i
+   const hot=this.action('ally'+m.id,'锁定 '+m.name+' 为辅助目标',28,yy-14,147,36,()=>this.app.ally(m.id))
+   g.save();g.beginPath();g.arc(44,yy+1,14.5,0,tau);g.clip();this.image('face'+m.hero,29,yy-14,30,30);g.restore()
+   g.save();g.translate(44,yy+1);arc(g,15,hot?gold:faint,1.16);g.restore()
+   this.text(m.name+(m.bot?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:ivory,'left',ui,500,0,139,true)
+   this.rect(65,yy+5,95,4.7,'#08090cce')
+   this.rect(66,yy+6,93*(m.hp/m.mhp),2.7,m.dead?danger:f.weak?.includes(m.id)?'#df874d':jade)
+   if(m.dead)this.text('救援',167,yy+2,12,danger,'left',ui,500,0,44,true)
+  }
+ }
+ tools(f){
+  const g=this.g,w=this.W,h=this.H
+  const list=[['bag','bag','背包','B'],['skills','skill','招式','K'],['map','map','地图','M'],['party','party','队伍','P'],['codex','book','手册','J'],['camp','gear','选项','Esc']]
+  let x=w-283,y=h-56
+  glowAt(g,'#040507',w-78,h,443,.98,115)
+  for(let [i,[id,key,label,tag]] of list.entries()){
+   let tx=x+48*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>this.open(id),{title:label+' · '+tag})
+   if(on)glowAt(g,'#f9bf64',tx,y,29,.31)
+   g.save();g.shadowColor='#090908';g.shadowBlur=4;mark(g,key,tx,y,22.5,on?ivory:'#e1c69a',1.45);g.restore()
+   this.text(tag,tx,y+23,12.4,on?gold:'#d1c5ac','center',latin,500,0,32,true)
+  }
+  if(f.prep){
+   const y=h-122,c=f.prep
+   const text=zones[c.id].place+'  ·  '+c.ready.length+' 人就绪   '+c.left+'s     P'
+   this.button('prep',text,w-320,y,282,32,()=>this.open('party'),true)
+  }
+ }
+ hud(){
+  const f=this.frame,p=this.profile
+  if(!f||!p||this.hidden)return
+  this.compass(f);this.bar(f,p);this.tools(f)
+  const w=this.W,h=this.H,g=this.g
+  if(f.me.dead||f.locked){
+   const offline=f.locked,solo=!zones[f.zone].party
+   this.rect(0,0,w,h,'#13090844')
+   this.text(offline?'等待同伴重连':'暂时倒下',w*.5,h*.38,33,ivory,'center',serif,700,4,444,true)
+   const hint=offline?'副本已暂停，预留席位 60 秒':!zones[f.zone].dungeon?'按 F 回入口':solo&&!f.me.used?'按 F 原地复苏一次':'等待同伴救援或返回检查点'
+   this.text(hint,w*.5,h*.38+44,16,gold,'center',ui,500,1.1,524,true)
+  }
+  if(this.tab)this.roster()
+ }
+}
+

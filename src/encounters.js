@@ -1,0 +1,434 @@
+import {S,U,clamp,dir,dst,step,dungeons} from './core.js'
+import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
+import {level} from './loot.js'
+
+// name, model, size, health per recommended power, archetype, elite
+export const beasts={
+ moss:['苔团','hound',.77,1.75,'leap'],bee:['针尾铃蜂','wisp',1.06,1.8,'line'],
+ soldier:['失声巡守','soldier',1.03,3.4,'slash'],hound:['暮林狼','hound',.95,2.35,'leap'],
+ iron:['铁背蟹','crab',1.27,8.2,'rush','F01'],wind:['鸣风鹿','elk',1.28,10,'rush','F02'],
+ moth:['织星蛾','moth',1.29,2.1,'heal'],mirror:['镜仆','soldier',1.14,3.55,'fan'],
+ scribe:['影书吏','scribe',1.10,2.8,'line'],wing:['碎晶翼兽','wyrm',.48,10,'fan','F04'],
+ ray:['灯鳐','ray',.94,7.1,'arc','F03'],spike:['棘胆狼王','hound',1.45,6.6,'rush',true],
+ thorn:['覆根领主','crab',1.51,12,'rush',true],librarian:['守书镜仆','scribe',1.29,9.7,'arc',true],
+ siren:['逆潮咏者','scribe',1.44,11,'arc',true],anchor:['抛锚人','warden',.63,10,'rush',true],
+ acolyte:['龙侍','soldier',1.11,4.65,'slash'],drake:['蚀日幼龙','wyrm',.42,3.6,'fan'],
+ devour:['吞火者','warden',.69,14.6,'arc',true],sunwing:['暮翼','wyrm',.64,15.7,'fan',true],
+ dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
+ stag:['荆冠鹿王','stag',1.12,0,'boss'],curator:['无面馆长','curator',1.13,0,'boss'],
+ warden:['守钟巨像','warden',1.15,0,'boss'],wyrm:['蚀日古龙','wyrm',1.03,0,'boss'],
+ whale:['负钟巨鲸','whale',1.17,0,'boss']
+}
+const auras=['#ffc37f','#9be0ff','#cb9dff','#f4785d']
+const red='#f26041',blue='#78d4fa',green='#80ebbb',amber='#ffb166'
+const disk=(o,r,extra={})=>({shape:'circle',...at(o),r,...extra})
+const bar=(o,to,r,extra={})=>({shape:'line',...at(o),to:at(to),r,...extra})
+const fan=(o,to,r,angle,extra={})=>({shape:'cone',...at(o),a:dir(o,to),r,angle,...extra})
+const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
+const act=(m,sec)=>m.attackAt=sec
+const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale'}
+
+export class Encounters extends Combat {
+ spawn(kind,spot,group,scale=1){
+  const [name,model,size,hp,style,elite]=beasts[kind]
+  const loc=this.grid.nearest(spot.x,spot.y)
+  const count=this.z.party?this.size:1
+  const ref=({1:48,2:61,5:89,9:67,4:69,10:94,6:97})[this.z.id]||124
+  const high=this.z.dungeon&&!this.z.party&&this.high
+  const adjusted=(high?122:ref)*(1+.51*(count-1))
+  const mhp=Math.max(1,Math.round(hp*adjusted*scale))
+  const tough=elite?35:0
+  const v={id:this.id(),foe:true,name,group,model,kind,style,elite:!!elite,scale:size,
+   ...loc,a:this.rng()*6.28,radius:elite?11:kind==='moss'?5:7,scene:this,
+   home:loc,mhp,hp:mhp,mtough:tough,tough,dummy:style==='dummy',speed:0,
+   attackAt:this.t+1.05,step:0,aggro:0,tags:new Map(),threat:new Map(),marks:new Map(),breakUsers:new Map()}
+  this.mobs.push(v)
+  return v
+ }
+ spawnPack(g){
+  for(let i=0;i<g.enemies.length;i++){
+   let spot=i?step(g,i*2.38+g.x*.027,19+6*i):g
+   this.spawn(g.enemies[i],spot,g.id)
+  }
+ }
+ addWave(spot,kinds,group='adds'){
+  for(let i=0;i<kinds.length;i++){
+   let e=this.spawn(kinds[i],step(spot,i*2.27+1.8,25),group,.78)
+   e.aggro=closest(this.players,e)?.id
+   this.fx('smoke',e,{c:amber,r:24})
+  }
+ }
+ cancel(e){
+  if(!e)return
+  this.threats=this.threats.filter(h=>h.source!==e.id)
+  e.cast=null;e.pose='';e.animEnd=0
+ }
+ /** The telegraph and the server collision shape are the same object. */
+ wind(e,duration,name,interrupt,marks,resolve,wait=1.35){
+  if(!live(e)||e.stagger>this.t)return
+  e.speed=0
+  const t=this.t,until=t+duration
+  const refs=marks.map(h=>({
+    id:this.id(),source:e.id,start:t,end:until,c:interrupt?blue:red,...h
+  }))
+  this.threats.push(...refs)
+  animate(e,'wind',this.t,duration)
+  const cast=e.cast={name,blue:interrupt,refs,from:this.t,end:until}
+  this.after(duration,()=>{
+   if(e.cast!==cast||!live(e))return
+   this.cancel(e)
+   animate(e,'slam',this.t,.43)
+   act(e,this.t+wait)
+   resolve(refs)
+  },e)
+ }
+ tickCast(e){
+  for(const h of e.cast.refs){
+   if(!h.follow||this.t>=h.freeze)continue
+   let p=this.players.find(q=>q.id===h.follow&&live(q))
+   if(!p){
+    p=closest(this.players,e)
+    if(!p)continue
+    h.follow=p.id
+   }
+   if(h.shape==='line'){h.to=step(h,dir(h,p),h.length);e.a=dir(e,p)}
+   else Object.assign(h,at(p))
+  }
+ }
+ harmful(e,marks,n,props={}){
+  for(const h of marks){
+   this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.a,angle:h.angle,to:h.to,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
+  }
+  for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h)))this.hurt(p,e,n,props)
+ }
+ tickMob(e,dt){
+  if(!live(e))return
+  if(e.dash){this.slide(e,dt);return}
+  if(e.stagger>this.t||e.stun>this.t){e.speed=0;return}
+  if(e.stagger){e.stagger=0;e.tough=e.mtough;e.attackAt=this.t+.55}
+  if(e.cast){this.tickCast(e);return}
+  if(e.dummy){
+   if(e.aggro&&this.t>=e.attackAt){
+    this.wind(e,2,'演武 · 可打断',true,[disk(e,39)],h=>this.harmful(e,h,0),3)
+   }
+   e.speed=0;return
+  }
+  const friends=this.allies()
+  let target
+  if(e.tauntEnd>this.t&&!e.boss)target=friends.find(u=>u.id===e.taunt&&live(u))
+  if(!target){
+   const previous=this.players.find(p=>p.id===e.aggro&&live(p))
+   if(e.boss){
+    target=closest(this.players,e,Infinity)
+    let score=-Infinity
+    for(const q of this.players)if(live(q)){
+     let a=(e.threat.get(q.id)||0)/(35+dst(q,e))*.32+(q.hero===1?.8:0)+76/(35+dst(q,e))
+     if(a>score){score=a;target=q}
+    }
+   }else if(previous&&dst(e,previous)<248&&dst(e,e.home)<238)target=previous
+   if(!target&&dst(e,e.home)<213){
+    target=closest(this.players,e,e.elite?91:77,u=>this.grid.clear(e,u))
+   }
+  }
+  if(!target){
+   e.aggro=0;e.speed=0
+   if(!e.boss){
+    if(dst(e,e.home)>4)this.chase(e,e.home,36,dt,3.5)
+    if(this.t-(e.lastHit||0)>12)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12*dt)
+   }
+   return
+  }
+  if(!e.aggro&&!e.boss){
+   e.attackAt=Math.max(e.attackAt,this.t+.45)
+   for(const m of this.mobs)if(m.group===e.group&&!m.aggro&&!m.dummy&&live(m)&&dst(e,m)<105)m.aggro=target.id
+  }
+  e.aggro=target.id
+  if(!e.boss&&target.player)e.tags.set(target.id,this.t)
+  if(e.boss){this.bossTurn(e,target,dt);return}
+  const isRanged=['arc','heal','line'].includes(e.style)
+  const harm=e.elite?.114:this.z.id===1?.038:this.z.party?.066:.054
+  const distance=dst(e,target),reach=isRanged?119:e.style==='rush'?89:e.style==='fan'?58:e.style==='leap'?44:28
+  const slow=e.slowUntil>this.t?1-e.slow:1
+  if((distance>reach||!this.grid.clear(e,target))&&(!isRanged||distance>reach+5||!this.grid.clear(e,target))){
+   this.chase(e,target,(e.style==='leap'?42:e.elite?36:31)*slow,dt,11)
+   return
+  }
+  e.speed=0
+  if(this.t<e.attackAt)return
+  const a=e.a=dir(e,target),s=e.step++
+  if(e.style==='heal'&&s%2===0){
+   const pal=unitsIn(this.mobs,e,113).filter(q=>q!==e&&!q.boss&&q.hp<q.mhp*.84).sort((x,y)=>x.hp/x.mhp-y.hp/y.mhp)[0]
+   if(pal){
+    this.wind(e,1.6,'星蛾缝合',true,[disk(pal,23,{heal:true})],()=>{
+     pal.hp=Math.min(pal.mhp,pal.hp+pal.mhp*.21)
+     this.fx('beam',e,{c:green,to:at(pal)})
+    },2.8);return
+   }
+  }
+  if(e.style==='line'||e.style==='heal'){
+   this.wind(e,1.02,'针雨',false,[bar(e,step(e,a,Math.max(128,distance+28)),8)],h=>this.harmful(e,h,harm*1.22),1.8+this.rng()*.65)
+  }else if(e.style==='rush'){
+   const to=step(e,a,Math.min(distance+50,131))
+   if(s%2===0&&(e.kind==='iron'||e.kind==='thorn'))e.shell=this.t+1.14
+   this.wind(e,1.39,'蓄势冲撞',false,[bar(e,to,16)],h=>{
+    this.harmful(e,h,harm*1.35)
+    const loc=at(e),dist=dst(e,to)
+    this.grid.move(loc,to.x-e.x,to.y-e.y,false)
+    const crash=dst(loc,to)>6
+    this.impel(e,loc,dist,.38,.06)
+    this.after(.395,()=>{
+     if(e.kind==='thorn'&&ray(this.point('root'),h[0],to)<33)this.openRoot()
+     if(crash)this.fracture(null,e,3)
+    },e)
+   },2.1)
+  }else if(e.style==='fan'){
+   this.wind(e,1.16,'碎晶扇浪',s%2===0,[fan(e,target,73,.87)],h=>this.harmful(e,h,harm*1.32),1.7)
+  }else if(e.style==='arc'){
+   this.wind(e,1.45,'坠星',true,[disk(target,30)],h=>this.harmful(e,h,harm*1.35),2.25)
+  }else if(e.style==='leap'){
+   const where=at(target)
+   this.wind(e,.79,'飞扑',false,[disk(where,19)],h=>{
+    this.impel(e,where,57,.22,.44);this.harmful(e,h,harm)
+   },1.55+this.rng()*.5)
+  }else{
+   this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1),1.6)
+  }
+ }
+ summon(p){
+  const z=this.z
+  if(!z.center&&z.id!==5||this.bossActive||this.clear)return
+  const d=dungeons.find(d=>d.id===z.region)
+  const n=this.players.filter(live).length
+  const publicBoss=z.id===5
+  let [x,y]=z.center||[553,351]
+  const b=this.boss=this.spawn(originNames[z.id],{x,y},'chief')
+  const size=1+.75*Math.max(0,n-1)
+  const initial=publicBoss?6900:d.hp
+  const adjust=publicBoss||this.high||z.party?1:z.id===4?.45:.68
+  b.mhp=b.hp=Math.round(initial*size*adjust)
+  b.boss=true;b.aggro=p.id;b.radius=z.id===7||z.id===5?24:z.id===3?19:15
+  b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,n-2)
+  b.a=dir(b,p);b.attackAt=this.t+1.5;b.round=0
+  this.bossActive=true;this.pull=this.t;this.rescues=Math.ceil(n/2)
+  this.resetEntityState()
+  for(const q of this.players){
+   if(!live(q))continue
+   q.hp=q.mhp;q.potion=2;q.roll=2;q.cool={};q.lastHit=this.t;q.gaveUp=false
+   if(z.id===4)q.extra=1
+   if(z.id===6)q.extra=1
+   if(z.id===3)q.insulated=true
+   if(z.id===7)q.extra=1
+  }
+  this.fx('nova',b,{c:auras[originNames[z.id]==='wyrm'?3:1],r:67,flash:.55,shake:1.4})
+  this.announce(b.name,'','title')
+ }
+ resetEntityState(){
+  for(let point of this.points)if(point.kind==='mechanism'){point.active=true;point.lit=true;point.until=0;point.mark=0;point.used=false}
+  this.beacon=0;this.lastSoak=[];this.lastSoaker=0;this.sky=0;this.brokenAltars=0;this.unsealed=false
+ }
+ bossTurn(e,target,dt){
+  const id=this.z.id,t=this.t
+  if(id===4){
+   for(const s of this.points)if(s.kind==='mechanism'&&s.until&&s.until<t){s.until=0;s.lit=true;this.fx('heal',s,{c:green,r:20})}
+  }
+  if(t<e.attackAt){
+   if((id===4||id===6||id===7)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
+   else e.speed=0
+   return
+  }
+  e.speed=0;e.a=dir(e,target)
+  const index=e.step++%4,low=e.hp/e.mhp<.5
+  if(id===4&&(index===0||index===2||e.rebound)){
+   this.stagCharge(e,target);return
+  }
+  if(id===6&&(index===0||index===2||e.hp<.4*e.mhp&&!e.mirrored)){
+   if(index===2&&e.hp<.4*e.mhp||e.hp<.4*e.mhp&&!e.mirrored)this.dualMirror(e)
+   else this.copyScript(e,target)
+   return
+  }
+  if(id===3&&(index===0||index===2)){this.tide(e);return}
+  if(id===7){
+   if(e.hp/e.mhp<.35&&(!e.eclipse||index===2)){this.sunfall(e);return}
+   if(index===0){this.soak(e);return}
+   if(index===2){this.burn(e);return}
+  }
+  if(id===5&&index%2===0){this.whaleSong(e);return}
+  if(index===1){
+   const ranged=dst(e,target)>75
+   let attacks=ranged?[disk(target,37)]:[fan(e,target,79,1.14)]
+   this.wind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132),low?1.22:1.62)
+   this.advice=ranged?'跑出落点':'离开扇面，或在命中前闪避'
+  }else{
+   let marks=e.round++%2===0?[ring(e,149,42)]:this.players.filter(live).map(q=>disk(q,28))
+   this.wind(e,1.8,marks[0]?.inner?'空心回响':'碎光降落',true,marks,h=>this.harmful(e,h,this.z.party?.24:.173),1.73)
+   this.advice=marks[0]?.inner?'靠近内圈安全区，或打断读条':'离开脚下落点，蓝纹可打断'
+  }
+ }
+
+ stagCharge(e,target){
+  const follow={follow:target.id,freeze:this.t+.83,length:185}
+  const h=bar(e,step(e,dir(e,target),185),15,follow)
+  const again=e.rebound
+  e.rebound=false
+  this.advice=again?'折返冲锋 · 借第二根树柱破韧':'保持红线穿过金柱，实线时横向闪避'
+  this.wind(e,1.5,again?'折角回身':'荆棘冲锋',false,[h],marks=>{
+   const start=at(e),to=marks[0].to
+   const cols=this.points.filter(p=>p.kind==='mechanism'&&p.lit&&ray(p,start,to)<26)
+   const first=cols.sort((a,b)=>dst(a,start)-dst(b,start))[0]
+   const endpoint=first?at(first):to
+   if(first)marks[0].to=endpoint
+   this.harmful(e,marks,.24)
+   this.impel(e,endpoint,185,.42,.11)
+   this.after(.43,()=>{
+    if(first){
+     first.until=this.t+20;first.lit=false
+     this.fx('burst',first,{c:amber,r:39,flash:.45,shake:1.4})
+     this.fracture(target,e);this.advice='撞柱成功 · 趁破韧集中攻击'
+    }else{
+     this.field('briar',e,31,6,'#f07756',{damage:.047})
+     if(!again&&(e.hp<e.mhp*.5||this.high)){e.rebound=true;e.attackAt=this.t+.59}
+    }
+   },e)
+  },2.15)
+ }
+ copyScript(e,target){
+  const near=this.point('page1'),far=this.point('page2')
+  const page=dst(near,target)<=dst(far,target)?near:far
+  page.mark=this.t+2.01
+  const q=target.lastSkill||'H01Q',line=['H02Q','H05Q','H04R','B03','H03E','H01E','H07E','F04']
+  const detail=line.includes(q)?bar(e,step(e,dir(e,target),160),18):
+   ['H01Q','H03Q','F01'].includes(q)?fan(e,target,94,1.29):disk(target,48)
+  this.field('ink',e,31,2,'#ad96e0',{who:e.id})
+  this.advice='打断馆长，或到发亮的书页按 F 封印'
+  this.wind(e,2,'抄写 · '+(target.lastSkill?this.titleFor(q):'墨刃'),true,[detail],marks=>{
+   this.harmful(e,marks,.28)
+   if(this.mobs.filter(v=>v.kind==='double'&&live(v)).length<2)this.addWave(step(e,e.a+1.4,38),['double'])
+  },1.77)
+ }
+ dualMirror(e){
+  e.mirrored=true
+  const a=this.point('mirrorW'),b=this.point('mirrorE'),p=closest(this.players,e)
+  const near=dst(a,p)<dst(b,p)?a:b,far=near===a?b:a
+  near.mark=this.t+3.2;near.used=false
+  this.advice='到近镜按 F 关镜，站在它的阴影内'
+  this.wind(e,3.2,'双镜 · 昼夜相接',false,[disk(far,282,{mirror:near.id,shape:'all',safe:at(near),safeR:36})],()=>{
+   this.fx('wave',far,{to:at(near),c:blue,r:39,flash:.46})
+   for(let q of this.players)if(!near.used||!inside(q,near,36))this.hurt(q,e,.31)
+   if(near.used)this.fracture(p,e,3)
+  },1.88)
+ }
+ tide(e){
+  const list=this.players.filter(live)
+  if(!list.length)return
+  const n=Math.min(3,Math.floor(list.length/2)||1)
+  const assigned=list.slice().sort((a,b)=>(a.bot?1:0)-(b.bot?1:0))
+  if(e.round%2===1&&assigned.every(p=>!p.bot))assigned.push(assigned.shift())
+  const bells=this.points.filter(s=>s.kind==='mechanism')
+  const time=this.t
+  for(let b of bells){b.mark=0;b.owner=0;b.lit=false;b.used=false}
+  const marks=assigned.slice(0,n).map((p,i)=>{
+   const bell=bells[(i+e.round)%3]
+   bell.mark=time+3.0;bell.owner=p.id;bell.lit=true
+   return bar(e,step(e,dir(e,p),277),12,{follow:p.id,freeze:time+2.39,length:277,bell:bell.id,alert:time+1.4})
+  })
+  e.round++;this.advice='被点名者让潮线穿过自己的钟，实线后闪避'
+  this.wind(e,3,'逆潮 · 校音',false,marks,lines=>{
+   const lit=bells.filter(b=>b.lit)
+   let misses=0,success=0
+   for(let b of lit){
+    const struck=lines.some(h=>ray(b,h,h.to)<24)
+    b.used=struck;b.owner=0;b.mark=0
+    if(struck){success++;this.fx('nova',b,{c:amber,r:36,flash:.36})}
+    else{misses++;this.addWave(b,['ray']);b.mark=this.t+4}
+   }
+   this.harmful(e,lines,.35,{slow:1.8})
+   const rebound=e.hp<e.mhp*.5
+   if(rebound){
+    const returns=lines.map(h=>({...bar(h.to,h,13),start:this.t,end:this.t+.96,c:'#e39a58',id:this.id(),source:e.id}))
+    this.threats.push(...returns)
+    this.advice='原路折返 · 让开刚才的潮线'
+    this.after(.96,()=>{this.harmful(e,returns,.29,{slow:1.55});this.threats=this.threats.filter(m=>!returns.includes(m))},e)
+   }
+   this.after(rebound?.98:.08,()=>{
+    if(success>0){
+     this.fracture(assigned[0],e,5-misses);this.advice='钟声共鸣 · 集火停摆的巨像'
+     if(!misses)for(const p of list)this.heal(null,p,p.mhp*.14)
+    }
+    else this.advice='没敲响钟 · 清理灯鳐，或接近失声的钟按 F'
+   },e)
+  },2.05)
+ }
+ soak(e){
+  let order=this.players.filter(live)
+  const n=order.length
+  const can=order.filter(p=>!this.lastSoak.includes(p.id))
+  const lead=(can.length?can:order)[e.round%(can.length||n)],end=this.t+2.2
+  const h=disk(lead,32,{shape:'soak',c:'#ffb65c',follow:lead.id,freeze:end,need:2})
+  this.advice='两人站进金环分摊 · 脆弱者退出'
+  this.wind(e,2.2,'同烬龙息',false,[h],marks=>{
+   const group=unitsIn(order,marks[0],32)
+   const ok=group.filter(p=>n<4&&p!==lead||!this.lastSoak.includes(p.id))
+   this.fx('beam',e,{to:at(lead),c:'#ff8533',flash:.65,r:16})
+   this.fx('nova',lead,{c:amber,flash:.62,r:32,shake:1.05})
+   if(ok.length>=2&&ok.includes(lead)){
+    const helper=ok.find(p=>p!==lead)
+    this.lastSoak=[lead.id,...n>=4?[helper.id]:[]]
+    for(const p of [lead,helper]){
+     this.hurt(p,e,.40,{dot:true})
+     if(n<=3)this.after(2,()=>this.heal(null,p,p.mhp*.20),p)
+     this.fx('number',p,{text:'分摊',style:'word',c:amber})
+    }
+    this.stagger(helper,e,28);this.advice='分摊成功 · 离开上一轮接息的人'
+   }else{
+    this.lastSoak=[lead.id]
+    this.hurt(lead,e,2,{must:true})
+    this.advice='接息者倒地 · 靠近按 F 救援'
+   }
+   e.round++
+  },2.21)
+ }
+ burn(e){
+  const altars=this.points.filter(x=>x.kind==='mechanism'&&x.lit)
+  if(!altars.length){this.wipe('三座日坛熄灭');return}
+  const altar=altars[e.round%altars.length]
+  altar.mark=this.t+3.5;altar.used=false
+  this.advice='去燃烧的日坛按 F，消耗光种保住它'
+  if(!this.players.some(p=>p.extra>0&&live(p)))this.addWave(altar,['acolyte','acolyte'])
+  this.wind(e,3.5,'熄灭日坛',false,[disk(altar,30,{c:'#fcc66b',support:true})],()=>{
+   if(!altar.used){
+    altar.lit=false;this.fx('smoke',altar,{r:28,c:red})
+    if(!this.points.some(x=>x.kind==='mechanism'&&x.lit))this.wipe('三座日坛熄灭')
+   }else this.stagger(this.players.find(live),e,36)
+   altar.mark=0
+  },1.41)
+ }
+ sunfall(e){
+  const safe=this.points.filter(p=>p.kind==='mechanism'&&p.lit)
+  if(!safe.length){this.wipe('三座日坛熄灭');return}
+  e.eclipse=true
+  const circles=safe.map(p=>({...step(p,dir(e,p),9),r:37}))
+  this.advice='靠近亮坛的背光面，或打断吞光'
+  for(let p of safe){p.mark=this.t+3.3;p.used=false}
+  this.wind(e,3.3,'黑日坠落 · 吞光',true,[disk(e,229,{shape:'all',safeList:circles,c:'#ef805b'})],()=>{
+   for(const q of this.players)if(!circles.some(s=>inside(q,s,s.r)))this.hurt(q,e,.68,{dot:true})
+   for(let p of safe)p.mark=0
+   this.fx('meteor',e,{r:157,c:red,shake:1.9,flash:.75})
+   this.fracture(null,e,4)
+  },2.12)
+ }
+ whaleSong(e){
+  const choir=this.points.filter(p=>p.id.startsWith('wave'))
+  const spot=choir[e.round++%2]
+  spot.mark=this.t+4.65;spot.used=false
+  this.advice='到鸣钟边按 F，赶在落星前击碎护壳'
+  const count=Math.max(1,[...e.tags.values()].filter(t=>this.t-t<=20).length)
+  e.mtough=65+25*(count-1);e.tough=e.mtough;e.shell=this.t+4.65
+  this.wind(e,4.65,'群星拍岸',false,this.players.filter(live).map(q=>disk(q,45)),marks=>{
+   e.shell=0
+   this.harmful(e,marks,.22)
+   if(!spot.used)this.harmful(e,[ring(e,152,45)],.14)
+   spot.mark=0
+  },1.62)
+ }
+}
+

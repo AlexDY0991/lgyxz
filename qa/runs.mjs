@@ -1,0 +1,141 @@
+/** Deterministic keyboard/click equivalent soak tests, no stat or damage overrides. */
+import { Game,frameDt } from '../src/game.js'
+import { createProfile,level } from '../src/loot.js'
+import { seedRng,dst,dir,U,step,heroes } from '../src/core.js'
+import { live,expose,closest,at,inside } from '../src/combat.js'
+import { routes } from '../src/world.js'
+import { strict as assert } from 'node:assert'
+
+const report=process.argv.includes('--log')
+export function play(hero,area,count=1,training=false){
+ const normal=area==='story'
+ const w=new Game({rng:seedRng(1135+hero),online:!training})
+ const p=w.join(createProfile(hero,!normal)),all=[p]
+ if(!training)for(let j=1;j<count;j++)all.push(w.join(createProfile((hero-1+j)%7+1,true)))
+ const go=(p,c)=>w.send(p,c)
+ const start=(id)=>{
+  for(const p of all)go(p,{op:'travel',zone:id,training,bots:count-1})
+  if(!training&&count>1)go(p,{op:'launch'})
+ }
+ if(!normal)start(routes[area][0])
+ let deaths=0,zPrev=0,gPrev='',logAt=0,done=false,time=0,summary={},changes=0,battle=0,checks=0
+ let goalEnabled=true
+ function pilot(p,idx){
+  let g=p.scene,z=g.z.id,d=p.data
+  const time=g.t
+  if(p.dead){if(!g.z.party)go(p,{op:'use'});return}
+  if(g.clear){
+   if(normal){go(p,{op:'travel',zone:5});return}
+   return
+  }
+  if(p.hold||g.reviveAt||p.dash)return
+  if(p.hp<.6*p.mhp)go(p,{op:'potion'})
+  const goal=g.goal(p),b=g.boss
+  if(!idx&&report&&(gPrev!==goal.title||logAt<w.time)){
+   console.log(Math.floor(w.time),p.hero,level(d),p.scene.z.name,goal.title,goal.id,Math.round(p.hp),b&&b.hp|0,Math.round(p.x),Math.round(p.y))
+   gPrev=goal.title;logAt=w.time+20
+  }
+  if(!p.bot&&normal&&d.quest===127)return
+  if(normal&&z===8&&goal.id==='spar'&&level(d)>=19&&!p.book.includes('F01')){
+   go(p,{op:'gear',action:{op:'book',ids:[p.book[0],'F01',p.book[2],p.book[3]]}})
+  }
+  let way=null
+  for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}
+  for(let h of g.threats){
+   if(h.shape==='soak'){
+    let lead=g.players.find(v=>v.id===h.follow),helper=g.players.find(v=>v.id!==h.follow&&live(v)&&(g.players.length<4||!g.lastSoak.includes(v.id)))
+    if(p===lead&&helper)way=helper
+    else if(p===helper)way=lead
+   }else if(z===6&&g.points.some(x=>x.mark>time&&!x.used)&&g.boss.cast){
+    way=g.points.find(x=>x.mark>time&&!x.used)
+   }else if(z===6&&h.safe)way=h.safe
+   else if(h.follow===p.id&&h.bell&&time<h.freeze){
+    let bell=g.point(h.bell)
+    way=step(h,dir(h,bell),64)
+   }else if(h.safeList)way=closest(h.safeList,p)
+   else if(h.support&&p.extra){way=g.points.find(q=>q.mark>g.t&&!q.used)}
+   else if(expose(p,h)&&h.end-time<=.26&&p.roll>0&&h.end>time){
+    const spot=step(p,h.to?dir(h,h.to)+Math.PI/2:dir(h,p)+.55,52)
+    go(p,{op:'roll',...at(spot)});return
+   }
+  }
+  let v=closest(g.mobs,p,106,m=>m.aggro&&!m.dummy&&g.grid.clear(p,m))
+  if(!v&&g.bossActive)v=b
+  if(!v&&Number.isInteger(goal.id))v=g.mobs.find(t=>t.id===goal.id&&live(t))
+  if(!v&&goal.x!=null&&dst(p,goal)<65)v=closest(g.mobs,goal,90,u=>!u.dummy)
+  if(way){
+   if(dst(p,way)>(z===3?3:16))go(p,{op:'go',...at(way)})
+   else if(way.id&&(!way.player||way.dead))go(p,{op:'use',id:way.id})
+   else go(p,{op:'stop'})
+  }else if(v){
+   if(p.lock!==v.id)go(p,{op:'go',id:v.id})
+   const r=dst(p,v)
+   if(r<p.stat.reach*U+16+v.radius){
+    if(v.boss&&p.extra&&p.hp<.75*p.mhp&&z===4)go(p,{op:'extra'})
+    const skills=p.hero===2?[1,3,0,2]:[3,0,1,2]
+    for(let i of skills){
+     if(p.cool[p.book[i]]>time||i===3&&!v.elite&&!v.boss&&g.mobs.filter(q=>live(q)&&dst(q,p)<56).length<3)continue
+     if((p.hero===2&&i===2&&r>51)||(p.hero===6&&i===2&&p.hp>.7*p.mhp))continue
+     if(p.hero===1&&i===2&&r<42&&v.boss)continue
+     if(p.hero===3&&i===2&&r<30)continue
+     if(p.hero===5&&i===2&&p.hp>=.86*p.mhp)continue
+     if(p.hero===3&&i===1&&!v.cast)continue
+     if(p.hero===4&&i===2&&p.shield)continue
+     if(i===3&&v.boss&&v.cast?.refs.some(q=>q.end-time<.6))continue
+     go(p,{op:'cast',i,...at(v)})
+     break
+    }
+   }
+  }else{
+   if(goal.zone!==z){start(goal.zone);return}
+   if(!goal.x)return
+   let key=goal.id
+   if(z===10&&key==='mirror2'){
+    if(p.extra)go(p,{op:'extra'})
+    key=g.correct||key
+   }
+   if(z===14&&g.sync&&g.sync.end>g.t&&g.sync.who===p.id)return
+   const point=g.point(key)
+   let spot=point||goal
+   if(dst(p,spot)>21){go(p,{op:'go',...at(spot)});return}
+   if(g.event||!point||idx&&point.kind==='exit')return
+   if(point.kind==='boss'&&g.players.some(q=>!q.bot&&dst(q,point)>110))return
+   go(p,{op:'use',id:key})
+  }
+ }
+ let last=0
+ for(let i=0;i<(normal?1800:930)/frameDt;i++){
+  if(i%5===0)for(let j=0;j<all.length;j++)pilot(all[j],j)
+  w.tick()
+  if(i%16===0){
+   const f=w.snapshot(p)
+   if(i%160===0){assert.ok(JSON.stringify(f).length<200000);checks++}
+   if(report&&f.mail.length)for(let m of f.mail)if(m.text&&m.text!==last){console.log('  '+m.text);last=m.text}
+  }
+  w.flush()
+  if(p.scene.z.id!==zPrev){summary[p.scene.z.id]=w.time|0;zPrev=p.scene.z.id;changes++}
+  if(p.scene.bossActive)battle+=frameDt
+  let down=all.filter(v=>v.dead).length
+  if(down&&!p.hadDown)deaths++
+  p.hadDown=!!down
+  if(normal?p.data.quest===127:p.scene.clear){done=true;break}
+  if(deaths>6||changes>13)break
+ }
+ const r={hero:heroes[hero-1].name,area,count,training,done,seconds:w.time|0,battle:battle|0,deaths,
+  ending:p.scene.z.id,at:[p.x|0,p.y|0],guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
+ if(!done&&report)console.log('failed',r,p.data.tasks,p.scene.flags,p.scene.mobs.filter(live).map(t=>[t.group,t.name,t.hp|0,t.x|0,t.y|0]).slice(0,14))
+ return r
+}
+if(process.argv[1]?.endsWith('/runs.mjs')){
+ const [area='S1',name='1',count='1']=process.argv.slice(2)
+ const output=[]
+ for(const a of area==='all'?['S1','S2','M1','M2','story']:[area]){
+  for(const h of name==='all'?[1,2,3,4,5,6,7]:[Number(name)]){
+   let n=a.startsWith('M')?Math.max(2,Number(count)):1
+   let r=play(h,a,n,process.argv.includes('--bots'))
+   output.push(r)
+   console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.done?'':r.ending+' '+r.at+' '+r.guide)
+  }
+ }
+ if(output.some(r=>!r.done))process.exitCode=1
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0f">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>龙哥英雄传 · 第十三响</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#080b0f;color:#e5dbc4}
+body{overflow:hidden;overscroll-behavior:none;margin:0;touch-action:none}
+body,#game,.layer{position:fixed;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#game{outline:0;background:#0b0d10}
+#stage{z-index:1}
+#weather{z-index:2;pointer-events:none}
+#ui{z-index:3;outline:none}
+#loading,#rotate{display:flex;position:fixed;inset:0;align-items:center;justify-content:center;flex-direction:column;background:#0b0d10;z-index:6;gap:16px}
+#loading h1{font:600 31px "Songti SC","SimSun",serif;color:#e6d1aa;letter-spacing:.17em;margin:.4em}
+#loading p{margin:0;letter-spacing:.15em;color:#a3957c;font-size:14px;max-width:530px;line-height:1.9;text-align:center}
+#loading::before{content:"";width:15px;height:15px;transform:rotate(45deg);border:1px solid #92714d;box-shadow:0 0 30px #dea66f6b,inset 0 0 10px #dda66933;animation:breathe 2s infinite alternate ease-in-out}
+@keyframes breathe{to{box-shadow:0 0 50px #eda355,inset 0 0 10px #cc9753cb}}
+#loading[hidden],#veil[hidden],#rotate,.none,[hidden]{display:none!important}
+#veil{position:fixed;z-index:9;inset:0;display:grid;place-items:center;background:rgba(4,7,10,.72);backdrop-filter:blur(5px);overflow:auto;padding:15px;user-select:auto;-webkit-user-select:auto;touch-action:pan-y}
+form{width:min(551px,94vw);max-height:93vh;overflow-y:auto;position:relative;padding:clamp(22px,3.8vh,36px) 36px 28px;border:1px solid #a28964;outline:1px solid #50402e;outline-offset:-6px;background:radial-gradient(ellipse at top left,#352c22ad 0%,transparent 60%),linear-gradient(135deg,#1a191a,#101317 72%,#1f1916);box-shadow:0 18px 86px #000b, inset 0 0 36px #100f0f;display:grid;gap:14px}
+h2{font:600 26px "Songti SC",SimSun,serif;letter-spacing:.16em;color:#f1e0bb;padding:0 0 16px;border-bottom:1px solid #796448;margin:0}
+p,summary{font-size:14px;margin:0;color:#c1b7a7;line-height:1.75;letter-spacing:.022em}
+strong{color:#f2e5d4}details summary{cursor:pointer;color:#c8ad80;margin-bottom:5px}
+label{display:grid;gap:8px;font-size:14px;letter-spacing:.045em;color:#d4b684;line-height:1.5}
+input,select,button,a.btn{color:#ecdbbd;background-color:#0e1013;border:1px solid #544432;border-radius:1px;line-height:1.6;font-size:15px;font-family:inherit;letter-spacing:.02em;width:100%;min-width:0;padding:.53em .85em;font-weight:400}
+input:focus,select:focus{border-color:#ecbf85;outline:1px solid #775736;outline-offset:2px}
+input::placeholder{color:#898378}
+.rows{display:flex;gap:14px;align-items:flex-start}
+.rows>*{flex:1 1 45%;min-width:0}
+button,a.btn{font:600 17px "Songti SC",SimSun,serif;letter-spacing:.089em;line-height:1.4;background:linear-gradient(#2a241f,#18171a);cursor:pointer;text-align:center;text-decoration:none;display:block;padding:10px 8px}
+button:hover,a.btn:hover{border-color:#bb9660;color:#fff0d2;filter:brightness(1.18)}
+button.go,a.go{color:#f9ecd0;background:linear-gradient(#483629,#2a1c17,#4d3326);outline:1px solid #735939;outline-offset:-4px;border-color:#b18e59}
+.close{position:absolute;right:22px;top:18px;background:none;border:none;color:#c3ae83;font-size:26px;font-weight:400;width:40px}
+.warn{color:#f7aa82}#modal-msg:empty{display:none}
+.key{font:15px ui-monospace,monospace;letter-spacing:.03em;color:#ead1a5}
+@media(max-height:705px){form{gap:11px}input,select,button{padding:.38em .8em}}
+@media(max-width:596px){form{padding:22px}.rows{gap:7px}.rows label{font-size:12.6px}.rows input{font-size:13px}}
+@media(orientation:portrait) and (pointer:coarse){#rotate:not([hidden]){display:flex!important;padding:32px;text-align:center;line-height:1.85;z-index:5}}
+</style></head>
+<body>
+<main id="game" aria-label="龙哥英雄传">
+<canvas id="stage" class="layer"></canvas><canvas id="weather" class="layer"></canvas>
+<canvas id="ui" class="layer" tabindex="0" aria-label="动作角色扮演游戏，方向键选择，回车确认。J 打开手册，Esc 返回。"></canvas>
+</main>
+<section id="rotate">请横屏游玩<br>建议使用带键盘和鼠标的电脑</section>
+<div id="loading" role="status"><h1>龙哥英雄传</h1><p id="loadline">正在点亮港灯</p><noscript>此游戏需要 JavaScript。</noscript></div>
+<div id="veil" hidden><form id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" autocomplete="off"></form></div>
+<!-- GAME_SOURCE -->
+</body></html>

@@ -1,0 +1,730 @@
+/**
+ * Event scripts and objective selection. Each public region lives once in
+ * a world. Each dungeon expedition owns its current floor and checkpoints.
+ */
+import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.js'
+import {zones,regions,routes} from './world.js'
+import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
+import {Encounters} from './encounters.js'
+import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,active} from './loot.js'
+const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
+const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
+const completed=(p,i)=>!!(p.data.quest&(1<<i))
+const flag=(p,s)=>p.data.tasks.includes(s)
+const copy=p=>({...p,...at(p)})
+const seconds=t=>Math.ceil(Math.max(0,t))+' 秒'
+const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃'}
+const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE']}
+const trialKeys=['H01Q','H02Q','H03Q','H04Q','H05Q','H06Q','H07Q']
+const placeText=z=>zones[z]?.name
+export class Journey extends Encounters {
+ constructor(world,z,run=null){
+  super(world,z)
+  this.run=run;this.size=run?.size||1;this.high=run?.high||false
+  this.points=z.points.map(copy);this.flags={};this.rescues=Math.ceil(this.size/2)
+  this.init=world.alloc();this.choices=0;this.bossActive=false;this.advice='';this.clear=false;this.emptyAt=0
+  this.sequence=0;this.contributors=new Set();this.groupNotices=[]
+  this.reviveAt=0;this.looters=new Set();this.holds=[];this.spawnTime=this.t
+  for(const g of z.packs)this.spawnPack(g)
+ }
+ point(key){
+  if(typeof key==='number')return this.players.find(p=>p.id===key&&p.dead)
+  return this.points.find(q=>q.id===key)
+ }
+ titleFor(key){return skills[key]?.name||'暗纹'}
+ groupAlive(key){return this.mobs.some(v=>live(v)&&v.group===key)}
+ blocked(p,point){
+  return this.mobs.some(v=>live(v)&&!v.dummy&&!v.boss&&v.group!=='adds'&&inside(v,point,40))
+ }
+ directions(p,x,y,action=null){
+  const dest=this.grid.nearest(x,y)
+  p.route=this.grid.path(p,dest)
+  p.lock=0;p.engaged=0;p.target=0;p.autoUse=action
+  p.hold=null
+  if(!p.bot)this.fx('click',dest,{c:action?GOLD:MINT,source:p.id,r:9,personal:true})
+ }
+ enter(p,atPosition=null,keepCD=false){
+  const spawn=this.z.spawn
+  const index=this.players.length
+  const origin=atPosition||{x:spawn[0],y:spawn[1]}
+  const which=(index&&!atPosition)?step(origin,index*2.4,12+index*2):origin
+  p.scene=this;this.players.push(p)
+  p.loan=null
+  Object.assign(p,this.grid.nearest(which.x,which.y))
+  rest(p,this.t,!keepCD)
+  p.a=this.z.id===8?-.12:2.49
+  p.extra=0;p.insulated=false;p.usedRevive=false;p.mutated=0;p.rewards=null;p.readyAgain=false
+  p.entered=this.t;p.afk=false;p.remaining=0;p.lastAction=this.world.time
+  if(this.z.dungeon&&this.z.index>0){
+   if(this.z.id===4||this.z.id===6||this.z.region==='M2')p.extra=1
+   if(this.z.region==='M1')p.insulated=true
+  }
+  if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往旧驿道。')
+  if(!this.z.dungeon){
+   p.data.pos={zone:this.z.id,...at(p)};touch(p.data)
+   if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
+  }
+  if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
+ }
+ leave(p){
+  this.players=this.players.filter(q=>q!==p)
+  this.pets=this.pets.filter(q=>q.owner!==p)
+  this.pending=this.pending.filter(q=>q.owner!==p)
+  p.scene=null;p.loan=null
+  if(!this.players.some(q=>!q.bot))this.emptyAt=this.world.frame
+ }
+ teach(p,id){
+  if(p.bot||p.data.learn.includes(id))return
+  const s=skills[id]
+  if(learn(p.data,id,this.rng)){
+   this.note(p,'学会了「'+s.name+'」 · K 重组技能',s.icon,'learn')
+   this.fx('nova',p,{c:SKY,r:35,flash:.21})
+  }else this.note(p,s.name+' · 研习 '+p.data.fix[Number(id.at(-1))-1]+' / 4',s.icon)
+ }
+ rewardStep(p,i){
+  if(p.bot)return
+  const before=level(p.data),g=milestone(p.data,i)
+  if(!g)return
+  this.note(p,g.title+' · '+g.line,'g15','loot')
+  this.updateLevel(p,before)
+  if(i===6)this.note(p,'满级 · 两座团队副本已解锁','g13','learn')
+ }
+ updateLevel(p,before=p.stat.lv){
+  if(level(p.data)>before){
+   setHero(p,true);this.fx('rise',p,{who:p.id,r:27,c:GOLD,flash:.6})
+   this.note(p,'升至 '+p.stat.lv+' 级',null,'level')
+  }
+ }
+ progress(p){
+  if(p.bot)return
+  if(!oneOf(p,['bell1','bell2','bell3','iron','wind']))this.rewardStep(p,1)
+  if(!oneOf(p,['light1','light2','light3','wing']))this.rewardStep(p,3)
+  if(!oneOf(p,['rift1','rift2'])&&completed(p,3))this.rewardStep(p,5)
+ }
+ openRoot(){
+  if(this.flags.root)return
+  this.flags.root=true
+  const r=this.point('root')
+  r.used=true;this.fx('burst',r,{c:GOLD,r:36,shake:.41})
+  for(const p of this.players){p.extra=1;this.note(p,'得到琥珀树脂 · 按 2 抵挡重击','sap','loot')}
+ }
+ kill(e,attacker){
+  if(e.dead)return
+  this.cancel(e);e.dead=true;e.hp=0;e.deadAt=this.t;e.speed=0
+  this.fx('death',e,{who:e.id,c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
+  if(e===this.boss){this.victory();return}
+  const z=this.z
+  if(e.kind==='thorn')this.openRoot()
+  if(e.kind==='librarian')for(const q of this.players)if(!q.extra){q.extra=1;this.note(q,'显影墨水 · 按 2 辨认真镜','ink','loot')}
+  if(e.kind==='acolyte'&&z.id===7){
+   const q=closest(this.players,e,Infinity,v=>v.extra===0)
+   if(q){q.extra=1;this.note(q,'拾取了一枚光种','seed','loot')}
+  }
+  if(z.dungeon)return
+  const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
+  for(const q of possible){
+   if(q.bot)continue
+   const p=q.data,before=level(p)
+   if(z.id===1&&e.group==='first'&&!this.groupAlive('first'))this.rewardStep(q,0)
+   if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
+   const main=z.id===1&&!completed(q,0)||z.id===2&&!completed(q,1)||z.id===5&&!completed(q,3)
+   if(!main&&before<20&&e.group!=='first'){grant(p,e.elite?50:10);this.updateLevel(q,before)}
+   if(typeof e.kind==='string'&&['iron','wind','wing','ray'].includes(e.kind)){
+    const id={iron:'F01',wind:'F02',wing:'F04',ray:'F03'}[e.kind]
+    finish(p,e.kind);this.teach(q,id)
+   }
+   if(before<20&&this.rng()<(e.elite?.33:.08)){
+    const drop=addItem(p,before>=8?1:0,Math.floor(this.rng()*6),null,this.rng)
+    this.fx('loot',e,{to:at(q),source:q.id,c:SKY,r:8})
+    this.note(q,'拾取 '+gearName(drop),gearIcon(drop),'loot')
+   }
+   this.progress(q)
+  }
+  if(z.packs.some(g=>g.id===e.group)&&!this.groupAlive(e.group)){
+   const group=z.packs.find(g=>g.id===e.group)
+   let delay=e.elite?44:z.id===1?48:59
+   const refill=()=>{
+    if(this.players.some(p=>live(p)&&dst(p,group)<62)){this.after(7,refill);return}
+    if(!this.groupAlive(group.id))this.spawnPack(group)
+   }
+   this.after(delay,refill)
+  }
+ }
+ victory(){
+  const publicBoss=this.z.id===5
+  this.bossActive=false
+  this.clear=!publicBoss
+  this.pending=[];this.threats=[];this.fields=[];this.advice=''
+  const boss=this.boss
+  for(let m of this.mobs)if(m.group==='adds'){m.dead=true;m.gone=true}
+  if(publicBoss){
+   this.flags.whale=this.t+70
+   for(const q of this.players){
+    if(q.bot||dst(q,boss)>235&&!boss.tags.has(q.id))continue
+    const d=q.data,now=this.world.now()
+    if(d.lastWhale&&now-d.lastWhale<900000){
+     this.note(q,'巨鲸已平静 · 奖励尚在冷却');continue
+    }
+    const drop=addItem(d,2,Math.floor(this.rng()*6),null,this.rng)
+    d.lastWhale=now;finish(d,'whale');grant(d,0,90,4)
+    record(d,'鲸落湾','90 金 · 4 星尘 · '+gearName(drop),gearIcon(drop))
+    this.note(q,'负钟巨鲸 · 90 金 · 4 星尘 · '+gearName(drop),gearIcon(drop),'loot')
+   }
+   this.boss=null
+   return
+  }
+  const run=this.run
+  if(run.paid)return
+  run.paid=true
+  const idx=dungeons.findIndex(d=>d.id===this.z.region)
+  const seconds=Math.round(run.elapsed)
+  this.mobs.forEach(e=>{if(!e.boss)e.gone=true})
+  for(const p of this.players){
+   if(p.bot)continue
+   let result={idx,training:true,seconds}
+   if(!run.training){
+    const before=level(p.data)
+    result=settle(p.data,idx,this.rng,seconds)
+    this.updateLevel(p,before)
+    this.world.paid?.(p,run,result)
+   }
+   p.rewards=result
+   if(p.dead)rest(p,this.t,true)
+   p.mail.push({kind:'victory',result})
+   this.fx('loot',boss,{to:at(p),source:p.id,c:GOLD,r:12})
+  }
+ }
+ down(p){
+  if(p.dead||this.clear)return
+  p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
+  this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
+  for(const v of this.pets)if(v.owner===p)this.removePet(v)
+  if(!this.z.dungeon){
+   this.note(p,'倒下了 · 按 F 回到入口')
+   return
+  }
+  if(!this.z.party&&!p.usedRevive){this.note(p,'按 F 用一次原地复苏 · 恢复 40% 生命');return}
+  if(this.players.some(live)){
+   this.announce(p.name+' 倒下 · 靠近按 F 救援')
+  }else this.wipe('全队倒下')
+ }
+ revive(p){
+  if(!p.dead)return
+  p.dead=false;p.hp=p.mhp*.40;p.invuln=this.t+2.1;p.engaged=0;p.lock=0;p.input={};p.lastHit=this.t;p.usedRevive=true
+  this.fx('rise',p,{who:p.id,r:34,c:MINT,flash:.3})
+ }
+ wipe(why){
+  if(this.reviveAt||this.clear)return
+  this.announce(why+' · 3 秒后返回检查点','','title')
+  this.reviveAt=this.t+3
+ }
+ resetBoss(){
+  this.reviveAt=0;this.pending=[];this.threats=[];this.fields=[];this.advice=''
+  this.bossActive=false;this.boss=null;this.pets=[]
+  this.mobs=this.mobs.filter(e=>!e.boss&&e.group!=='adds'&&!e.gone)
+  this.rescues=Math.ceil(this.players.length/2)
+  for(const e of this.mobs)if(live(e)){
+   Object.assign(e,e.home,{hp:e.mhp,cast:null,animEnd:0,dash:null,aggro:0,stagger:0,stun:0,tough:e.mtough,attackAt:this.t+1.85})
+   e.threat.clear()
+  }
+  for(const p of this.players){
+   const [x,y]=this.z.spawn
+   rest(p,this.t,true);p.usedRevive=false
+   Object.assign(p,{x,y})
+  }
+  this.resetEntityState()
+ }
+ useExtra(p){
+  if(!live(p)||!p.extra)return
+  if(this.z.region==='S1'){this.guard(p,p,p.mhp*.25,4,GOLD);p.extra=0}
+  else if(this.z.region==='S2'){
+   if(this.z.id===10&&!this.correct){this.note(p,'先找齐东西两页');return}
+   this.reveal=this.t+4;p.extra=0
+   if(this.z.id===10)this.point(this.correct).mark=this.t+4
+   if(this.bossActive)this.field('ink',this.boss,36,4,SKY,{who:this.boss.id})
+   this.note(p,'显影 · 4 秒内看见真迹','ink')
+  }else if(this.z.id===7){
+   const b=this.points.find(q=>q.kind==='mechanism'&&!q.lit)
+   if(!b){this.note(p,'三座日坛都还亮着');return}
+   this.channel(p,'远程救火',1.3,()=>{if(!b.lit&&p.extra>0){p.extra--;b.lit=true;this.fx('nova',b,{r:26,c:GOLD})}})
+  }
+ }
+ channel(p,text,sec,fn){
+  if(!live(p)||p.hold)return
+  p.hold={text,from:this.t,until:this.t+sec,fn};p.lock=0;p.route=null;p.speed=0
+ }
+ inspect(p,b){
+  if(!live(p)||!b)return
+  if(b.kind==='service'){
+   p.mail.push({kind:'open',which:b.value})
+   return
+  }
+  if(b.kind==='practice'){
+   this.rewardStep(p,0)
+   if([0,1,2,3,4,5].every(i=>completed(p,i))&&!completed(p,6)){
+    if(!p.book.some(q=>p.data.learn.includes(q)))this.note(p,'按 K 先装上一招学来的技能')
+    else if(p.loan)this.note(p,'先结束试招，装上已学会的招式')
+    else this.rewardStep(p,6)
+   }
+   p.mail.push({kind:'open',which:'practice'});return
+  }
+  if(b.kind==='gate'){this.world.travel(p,b.value);return}
+  if(b.kind==='exit'){
+   if(!this.ready())return this.note(p,strings[this.z.id])
+   if(this.z.party&&!p.bot&&this.players.some(q=>!q.bot&&q.disconnected))return this.note(p,'有同伴在尝试重连')
+   this.world.advance(this);return
+  }
+  if(b.kind==='story'){
+   if(!p.data.seen.includes(b.id)){p.data.seen.push(b.id);record(p,b.name,b.value,'g16')}
+   p.mail.push({kind:'story',title:b.name,text:b.value});return
+  }
+  if(b.kind==='chest'){
+   if(this.looters.has(p.id))return this.note(p,'箱子已空')
+   this.looters.add(p.id)
+   const code='chest'+this.z.id
+   this.fx('loot',b,{to:at(p),c:GOLD,r:14})
+   if(!p.data.chests.includes(code)&&!this.run?.training){
+    p.data.chests.push(code);grant(p.data,0,32,2)
+    this.note(p,'遗箱 · 32 金 · 2 星尘','g15','loot')
+   }else{p.potion=2;this.note(p,'补满赤露药水','potion')}
+   return
+  }
+  if(b.kind==='boss'){
+   if(this.bossActive||this.clear)return
+   if(this.mobs.some(v=>live(v)&&['curtain','foyer','lair'].includes(v.group)))return this.note(p,'先击败守门的敌人')
+   this.summon(p);return
+  }
+  if(b.kind==='mechanism'){
+   this.mechanism(p,b);return
+  }
+  if(b.id==='stone'){
+   if(finish(p.data,b.id)){
+    grant(p.data,0,20,1);this.note(p,'青铜钟片 · 20 金 · 1 星尘','g15','loot')
+   }
+   return
+  }
+  if(b.id==='whale'){
+   if(!flag(p,'light3'))return this.note(p,'先把三盏星灯送上观星台')
+   if(this.flags.whale>this.t)return this.note(p,'云海平静 · 再等 '+seconds(this.flags.whale-this.t))
+   this.summon(p);return
+  }
+  if(b.id.startsWith('bell')){this.beginBell(p,b);return}
+  if(b.id.startsWith('light')){this.lightStar(p,b);return}
+  if(b.id.startsWith('rift')){this.seal(p,b);return}
+  this.mechanism(p,b)
+ }
+
+ interact(p,id){
+  if(p.dead){
+   if(!this.z.dungeon){rest(p,this.t,true);p.x=this.z.spawn[0];p.y=this.z.spawn[1]}
+   else if(!this.z.party&&!p.usedRevive)this.revive(p)
+   return
+  }
+  if(p.hold||this.reviveAt||p.disconnected)return
+  const b=id!==undefined?this.point(id):this.closestPoint(p,38)
+  if(!b){this.note(p,'靠近目标再按 F');return}
+  if(dst(b,p)>38){this.directions(p,b.x,b.y,b.id);return}
+  if(b.player&&b.dead){
+   if(this.rescues<=0)return this.note(p,'这场的救援次数已用完')
+   this.channel(p,'救援 '+b.name,2,()=>{
+    if(b.dead&&this.rescues>0&&b.scene===this){this.rescues--;this.revive(b)}
+   });return
+  }
+  this.inspect(p,b)
+ }
+ closestPoint(p,r=38){
+  const allies=this.players.filter(q=>q!==p&&q.dead&&!q.disconnected)
+  const list=allies.concat(this.visiblePoints(p))
+  return list.filter(b=>dst(p,b)<=r&&(!b.spent||b.repeat)).sort((u,v)=>(v.player?55:0)-(u.player?55:0)+(v.mark>this.t?20:0)-(u.mark>this.t?20:0)+dst(p,u)-dst(p,v))[0]
+ }
+ visiblePoints(p){
+  return this.points.filter(b=>{
+   if(b.kind==='boss'&&(this.bossActive||this.clear))return false
+   if(b.kind==='mechanism'&&!this.bossActive&&this.z.id!==9&&this.z.id!==12)return false
+   if(b.id==='whale'&&this.bossActive)return false
+   if(b.id.startsWith('mirror')&&this.z.id===10&&(!this.correct||this.flags.mirror))return false
+   return true
+  }).map(b=>{
+   let spent=b.kind==='chest'?this.looters.has(p.id):b.kind==='story'?p.data.seen.includes(b.id):
+    b.kind==='task'&&(!this.z.dungeon?flag(p,b.id):this.flags[b.id])
+   const clear=b.kind==='exit'?this.ready():b.kind!=='boss'||!this.mobs.some(v=>live(v)&&['foyer','curtain','lair'].includes(v.group))
+   const marked=b.mark>this.t||b.id===this.correct&&this.reveal>this.t
+   const allow=!!(b.id.startsWith('bell')||b.id.startsWith('rift')||b.id==='light1'||b.kind==='story')
+   return {...b,spent:!!spent,clear,marked,repeat:allow}
+  })
+ }
+ completion(id){
+  this.flags[id]=true
+  const q=this.point(id)
+  if(q){
+   q.used=true;q.mark=0;this.fx('rise',q,{c:GOLD,r:27,flash:.23})
+  }
+  if(this.ready()){
+   const next=this.point('exit')
+   if(next)this.fx('rise',next,{c:GOLD,r:36,flash:.25})
+   this.announce('通路已打开 · '+(next?.name||'前进'),'','learn')
+  }
+ }
+ ready(){return demands[this.z.id]?.every(k=>!!this.flags[k])||false}
+ mechanism(p,b){
+  const id=b.id,z=this.z.id,t=this.t
+  if(this.flags[id]===true)return this.note(p,'已经完成')
+  if(z===9){
+   if(id==='root'){
+    if(this.groupAlive('guard'))return this.note(p,'让覆根领主撞树根，或击倒它')
+    this.openRoot();return
+   }
+   if(this.groupAlive(id==='knotL'?'leftB':'rightB'))return this.note(p,'消灭根结旁的狼王和守卫')
+   this.completion(id)
+  }else if(z===10){
+   if(id.startsWith('folio')){
+    if(this.groupAlive(id==='folioW'?'books':'keeper'))return this.note(p,'消灭这一翼的守书人')
+    this.completion(id)
+    if(this.flags.folioW&&this.flags.folioE){
+     this.correct='mirror'+(1+Math.floor(this.rng()*3))
+     this.announce('三面镜子即将依次翻页 · 记住第一面')
+     this.showMirrors()
+    }
+   }else if(this.correct&&id.startsWith('mirror')&&!this.flags.mirror){
+    if(id===this.correct)this.completion('mirror')
+    else{
+     if(this.groupAlive('error'))return this.note(p,'先消灭镜像')
+     this.addWave(b,['mirror'],'error');this.note(p,'书页是空的 · 注意第一面亮起的镜子')
+     this.showMirrors()
+    }
+   }
+  }else if(z===11){
+   if(id==='seat'&&(!this.flags.soundW||!this.flags.soundE))return this.note(p,'先清除两处发声源')
+   if(id==='soundW'&&this.groupAlive('sourceW')||id==='soundE'&&this.groupAlive('sourceE'))return this.note(p,'先消灭逆潮咏者一行')
+   this.completion(id)
+   if(id==='seat')for(let q of this.players){q.insulated=true;this.note(q,'隔音 · 抵消一次回波减速','g13')}
+  }else if(z===13){
+   if(id==='gear'){
+    if(this.groupAlive('shaft'))return this.note(p,'放倒看守传动轴的抛锚人')
+    this.completion(id);return
+   }
+   if(!this.flags.gear)return this.note(p,'先启动门口的传动轴')
+   if(this.groupAlive(id==='tuneL'?'west':'east'))return this.note(p,'击退偷钟的镜仆')
+   if(b.tuning)return
+   b.tuning=true
+   this.channel(p,'校准铜钟',2,()=>{b.tuning=false;this.completion(id)})
+   this.after(2.4,()=>b.tuning=false)
+  }else if(z===12){
+   if(id==='eye')return this.note(p,'在两侧拱桥上寻找光种')
+   if(this.groupAlive(id==='sunW'?'guardW':'guardE'))return this.note(p,'消灭看守光种的翼兽和龙侍')
+   this.completion(id)
+   const helper=this.players.find(q=>!q.extra)
+   if(helper)helper.extra=1
+   this.announce('拾取了一枚光种','seed','loot')
+  }else if(z===14){
+   if(id==='disc'){
+    if(this.groupAlive('key'))return this.note(p,'先消灭吞火者')
+    this.completion(id);return
+   }
+   if(id==='altarW'){
+    if(this.groupAlive('sunW'))return this.note(p,'先击败西边的暮翼')
+    this.completion(id);return
+   }
+   if(!this.flags.disc||!this.flags.altarW)return this.note(p,'先点西坛并启动石盘')
+   if(this.groupAlive('sunE'))return this.note(p,'击败高台上的暮翼和龙侍')
+   if(this.players.filter(live).length<4){this.completion(id);return}
+   if(!this.sync||t>=this.sync.end){
+    this.sync={id,who:p.id,end:t+5}
+    this.announce('另一座坛需由同伴在 5 秒内点亮')
+    b.mark=t+5
+   }else if(this.sync.who!==p.id&&this.sync.id!==id){
+    this.completion(id);this.completion(this.sync.id);this.sync=null
+   }else this.note(p,'换一位同伴点亮另一座日坛')
+  }else if(this.bossActive){
+   const e=this.boss
+   if(z===4)this.note(p,b.lit?'把鹿王的冲锋引向树柱':'树柱正在长回')
+   if(z===6&&b.mark>t){
+    if(id.startsWith('page')&&e.cast?.blue){this.stagger(p,e,25,true);b.mark=0}
+    else if(id.startsWith('mirror')){
+     b.used=true;this.field('shade',b,36,b.mark-t,MINT)
+    }
+   }
+   if(z===3){
+    if(b.mark>t&&!b.lit&&!b.used){b.used=true;b.lit=true;this.stagger(p,e,22);this.fx('nova',b,{r:26,c:SKY})}
+    else this.note(p,'让潮线穿过亮钟 · 锁定后侧移')
+   }
+   if(z===7){
+    if(e.cast?.blue&&b.lit&&b.mark>t){this.stagger(p,e,45,true);return}
+    if(!b.lit||b.mark>t&&!b.used){
+     if(!p.extra)return this.note(p,'让携带光种的同伴点坛')
+     p.extra--;b.lit=true;b.used=true;b.mark=0
+     this.fx('burst',b,{c:GOLD,r:33});this.note(p,'日坛重新燃起','seed')
+    }
+   }
+   if(z===5&&b.mark>t){
+    b.mark=0;b.used=true;e.shell=0
+    this.fracture(p,e,4);this.fx('nova',b,{r:25,c:SKY,flash:.33})
+   }
+  }
+ }
+ showMirrors(){
+  const start=Number(this.correct.slice(-1))-1
+  this.mirrorTick=this.t+7
+  for(let i=0;i<3;i++)this.after(.25+i*.85,()=>{
+   if(this.flags.mirror)return
+   const q=this.point('mirror'+(1+(start+i)%3))
+   q.mark=Math.max(q.mark||0,this.t+.54);this.fx('shine',q,{r:29,c:SKY})
+  })
+ }
+ beginBell(p,b){
+  if(this.event){this.note(p,'先守住正在修复的风铃');return}
+  this.event={id:b.id,stage:1,from:this.t,until:this.t+25,people:new Set([p.id])}
+  this.addWave(b,['moss','bee'],'waves')
+  b.mark=this.t+25
+  this.announce('守护风铃 · 留在附近坚持 25 秒')
+ }
+ lightStar(p,b){
+  if(this.star){
+   if(this.star.to!==b.id)return this.note(p,'跟着星灯前往下一只灯座')
+   if(dst(this.star,b)>24)return this.note(p,'站在星灯附近，等它靠近灯座')
+  }else if(b.id!=='light1')return this.note(p,'先点亮海门的第一盏星灯')
+  let members=this.players.filter(q=>live(q)&&inside(q,b,132))
+  for(let q of members){
+   finish(q.data,b.id)
+   if(b.id==='light3'){finish(q.data,'light1');finish(q.data,'light2')}
+   this.progress(q)
+  }
+  this.fx('nova',b,{c:SKY,r:32})
+  if(b.id==='light3'){
+   this.star=null
+   this.announce('三盏星灯聚齐 · 海崖中央可以召来巨鲸')
+   return
+  }
+  const to=b.id==='light1'?'light2':'light3'
+  this.star={...at(b),a:0,to,route:this.grid.path(b,this.point(to)),expires:this.t+112}
+  this.announce('星灯出发 · 别离它太远')
+ }
+ seal(p,b){
+  if(this.event)return this.note(p,'先守住正在封印的星隙')
+  this.event={id:b.id,stage:1,from:this.t,until:this.t+18,people:new Set([p.id])}
+  b.mark=this.t+18
+  this.addWave(b,['mirror','moth'],'waves')
+  this.announce('封住星隙 · 阻挡镜仆 18 秒')
+ }
+ tickScript(dt){
+  if(this.z.id===10&&this.correct&&!this.flags.mirror&&this.t>this.mirrorTick)this.showMirrors()
+  if(this.event){
+   const v=this.event,b=this.point(v.id),bell=v.id.startsWith('bell')
+   const present=unitsIn(this.players,b,135)
+   for(let p of present)v.people.add(p.id)
+   if(this.t-v.from>9&&v.stage===1){
+    v.stage=2
+    this.addWave(b,bell?['hound','moss','bee']:['scribe','moth','mirror'],'waves')
+   }
+   if(this.t>=v.until){
+    for(const p of present)if(v.people.has(p.id)){
+     const repeat=flag(p,v.id)
+     finish(p.data,v.id)
+     if(bell&&repeat){grant(p.data,0,35,1);this.note(p,'再次守住风铃 · 35 金 · 1 星尘','g15','loot')}
+     if(present.length>=2&&repeat&&completed(p,bell?1:3)&&!completed(p,bell?2:4))this.rewardStep(p,bell?2:4)
+     this.progress(p)
+    }
+    this.announce(present.length?(bell?'修复风铃':'封闭星隙'):'防守中断 · 可以重新开启')
+    this.event=null;b.mark=0
+   }
+  }
+  if(this.star){
+   const s=this.star
+   if(closest(this.players,s,98)&&s.route.length){
+    let left=35*dt
+    while(left>0&&s.route.length){
+     const dest=s.route[0],d=dst(dest,s)
+     if(d<=left){Object.assign(s,dest);s.route.shift();left-=d}
+     else{Object.assign(s,step(s,dir(s,dest),left));left=0}
+    }
+    s.expires=this.t+88
+   }
+   if(s.expires<this.t){this.star=null;this.announce('星灯已回到海门')}
+  }
+ }
+
+ goal(p){
+  const z=this.z.id
+  const g=(title,hint,obj=null,zone=z)=>{
+   const a=typeof obj==='string'?this.point(obj):obj
+   return {title,hint,zone,...a?{x:a.x,y:a.y,id:a.id}:{}}
+  }
+  const target=(key,label,hint)=>{
+   const a=this.mobs.find(v=>live(v)&&v.group===key)
+   const b=this.z.packs.find(t=>t.id===key)
+   return g(label,a?hint:'稍候可再次挑战',a||b)
+  }
+  const travel=(key,z2,txt)=>g(txt||'前往'+placeText(z2),'按 M 选择目的地',key,z2)
+  if(this.clear)return g('钟片归位','查看战利品，或按 M 选择下段旅途')
+  if(this.reviveAt)return g('退回检查点',seconds(this.reviveAt-this.t))
+  if(p.dead){
+   if(!this.z.dungeon)return g('暂时倒下','按 F 回到入口')
+   return g('暂时倒下',this.z.party?'等待队友在附近按 F 救援':'按 F 原地复苏')
+  }
+  if(this.bossActive){
+   const mark=this.points.find(q=>q.mark>this.t&&(!q.owner||q.owner===p.id))
+   return g(this.boss.name,this.advice||'留意地上的预警和读条',mark||this.boss)
+  }
+  if(this.event){
+   const v=this.event
+   return g(v.id.startsWith('bell')?'修复风铃':'封住星隙','守在标记旁 · '+seconds(v.until-this.t),v.id)
+  }
+  if(this.star){
+   const s=this.star
+   return dst(this.point(s.to),s)<23?g('点亮下一盏星灯','靠近灯座按 F',s.to):g('护送星灯','跟紧星灯，沿途清理镜仆',s)
+  }
+  if(this.z.dungeon){
+   if(this.z.center){
+    for(let key of ['foyer','lair','curtain'])if(this.groupAlive(key))return target(key,'击退守卫','最后一处关隘')
+    return g('深入'+this.z.name,'按 F 唤醒'+beastName(this.z.id),'boss')
+   }
+   if(this.ready())return g(this.point('exit').name,'前往入口按 F','exit')
+   const order={9:['knotL','root','knotR'],10:['folioW','folioE','mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}[z]
+   let next=order.find(k=>!this.flags[k])
+   if(this.sync&&this.sync.end>this.t&&this.sync.who!==p.id)next=this.sync.id==='altarN'?'altarE':'altarN'
+   if(next==='mirror')return g('找出真镜','选最先闪光的镜子 · 2 使用墨水',this.reveal>this.t?this.correct:'mirror2')
+   if(next==='root'&&this.groupAlive('guard'))return target('guard','破开树根','引领主撞根，或击败它')
+   const count=order.filter(k=>this.flags[k]).length
+   return g(this.point(next).name+'  '+count+' / '+order.length,
+    this.sync?.end>this.t?'两人同时点坛 · '+seconds(this.sync.end-this.t):
+    next==='root'?'按 F 破除封印':z===13?'消灭镜仆，按 F 校准':'清除守卫后按 F',next)
+  }
+  if(!completed(p,0)){
+   if(z===8)return g('出发前的演练','靠近北边的演武场按 F','spar')
+   if(z!==1)return travel(null,1)
+   if(this.groupAlive('first'))return target('first','穿过旧驿道','向东北，击退两只苔团')
+   return target('bridge','渡过石桥','在桥边完成一场战斗')
+  }
+  if(!completed(p,1)){
+   if(z!==2)return travel(z===1?'meadow':null,2,'穿过礼拜堂')
+   const b=oneOf(p,['bell1','bell2','bell3'])
+   if(b)return g(this.point(b).name,'按 F 守铃 · 已修 '+(Number(b.slice(-1))-1)+' / 3',b)
+   if(!flag(p,'iron'))return target('crab','寻回铁甲的记忆','击败铁背蟹，学会回壳')
+   if(!flag(p,'wind'))return target('wind','追猎鸣风鹿','诱导冲锋撞墙')
+  }
+  if(!completed(p,2))return travel(z===2?'root':null,9,'进入棘冠兽穴')
+  if(!completed(p,3)){
+   if(z!==5)return travel(z===2?'sea':null,5,'前往坠星海崖')
+   if(!flag(p,'light3'))return g('让星灯上路','靠近灯座按 F','light1')
+   return target('wing','裂晶的尖啸','击败碎晶翼兽')
+  }
+  if(!completed(p,4))return travel(z===5?'archive':null,10,'潜入倒影书库')
+  if(!completed(p,5)){
+   if(z!==5)return travel(null,5)
+   const r=oneOf(p,['rift1','rift2'])
+   if(r)return g('封住星隙','清除附近威胁，按 F 启动',r)
+  }
+  if(!completed(p,6)){
+   if(z!==8)return travel(null,8,'回港交付钟片')
+   return g('留住第十三响','按 K 装一招外来技能，去演武场按 F','spar')
+  }
+  if(z===8)return g('云冠港集结','M 打开地图 · P 召集同伴','pier')
+  if(z===1)return g('路上拾遗','穿过礼拜堂，或按 M 自由旅行','meadow')
+  if(z===2)return g('牧野巡游','重复守铃，或挑战鸣风鹿','bell2')
+  return g('负钟巨鲸','按 F 敲响海崖中央的大钟','whale')
+ }
+ botInput(p,dt){
+  const chief=this.players.find(q=>!q.bot&&live(q))||this.players.find(q=>!q.bot)||p
+  let target=closest(this.mobs,p,126,v=>v.aggro||inside(v,chief,69))
+  if(!target&&this.bossActive)target=this.boss
+  const a=this.players.indexOf(p),gap=target?Math.min(79,p.stat.reach*U*.73):24+a*3
+  let where=target?step(target,dir(target,chief)+a*.55,gap):step(chief,chief.a+2+a*.93,gap)
+  if(dst(p,chief)>199&&!this.bossActive){
+   if(dst(p,chief)>291){Object.assign(p,this.grid.nearest(chief.x,chief.y));this.fx('smoke',p,{c:SKY,r:16})}
+   where=chief;target=null
+  }
+  let special=false
+  const dead=closest(this.players.map(v=>v.dead?{...at(v),id:v.id,ally:v}:null).filter(Boolean),p,170)
+  if(dead&&this.rescues>0){
+   where=dead;special=true
+   if(dst(dead,p)<31){this.interact(p,dead.id);return}
+  }else{
+   for(let h of this.threats){
+    if(h.shape==='soak'){
+     const lead=this.players.find(v=>v.id===h.follow)
+     if(!lead)continue
+     const help=this.players.find(v=>v!==lead&&live(v)&&v.bot&&(this.players.length<4||!this.lastSoak.includes(v.id)))||chief
+     if(p===lead)where=help
+     else if(p===help)where=lead
+     else continue
+     special=true
+    }else if(h.bell&&h.follow===p.id&&this.t<h.freeze){
+     const bell=this.point(h.bell);where=step(h,dir(h,bell),Math.min(83,dst(h,bell)))
+     special=true
+    }else if(h.safeList){
+     where=h.safeList.slice().sort((x,y)=>dst(x,p)-dst(y,p))[0]
+     special=true
+    }else if(!special&&!h.support&&expose(p,h)&&h.end-this.t<.263&&p.roll>0){
+     const dest=step(p,h.shape==='line'?dir(h,h.to)+1.57:dir(h,p),51)
+     p.input={};this.dodge(p,dest);return
+    }
+   }
+   if(this.z.id===14&&this.sync&&this.sync.end>this.t&&this.sync.who!==p.id){
+    const altar=this.point(this.sync.id==='altarN'?'altarE':'altarN')
+    where=altar;special=true
+    if(dst(p,altar)<32)this.interact(p,altar.id)
+   }
+   if(this.z.id===7&&p.extra&&this.boss?.cast?.name==='熄灭日坛'){
+    let b=this.points.find(q=>q.mark>this.t&&!q.used)
+    if(b){where=b;special=true;if(dst(p,b)<29)this.interact(p,b.id)}
+   }
+  }
+  p.input={run:special}
+  if(!p.route?.length||this.t>p.botMove||special){
+   p.route=dst(p,where)>10?this.grid.path(p,where):null;p.botMove=this.t+.42
+  }
+  if(p.hp/p.mhp<.54)this.potion(p)
+  if(target&&!special&&dst(p,target)<p.stat.reach*U+24){
+   const next=[3,0,1,2].find(j=>(j!==3||target.boss||target.elite)&&!(p.cool[p.book[j]]>this.t))
+   if(next!==undefined){
+    let aim=target
+    if(p.hero===5&&(next===1||next===2))aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
+    this.cast(p,next,at(aim))
+   }
+  }
+ }
+ separate(){
+  const actors=this.mobs.filter(live).concat(this.players.filter(live))
+  for(let i=0;i<actors.length;i++){
+   const a=actors[i]
+   if(a.dummy||!a.aggro&&!a.player||a.cast||a.dash)continue
+   for(let j=0;j<actors.length;j++){
+    const b=actors[j]
+    if(i===j||b.dash||a.player&&!a.bot)continue
+    const dx=a.x-b.x,dy=a.y-b.y
+    const r=(a.player===b.player?.92:.74)*(a.radius+b.radius)
+    if(Math.abs(dx)>r||Math.abs(dy)>r*S)continue
+    const d=dst(a,b)
+    if(d<r){
+     const force=Math.min(1.7,(r-d)*.29)
+     if(d>.01)this.grid.move(a,dx/d*force,dy/d*force)
+     else this.grid.move(a,i%2?1.1:-1,-.5)
+    }
+   }
+  }
+ }
+ tick(dt){
+  if(this.run&&this.z.party&&!this.clear&&this.players.filter(p=>!p.disconnected).length<2)return
+  this.t+=dt
+  if(this.run&&!this.clear)this.run.elapsed+=dt
+  if(this.reviveAt){if(this.t>=this.reviveAt)this.resetBoss();return}
+  this.drainActions()
+  this.tickFields(dt)
+  for(const q of [...this.players]){
+   if(q.scene!==this)continue
+   if(q.dead&&this.t-q.down>7&&!this.z.dungeon)this.interact(q)
+   this.tickPlayer(q,dt)
+  }
+  for(let pet of this.pets)this.tickPet(pet,dt)
+  this.pets=this.pets.filter(live)
+  if(!this.clear)for(const v of this.mobs){
+   if(v.dead&&this.t-v.deadAt>2.25)v.gone=true
+   else this.tickMob(v,dt)
+  }
+  this.mobs=this.mobs.filter(v=>!v.gone)
+  this.separate();this.tickScript(dt)
+  this.threats=this.threats.filter(h=>h.end>this.t)
+ }
+}
+const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙'})[id]
+

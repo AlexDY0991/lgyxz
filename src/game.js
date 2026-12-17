@@ -1,0 +1,296 @@
+import { Journey } from './journey.js'
+import { level,createProfile,touch,gearAction,legal,active } from './loot.js'
+import { at,setHero,live,player,closest,inside,rest } from './combat.js'
+import { zones,regions,routes,levels } from './world.js'
+import { heroes,clamp,dungeons,skills,dst,step,S } from './core.js'
+
+const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2])
+const finite=Number.isFinite
+const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
+const xy=(v,p)=>({x:limited(v?.x,0,900,p.x),y:limited(v?.y,0,600,p.y),manual:!!v?.manual})
+const brief=v=>Math.round(v*100)/100
+const packUnit=(u,t)=>{
+ const pose=t<u.animEnd?u.pose:''
+ const v={id:u.id,x:brief(u.x),y:brief(u.y),model:u.model,a:brief(u.a||0),speed:Math.round(u.speed||0),
+  hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
+ if(u.foe)v.foe=true
+ if(u.player){v.player=true;v.dye=u.data.dye;v.kind=u.hero}
+ if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
+ if(u.bot)v.bot=true
+ if(u.scale)v.scale=u.scale
+ if(u.boss)v.boss=true
+ if(u.elite)v.elite=true
+ if(u.aggro)v.aggressive=true
+ if(u.dummy)v.dummy=true
+ if(u.dead)v.dead=true
+ if(u.disconnected)v.away=true
+ if(u.lift)v.lift=brief(u.lift)
+ if(u.mtough){v.tough=u.tough;v.mtough=u.mtough}
+ if(u.stagger>t)v.stagger=u.stagger
+ if(u.stun>t)v.stun=true
+ if(u.flash>t)v.flash=brief(u.flash-t)
+ if(u.slowUntil>t)v.slow=true
+ if(u.shield){v.shield=Math.round(u.shield);v.ward=u.ward?.c}
+ if(u.state?.block>t||u.state?.parry>t||u.shell>t||u.state?.shell>t)v.block=true
+ if(u.state?.wings>t)v.wings=true
+ if(u.state?.chorus>t)v.chorus=true
+ if(u.state?.song>t||u.data?.tasks.includes('whale')&&u.speed>42)v.trail=true
+ if(u.invuln>t)v.invuln=true
+ if(pose){v.pose=pose;v.phase=brief(clamp((t-u.animAt)/(u.animEnd-u.animAt),0,1))}
+ if(u.cast)v.cast={text:u.cast.name,start:u.cast.from,end:u.cast.end,blue:u.cast.blue}
+ return v
+}
+export const frameDt=1/30
+export const prepLimit=30
+export class Game {
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag=''}={}){
+  this.frame=0;this.rng=rng;this.now=now;this.online=online;this.paid=paid
+  this.tag=tag;this.next=0;this.people=new Map();this.commons=new Map()
+  this.scenes=new Set();this.prep=null;this.time=0
+ }
+ alloc(){return ++this.next}
+ scene(id,run){
+  if(!run&&this.commons.has(id))return this.commons.get(id)
+  const g=new Journey(this,zones[id],run)
+  this.scenes.add(g)
+  if(!run)this.commons.set(id,g)
+  return g
+ }
+ join(profile,name=''){
+  if(this.people.size>=7)throw Error('同行人数已满')
+  let q=player(this.alloc(),profile)
+  this.people.set(q.id,q)
+  q.alias=String(name).slice(0,14);q.savedAt=this.time
+  const home=profile.pos?.zone
+  const place=[1,2,8,5].includes(home)?home:1
+  this.scene(place).enter(q,profile.pos)
+  return q
+ }
+ disconnect(p){
+  if(p.disconnected)return
+  p.disconnected=true;p.expires=this.time+60;p.route=null;p.input={};p.lock=0;p.speed=0
+  this.withdraw(p)
+ }
+ withdraw(p){
+  const c=this.prep
+  if(!c)return
+  c.ready=c.ready.filter(id=>id!==p.id)
+  if(!c.ready.length)this.prep=null
+  else if(c.host===p.id)c.host=c.ready[0]
+ }
+ resume(p){p.disconnected=false;p.expires=null;p.input={};p.invuln=p.scene.t+1.6}
+ remove(p){
+  this.savePosition(p)
+  this.people.delete(p.id)
+  this.detach(p)
+ }
+ detach(p){
+  const g=p.scene
+  this.withdraw(p)
+  if(!g)return
+  g.leave(p)
+  if(g.run&&g.z.party&&!g.run.training&&!g.clear){
+   if(g.players.length===1){
+    const q=g.players[0];g.leave(q);this.scene(8).enter(q)
+    q.scene.note(q,'同伴离开，已返回云冠港。')
+   }else if(g.players.length>=2){
+    g.run.size=g.size=g.players.length
+    if(g.bossActive)g.wipe('人数变化 · 重新集结')
+    else if(!g.players.some(v=>!v.dead&&!v.disconnected))g.wipe('队伍重新集结')
+   }
+  }
+ }
+ savePosition(p){
+  if(!p.scene)return
+  if(!p.scene.z.dungeon&&!p.dead)p.data.pos={zone:p.scene.z.id,x:brief(p.x),y:brief(p.y)}
+  p.data.duration=Math.round((p.data.duration||0)+Math.max(0,this.time-(p.savedAt??this.time)))
+  p.savedAt=this.time
+ }
+ returnHome(p,id=8){
+  this.detach(p);this.scene(id).enter(p)
+ }
+ travel(p,id,training=false,bots=2){
+  if(!allowed.includes(id))return
+  const g=p.scene,z=zones[id]
+  if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
+  if(level(p.data)<levels[z.region])return g.note(p,levels[z.region]+' 级可进入'+z.place)
+  if(!z.dungeon){this.returnHome(p,id);return}
+  if(p.disconnected)return
+  if(!z.party){this.begin([p],id,false);return}
+  if(training&&!this.online){
+   const others=[],n=Math.round(limited(bots,1,6,2))
+   for(let i of [5,2,1,4,3,6,7]){
+    if(i===p.hero||others.length>=n)continue
+    others.push(player(this.alloc(),createProfile(i,true),true))
+   }
+   this.begin([p,...others],id,true)
+   return
+  }
+  if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人房间')
+  if(this.prep&&this.prep.id!==id)return g.note(p,'先完成已有的集结')
+  if(!this.prep)this.prep={id,until:this.time+prepLimit,ready:[],host:p.id}
+  if(this.prep.ready.includes(p.id))return
+  this.prep.ready.push(p.id)
+  for(let q of this.people.values()){
+   if(q===p||q.disconnected)continue
+   q.scene.note(q,p.name+' 已就绪 · P 查看'+z.place,'g13')
+  }
+ }
+ launch(p){
+  const prep=this.prep
+  if(!prep)return
+  if(prep.host!==p.id&&this.people.get(prep.host)&&!this.people.get(prep.host).disconnected)return
+  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&level(q.data)>=20)
+  if(team.length<2){p.scene.note(p,'至少两名满级玩家就绪后出发');return}
+  this.prep=null
+  this.begin(team,prep.id,false)
+ }
+ begin(members,id,training){
+  const z=zones[id]
+  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0}
+  const g=this.scene(id,run)
+  for(const q of members){if(q.scene){this.savePosition(q);this.detach(q)}g.enter(q)}
+ }
+ advance(g){
+  if(!g.z.next||!g.ready()||!this.scenes.has(g))return
+  const next=this.scene(g.z.next,g.run)
+  for(let p of [...g.players]){g.leave(p);next.enter(p)}
+  this.scenes.delete(g)
+ }
+ equip(p,c){
+  const g=p.scene
+  if(p.dead||p.disconnected)return
+  if(g.bossActive||g.t-p.lastHit<3&&g.z.id!==8&&!g.clear){
+   g.note(p,'脱离战斗 3 秒后可更换');return
+  }
+  if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
+  if(c.op==='hero'&&g.z.dungeon&&!g.clear){
+   g.note(p,'回到公共区域后可换英雄');return
+  }
+  if(c.op==='loan'){
+   if(g.z.id!==8||!legal(p.data,p.hero,c.ids,true))return
+   p.loan=[...c.ids];setHero(p);g.note(p,'试招生效，离港自动还原');return
+  }
+  if(c.op==='endLoan'){p.loan=null;setHero(p);g.note(p,'已结束试招');return}
+  let before=p.data.v,prev=p.hero
+  const result=gearAction(p.data,c)
+  if(result)g.note(p,result)
+  if(before!==p.data.v){
+   if(['book','load','hero'].includes(c.op))p.loan=null
+   setHero(p)
+   if(prev!==p.hero){
+    rest(p,g.t,false);p.mutated=g.t+8
+    for(let q of g.pets)if(q.owner===p)q.gone=true
+    g.pending=g.pending.filter(q=>q.owner!==p)
+    g.fx('rise',p,{r:31,who:p.id,c:heroes[p.hero-1].color})
+   }
+   if(c.op==='firework'){
+    for(let j=0;j<5;j++)g.after(.36*j,()=>g.fx('firework',step(p,j*2.4,10+j*11),{r:22+j*5,c:['#ffe493','#73f3dd','#fd9385','#c0c1ff','#ffe2a2'][j],flash:.21}))
+   }
+  }
+ }
+ send(p,c){
+  if(!p?.scene||p.disconnected||p.bot||!c||typeof c!=='object')return
+  const g=p.scene,t=g.t,where=xy(c,p)
+  if(c.op==='input')p.lastAction=this.time
+  if(c.op==='input'){
+   let mx=limited(c.mx,-1,1,0),my=limited(c.my,-1,1,0)
+   p.input={mx,my,run:!!c.run,attack:!!c.attack,aim:where}
+   if(mx||my){p.hold=null;p.lock=0;p.autoUse=null;p.route=null;p.engaged=Math.min(p.engaged,t+1.4)}
+   return
+  }
+  if(c.op==='travel'){
+   if(this.online&&this.time<(p.canTravel??0))return
+   this.travel(p,c.zone,c.training,c.bots);p.canTravel=this.time+.3;return
+  }
+  if(c.op==='launch'){this.launch(p);return}
+  if(c.op==='unready'&&this.prep){
+   this.prep.ready=this.prep.ready.filter(x=>x!==p.id)
+   if(this.prep.host===p.id)this.prep=null
+   return
+  }
+  if(c.op==='retry'&&g.run&&g.clear){
+   this.travel(p,g.run.origin,g.run.training,g.run.size-1);return
+  }
+  if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
+  if(c.op==='use'){g.interact(p,c.id);return}
+  if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}
+  if(p.dead||g.reviveAt)return
+  switch(c.op){
+  case 'go':{
+   let target=Number.isInteger(c.id)?g.mobs.find(v=>v.id===c.id&&live(v)):null
+   if(target){
+    p.route=null;p.lock=target.id;p.target=target.id;p.autoUse=null;p.engaged=t+5
+    if(target.dummy){g.rewardStep(p,0);target.aggro=p.id}
+   }else g.directions(p,where.x,where.y,c.point!==undefined?c.point:null)
+   break
+  }
+  case 'stop':
+   p.lock=0;p.autoUse=null;p.hold=null;p.target=0;p.engaged=0;p.input={};p.route=null;break
+  case 'attack':{
+   const v=closest(g.mobs,p,241)
+   if(v)p.lock=v.id
+   break
+  }
+  case 'cast':
+   g.cast(p,c.i,where);break
+  case 'roll':
+   g.dodge(p,where);break
+  case 'potion':
+   g.potion(p);break
+  case 'extra':
+   g.useExtra(p);break
+  case 'ping':
+   if(!(p.nextPing>t)){
+    g.fx('ping',where,{c:heroes[p.hero-1].color,name:p.name,r:22})
+    p.nextPing=t+1.4
+   }
+   break
+  }
+ }
+ tick(dt=frameDt){
+  this.frame++;this.time+=dt
+  if(this.prep&&this.time>this.prep.until){
+   const host=this.people.get(this.prep.host)
+   if(this.prep.ready.length>=2&&host)this.launch(host)
+   else if(host)host.scene.note(host,'集结结束 · 等到两位玩家再试')
+   this.prep=null
+  }
+  for(const p of this.people.values()){
+   if(p.disconnected&&this.time>=p.expires)this.remove(p)
+   if(!p.disconnected&&this.online&&this.time-p.lastAction>1.5&&p.input){p.input={}}
+  }
+  for(const z of [...this.scenes]){
+   if(z.players.some(u=>!u.bot))z.tick(dt)
+   else if(z.run)this.scenes.delete(z)
+  }
+ }
+ flush(){
+  for(const scene of this.scenes)scene.fxQueue=[]
+ }
+ snapshot(p,includeData=true){
+  const g=p.scene,t=g.t
+  const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone)
+  const roster=actors.map(u=>packUnit(u,t))
+  const me=roster.find(u=>u.id===p.id)
+  Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:p.potion,extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,
+   lock:p.lock,target:p.target,insulated:p.insulated,loan:!!p.loan,used:p.usedRevive,
+   status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
+   hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:null})
+  const peers=[...this.people.values()].concat(g.players.filter(q=>q.bot)).map(q=>({
+   id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,
+   hp:Math.ceil(q.hp),mhp:q.mhp,away:q.disconnected,ttl:Math.max(0,Math.ceil(q.expires-this.time))||0,wish:q.data.wish
+  }))
+  const message=p.mail.splice(0)
+  const prep=this.prep
+  const events=g.fxQueue.filter(f=>!f.personal||f.source===p.id)
+  return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
+   objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
+   boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:g.fields,threats:g.threats,rescues:g.rescues,
+   clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
+   weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
+   locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
+   ...includeData?{data:p.data}:{}}
+ }
+}
+

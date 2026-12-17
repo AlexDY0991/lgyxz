@@ -1,0 +1,245 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>龙哥英雄传 · 工程审查室</title><meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--body:#101417;--paper:#151b1f;--line:#333b3d;--gold:#e8c788;--text:#f4ecdb;--dim:#aab5b8;--jade:#9fcec6;--serif:Georgia,"Songti SC","Noto Serif CJK SC",STSong,SimSun,serif;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+body{margin:0;color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--body);line-height:1.7}
+a,button,input{font:inherit;letter-spacing:inherit}
+a{color:inherit;text-decoration:none}
+button,a{cursor:pointer}
+button{color:inherit;background:none;border:0;text-align:left}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+nav{display:flex;align-items:center;gap:24px;position:sticky;top:0;z-index:5;background:#0c1013f7;border-bottom:1px solid #343734;padding:0 4vw;min-height:74px;backdrop-filter:blur(24px)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;font:700 22px var(--serif);letter-spacing:.13em;color:#f7dfaf;white-space:nowrap}
+.brand svg{width:34px;height:46px}
+.linkset{display:flex;gap:clamp(11px,2vw,34px)}
+nav button{color:var(--dim);padding:23px 0 20px;border-bottom:2px solid transparent;white-space:nowrap;font-size:.96rem}
+button:hover,a:hover,nav .now{color:var(--gold)}
+nav .now{border-color:var(--gold)}
+.btn{display:inline-block;white-space:nowrap;text-align:center;line-height:1.6;background:#252829;padding:9px 20px;color:#e7ddd0;border:1px solid #615744;border-radius:3px;font-size:.94rem;font-weight:500}
+.btn.main{background:#e6c181;color:#221e18;border-color:#efcf97}
+.btn.main:hover{background:#f7dbab}
+.btn:hover{border-color:#e9c57d}
+main{margin:0 auto;width:min(92vw,1480px);padding:34px 0 90px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:var(--serif);letter-spacing:.04em;line-height:1.36}
+h1{font-size:clamp(2.6rem,5vw,4.7rem);font-weight:650;color:#faedd4}
+h2{font-size:clamp(1.78rem,2.7vw,2.38rem);font-weight:650;margin-bottom:14px}
+h3{font-size:1.48rem;font-weight:600}
+h4{font-size:1.15rem}
+p{color:var(--dim)}
+small,.quiet,.over{font-size:.895rem;color:var(--dim)}
+.over{letter-spacing:.15em;color:var(--gold);display:block;margin-bottom:12px}
+.hero{position:relative;min-height:365px;display:flex;align-items:center;padding:45px 5vw;background:linear-gradient(90deg,#080d11ed 0%,#0b121cc7 34%,#0b131b12 75%),linear-gradient(0deg,#090c1090,transparent 55%),url('public/land15.webp') 59% 26% /cover no-repeat;border:1px solid #4b4539}
+.hero p{color:#dfd7c6;width:min(31rem,72vw);line-height:1.9;margin-top:17px}
+.hero .row{margin-top:27px}
+.row{display:flex;gap:13px;align-items:center;flex-wrap:wrap}
+.space{justify-content:space-between}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tight{margin-top:20px}
+.block{padding:24px 0 16px}
+.sep{margin:30px 0;border:0;border-top:1px solid var(--line)}
+.note{padding:17px 0 18px;display:flex;gap:18px;color:var(--dim);border-bottom:1px solid var(--line);font-size:1rem}
+.note strong{font-weight:500;color:var(--jade);flex-shrink:0}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:24px 19px}
+.frame{display:block;padding:0;width:100%}
+.frame img{display:block;width:100%;aspect-ratio:1.57;object-fit:cover;object-position:50% 25%;background:#191f25;border:1px solid #374047;transition:border-color .18s}
+.frame:hover img{border-color:var(--gold)}
+.frame .row{padding-top:9px;font-size:.98rem}
+.frame span:last-child{font:13px var(--mono);color:var(--dim)}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:21px}
+.frames img{aspect-ratio:1.74}
+.side{display:grid;grid-template-columns:minmax(220px,26%) 1fr;gap:25px;margin-top:26px;align-items:start;min-width:0}
+.side>*{min-width:0}
+.rail{max-height:calc(100vh - 253px);overflow:auto;position:sticky;top:150px;background:#14191d}
+.rail button{display:flex;align-items:center;width:100%;padding:14px 16px;border-bottom:1px solid #2b3237;gap:14px;color:#c4ccce;overflow-wrap:anywhere;line-height:1.48}
+.rail button:hover,.rail .selected{background:#23292a;color:#e9cc94}
+.rail .selected{box-shadow:inset 2px 0 var(--gold)}
+.rail img{width:47px;height:47px;object-fit:cover;border:1px solid #6b5e48;border-radius:50%}
+.rail strong{display:block;font:600 19px var(--serif);margin-bottom:4px}
+.head{display:flex;align-items:center;gap:20px;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.head h2{margin:0}
+input{border:1px solid #4b5558;background:#0b1015;padding:10px 15px;border-radius:3px;font-size:1rem;color:var(--text);min-width:0}
+input[type=search]{width:min(100%,30rem)}
+.source{border:1px solid #353d42;background:#0c1013;min-width:0}
+.source>.row{border-bottom:1px solid var(--line);padding:13px 17px;overflow-wrap:anywhere}
+.code{overflow:auto;font:14px/1.76 var(--mono);height:calc(100vh - 321px);min-height:435px;tab-size:2;letter-spacing:.01em;color:#d2d7d6}
+.ln{position:relative;white-space:pre;min-width:100%;width:fit-content;display:block;padding:0 22px 0 70px}
+.ln:before{position:absolute;left:0;top:0;width:51px;padding-right:9px;text-align:right;color:#6c7c85;content:attr(data-n);border-right:1px solid #232c31;user-select:none}
+.ln:hover,.ln.match{background:#332e2459}
+.ln.focus{background:#3c3524;color:#fcdda1}
+mark{color:#ffe6a9;background:#5b451d}
+.mono{font:14px/1.7 var(--mono)}
+.digest{font:13px/1.75 var(--mono);overflow-wrap:anywhere;color:#94a5a7;padding:12px 17px}
+.meta{color:var(--jade);font-size:14px}
+.simple{color:var(--gold);padding:0 4px}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 27px}
+.filter button{padding:6px 17px;color:var(--dim);font-size:15px;border:1px solid #454949;border-radius:30px}
+.filter .selected{color:#f9deac;background:#30291f;border-color:#917043}
+.person{display:flex;align-items:center;gap:26px;background:var(--paper);margin:0 0 12px}
+.person img{width:38%;height:294px;object-fit:cover;object-position:center 23%}
+.person>div{padding:19px 22px 19px 0}
+.person p{margin:9px 0;font-size:1rem}
+.skill{display:flex;align-items:flex-start;gap:18px;padding:21px 0;border-bottom:1px solid #353b3e}
+.skill img{width:58px;height:58px;object-fit:cover;border:1px solid #786850}
+.skill p{margin:8px 0 4px;color:#d0d7d8}
+.skill a,.skill small{color:#92bfb3;font-size:14px}
+.skill h4{color:#f2d59c}
+.map{display:block;width:100%;max-height:540px;object-fit:cover}
+.ledger{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #3a3e3f}
+.ledger>*{padding:20px 10px;display:block}
+.ledger b{font:600 28px var(--serif);margin-right:14px;color:#e7c785}
+.document{max-width:81ch;line-height:1.9;color:#d2d6d6;white-space:pre-wrap;overflow-wrap:anywhere}
+.document h2,.document h3{margin:26px 0 14px;color:var(--gold)}
+dialog{max-width:95vw;width:fit-content;max-height:95vh;overflow:auto;color:#ebe1cc;border:1px solid #675c46;background:#13181b;padding:18px}
+dialog::backdrop{background:#040607d9}
+dialog img{max-height:74vh;max-width:88vw;display:block;object-fit:contain;margin:auto}
+dialog .row{margin-top:15px}
+details{border-bottom:1px solid #343d42;padding:12px 0}
+summary{cursor:pointer;overflow-wrap:anywhere}
+details .digest{padding-left:0}
+@media(max-width:1080px){nav{gap:11px}.brand{font-size:19px}.brand svg{width:27px}.linkset{gap:15px}.rail{top:130px}.frames{gap:12px}.frame .row{gap:7px}.hero{padding:40px}}
+@media(max-width:890px){nav{flex-wrap:wrap;padding-top:11px;gap:6px}.linkset{order:4;width:100%;overflow-x:auto;justify-content:space-between;gap:21px}nav button{padding:9px 0 12px}.side{grid-template-columns:1fr}.rail{display:flex;position:relative;top:auto;overflow-x:auto;max-height:222px}.rail button{min-width:max-content;width:auto}.rail img{width:36px;height:36px}.code{height:65vh}.person{gap:16px}main{padding-top:22px}.cards,.frames{grid-template-columns:1fr 1fr}.ledger{grid-template-columns:1fr 1fr}.hero{padding:29px;background-position:63% 35%}.note{flex-direction:column;gap:3px}.person>div{padding:16px}.brand{gap:7px}.btn{padding:9px 14px}}
+@media(max-width:560px){.hero{padding:20px;min-height:390px;align-items:end;background-image:linear-gradient(0deg,#080c12fb,#0a1017ad 53%,#080c1324),url('public/land15.webp');background-position:69% 15%}.hero p{font-size:15px}.hero h1{font-size:2.4rem}.cards,.frames{grid-template-columns:1fr}.person{display:block}.person img{width:100%;height:223px}.ledger b{font-size:24px}.skill{gap:12px}.skill img{width:48px;height:48px}.ln{padding-left:50px}.ln:before{width:34px}.head{gap:12px}.hero .row{gap:8px}.row .btn{font-size:14px}.rail button{padding:10px 14px}.brand{font-size:18px}}
+</style></head>
+<body>
+<nav><a class="brand" href="#home"><svg viewBox="0 0 48 54" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M24 2 39 11v17Q39 41 24 51 9 41 9 28V11Z M24 9 12 17l8 2 4 18 4-18 8-2Z M2 10l9 17 8 5M46 10l-9 17-8 5 M24 14v13"/></svg>龙哥英雄传</a><div class="linkset" id="nav"></div><a id="play" class="btn main" target="_blank" rel="noopener" href="build/龙哥英雄传-直接游玩.html">进入游戏</a></nav>
+<main id="main"></main>
+<dialog id="zoom"><img id="zoomimage" alt=""><div class="row space"><p id="caption"></p><a class="simple" id="full" target="_blank" rel="noopener">查看大图</a><button class="btn" onclick="document.querySelector('dialog').close()">关闭</button></div></dialog>
+<!-- REVIEW_DATA -->
+<script>
+const el=id=>document.getElementById(id),root=el('main')
+const {version,files,maps,web}=JSON.parse(el('records').textContent)
+const get=name=>files.find(f=>f.name===name),src=name=>get(name)?.src||''
+const spec=JSON.parse(src('src/design.json'))
+const arr=(a,fn)=>a.map(fn).join(''),nav={home:'总览',code:'源码',hero:'英雄与技能',map:'地图',loot:'装备与经济',art:'美术',checks:'验收'}
+const icons=v=>'public/'+v+'.webp'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const size=n=>n>1e6?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB'
+if(web)el('play').href='play/'
+const fileHref=f=>web?(f.webpath||''):f.name
+const go=hash=>location.hash=hash
+const name=(s)=>s.split('/').pop().split('.')[0]
+const head=(s,b='')=>'<div class="head"><h2>'+s+'</h2>'+b+'</div>'
+const row=(a,b)=>'<div class="note"><strong>'+a+'</strong><span>'+b+'</span></div>'
+const btn=(to,label)=>'<a href="'+to+'" class="btn">'+label+'</a>'
+const valid=files.filter(f=>f.src)
+const thumb=(k,label,meta='')=>{
+ const f=get(k),url=f&&fileHref(f)
+ if(!url)return ''
+ return '<button class="frame" data-pic="'+esc(k)+'"><img loading="lazy" alt="'+esc(label)+'" src="'+url+'"><div class="row space"><span>'+label+'</span><span>'+meta+'</span></div></button>'
+}
+const titleMap={vanguard:'龙哥',hero2:'卓行',hero3:'皓文',hero4:'崔敏',hero5:'小孟',hero6:'文举',hero7:'好帅',land15:'第十三响',icons1:'本职技能 · 上',icons2:'本职与首领技能',icons3:'被动与野外技能',scenegear:'装备与圣物',spritehud:'生命球饰框',atlasmat:'金属、编织与皮革',waycamp:'旧驿道营地',beast:'异兽设定',field:'钟庭早期构图',warden:'守钟巨像',scenep0:'云冠港草图',scenep1:'风铃牧野草图',scenep2:'坠星海崖草图',scenes1:'棘冠兽穴草图',scenes2:'倒影书库草图',scenem2:'黑日王座草图'}
+maps.forEach(m=>titleMap['land'+String(m.id).padStart(2,'0')]=m.title.split(' · ').pop())
+spec.heroes.forEach((h,i)=>titleMap['unit'+(i+1)]=h.name+' · 动作参考')
+const galleryLabels={boot:'标题界面',first:'旧驿道 · 初次进入',guided:'追击苔团',teamfull:'多人集结',teamPlay:'七人同场',victory:'结算样例',skills:'招式重组',map:'旅图',loc3:'逆潮钟庭 · 场景测试',loc4:'棘冠兽穴 · 场景测试',loc7:'黑日王座 · 场景测试',wish:'心愿装备'}
+const pic=k=>'docs/screens/cap-'+k+'.jpg'
+function home(){
+ const pdf=fileHref(files.find(f=>f.name.endsWith('.pdf')))
+ const more=web?'<a class="btn" href="source.zip" download>下载源码</a>':btn('README.md','工程说明')
+ root.innerHTML='<div class="hero"><div><span class="over">工程审查室　 /　 V '+version+'</span><h1>第十三响</h1><p>从第一声港钟到黑日王座。读战斗代码，核对一招技能的伤害、来源和装备联动，也可以直接进入游戏试手感。</p><div class="row">'+btn('#code/src/combat.js','阅读战斗源码')+more+'</div></div></div>'+
+ '<div class="ledger">'+arr([['hero','7','位英雄'],['hero/7','43','项技能'],['map','14','张地形'],['loot','14','件传说与圣物']],q=>'<a href="#'+q[0]+'"><b>'+q[1]+'</b>'+q[2]+'</a>')+'</div>'+
+ '<div class="row space block"><h3>实际画面</h3><a class="simple" href="#art/4">全部截图</a></div><div class="frames">'+arr(['first','teamPlay','skills'],id=>thumb(pic(id),galleryLabels[id]))+'</div>'+
+ '<div class="row space block"><h3>设计与验证</h3><div class="row">'+(pdf?btn(pdf,'设计书 PDF'):'')+btn('#checks','查看验收')+'</div></div>'+
+ row('当前版本',version==='0.3.0'?'房间码、邀请链接和多人集结已实现。此快照采用基础技能特效，在线好友功能待接入。设计书含早期规划，请同时核对验收记录。':'该版本可在工程内检索功能实现和验收结果。')+
+ row('试玩范围',web?'此审查网站提供单机网页试玩，进度留在当前浏览器。真人组队请启动工程内的房间服务。':'直接打开随包单文件即可游玩。联机请在电脑上启动房间服务。')+
+ row('审查建议','先读 <a class="simple" href="#code/README.md">工程说明</a>，再看 <a class="simple" href="#code/src/game.js">房间逻辑</a>、<a class="simple" href="#code/src/loot.js">奖励结算</a> 和 <a class="simple" href="#code/qa/rooms.mjs">联机验证脚本</a>。')
+}
+function code(requested){
+ let pick=valid.find(f=>f.name===requested)||get('src/combat.js')
+ root.innerHTML=head('浏览源码','<input type="search" id="query" aria-label="检索全工程" placeholder="查文件名、函数或技能名称">')+
+ '<div class="side"><div class="rail" id="paths"></div><section id="text" class="source"></section></div>'
+ const q=el('query'),box=el('text')
+ let matches=[],index=0
+ const jump=()=>{
+  const a=box.querySelectorAll('.match')
+  if(!a.length)return
+  index=(index+a.length)%a.length
+  for(let t of a)t.classList.remove('focus')
+  a[index].classList.add('focus');el('pos').textContent=(index+1)+' / '+a.length
+  el('code').scrollTop=Math.max(0,a[index].getBoundingClientRect().top-el('code').getBoundingClientRect().top+el('code').scrollTop-66)
+ }
+ const show=()=>{
+  index=0
+  const s=q.value.trim().toLowerCase(),lines=pick.src.split('\n')
+  const highlight=line=>{
+   const at=s?line.toLowerCase().indexOf(s):-1
+   if(at<0)return esc(line)
+   return esc(line.slice(0,at))+'<mark>'+esc(line.slice(at,at+s.length))+'</mark>'+esc(line.slice(at+s.length))
+  }
+  box.innerHTML='<div class="row space"><b class="mono">'+esc(pick.name)+'</b><div class="row"><span class="quiet" id="pos">'+lines.length+' 行</span><button id="prev" class="simple">上一处</button><button id="next" class="simple">下一处</button><button id="down" class="simple">保存文件</button></div></div>'+
+   '<div class="code" id="code" tabindex="0">'+arr(lines,(l,i)=>'<span data-n="'+(i+1)+'" class="ln'+(s&&l.toLowerCase().includes(s)?' match':'')+'">'+(highlight(l)||' ')+'</span>')+'</div><div class="digest">SHA-256　'+pick.sha+'</div>'
+  el('next').onclick=()=>{index++;jump()};el('prev').onclick=()=>{index--;jump()}
+  if(!el('code').querySelector('.match'))el('next').hidden=el('prev').hidden=true
+  el('down').onclick=()=>{
+   const url=URL.createObjectURL(new Blob([pick.src],{type:'text/plain;charset=utf-8'})),a=document.createElement('a')
+   a.download=pick.name.split('/').pop();a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+  }
+  jump()
+ }
+ const list=()=>{
+  let s=q.value.trim().toLowerCase()
+  matches=valid.filter(f=>!s||f.name.toLowerCase().includes(s)||f.src.toLowerCase().includes(s))
+  if(matches.length&&!matches.includes(pick))pick=matches[0]
+  el('paths').innerHTML=arr(matches,f=>'<button class="mono '+(f===pick?'selected':'')+'" data-key="'+esc(f.name)+'">'+esc(f.name)+'</button>')||'<p style="padding:16px">没有匹配的文件</p>'
+  if(matches.length)show();else box.innerHTML='<p style="padding:24px">可尝试「棘角跃」「F01」或「settle」。</p>'
+ }
+ q.oninput=list
+ q.onkeydown=e=>{if(e.key==='Enter'){index+=e.shiftKey?-1:1;jump()}}
+ el('paths').onclick=e=>{const file=get(e.target.dataset.key);if(!file)return;pick=file;history.replaceState(null,'','#code/'+file.name);list()}
+ list()
+ const focus=el('paths').querySelector('.selected')
+ if(focus)el('paths').scrollTop=Math.max(0,focus.offsetTop-75)
+}
+function skill(s){
+ return '<div class="skill"><img src="'+icons(s.icon)+'" alt=""><div><h4>'+s.name+'　<small>'+(s.slot==='被动'?'被动':s.cd+' 秒冷却')+'</small></h4><p>'+s.detail+'</p>'+(s.loc?'<div class="quiet">'+s.loc+' · '+s.enemy+'　'+s.drop+'</div>':'')+'<a target="_blank" rel="noopener" href="'+s.ref.link+'">机制参考　'+s.ref.label+'</a></div></div>'
+}
+function hero(i){
+ const h=spec.heroes[i]
+ const rail=arr(spec.heroes,(v,j)=>'<button data-nav="hero/'+j+'" class="'+(i===j?'selected':'')+'"><img src="'+icons('face'+(j+1))+'" alt=""><div><strong>'+v.name+'</strong><small>'+v.role+'</small></div></button>')+'<button data-nav="hero/7" class="'+(!h?'selected':'')+'">野外与首领传承</button>'
+ const person=h?'<div class="person"><img src="'+icons('hero'+(i+1))+'" alt="'+h.name+'"><div><span class="over">'+h.role+'</span><h2>'+h.name+'</h2><p>「'+h.quote+'」</p><p>独行　'+h.solo+'</p><p>组队　'+h.team+'</p></div></div>':'<h3>击败敌人，学习它的招式</h3><p class="tight">每名英雄的前三个技能槽至少留一招本职技能。终极技能单独替换。所有人都能学习八招传承。</p>'
+ root.innerHTML=head('英雄与技能',btn('#code/src/combat.js','战斗判定'))+'<div class="side"><div class="rail">'+rail+'</div><section>'+person+arr(h?[h.passiveSkill,...h.skills]:spec.learned,skill)+'</section></div>'
+}
+function terrain(i){
+ const m=maps[i]||maps[0],r=[...spec.areas,...spec.dungeons].find(d=>d.id===m.region)
+ const rail=arr([...maps].sort((a,b)=>['P0','P1','P2','S1','S2','M1','M2'].indexOf(a.region)-['P0','P1','P2','S1','S2','M1','M2'].indexOf(b.region)),v=>'<button class="'+(v===m?'selected':'')+'" data-nav="map/'+maps.indexOf(v)+'">'+v.title.split(' · ').pop()+'</button>')
+ const key='public/map'+String(m.id).padStart(2,'0')+'.webp'
+ root.innerHTML=head('地图与遭遇',btn('#code/src/world.js','地图与怪群数据'))+'<div class="side"><div class="rail">'+rail+'</div><section><img class="map" src="'+key+'" alt="'+m.title+'"><h3 class="tight">'+m.title+'</h3>'+row(r.kind,(r.boss?r.theme:r.desc))+row('地图节点',m.points.join('　/　'))+row('布置数量',m.groups+' 组角色或怪群')+(r.boss?row('首领传承',r.boss+'　·　'+r.cdrop)+row('个人奖励',r.gold+' 金 · '+r.dust+' 星尘　满级传说率 '+Math.round(r.l*100)+'%'):'')+'</section></div>'
+}
+function loot(){
+ root.innerHTML=head('装备与经济',btn('#code/src/loot.js','结算源码'))+
+ row('个人掉落','满级单人本传说率 25%，多人本 55%。每个掉落池选一个心愿，同池第 8 胜保底。每座多人本另有一种圣物，各自第 12 胜必得。')+
+ row('装备成长','满级后强化六个部位。每阶增加该部位基础属性 2%，更换装备保留强化。指定一条新词条消耗 240 金和 16 星尘。')+
+ arr(spec.upgrade,a=>row('强化 +'+a[0],a[1]+' 金　/　'+a[2]+' 星尘'))+
+ '<div class="cards">'+arr(spec.items,s=>'<section class="skill"><img src="'+icons(s.icon)+'" alt=""><div><h4>'+s.name+'</h4><small>'+s.slot+'　/　'+s.pool+'</small><p>'+s.detail+'</p><small>触发　'+s.cd+'</small></div></section>')+'</div>'
+}
+function art(id){
+ const groups=['全部原画','人物与动作','场景','图标与材质','游戏实拍','运行时资源']
+ const set=files.filter(f=>{const k=f.name;if(id===5)return k.startsWith('public/');if(id===4)return k.startsWith('docs/screens/')
+ if(!k.startsWith('art/'))return false
+ return id===0||id===1&&/^(vanguard|hero|unit|beast|warden)/.test(name(k))||id===2&&/^(land|scene(?!gear)|field|waycamp)/.test(name(k))||id===3&&/^(scenegear|atlas|icons|sprite)/.test(name(k))})
+ root.innerHTML=head('美术档案','<span class="quiet">'+set.length+' 个文件　'+(web?'网站展示预览图，原始文件见完整工程。':'点图放大，可查看原文件。')+'</span>')+'<div class="filter">'+arr(groups,(q,i)=>'<button data-nav="art/'+i+'" class="'+(i===id?'selected':'')+'">'+q+'</button>')+'</div><div class="album">'+arr(set,f=>thumb(f.name,titleMap[name(f.name)]||galleryLabels[name(f.name).replace('cap-','')]||name(f.name),size(f.size)))+'</div>'
+}
+function checks(){
+ const records=src('docs/验收记录.md')
+ root.innerHTML=head('验收与文件完整性',btn('#code/qa/rooms.mjs','联机验证脚本'))+'<article class="document">'+esc(records).replace(/^# (.*)$/gm,'<h2>$1</h2>').replace(/^## (.*)$/gm,'<h3>$1</h3>')+'</article><hr class="sep"><div class="row space"><h3>工程清单</h3>'+btn('SHA256SUMS.txt','下载校验清单')+'</div><p class="block">校验值对应随包原文件。展开查看 SHA-256。可在工程根目录运行 shasum -a 256 -c SHA256SUMS.txt。</p>'+arr(files,f=>'<details><summary>'+esc(f.name)+'　<small>'+size(f.size)+'</small></summary><div class="digest">'+f.sha+'</div>'+(f.src?btn('#code/'+f.name,'阅读源码'):fileHref(f)?btn(fileHref(f),'打开文件'):'请查看本地完整工程')+'</details>')
+}
+function render(){
+ const [key,...rest]=decodeURIComponent(location.hash.substring(1)).split('/'),section=key||'home',opt=rest.join('/')
+ el('nav').innerHTML=arr(Object.entries(nav),([k,v])=>'<button data-nav="'+k+'" class="'+(section===k?'now':'')+'">'+v+'</button>')
+ const fn={home,code,hero,map:terrain,art,loot,checks}[section]
+ if(typeof fn!=='function'){home();return}
+ fn(section==='code'?opt:parseInt(opt)||0)
+ window.scrollTo(0,0)
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('[data-nav]'),b=e.target.closest('[data-pic]')
+ if(link)go(link.dataset.nav)
+ if(!b)return
+ const f=get(b.dataset.pic)
+ el('zoomimage').src=el('full').href=fileHref(f)
+ el('caption').textContent=f.name
+ el('zoom').showModal()
+})
+window.addEventListener('hashchange',render)
+render()
+</script></body></html>

@@ -1,0 +1,2094 @@
+{
+  "heroes": [
+    {
+      "id": "H01",
+      "name": "龙哥",
+      "role": "重装战士",
+      "color": "#eb9d58",
+      "art": "vanguard",
+      "unit": "unit1",
+      "read": "红金塔盾、龙翼重铠、侧分细框眼镜",
+      "tag": "承伤 / 反击",
+      "hp": 1450,
+      "reach": 2.5,
+      "passive": "说到做到",
+      "trait": "用格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复自身 5% 生命。冷却 6 秒。",
+      "solo": "先吃准重击再反震，护盾换回血。",
+      "team": "把冲锋路线上最危险的一击拦在队友身前。",
+      "quote": "都往我后面站，这波算我的！",
+      "combo": "E 进场，W 接重击，普攻回血，Q 收尾。",
+      "skills": [
+        {
+          "id": "H01Q",
+          "slot": "Q",
+          "name": "拍岸",
+          "cd": 4,
+          "detail": "盾击前方扇区，造成 145% 伤害，减速 30% 持续 2 秒。",
+          "icon": "sk01",
+          "ref": {
+            "key": "PoppyQ",
+            "champion": "波比",
+            "slot": "Q",
+            "name": "圣锤猛击",
+            "label": "波比 Q「圣锤猛击」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Poppy.json"
+          },
+          "why": "范围减速，改为立刻打出的扇形。"
+        },
+        {
+          "id": "H01W",
+          "slot": "W",
+          "name": "这波算我的",
+          "cd": 10,
+          "detail": "格挡正面伤害 65%，持续 2 秒。结束时向周围反震 120%。",
+          "icon": "sk02",
+          "ref": {
+            "key": "BraumE",
+            "champion": "布隆",
+            "slot": "E",
+            "name": "坚不可摧",
+            "label": "布隆 E「坚不可摧」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Braum.json"
+          },
+          "why": "面向来袭方向举盾，结束反震。"
+        },
+        {
+          "id": "H01E",
+          "slot": "E",
+          "name": "开路",
+          "cd": 9,
+          "detail": "向前冲 6 米，造成 100% 伤害，嘲讽小怪 2 秒，对首领削韧 20。",
+          "icon": "sk03",
+          "ref": {
+            "key": "ShenE",
+            "champion": "慎",
+            "slot": "E",
+            "name": "奥义！影缚",
+            "label": "慎 E「奥义！影缚」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Shen.json"
+          },
+          "why": "沿路嘲讽，首领改扣韧性。"
+        },
+        {
+          "id": "H01R",
+          "slot": "R",
+          "name": "龙翼壁垒",
+          "cd": 45,
+          "detail": "展开龙翼 5 秒，附近友方获得相当于自身生命上限 20% 的盾。收翼震荡 300%。",
+          "icon": "sk04",
+          "ref": {
+            "key": "SeraphineW",
+            "champion": "萨勒芬妮",
+            "slot": "W",
+            "name": "聚和心声",
+            "label": "萨勒芬妮 W「聚和心声」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Seraphine.json"
+          },
+          "why": "群体盾，收翼追加一圈伤害。"
+        }
+      ],
+      "ref": {
+        "key": "MaokaiP",
+        "champion": "茂凯",
+        "slot": "被动",
+        "name": "吸元秘术",
+        "label": "茂凯 被动「吸元秘术」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Maokai.json"
+      },
+      "why": "普攻回血，改由成功格挡启动。",
+      "icon": "pa1",
+      "builds": [
+        {
+          "name": "反震守线",
+          "ids": [
+            "H01Q",
+            "H01W",
+            "F03",
+            "H01R"
+          ],
+          "gear": [
+            "GA02",
+            "GA06"
+          ],
+          "idea": "靠盾和普攻续航，脚下放灯打持久战。"
+        },
+        {
+          "name": "先手护队",
+          "ids": [
+            "B03",
+            "H01W",
+            "H01E",
+            "H01R"
+          ],
+          "gear": [
+            "GA05",
+            "GR01"
+          ],
+          "idea": "先冲到钟侧，举盾后侧移，扭转回潮补伤害。"
+        }
+      ],
+      "passivecd": "6 秒",
+      "passiveSkill": {
+        "id": "H01P",
+        "slot": "被动",
+        "name": "说到做到",
+        "detail": "用格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复自身 5% 生命。冷却 6 秒。",
+        "cd": "6 秒",
+        "icon": "pa1",
+        "ref": {
+          "key": "MaokaiP",
+          "champion": "茂凯",
+          "slot": "被动",
+          "name": "吸元秘术",
+          "label": "茂凯 被动「吸元秘术」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Maokai.json"
+        },
+        "why": "普攻回血，改由成功格挡启动。"
+      }
+    },
+    {
+      "id": "H02",
+      "name": "卓行",
+      "role": "逐潮射手",
+      "color": "#77c3f4",
+      "art": "hero2",
+      "unit": "unit2",
+      "read": "蓝色披肩、月牙星弓、方框眼镜和厚实肩背",
+      "tag": "远程 / 持续输出",
+      "hp": 1000,
+      "reach": 8,
+      "passive": "三分线外",
+      "trait": "距目标至少 6 米命中普攻积 1 层手感。满 3 层后下个伤害技能首次命中时额外迸发 100% 星光。",
+      "solo": "保持距离，用减速和后撤争取输出时间。",
+      "team": "持续打首领，预判控制落点投出三分。",
+      "quote": "你们拉住，我在这儿投一个。",
+      "combo": "E 拉开到外圈，普攻三次，W 后接 R。",
+      "skills": [
+        {
+          "id": "H02Q",
+          "slot": "Q",
+          "name": "穿云羽",
+          "cd": 4,
+          "detail": "三支光羽贯穿敌群，每支 75% 伤害。后两支命中同一目标时伤害减半。",
+          "icon": "sk05",
+          "ref": {
+            "key": "AsheW",
+            "champion": "艾希",
+            "slot": "W",
+            "name": "万箭齐发",
+            "label": "艾希 W「万箭齐发」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ashe.json"
+          },
+          "why": "扇形多发，允许伤害衰减后叠中。"
+        },
+        {
+          "id": "H02W",
+          "slot": "W",
+          "name": "补一帧",
+          "cd": 12,
+          "detail": "4 秒内下一次伤害技能在原地重演一次，伤害为 40%。不复刻控制或其他触发。",
+          "icon": "sk06",
+          "ref": {
+            "key": "SeraphineP",
+            "champion": "萨勒芬妮",
+            "slot": "被动",
+            "name": "星光漫射",
+            "label": "萨勒芬妮 被动「星光漫射」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Seraphine.json"
+          },
+          "why": "双重施法，改成手动记录下一招。"
+        },
+        {
+          "id": "H02E",
+          "slot": "E",
+          "name": "撤步",
+          "cd": 8,
+          "detail": "后撤 4 米，留 3 秒霜痕，穿过的敌人减速 45%。",
+          "icon": "sk07",
+          "ref": {
+            "key": "CaitlynE",
+            "champion": "凯特琳",
+            "slot": "E",
+            "name": "90口径绳网",
+            "label": "凯特琳 E「90口径绳网」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Caitlyn.json"
+          },
+          "why": "后撤减速，减速区留在原地。"
+        },
+        {
+          "id": "H02R",
+          "slot": "R",
+          "name": "压哨三分",
+          "cd": 36,
+          "detail": "向 10 米内抛出星球，0.9 秒后落地造成 320% 范围伤害，中心额外 120%。",
+          "icon": "sk08",
+          "ref": {
+            "key": "ZiggsR",
+            "champion": "吉格斯",
+            "slot": "R",
+            "name": "科学的地狱火炮",
+            "label": "吉格斯 R「科学的地狱火炮」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ziggs.json"
+          },
+          "why": "高弧线落点，中心命中奖励更高。"
+        }
+      ],
+      "ref": {
+        "key": "CaitlynP",
+        "champion": "凯特琳",
+        "slot": "被动",
+        "name": "爆头",
+        "label": "凯特琳 被动「爆头」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Caitlyn.json"
+      },
+      "why": "普攻积攒强化，奖励远距离站位。",
+      "icon": "pa2",
+      "builds": [
+        {
+          "name": "外线续航",
+          "ids": [
+            "H02Q",
+            "F03",
+            "H02E",
+            "H02R"
+          ],
+          "gear": [
+            "GA01",
+            "GA04"
+          ],
+          "idea": "星灯替换重演，撤步减速后站在外圈输出。"
+        },
+        {
+          "name": "压哨爆发",
+          "ids": [
+            "H02Q",
+            "H02W",
+            "F04",
+            "H02R"
+          ],
+          "gear": [
+            "GB05",
+            "GR02"
+          ],
+          "idea": "主动打断，攒满手感再重演三分。少了撤步要留闪避。"
+        }
+      ],
+      "passivecd": "3 层",
+      "passiveSkill": {
+        "id": "H02P",
+        "slot": "被动",
+        "name": "三分线外",
+        "detail": "距目标至少 6 米命中普攻积 1 层手感。满 3 层后下个伤害技能首次命中时额外迸发 100% 星光。",
+        "cd": "3 层",
+        "icon": "pa2",
+        "ref": {
+          "key": "CaitlynP",
+          "champion": "凯特琳",
+          "slot": "被动",
+          "name": "爆头",
+          "label": "凯特琳 被动「爆头」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Caitlyn.json"
+        },
+        "why": "普攻积攒强化，奖励远距离站位。"
+      }
+    },
+    {
+      "id": "H03",
+      "name": "皓文",
+      "role": "疾袭斗士",
+      "color": "#53d4ae",
+      "art": "hero3",
+      "unit": "unit3",
+      "read": "黑色刺发、宽肩窄腰、翡翠晶拳和短飘带",
+      "tag": "近战 / 打断",
+      "hp": 1200,
+      "reach": 2.8,
+      "passive": "漂亮收场",
+      "trait": "在敌人攻击判定前 0.35 秒内成功闪避，下次伤害技能追加 100%，并获自身 8% 生命护盾。冷却 6 秒。",
+      "solo": "等怪出手再闪入侧后方，用连拳快速回血。",
+      "team": "切到施法者身边，打断后追击破绽。",
+      "quote": "刚才那招，谁录下来了？",
+      "combo": "E 切入，Q 打满三拳，W 反制，R 落地。",
+      "skills": [
+        {
+          "id": "H03Q",
+          "slot": "Q",
+          "name": "连台",
+          "cd": 4,
+          "detail": "三段近身拳各造成 65% 伤害，末拳命中回复自身 4% 生命。",
+          "icon": "sk09",
+          "ref": {
+            "key": "XinZhaoQ",
+            "champion": "赵信",
+            "slot": "Q",
+            "name": "三重爪击",
+            "label": "赵信 Q「三重爪击」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/XinZhao.json"
+          },
+          "why": "三段连击，末段改成回复。"
+        },
+        {
+          "id": "H03W",
+          "slot": "W",
+          "name": "架势",
+          "cd": 8,
+          "detail": "摆出 0.8 秒招架。成功后抵消一次直击，反击 140%，打断并削韧 25。",
+          "icon": "sk10",
+          "ref": {
+            "key": "FioraW",
+            "champion": "菲奥娜",
+            "slot": "W",
+            "name": "劳伦特心眼刀",
+            "label": "菲奥娜 W「劳伦特心眼刀」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Fiora.json"
+          },
+          "why": "短窗招架后反击，可断读条。"
+        },
+        {
+          "id": "H03E",
+          "slot": "E",
+          "name": "踏电",
+          "cd": 7,
+          "detail": "突进 5 米，沿路造成 105% 伤害。击倒小怪返还 3 秒冷却，每次限一回。",
+          "icon": "sk11",
+          "ref": {
+            "key": "IreliaQ",
+            "champion": "艾瑞莉娅",
+            "slot": "Q",
+            "name": "利刃冲击",
+            "label": "艾瑞莉娅 Q「利刃冲击」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Irelia.json"
+          },
+          "why": "击倒后返还部分冷却，不连刷。"
+        },
+        {
+          "id": "H03R",
+          "slot": "R",
+          "name": "全场焦点",
+          "cd": 34,
+          "detail": "跃击指定区域，震出 340% 范围伤害并削韧 30，落点中心再加 80%。",
+          "icon": "sk12",
+          "ref": {
+            "key": "MalphiteR",
+            "champion": "墨菲特",
+            "slot": "R",
+            "name": "势不可挡",
+            "label": "墨菲特 R「势不可挡」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Malphite.json"
+          },
+          "why": "突入范围，中心增伤并削韧。"
+        }
+      ],
+      "ref": {
+        "key": "FioraW",
+        "champion": "菲奥娜",
+        "slot": "W",
+        "name": "劳伦特心眼刀",
+        "label": "菲奥娜 W「劳伦特心眼刀」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Fiora.json"
+      },
+      "why": "抓准敌人出手时机，改为闪避奖励。",
+      "icon": "pa3",
+      "builds": [
+        {
+          "name": "近身追猎",
+          "ids": [
+            "H03Q",
+            "H03W",
+            "B01",
+            "H03R"
+          ],
+          "gear": [
+            "GB02",
+            "GB03"
+          ],
+          "idea": "棘角跃提供盾，落地连台，残像只复制伤害。"
+        },
+        {
+          "name": "连断两次",
+          "ids": [
+            "H03Q",
+            "H03W",
+            "F04",
+            "H03R"
+          ],
+          "gear": [
+            "GA03",
+            "GR01"
+          ],
+          "idea": "架势接近身招，尖啸打远处读条，帮队友保命。"
+        }
+      ],
+      "passivecd": "6 秒",
+      "passiveSkill": {
+        "id": "H03P",
+        "slot": "被动",
+        "name": "漂亮收场",
+        "detail": "在敌人攻击判定前 0.35 秒内成功闪避，下次伤害技能追加 100%，并获自身 8% 生命护盾。冷却 6 秒。",
+        "cd": "6 秒",
+        "icon": "pa3",
+        "ref": {
+          "key": "FioraW",
+          "champion": "菲奥娜",
+          "slot": "W",
+          "name": "劳伦特心眼刀",
+          "label": "菲奥娜 W「劳伦特心眼刀」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Fiora.json"
+        },
+        "why": "抓准敌人出手时机，改为闪避奖励。"
+      }
+    },
+    {
+      "id": "H04",
+      "name": "崔敏",
+      "role": "潮汐法师",
+      "color": "#54cfc6",
+      "art": "hero4",
+      "unit": "unit4",
+      "read": "短檐斑纹帽、圆润面颊、黄铜星盘和青碧潮水",
+      "tag": "控场 / 范围爆发",
+      "hp": 980,
+      "reach": 7,
+      "passive": "热度扩散",
+      "trait": "同一技能命中至少 3 个敌人或连续 3 次技能命中同一首领，触发一圈 110% 星砂。冷却 5 秒。",
+      "solo": "把怪聚成一团再引爆星砂，失位时开雾盾。",
+      "team": "预留漩涡处理增援，在破防时让潮水返场。",
+      "quote": "副歌要来了，跟上！",
+      "combo": "W 收拢，Q 命中，R 两段覆盖，E 自保。",
+      "skills": [
+        {
+          "id": "H04Q",
+          "slot": "Q",
+          "name": "星砂",
+          "cd": 4,
+          "detail": "投出星砂在目标处溅射 155% 伤害，中心目标多受 35%。",
+          "icon": "sk13",
+          "ref": {
+            "key": "KarmaQ",
+            "champion": "卡尔玛",
+            "slot": "Q",
+            "name": "心灵烈焰",
+            "label": "卡尔玛 Q「心灵烈焰」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Karma.json"
+          },
+          "why": "命中溅射，强调中心落点。"
+        },
+        {
+          "id": "H04W",
+          "slot": "W",
+          "name": "聚潮",
+          "cd": 10,
+          "detail": "0.6 秒后向中心收拢小怪，造成 120% 伤害。首领不移动，改为削韧 20。",
+          "icon": "sk14",
+          "ref": {
+            "key": "OriannaR",
+            "champion": "奥莉安娜",
+            "slot": "R",
+            "name": "指令：冲击波",
+            "label": "奥莉安娜 R「指令：冲击波」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Orianna.json"
+          },
+          "why": "定点收拢，免去先移动魔偶。"
+        },
+        {
+          "id": "H04E",
+          "slot": "E",
+          "name": "雾幕",
+          "cd": 11,
+          "detail": "获得自身 16% 生命护盾 3 秒，在脚下留下减速 35% 的雾区。",
+          "icon": "sk15",
+          "ref": {
+            "key": "EkkoW",
+            "champion": "艾克",
+            "slot": "W",
+            "name": "时光交错",
+            "label": "艾克 W「时光交错」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ekko.json"
+          },
+          "why": "护盾配合减速区，改为即时自保。"
+        },
+        {
+          "id": "H04R",
+          "slot": "R",
+          "name": "安可浪潮",
+          "cd": 42,
+          "detail": "唤起往返两波巨浪，每波 190% 伤害。返场一击定身小怪 1 秒，首领削韧 15。",
+          "icon": "sk16",
+          "ref": {
+            "key": "NamiR",
+            "champion": "娜美",
+            "slot": "R",
+            "name": "怒涛之啸",
+            "label": "娜美 R「怒涛之啸」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nami.json"
+          },
+          "why": "大范围波浪，再增加一段回程。"
+        }
+      ],
+      "ref": {
+        "key": "EkkoP",
+        "champion": "艾克",
+        "slot": "被动",
+        "name": "Z型驱动共振",
+        "label": "艾克 被动「Z型驱动共振」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ekko.json"
+      },
+      "why": "连续命中引爆，多目标也能触发。",
+      "icon": "pa4",
+      "builds": [
+        {
+          "name": "潮汐自愈",
+          "ids": [
+            "H04Q",
+            "H04W",
+            "F03",
+            "H04R"
+          ],
+          "gear": [
+            "GB01",
+            "GB06"
+          ],
+          "idea": "先放灯再聚怪，伤害和回复同时结算。"
+        },
+        {
+          "name": "双向浪潮",
+          "ids": [
+            "B03",
+            "H04W",
+            "H04E",
+            "B04"
+          ],
+          "gear": [
+            "GA05",
+            "GB01"
+          ],
+          "idea": "聚怪后斜拉回潮，破韧时把黑日落在中心。"
+        }
+      ],
+      "passivecd": "5 秒",
+      "passiveSkill": {
+        "id": "H04P",
+        "slot": "被动",
+        "name": "热度扩散",
+        "detail": "同一技能命中至少 3 个敌人或连续 3 次技能命中同一首领，触发一圈 110% 星砂。冷却 5 秒。",
+        "cd": "5 秒",
+        "icon": "pa4",
+        "ref": {
+          "key": "EkkoP",
+          "champion": "艾克",
+          "slot": "被动",
+          "name": "Z型驱动共振",
+          "label": "艾克 被动「Z型驱动共振」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ekko.json"
+        },
+        "why": "连续命中引爆，多目标也能触发。"
+      }
+    },
+    {
+      "id": "H05",
+      "name": "小孟",
+      "role": "映光牧师",
+      "color": "#d3b7fc",
+      "art": "hero5",
+      "unit": "unit5",
+      "read": "小巧身形、深色方框眼镜、银镜光轮与高领长披肩",
+      "tag": "治疗 / 反伤",
+      "hp": 1020,
+      "reach": 7,
+      "passive": "照应周全",
+      "trait": "每 3 次普攻放出一束镜光，对目标追加 90% 伤害，治疗附近缺血比例最高的友方 60%，含自己。",
+      "solo": "光棱打伤害顺带自疗，护盾破裂时清掉近身怪。",
+      "team": "治疗可以转成伤害，先保被点名的人。",
+      "quote": "别慌，我都安排好了。",
+      "combo": "Q 穿怪，W 给自己，普攻攒镜光，E 急救。",
+      "skills": [
+        {
+          "id": "H05Q",
+          "slot": "Q",
+          "name": "折光",
+          "cd": 4,
+          "detail": "直线造成 145% 伤害，首个目标身后折射出两道 60% 的余光，同一目标只吃一次余光。",
+          "icon": "sk17",
+          "ref": {
+            "key": "VelkozQ",
+            "champion": "维克兹",
+            "slot": "Q",
+            "name": "等离子裂变",
+            "label": "维克兹 Q「等离子裂变」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Velkoz.json"
+          },
+          "why": "命中分束，余光限制单体叠伤。"
+        },
+        {
+          "id": "H05W",
+          "slot": "W",
+          "name": "护心镜",
+          "cd": 9,
+          "detail": "给自己或队友 180% 护盾，持续 4 秒。破裂或到期对周围造成 120% 伤害。",
+          "icon": "sk18",
+          "ref": {
+            "key": "IvernE",
+            "champion": "艾翁",
+            "slot": "E",
+            "name": "种豆得瓜",
+            "label": "艾翁 E「种豆得瓜」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ivern.json"
+          },
+          "why": "护盾到时爆开，提前破盾也生效。"
+        },
+        {
+          "id": "H05E",
+          "slot": "E",
+          "name": "及时雨",
+          "cd": 11,
+          "detail": "为选中友方回复 180%，未选人时治疗自己。过量治疗的 50% 转成对最近敌人的伤害。",
+          "icon": "sk19",
+          "ref": {
+            "key": "NamiW",
+            "champion": "娜美",
+            "slot": "W",
+            "name": "冲击之潮",
+            "label": "娜美 W「冲击之潮」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Nami.json"
+          },
+          "why": "治疗兼顾伤害，改用溢出量结算。"
+        },
+        {
+          "id": "H05R",
+          "slot": "R",
+          "name": "月下圣堂",
+          "cd": 44,
+          "detail": "持续 5 秒，每秒治疗圈内友方 55% 并对敌人造成 65% 伤害。",
+          "icon": "sk20",
+          "ref": {
+            "key": "SwainR",
+            "champion": "斯维因",
+            "slot": "R",
+            "name": "恶魔升华",
+            "label": "斯维因 R「恶魔升华」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Swain.json"
+          },
+          "why": "持续范围伤害和回复，治疗全队。"
+        }
+      ],
+      "ref": {
+        "key": "XinZhaoP",
+        "champion": "赵信",
+        "slot": "被动",
+        "name": "果决",
+        "label": "赵信 被动「果决」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/XinZhao.json"
+      },
+      "why": "三次普攻回血，自动照顾残血队友。",
+      "icon": "pa5",
+      "builds": [
+        {
+          "name": "镜光回路",
+          "ids": [
+            "H05Q",
+            "H05W",
+            "B02",
+            "H05R"
+          ],
+          "gear": [
+            "GA02",
+            "GB06"
+          ],
+          "idea": "镜像复制折光，护心镜吸收伤害，普攻自疗。"
+        },
+        {
+          "name": "护镜救场",
+          "ids": [
+            "F04",
+            "H05W",
+            "H05E",
+            "H05R"
+          ],
+          "gear": [
+            "GA02",
+            "GR01"
+          ],
+          "idea": "换掉折光，负责打断和补盾，靠普攻与圣堂清怪。"
+        }
+      ],
+      "passivecd": "3 击",
+      "passiveSkill": {
+        "id": "H05P",
+        "slot": "被动",
+        "name": "照应周全",
+        "detail": "每 3 次普攻放出一束镜光，对目标追加 90% 伤害，治疗附近缺血比例最高的友方 60%，含自己。",
+        "cd": "3 击",
+        "icon": "pa5",
+        "ref": {
+          "key": "XinZhaoP",
+          "champion": "赵信",
+          "slot": "被动",
+          "name": "果决",
+          "label": "赵信 被动「果决」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/XinZhao.json"
+        },
+        "why": "三次普攻回血，自动照顾残血队友。"
+      }
+    },
+    {
+      "id": "H06",
+      "name": "文举",
+      "role": "星狼契灵师",
+      "color": "#8f9efa",
+      "art": "hero6",
+      "unit": "unit6",
+      "read": "中分短发、黑银菱格肩披、晶簇与星光影狼",
+      "tag": "召唤 / 牵制",
+      "hp": 1050,
+      "reach": 7,
+      "passive": "最佳搭档",
+      "trait": "常驻一只影狼，每 1.5 秒咬击目标造成 48% 伤害。倒下后 8 秒重聚。狼不占玩家席位。",
+      "solo": "让影狼缠住近敌，自己转火远处施法者。",
+      "team": "留扑击打断，把替身放在增援路口。",
+      "quote": "这场戏，主角在你背后。",
+      "combo": "W 骗出攻击，Q 让狼扑击，E 换位，R 压场。",
+      "skills": [
+        {
+          "id": "H06Q",
+          "slot": "Q",
+          "name": "追光扑击",
+          "cd": 5,
+          "detail": "影狼扑向目标造成 145% 伤害，打断并削韧 20。影狼不在时由星影完成。",
+          "icon": "sk21",
+          "ref": {
+            "key": "NaafiriR",
+            "champion": "纳亚菲利",
+            "slot": "R",
+            "name": "猎狗血性",
+            "label": "纳亚菲利 R「猎狗血性」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Naafiri.json"
+          },
+          "why": "指定目标突进，只有狼扑过去。"
+        },
+        {
+          "id": "H06W",
+          "slot": "W",
+          "name": "替身登场",
+          "cd": 10,
+          "detail": "放出 3 秒替身吸引小怪，到期爆开造成 115% 伤害。首领不会被强行改换目标。",
+          "icon": "sk22",
+          "ref": {
+            "key": "ShacoR",
+            "champion": "萨科",
+            "slot": "R",
+            "name": "幻像",
+            "label": "萨科 R「幻像」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Shaco.json"
+          },
+          "why": "分身吸怪并炸开，改为原地诱饵。"
+        },
+        {
+          "id": "H06E",
+          "slot": "E",
+          "name": "换位",
+          "cd": 10,
+          "detail": "与影狼交换位置，获得自身 12% 生命护盾 3 秒。狼缺席时向后闪 3 米。",
+          "icon": "sk23",
+          "ref": {
+            "key": "ZedW",
+            "champion": "劫",
+            "slot": "W",
+            "name": "影奥义！分身",
+            "label": "劫 W「影奥义！分身」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Zed.json"
+          },
+          "why": "交换位置，和自己的狼互换。"
+        },
+        {
+          "id": "H06R",
+          "slot": "R",
+          "name": "群星猎场",
+          "cd": 42,
+          "detail": "展开星域 6 秒，狼影每秒对圈内敌人造成 60% 伤害，首击额外削韧 20。",
+          "icon": "sk24",
+          "ref": {
+            "key": "KindredW",
+            "champion": "千珏",
+            "slot": "W",
+            "name": "狼灵狂热",
+            "label": "千珏 W「狼灵狂热」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Kindred.json"
+          },
+          "why": "狼在领域内追击，第一击削韧。"
+        }
+      ],
+      "ref": {
+        "key": "NaafiriP",
+        "champion": "纳亚菲利",
+        "slot": "被动",
+        "name": "狂烈种群",
+        "label": "纳亚菲利 被动「狂烈种群」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Naafiri.json"
+      },
+      "why": "召唤物伴随攻击，仅保留一只狼。",
+      "icon": "pa6",
+      "builds": [
+        {
+          "name": "替身牵制",
+          "ids": [
+            "H06Q",
+            "H06W",
+            "F03",
+            "H06R"
+          ],
+          "gear": [
+            "GB02",
+            "GB06"
+          ],
+          "idea": "替身堵路，放灯照住自己和影狼，再指挥扑击。"
+        },
+        {
+          "name": "谢幕爆发",
+          "ids": [
+            "H06Q",
+            "B02",
+            "H06E",
+            "B04"
+          ],
+          "gear": [
+            "GB05",
+            "GR02"
+          ],
+          "idea": "复制扑击只多一段伤害，换位躲线后等待黑日。"
+        }
+      ],
+      "passivecd": "1.5 秒",
+      "passiveSkill": {
+        "id": "H06P",
+        "slot": "被动",
+        "name": "最佳搭档",
+        "detail": "常驻一只影狼，每 1.5 秒咬击目标造成 48% 伤害。倒下后 8 秒重聚。狼不占玩家席位。",
+        "cd": "1.5 秒",
+        "icon": "pa6",
+        "ref": {
+          "key": "NaafiriP",
+          "champion": "纳亚菲利",
+          "slot": "被动",
+          "name": "狂烈种群",
+          "label": "纳亚菲利 被动「狂烈种群」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Naafiri.json"
+        },
+        "why": "召唤物伴随攻击，仅保留一只狼。"
+      }
+    },
+    {
+      "id": "H07",
+      "name": "好帅",
+      "role": "吟游诗人",
+      "color": "#f3a28c",
+      "art": "hero7",
+      "unit": "unit7",
+      "read": "中长卷发、菱格披肩、天鹅弦琴和珊瑚色音轨",
+      "tag": "增益 / 破韧",
+      "hp": 1080,
+      "reach": 7,
+      "passive": "采风",
+      "trait": "移动累计 8 米拾得一枚风景音符，最多 2 枚。每次伤害技能消耗 1 枚，追加 90% 并自疗 3% 生命。",
+      "solo": "边走边弹。只剩一只怪时，余音会折回原目标。",
+      "team": "用休止符打断读条，破韧后再开合奏。",
+      "quote": "风景不错。走吧。",
+      "combo": "W 走出音符，Q 弹射，E 打断，破韧后接 R。",
+      "skills": [
+        {
+          "id": "H07Q",
+          "slot": "Q",
+          "name": "跳音",
+          "cd": 4,
+          "detail": "首击 135%，随后在敌人间弹跳两次，各 70%。没有新目标时余音折回一次，造成 60%。",
+          "icon": "sk25",
+          "ref": {
+            "key": "BrandR",
+            "champion": "布兰德",
+            "slot": "R",
+            "name": "烈焰风暴",
+            "label": "布兰德 R「烈焰风暴」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Brand.json"
+          },
+          "why": "目标间弹跳，单体时仍有回音。"
+        },
+        {
+          "id": "H07W",
+          "slot": "W",
+          "name": "旅歌",
+          "cd": 10,
+          "detail": "队伍移速提高 25% 持续 3 秒。在牧野多留一道风痕，在海崖多留星轨，效果等价。",
+          "icon": "sk26",
+          "ref": {
+            "key": "SonaE",
+            "champion": "娑娜",
+            "slot": "E",
+            "name": "迅捷奏鸣曲",
+            "label": "娑娜 E「迅捷奏鸣曲」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sona.json"
+          },
+          "why": "群体加速，尾迹随旅行地点变化。"
+        },
+        {
+          "id": "H07E",
+          "slot": "E",
+          "name": "休止符",
+          "cd": 9,
+          "detail": "向前发出短促音爆，造成 110% 伤害，打断并削韧 30。",
+          "icon": "sk27",
+          "ref": {
+            "key": "ChogathW",
+            "champion": "科加斯",
+            "slot": "W",
+            "name": "野性尖叫",
+            "label": "科加斯 W「野性尖叫」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Chogath.json"
+          },
+          "why": "声波阻断施法，打掉首领韧性。"
+        },
+        {
+          "id": "H07R",
+          "slot": "R",
+          "name": "巡游终章",
+          "cd": 40,
+          "detail": "音浪爆发造成 270% 伤害，附近全队伤害提高 10%，持续 6 秒。同类增伤只取最高。",
+          "icon": "sk28",
+          "ref": {
+            "key": "SonaR",
+            "champion": "娑娜",
+            "slot": "R",
+            "name": "狂舞终乐章",
+            "label": "娑娜 R「狂舞终乐章」",
+            "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Sona.json"
+          },
+          "why": "终章音浪，硬控制改成全队增伤。"
+        }
+      ],
+      "ref": {
+        "key": "YasuoP",
+        "champion": "亚索",
+        "slot": "被动",
+        "name": "浪客之道",
+        "label": "亚索 被动「浪客之道」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Yasuo.json"
+      },
+      "why": "走动蓄力，转化为伤害和回复。",
+      "icon": "pa7",
+      "builds": [
+        {
+          "name": "巡游回声",
+          "ids": [
+            "H07Q",
+            "F01",
+            "H07E",
+            "H07R"
+          ],
+          "gear": [
+            "GB02",
+            "GB04"
+          ],
+          "idea": "跑动拾音，回壳挡住近身攻势，靠跳音折返补伤害。"
+        },
+        {
+          "name": "节拍支援",
+          "ids": [
+            "B03",
+            "H07W",
+            "H07E",
+            "H07R"
+          ],
+          "gear": [
+            "GA03",
+            "GR01"
+          ],
+          "idea": "保留加速和打断，打出破韧后合奏，队友集中爆发。"
+        }
+      ],
+      "passivecd": "8 米",
+      "passiveSkill": {
+        "id": "H07P",
+        "slot": "被动",
+        "name": "采风",
+        "detail": "移动累计 8 米拾得一枚风景音符，最多 2 枚。每次伤害技能消耗 1 枚，追加 90% 并自疗 3% 生命。",
+        "cd": "8 米",
+        "icon": "pa7",
+        "ref": {
+          "key": "YasuoP",
+          "champion": "亚索",
+          "slot": "被动",
+          "name": "浪客之道",
+          "label": "亚索 被动「浪客之道」",
+          "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Yasuo.json"
+        },
+        "why": "走动蓄力，转化为伤害和回复。"
+      }
+    }
+  ],
+  "learned": [
+    {
+      "id": "F01",
+      "name": "回壳",
+      "slot": "普通",
+      "cd": 10,
+      "loc": "风铃牧野",
+      "enemy": "铁背蟹",
+      "detail": "2 秒内减伤 40%，结束反震 100%。",
+      "tag": "脆皮补防御",
+      "ref": {
+        "key": "RammusW",
+        "champion": "拉莫斯",
+        "slot": "W",
+        "name": "尖刺防御",
+        "label": "拉莫斯 W「尖刺防御」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Rammus.json"
+      },
+      "why": "开启减伤后反击，改为结束时结算一次。",
+      "drop": "该精英首次有效击败必得",
+      "icon": "fr1"
+    },
+    {
+      "id": "F02",
+      "name": "风铃步",
+      "slot": "普通",
+      "cd": 8,
+      "loc": "风铃牧野",
+      "enemy": "鸣风鹿",
+      "detail": "冲刺 4 米，在起点留铃，1 秒后对附近敌人造成 90% 伤害。",
+      "tag": "近战补位移",
+      "ref": {
+        "key": "CorkiW",
+        "champion": "库奇",
+        "slot": "W",
+        "name": "瓦尔基里俯冲",
+        "label": "库奇 W「瓦尔基里俯冲」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Corki.json"
+      },
+      "why": "短位移，将沿途伤害改为起点留铃。",
+      "drop": "每次 25%，第 4 次必得",
+      "icon": "fr2"
+    },
+    {
+      "id": "F03",
+      "name": "引路星灯",
+      "slot": "普通",
+      "cd": 12,
+      "loc": "坠星海崖",
+      "enemy": "灯鳐",
+      "detail": "放一盏灯照亮半径 3 米，4 秒后爆开治疗友方 120%，伤害敌人 100%。",
+      "tag": "单刷补恢复",
+      "ref": {
+        "key": "RakanQ",
+        "champion": "洛",
+        "slot": "Q",
+        "name": "微光飞翎",
+        "label": "洛 Q「微光飞翎」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Rakan.json"
+      },
+      "why": "一招兼顾伤害和治疗，改为放灯定时生效。",
+      "drop": "每次 25%，第 4 次必得",
+      "icon": "fr3"
+    },
+    {
+      "id": "F04",
+      "name": "裂晶尖啸",
+      "slot": "普通",
+      "cd": 10,
+      "loc": "坠星海崖",
+      "enemy": "碎晶翼兽",
+      "detail": "锥形音浪造成 100% 伤害，打断并削韧 25。",
+      "tag": "小队补打断",
+      "ref": {
+        "key": "ChogathW",
+        "champion": "科加斯",
+        "slot": "W",
+        "name": "野性尖叫",
+        "label": "科加斯 W「野性尖叫」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Chogath.json"
+      },
+      "why": "锥形打断，额外提供可计量的削韧。",
+      "drop": "该精英首次有效击败必得",
+      "icon": "fr4"
+    },
+    {
+      "id": "B01",
+      "name": "棘角跃",
+      "slot": "普通",
+      "cd": 8,
+      "loc": "棘冠兽穴",
+      "enemy": "荆冠鹿王",
+      "detail": "跳向 5 米内地点，落地造成 125% 伤害并获得自身 8% 生命护盾 2 秒。",
+      "tag": "越过荆棘",
+      "ref": {
+        "key": "TristanaW",
+        "champion": "崔丝塔娜",
+        "slot": "W",
+        "name": "火箭跳跃",
+        "label": "崔丝塔娜 W「火箭跳跃」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Tristana.json"
+      },
+      "why": "跳到目标点，落地提供自保盾。",
+      "drop": "本副本首次通关必得",
+      "icon": "sk29"
+    },
+    {
+      "id": "B02",
+      "name": "镜像替身",
+      "slot": "普通",
+      "cd": 14,
+      "loc": "倒影书库",
+      "enemy": "无面馆长",
+      "detail": "留下原地镜像，3 秒内复制下一个普通伤害技能的 45% 伤害，镜像不递归。",
+      "tag": "定点爆发",
+      "ref": {
+        "key": "ZedW",
+        "champion": "劫",
+        "slot": "W",
+        "name": "影奥义！分身",
+        "label": "劫 W「影奥义！分身」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Zed.json"
+      },
+      "why": "残影也会施法，限制为一次普通技能。",
+      "drop": "本副本首次通关必得",
+      "icon": "sk30"
+    },
+    {
+      "id": "B03",
+      "name": "折返潮",
+      "slot": "普通",
+      "cd": 7,
+      "loc": "逆潮钟庭",
+      "enemy": "守钟巨像",
+      "detail": "推出一道直线潮水，去回各造成 105% 伤害。0.8 秒后默认沿原路返回。",
+      "tag": "走位双命中",
+      "ref": {
+        "key": "AhriQ",
+        "champion": "阿狸",
+        "slot": "Q",
+        "name": "欺诈宝珠",
+        "label": "阿狸 Q「欺诈宝珠」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Ahri.json"
+      },
+      "why": "去程和回程分开命中，戒指解锁转向。",
+      "drop": "本副本首次通关必得",
+      "icon": "sk31"
+    },
+    {
+      "id": "B04",
+      "name": "黑日坠落",
+      "slot": "终极",
+      "cd": 45,
+      "loc": "黑日王座",
+      "enemy": "蚀日古龙",
+      "detail": "锁定 4 米圆区，1.5 秒后造成 380% 伤害。破韧期间额外 90%。",
+      "tag": "破韧爆发",
+      "ref": {
+        "key": "VeigarW",
+        "champion": "维迦",
+        "slot": "W",
+        "name": "黑暗物质",
+        "label": "维迦 W「黑暗物质」",
+        "link": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/champion/Veigar.json"
+      },
+      "why": "延迟落点，奖励在破韧期释放。",
+      "drop": "本副本首次通关必得",
+      "icon": "sk32"
+    }
+  ],
+  "areas": [
+    {
+      "id": "P0",
+      "name": "云冠港",
+      "kind": "公共主城",
+      "level": "1 级",
+      "size": "1–12 人",
+      "art": "scenep0",
+      "anchor": "集结、试招、改装备",
+      "desc": "钟楼多响了一声，海水向天上流。龙哥当众拍板，要在天亮前把浮到半空的城拉回来。第一个麻烦是，天早就该亮了。",
+      "pins": [
+        [
+          17,
+          28
+        ],
+        [
+          16,
+          78
+        ],
+        [
+          57,
+          24
+        ],
+        [
+          81,
+          40
+        ],
+        [
+          82,
+          85
+        ]
+      ],
+      "route": "泉眼落地 / 训练场 / 工坊 / 组队码头",
+      "nodes": [
+        [
+          "铸匠铺",
+          "强化装备栏、拆解和定向改词条。先显示花费与更换前后差值。"
+        ],
+        [
+          "演武场",
+          "木桩提供小怪群、单体和打断三种练习，可试用未学招式，离开即还。"
+        ],
+        [
+          "记忆馆",
+          "免费切英雄，换招，保存单人和组队两套配置，查技能掉落地点。"
+        ],
+        [
+          "飞艇码头",
+          "选副本、组队或输入邀请码。全员可看难度、心愿和个人奖励。"
+        ],
+        [
+          "帆布摊",
+          "染色、旅册和庆典烟花。个人仓库与溢出装备在这里领取。"
+        ]
+      ],
+      "flow": "首次训练给 300 经验、20 金和六件练习装。木桩不产出金币和装备。",
+      "repeat": "换职业不重练等级。回城时高亮刚学的招式和下一个有用的去处。",
+      "players": "同队优先留在同一分线。七位朋友可以在泉边合影、试外观。",
+      "foes": "无敌对怪物，训练假人不参与结算。"
+    },
+    {
+      "id": "P1",
+      "name": "风铃牧野",
+      "kind": "公共野外",
+      "level": "3 级起",
+      "size": "1–12 人",
+      "art": "scenep1",
+      "anchor": "学习躲线和引怪",
+      "desc": "草坡上的风车反转，三座风铃依次失声。修风铃时，玩家会发现怪物也在模仿失窃的招式。",
+      "pins": [
+        [
+          34,
+          53
+        ],
+        [
+          68,
+          49
+        ],
+        [
+          78,
+          21
+        ],
+        [
+          26,
+          27
+        ]
+      ],
+      "route": "石桥 / 铃亭 / 逆风磨坊 / 根洞",
+      "nodes": [
+        [
+          "石桥浅滩",
+          "苔团会扑跳，铃蜂会拉出细长预警。精英铁背蟹首杀教回壳。"
+        ],
+        [
+          "三座铃亭",
+          "连续守护三轮，每轮 25 秒。失败只重来当前一轮，已修进度保留。"
+        ],
+        [
+          "逆风磨坊",
+          "精英鸣风鹿蓄力冲刺。诱导撞墙后虚弱，风铃步每次 25%，第 4 次必出。"
+        ],
+        [
+          "古树根洞",
+          "8 级开放棘冠兽穴。门口能试一次不扣血的冲锋预警。"
+        ]
+      ],
+      "flow": "委托合计 2,500 经验、100 金、4 星尘。普通怪另有成长装机会，野外精英每人独立判定。",
+      "repeat": "满级回访主要补风铃步、试聚怪路线，完整守铃事件另给 35 金和 1 星尘。",
+      "players": "铃亭参与者共享修复进度。造成伤害、有效治疗、承伤或修铃均计贡献。",
+      "foes": "苔团、铃蜂、铁背蟹、鸣风鹿"
+    },
+    {
+      "id": "P2",
+      "name": "坠星海崖",
+      "kind": "公共野外",
+      "level": "11 级起",
+      "size": "1–12 人",
+      "art": "scenep2",
+      "anchor": "学习打断和辨认信号",
+      "desc": "浮桥的断面还在播放昨天的倒影。把星灯送上观星台，就能看见背着一座钟楼游过云海的巨鲸。",
+      "pins": [
+        [
+          18,
+          23
+        ],
+        [
+          40,
+          53
+        ],
+        [
+          59,
+          20
+        ],
+        [
+          84,
+          47
+        ]
+      ],
+      "route": "观星台 / 裂晶岔路 / 断桥 / 鲸落湾",
+      "nodes": [
+        [
+          "观星台",
+          "护送三盏星灯，接触光圈交接。落后会停灯，限时失败只退回最近的灯座。"
+        ],
+        [
+          "裂晶岔路",
+          "镜仆投射扇面，星蛾治疗同伴。碎晶翼兽首杀教裂晶尖啸，灯鳐掉引路星灯。"
+        ],
+        [
+          "断桥镜门",
+          "15 级可独入倒影书库。海崖第二组委托引导修桥和封两道星隙。"
+        ],
+        [
+          "鲸落湾",
+          "交付三盏星灯召来负钟巨鲸。分散躲落星，轮流点亮外侧鸣钟，击碎护壳。"
+        ]
+      ],
+      "flow": "两组委托共 8,500 经验、300 金、12 星尘。巨鲸每次给 90 金、4 星尘和一件紫装，首胜另有鲸影尾迹。",
+      "repeat": "负钟巨鲸用最近 20 秒内有贡献的人数调整下一阶段的护壳。每个账号 15 分钟结算一次。",
+      "players": "巨鲸允许 1–12 人，适合七人齐聚。触发靠玩家行动，随到随开。",
+      "foes": "星蛾、镜仆、碎晶翼兽、灯鳐、负钟巨鲸"
+    }
+  ],
+  "dungeons": [
+    {
+      "id": "S1",
+      "name": "棘冠兽穴",
+      "kind": "单人副本",
+      "level": "8 级首访",
+      "size": "1 人",
+      "art": "scenes1",
+      "boss": "荆冠鹿王",
+      "sprite": 1,
+      "rank": "入门",
+      "theme": "把冲锋变成自己的破甲手段",
+      "pool": "潮钟",
+      "cdrop": "棘角跃",
+      "relic": "",
+      "p": 0.125,
+      "l": 0.25,
+      "r": 0,
+      "minutes": 8,
+      "wait": 1,
+      "win": 0.95,
+      "gold": 80,
+      "dust": 4,
+      "hp": 8400,
+      "tough": 60,
+      "pins": [
+        [
+          18,
+          76
+        ],
+        [
+          32,
+          35
+        ],
+        [
+          60,
+          54
+        ],
+        [
+          78,
+          39
+        ]
+      ],
+      "route": "根道 / 琥珀柱 / 兽王巢",
+      "nodes": [
+        [
+          "清根道",
+          "两群苔团守着根须，铃蜂从背后施放直线技能。打断或侧移都能通过。"
+        ],
+        [
+          "留住树柱",
+          "精英铁背蟹先缩壳再冲锋。把它引到树根上开门，拾取一枚仅当局使用的树脂。"
+        ],
+        [
+          "看准再闪",
+          "鹿王锁定 1.5 秒，红线变实后横向闪避。引它撞金色树柱，立刻破韧 5 秒。"
+        ],
+        [
+          "半血二连",
+          "生命低于 50% 时追加折返冲锋。第二次撞柱也算成功，三根柱用完后每 20 秒再长一根。"
+        ]
+      ],
+      "extra": "树脂可在重击前提供一次护盾。漏撞一次只损失输出机会，地面留下 6 秒荆棘。",
+      "loop": "最短的满级刷装路线。近战背靠树柱等锁定，远程把首领带到对角线。",
+      "team": "八级首次结算蓝装一件。20 级回访启用潮钟池和二连冲锋。",
+      "line": "被荆棘刺穿的钟片里，传出第一段求救声。",
+      "budget": [
+        2,
+        2,
+        3
+      ],
+      "hit": 0.24,
+      "tel": 1.5
+    },
+    {
+      "id": "S2",
+      "name": "倒影书库",
+      "kind": "单人副本",
+      "level": "15 级首访",
+      "size": "1 人",
+      "art": "scenes2",
+      "boss": "无面馆长",
+      "sprite": 2,
+      "rank": "进阶",
+      "theme": "记住真身位置，决定何时交打断",
+      "pool": "暮星",
+      "cdrop": "镜像替身",
+      "relic": "",
+      "p": 0.125,
+      "l": 0.25,
+      "r": 0,
+      "minutes": 10,
+      "wait": 1,
+      "win": 0.95,
+      "gold": 100,
+      "dust": 5,
+      "hp": 10500,
+      "tough": 75,
+      "pins": [
+        [
+          17,
+          72
+        ],
+        [
+          34,
+          18
+        ],
+        [
+          70,
+          24
+        ],
+        [
+          83,
+          55
+        ]
+      ],
+      "route": "阶梯 / 三面镜 / 中庭",
+      "nodes": [
+        [
+          "找出真页",
+          "镜仆和星蛾守着两本书，打断星蛾治疗，拾取仅当局有效的显影墨水。"
+        ],
+        [
+          "辨认倒影",
+          "三块立镜依次闪光。真镜会先打开书页，错误选择刷新一只镜仆。墨水可直接标出一次。"
+        ],
+        [
+          "看准真身",
+          "馆长复制玩家上一次普通伤害技能。真身脚下有墨环，识破复制后可打断 2 秒读条。"
+        ],
+        [
+          "封住镜面",
+          "40% 血后两面镜子同时蓄光。先关近侧镜，再利用它投下的阴影避开远侧光束。"
+        ]
+      ],
+      "extra": "没有打断技也可走到发亮的书页上按 F 封印。识别失败生成幻影，下一轮仍有通关机会。",
+      "loop": "独自获取暮星装备。先诱使馆长复制安全的短招，再进入自己的爆发窗口。",
+      "team": "十五级首通送一件紫装。20 级回访启用暮星池和双镜。",
+      "line": "馆长藏起了一天的记录，最后一页画着一轮黑日。",
+      "budget": [
+        2,
+        3,
+        4
+      ],
+      "hit": 0.28,
+      "tel": 2
+    },
+    {
+      "id": "M1",
+      "name": "逆潮钟庭",
+      "kind": "多人副本",
+      "level": "20 级",
+      "size": "2–7 人",
+      "art": "field",
+      "boss": "守钟巨像",
+      "sprite": 10,
+      "rank": "协作",
+      "theme": "把点名潮线引向不同的钟",
+      "pool": "潮钟",
+      "cdrop": "折返潮",
+      "relic": "共鸣心铃",
+      "p": 0.3,
+      "l": 0.55,
+      "r": 0.08,
+      "minutes": 12,
+      "wait": 2,
+      "win": 0.85,
+      "gold": 140,
+      "dust": 7,
+      "hp": 11700,
+      "tough": 100,
+      "pins": [
+        [
+          19,
+          66
+        ],
+        [
+          31,
+          34
+        ],
+        [
+          51,
+          46
+        ],
+        [
+          70,
+          63
+        ]
+      ],
+      "route": "断桥 / 护钟 / 唤醒巨像 / 折返潮",
+      "nodes": [
+        [
+          "断桥校音",
+          "灯鳐和铃蜂夹击进场者，清掉两个发声源。任意玩家可点亮地面钟座并获得一层隔音。"
+        ],
+        [
+          "护住钟座",
+          "一人按 F 校钟，其余清理偷钟的镜仆。连续两次校准即可启动巨像。"
+        ],
+        [
+          "分开引潮",
+          "2–3 人亮 1 口钟，4–5 人亮 2 口，6–7 人亮 3 口。被点名者先对准钟，锁线后侧移。"
+        ],
+        [
+          "潮线折返",
+          "半血后潮线原路返回。全中令巨像停摆 5 秒。每漏一钟多一只灯鳐，停摆少 1 秒。"
+        ]
+      ],
+      "extra": "未点名者可拦截灯鳐或按 F 修钟。隔音抵消一次回波减速。两人时校音、清怪可以轮换。",
+      "loop": "首通解锁折返潮。拿到引潮戒后换装重打，把回程斜拉到第二群敌人。",
+      "team": "基础传说率 55%。额外独立判定共鸣心铃，8% 自然掉落，第 12 胜必得。",
+      "line": "钟声是守钟人发出的警告。它一直在提醒大家抬头看天。",
+      "budget": [
+        3,
+        3,
+        4
+      ],
+      "hit": 0.35,
+      "tel": 1.6
+    },
+    {
+      "id": "M2",
+      "name": "黑日王座",
+      "kind": "多人副本",
+      "level": "20 级",
+      "size": "2–7 人",
+      "art": "scenem2",
+      "boss": "蚀日古龙",
+      "sprite": 3,
+      "rank": "高难",
+      "theme": "轮换分摊龙息，选择保留哪块安全地形",
+      "pool": "暮星",
+      "cdrop": "黑日坠落",
+      "relic": "暮光龙瞳",
+      "p": 0.3,
+      "l": 0.55,
+      "r": 0.1,
+      "minutes": 15,
+      "wait": 2,
+      "win": 0.85,
+      "gold": 175,
+      "dust": 9,
+      "hp": 15000,
+      "tough": 120,
+      "pins": [
+        [
+          25,
+          41
+        ],
+        [
+          46,
+          78
+        ],
+        [
+          75,
+          38
+        ],
+        [
+          54,
+          20
+        ]
+      ],
+      "route": "裂隙 / 三座日坛 / 暮翼 / 蚀日",
+      "nodes": [
+        [
+          "夺回光种",
+          "击败碎晶翼兽与两组龙侍，任意一人拾起光种。走到日坛可交付，掉线时光种回到地面。"
+        ],
+        [
+          "留下退路",
+          "两座日坛冒火，玩家决定先护哪一座。2–3 人可顺序点亮，4 人以上需在 5 秒内分别完成。"
+        ],
+        [
+          "轮流接息",
+          "两人入圈分摊。4 人以上上轮两人都带脆弱。2–3 人仅主目标要轮换，搭档可继续分摊。"
+        ],
+        [
+          "黑日坠落",
+          "低于 35% 生命时古龙吞光。站到亮坛背面躲冲击，再用打断或场地机关破韧，争取最后一轮输出。"
+        ]
+      ],
+      "extra": "未及时点亮时可牺牲一枚光种救场。漏接龙息只击倒目标。三座日坛全灭或全员倒地才重置首领。",
+      "loop": "把打断留到古龙吞光。灭队从王座前重开，无门票和维修费。",
+      "team": "基础传说率 55%。独立掉暮光龙瞳，10% 自然掉落，第 12 胜必得。",
+      "line": "巨龙吐出被吞掉的清晨。港口迎来曙光，钟面却多出一个空刻度。",
+      "budget": [
+        3,
+        5,
+        5
+      ],
+      "hit": 0.4,
+      "tel": 2.2
+    }
+  ],
+  "items": [
+    {
+      "id": "GA01",
+      "name": "棘心坠",
+      "slot": "护符",
+      "detail": "命中被减速的目标，脚下生刺造成 75% 范围伤害。",
+      "cd": "5 秒",
+      "tag": "崔敏、卓行",
+      "icon": "g01",
+      "pool": "潮钟"
+    },
+    {
+      "id": "GA02",
+      "name": "琥珀树甲",
+      "slot": "胸甲",
+      "detail": "格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。",
+      "cd": "6 秒",
+      "tag": "龙哥、小孟",
+      "icon": "g02",
+      "pool": "潮钟"
+    },
+    {
+      "id": "GA03",
+      "name": "铃鸣护腕",
+      "slot": "护腕",
+      "detail": "成功打断后返还当前冷却最长的普通技能 1.5 秒。",
+      "cd": "6 秒",
+      "tag": "皓文、好帅",
+      "icon": "g03",
+      "pool": "潮钟"
+    },
+    {
+      "id": "GA04",
+      "name": "风铃短靴",
+      "slot": "靴子",
+      "detail": "闪避后留下短风道，途经的友方移速提高 20%，持续 2 秒。",
+      "cd": "5 秒",
+      "tag": "卓行、好帅",
+      "icon": "g04",
+      "pool": "潮钟"
+    },
+    {
+      "id": "GA05",
+      "name": "引潮戒",
+      "slot": "戒指",
+      "detail": "折返潮的回程改为瞄准施法者当前位置。未携带折返潮时，远程命中附加 50% 水花。",
+      "cd": "水花 6 秒",
+      "tag": "卓行、崔敏",
+      "icon": "g05",
+      "pool": "潮钟"
+    },
+    {
+      "id": "GA06",
+      "name": "钟庭勋章",
+      "slot": "徽章",
+      "detail": "护盾破裂或到期时，对周围敌人造成 80% 伤害。每次护盾只触发一次。",
+      "cd": "6 秒",
+      "tag": "龙哥、小孟",
+      "icon": "g06",
+      "pool": "潮钟"
+    },
+    {
+      "id": "GB01",
+      "name": "棱月坠",
+      "slot": "护符",
+      "detail": "单次技能命中三个不同目标后追加一圈 90% 晶光。",
+      "cd": "6 秒",
+      "tag": "崔敏、好帅",
+      "icon": "g07",
+      "pool": "暮星"
+    },
+    {
+      "id": "GB02",
+      "name": "暮鳞甲",
+      "slot": "胸甲",
+      "detail": "生命降到 35% 以下时生成自身 16% 生命护盾，持续 4 秒。",
+      "cd": "40 秒",
+      "tag": "皓文、文举",
+      "icon": "g08",
+      "pool": "暮星"
+    },
+    {
+      "id": "GB03",
+      "name": "残像护腕",
+      "slot": "护腕",
+      "detail": "位移后 3 秒内首个伤害技能在原地重演一击，伤害为 35%。",
+      "cd": "8 秒",
+      "tag": "皓文、卓行",
+      "icon": "g09",
+      "pool": "暮星"
+    },
+    {
+      "id": "GB04",
+      "name": "逐星靴",
+      "slot": "靴子",
+      "detail": "连续移动 6 米后，下一次普攻弹射一次，造成 70% 伤害。",
+      "cd": "4 秒",
+      "tag": "好帅、文举",
+      "icon": "g10",
+      "pool": "暮星"
+    },
+    {
+      "id": "GB05",
+      "name": "蚀环戒",
+      "slot": "戒指",
+      "detail": "命中已破韧目标时引爆火花，额外造成 120% 伤害。",
+      "cd": "每次破韧一次",
+      "tag": "龙哥、好帅",
+      "icon": "g11",
+      "pool": "暮星"
+    },
+    {
+      "id": "GB06",
+      "name": "夜镜徽章",
+      "slot": "徽章",
+      "detail": "治疗友方或自己时，最近敌人受到 65% 镜光伤害。",
+      "cd": "4 秒",
+      "tag": "小孟、文举",
+      "icon": "g12",
+      "pool": "暮星"
+    },
+    {
+      "id": "GR01",
+      "name": "共鸣心铃",
+      "slot": "圣物",
+      "detail": "成功打断或造成破韧时，给自己及生命比例最低的一名队友各加 8% 生命护盾，持续 4 秒。",
+      "cd": "15 秒",
+      "tag": "仅逆潮钟庭",
+      "icon": "g13",
+      "pool": "逆潮钟庭"
+    },
+    {
+      "id": "GR02",
+      "name": "暮光龙瞳",
+      "slot": "圣物",
+      "detail": "自己首次命中破韧中的敌人时，3 秒后回放该期间自身直接伤害的 10%，上限为 180% 威力。",
+      "cd": "每次破韧一次",
+      "tag": "仅黑日王座",
+      "icon": "g14",
+      "pool": "黑日王座"
+    }
+  ],
+  "slotstats": [
+    [
+      "护符",
+      8,
+      30
+    ],
+    [
+      "胸甲",
+      0,
+      120
+    ],
+    [
+      "护腕",
+      6,
+      30
+    ],
+    [
+      "靴子",
+      2,
+      50
+    ],
+    [
+      "戒指",
+      10,
+      0
+    ],
+    [
+      "徽章",
+      4,
+      40
+    ]
+  ],
+  "qualities": [
+    [
+      "练习 · 白",
+      0.2,
+      0,
+      "主城起步、低级野怪",
+      0
+    ],
+    [
+      "精良 · 蓝",
+      0.65,
+      0,
+      "成长掉落、兽穴首通",
+      1
+    ],
+    [
+      "史诗 · 紫",
+      1,
+      1,
+      "书库首通、巨鲸、满级副本",
+      4
+    ],
+    [
+      "传说 · 橙",
+      1,
+      1,
+      "满级副本，另带专属效果",
+      6
+    ]
+  ],
+  "affix": [
+    [
+      "暴击",
+      0.03,
+      0.18,
+      "仅普攻可暴击，暴击为 150%"
+    ],
+    [
+      "急速",
+      0.02,
+      0.12,
+      "减少主动技能基础冷却"
+    ],
+    [
+      "步速",
+      0.02,
+      0.12,
+      "加成仅计常驻跑速"
+    ],
+    [
+      "灵光",
+      0.04,
+      0.24,
+      "提高自身施放的治疗与护盾"
+    ]
+  ],
+  "upgrade": [
+    [
+      1,
+      100,
+      6,
+      0.02
+    ],
+    [
+      2,
+      200,
+      12,
+      0.04
+    ],
+    [
+      3,
+      300,
+      18,
+      0.06
+    ]
+  ],
+  "repick": [
+    240,
+    16
+  ],
+  "otheritems": [
+    [
+      "potion",
+      "赤露药水",
+      "公共补给",
+      "每场 2 瓶，按 1 回 30% 生命，间隔 25 秒。",
+      "进入副本、首领重试补满，野外脱战 30 秒补满。"
+    ],
+    [
+      "sap",
+      "琥珀树脂",
+      "棘冠兽穴",
+      "获得自身 25% 生命护盾，持续 4 秒。",
+      "树根开门掉落，按 2 使用一次。"
+    ],
+    [
+      "ink",
+      "显影墨水",
+      "倒影书库",
+      "显示一面真镜或一个真身，持续 4 秒。",
+      "击败守书镜仆拾取，按 2 使用一次。"
+    ],
+    [
+      "mob9",
+      "隔音",
+      "逆潮钟庭",
+      "自动抵消下一次回波减速。",
+      "每人校钟可得一层，每次首领战限一层。"
+    ],
+    [
+      "seed",
+      "光种",
+      "黑日王座",
+      "在暗坛按 F 点亮，长按 2 可救一座失火的坛。",
+      "龙侍每轮产出两枚，个人限持一枚，掉线掉落。"
+    ]
+  ],
+  "xp": [
+    [
+      "云冠港",
+      "试敲港钟，闪避木桩冲击，试完第一套连招",
+      5,
+      300,
+      20,
+      0,
+      "七人都可用，领基础六件"
+    ],
+    [
+      "风铃牧野",
+      "修复三座风铃，击败铁背蟹和鸣风鹿",
+      10,
+      2500,
+      100,
+      4,
+      "8 级开兽穴，首枚野外技能"
+    ],
+    [
+      "棘冠兽穴",
+      "引鹿破柱，首通学习棘角跃",
+      10,
+      2700,
+      80,
+      4,
+      "蓝装自选，开启海崖"
+    ],
+    [
+      "坠星海崖",
+      "护送星灯去观星台，封闭两处裂隙",
+      15,
+      5000,
+      150,
+      6,
+      "15 级开书库，学打断"
+    ],
+    [
+      "倒影书库",
+      "辨认倒影，首通学习镜像替身",
+      10,
+      3100,
+      100,
+      5,
+      "拿到第一件紫装"
+    ],
+    [
+      "坠星海崖",
+      "修桥与驱散星雾，完成海崖第二组委托",
+      15,
+      3500,
+      150,
+      6,
+      "两张野外可回访补技能"
+    ],
+    [
+      "云冠港",
+      "在训练场装配外来招式，交付最后一块钟片",
+      10,
+      1900,
+      100,
+      5,
+      "开放满级掉落、两座团队本和双预设"
+    ]
+  ],
+  "models": [
+    {
+      "code": "S1",
+      "wins": 7.125,
+      "success": 0.95,
+      "mins": 8,
+      "mean": 5.251128673553467,
+      "eff": 0.30608735686041616,
+      "markTime": 44.22003093518709,
+      "leg": 2.1808724176304652,
+      "coins": 570.0,
+      "dust": 28.5,
+      "prob3": 0.330078125,
+      "prob5": 0.487091064453125,
+      "relicTime": 0,
+      "relicCount": 0
+    },
+    {
+      "code": "S2",
+      "wins": 5.7,
+      "success": 0.95,
+      "mins": 10,
+      "mean": 5.251128673553467,
+      "eff": 0.30608735686041616,
+      "markTime": 55.27503866898386,
+      "leg": 1.7446979341043722,
+      "coins": 570.0,
+      "dust": 28.5,
+      "prob3": 0.330078125,
+      "prob5": 0.487091064453125,
+      "relicTime": 0,
+      "relicCount": 0
+    },
+    {
+      "code": "M1",
+      "wins": 4.25,
+      "success": 0.85,
+      "mins": 12,
+      "mean": 3.1411732999999997,
+      "eff": 0.5617979593803373,
+      "markTime": 44.345976,
+      "leg": 2.3876413273664334,
+      "coins": 595.0,
+      "dust": 29.75,
+      "prob3": 0.657,
+      "prob5": 0.8319300000000001,
+      "relicTime": 111.5882845314914,
+      "relicCount": 0.5376908539450427,
+      "delta": 0.09481018149636844,
+      "extra": 1.1377221779564213,
+      "passmin": 0.776390295200063,
+      "long": 1.9101130618931468
+    },
+    {
+      "code": "M2",
+      "wins": 3.4,
+      "success": 0.85,
+      "mins": 15,
+      "mean": 3.1411732999999997,
+      "eff": 0.5617979593803373,
+      "markTime": 55.432469999999995,
+      "leg": 1.9101130618931468,
+      "coins": 595.0,
+      "dust": 30.599999999999998,
+      "prob3": 0.657,
+      "prob5": 0.8319300000000001,
+      "relicTime": 126.63008179747061,
+      "relicCount": 0.47382106327596546,
+      "delta": 0.09481018149636844,
+      "extra": 1.4221527224455266,
+      "passmin": 0.776390295200063,
+      "long": 1.5917608849109557
+    }
+  ],
+  "refslinks": {
+    "数据与版本": "https://developer.riotgames.com/docs/lol#data-dragon",
+    "中文技能原表": "https://ddragon.leagueoflegends.com/cdn/16.24.1/data/zh_CN/championFull.json",
+    "战斗可读性": "https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/",
+    "环境设计": "https://www.riotgames.com/en/artedu/environment-art",
+    "房间同步": "https://docs.colyseus.io/state",
+    "重新连接": "https://docs.colyseus.io/room/reconnection",
+    "数据库事务": "https://www.postgresql.org/docs/current/tutorial-transactions.html",
+    "实例监控": "https://help.aliyun.com/zh/ecs/user-guide/view-the-monitoring-information-of-an-ecs-instance",
+    "即梦画布": "https://jimeng.jianying.com/ai-tool/ai-canvas/d7a36cd8-bda3-40c6-8f55-511ba6479b2c"
+  }
+}

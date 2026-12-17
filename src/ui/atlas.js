@@ -1,0 +1,196 @@
+import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
+import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
+import {heroes,skills,learned,clamp,lerp} from '../core.js'
+import {level} from '../loot.js'
+export const spellButtons=(input)=>input==='mouse'?['Q','W','E','R']:['Q','E','R','T']
+export function skillHelp(s,kind=''){
+ return {title:s.name,icon:s.icon,line:kind+(s.slot==='被动'?'专属被动':s.cd+' 秒冷却'),detail:s.detail,note:'机制参考  '+s.ref?.label}
+}
+export class Atlas extends Base {
+ paintedTitle(label,cx,cy,size){
+  const g=this.g
+  g.save()
+  g.font='800 '+size+'px '+serif;g.textAlign='center';g.textBaseline='middle'
+  g.letterSpacing=(size*.047)+'px'
+  g.shadowColor='#0a0806';g.shadowBlur=size*.22;g.shadowOffsetY=5
+  g.fillStyle='#201811';g.fillText(label,cx,cy+2)
+  g.shadowBlur=0;g.shadowOffsetY=0
+  g.lineWidth=size*.012;g.strokeStyle='#392a1b';g.strokeText(label,cx,cy+1)
+  g.fillStyle=vert(g,cy-.46*size,.97*size,'#fcf2d3','#d8bd85','#ffefc5','#d3ad6d','#957546')
+  g.fillText(label,cx,cy)
+  g.lineWidth=.6;g.strokeStyle=vert(g,cy-.44*size,size,'#fff4c7','#e8d9b8','#604424')
+  g.strokeText(label,cx,cy-.55)
+  g.restore()
+ }
+ air(home=true){
+  const g=this.g,w=this.W,h=this.H,t=this.app.settings.motion?this.time:0
+  g.save()
+  g.globalCompositeOperation='lighter'
+  if(home)for(let i=0;i<4;i++){
+   const x=wrap(w*.38+i*440-t*(8+1.8*i),w+540)-490
+   g.globalAlpha=.12+.04*sin(i+t*.61)
+   g.drawImage(cloudLayer(0),x,h*.652+43*sin(t*.19+i*7),731,220)
+  }
+  g.globalAlpha=1
+  for(let i=0;i<this.dust.length;i++){
+   const d=this.dust[i],v=.35+.65*d.z
+   let x=wrap(d.x*w+sin(t*.28+d.q)*21+t*(12+d.z*11),w)
+   let y=wrap(d.y*h-t*(7+d.z*21),h)
+   const life=.54+.4*sin(d.q+t*(.42+.26*d.z))
+   if(y<h*.23||home&&x>w*.76&&y<h*.63)continue
+   dot(g,x,y,v*v*1.59,shade(i%4===0?'#ff7a37':'#f7c680',life*.75))
+   if(d.z>.6)glowAt(g,'#f89849',x,y,v*6,life*.39)
+  }
+  g.restore()
+ }
+ background(){
+  const w=this.W,h=this.H,g=this.g
+  this.rect(0,0,w,h,'#070b10')
+  let rh=Math.min(h,w*.75),rw=Math.min(w,h*2.17),x=(w-rw)/2,y=(h-rh)/2
+  this.image('land15',x,y,rw,rh,'cover',.49,.12)
+  this.rect(0,0,w,h,horiz(g,0,w,[0,'#05090fc5'],[.28,'#08101a8e'],[.53,'#090e1405'],[.92,'#090c100b'],[1,'#080a0b60']))
+  this.rect(0,0,w,h,vert(g,0,h,[0,'#0001043b'],[.28,'#02030600'],[.71,'#0203060b'],[1,'#040507bd']))
+  if(w>rw){
+   this.rect(x-1,0,136,h,horiz(g,x,136,'#070b10','#070b1000'))
+   this.rect(x+rw-135,0,136,h,horiz(g,x+rw-134,134,'#070b1000','#070b10'))
+  }
+  this.air(true)
+  const a=.63+.24*sin(this.time*.88)
+  g.save();g.globalCompositeOperation='lighter'
+  const scale=Math.max(rh/9,rw/16),sx=x+scale*8.81-(scale*16-rw)*.49,sy=y+scale*.842-(scale*9-rh)*.12
+  glowAt(g,'#ffb767',sx,sy,1.28*scale,a*.081)
+  glowAt(g,'#fde1a8',sx,sy,2.49*scale,.051*a,.196*scale)
+  g.restore()
+ }
+ homeMenu(id,label,x,y,cb,primary=false,sub=''){
+  const g=this.g,on=this.action(id,label,x-152,y-23,304,47,cb)
+  const c=on?ivory:primary?gold:'#c7b99f'
+  if(on||primary){
+   const w=primary?298:218
+   this.rect(x-w*.5,y-23,w,46,horiz(g,x-w*.5,w,'#38241900',on?'#9c6a2e45':'#b0813d13','#38241900'))
+   const a=on?'#efd396':'#ab8b5f'
+   score(g,x-w*.5,y-22,w,a);score(g,x-w*.5,y+22,w,a)
+   for(let s of [-1,1]){
+    g.save();g.translate(x+s*(label.length*(primary?14.6:12)+22+(on?6:0)),y);g.scale(s,1)
+    lozenge(g,0,0,4.6,c,shade(c,.62))
+    line(g,[8,-3,13,0,8,3],a,.8);line(g,[11,0,42,0],horiz(g,11,31,a,shade(a,0)),.89)
+    g.restore()
+   }
+  }
+  this.text(label,x,y,primary?25.5:on?21:20,c,'center',serif,primary?700:600,primary?5.1:4.2,254,true)
+  if(sub)this.text(sub,x,y+30,13,dim,'center',ui,400,.5,300,true)
+ }
+ home(){
+  this.background()
+  const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
+  const g=this.g,settings=this.app.settings
+  const saved=this.app.saved(false),trySaved=this.app.saved(true)
+  emblem(g,x,y-104,.881,.91)
+  this.paintedTitle('龙哥英雄传',x,y,clamp(w*.056,70,87))
+  const v=y+76
+  for(let d of [-1,1]){
+   g.save();g.translate(x,v);g.scale(d,1)
+   line(g,[73,0,198,0],horiz(g,70,129,'#ebc284','#cc9d68a2','#dcba7300'),1)
+   lozenge(g,71,0,3.6,'#ebd397','#7e552f')
+   poly(g,[84,0,111,-2.1,147,0,111,.91],'#d8b67ab3')
+   g.restore()
+  }
+  this.text('第十三响',x+5,v,20,'#e0c697','center',serif,600,10,164,true)
+  let p=y+Math.min(193,h*.227)
+  this.homeMenu('venture',saved?'继续旅程':'踏上旅程',x,p,()=>saved?this.app.enter(saved.hero,false):this.choose(false),true)
+  this.homeMenu('trial',trySaved?'继续满级试炼':'满级试炼',x,p+65,()=>trySaved?this.app.enter(trySaved.hero,true):this.choose(true))
+  this.homeMenu('online','好友联机',x,p+115,()=>this.open('connect'))
+  this.homeMenu('journal','旅人手册',x,p+165,()=>this.open('codex'))
+  const old=saved?'冒险存档     '+heroes[saved.hero-1].name+'   ·   '+level(saved)+' 级':this.moused==='trial'?'20 级独立存档     四座副本即刻开放':''
+  if(old)this.text(old,x,p+214,13.6,'#bcb09a','center',ui,400,.6,385,true)
+  this.iconButton('settings','gear','游戏设置',49,h-45,()=>this.open('settings'),40)
+  this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',101,h-45,()=>this.app.sound(),40)
+  this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)
+  this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
+  this.text('卷一   ·   不眠之城',w-47,h-44,14,'#c8bea8','right',serif,500,3,320,true)
+ }
+ choose(trial=false,online=false){
+  this.screen='choose';this.panel='';this.trial=trial;this.online=online;this.select=online?(this.app.vault?.get('last')?.hero||1):(this.app.saved(trial)?.hero||1)
+  this.selectedSkill=1;this.swapTime=this.time;this.focusId=''
+  this.media.load('hero'+this.select)
+  for(let i=1;i<=7;i++)this.media.load('hero'+i)
+ }
+ selectScreen(){
+  const w=this.W,h=this.H,g=this.g
+  const presenting=this.screen==='change',hero=heroes[this.select-1],accent=hero.color
+  const left=Math.max(74,(w-1316)*.5+72),bottom=h-109
+  this.rect(0,0,w,h,'#111418')
+  const artW=Math.min(w*.72,h*1.17)
+  this.image('land15',0,0,w,h)
+  this.rect(0,0,w,h,'#070b11d9')
+  const start=w-artW
+  this.image('hero'+this.select,start,0,artW,h,'cover',.49,.184)
+  this.rect(start-1,0,artW+1,h,horiz(g,start,artW,[0,'#0a0e15'],[.22,'#0c1015c9'],[.48,'#0e101400'],[.911,'#090b1009'],[1,'#07080e60']))
+  this.rect(0,0,start,h,'#0a0e15')
+  this.rect(0,0,w,h,vert(g,0,h,[0,'#070a1161'],[.19,'#05070800'],[.59,'#080b1100'],[.84,'#090b10cb'],[1,'#07080afc']))
+  glowAt(g,accent,left+112,213,394,.093)
+  this.air(false)
+  this.iconButton('back','back','返回',left,51,()=>this.back(),40)
+  this.text(presenting?'更换英雄':this.online?'联机同行':this.trial?'满级试炼':'选择英雄',left+37,52,20,antique,'left',serif,600,2.8)
+  this.text(presenting?'共用等级与装备':this.trial?'20 级   ·   使用独立试炼存档':'1 级出发   ·   途中可以自由换人',left+163,53,14,dim)
+  const labelY=clamp(h*.192,145,211)
+  this.text(hero.role+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
+  this.paintedTitle(hero.name,left+72,labelY+66,65)
+  line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
+  this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)
+  this.text('独行  ·  '+hero.solo,left,labelY+204,15.5,pale,'left',ui,400,0,480)
+  this.text('组队  ·  '+hero.team,left,labelY+232,15.5,pale,'left',ui,400,0,480)
+  let y=Math.max(labelY+263,(labelY+bottom)*.5-6)
+  let list=[hero.passiveSkill,...hero.skills]
+  const spells=spellButtons(this.app.settings.control)
+  for(let [j,s] of list.entries()){
+   const x=left+j*76
+   const on=this.action('skill'+j,s.name,x,y,64,79,()=>this.selectedSkill=j)
+   if(on)this.selectedSkill=j
+   this.artIcon(s.icon,x,y,57,this.selectedSkill===j?gold:faint,this.selectedSkill===j)
+   this.center(j?spells[j-1]:'被动',x+29,y+72,j?14:13,j&&j!==4?dim:gold,0,j?latin:ui,500)
+  }
+  const sp=list[this.selectedSkill||0]
+  this.text(sp.name,left,y+114,21,gold,'left',serif,600,.4)
+  this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+sp.name.length*22+18,y+114,14,dim)
+  this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
+  this.text('同行旅人',left,bottom-54,13,antique,'left',serif,500,1.12)
+  line(g,[left+98,bottom-54,left+716,bottom-54],horiz(g,left+98,618,shade(antique,.6),shade(antique,0)),.8)
+  for(let i=0;i<7;i++){
+   let a=heroes[i],id=i+1,x=left+100*i
+   const on=this.action('pick'+id,a.name,x,bottom-30,84,111,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
+   const active=this.select===id
+   if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+42,bottom+14,76,.36);g.restore()}
+   g.save();cutPath(g,x,bottom-29,82,79,5);g.clip()
+   this.image('face'+id,x,bottom-29,82,79)
+   if(!active&&!on)this.rect(x,bottom-29,82,79,'#080a1363')
+   g.restore()
+   trim(g,x+.5,bottom-28.5,81,78,active?gold:on?ivory:'#72634b',null,4,active?1.6:.91)
+   if(active)lozenge(g,x+41,bottom-29,6.1,ivory,'#ba8850')
+   this.center(a.name,x+41,bottom+70,16,active?gold:on?ivory:'#b6aea4',2)
+  }
+  const bx=w-left-301
+  this.button('enter',presenting?'确认更换':this.online?'加入房间':this.trial?'进入试炼':'踏上旧驿道',bx,bottom-9,301,58,()=>{
+   if(presenting){this.app.send({op:'gear',action:{op:'hero',i:this.select}});this.screen='play'}
+   else if(this.online)this.app.connect(this.select)
+   else this.app.enter(this.select,this.trial)
+  },true)
+  if(!presenting&&!this.online){
+   const hint=this.trial?'全部招式已解锁   ·   不影响冒险进度':'可单刷升级，也能与同伴下副本'
+   this.text(hint,bx+150,bottom+74,13.4,pale,'center',ui,400,.5,330)
+  }
+ }
+ loading(){
+  const w=this.W,h=this.H,g=this.g
+  const z=this.app.wantedZone
+  this.rect(0,0,w,h,'#080b10')
+  this.image(z?.id===1?'waycamp':'land'+String(z?.id||15).padStart(2,'0'),0,0,w,h)
+  this.rect(0,0,w,h,vert(g,0,h,'#05080d96','#08090d65','#07090ef9'))
+  const x=w*.5,y=h*.71
+  this.center(z?.place||'龙哥英雄传',x,y-54,16,gold,5)
+  this.center(z?.name||'第十三响',x,y,42,ivory,7)
+  this.center(z?.subtitle||'钟声从海底传来。',x,y+57,18,antique,1.5)
+  g.save();g.translate(x,y+123)
+  arc(g,12,'#6e5844',.96);arc(g,12,gold,1.86,this.time*4,this.time*4+2.1);g.restore()
+ }
+}

@@ -1,0 +1,217 @@
+/**
+ * Field props are actual geometry and cast onto the same floor as the party.
+ * Merge the detail meshes once per archetype to keep draw count low.
+ */
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {S,U} from './core.js'
+import {diffuseAccess} from './patina.js'
+
+const V=(x,y,z)=>new T.Vector3(x,y,z)
+const gold=0xc69855,bronze=0x865728,stone=0x655a51,iron=0x464547,night=0x181821,wood=0x573629,ivory=0xe8c48a
+const hot=0xffb758,light=0xffdf98,ice=0x74d8ff,sage=0x90dfcc,plum=0xbc83ff
+const tau=Math.PI*2
+const models=new Map()
+const metal=new T.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.52,side:T.DoubleSide})
+const glow=new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false})
+function prototype(type){
+ const metalParts=[],luminous=[]
+ function part(shape,color,p,r=[0,0,0],size=[1,1,1],hot=false){
+  const mat=new T.Matrix4().compose(V(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),V(...size))
+  shape.applyMatrix4(mat)
+  if(!shape.index)shape.setIndex(Array.from({length:shape.attributes.position.count},(_,i)=>i))
+  const c=new T.Color(color),n=shape.attributes.position.count,data=new Float32Array(3*n)
+  for(let i=0;i<n;i++)c.toArray(data,i*3)
+  shape.setAttribute('color',new T.BufferAttribute(data,3))
+  ;(hot?luminous:metalParts).push(shape)
+ }
+ const slab=(c,p,s,r,h)=>part(new T.BoxGeometry(...s),c,p,r,[1,1,1],h)
+ const disk=(c,p,a,b,height,n=10,h)=>part(new T.CylinderGeometry(a,b,height,n),c,p,undefined,undefined,h)
+ const band=(c,p,radius,thick,turn=[Math.PI/2,0,0],h)=>part(new T.TorusGeometry(radius,thick,5,24),c,p,turn,undefined,h)
+ const tip=(c,p,s,h)=>part(new T.OctahedronGeometry(1,0),c,p,undefined,s,h)
+ function support(s=1){
+  disk(iron,[0,.045,0],.45*s,.47*s,.09,8)
+  disk(bronze,[0,.104,0],.429*s,.444*s,.038,8)
+  disk(stone,[0,.15,0],.356*s,.409*s,.088,8)
+  disk(night,[0,.227,0],.284*s,.31*s,.08,8)
+  band(gold,[0,.245,0],.287*s,.019)
+ }
+ function pillar(s,a,b,x=0,z=0){
+  disk(iron,[x,(a+b)/2,z],s*.8,s,b-a,8)
+  for(let i=0;i<4;i++)disk(i===2?bronze:gold,[x,a+(b-a)*[.02,.095,.9,.975][i],z],s*1.1,s*1.13,.026,8)
+ }
+ function book(y){
+  for(let j of [-1,1]){
+   slab(wood,[j*.171,y,0],[.349,.049,.448],[.12,0,j*.19])
+   slab(ivory,[j*.161,y+.044,0],[.322,.058,.409],[.12,0,j*.19])
+   for(let k=0;k<6;k++)slab(bronze,[j*.171,y+.078-k*.005,-.103+.042*k],[.212,.007,.008],[.12,0,j*.19])
+  }
+ }
+ const ashen=type.endsWith(':off')
+ const kind=type.split(':')[0]
+ if(kind==='chest'){
+  slab(wood,[0,.249,0],[.89,.467,.55])
+  slab(0x41261a,[0,.509,-.025],[.874,.18,.491],[0,0,0])
+  for(let j of [-1,1]){
+   slab(iron,[j*.258,.26,0],[.062,.51,.587])
+   slab(bronze,[j*.272,.559,-.02],[.073,.136,.573])
+   for(let k=0;k<3;k++)tip(gold,[j*.257,.112+k*.145,.304],[.027,.026,.015])
+  }
+  slab(bronze,[0,.416,0],[.959,.055,.614])
+  slab(gold,[0,.365,.303],[.16,.194,.047])
+  tip(light,[0,.372,.34],[.043,.058,.024],true)
+  if(!ashen)slab(hot,[0,.455,.295],[.862,.021,.016],undefined,true)
+ }else if(kind==='column'){
+  support(1.12);pillar(.246,.25,1.1)
+  for(let i=0;i<5;i++){
+   let a=i*tau/5,x=.219*Math.sin(a),z=.219*Math.cos(a)
+   slab(bronze,[x,.726,z],[.109,.857,.062],[0,a,.03])
+   tip(gold,[x,1.249,z],[.081,.347,.103])
+  }
+  if(!ashen)tip(hot,[0,1.253,0],[.219,.495,.224],true)
+ }else if(kind==='mirror'){
+  support(.9);pillar(.122,.23,.753)
+  disk(gold,[0,.612,0],.253,.17,.145)
+  part(new T.CylinderGeometry(.403,.403,.054,26),0x526277,[0,1.007,0],[Math.PI/2,0,0],[1,1,1.25])
+  for(let j of [1,-1])part(new T.TorusGeometry(.411,.034,6,29),gold,[0,1.007,.027*j],undefined,[1,1.28,1])
+  for(let i=0;i<8;i++){
+   const u=tau*i/8
+   tip(i%2?gold:bronze,[.446*Math.sin(u),1.017+.548*Math.cos(u),0],[.05,.088,.05])
+  }
+  if(!ashen)tip(ice,[0,1.013,.069],[.065,.114,.039],true)
+ }else if(kind==='bell'){
+  support(1.02)
+  for(let i of [-1,1]){pillar(.068,.198,1.071,i*.344);tip(gold,[i*.344,1.143,0],[.09,.223,.103])}
+  slab(iron,[0,1.053,0],[.901,.079,.106])
+  slab(gold,[0,1.009,0],[.916,.031,.111])
+  band(gold,[0,.922,0],.09,.022,[0,0,0])
+  disk(0xb4793d,[0,.668,0],.155,.207,.368,24)
+  disk(gold,[0,.472,0],.206,.269,.126,20)
+  disk(bronze,[0,.874,0],.09,.153,.065)
+  for(let i=0;i<3;i++)band(gold,[0,.794-i*.063,0],.171+i*.01,.011)
+  band(gold,[0,.419,0],.261,.022)
+  tip(ashen?iron:hot,[0,.362,0],[.073,.096,.073],!ashen)
+  tip(gold,[0,1.15,0],[.147,.289,.128])
+  if(!ashen)tip(light,[0,1.166,.115],[.05,.094,.035],true)
+ }else if(kind==='lantern'||kind==='orb'||kind==='star'||kind==='rift'){
+  const c=kind==='orb'?hot:kind==='rift'?plum:kind==='star'?ice:light
+  const mobile=kind==='star'
+  if(!mobile){support(.83);pillar(.128,.217,.665)}
+  const y=mobile?.86:.987
+  for(let j of [-1,1])band(j===1?gold:bronze,[0,y,0],j===1?.239:.281,.013,[.272,j*.63,j*.12])
+  if(!ashen)tip(c,[0,y,0],[.108,.251,.117],true)
+  for(let i=0;i<5;i++){
+   const u=i*tau/5
+   tip(gold,[.179*Math.cos(u),y-.167,.187*Math.sin(u)],[.044,.176,.043])
+  }
+ }else if(kind==='book'){
+  support(.85);pillar(.173,.195,.781)
+  slab(gold,[0,.753,0],[.705,.035,.47],[.126,0,0]);book(.81)
+ }else if(kind==='altar'){
+  support(1.28)
+  disk(gold,[0,.32,0],.37,.26,.15,12);disk(iron,[0,.428,0],.409,.341,.109,12)
+  for(let j=0;j<8;j++)tip(bronze,[.417*Math.cos(j*.785),.503,.417*Math.sin(j*.785)],[.063,j%2?.27:.163,.068])
+  if(!ashen){disk(hot,[0,.495,0],.331,.3,.015,20,true);tip(light,[0,.664,0],[.109,.231,.115],true)}
+ }else if(kind==='root'){
+  for(let i=0;i<7;i++){
+   const u=tau*i/7,x=Math.cos(u),z=Math.sin(u)
+   slab(wood,[.203*x,.538,.205*z],[.133,1.14,.156],[.233*z,0,-.312*x])
+   tip(gold,[.33*x,1.164,.34*z],[.071,.222,.061])
+   band(bronze,[0,.281+.071*i,0],.309,.019,[1.43,.02,.17])
+  }
+  if(!ashen)tip(hot,[0,1.029,0],[.168,.486,.171],true)
+ }else if(kind==='timber'){
+  slab(iron,[0,-.029,0],[.68,.098,2.23])
+  for(let i=0;i<3;i++){
+   const a=(i-1)*.224
+   slab(i===1?0x695042:0x594037,[a,.017+(i%2)*.009,0],[.213,.087,2.24],[.003*i,.008*(i-1),0])
+   for(let j of [-1,1])disk(bronze,[a,.073,.87*j],.023,.028,.026,8)
+  }
+  for(let j of [-1,1]){
+   slab(iron,[0,.086,1.017*j],[.685,.123,.141])
+   slab(bronze,[0,.155,1.017*j],[.682,.032,.109])
+   slab(wood,[0,.232,1.015*j],[.067,.113,.142])
+   tip(ivory,[0,.297,1.017*j],[.042,.063,.061])
+  }
+ }else if(kind==='slab'){
+  slab(iron,[0,.026,0],[.68,.084,2.21])
+  for(let j of [-1,1]){
+   slab(bronze,[0,.069,j*.921],[.681,.05,.293])
+   slab(gold,[0,.112,j*.978],[.688,.048,.025])
+   slab(hot,[0,.101,j*.84],[.679,.019,.028],undefined,true)
+  }
+  tip(gold,[0,.071,0],[.245,.048,.354])
+  tip(light,[0,.119,0],[.083,.026,.137],true)
+ }
+ const group=new T.Group()
+ for(const [arr,material] of [[metalParts,metal],[luminous,glow]]){
+  if(!arr.length)continue
+  const g=mergeGeometries(arr,false);arr.forEach(q=>q.dispose())
+  if(arr===metalParts){
+   diffuseAccess(g)
+   const color=g.attributes.color.array,ao=g.attributes.access.array
+   for(let i=0;i<color.length;i++)color[i]*=ao[i/3|0]
+   g.deleteAttribute('access')
+  }
+  const m=new T.Mesh(g,material);m.castShadow=material===metal;m.receiveShadow=material===metal;group.add(m)
+ }
+ return group
+}
+function propName(b){
+ if(b.kind==='chest')return 'chest'
+ if(b.kind==='service'||b.kind==='story'||b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='practice')return null
+ if(b.id==='seat'||b.id==='gear'||b.id==='eye'||b.id==='disc')return 'orb'
+ if(b.id.startsWith('mirror'))return 'mirror'
+ if(/^(folio|page)/.test(b.id))return 'book'
+ if(/^(tune|bell|wave|chime|sound)/.test(b.id)||b.id==='whale')return 'bell'
+ if(/^(sun|altar)/.test(b.id))return 'altar'
+ if(/^rift/.test(b.id))return 'rift'
+ if(/^(root|knot)/.test(b.id))return 'root'
+ if(/^pole/.test(b.id))return 'column'
+ if(b.id==='stone')return 'orb'
+ if(b.id==='star')return 'star'
+ return 'lantern'
+}
+export class Fixtures {
+ constructor(scene){
+  this.system=new T.Group();this.objects=new Map();scene.add(this.system)
+ }
+ get(k,type){
+  let q=this.objects.get(k)
+  if(q&&q.group===type)return q
+  if(q)this.system.remove(q)
+  if(!models.has(type))models.set(type,prototype(type))
+  q=models.get(type).clone();q.group=type
+  this.system.add(q);this.objects.set(k,q)
+  return q
+ }
+ reset(z){
+  this.system.clear();this.objects.clear()
+  for(let [n,[x,y,ex,ey,width]] of (z.bridges||[]).entries()){
+   const dx=(ex-x)/U,dz=(ey-y)/(U*S),len=Math.hypot(dx,dz)
+   const steps=Math.max(2,Math.ceil(len/.65)),angle=-Math.atan2(dz,dx)
+   for(let i=0;i<steps;i++){
+    const t=(i+.5)/steps
+    const q=this.get('slab'+n+'-'+i,z.id===11?'timber':'slab')
+    q.position.set(x/U+dx*t,.061*Math.sin(t*Math.PI),y/(U*S)+dz*t)
+    q.rotation.set(0,angle,.036*Math.cos(t*Math.PI),'YXZ')
+    q.scale.set(len/(steps*.684),1,width/(U*2.21))
+   }
+  }
+ }
+ paint(frame,t){
+  for(const [id,obj] of this.objects)if(!id.startsWith('slab'))obj.visible=false
+  let list=frame.points||[]
+  if(frame.star)list=list.concat([{id:'star',...frame.star}])
+  for(let b of list){
+   const kind=propName(b)
+   if(!kind)continue
+   let off=b.spent||b.lit===false
+   const q=this.get(b.id,kind+(off?':off':''))
+   q.visible=true
+   q.position.set(b.x/U,kind==='star'?.19*Math.sin(t*2.75):.003,b.y/(S*U))
+   q.scale.setScalar(kind==='bell'&&b.kind==='mechanism'?1.26:kind==='column'?1.44:kind==='altar'?1.27:1)
+   q.rotation.y=kind==='star'?t*.92:kind==='mirror'?.08:-.346
+  }
+ }
+}

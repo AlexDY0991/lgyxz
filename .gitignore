@@ -1,0 +1,9 @@
+node_modules/
+state/
+*.sqlite*
+.DS_Store
+qa/cap-*
+qa/render-profile-*
+qa/test*.jpg
+qa/grid*.jpg
+build/

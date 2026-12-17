@@ -1,0 +1,197 @@
+import {Wire} from './wire.js'
+import {UI} from './ui/ui.js'
+import {Media} from './ui/base.js'
+import {Theatre} from './terrain.js'
+import {Game,frameDt} from './game.js'
+import {createProfile} from './loot.js'
+import {zones} from './world.js'
+import {clamp,dst,lerp} from './core.js'
+const $=id=>document.getElementById(id)
+export class Client extends Wire {
+ constructor(){
+  super()
+  this.assets=new Media()
+  this.ui=new UI(this,$('ui'),this.assets)
+  this.ec=0;this.revision=0;this.dirty=false;this.queue=[]
+  this.frame=null;this.previous=null;this.ui.trail=[];this.drawing=false
+ }
+ resize(){
+  const w=window.innerWidth,h=window.innerHeight,dpr=devicePixelRatio||1
+  this.ui.resize(w,h,dpr)
+  this.engine?.resize(w,h,dpr,this.settings.quality)
+  this.lastPaint=0
+ }
+ async start(){
+  this.resize();this.listen()
+  await this.assets.start()
+  if(this.assets.bad.length)throw Error('画面资源未能载入，请检查游戏文件。')
+  this.ready=true;this.ui.present('home')
+  $('loading').hidden=true
+  this.startLoop()
+  if(this.invitation||location.hash==='#lobby')this.lobby()
+  if(this.vault.unreadable.length)this.ui.notice('浏览器存档不可用，请用导入与导出功能保留进度。')
+  $('stage').addEventListener('webglcontextlost',e=>{
+   e.preventDefault();this.persist(true);this.home()
+   this.error('显卡环境中断。已保留进度，请刷新浏览器或降低画质后重试。')
+  })
+ }
+ home(){
+  this.persist(true)
+  this.closeConnection()
+  this.actor=null;this.world=null;this.ui.profile=null;this.ui.frame=null;this.justJoined=null
+  this.revision++;this.frame=null;this.previous=null;this.loading=false;this.queue=[]
+  this.ui.present('home');this.ui.notes=[];this.ui.tab=false;this.dirty=false
+  this.playTime=0
+ }
+ enter(hero,trial){
+  const p=this.saved(trial)||createProfile(hero,trial)
+  this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game()
+  this.actor=this.world.join(p)
+  this.actor.savedAt=0;this.savedVersion=-1;this.lastSave=0
+  this.receive(this.world.snapshot(this.actor));this.world.flush();this.persist(true)
+ }
+ persist(force=false){
+  const p=this.actor
+  if(!this.world||!p||this.online)return
+  const d=p.data
+  if(force||d.v!==this.savedVersion||this.world.time-this.lastSave>=5){
+   this.world.savePosition(p)
+   const ok=this.vault.save(d)
+   if(!ok&&!this.warned){
+    this.warned=true
+    this.ui.notice('自动保存不可用，请在 Esc 菜单导出进度。')
+   }
+   this.savedVersion=d.v;this.lastSave=this.world.time
+  }
+ }
+ receive(f){
+  const last=this.frame,u=this.ui
+  const scene=!last||last.zone!==f.zone||last.scene!==f.scene||f.mail.some(m=>m.kind==='arrive')
+  this.previous=scene?null:last
+  this.arrived=performance.now()
+  this.frame=u.frame=f
+  if(f.data)u.profile=f.data
+  if(scene){
+   this.allyId=0;this.queue=[];this.swap(f)
+  }
+  this.queue.push(...f.events)
+  if(this.queue.length>160)this.queue.splice(0,this.queue.length-160)
+  if(!this.loading&&this.justJoined){this.ui.notice(this.justJoined);this.justJoined=null}
+  for(let m of f.mail){
+   if(m.kind==='note')u.notice(m.text,m.icon,m.mode)
+   else if(m.kind==='victory'){
+    this.winAt=performance.now()+975;this.cue('victory')
+   }else if(m.kind==='open')u.open(m.which)
+   else if(m.kind==='story'){u.storyAt=m;u.open('story')}
+  }
+  if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()
+  if(f.me.dead&&u.screen==='change')u.present('play')
+  if(f.prep&&!last?.prep)this.cue('ping')
+  if(f.me.kind!==last?.me?.kind&&this.online)this.vault.put('last',{nick:this.connection.nick,trial:this.connection.trial,hero:f.me.kind})
+ }
+ async swap(f){
+  const key=++this.revision
+  this.loading=true;this.winAt=0;this.ec=0;this.queue=[];this.wantedZone=zones[f.zone]
+  this.ui.present('loading');this.ui.notes=[]
+  try{
+   if(!this.engine){
+    this.engine=new Theatre($('stage'),$('weather'))
+    this.resize()
+   }
+   this.engine.targetWidth=this.settings.zoom
+   await this.engine.setZone(this.wantedZone,f.me)
+   if(key!==this.revision)return
+   this.loading=false;this.playTime=0;this.ec=0;this.ui.present('play')
+   this.lastTick=performance.now()
+   this.paint(this.lastTick,.016,true)
+   if(this.justJoined){this.ui.notice(this.justJoined);this.justJoined=null}
+  }catch(e){
+   if(key!==this.revision)return
+   console.error('Unable to load scene',e)
+   this.home()
+   this.error('无法载入场景。请在启用硬件加速的新版浏览器中打开，确认支持 WebGL 2 并检查游戏资源。')
+  }
+ }
+ simulate(dt){
+  const u=this.ui
+  if(!this.frame||!this.world||this.loading)return
+  this.ec+=u.paused?0:dt
+  let n=0
+  while(this.ec>=frameDt&&n<7){this.ec-=frameDt;n++;this.world.tick()}
+  if(n||this.dirty){
+   this.dirty=false
+   const f=this.world.snapshot(this.actor,this.actor.data.v!==this.savedVersion)
+   this.receive(f)
+   this.world.flush()
+   this.persist()
+  }
+ }
+ paint(now,dt,snap=false){
+  const e=this.engine,u=this.ui
+  if(!this.frame||!e||this.loading||u.screen!=='play')return
+  const f=this.interpolated(now)
+  const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
+  const detail=e.detail,opts=this.settings
+  detail.hidden=u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.focusRing=opts.ring
+  e.shake=opts.motion
+  if(u.inGame)this.locate()
+  detail.hover=u.inGame&&this.hover?.id;detail.hotPoint=u.inGame&&this.hotPoint?.id
+  detail.preview=this.preview()
+  const focus={x:p.x,y:p.y}
+  if(b&&!p.dead){
+   focus.dx=clamp((b.x-p.x)*.25,-32,32)
+   focus.dy=clamp((b.y-p.y)*.26,-25,25)
+  }else if(p.dead){
+   const mate=f.units.find(u=>u.player&&!u.dead)
+   if(mate){focus.x=mate.x;focus.y=mate.y}
+  }
+  for(let event of this.queue){
+   e.event(event)
+   if(!u.paused&&!document.hidden){
+    const factor=clamp(1-dst(event,p)/240,0,1)
+    if(factor>.02)this.bells.cue(event.type,factor)
+   }
+  }
+  this.queue=[]
+  if(!u.paused||snap||now-this.lastPaint>160||!this.lastPaint){
+   e.draw(f,focus,u.paused?0:dt,snap)
+   this.lastPaint=now
+  }
+ }
+ startLoop(){
+  if(this.drawing)return
+  this.drawing=true;this.lastTick=0;this.lastPaint=0;this.clock=0
+  const loop=now=>{
+   if(!this.drawing)return
+   const u=this.ui
+   if(now-this.lastTick<(u.inGame?6:u.screen==='loading'||u.paused||this.modal?25:17)){requestAnimationFrame(loop);return}
+   const dt=Math.max(0,Math.min(.21,(now-(this.lastTick||now))/1000))
+   this.lastTick=now;this.clock+=dt
+   try{
+    if(u.inGame){this.playTime+=dt;this.input()}
+    this.simulate(dt)
+    if(this.winAt&&now>=this.winAt&&this.frame?.rewards){
+     this.winAt=0;u.close();u.open('victory')
+    }
+    this.paint(now,dt)
+    this.bells.tick(this.frame,u.paused||!u.inGame)
+    u.draw(this.clock)
+    u.canvas.style.cursor=u.moused||u.inGame&&(this.hover||this.hotPoint)?'pointer':u.inGame&&this.manual?'crosshair':'default'
+   }catch(e){
+    this.drawing=false;this.persist(true)
+    console.error(e);fatal('游戏出现意外。请刷新页面读取进度。'+(e.message||''))
+    return
+   }
+   requestAnimationFrame(loop)
+  }
+  requestAnimationFrame(loop)
+ }
+}
+function fatal(text){
+ $('loading').hidden=false;$('loadline').textContent=text
+}
+export async function boot(){
+ const game=new Client()
+ try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
+ return game
+}
