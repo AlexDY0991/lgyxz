@@ -255,27 +255,34 @@ function shield(b,trim,ember){
  lozenge(b,ember,[0,.032,.211],[.043,.084,.024],z,'glow')
  link(b,gilt,[0,-.415,.065],[0,.31,.104],.004,.014)
 }
-/** Longge's short dragon-head warhammer, its haft along +z from the grip. */
-function warhammer(b,trim,fire,armor){
- link(b,0x3b2519,[0,0,-.13],[0,0,.43],.021,.019,'leather')
- for(const k of [-.02,.06,.14,.22])pipe(b,0x2a1a12,.025,.025,.026,[0,0,k],[1,1,1],[half,0,0],'leather',8)
- oval(b,gilt,[0,0,-.15],[.036,.036,.042],z,'metal',8)
- tip(b,trim,[0,0,-.17],[0,0,-.19],[0,0,-.24],.018)
- for(const k of [.29,.36])pipe(b,trim,.029,.031,.022,[0,0,k],[1,1,1],[half,0,0])
- // Head: a block across the haft, striking face on -y, a dragon's snout and horns on +y.
- pipe(b,armor,.078,.078,.25,[0,-.02,.49],[1,1,.92],z,'metal',10)
- pipe(b,trim,.094,.094,.03,[0,-.15,.49],[1,1,.92],z,'metal',12)
- pipe(b,silver,.084,.09,.035,[0,-.18,.49],[1,1,.92],z,'metal',12)
- for(const y of [-.07,.05])ring(b,trim,[0,y,.49],.08,.009,[half,0,0],[1,1,.92])
- lozenge(b,armor,[0,.15,.49],[.07,.075,.085],z,'metal',1)
- tip(b,trim,[0,.17,.49],[0,.24,.5],[0,.31,.47],.05)
- for(const s of [-1,1]){
-  tip(b,trim,[s*.05,.13,.53],[s*.08,.16,.6],[s*.07,.13,.69],.022)
-  tip(b,gilt,[s*.06,.1,.46],[s*.1,.07,.42],[s*.12,.02,.42],.016)
-  lozenge(b,fire,[s*.066,.17,.52],[.012,.018,.016],z,'glow')
+/** Longge's fangtian halberd: a long lacquered shaft along +y from the grip,
+ * a spear point flanked by two crescent blades, and a red tassel under the head.
+ * The head hangs from its own bone so it can be drawn a little larger than
+ * life and still read from the high camera. */
+function halberd(b,trim,fire){
+ const lacquer=0x5a1d18,tassel=0xb3221d
+ link(b,lacquer,[0,-.66,0],[0,1.16,0],.027,.024,'leather')
+ pipe(b,0x2a1a12,.032,.032,.22,[0,.02,0],[1,1,1],z,'leather',8)
+ for(const y of [-.12,.16,.6])pipe(b,trim,.033,.033,.028,[0,y,0],[1,1,1],z,'metal',10)
+ tip(b,gilt,[0,-.66,0],[0,-.7,0],[0,-.76,0],.028)
+ const h=bone(b,'halberdHead',0,1.14,0);h.scale.setScalar(1.45)
+ // Red tassel hanging from the collar under the head.
+ pipe(h,tassel,.02,.068,.15,[0,-.01,0],[1,1,1],z,'cloth',12)
+ for(let i=0;i<8;i++){const a=i*PI/4;curve(h,tassel,[[0,.06,0],[.05*Math.cos(a),-.02,.05*Math.sin(a)],[.076*Math.cos(a),-.12+.02*(i%2),.076*Math.sin(a)]],.012,'cloth',6)}
+ pipe(h,trim,.032,.026,.07,[0,.1,0],[1,1,1],z,'metal',10)
+ lozenge(h,fire,[0,.16,.022],[.024,.032,.014],z,'glow')
+ // Spear point.
+ extrude(h,silver,[[0,0],[.045,.07],[.04,.2],[0,.36],[-.04,.2],[-.045,.07]],.016,[0,.13,-.008])
+ link(h,trim,[0,.13,0],[0,.36,0],.007,.003)
+ // Crescent blades, their edges facing out and their horns curling back.
+ for(const sd of [-1,1]){
+  const pts=[]
+  for(let i=0;i<=12;i++){const a=(-75+150*i/12)*PI/180;pts.push([sd*(.035+.13*Math.cos(a)),.13*Math.sin(a)])}
+  for(let i=12;i>=0;i--){const a=(-62+124*i/12)*PI/180;pts.push([sd*(-.005+.1*Math.cos(a)),.095*Math.sin(a)])}
+  extrude(h,silver,pts,.014,[0,.2,-.007])
+  link(h,trim,[0,.2,0],[sd*.07,.2,0],.013,.013)
+  oval(h,gilt,[sd*.035,.2,0],[.022,.022,.022],z,'metal',6)
  }
- lozenge(b,fire,[0,-.02,.572],[.03,.06,.012],z,'glow')
- tip(b,trim,[0,0,.57],[0,0,.6],[0,0,.66],.022)
 }
 function trinket(b,h,t,g){
  if(h===1){
@@ -368,9 +375,9 @@ function makeHuman(h){
    trinket(held,h,trim,fire)
   }
   if(h===1&&s<0){
-   const grip=bone(hand,'held'+idx,0,-.065,.035)
-   grip.rotation.set(half-.3,0,0);grip.scale.setScalar(.82)
-   warhammer(grip,trim,fire,armor)
+   const grip=bone(hand,'held'+idx,0,-.06,.03)
+   grip.rotation.set(-.12,0,.16)
+   halberd(grip,trim,fire)
   }
  }
  if(h===5){
