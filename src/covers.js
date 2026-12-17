@@ -1,0 +1,59 @@
+/** Foreground parts of a painted plate (arches, railings, shelves) that a
+ * hero can walk behind. Each is a standing card along the object's foot line,
+ * painted with the very pixels of the plate under it, so it writes depth: a
+ * unit north of the line is hidden by it, a unit south of it is drawn over it.
+ *
+ * Zone data: covers:[[x0,y0,x1,y1, ...outline]] in map coordinates, where
+ * x0,y0-x1,y1 is where the object stands on the floor and the outline traces
+ * the object as it is painted. */
+import * as T from 'three'
+import { S, U } from './core.js'
+
+export function coverShader(paint){
+ return paint
+  .replace('varying vec2 screen;','uniform vec2 res;uniform sampler2D coverMask;uniform float coverId;vec2 screen;')
+  .replace('void main(){',`void main(){
+ screen=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
+ if(abs(texture2D(coverMask,box.xy+screen*box.zw).r*255.-coverId)>.5)discard;`)
+}
+
+export class Covers{
+ constructor(scene,uniforms,fragment){
+  this.scene=scene;this.cards=[];this.u=uniforms;this.fragment=fragment
+  this.res={value:new T.Vector2(1,1)};this.mask={value:null}
+ }
+ reset(z){
+  for(const c of this.cards){c.geometry.dispose();c.material.dispose();c.removeFromParent()}
+  this.cards=[];this.mask.value?.dispose();this.mask.value=null
+  const list=z.covers||[]
+  if(!list.length)return
+  const c=document.createElement('canvas');c.width=900;c.height=600
+  const g=c.getContext('2d');g.imageSmoothingEnabled=false
+  list.forEach((cover,i)=>{
+   const pts=cover.slice(4)
+   g.fillStyle=`rgb(${i+1},0,0)`;g.beginPath()
+   for(let j=0;j<pts.length;j+=2)g.lineTo(pts[j],pts[j+1])
+   g.closePath();g.fill()
+  })
+  const mask=this.mask.value=new T.CanvasTexture(c)
+  mask.flipY=false;mask.minFilter=mask.magFilter=T.NearestFilter;mask.generateMipmaps=false
+  list.forEach((cover,i)=>{
+   const [x0,y0,x1,y1]=cover,pts=cover.slice(4)
+   // Wide enough to take in the whole outline on screen, tall enough for its top.
+   const xs=pts.filter((_,j)=>j%2===0),left=Math.min(x0,...xs)-4,right=Math.max(x1,...xs)+4
+   const at=x=>y0+(y1-y0)*(x1===x0?0:(x-x0)/(x1-x0))
+   const a=new T.Vector3(left/U,0,at(left)/(U*S)),b=new T.Vector3(right/U,0,at(right)/(U*S))
+   const geo=new T.BufferGeometry().setFromPoints([
+    new T.Vector3(a.x,-3,a.z),new T.Vector3(b.x,-3,b.z),new T.Vector3(b.x,30,b.z),new T.Vector3(a.x,30,a.z)])
+   geo.setIndex([0,1,2,0,2,3])
+   const material=new T.ShaderMaterial({
+    uniforms:{...this.u,res:this.res,coverMask:this.mask,coverId:{value:i+1}},
+    vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:this.fragment,side:T.DoubleSide
+   })
+   const card=new T.Mesh(geo,material);card.frustumCulled=false
+   this.scene.add(card);this.cards.push(card)
+  })
+ }
+ size(w,h){this.res.value.set(w,h)}
+}

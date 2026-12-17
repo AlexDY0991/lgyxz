@@ -239,9 +239,11 @@ export class Base {
  }
  floating(){
   const g=this.g,w=this.W,h=this.H
-  this.notes=this.notes.filter(n=>this.time-n.t<3.87)
+  // A floor briefing stays up long enough to read; other notices are brief.
+  const life=n=>n.mode==='brief'?7.2:3.87
+  this.notes=this.notes.filter(n=>this.time-n.t<life(n))
   for(const [i,n] of this.notes.slice(-3).reverse().entries()){
-   let t=this.time-n.t,alpha=px((3.83-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
+   let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
    const len=Math.min(520,76+n.text.length*size),x=w/2,y=h-(this.panel?68:162)-i*37-6*px(t)
    g.save();g.globalAlpha=alpha
    this.rect(x-len/2-20,y-17,len+40,34,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))

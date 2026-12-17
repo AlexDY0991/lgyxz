@@ -9,6 +9,7 @@ import { makeActor,setFabric } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { Details } from './weather.js'
 import { Fixtures } from './props.js'
+import { Covers,coverShader } from './covers.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
@@ -148,6 +149,7 @@ export class Theatre{
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
+  this.covers=new Covers(this.scene,u,coverShader(paint))
   const signs=this.signs=new T.CanvasTexture(this.detail.floor)
   signs.minFilter=T.LinearFilter;signs.magFilter=T.LinearFilter;signs.generateMipmaps=false
   signs.colorSpace=T.SRGBColorSpace
@@ -166,6 +168,7 @@ export class Theatre{
   const ratio=Math.max(.58,Math.min(dpr,q==='high'?1.7:q==='normal'?1.1:.82,Math.sqrt((q==='high'?3.5e6:q==='normal'?2.25e6:1.3e6)/(W*H))))
   this.gpu.setPixelRatio(ratio);this.gpu.setSize(W,H,false)
   this.detail.resize(W,H,ratio)
+  const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
  async setZone(z,focus){
   const code0=++this.revision||1;this.revision=code0
@@ -178,7 +181,7 @@ export class Theatre{
   const [key,sky,earth,intensity]=clearColors[z.mood||'sun']
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth);this.rim.color.setHex(z.mood==='fire'?0xff7840:0xc7dafe)
   addLight(z,z.fire||[],null,this.u.light.value)
-  this.detail.reset(z);this.fixtures.reset(z);this.fx.length=0;this.tremor=0
+  this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0
  }
  pan(x,y,dt,dx=0,dy=0,snap=false){
   const ratio=this.H/this.W,credit=clamp(this.W/this.H,1.1,2.5)
