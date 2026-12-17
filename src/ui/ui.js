@@ -60,8 +60,7 @@ export class UI extends Panels {
    this.panel=this.trail?.pop()||'';this.refresh();return
   }
   if(this.screen==='choose'){
-   if(this.online){this.present('home');this.app.lobby()}
-   else this.present('home')
+   this.present('home')
   }else if(this.screen==='change')this.present('play')
   else if(this.screen==='play'){
    if(this.hidden)this.hidden=false
@@ -95,7 +94,7 @@ export class UI extends Panels {
   }
   if(pick&&!this.panel&&/^Digit[1-7]$/.test(code)){this.select=Number(code.slice(-1));return true}
   if(home&&!this.panel&&['ArrowUp','ArrowDown','Tab'].includes(code)){
-   const ids=['venture','trial','online','demo','journal','settings','sound','full','manage']
+   const ids=['venture','online','account','journal','settings','sound','full','manage'].filter(id=>this.areas.some(a=>a.id===id))
    let i=ids.indexOf(this.focusId)
    this.focusId=ids[(i+(code==='ArrowUp'?ids.length-1:1))%ids.length]
    return true

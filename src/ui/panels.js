@@ -206,7 +206,7 @@ export class Panels extends Sheets {
   }else{
    this.heading('演练人数',b,y+476,l,'含你自己')
    this.tabRow(['2 人','3 人','4 人','5 人','6 人','7 人'],this.squad-2,b,y+515,l,j=>this.squad=j+2,'teamN',39)
-   this.button('drill',ok?'进入演练':'20 级开启，可从标题进入满级试炼',b,y+597,l,47,()=>this.propose({op:'travel',zone:id,training:true,bots:this.squad-1}),true,false,ok)
+   this.button('drill',ok?'进入演练':'20 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:id,training:true,bots:this.squad-1}),true,false,ok)
   }
  }
  victory(){

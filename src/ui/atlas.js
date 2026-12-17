@@ -84,7 +84,7 @@ export class Atlas extends Base {
   this.background()
   const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
-  const saved=this.app.saved(false),trySaved=this.app.saved(true)
+  const saved=this.app.saved(false)
   emblem(g,x,y-104,.881,.91)
   this.paintedTitle('龙哥英雄传',x,y,clamp(w*.056,70,87))
   const v=y+76
@@ -97,17 +97,31 @@ export class Atlas extends Base {
   }
   this.text('第十三响',x+5,v,20,'#e0c697','center',serif,600,10,164,true)
   let p=y+Math.min(193,h*.227)
-  this.homeMenu('venture',saved?'继续旅程':'踏上旅程',x,p,()=>saved?this.app.enter(saved.hero,false):this.choose(false),true)
-  this.homeMenu('trial',trySaved?'继续满级试炼':'满级试炼',x,p+65,()=>trySaved?this.app.enter(trySaved.hero,true):this.choose(true))
-  this.homeMenu('online','好友联机',x,p+115,()=>this.open('connect'))
-  this.homeMenu('demo','技能演武',x,p+165,()=>this.app.rehearse())
-  this.homeMenu('journal','旅人手册',x,p+215,()=>this.open('codex'))
-  const old=saved?'冒险存档     '+heroes[saved.hero-1].name+'   ·   '+level(saved)+' 级':this.moused==='trial'?'20 级独立存档     四座副本即刻开放':''
-  if(old)this.text(old,x,p+259,13.6,'#bcb09a','center',ui,400,.6,385,true)
+  const app=this.app
+  if(app.net){
+   // Served by a room host: an account comes first, then everything is online.
+   if(!app.who){
+    this.homeMenu('venture','登录 / 注册',x,p,()=>app.account(),true)
+    this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
+    this.text('注册后即可开始冒险   ·   换设备用同一账号继续',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
+   }else{
+    const last=app.vault.get('last')
+    this.homeMenu('venture',last?'继续旅程':'踏上旅程',x,p,()=>app.startJourney(),true)
+    this.homeMenu('online','加入好友',x,p+65,()=>app.joinRoom())
+    this.homeMenu('account','账号管理',x,p+115,()=>app.account())
+    this.homeMenu('journal','旅人手册',x,p+165,()=>this.open('codex'))
+    this.text('账号   '+app.who+(last?'     ·     '+heroes[last.hero-1].name:''),x,p+209,13.6,'#bcb09a','center',ui,400,.6,385,true)
+   }
+  }else{
+   this.homeMenu('venture',saved?'继续旅程':'踏上旅程',x,p,()=>saved?app.enter(saved.hero,false):this.choose(false),true)
+   this.homeMenu('online','好友联机',x,p+65,()=>this.open('connect'))
+   this.homeMenu('journal','旅人手册',x,p+115,()=>this.open('codex'))
+   if(saved)this.text('冒险存档     '+heroes[saved.hero-1].name+'   ·   '+level(saved)+' 级',x,p+159,13.6,'#bcb09a','center',ui,400,.6,385,true)
+  }
   this.iconButton('settings','gear','游戏设置',49,h-45,()=>this.open('settings'),40)
   this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',101,h-45,()=>this.app.sound(),40)
   this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)
-  this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
+  if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
   this.text('卷一   ·   不眠之城',w-47,h-44,14,'#c8bea8','right',serif,500,3,320,true)
  }
  choose(trial=false,online=false){
@@ -171,7 +185,7 @@ export class Atlas extends Base {
    this.center(a.name,x+41,bottom+70,16,active?gold:on?ivory:'#b6aea4',2)
   }
   const bx=w-left-301
-  this.button('enter',presenting?'确认更换':this.online?'加入房间':this.trial?'进入试炼':'踏上旧驿道',bx,bottom-9,301,58,()=>{
+  this.button('enter',presenting?'确认更换':this.online?(this.app.connection?.room?'加入房间':'踏上旅程'):this.trial?'进入试炼':'踏上旧驿道',bx,bottom-9,301,58,()=>{
    if(presenting){this.app.send({op:'gear',action:{op:'hero',i:this.select}});this.screen='play'}
    else if(this.online)this.app.connect(this.select)
    else this.app.enter(this.select,this.trial)

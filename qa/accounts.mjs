@@ -54,6 +54,12 @@ try{
  r=await call({op:'login',name:'龙哥',pass:'chime13'})
  assert.ok(!r.ok&&/次数过多/.test(r.error),'name locked')
 
+ // The recovery key resets a forgotten password, and lifts the lock.
+ r=await call({op:'recover',key,next:'newpass1'})
+ assert.ok(r.ok&&r.name==='龙哥'&&r.key===key)
+ assert.ok((await call({op:'login',name:'龙哥',pass:'newpass1'})).ok,'login after recovery')
+ assert.ok(!(await call({op:'recover',key:createSecret(),next:'newpass1'})).ok,'unbound key')
+
  // The secret is never stored in clear text.
  await host.close()
  const raw=fs.readFileSync(file).toString('latin1')+(fs.existsSync(file+'-wal')?fs.readFileSync(file+'-wal').toString('latin1'):'')

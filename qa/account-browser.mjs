@@ -1,5 +1,6 @@
 /** Register in one fresh browser, sign in from another, and check both end up
- * with the same progress credential and the same character on the server. */
+ * with the same progress credential and the same character on the server;
+ * then reset the password with the recovery key from a third. */
 import {strict as assert} from 'node:assert'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
@@ -20,42 +21,49 @@ async function open(){
   if(m.type==='error')c.error=m.text
   if(m.type==='frame')c.frame=m.frame
  }))
- await c.page.waitForSelector('#acct-go')
+ // Without an account the lobby link opens the sign-in dialog first.
+ await c.page.waitForSelector('#acct-name')
  return c
 }
 const snap=async(c,name)=>{if(shots)await c.page.screenshot({path:path.join(shots,name+'.png')})}
+const signedIn=page=>page.waitForFunction(()=>JSON.parse(localStorage.getItem('longge.chimes.v3.account'))&&document.getElementById('veil').hidden)
 try{
- // Browser A: register, then enter the game once so the server keeps a profile.
+ // Browser A: register, then start the adventure from the home screen.
  const a=await open()
- assert.match(await a.page.textContent('#acct'),/还没有账号/)
- await snap(a,'acct-1-lobby')
- await a.page.click('#acct-go')
  await a.page.fill('#acct-name','龙哥');await a.page.fill('#acct-pass','chime13')
- await snap(a,'acct-2-form')
+ await snap(a,'acct-1-form')
  await a.page.click('#acct-new')
- await a.page.waitForFunction(()=>document.getElementById('acct')?.textContent.includes('龙哥'))
- await snap(a,'acct-3-registered')
+ await signedIn(a.page);await a.wait(400)
+ await snap(a,'acct-2-home')
  const key=await cred(a.page)
  assert.match(key,/^LG-/)
- await a.page.click('#accept');await a.wait(450);await a.press('Enter')
+ await a.press('Enter');await a.wait(500)   // 踏上旅程 → hero choice
+ await a.press('Enter')                     // confirm hero
  await until(()=>a.frame?.me,'A enters the game',15000)
  const hero=a.frame.me.name
  await a.ctx.close()
 
  // Browser B: a different device. Wrong password first, then the right one.
  const b=await open()
- await b.page.click('#acct-go')
  await b.page.fill('#acct-name','龙哥');await b.page.fill('#acct-pass','wrongpass')
  await b.page.click('#accept')
  await b.page.waitForFunction(()=>/不正确/.test(document.getElementById('modal-msg')?.textContent))
  await b.page.fill('#acct-pass','chime13');await b.page.click('#accept')
- await b.page.waitForFunction(()=>document.getElementById('acct')?.textContent.includes('龙哥'))
+ await signedIn(b.page)
  assert.equal(await cred(b.page),key,'same credential after login')
- await b.page.click('#accept');await b.wait(450);await b.press('Enter')
+ await b.press('Enter');await b.wait(500);await b.press('Enter')
  await until(()=>b.frame?.me,'B enters the game',15000)
  assert.equal(b.frame.me.name,hero)
  assert.ok(!b.error,b.error)
- await snap(b,'acct-4-in-game')
+ await snap(b,'acct-3-in-game')
+
+ // Forgotten password: reset with the recovery key on a third device.
+ const c=await open()
+ await c.page.click('summary')
+ await c.page.fill('#acct-key',key);await c.page.fill('#acct-next','fresh123')
+ await c.page.click('#acct-reset')
+ await signedIn(c.page)
+ assert.equal(await cred(c.page),key)
  console.log('Account browser flow PASS',hero)
 }finally{
  await browser.close();await host.close()

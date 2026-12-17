@@ -21,6 +21,9 @@ export class Door {
   this.modal=false;this.online=false;this.latency=0;this.playTime=0
   this.invitation=location.hash.slice(1).match(/^join=(adventure|trial)-([0-9A-Z]{6})$/)
   this.local=location.protocol==='file:'
+  // Served by a room host: everything goes through a registered account.
+  this.net=!this.local&&!globalThis.CATALOG_PREVIEW
+  this.who=this.vault.get('account')
  }
  saved(t=false){return this.vault.profiles[Number(t)]}
  cue(id){this.bells.cue(id)}
@@ -74,40 +77,43 @@ export class Door {
    this.dialog('好友联机','<p>单文件版支持离线冒险与随行演练。真人组队需要连接游戏房主。</p><p>本机开房请先运行完整工程内的「启动游戏.command」。也可以在浏览器里直接打开朋友的邀请链接。</p><a class="btn go" href="http://127.0.0.1:43971/#lobby" target="_blank" rel="noopener">打开本机联机入口</a><p>本地单人存档与联机进度分开保存。</p>')
    return
   }
-  const choice=this.invitation,remember=this.vault.get('last')||{}
-  this.dialog('好友联机',
-   '<div class="rows" id="acct-row"><p id="acct"></p><button type="button" id="acct-go"></button></div>'+
-   '<p>每个房间最多七人。满级试炼与 1 级冒险进度分开保存。</p>'+
-   '<div class="rows"><label>称呼（可留空）<input type="text" id="nick" placeholder="默认使用英雄名" maxlength="9"></label>'+
-   '<label>进度<select id="mode"><option value="adventure">冒险 · 1 级起</option><option value="trial">试炼 · 20 级起</option></select></label></div>'+
-   '<label>好友房间码<input id="room" autocomplete="off" placeholder="留空新建，或输入六位房间码" maxlength="6" autocapitalize="characters" spellcheck="false"></label>'+
-   '<details><summary>换设备或恢复联机进度</summary><label>进度恢复密钥<input type="password" id="key" autocomplete="off" placeholder="新设备上粘贴 LG- 开头的密钥"></label><p>密钥等同密码，请单独保管。加入朋友的房间只需房间码。个人密钥仅适用于同一台游戏服务器。</p></details>'+
-   '<p id="netdesc"></p>',()=>{
-    const nick=$('nick').value.trim().slice(0,9),room=$('room').value.trim().toUpperCase()
-    const trial=$('mode').value==='trial',other=$('key').value.trim()
-    if(room&&!codeRE.test(room))return this.say('房间码应为六位大写字母或数字。')
-    if(other&&!secretRE.test(other))return this.say('请检查完整的个人密钥。')
-    const key=other||this.vault.get('credential')||createSecret()
-    // A pasted recovery key may belong to a different account than the one shown.
-    if(other&&other!==this.vault.get('credential'))this.vault.put('account',null)
-    this.connection={room,trial,nick,key,restore:!!other}
-    this.closeModal()
-    if(this.world)this.home()
-    this.ui.choose(trial,true)
+  if(!this.who)return this.account()
+  this.joinRoom()
+ }
+ /** Start or continue the account's adventure in a fresh room of one's own. */
+ startJourney(room=''){
+  if(!this.who)return this.account()
+  const key=this.vault.get('credential')
+  if(!key)return this.account()
+  this.connection={room,trial:false,nick:this.who.slice(0,9),key,restore:false}
+  if(this.modal)this.closeModal()
+  if(this.world)this.home()
+  const last=this.vault.get('last')
+  // Continuing goes straight in with the last hero; a new start or a joined
+  // room still shows the hero choice.
+  if(!room&&last?.hero>=1&&last.hero<=7)this.connect(last.hero)
+  else this.ui.choose(false,true)
+ }
+ joinRoom(){
+  if(!this.who)return this.account()
+  const code=this.invitation?.[2]||''
+  this.dialog('加入好友','<p>输入好友给你的六位房间码，或直接打开好友发来的邀请链接。每个房间最多七人。</p>'+
+   '<label>房间码<input id="room" autocomplete="off" placeholder="六位房间码" maxlength="6" autocapitalize="characters" spellcheck="false"></label>',()=>{
+    const room=$('room').value.trim().toUpperCase()
+    if(!codeRE.test(room))return this.say('房间码应为六位大写字母或数字。')
+    this.startJourney(room)
    },'选择英雄')
-  $('nick').value=remember.nick||''
-  $('room').value=choice?.[2]||''
-  $('mode').value=choice?.[1]||(remember.trial?'trial':'adventure')
-  const who=this.vault.get('account')
-  $('acct').textContent=who?'账号  '+who:'还没有账号。注册后换电脑、换手机都能用用户名和密码登录。'
-  $('acct-go').textContent=who?'账号管理':'登录 / 注册'
-  $('acct-go').onclick=()=>this.account()
-  if(who)$('netdesc').textContent='进度保存在账号「'+who+'」中。'
-  else if(!this.vault.get('credential'))$('netdesc').textContent='首次进入后建议注册账号，避免清理浏览器后丢失进度。'
-  else $('netdesc').textContent='这台设备已记住联机进度。注册账号后即可在其他设备登录。'
-  if(location.protocol==='http:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
-   $('netdesc').textContent+=' 当前为明文局域网连接，仅在可信网络中使用。'
-  }
+  $('room').value=code
+ }
+ setAccount(name,key){
+  this.who=name||null
+  this.vault.put('account',this.who)
+  if(key!==undefined)this.vault.put('credential',key)
+ }
+ afterLogin(text){
+  this.closeModal()
+  if(this.invitation)this.joinRoom()
+  this.ui.notice(text)
  }
  async post(body){
   try{
@@ -116,19 +122,33 @@ export class Door {
   }catch{return {ok:false,error:'连不上游戏服务器，请检查网络。'}}
  }
  account(){
-  const who=this.vault.get('account')
-  if(who)return this.accountMenu(who)
+  if(this.who)return this.accountMenu(this.who)
   this.dialog('登录 / 注册',
-   '<p>用户名和密码可在任何设备登录同一份联机进度。注册会把<strong>这台设备当前的联机进度</strong>存进新账号。</p>'+
+   '<p>用同一个账号，换电脑、换手机都能继续同一份进度。</p>'+
    '<label>用户名<input id="acct-name" maxlength="16" autocomplete="username" spellcheck="false" placeholder="2–16 个汉字、字母或数字"></label>'+
    '<label>密码<input id="acct-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="至少 6 位"></label>'+
    '<button type="button" id="acct-new">注册新账号</button>'+
-   '<p>忘记密码无法找回，但仍可用「进度恢复密钥」恢复进度。</p>',
+   '<details><summary>忘记密码？用恢复密钥重设</summary>'+
+   '<label>进度恢复密钥<input id="acct-key" type="password" autocomplete="off" placeholder="LG- 开头，可在游戏内 P 队伍页查看"></label>'+
+   '<label>新密码<input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label>'+
+   '<button type="button" id="acct-reset">重设密码并登录</button></details>',
    ()=>this.signIn(),'登录')
   $('acct-new').onclick=()=>this.register()
+  $('acct-reset').onclick=()=>this.recover()
+ }
+ async recover(){
+  const key=$('acct-key').value.trim(),next=$('acct-next').value
+  if(!secretRE.test(key))return this.say('请粘贴完整的恢复密钥。')
+  if(next.length<6)return this.say('新密码至少 6 位。')
+  this.busy(true);this.say('正在重设…')
+  const r=await this.post({op:'recover',key,next})
+  this.busy(false)
+  if(!r.ok)return this.say(r.error)
+  this.setAccount(r.name,r.key)
+  this.afterLogin('密码已重设，欢迎回来，'+r.name+'。')
  }
  fields(){return {name:$('acct-name').value.trim(),pass:$('acct-pass').value}}
- busy(on){for(const id of ['accept','acct-new'])if($(id))$(id).disabled=on}
+ busy(on){for(const id of ['accept','acct-new','acct-reset'])if($(id))$(id).disabled=on}
  async register(){
   const {name,pass}=this.fields()
   if(name.length<2)return this.say('请输入用户名。')
@@ -138,8 +158,8 @@ export class Door {
   const r=await this.post({op:'register',name,pass,key})
   this.busy(false)
   if(!r.ok)return this.say(r.error)
-  this.vault.put('credential',key);this.vault.put('account',r.name)
-  this.closeModal();this.lobby();this.say('注册成功，已登录「'+r.name+'」。')
+  this.setAccount(r.name,key)
+  this.afterLogin('注册成功，已登录「'+r.name+'」')
  }
  async signIn(){
   const {name,pass}=this.fields()
@@ -150,8 +170,8 @@ export class Door {
   if(!r.ok)return this.say(r.error)
   const old=this.vault.get('credential')
   if(old&&old!==r.key)this.vault.put('credential.prev',old)
-  this.vault.put('credential',r.key);this.vault.put('account',r.name)
-  this.closeModal();this.lobby();this.say('欢迎回来，'+r.name+'。')
+  this.setAccount(r.name,r.key)
+  this.afterLogin('欢迎回来，'+r.name)
  }
  accountMenu(who){
   this.dialog('账号  '+who,
@@ -171,7 +191,7 @@ export class Door {
   $('acct-out').onclick=()=>{
    this.closeModal()
    this.ui.ask('退出登录？','这台设备将不再记住你的联机进度，之后可用用户名和密码重新登录。',()=>{
-    this.vault.put('credential',null);this.vault.put('account',null)
+    this.setAccount(null,null)
     this.ui.close();this.ui.notice('已退出账号')
    },'退出登录')
   }

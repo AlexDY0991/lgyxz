@@ -50,6 +50,7 @@ export class Accounts{
   this.now=now
   this.find=q('SELECT * FROM account WHERE name = ?')
   this.byOwner=q('SELECT display FROM account WHERE owner = ?')
+  this.findOwner=q('SELECT name,display FROM account WHERE owner = ?')
   this.insert=q('INSERT INTO account VALUES(?,?,?,?,?,?,?,?,?)')
   this.reseal=q('UPDATE account SET salt=?,iv=?,tag=?,box=?,seen=? WHERE name=?')
   this.touch=q('UPDATE account SET seen=? WHERE name=?')
@@ -87,6 +88,17 @@ export class Accounts{
     this.reseal.run(s.salt,s.iv,s.tag,s.box,this.now(),k)
    }else this.touch.run(this.now(),k)
    return {ok:true,name:row.display,key}
+  }
+  if(c.op==='recover'){
+   // The personal recovery key proves ownership; it resets the password.
+   if(typeof c.key!=='string'||!secretRE.test(c.key)){this.addrs.fail(addr);return no('恢复密钥不正确。')}
+   if(!passOk(c.next))return no('新密码需要 6–64 个字符。')
+   const row=this.findOwner.get(digest(c.key))
+   if(!row){this.addrs.fail(addr);return no('这个密钥没有绑定账号，可以直接注册。')}
+   const s=await seal(c.key,c.next)
+   this.reseal.run(s.salt,s.iv,s.tag,s.box,this.now(),row.name)
+   this.names.clear(row.name)
+   return {ok:true,name:row.display,key:c.key}
   }
   return no('未知操作。')
  }
