@@ -6,7 +6,7 @@ import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.j
 import {zones,regions,routes} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
-import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,active} from './loot.js'
+import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,active,questLines} from './loot.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -15,6 +15,10 @@ const copy=p=>({...p,...at(p)})
 const seconds=t=>Math.ceil(Math.max(0,t))+' 秒'
 const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃'}
 const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE']}
+// What a dungeon floor asks, said once on arrival.
+const briefs={9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
+ 11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
+ 12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙'}
 const trialKeys=['H01Q','H02Q','H03Q','H04Q','H05Q','H06Q','H07Q']
 const placeText=z=>zones[z]?.name
 export class Journey extends Encounters {
@@ -60,6 +64,7 @@ export class Journey extends Encounters {
    if(this.z.region==='M1')p.insulated=true
   }
   if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往旧驿道。')
+  if(this.z.dungeon&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
   if(!this.z.dungeon){
    p.data.pos={zone:this.z.id,...at(p)};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
@@ -546,6 +551,22 @@ export class Journey extends Encounters {
  }
 
  goal(p){
+  const r=this.task(p)
+  if(r&&!r.step)r.step=this.stage(p)
+  return r
+ }
+ /** The small line under the objective: which step of the story, or which
+  * floor of which dungeon, the player is on. */
+ stage(p){
+  const z=this.z
+  if(z.dungeon){
+   const floors=routes[z.region].length
+   return '副本「'+regions[z.region].name+'」  第 '+(z.index+1)+' / '+floors+' 层'
+  }
+  const i=questLines.findIndex((_,j)=>!completed(p,j))
+  return i<0?'主线已完成  ·  可自由历练、组队挑战团队副本':'主线 '+(i+1)+' / 7  ·  '+questLines[i]
+ }
+ task(p){
   const z=this.z.id
   const g=(title,hint,obj=null,zone=z)=>{
    const a=typeof obj==='string'?this.point(obj):obj
@@ -554,76 +575,83 @@ export class Journey extends Encounters {
   const target=(key,label,hint)=>{
    const a=this.mobs.find(v=>live(v)&&v.group===key)
    const b=this.z.packs.find(t=>t.id===key)
-   return g(label,a?hint:'稍候可再次挑战',a||b)
+   return g(label,a?hint:'它们已被击退，稍后会再出现',a||b)
   }
-  const travel=(key,z2,txt)=>g(txt||'前往'+placeText(z2),'按 M 选择目的地',key,z2)
-  if(this.clear)return g('钟片归位','查看战利品，或按 M 选择下段旅途')
-  if(this.reviveAt)return g('退回检查点',seconds(this.reviveAt-this.t))
+  // With a gate here, the marker shows it; otherwise the map takes you there.
+  const travel=(key,z2,txt)=>g(txt||'前往'+placeText(z2),key?'走到金色标记的路口，按 F 通过':'按 M 打开地图，选择'+placeText(z2),key,z2)
+  if(this.clear)return g('本层已通关','拾取战利品，按 M 选择下一段旅程')
+  if(this.reviveAt)return g('全队倒下，退回检查点',seconds(this.reviveAt-this.t)+'后重来')
   if(p.dead){
-   if(!this.z.dungeon)return g('暂时倒下','按 F 回到入口')
-   return g('暂时倒下',this.z.party?'等待队友在附近按 F 救援':'按 F 原地复苏')
+   if(!this.z.dungeon)return g('你倒下了','按 F 回到入口复活')
+   return g('你倒下了',this.z.party?'等队友靠近按 F 救你':'按 F 原地复活')
   }
   if(this.bossActive){
    const mark=this.points.find(q=>q.mark>this.t&&(!q.owner||q.owner===p.id))
-   return g(this.boss.name,this.advice||'留意地上的预警和读条',mark||this.boss)
+   return g('击败 '+this.boss.name,this.advice||'躲开地上的橙红预警，打断青色读条',mark||this.boss)
   }
   if(this.event){
    const v=this.event
-   return g(v.id.startsWith('bell')?'修复风铃':'封住星隙','守在标记旁 · '+seconds(v.until-this.t),v.id)
+   return g(v.id.startsWith('bell')?'守住风铃':'守住星隙','站在标记旁别离开  ·  还剩 '+seconds(v.until-this.t),v.id)
   }
   if(this.star){
    const s=this.star
-   return dst(this.point(s.to),s)<23?g('点亮下一盏星灯','靠近灯座按 F',s.to):g('护送星灯','跟紧星灯，沿途清理镜仆',s)
+   return dst(this.point(s.to),s)<23?g('点亮下一盏星灯','走到灯座旁按 F',s.to):g('护送星灯','跟紧星灯，打倒路上的镜仆',s)
   }
   if(this.z.dungeon){
    if(this.z.center){
-    for(let key of ['foyer','lair','curtain'])if(this.groupAlive(key))return target(key,'击退守卫','最后一处关隘')
-    return g('深入'+this.z.name,'按 F 唤醒'+beastName(this.z.id),'boss')
+    const guards=this.mobs.filter(v=>live(v)&&['foyer','lair','curtain'].includes(v.group))
+    if(guards.length)return g('清理首领前的守卫','还剩 '+guards.length+' 只  ·  清完才能唤醒首领',guards[0])
+    return g('挑战首领：'+beastName(this.z.id),'到中央标记处按 F 唤醒，准备好再开打','boss')
    }
-   if(this.ready())return g(this.point('exit').name,'前往入口按 F','exit')
+   if(this.ready())return g('本层完成：'+this.point('exit').name,'走到出口按 F，进入下一层','exit')
    const order={9:['knotL','root','knotR'],10:['folioW','folioE','mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}[z]
    let next=order.find(k=>!this.flags[k])
    if(this.sync&&this.sync.end>this.t&&this.sync.who!==p.id)next=this.sync.id==='altarN'?'altarE':'altarN'
-   if(next==='mirror')return g('找出真镜','选最先闪光的镜子 · 2 使用墨水',this.reveal>this.t?this.correct:'mirror2')
-   if(next==='root'&&this.groupAlive('guard'))return target('guard','破开树根','引领主撞根，或击败它')
-   const count=order.filter(k=>this.flags[k]).length
-   return g(this.point(next).name+'  '+count+' / '+order.length,
-    this.sync?.end>this.t?'两人同时点坛 · '+seconds(this.sync.end-this.t):
-    next==='root'?'按 F 破除封印':z===13?'消灭镜仆，按 F 校准':'清除守卫后按 F',next)
+   const count=order.filter(k=>this.flags[k]).length,tally='  '+count+' / '+order.length
+   if(next==='mirror')return g('找出真镜'+tally,'记住最先闪光的镜子，靠近按 F  ·  按 2 用墨水',this.reveal>this.t?this.correct:'mirror2')
+   if(next==='root'&&this.groupAlive('guard'))return target('guard','破开树根'+tally,'引领主冲锋撞树根，或直接击败它')
+   const verb={knotL:'解开',knotR:'解开',folioW:'取回',folioE:'取回',soundW:'敲响',soundE:'敲响',seat:'唤醒',gear:'启动',sunW:'收集',sunE:'收集',altarW:'点燃',altarN:'点燃',altarE:'点燃'}[next]||''
+   const name=next==='root'?'破除树根封印':verb+this.point(next).name
+   return g(name+tally,
+    this.sync?.end>this.t?'两人分头，同时按下两座日坛  ·  '+seconds(this.sync.end-this.t):
+    next==='root'?'靠近树根按 F':z===13?'先消灭镜仆，再靠近按 F 校准':'先打倒附近的守卫，再靠近按 F',next)
   }
   if(!completed(p,0)){
-   if(z===8)return g('出发前的演练','靠近北边的演武场按 F','spar')
+   if(z===8)return g('到演武场试招','港口西北角，打一下训练木桩','spar')
    if(z!==1)return travel(null,1)
-   if(this.groupAlive('first'))return target('first','穿过旧驿道','向东北，击退两只苔团')
-   return target('bridge','渡过石桥','在桥边完成一场战斗')
+   if(this.groupAlive('first'))return target('first','击退苔团','沿路往东北走，打倒 2 只苔团')
+   return target('bridge','清理石桥','到东边的石桥，打赢一场战斗')
   }
   if(!completed(p,1)){
-   if(z!==2)return travel(z===1?'meadow':null,2,'穿过礼拜堂')
-   const b=oneOf(p,['bell1','bell2','bell3'])
-   if(b)return g(this.point(b).name,'按 F 守铃 · 已修 '+(Number(b.slice(-1))-1)+' / 3',b)
-   if(!flag(p,'iron'))return target('crab','寻回铁甲的记忆','击败铁背蟹，学会回壳')
-   if(!flag(p,'wind'))return target('wind','追猎鸣风鹿','诱导冲锋撞墙')
+   if(z!==2)return travel(z===1?'meadow':null,2)
+   const bells=['bell1','bell2','bell3'],b=oneOf(p,bells)
+   if(b){
+    const done=bells.filter(k=>flag(p,k)).length,[head,where]=this.point(b).name.split(' · ')
+    return g('修复'+head+(where?'（'+where+'）':'')+'  '+done+' / 3','走到铃旁按 F，守住它直到修好',b)
+   }
+   if(!flag(p,'iron'))return target('crab','击败铁背蟹','它缩进壳里时打不动，等它出壳再打')
+   if(!flag(p,'wind'))return target('wind','击败鸣风鹿','引它冲锋撞上墙会晕住，趁机输出')
   }
-  if(!completed(p,2))return travel(z===2?'root':null,9,'进入棘冠兽穴')
+  if(!completed(p,2))return travel(z===2?'root':null,9,'通关副本：棘冠兽穴')
   if(!completed(p,3)){
-   if(z!==5)return travel(z===2?'sea':null,5,'前往坠星海崖')
-   if(!flag(p,'light3'))return g('让星灯上路','靠近灯座按 F','light1')
-   return target('wing','裂晶的尖啸','击败碎晶翼兽')
+   if(z!==5)return travel(z===2?'sea':null,5)
+   if(!flag(p,'light3'))return g('点亮海门的星灯','走到灯座旁按 F，然后护送它','light1')
+   return target('wing','击败碎晶翼兽','在金色标记处，先清小怪再集中打它')
   }
-  if(!completed(p,4))return travel(z===5?'archive':null,10,'潜入倒影书库')
+  if(!completed(p,4))return travel(z===5?'archive':null,10,'通关副本：倒影书库')
   if(!completed(p,5)){
    if(z!==5)return travel(null,5)
    const r=oneOf(p,['rift1','rift2'])
-   if(r)return g('封住星隙','清除附近威胁，按 F 启动',r)
+   if(r)return g('封住'+this.point(r).name+'  '+['rift1','rift2'].filter(k=>flag(p,k)).length+' / 2','打倒附近的怪，再靠近按 F 启动',r)
   }
   if(!completed(p,6)){
-   if(z!==8)return travel(null,8,'回港交付钟片')
-   return g('留住第十三响','按 K 装一招外来技能，去演武场按 F','spar')
+   if(z!==8)return travel(null,8,'回云冠港交付钟片')
+   return g('装上一招外来技能','按 K 换上新招式，再到演武场按 F','spar')
   }
-  if(z===8)return g('云冠港集结','M 打开地图 · P 召集同伴','pier')
-  if(z===1)return g('路上拾遗','穿过礼拜堂，或按 M 自由旅行','meadow')
-  if(z===2)return g('牧野巡游','重复守铃，或挑战鸣风鹿','bell2')
-  return g('负钟巨鲸','按 F 敲响海崖中央的大钟','whale')
+  if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
+  if(z===1)return g('自由历练','可以刷怪、找遗箱，或按 M 去别处','meadow')
+  if(z===2)return g('牧野巡游','可以重复守铃，或再挑战鸣风鹿','bell2')
+  return g('召来负钟巨鲸','到海崖中央的大钟旁按 F','whale')
  }
  botInput(p,dt){
   const chief=this.players.find(q=>!q.bot&&live(q))||this.players.find(q=>!q.bot)||p

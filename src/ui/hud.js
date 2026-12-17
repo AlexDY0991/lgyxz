@@ -213,11 +213,12 @@ export class HUD extends Atlas {
   this.text(zone.name,35,39,22.5,ivory,'left',serif,600,2.8,320,true)
   const goal=f.objective
   if(!b&&goal){
-   const on=this.action('objective','指引目标',26,59,301,59,()=>this.app.track())
+   const on=this.action('objective','指引目标',26,59,301,goal.step?82:59,()=>this.app.track())
    line(g,[34,61,265,61],horiz(g,34,231,'#e7c487b6','#96745100'),.91)
    lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
    this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
    this.text(goal.hint,56,106,13.56,'#d3cdc1','left',ui,400,.2,284,true)
+   if(goal.step)this.text(goal.step,41,131,12.2,'#b79c76','left',ui,400,.2,300,true)
   }
   if(b){
    const x=w*.5,ww=431,l=x-ww/2

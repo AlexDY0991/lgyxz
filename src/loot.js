@@ -7,6 +7,8 @@ import {heroes,skills,named,learned,items,qualities,slotstats,upgrade,affix,clam
 import spec from './design.json' with {type:'json'}
 export const cap=19000
 export const mainQuest=spec.xp
+/** What each step of the main story asks, in plain words (tracker and journal). */
+export const questLines=['熟悉战斗：到演武场试招，或去旧驿道打一场','修好逆风磨坊的三座风铃，击败铁背蟹和鸣风鹿','通关副本「棘冠兽穴」','在坠星海崖点亮星灯，击败碎晶翼兽','通关副本「倒影书库」','封住坠星海崖的两处星隙','回云冠港，装上一招外来技能并到演武场试用']
 export const required=n=>50*n*(n-1)
 export const level=p=>Math.min(20,Math.floor((1+Math.sqrt(1+.08*p.xp))*.5))
 export const ranks=['练习','精良','史诗','传说','圣物']

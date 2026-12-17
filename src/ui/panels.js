@@ -4,7 +4,7 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,items,named,qualities,upgrade,slotstats,affix} from '../core.js'
-import {level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest} from '../loot.js'
+import {level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
@@ -316,7 +316,7 @@ export class Panels extends Sheets {
   }else if(t===2){
    this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–20 级')
    const goals=['冷杉旧驿道','逆风磨坊','棘冠兽穴','坠星海崖','倒影书库','坠星海崖','云冠港']
-   const text=['击退两只苔团，或到云冠港演武场练习','守住三座风铃，击败铁背蟹和鸣风鹿','破开树根封印，挑战荆冠鹿王','护送星灯到第三座灯台，击败碎晶翼兽','找到真镜，击败无面馆长','在西侧与北侧封住两处星隙','装配一招传承技能，去演武场按 F']
+   const text=questLines
    for(let [j,q] of mainQuest.entries()){
     const yy=y+224+j*48,done=p?.quest&(1<<j)
     if(done)mark(g,'check',a+11,yy,19,jade,2.23)
