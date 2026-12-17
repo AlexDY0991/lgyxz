@@ -1,0 +1,71 @@
+/** Account endpoint against a real local room server and a temporary database. */
+import {startHost} from '../server.mjs'
+import {createSecret} from '../src/saves.js'
+import {strict as assert} from 'node:assert'
+import {tmpdir} from 'node:os'
+import path from 'node:path'
+import fs from 'node:fs'
+import {DatabaseSync} from 'node:sqlite'
+
+const dir=fs.mkdtempSync(path.join(tmpdir(),'longge-acct-'))
+const file=path.join(dir,'c.sqlite')
+let host=await startHost({port:0,file})
+const call=async(body,headers={})=>{
+ const r=await fetch(host.url+'/account',{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)})
+ return {status:r.status,...await r.json()}
+}
+try{
+ const key=createSecret(),other=createSecret()
+ let r=await call({op:'register',name:'龙哥',pass:'chime13',key})
+ assert.ok(r.ok,r.error);assert.equal(r.name,'龙哥')
+ r=await call({op:'register',name:'龙哥',pass:'another1',key:other})
+ assert.ok(!r.ok&&/已被使用/.test(r.error),'duplicate name')
+ r=await call({op:'register',name:'Longge2',pass:'another1',key})
+ assert.ok(!r.ok&&/已绑定/.test(r.error),'key bound twice')
+ r=await call({op:'register',name:'x',pass:'another1',key:other})
+ assert.ok(!r.ok,'short name')
+ r=await call({op:'register',name:'Abc_1',pass:'12345',key:other})
+ assert.ok(!r.ok,'short password')
+ r=await call({op:'register',name:'Abc_1',pass:'123456',key:'nope'})
+ assert.ok(!r.ok,'bad key')
+
+ r=await call({op:'login',name:'龙哥',pass:'chime13'})
+ assert.ok(r.ok);assert.equal(r.key,key)
+ r=await call({op:'login',name:'龙哥',pass:'wrong-pass'})
+ assert.ok(!r.ok&&r.key===undefined)
+
+ // Names are case-insensitive for lookup; display keeps the original.
+ r=await call({op:'register',name:'Zhuo',pass:'abcdef',key:other})
+ assert.ok(r.ok)
+ r=await call({op:'login',name:'zHUO',pass:'abcdef'})
+ assert.ok(r.ok&&r.name==='Zhuo'&&r.key===other)
+
+ r=await call({op:'password',name:'zhuo',pass:'abcdef',next:'ghijkl'})
+ assert.ok(r.ok)
+ assert.ok(!(await call({op:'login',name:'zhuo',pass:'abcdef'})).ok,'old password rejected')
+ assert.ok((await call({op:'login',name:'zhuo',pass:'ghijkl'})).key===other,'new password works')
+
+ // Cross-site requests are refused.
+ r=await call({op:'login',name:'zhuo',pass:'ghijkl'},{Origin:'https://evil.example'})
+ assert.equal(r.status,403)
+
+ // Repeated failures lock the name for a while, even with the right password.
+ for(let i=0;i<8;i++)await call({op:'login',name:'龙哥',pass:'badpass'+i})
+ r=await call({op:'login',name:'龙哥',pass:'chime13'})
+ assert.ok(!r.ok&&/次数过多/.test(r.error),'name locked')
+
+ // The secret is never stored in clear text.
+ await host.close()
+ const raw=fs.readFileSync(file).toString('latin1')+(fs.existsSync(file+'-wal')?fs.readFileSync(file+'-wal').toString('latin1'):'')
+ assert.ok(!raw.includes(key)&&!raw.includes(other),'secret not stored in clear')
+ const db=new DatabaseSync(file);assert.equal(db.prepare('SELECT count(*) n FROM account').get().n,2);db.close()
+
+ // Accounts survive a restart.
+ host=await startHost({port:0,file})
+ r=await call({op:'login',name:'Zhuo',pass:'ghijkl'})
+ assert.ok(r.ok&&r.key===other)
+ console.log('Accounts: register, login, password change, limits, origin check and restart PASS')
+}finally{
+ await host.close().catch(()=>{})
+ fs.rmSync(dir,{recursive:true,force:true})
+}

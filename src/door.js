@@ -76,7 +76,8 @@ export class Door {
   }
   const choice=this.invitation,remember=this.vault.get('last')||{}
   this.dialog('好友联机',
-   '<p>无需注册或登录，进度自动绑定当前浏览器。每个房间最多七人。满级试炼与 1 级冒险进度分开保存。</p>'+
+   '<div class="rows" id="acct-row"><p id="acct"></p><button type="button" id="acct-go"></button></div>'+
+   '<p>每个房间最多七人。满级试炼与 1 级冒险进度分开保存。</p>'+
    '<div class="rows"><label>称呼（可留空）<input type="text" id="nick" placeholder="默认使用英雄名" maxlength="9"></label>'+
    '<label>进度<select id="mode"><option value="adventure">冒险 · 1 级起</option><option value="trial">试炼 · 20 级起</option></select></label></div>'+
    '<label>好友房间码<input id="room" autocomplete="off" placeholder="留空新建，或输入六位房间码" maxlength="6" autocapitalize="characters" spellcheck="false"></label>'+
@@ -87,6 +88,8 @@ export class Door {
     if(room&&!codeRE.test(room))return this.say('房间码应为六位大写字母或数字。')
     if(other&&!secretRE.test(other))return this.say('请检查完整的个人密钥。')
     const key=other||this.vault.get('credential')||createSecret()
+    // A pasted recovery key may belong to a different account than the one shown.
+    if(other&&other!==this.vault.get('credential'))this.vault.put('account',null)
     this.connection={room,trial,nick,key,restore:!!other}
     this.closeModal()
     if(this.world)this.home()
@@ -95,10 +98,82 @@ export class Door {
   $('nick').value=remember.nick||''
   $('room').value=choice?.[2]||''
   $('mode').value=choice?.[1]||(remember.trial?'trial':'adventure')
-  if(!this.vault.get('credential'))$('netdesc').textContent='首次创建角色后，请在 P 队伍页单独保管密钥。'
-  else $('netdesc').textContent='这台设备已记住个人密钥。已有角色将沿用等级和装备。'
+  const who=this.vault.get('account')
+  $('acct').textContent=who?'账号  '+who:'还没有账号。注册后换电脑、换手机都能用用户名和密码登录。'
+  $('acct-go').textContent=who?'账号管理':'登录 / 注册'
+  $('acct-go').onclick=()=>this.account()
+  if(who)$('netdesc').textContent='进度保存在账号「'+who+'」中。'
+  else if(!this.vault.get('credential'))$('netdesc').textContent='首次进入后建议注册账号，避免清理浏览器后丢失进度。'
+  else $('netdesc').textContent='这台设备已记住联机进度。注册账号后即可在其他设备登录。'
   if(location.protocol==='http:'&&!['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
    $('netdesc').textContent+=' 当前为明文局域网连接，仅在可信网络中使用。'
+  }
+ }
+ async post(body){
+  try{
+   const r=await fetch('/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+   return await r.json()
+  }catch{return {ok:false,error:'连不上游戏服务器，请检查网络。'}}
+ }
+ account(){
+  const who=this.vault.get('account')
+  if(who)return this.accountMenu(who)
+  this.dialog('登录 / 注册',
+   '<p>用户名和密码可在任何设备登录同一份联机进度。注册会把<strong>这台设备当前的联机进度</strong>存进新账号。</p>'+
+   '<label>用户名<input id="acct-name" maxlength="16" autocomplete="username" spellcheck="false" placeholder="2–16 个汉字、字母或数字"></label>'+
+   '<label>密码<input id="acct-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="至少 6 位"></label>'+
+   '<button type="button" id="acct-new">注册新账号</button>'+
+   '<p>忘记密码无法找回，但仍可用「进度恢复密钥」恢复进度。</p>',
+   ()=>this.signIn(),'登录')
+  $('acct-new').onclick=()=>this.register()
+ }
+ fields(){return {name:$('acct-name').value.trim(),pass:$('acct-pass').value}}
+ busy(on){for(const id of ['accept','acct-new'])if($(id))$(id).disabled=on}
+ async register(){
+  const {name,pass}=this.fields()
+  if(name.length<2)return this.say('请输入用户名。')
+  if(pass.length<6)return this.say('密码至少 6 位。')
+  const key=this.vault.get('credential')||createSecret()
+  this.busy(true);this.say('正在注册…')
+  const r=await this.post({op:'register',name,pass,key})
+  this.busy(false)
+  if(!r.ok)return this.say(r.error)
+  this.vault.put('credential',key);this.vault.put('account',r.name)
+  this.closeModal();this.lobby();this.say('注册成功，已登录「'+r.name+'」。')
+ }
+ async signIn(){
+  const {name,pass}=this.fields()
+  if(!name||!pass)return this.say('请输入用户名和密码。')
+  this.busy(true);this.say('正在登录…')
+  const r=await this.post({op:'login',name,pass})
+  this.busy(false)
+  if(!r.ok)return this.say(r.error)
+  const old=this.vault.get('credential')
+  if(old&&old!==r.key)this.vault.put('credential.prev',old)
+  this.vault.put('credential',r.key);this.vault.put('account',r.name)
+  this.closeModal();this.lobby();this.say('欢迎回来，'+r.name+'。')
+ }
+ accountMenu(who){
+  this.dialog('账号  '+who,
+   '<p>修改密码需要先输入当前密码。</p>'+
+   '<label>当前密码<input id="acct-pass" type="password" maxlength="64" autocomplete="current-password"></label>'+
+   '<label>新密码<input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label>'+
+   '<button type="button" id="acct-out">在这台设备上退出登录</button>',
+   async()=>{
+    const pass=$('acct-pass').value,next=$('acct-next').value
+    if(next.length<6)return this.say('新密码至少 6 位。')
+    this.busy(true);this.say('正在修改…')
+    const r=await this.post({op:'password',name:who,pass,next})
+    this.busy(false)
+    if(!r.ok)return this.say(r.error)
+    this.say('密码已修改。')
+   },'修改密码')
+  $('acct-out').onclick=()=>{
+   this.closeModal()
+   this.ui.ask('退出登录？','这台设备将不再记住你的联机进度，之后可用用户名和密码重新登录。',()=>{
+    this.vault.put('credential',null);this.vault.put('account',null)
+    this.ui.close();this.ui.notice('已退出账号')
+   },'退出登录')
   }
  }
  accountKey(){

@@ -13,6 +13,7 @@ import {WebSocketServer,WebSocket} from 'ws'
 import {Game,frameDt} from './src/game.js'
 import {Records,userId} from './src/records.js'
 import {codeRE,secretRE} from './src/saves.js'
+import {Accounts,callerOf} from './src/accounts.js'
 const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
 const assets=resolve(root,'public'),build=resolve(root,'build')
@@ -71,7 +72,27 @@ export async function startHost(opts={}){
  const file=opts.file||mode.GAME_DB||resolve(root,'state','campaign.sqlite')
  const slots=Number(opts.slots||mode.GAME_ROOMS||24)
  const db=new Records(file),rooms=new Map(),members=new Map()
- const web=createServer(publicFile)
+ const accounts=new Accounts(db.db)
+ const accountRoute=(req,res)=>{
+  const reply=(code,obj)=>{
+   res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store')
+   res.end(JSON.stringify(obj))
+  }
+  if(!checkOrigin(req,origin)||!String(req.headers['content-type']||'').startsWith('application/json'))return reply(403,{ok:false,error:'来源不被允许。'})
+  let size=0,chunks=[]
+  req.on('data',b=>{size+=b.length;if(size>2048){reply(413,{ok:false,error:'请求过大。'});req.destroy()}else chunks.push(b)})
+  req.on('end',async()=>{
+   if(size>2048)return
+   let c
+   try{c=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return reply(400,{ok:false,error:'请求格式不对。'})}
+   try{reply(200,await accounts.handle(c,callerOf(req)))}
+   catch(e){console.error('Account request failed',e.message);reply(500,{ok:false,error:'服务器暂时无法处理，请稍后再试。'})}
+  })
+ }
+ const web=createServer((req,res)=>{
+  if(req.url==='/account'&&req.method==='POST')return accountRoute(req,res)
+  publicFile(req,res)
+ })
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:{
   threshold:740,serverNoContextTakeover:true,clientNoContextTakeover:true,concurrencyLimit:4,zlibDeflateOptions:{level:3}
  }})

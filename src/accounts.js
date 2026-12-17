@@ -1,0 +1,103 @@
+/** Name + password accounts for the room host.
+ *
+ * Progress is still keyed by the personal LG- secret. An account stores that
+ * secret sealed with AES-256-GCM under a key derived from the password
+ * (scrypt), so the database alone never reveals a usable credential and a
+ * wrong password simply fails to open the box. Signing in returns the secret
+ * to the browser, which then joins rooms exactly as before.
+ */
+import {scrypt,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
+import {secretRE} from './saves.js'
+import {digest} from './records.js'
+
+const nameRE=/^[\p{L}\p{N}_]{2,16}$/u
+export const cleanName=s=>typeof s==='string'?s.normalize('NFKC').trim():''
+const nameKey=s=>cleanName(s).toLowerCase()
+const passOk=p=>typeof p==='string'&&p.length>=6&&p.length<=64
+const derive=(pass,salt)=>new Promise((yes,no)=>scrypt(pass,salt,32,{N:16384,r:8,p:1,maxmem:64*1024*1024},(e,k)=>e?no(e):yes(k)))
+
+async function seal(secret,pass){
+ const salt=randomBytes(16),iv=randomBytes(12),key=await derive(pass,salt)
+ const c=createCipheriv('aes-256-gcm',key,iv)
+ const box=Buffer.concat([c.update(secret,'utf8'),c.final()])
+ return {salt,iv,tag:c.getAuthTag(),box}
+}
+async function open(row,pass){
+ const key=await derive(pass,row.salt)
+ try{
+  const d=createDecipheriv('aes-256-gcm',key,row.iv);d.setAuthTag(row.tag)
+  return Buffer.concat([d.update(row.box),d.final()]).toString('utf8')
+ }catch{return null}
+}
+
+/** Failed attempts per name and per address, forgotten after ten minutes. */
+class Limiter{
+ constructor(max,ms=600000,now=Date.now){this.max=max;this.ms=ms;this.now=now;this.map=new Map()}
+ blocked(k){const e=this.map.get(k);if(!e)return false;if(this.now()-e.t>this.ms){this.map.delete(k);return false}return e.n>=this.max}
+ fail(k){const e=this.map.get(k);if(!e||this.now()-e.t>this.ms)this.map.set(k,{n:1,t:this.now()});else e.n++
+  if(this.map.size>20000)this.map.clear()}
+ clear(k){this.map.delete(k)}
+}
+
+export class Accounts{
+ constructor(db,now=Date.now){
+  db.exec(`CREATE TABLE IF NOT EXISTS account(
+   name TEXT PRIMARY KEY, display TEXT NOT NULL, owner TEXT NOT NULL UNIQUE,
+   salt BLOB NOT NULL, iv BLOB NOT NULL, tag BLOB NOT NULL, box BLOB NOT NULL,
+   created INTEGER NOT NULL, seen INTEGER NOT NULL
+  ) STRICT;`)
+  const q=sql=>db.prepare(sql)
+  this.now=now
+  this.find=q('SELECT * FROM account WHERE name = ?')
+  this.byOwner=q('SELECT display FROM account WHERE owner = ?')
+  this.insert=q('INSERT INTO account VALUES(?,?,?,?,?,?,?,?,?)')
+  this.reseal=q('UPDATE account SET salt=?,iv=?,tag=?,box=?,seen=? WHERE name=?')
+  this.touch=q('UPDATE account SET seen=? WHERE name=?')
+  this.names=new Limiter(8,600000,now);this.addrs=new Limiter(40,600000,now)
+ }
+ /** Handles one request body; returns {ok,...} or {ok:false,error}. */
+ async handle(c,addr){
+  const no=error=>({ok:false,error})
+  if(!c||typeof c!=='object')return no('请求格式不对。')
+  const name=cleanName(c.name),k=nameKey(c.name)
+  if(this.addrs.blocked(addr))return no('尝试次数过多，请十分钟后再试。')
+  if(c.op==='register'){
+   if(!nameRE.test(name))return no('用户名为 2–16 个汉字、字母、数字或下划线。')
+   if(!passOk(c.pass))return no('密码需要 6–64 个字符。')
+   if(typeof c.key!=='string'||!secretRE.test(c.key))return no('缺少有效的进度密钥。')
+   if(this.find.get(k))return no('这个用户名已被使用。')
+   const bound=this.byOwner.get(digest(c.key))
+   if(bound)return no('这份进度已绑定账号「'+bound.display+'」，请直接登录。')
+   const s=await seal(c.key,c.pass)
+   if(this.find.get(k))return no('这个用户名已被使用。')
+   const t=this.now()
+   this.insert.run(k,name,digest(c.key),s.salt,s.iv,s.tag,s.box,t,t)
+   return {ok:true,name}
+  }
+  if(c.op==='login'||c.op==='password'){
+   if(!name||!passOk(c.pass))return no('用户名或密码不正确。')
+   if(this.names.blocked(k))return no('这个账号尝试次数过多，请十分钟后再试。')
+   const row=this.find.get(k)
+   const key=row?await open(row,c.pass):null
+   if(!key){this.names.fail(k);this.addrs.fail(addr);return no('用户名或密码不正确。')}
+   this.names.clear(k)
+   if(c.op==='password'){
+    if(!passOk(c.next))return no('新密码需要 6–64 个字符。')
+    const s=await seal(key,c.next)
+    this.reseal.run(s.salt,s.iv,s.tag,s.box,this.now(),k)
+   }else this.touch.run(this.now(),k)
+   return {ok:true,name:row.display,key}
+  }
+  return no('未知操作。')
+ }
+}
+
+/** Address of the caller: the proxy's last X-Forwarded-For hop when the
+ * connection comes from a local reverse proxy, otherwise the socket peer. */
+export function callerOf(req){
+ const peer=req.socket.remoteAddress||''
+ const local=peer==='127.0.0.1'||peer==='::1'||peer==='::ffff:127.0.0.1'
+ const fwd=req.headers['x-forwarded-for']
+ if(local&&typeof fwd==='string'&&fwd)return fwd.split(',').at(-1).trim()
+ return peer
+}
