@@ -202,7 +202,7 @@ export class Combat {
    v.tags.set(p.id,this.t)
   }
   const a=dir(p,v)
-  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
+  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,hero:p.player?p.hero:undefined,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
   // Direct hits shove ordinary foes back a little; elites barely, bosses not
   // at all, and nothing is moved out of its own wind-up.
   if(direct&&!v.boss&&!v.dummy&&!v.cast&&!v.dash&&v.hp>0){

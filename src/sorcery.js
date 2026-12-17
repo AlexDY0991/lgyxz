@@ -3,6 +3,7 @@
  * strike shape, timing and endpoints. Art has no access to saves or hit tests.
  * A stroke is a translucent ink wash with a separate hot leading edge.
  */
+import { decal, painted, preloadDecals } from './decals.js'
 import {plume} from './spindrift.js'
 import {S,U,clamp,lerp,seedRng} from './core.js'
 import {tau,PI,sin,cos,px,out,wrap,makeCanvas,glowAt as light,shade as col,line,path,arc,star,poly,dot} from './ink.js'
@@ -636,7 +637,7 @@ function summon(g,e,P,t,k,x,y,floor,low){
  }
  if(atTarget)g.translate(x,y)
  switch(id){
- case 'H01R':dragon(g,t,k,low);break
+ case 'H01R':if(!painted('fxwings'))dragon(g,t,k,low);break
  case 'H01W':case 'H03W':case 'F01':{
   fade(g,life)
   if(id!=='F01')g.translate(14*cos(a),14*S*sin(a))
@@ -752,6 +753,7 @@ function paint(g,e,vis,floor,low){
  const ally=!!e.source&&e.source!==vis.me?.id
  shift(g,u,v,h)
  g.globalAlpha=(ally?low?.31:.53:1)*(vis.reduced?.72:1)*(vis.frame.threats?.length&&!floor?.84:1)
+ decal(g,e,k,t,x,y,floor)
  switch(e.type){
  case 'cast':summon(g,e,P,t,k,x,y,floor,low);break
  case 'hit':
@@ -775,7 +777,7 @@ function paint(g,e,vis,floor,low){
  g.restore()
 }
 export class SpellLayer{
- constructor(){this.fx=[];this.serial=0}
+ constructor(){this.fx=[];this.serial=0;preloadDecals()}
  clear(){this.fx.length=0}
  add(e){
   const life=lifespan(e)
