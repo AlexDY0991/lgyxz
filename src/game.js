@@ -20,6 +20,7 @@ const packUnit=(u,t)=>{
  if(u.scale)v.scale=u.scale
  if(u.boss)v.boss=true
  if(u.elite)v.elite=true
+ if(u.chief)v.chief=true
  if(u.aggro)v.aggressive=true
  if(u.dummy)v.dummy=true
  if(u.dead)v.dead=true

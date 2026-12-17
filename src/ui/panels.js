@@ -185,8 +185,8 @@ export class Panels extends Sheets {
    this.button('room','前往好友联机',a,y+600,206,41,()=>this.app.lobby(),true)
    this.text('离开本地前自动保存进度',a+508,y+621,13.4,dim,'right')
   }
-  const id=group?.id||this.partyAt||11,idx=id===11?2:3,d=dungeons[idx],ready=group?.ready.includes(f.id)
-  this.tabRow(['逆潮钟庭','黑日王座'],idx-2,b,y+99,l,j=>{if(!group)this.partyAt=j+11;else this.notice('请先结束已有集结')},'party')
+  const id=group?.id||this.partyAt||routes.M1[0],idx=id===routes.M1[0]?2:3,d=dungeons[idx],ready=group?.ready.includes(f.id)
+  this.tabRow(['逆潮钟庭','黑日王座'],idx-2,b,y+99,l,j=>{if(!group)this.partyAt=routes[j?'M2':'M1'][0];else this.notice('请先结束已有集结')},'party')
   this.image('map'+code(idx===2?3:7),b,y+155,l,162,'cover',.5,.41)
   this.rect(b,y+155,l,162,vert(this.g,y+155,162,'#17161900','#0c0c1166','#08080bec'))
   this.text(d.boss,b+19,y+280,22,ivory,'left',serif,600,2)

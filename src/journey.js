@@ -16,7 +16,9 @@ const seconds=t=>Math.ceil(Math.max(0,t))+' 秒'
 const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃'}
 const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE']}
 // What a dungeon floor asks, said once on arrival.
-const briefs={9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
+const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的路就会打开',21:'沿兽径一路清过去，打倒惊角鹿首，前往兽王巢',22:'清空回廊，打倒典狱书灵，再登上覆页阶梯',23:'清空阅览室，打倒溺页咏者，前往藏书中庭',
+ 24:'清空前庭，打倒锈锚监工，前往淹没的引水桥',25:'清空熔间，打倒熔钟匠，进入逆潮大殿',26:'穿过龙冢，打倒骨翼守墓者，进入龙骨裂隙',27:'清空前厅，打倒黑日祭司，登上王座阶梯',
+ 9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
  12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙'}
 const trialKeys=['H01Q','H02Q','H03Q','H04Q','H05Q','H06Q','H07Q']
@@ -141,6 +143,7 @@ export class Journey extends Encounters {
    const q=closest(this.players,e,Infinity,v=>v.extra===0)
    if(q){q.extra=1;this.note(q,'拾取了一枚光种','seed','loot')}
   }
+  if(e.chief)this.chiefDown(e)
   if(z.dungeon)return
   const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
   // Hunting together pays more: +10% per companion who helped, up to +40%.
@@ -166,6 +169,18 @@ export class Journey extends Encounters {
     if(!this.groupAlive(group.id))this.spawnPack(group)
    }
    this.after(delay,refill)
+  }
+ }
+ /** A lieutenant falls: a flash, coin and dust, and a piece of gear each. */
+ chiefDown(e){
+  this.fx('nova',e,{c:GOLD,r:58,flash:.4,shake:1.1})
+  for(const q of this.players){
+   if(q.bot||this.run?.training)continue
+   const p=q.data,lv=Math.min(MAX_LEVEL,e.lv||level(p))
+   grant(p,0,20+4*lv,2)
+   const drop=addItem(p,lv>=10||this.z.party?2:1,Math.floor(this.rng()*6),null,this.rng,lv)
+   this.fx('loot',e,{to:at(q),source:q.id,c:GOLD,r:12})
+   this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · '+(20+4*lv)+' 金','g15','loot')
   }
  }
  /** Experience, coin and the odd piece of gear for one kill. */
@@ -314,7 +329,7 @@ export class Journey extends Encounters {
   }
   if(b.kind==='gate'){this.world.travel(p,b.value);return}
   if(b.kind==='exit'){
-   if(!this.ready())return this.note(p,strings[this.z.id])
+   if(!this.ready())return this.note(p,this.z.sweep?'本层还有敌人':strings[this.z.id])
    if(this.z.party&&!p.bot&&this.players.some(q=>!q.bot&&q.disconnected))return this.note(p,'有同伴在尝试重连')
    this.world.advance(this);return
   }
@@ -409,7 +424,10 @@ export class Journey extends Encounters {
    this.announce('通路已打开 · '+(next?.name||'前进'),'','learn')
   }
  }
- ready(){return demands[this.z.id]?.every(k=>!!this.flags[k])||false}
+ ready(){
+  if(this.z.sweep)return !this.mobs.some(v=>live(v)&&!v.dummy)
+  return demands[this.z.id]?.every(k=>!!this.flags[k])||false
+ }
  mechanism(p,b){
   const id=b.id,z=this.z.id,t=this.t
   if(this.flags[id]===true)return this.note(p,'已经完成')
@@ -643,6 +661,11 @@ export class Journey extends Encounters {
     return g('挑战首领：'+beastName(this.z.id),'到中央标记处按 F 唤醒，准备好再开打','boss')
    }
    if(this.ready())return g('本层完成：'+this.point('exit').name,'走到出口按 F，进入下一层','exit')
+   if(this.z.sweep){
+    const chief=this.mobs.find(v=>live(v)&&v.chief),left=this.mobs.filter(v=>live(v)&&!v.dummy)
+    if(chief&&left.length<=4)return g('击败 '+chief.name,'它比普通精英硬得多，留着翻滚躲它的重击',chief)
+    return g('清理本层  还剩 '+left.length+' 只',chief?'清完小怪再对付 '+chief.name:'全部打倒后出口开启',closest(left,p,Infinity)||null)
+   }
    const order={9:['knotL','root','knotR'],10:['folioW','folioE','mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}[z]
    let next=order.find(k=>!this.flags[k])
    if(this.sync&&this.sync.end>this.t&&this.sync.who!==p.id)next=this.sync.id==='altarN'?'altarE':'altarN'
@@ -692,7 +715,7 @@ export class Journey extends Encounters {
    if(!flag(p,'wind'))return target('wind','击败鸣风鹿','引它冲锋撞上墙会晕住，趁机输出')
   }
   if(!completed(p,2)&&lv<levels.S1)return hunt(levels.S1)
-  if(!completed(p,2))return travel(z===2?'root':null,9,'通关副本：棘冠兽穴')
+  if(!completed(p,2))return travel(z===2?'root':null,20,'通关副本：棘冠兽穴')
   if(!completed(p,3)){
    if(lv<levels.P2)return hunt(levels.P2)
    if(z!==5)return travel(z===2?'sea':null,5)
@@ -700,7 +723,7 @@ export class Journey extends Encounters {
    return target('wing','击败碎晶翼兽','在金色标记处，先清小怪再集中打它')
   }
   if(!completed(p,4)&&lv<levels.S2)return hunt(levels.S2)
-  if(!completed(p,4))return travel(z===5?'archive':null,10,'通关副本：倒影书库')
+  if(!completed(p,4))return travel(z===5?'archive':null,22,'通关副本：倒影书库')
   if(!completed(p,5)){
    if(z!==5)return travel(null,5)
    const r=oneOf(p,['rift1','rift2'])
@@ -831,7 +854,7 @@ export class Journey extends Encounters {
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }
-const roads=(z,to)=>({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',9:'root'},5:{2:'road',1:'road',8:'home',10:'archive'},8:{1:'camp',2:'camp',5:'camp'}})[z]?.[to]||null
+const roads=(z,to)=>({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',20:'root'},5:{2:'road',1:'road',8:'home',22:'archive'},8:{1:'camp',2:'camp',5:'camp'}})[z]?.[to]||null
 const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
 /** The gate to take from zone z toward zone to, layers included. */
 const gateTo=(z,to)=>{

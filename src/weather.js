@@ -547,7 +547,7 @@ export class Details {
    if(u.boss)continue
    if(u.foe&&!u.aggressive&&!u.elite&&u.hp===u.mhp&&!show)continue
    const health=px(u.hp/u.mhp)
-   const barW=Math.round((u.elite?70:u.player?51:35)*clamp(s/4,.81,1.35))
+   const barW=Math.round((u.chief?118:u.elite?70:u.player?51:35)*clamp(s/4,.81,1.35))
    let Y=Math.max(y,12),X=Math.floor(x-barW/2)
    g.save();g.shadowColor='#020203';g.shadowBlur=4;g.shadowOffsetY=1
    g.fillStyle='#131111';g.fillRect(X-1,Y-2,barW+2,5)

@@ -36,10 +36,12 @@ export class Encounters extends Combat {
   const count=this.z.party?this.size:1
   const lv=this.mobLevel(group)
   // Out in the open, toughness follows the foe's level; dungeons keep theirs.
-  const ref=bands[this.z.id]?44+3.2*lv:({9:67,4:69,10:94,6:97})[this.z.id]||124
+  const ref=bands[this.z.id]?44+3.2*lv:({20:64,9:67,21:68,4:69,22:90,10:94,23:95,6:97})[this.z.id]||124
   const high=this.z.dungeon&&!this.z.party&&this.high
   const adjusted=(high?122:ref)*(1+.51*(count-1))
-  const mhp=Math.max(1,Math.round(hp*adjusted*scale))
+  // Raid approach floors are meant to be a long, shared grind.
+  const grind=this.z.sweep&&this.z.party?1.4:1
+  const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind))
   const tough=elite?35:0
   const v={id:this.id(),foe:true,lv,name,group,model,kind,style,elite:!!elite,scale:size,
    ...loc,a:this.rng()*6.28,radius:elite?11:kind==='moss'?5:7,scene:this,
@@ -58,7 +60,9 @@ export class Encounters extends Combat {
  spawnPack(g){
   for(let i=0;i<g.enemies.length;i++){
    let spot=i?step(g,i*2.38+g.x*.027,19+6*i):g
-   this.spawn(g.enemies[i],spot,g.id)
+   const e=this.spawn(g.enemies[i],spot,g.id,!i&&g.chief?g.chief.hp:1)
+   // A floor's lieutenant: a named, much tougher elite that guards the way on.
+   if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70})
   }
  }
  addWave(spot,kinds,group='adds'){

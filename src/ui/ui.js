@@ -51,7 +51,7 @@ export class UI extends Panels {
   if(which==='map')this.mapAt=f.zone
   if(which==='party'){
    this.squad=this.squad||4
-   this.partyAt=f.prep?.id||(zones[f.zone].region==='M2'?12:11)
+   this.partyAt=f.prep?.id||routes[zones[f.zone].region==='M2'?'M2':'M1'][0]
   }
  }
  back(){

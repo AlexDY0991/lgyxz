@@ -1,6 +1,6 @@
 import { Grid } from './nav.js'
 import { areas, dungeons } from './core.js'
-export const routes={P0:[8],P1:[1,2,16,17],P2:[5,18,19],S1:[9,4],S2:[10,6],M1:[11,13,3],M2:[12,14,7]}
+export const routes={P0:[8],P1:[1,2,16,17],P2:[5,18,19],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
 export const levels={P0:1,P1:1,P2:11,S1:8,S2:15,M1:20,M2:20}
 /** Level band of each hunting ground. Packs nearer the entrance are lower. */
 export const bands={1:[1,5],2:[5,12],5:[11,20],16:[3,8],17:[7,13],18:[12,17],19:[16,20]}
@@ -68,7 +68,7 @@ add(2,'逆风磨坊','sun',[359,514],{
  brush:[[188,378,355,338,375,371,301,385],[225,433,364,391,367,440,266,460],[422,467,557,419,618,462,420,520],[490,224,549,180,575,242,491,245]],
  water:[[180,269,284,268,317,280,249,326,188,318,140,260],[46,155,103,145,159,243,129,247]],
  fire:[[175,461,24,.48],[590,126],[746,196]],
- points:[gate('road','旧驿道',330,543,1),pt('bell1','西铃 · 溪谷',201,417),pt('bell2','北铃 · 风车',592,198),pt('bell3','东铃 · 断钟',681,421),gate('root','棘冠兽穴',318,189,9),gate('sea','坠星海崖',704,160,5),box(760,316),lore('archive','风车工的账册',478,382,'失踪者的名字旁都画了一只鹿头。军团最后一次开拔，没有带剑，只带了三根琥珀树柱。')],
+ points:[gate('road','旧驿道',330,543,1),pt('bell1','西铃 · 溪谷',201,417),pt('bell2','北铃 · 风车',592,198),pt('bell3','东铃 · 断钟',681,421),gate('root','棘冠兽穴',318,189,20),gate('sea','坠星海崖',704,160,5),box(760,316),lore('archive','风车工的账册',478,382,'失踪者的名字旁都画了一只鹿头。军团最后一次开拔，没有带剑，只带了三根琥珀树柱。')],
  packs:[pack('meadow',407,439,'moss','bee','moss'),pack('stream',310,381,'moss','hound','bee'),pack('crab',383,332,'iron','bee'),pack('west',146,417,'moss','moss','bee'),pack('north',435,254,'bee','bee','hound'),pack('wind',638,180,'wind','hound','bee'),pack('ring',708,271,'hound','bee','moss'),pack('east',656,427,'soldier','hound','bee'),pack('pack',555,461,'moss','hound','soldier')]
 })
 add(5,'坠星海崖','sea',[299,483],{
@@ -78,7 +78,7 @@ add(5,'坠星海崖','sea',[299,483],{
  holes:[[104,134,42,21],[292,231,10],[505,263,10],[740,309,24,19]],
  water:[[0,295,102,375,343,417,0,529],[345,540,501,424,562,599,307,600],[779,446,899,291,899,599,661,600]],
  fire:[[459,223,14,.19],[691,308,20,.22],[348,205,16,.35]],
- points:[gate('road','返回牧野',187,533,2),pt('light1','第一盏 · 海门',424,419),pt('light2','第二盏 · 北阶',459,279),pt('light3','第三盏 · 星盘',321,171),gate('archive','倒影书库',522,181,10),pt('rift1','西侧星隙',81,165),pt('rift2','东侧星隙',763,224),pt('whale','大鸣钟 · 召来巨鲸',558,339),role('wave1','鲸歌 · 东',746,389),role('wave2','鲸歌 · 南',602,493),box(708,110),gate('home','云冠港',595,543,8)],
+ points:[gate('road','返回牧野',187,533,2),pt('light1','第一盏 · 海门',424,419),pt('light2','第二盏 · 北阶',459,279),pt('light3','第三盏 · 星盘',321,171),gate('archive','倒影书库',522,181,22),pt('rift1','西侧星隙',81,165),pt('rift2','东侧星隙',763,224),pt('whale','大鸣钟 · 召来巨鲸',558,339),role('wave1','鲸歌 · 东',746,389),role('wave2','鲸歌 · 南',602,493),box(708,110),gate('home','云冠港',595,543,8)],
  packs:[pack('flank',424,409,'scribe','moth','mirror'),pack('gate',518,339,'mirror','moth','moth'),pack('ray',435,265,'ray','scribe','moth'),pack('pod',275,229,'mirror','mirror','moth'),pack('wing',179,192,'wing','moth','scribe'),pack('crystal',499,217,'scribe','moth'),pack('bridge',697,273,'moth','mirror','mirror'),pack('sentinel',764,195,'wing','scribe'),pack('manta',711,380,'ray','moth','moth'),pack('pit',593,485,'mirror','scribe','moth')]
 })
 
@@ -199,6 +199,65 @@ add(7,'黑日王座','fire',[293,519],{
  center:[445,277],packs:[pack('curtain',365,368,'acolyte','acolyte','drake')]
 })
 
+
+/* Dungeon approaches and middle floors: clear every foe, beat the floor's
+ * lieutenant, then the exit opens. */
+const chief=(id,x,y,name,hp,...enemies)=>({...pack(id,x,y,...enemies),chief:{name,hp}})
+add(20,'荆棘外洞','sun',[420,480],{
+ subtitle:'根须在头顶交缠。洞里的东西闻到了你的血。',sweep:true,dim:.9,
+ floors:[[200,140,300,110,420,120,520,160,600,230,660,300,700,360,680,430,600,470,500,480,400,500,300,480,230,430,260,360,230,300,180,240]],
+ points:[go(300,140,'根隙深处')],
+ packs:[pack('moss',330,410,'moss','moss','bee'),pack('pool',500,430,'hound','bee'),pack('root',380,300,'hound','moss','bee'),pack('bones',570,330,'hound','hound'),pack('vein',470,220,'bee','bee','moss'),pack('east',640,400,'spike','moss'),chief('fang',320,190,'荆牙狼王',4.5,'spike','hound','hound')]
+})
+add(21,'兽径','sun',[430,560],{
+ subtitle:'鹿王的地盘到了。路上全是被拖行的痕迹。',sweep:true,dim:.92,
+ floors:[[392,600,372,480,350,360,330,260,362,180,412,110,440,20,520,20,520,120,552,200,572,300,540,400,512,500,482,600]],
+ points:[go(482,40,'兽王巢')],
+ packs:[pack('low',450,470,'hound','hound','bee'),pack('brush',420,380,'moss','hound','bee'),pack('bend',470,300,'spike','hound'),pack('high',430,220,'hound','bee','bee'),chief('horn',476,130,'惊角鹿首',4.2,'wind','hound','moss')]
+})
+add(22,'禁书回廊','ice',[450,520],{
+ subtitle:'书架倒成了墙。每面镜子里都有人在读书。',sweep:true,dim:.94,
+ floors:[[220,120,400,110,560,120,700,160,760,260,740,380,700,470,600,520,450,540,300,520,200,470,160,380,180,260]],
+ holes:[[245,200,24,70],[545,380,26,58],[465,372,15,32],[325,245,8],[670,285,9]],
+ points:[go(450,128,'覆页阶梯')],
+ packs:[pack('door',330,450,'scribe','moth'),pack('aisle',610,460,'mirror','scribe'),pack('west',330,340,'mirror','mirror','moth'),pack('east',650,350,'scribe','scribe','moth'),pack('shelf',380,200,'mirror','scribe','moth'),pack('lamp',630,220,'librarian','moth'),chief('warden',480,180,'典狱书灵',4.5,'librarian','scribe','mirror')]
+})
+add(23,'淹页阅览室','ice',[380,520],{
+ subtitle:'水没过脚踝。漂着的书页上，字还在写。',sweep:true,
+ floors:[[140,180,300,140,400,110,600,100,700,170,800,250,790,330,700,400,620,470,500,520,380,540,250,520,180,450,120,350,110,260]],
+ holes:[[432,350,48,20],[345,460,40,28],[215,262,34,18],[752,285,14]],
+ water:[[140,180,300,140,250,300,120,330]],
+ points:[go(470,150,'藏书中庭')],
+ packs:[pack('steps',250,400,'mirror','scribe'),pack('table',530,450,'scribe','scribe','moth'),pack('desk',300,320,'mirror','moth','mirror'),pack('lect',620,330,'librarian','scribe'),pack('shelf',700,230,'mirror','mirror','scribe'),pack('nook',210,210,'moth','scribe','mirror'),chief('drown',430,190,'溺页咏者',4.5,'siren','mirror','scribe')]
+})
+add(24,'潮钟前庭','sea',[420,520],{
+ subtitle:'坠落的大钟还在响。潮水每涨一次，就有东西爬上岸。',sweep:true,
+ floors:[[300,120,450,110,600,110,700,140,800,180,840,300,800,420,700,470,600,520,450,540,330,520,260,460,310,400,340,330,300,260,280,180]],
+ holes:[[555,262,44,36],[642,262,13,28]],
+ points:[go(780,200,'淹没的引水桥')],
+ packs:[pack('quay',400,450,'soldier','soldier','moth'),pack('steps',560,450,'mirror','scribe','soldier'),pack('arch',380,330,'mirror','mirror','moth'),pack('wall',690,400,'soldier','scribe','scribe'),pack('hut',430,200,'anchor','soldier'),pack('tide',650,170,'siren','mirror'),pack('pier',770,320,'soldier','mirror','moth'),chief('rust',720,240,'锈锚监工',5,'anchor','soldier','soldier')]
+})
+add(25,'铸钟熔间','fire',[400,500],{
+ subtitle:'炉火没熄过。新铸的钟里，有一口在敲自己。',sweep:true,
+ floors:[[200,170,300,140,450,130,600,150,700,200,720,300,680,380,620,450,520,500,400,520,280,500,210,420,220,330,180,250]],
+ fire:[[110,370,40,.6],[730,80,36,.55]],
+ points:[go(450,150,'逆潮大殿')],
+ packs:[pack('grate',300,420,'soldier','mirror','soldier'),pack('chain',550,430,'scribe','soldier','moth'),pack('mold',300,280,'mirror','mirror','scribe'),pack('gear',620,300,'anchor','soldier'),pack('core',450,330,'soldier','soldier','scribe'),pack('pipe',570,210,'siren','moth'),pack('bellows',330,200,'mirror','soldier','moth'),chief('smith',450,215,'熔钟匠',5,'devour','soldier','mirror')]
+})
+add(26,'龙冢','fire',[430,570],{
+ subtitle:'古龙的骸骨横在路上。骨缝里还冒着热气。',sweep:true,
+ floors:[[300,200,420,170,560,180,640,230,620,300,560,360,520,420,490,500,480,600,388,600,378,500,348,400,300,330,260,270]],
+ points:[go(410,190,'龙骨裂隙')],
+ packs:[pack('path',430,480,'acolyte','drake','moth'),pack('ribs',400,380,'drake','drake','acolyte'),pack('lava',530,330,'acolyte','acolyte','moth'),pack('skull',320,290,'devour','drake'),pack('spine',560,240,'drake','acolyte','acolyte'),chief('grave',460,240,'骨翼守墓者',5,'sunwing','drake','acolyte')]
+})
+add(27,'日殿前厅','fire',[450,540],{
+ subtitle:'日纹在地上发烫。阶梯尽头，就是黑日王座。',sweep:true,
+ floors:[[200,180,300,150,450,130,600,130,700,180,720,280,680,380,640,450,560,520,450,560,300,540,200,480,160,380,170,280]],
+ ways:[[26,560,150,560,60]],
+ holes:[[690,255,12]],
+ points:[go(560,72,'黑日王座')],
+ packs:[pack('gate',300,460,'acolyte','acolyte','drake'),pack('pyre',600,450,'drake','drake','moth'),pack('west',250,320,'acolyte','devour'),pack('east',650,330,'acolyte','drake','acolyte'),pack('wing',350,220,'sunwing','acolyte'),pack('altar',600,220,'drake','acolyte','moth'),pack('sun',450,400,'acolyte','acolyte','drake'),chief('priest',470,200,'黑日祭司',5,'siren','acolyte','drake')]
+})
 
 /* Four more hunting grounds, reached from the map. Each opens at the bottom
  * of its level band and has a road back to the port. */
