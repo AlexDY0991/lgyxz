@@ -68,8 +68,10 @@ say "3/7 网页入口"
 busy(){ ss -ltnH "sport = :$1" | grep -q .; }
 holder(){ ss -ltnpH "sport = :$1" | grep -o 'users:(("[^"]*' | head -1 | cut -d'"' -f2; }
 caddy_ours(){
+  # Ours, the stock file, or the one the first version of this script wrote.
   [ ! -f /etc/caddy/Caddyfile ] || grep -q "$MARK" /etc/caddy/Caddyfile ||
-    grep -q '/usr/share/caddy' /etc/caddy/Caddyfile
+    grep -q '/usr/share/caddy' /etc/caddy/Caddyfile ||
+    { [ "$(grep -c . /etc/caddy/Caddyfile)" -le 4 ] && grep -q "reverse_proxy 127.0.0.1:$PORT" /etc/caddy/Caddyfile; }
 }
 WEB=direct
 if ! busy 80 || [ "$(holder 80)" = caddy ]; then
