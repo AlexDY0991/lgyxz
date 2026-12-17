@@ -3,10 +3,10 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.js'
-import {zones,regions,routes} from './world.js'
+import {zones,regions,routes,bands,packLevels,levels} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
-import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,active,questLines} from './loot.js'
+import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,gain,bagFull,salvageDust,tally,guide,guideStep,price} from './loot.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -100,6 +100,20 @@ export class Journey extends Encounters {
    this.note(p,'升至 '+p.stat.lv+' 级',null,'level')
   }
  }
+ /** Pays out finished first steps, one at a time. */
+ checkGuide(q){
+  const p=q.data
+  if(q.bot||p.trial)return
+  if(!p.tasks.includes('g1')&&level(p)>=6){for(const s of guide)finish(p,s.id);return}
+  const s=guideStep(p)
+  if(!s||!s.done(p))return
+  const before=level(p)
+  finish(p,s.id);grant(p,s.xp,s.gold)
+  const i=guide.indexOf(s)+1
+  this.note(q,'新手指引 '+i+' / '+guide.length+' · '+s.title+(s.xp?' · '+s.xp+' 经验':'')+(s.gold?' · '+s.gold+' 金':''),'g15','loot')
+  this.updateLevel(q,before)
+  if(i===guide.length)this.note(q,'新手指引完成 · 接下来刷怪升级，按 M 看各地推荐等级','g13','learn')
+ }
  progress(p){
   if(p.bot)return
   if(!oneOf(p,['bell1','bell2','bell3','iron','wind']))this.rewardStep(p,1)
@@ -129,33 +143,54 @@ export class Journey extends Encounters {
   }
   if(z.dungeon)return
   const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
+  // Hunting together pays more: +10% per companion who helped, up to +40%.
+  const party=1+.1*Math.min(4,possible.filter(q=>!q.bot).length-1)
   for(const q of possible){
    if(q.bot)continue
    const p=q.data,before=level(p)
    if(z.id===1&&e.group==='first'&&!this.groupAlive('first'))this.rewardStep(q,0)
    if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
-   const main=z.id===1&&!completed(q,0)||z.id===2&&!completed(q,1)||z.id===5&&!completed(q,3)
-   if(!main&&before<20&&e.group!=='first'){grant(p,e.elite?50:10);this.updateLevel(q,before)}
+   this.bounty(q,e,party)
    if(typeof e.kind==='string'&&['iron','wind','wing','ray'].includes(e.kind)){
     const id={iron:'F01',wind:'F02',wing:'F04',ray:'F03'}[e.kind]
     finish(p,e.kind);this.teach(q,id)
-   }
-   if(before<20&&this.rng()<(e.elite?.33:.08)){
-    const drop=addItem(p,before>=8?1:0,Math.floor(this.rng()*6),null,this.rng)
-    this.fx('loot',e,{to:at(q),source:q.id,c:SKY,r:8})
-    this.note(q,'拾取 '+gearName(drop),gearIcon(drop),'loot')
    }
    this.progress(q)
   }
   if(z.packs.some(g=>g.id===e.group)&&!this.groupAlive(e.group)){
    const group=z.packs.find(g=>g.id===e.group)
-   let delay=e.elite?44:z.id===1?48:59
+   // Hunting grounds refill quickly; the main loop is clearing packs.
+   let delay=e.elite?36:z.id===1?18:24
    const refill=()=>{
     if(this.players.some(p=>live(p)&&dst(p,group)<62)){this.after(7,refill);return}
     if(!this.groupAlive(group.id))this.spawnPack(group)
    }
    this.after(delay,refill)
   }
+ }
+ /** Experience, coin and the odd piece of gear for one kill. */
+ bounty(q,e,party=1){
+  const p=q.data,before=level(p),lv=e.lv||before,gap=before-lv
+  const scale=gap>=3?Math.max(.2,1-.25*(gap-2)):gap<0?1+Math.min(.32,-.08*gap):1
+  if(before<MAX_LEVEL){
+   const xp=Math.round(killXp(lv)*(e.elite?5:1)*scale*party)
+   grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
+   this.updateLevel(q,before)
+  }
+  grant(p,0,Math.round((1+.3*lv)*(e.elite?5:1)))
+  tally(p,'kills')
+  if(this.rng()>=(e.elite?.35:.05))return
+  const high=lv>=10,roll=this.rng()
+  const rank=e.elite?(high&&roll<.3?2:1):(lv>=8&&roll<.5?1:0)
+  const slot=Math.floor(this.rng()*6)
+  if(rank<=1&&bagFull(p)){
+   p.dust+=salvageDust[rank];touch(p)
+   this.note(q,'背包已满 · 自动拆成 '+salvageDust[rank]+' 星尘','g15','loot');return
+  }
+  const drop=addItem(p,rank,slot,null,this.rng,lv)
+  const [dp,dh]=gain(p,drop),better=dp>.05||dp>=0&&dh>.5
+  this.fx('loot',e,{to:at(q),source:q.id,c:better?GOLD:SKY,r:8})
+  this.note(q,'拾取 '+gearLine(drop)+(better?' · 比身上的好，按 B 换上':''),gearIcon(drop),'loot')
  }
  victory(){
   const publicBoss=this.z.id===5
@@ -563,6 +598,8 @@ export class Journey extends Encounters {
    const floors=routes[z.region].length
    return '副本「'+regions[z.region].name+'」  第 '+(z.index+1)+' / '+floors+' 层'
   }
+  const gs=p.data.trial?null:guideStep(p.data)
+  if(gs)return '新手指引 '+(guide.indexOf(gs)+1)+' / '+guide.length+'  ·  熟悉操作、商人和强化'
   const i=questLines.findIndex((_,j)=>!completed(p,j))
   return i<0?'主线已完成  ·  可自由历练、组队挑战团队副本':'主线 '+(i+1)+' / 7  ·  '+questLines[i]
  }
@@ -616,6 +653,26 @@ export class Journey extends Encounters {
     this.sync?.end>this.t?'两人分头，同时按下两座日坛  ·  '+seconds(this.sync.end-this.t):
     next==='root'?'靠近树根按 F':z===13?'先消灭镜仆，再靠近按 F 校准':'先打倒附近的守卫，再靠近按 F',next)
   }
+  const lv=level(p.data),gs=p.data.trial?null:guideStep(p.data)
+  if(gs){
+   const tag='  '+(guide.indexOf(gs)+1)+' / '+guide.length
+   if(gs.zone&&gs.zone!==z)return travel(gateTo(z,gs.zone),gs.zone,gs.title+tag)
+   if(gs.at)return g(gs.title+tag,gs.hint,gs.at)
+   const best=lv<5?1:lv<11?2:5
+   const cost=price(0,lv)[0]
+   if(gs.id==='g4'&&p.data.gold<cost){
+    const title='攒够 '+cost+' 金再买装备'+tag
+    return bands[z]?g(title,'打怪会掉金币，现在有 '+p.data.gold+' 金',this.huntSpot(p)):travel(gateTo(z,best),best,title)
+   }
+   if(gs.hunt&&!bands[z])return travel(gateTo(z,best),best,gs.title+tag)
+   return g(gs.title+tag,gs.hint,bands[z]?this.huntSpot(p):null)
+  }
+  // Hunting is the main road; the story only waits for the level it needs.
+  const hunt=n=>{
+   const best=lv<5?1:lv<11?2:5
+   if(best!==z)return travel(gateTo(z,best),best,'前往'+placeText(best)+'刷怪')
+   return g('刷怪升到 '+n+' 级','同级怪经验最多，精英给五倍；组队有经验加成',this.huntSpot(p))
+  }
   if(!completed(p,0)){
    if(z===8)return g('到演武场试招','港口西北角，打一下训练木桩','spar')
    if(z!==1)return travel(null,1)
@@ -632,12 +689,15 @@ export class Journey extends Encounters {
    if(!flag(p,'iron'))return target('crab','击败铁背蟹','它缩进壳里时打不动，等它出壳再打')
    if(!flag(p,'wind'))return target('wind','击败鸣风鹿','引它冲锋撞上墙会晕住，趁机输出')
   }
+  if(!completed(p,2)&&lv<levels.S1)return hunt(levels.S1)
   if(!completed(p,2))return travel(z===2?'root':null,9,'通关副本：棘冠兽穴')
   if(!completed(p,3)){
+   if(lv<levels.P2)return hunt(levels.P2)
    if(z!==5)return travel(z===2?'sea':null,5)
    if(!flag(p,'light3'))return g('点亮海门的星灯','走到灯座旁按 F，然后护送它','light1')
    return target('wing','击败碎晶翼兽','在金色标记处，先清小怪再集中打它')
   }
+  if(!completed(p,4)&&lv<levels.S2)return hunt(levels.S2)
   if(!completed(p,4))return travel(z===5?'archive':null,10,'通关副本：倒影书库')
   if(!completed(p,5)){
    if(z!==5)return travel(null,5)
@@ -648,10 +708,17 @@ export class Journey extends Encounters {
    if(z!==8)return travel(null,8,'回云冠港交付钟片')
    return g('装上一招外来技能','按 K 换上新招式，再到演武场按 F','spar')
   }
+  if(lv<MAX_LEVEL)return hunt(MAX_LEVEL)
   if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
   if(z===1)return g('自由历练','可以刷怪、找遗箱，或按 M 去别处','meadow')
   if(z===2)return g('牧野巡游','可以重复守铃，或再挑战鸣风鹿','bell2')
   return g('召来负钟巨鲸','到海崖中央的大钟旁按 F','whale')
+ }
+ /** The nearest living foe whose level is closest to yours. */
+ huntSpot(p){
+  const lv=level(p.data)
+  const near=this.mobs.filter(v=>live(v)&&!v.dummy&&!v.boss&&v.lv)
+  return near.sort((u,v)=>Math.abs(u.lv-lv)*60+dst(p,u)-Math.abs(v.lv-lv)*60-dst(p,v))[0]||null
  }
  botInput(p,dt){
   const chief=this.players.find(q=>!q.bot&&live(q))||this.players.find(q=>!q.bot)||p
@@ -746,6 +813,7 @@ export class Journey extends Encounters {
   for(const q of [...this.players]){
    if(q.scene!==this)continue
    if(q.dead&&this.t-q.down>7&&!this.z.dungeon)this.interact(q)
+   if(!q.bot&&(this.world.frame+q.id)%15===0)this.checkGuide(q)
    this.tickPlayer(q,dt)
   }
   for(let pet of this.pets)this.tickPet(pet,dt)
@@ -759,5 +827,6 @@ export class Journey extends Encounters {
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }
+const gateTo=(z,to)=>({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',9:'root'},5:{2:'road',1:'road',8:'home',10:'archive'},8:{1:'camp',2:'camp',5:'camp'}})[z]?.[to]||null
 const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙'})[id]
 

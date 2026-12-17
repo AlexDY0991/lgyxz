@@ -4,7 +4,7 @@ import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem
 import {zones,routes} from '../world.js'
 import {clamp,heroes} from '../core.js'
 import {active} from '../loot.js'
-const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',wish:'wishes',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',confirm:'confirm',story:'story',victory:'victory',settings:'settings'}
+const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',wish:'wishes',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}

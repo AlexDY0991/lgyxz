@@ -88,7 +88,7 @@ export class HUD extends Atlas {
    title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.role+'   /   威力 '+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
   const x0=155,y0=b-54,k=46
   const width=6*52+21
-  const strip=y0-11,exp=lv<20?(p.xp-required(lv))/(lv*100):1
+  const strip=y0-11,exp=lv<20?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
   this.text(me.name,x0+1,y0-24,15.8,ivory,'left',serif,600,1.7,100,true)
   const nameW=me.name.length*17+1
   this.text('·  '+h.role,x0+nameW+6,y0-24,12.5,antique,'left',ui,400,.34,120,true)

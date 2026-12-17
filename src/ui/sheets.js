@@ -3,7 +3,7 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,items,named,qualities,upgrade,slotstats,affix} from '../core.js'
-import {level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills} from '../loot.js'
+import {level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,itemLevel,gain,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t)=>t?{icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' / '+slotNames[t.slot]+(t.lock?'  ·  已上锁':''),detail:named[t.key]?.detail||powerLabel(p,t),note:t.aff>=0?affix[t.aff][0]+' +'+Math.round(affix[t.aff][1]*100)+'%':undefined}:null
@@ -77,9 +77,10 @@ export class Sheets extends HUD {
    }
    this.text(slotNames[i]+(p.up[i]?' +'+p.up[i]:''),xx+58,yy+13,13.5,dim)
    this.text(b?gearName(b):i===6?'团队本掉落':'空位',xx+58,yy+35,14.8,b?rarity[b.rank]:dust,'left',serif,600,.17,91)
+   if(b&&i<6)this.text(itemLevel(b)+'',xx+44,yy+47,11,ivory,'right',number,600)
   }
   this.button('wishPanel','装备心愿',ax+159,y+563,144,36,()=>this.open('wish'))
-  this.text('护符至徽章共享等级成长，圣物只能装备一件。',ax,y+637,12.65,dim,'left',ui,400,0,305)
+  this.text('打怪掉的装备带等级，越新越强；强化留在栏位上。',ax,y+637,12.65,dim,'left',ui,400,0,305)
   this.tabRow(['背包','仓库','待取'],q.page,bx,y+97,345,j=>{q.page=j;q.offset=0;q.uid=null},'pack')
   const bag=p.bag.filter(t=>t.page===q.page)
   const per=36,pages=Math.max(1,Math.ceil(bag.length/per));q.offset=clamp(q.offset,0,pages-1)
@@ -89,6 +90,8 @@ export class Sheets extends HUD {
    if(t){
     const on=this.action('item'+t.uid,gearName(t),xx,yy,53,53,()=>{q.uid=t.uid;q.slot=t.slot;q.forge=false;q.confirm=0},chosen!==t?iTip(p,t):null)
     this.artIcon(gearIcon(t),xx,yy,53,rarity[t.rank],t===chosen||on)
+    if(t.slot<6)this.text(itemLevel(t)+'',xx+49,yy+47,11,ivory,'right',number,600)
+    if(t.slot<6&&!p.equip.includes(t.uid)&&(gain(p,t)[0]>.05||gain(p,t)[0]>=0&&gain(p,t)[1]>.5))mark(g,'plus',xx+44,yy+10,11,jade,2.3)
     if(t.lock){dot(g,xx+40,yy+12,8,'#0b0b10');mark(g,'lock',xx+40,yy+12,12,gold)}
     if(p.equip.includes(t.uid)){dot(g,xx+11,yy+42,7.9,'#101410');mark(g,'check',xx+11,yy+42,13,jade,2.3)}
    }else{
@@ -102,7 +105,8 @@ export class Sheets extends HUD {
    this.center((q.offset+1)+' / '+pages,bx+270,y+530,13.6,antique,0,number);this.iconButton('nextPage','right','下一页',bx+316,y+530,()=>q.offset++,28)
   }
   this.heading('拆解返还',bx,y+579,336,'装备、上锁、预设受保护')
-  this.text('精良 1 份   ·   史诗 4 份   ·   传说 6 份星尘',bx,y+628,14.4,dim)
+  this.button('salvage','一键拆解白、蓝装备',bx,y+610,230,36,()=>this.gear({op:'salvage'}))
+  this.text('白 1 · 蓝 2 · 紫 4 · 橙 6',bx+240,y+628,12.6,dim)
   if(!chosen){
    this.heading('铸匠的桌面',cx,y+119,341)
    this.para('选择左侧的装备或背包中的物品，查看数值、替换装备、强化部位，或改变一条属性。',cx,y+179,339,16,pale,28)
@@ -115,7 +119,7 @@ export class Sheets extends HUD {
   const t=chosen,slot=t.slot,rank=t.rank,col=rarity[rank],wear=p.equip.includes(t.uid),it=named[t.key]
   this.artIcon(gearIcon(t),cx,y+105,77,col)
   this.text(gearName(t),cx+96,y+124,23.7,col,'left',serif,600,.7,212)
-  this.text(ranks[rank]+'  ·  '+slotNames[slot]+(wear?'   /   正在使用':''),cx+96,y+161,14,antique)
+  this.text(ranks[rank]+'  ·  '+slotNames[slot]+(slot<6?'  ·  '+itemLevel(t)+' 级':'')+(wear?'   /   正在使用':''),cx+96,y+161,14,antique)
   this.text(powerLabel(p,t)||(it?.tag||'共鸣圣物'),cx,y+215,17.3,ivory,'left',ui,500,0,335)
   if(t.aff>=0)this.text(affix[t.aff][0]+'  +'+(affix[t.aff][1]*100).toFixed(0)+'%',cx,y+244,15.6,jade)
   if(it){
@@ -139,16 +143,16 @@ export class Sheets extends HUD {
    return
   }
   if(slot<6){
-   const u=upgrade[p.up[slot]]
-   this.heading(slotNames[slot]+'栏  +'+p.up[slot],cx,y+397,340,u?'威力和生命提高 '+Math.round(u[3]*100)+'%':'已满级')
-   const text=level(p)<20?'20 级解锁强化':u?'强化  ·  '+u[1]+' 金  '+u[2]+' 星尘':'强化上限'
-   this.button('upgrade',text,cx,y+436,218,38,()=>this.gear({op:'upgrade',i:slot}),false,false,!!u&&level(p)>=20)
+   const u=p.up[slot]<MAX_UP?upCost(p.up[slot]+1):null
+   this.heading(slotNames[slot]+'栏  +'+p.up[slot]+' / '+MAX_UP,cx,y+397,340,'每级 +'+Math.round(UP_STEP*100)+'% 威力和生命')
+   const text=u?'强化  ·  '+u[0]+' 金  '+u[1]+' 星尘':'强化上限'
+   this.button('upgrade',text,cx,y+436,218,38,()=>this.gear({op:'upgrade',i:slot}),false,false,!!u&&p.gold>=u[0]&&p.dust>=u[1])
    this.button('reforge','重铸',cx+227,y+436,113,38,()=>q.forge=true,false,false,t.aff>=0)
   }
   this.button('equip',wear?'卸下':'装备',cx,y+504,165,41,()=>this.gear({op:'equip',uid:t.uid}),true,false,t.page!==2)
   this.button('store',t.page===0?'存入仓库':'取入背包',cx+175,y+504,165,41,()=>this.gear({op:'store',uid:t.uid}))
   this.button('lock',t.lock?'解锁':'上锁',cx,y+557,97,36,()=>this.gear({op:'lock',uid:t.uid}),false,false,rank!==4)
-  const lock=protectedBy(p,t),dustAmount=qualities[rank]?.[4]||0
+  const lock=protectedBy(p,t),dustAmount=salvageDust[rank]||0
   this.button('dismantle',lock||((q.confirm===t.uid?'确认拆解':'拆解')+' · '+dustAmount+' 星尘'),cx+108,y+557,232,36,()=>{
    if(q.confirm===t.uid){this.gear({op:'dismantle',uid:t.uid});q.confirm=0}
    else q.confirm=t.uid

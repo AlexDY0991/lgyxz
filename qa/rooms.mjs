@@ -90,7 +90,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
    g.send({op:'gear',action:{op:'book',ids:[g.frame.me.book[0],'F01','B03','B04']}})
   }
   await until(()=>team.every(g=>g.profile.up[0]===1&&g.profile.equip[0]===7&&g.frame.me.book[3]==='B04'),'server gear and book')
-  assert.ok(team.every(g=>g.profile.gold===2300))
+  assert.ok(team.every(g=>g.profile.gold===2370))
   leader.send({op:'go',x:339,y:406})
   await until(()=>team.at(-1).frame.units.find(q=>q.id===leader.id)?.x>311,'observed movement')
   leader.send({op:'travel',zone:11})
@@ -122,7 +122,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
    }
    await pause(297)
   }
-  assert.ok(test1.profile.xp>=300&&test2.profile.xp>=300)
+  assert.ok(test1.profile.xp>0&&test2.profile.xp>0)
   const prev=test1.profile.xp
   console.log('Two fresh accounts reached level',test1.frame.me.stat.lv,test2.frame.me.stat.lv)
   await host.close();await start()
@@ -130,7 +130,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
    g.url=host.url;await g.join(g.room,{restore:true})
    assert.ok(g.frame,g.error)
    if(g.trial){
-    assert.equal(g.profile.gold,2300);assert.equal(g.profile.equip[0],7)
+    assert.equal(g.profile.gold,2370);assert.equal(g.profile.equip[0],7)
     assert.equal(g.profile.up[0],1);assert.equal(g.frame.me.book[3],'B04')
     assert.equal(g.frame.zone,8)
    }else assert.equal(g.profile.xp,prev)

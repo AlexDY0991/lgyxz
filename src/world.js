@@ -2,6 +2,18 @@ import { Grid } from './nav.js'
 import { areas, dungeons } from './core.js'
 export const routes={P0:[8],P1:[1,2],P2:[5],S1:[9,4],S2:[10,6],M1:[11,13,3],M2:[12,14,7]}
 export const levels={P0:1,P1:1,P2:11,S1:8,S2:15,M1:20,M2:20}
+/** Level band of each hunting ground. Packs nearer the entrance are lower. */
+export const bands={1:[1,5],2:[5,12],5:[11,20]}
+export function packLevels(z){
+ if(z.packLevels)return z.packLevels
+ const b=bands[z.id],out={}
+ if(b){
+  const d=g=>Math.hypot(g.x-z.spawn[0],g.y-z.spawn[1])
+  const order=[...z.packs].sort((u,v)=>d(u)-d(v))
+  order.forEach((g,i)=>out[g.id]=Math.round(b[0]+(b[1]-b[0])*i/Math.max(1,order.length-1)))
+ }
+ return z.packLevels=out
+}
 export const regions=Object.fromEntries([...areas,...dungeons].map(z=>[z.id,z]))
 export const zones={}
 const add=(id,name,mood,spawn,data)=>{
@@ -31,7 +43,7 @@ add(8,'云冠港','sun',[334,392],{
  holes:[[300,334,49,28],[295,297,9,8],[365,276,9]],
  fire:[[160,339,31,.42],[277,256,13,.29],[241,431],[532,289],[405,446]],
  water:[[613,411,687,370,718,399,667,458],[776,323,899,311,899,499,779,537,664,515,734,475,778,429],[22,532,96,482,113,535,65,600,0,600]],
- points:[site('smith','铸匠铺',198,382,'bag'),site('library','记忆馆',391,291,'skills'),site('pier','飞艇码头',590,372,'party'),site('fair','帆布摊',253,415,'shop'),site('journey','钟楼巡守',547,224,'map'),gate('camp','旧驿道',469,496,1),pt('spar','演武场',192,237,'practice'),lore('fountain','坏掉的日晷',357,348,'泉水正从海面升起。鱼商指着飞过塔尖的鳕鱼，对你说，昨晚大钟多响了一声。\n\n壁炉前的龙哥已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。')],
+ points:[site('smith','铸匠铺',198,382,'bag'),site('merchant','装备商人',228,348,'merchant'),site('library','记忆馆',391,291,'skills'),site('pier','飞艇码头',590,372,'party'),site('fair','帆布摊',253,415,'shop'),site('journey','钟楼巡守',547,224,'map'),gate('camp','旧驿道',469,496,1),pt('spar','演武场',192,237,'practice'),lore('fountain','坏掉的日晷',357,348,'泉水正从海面升起。鱼商指着飞过塔尖的鳕鱼，对你说，昨晚大钟多响了一声。\n\n壁炉前的龙哥已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。')],
  packs:[pack('training',137,153,'dummy','dummy','dummy')]
 })
 

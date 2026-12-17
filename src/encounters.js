@@ -1,6 +1,7 @@
 import {S,U,clamp,dir,dst,step,dungeons} from './core.js'
 import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
-import {level} from './loot.js'
+import {level,MAX_LEVEL} from './loot.js'
+import {bands,packLevels,levels} from './world.js'
 
 // name, model, size, health per recommended power, archetype, elite
 export const beasts={
@@ -33,17 +34,26 @@ export class Encounters extends Combat {
   const [name,model,size,hp,style,elite]=beasts[kind]
   const loc=this.grid.nearest(spot.x,spot.y)
   const count=this.z.party?this.size:1
-  const ref=({1:48,2:61,5:89,9:67,4:69,10:94,6:97})[this.z.id]||124
+  const lv=this.mobLevel(group)
+  // Out in the open, toughness follows the foe's level; dungeons keep theirs.
+  const ref=bands[this.z.id]?44+3.2*lv:({9:67,4:69,10:94,6:97})[this.z.id]||124
   const high=this.z.dungeon&&!this.z.party&&this.high
   const adjusted=(high?122:ref)*(1+.51*(count-1))
   const mhp=Math.max(1,Math.round(hp*adjusted*scale))
   const tough=elite?35:0
-  const v={id:this.id(),foe:true,name,group,model,kind,style,elite:!!elite,scale:size,
+  const v={id:this.id(),foe:true,lv,name,group,model,kind,style,elite:!!elite,scale:size,
    ...loc,a:this.rng()*6.28,radius:elite?11:kind==='moss'?5:7,scene:this,
    home:loc,mhp,hp:mhp,mtough:tough,tough,dummy:style==='dummy',speed:0,
    attackAt:this.t+1.05,step:0,aggro:0,tags:new Map(),threat:new Map(),marks:new Map(),breakUsers:new Map()}
   this.mobs.push(v)
   return v
+ }
+ /** A pack has its own level; event waves match the strongest hero there. */
+ mobLevel(group){
+  const z=this.z,top=Math.max(1,...this.players.filter(p=>!p.bot).map(p=>p.stat?.lv||1))
+  if(bands[z.id])return packLevels(z)[group]??clamp(top,...bands[z.id])
+  if(z.dungeon)return clamp(top,levels[z.region],MAX_LEVEL)
+  return 1
  }
  spawnPack(g){
   for(let i=0;i<g.enemies.length;i++){

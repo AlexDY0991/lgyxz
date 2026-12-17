@@ -406,7 +406,7 @@ export class Details {
   const f=px(e.t/e.duration),k=out(f),s=clamp(this.scale,2.2,5.5)
   const [x,y]=this.screen(e)
   if(x<-45||x>this.W+45||y<-65||y>this.H+145)return
-  const word=e.style==='word',critical=e.style==='crit'
+  const word=e.style==='word'||e.style==='xp',critical=e.style==='crit'
   const size=clamp(this.W/113,12,16)*(critical?1.7:word?1.05:.99)*(1+(critical?.5:.28)*sin(px(f/.43)*PI))*(e.bump?1.08:1)
   g.save();g.globalAlpha=px((1-f)*2.27)
   g.font='600 '+size+'px '+(word?uiFace:'"Avenir Next",Georgia,serif');g.textAlign='center'
@@ -557,7 +557,8 @@ export class Details {
     g.fillStyle=u.cast.blue?ICE:'#ebba7e';g.fillRect(X,Y+4,k*barW,1.5)
    }
    g.restore()
-   if(show||u.player||u.elite)text(u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':u.elite?GOLD:'#eee5d6',size)
+   const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.elite?GOLD:'#eee5d6'
+   if(show||u.player||u.elite)text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':tone,size)
   }
  }
 }

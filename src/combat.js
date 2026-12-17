@@ -1,5 +1,5 @@
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
-import { stats,active } from './loot.js'
+import { stats,active,tally } from './loot.js'
 import { nav } from './world.js'
 import { follow } from './nav.js'
 
@@ -277,6 +277,8 @@ export class Combat {
   }
   const block=p.state.block>time&&e&&angleDist(dir(p,e),p.state.guardAngle)<1.78
   let damage=p.mhp*ratio*(props.must?1:block?.35:p.state.shell>time?.60:1)
+  // Foes above your level hit harder, those below you softer.
+  if(e?.lv&&p.stat?.lv)damage*=clamp(1+.07*(e.lv-p.stat.lv),.6,1.6)
   if((block||p.shield>0)&&!props.must){
    if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
    if(has(p,'GA02')&&ready(p,'GA02',time)){p.state.roots=true;cd(p,'GA02',time,6)}
@@ -341,6 +343,7 @@ export class Combat {
   if(!live(p)||p.roll<=0||p.dash||p.stun>this.t)return
   if(p.roll===2)p.rollAt=this.t+6
   p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19
+  if(p.data&&!p.bot)tally(p.data,'rolls')
   p.lock=0;const q=p.input
   let a=q.mx||q.my?Math.atan2(q.mx,q.my):aim?dir(p,aim):p.a
   const to=step(p,a,3*U)
@@ -367,6 +370,7 @@ export class Combat {
   const tint=key==='B04'?fire:key==='B03'?sky:key==='B02'?lilac:playerColor(p)
   const ult=index===3,ctx={key,seen:new Set(),c:tint,ult,bonusUsed:false,bonus:0}
   const t=this.t,stat=p.stat
+  if(p.data&&!p.bot)tally(p.data,'casts')
   let echo
   if(isDamaging){
    p.engaged=t+5

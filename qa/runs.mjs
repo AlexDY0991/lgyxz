@@ -1,6 +1,6 @@
 /** Deterministic keyboard/click equivalent soak tests, no stat or damage overrides. */
 import { Game,frameDt } from '../src/game.js'
-import { createProfile,level } from '../src/loot.js'
+import { createProfile,level,guideStep,gain,upCost } from '../src/loot.js'
 import { seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
@@ -25,7 +25,7 @@ export function play(hero,area,count=1,training=false){
   const time=g.t
   if(p.dead){if(!g.z.party)go(p,{op:'use'});return}
   if(g.clear){
-   if(normal){go(p,{op:'travel',zone:5});return}
+   if(normal){go(p,{op:'travel',zone:level(d)>=11?5:2});return}
    return
   }
   if(p.hold||g.reviveAt||p.dash)return
@@ -36,7 +36,22 @@ export function play(hero,area,count=1,training=false){
    gPrev=goal.title;logAt=w.time+20
   }
   if(!p.bot&&normal&&d.quest===127)return
-  if(normal&&z===8&&goal.id==='spar'&&level(d)>=19&&!p.book.includes('F01')){
+  // The first steps ask for the vendor, the backpack and the forge.
+  if(!p.bot&&normal&&!g.t-p.lastHit>3){
+   const s=guideStep(d)
+   if(s?.id==='g4'&&z===8&&dst(p,g.point('merchant'))<40)go(p,{op:'gear',action:{op:'buy',i:0,tier:0}})
+   if(s?.id==='g5'){const t=d.bag.find(t=>!d.equip.includes(t.uid)&&t.slot<6);if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})}
+   if(s?.id==='g6')go(p,{op:'gear',action:{op:'upgrade',i:0}})
+   if(s?.id==='g2'&&p.roll>0)go(p,{op:'roll',x:p.x+20,y:p.y})
+  }
+  // Like a player: wear whatever is better, enhance with spare coin.
+  if(!p.bot&&normal&&!d.trial&&g.t-p.lastHit>3&&Math.floor(time*2)%20===0){
+   const t=d.bag.find(t=>t.slot<6&&t.page<2&&!d.equip.includes(t.uid)&&(gain(d,t)[0]>.05||gain(d,t)[0]>=0&&gain(d,t)[1]>.5))
+   if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})
+   const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
+   if(!guideStep(d)&&d.up[k]<10&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
+  }
+  if(normal&&z===8&&goal.id==='spar'&&!p.book.includes('F01')){
    go(p,{op:'gear',action:{op:'book',ids:[p.book[0],'F01',p.book[2],p.book[3]]}})
   }
   let way=null
@@ -104,7 +119,7 @@ export function play(hero,area,count=1,training=false){
   }
  }
  let last=0
- for(let i=0;i<(normal?1800:930)/frameDt;i++){
+ for(let i=0;i<(normal?7200:930)/frameDt;i++){
   if(i%5===0)for(let j=0;j<all.length;j++)pilot(all[j],j)
   w.tick()
   if(i%16===0){
@@ -119,10 +134,10 @@ export function play(hero,area,count=1,training=false){
   if(down&&!p.hadDown)deaths++
   p.hadDown=!!down
   if(normal?p.data.quest===127:p.scene.clear){done=true;break}
-  if(deaths>6||changes>13)break
+  if(deaths>(normal?60:6)||changes>(normal?60:13))break
  }
  const r={hero:heroes[hero-1].name,area,count,training,done,seconds:w.time|0,battle:battle|0,deaths,
-  ending:p.scene.z.id,at:[p.x|0,p.y|0],guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
+  ending:p.scene.z.id,at:[p.x|0,p.y|0],dead:p.dead,reviveAt:p.scene.reviveAt,boss:p.scene.bossActive,hp:p.hp|0,guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
  if(!done&&report)console.log('failed',r,p.data.tasks,p.scene.flags,p.scene.mobs.filter(live).map(t=>[t.group,t.name,t.hp|0,t.x|0,t.y|0]).slice(0,14))
  return r
 }

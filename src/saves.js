@@ -1,4 +1,4 @@
-import {cap,legal,createProfile,slotNames} from './loot.js'
+import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies} from './loot.js'
 import {heroes,items,learned,skills,clamp} from './core.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,zoom:352,control:'wasd',sound:false})
@@ -15,18 +15,21 @@ export function readProfile(data){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))
   p[k]=data[k]
  }
+ // Saves from before the hunting curve keep their level.
+ if(data.curve!==2)p.xp=p.trial?cap:migrateXp(p.xp)
  check(p.xp<=cap&&p.quest<=127&&p.dye<=3)
  p.learn=copyArray(data.learn,8,v=>learned.some(s=>s.id===v))
  p.dyes=copyArray(data.dyes,4,v=>valid(v,0,3))
  for(let k of ['tasks','chests','seen'])p[k]=copyArray(data[k],1024,v=>small(v)||valid(v))
- for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['pity',2,7],['relicPity',2,11],['up',6,3]]){
+ for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['pity',2,7],['relicPity',2,11],['up',6,MAX_UP]]){
   check(vector(data[key],n,m));p[key]=data[key]
  }
  check(all(data.wish,2,(k,i)=>items.slice(i*6,i*6+6).some(s=>s.id===k)))
  p.wish=data.wish
+ for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
  let uids=new Set()
  p.bag=copyArray(data.bag,50000,t=>{
-  if(!t||!valid(t.uid,1,p.serial)||uids.has(t.uid)||!valid(t.slot,0,6)||!valid(t.rank,0,4)||!valid(t.page,0,2))return false
+  if(!t||t.lv!==undefined&&!valid(t.lv,1,MAX_LEVEL)||!valid(t.uid,1,p.serial)||uids.has(t.uid)||!valid(t.slot,0,6)||!valid(t.rank,0,4)||!valid(t.page,0,2))return false
   if([2,3].includes(t.rank)?!valid(t.aff,0,3):t.aff!==-1)return false
   if(t.rank>=3){let it=items.find(s=>s.id===t.key);if(!it||it.slot!==slotNames[t.slot]||(t.rank===4)!==(t.slot===6))return false}
   else if(t.key!==null||t.slot===6)return false

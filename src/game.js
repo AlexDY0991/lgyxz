@@ -13,7 +13,7 @@ const packUnit=(u,t)=>{
  const pose=t<u.animEnd?u.pose:''
  const v={id:u.id,x:brief(u.x),y:brief(u.y),model:u.model,a:brief(u.a||0),speed:Math.round(u.speed||0),
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
- if(u.foe)v.foe=true
+ if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
  if(u.player){v.player=true;v.dye=u.data.dye;v.kind=u.hero}
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
  if(u.bot)v.bot=true
@@ -164,6 +164,7 @@ export class Game {
    g.note(p,'脱离战斗 3 秒后可更换');return
   }
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
+  if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
   if(c.op==='hero'&&g.z.dungeon&&!g.clear){
    g.note(p,'回到公共区域后可换英雄');return
   }

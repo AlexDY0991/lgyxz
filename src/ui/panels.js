@@ -4,8 +4,8 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,items,named,qualities,upgrade,slotstats,affix} from '../core.js'
-import {level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
-import {zones,nav,regions,routes,levels} from '../world.js'
+import {price,gain,level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {zones,nav,regions,routes,levels,bands} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
 const captions=[
@@ -103,7 +103,7 @@ export class Panels extends Sheets {
   this.text(here?'点击地图寻路   /   金星为任务目标，红点为敌人，浅色为道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
   this.button('locate','回到当前位置',bx+507,y+607,143,38,()=>this.mapAt=f.zone)
   this.text(n.name,cx,y+119,23,gold,'left',serif,600,1.6,240)
-  this.text(n.dungeon?(n.party?'多人  ·  2–7 人':'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':'公共区域    1–7 人',cx,y+155,14.2,jade)
+  this.text(n.dungeon?(n.party?'多人  ·  2–7 人':'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–7 人',cx,y+155,14.2,jade)
   this.para(n.dungeon?captions[index+1]:n.id===1?captions[0]:r.desc,cx,y+198,247,15.7,pale,25,ui,5)
   if(n.dungeon){
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
@@ -243,8 +243,8 @@ export class Panels extends Sheets {
    else this.propose({op:'retry'})
   })
   this.button('toHub','返回云冠港',a+330,y+473,169,48,()=>this.propose({op:'return'}))
-  const next=r.idx<2&&!p.trial&&p.quest!==127
-  this.button('next',next?'前往坠星海崖':'选择目的地',a+511,y+473,279,48,()=>next?this.propose({op:'travel',zone:5}):this.open('map'),true)
+  const next=r.idx<2&&!p.trial&&p.quest!==127,ahead=level(p)>=11?5:2
+  this.button('next',next?'前往'+zones[ahead].name+'刷怪':'选择目的地',a+511,y+473,279,48,()=>next?this.propose({op:'travel',zone:ahead}):this.open('map'),true)
  }
  shop(){
   const p=this.profile,{x,y,w}=this.shell('帆布摊','云冠港的暮市',742,528),g=this.g
@@ -265,6 +265,22 @@ export class Panels extends Sheets {
   this.heading('港湾烟花',x+38,y+393,w-76)
   this.para('五束烟花在港口上空绽开，同一场景的伙伴都能看见。',x+38,y+454,441,15.3,pale,23)
   this.button('sparks','燃放  ·  75 金',x+w-213,y+434,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
+ }
+ merchant(){
+  const p=this.profile,lv=level(p),{x,y,w}=this.shell('装备商人','与你同等级的装备  ·  '+lv+' 级',1000,612)
+  this.currency(p,x+w-261,y+41)
+  this.heading('精良（蓝）',x+38,y+113,w-76,'随时可买，适合补空位')
+  this.heading('史诗（紫）',x+38,y+349,w-76,lv>=10?'属性更高，带一条随机词条':'10 级后出售')
+  for(let tier=0;tier<2;tier++)for(let i=0;i<6;i++){
+   const xx=x+38+i*155,yy=y+(tier?387:151),t={rank:tier?2:1,slot:i,lv,key:null}
+   const [dp,dh]=gain(p,t),[gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc
+   this.artIcon(gearIcon(t),xx,yy,52,rarity[t.rank])
+   this.text(slotNames[i],xx+60,yy+18,15.5,ivory,'left',serif,600)
+   const better=dp>.05||dp>=0&&dh>.5
+   this.text(dp>.05?'威力 +'+dp.toFixed(1):dh>.5?'生命 +'+Math.round(dh):'不如身上',xx+60,yy+42,12.8,better?jade:dim)
+   this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,142,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
+  }
+  this.para('买下的装备进背包，按 B 换上。打怪也会掉装备，等级越高越强。强化在铸匠铺，留在栏位上，换装备不丢。',x+38,y+528,w-76,15,pale,24)
  }
  codex(){
   const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g

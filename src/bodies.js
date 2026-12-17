@@ -23,8 +23,11 @@ export const rigs={
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
 
+// Trial only: the auto-skinned body bends its armour like cloth, so
+// it waits behind ?hd until a proper rig and motion clips arrive.
+export const wantBodies=()=>/[?&]hd\b/.test(globalThis.location?.search||'')
 export async function loadBodies(){
- if(typeof document==='undefined')return
+ if(typeof document==='undefined'||!wantBodies())return
  const loader=new GLTFLoader()
  await Promise.all(Object.entries(rigs).map(async([type,r])=>{
   try{
