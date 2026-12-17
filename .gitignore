@@ -8,3 +8,5 @@ qa/test*.jpg
 qa/grid*.jpg
 review-site/
 build/
+SHA256SUMS.txt
+审查入口.html
