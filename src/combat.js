@@ -53,7 +53,9 @@ export function rest(p,t,clear=false){
  setHero(p,true)
  Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,wolfAt:0,
-  state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,potion:2,rollAt:0,lastHit:-45,moveSum:0,chain:0})
+  state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,potion:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
+  // Timers are absolute scene times; a new scene restarts its clock at 0.
+  flash:0,slowUntil:0,stagger:0,shell:0,mark:0})
  if(clear)p.cool={}
 }
 const shift=(unit,target,d)=>dst(unit,target)<=d?at(target):step(unit,dir(unit,target),d)

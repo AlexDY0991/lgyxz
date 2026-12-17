@@ -28,7 +28,7 @@ const packUnit=(u,t)=>{
  if(u.mtough){v.tough=u.tough;v.mtough=u.mtough}
  if(u.stagger>t)v.stagger=u.stagger
  if(u.stun>t)v.stun=true
- if(u.flash>t)v.flash=brief(u.flash-t)
+ if(u.flash>t)v.flash=brief(Math.min(.25,u.flash-t))
  if(u.slowUntil>t)v.slow=true
  if(u.shield){v.shield=Math.round(u.shield);v.ward=u.ward?.c}
  if(u.state?.block>t||u.state?.parry>t||u.shell>t||u.state?.shell>t)v.block=true
