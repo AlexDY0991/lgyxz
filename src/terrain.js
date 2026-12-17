@@ -266,7 +266,7 @@ export class Theatre{
    }
    a.group.scale.setScalar(e.scale||1)
    a.space.position.y=e.lift||0
-   a.pose(e.a||0,e.speed||0,this.clock+e.id*.07,dt,e.pose||'',e.phase||0,e.dead,e.dye||0)
+   a.pose(e.a||0,e.speed||0,this.clock+e.id*.07,dt,e.pose||'',e.phase||0,e.dead,e.dye||0,e)
    a.contact.visible=!e.dead
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
   }

@@ -4,43 +4,62 @@
 import * as T from 'three'
 import { link } from './core.js'
 
-const sheets={1:{file:'sprites/longge_idle',cols:4,rows:2,foot:1-507/576,tall:406/576}}
+// Every Longge sheet is 4 x 2 cells of one size, feet on the same line.
+const poses=['idle','walk_a','walk_b','attack_wind','attack_hit','bash','guard','hurt','down']
+const sheets={1:{name:'longge',cols:4,rows:2,foot:1-507/576,tall:406/576}}
 const cache=new Map()
+// Clones of a texture only upload once their own version moves, so each
+// clone is marked when the shared image arrives.
 const texture=file=>{
  if(!cache.has(file)){
-  const t=new T.TextureLoader().load(link(file))
-  t.colorSpace=T.SRGBColorSpace;t.anisotropy=4
-  cache.set(file,t)
+  const entry={clones:[],ready:false}
+  entry.base=new T.TextureLoader().load(link(file),()=>{entry.ready=true;entry.clones.forEach(c=>{c.needsUpdate=true})})
+  entry.base.colorSpace=T.SRGBColorSpace;entry.base.anisotropy=4
+  cache.set(file,entry)
  }
- return cache.get(file)
+ const entry=cache.get(file),c=entry.base.clone()
+ entry.clones.push(c);if(entry.ready)c.needsUpdate=true
+ return c
+}
+/** Which painted pose to show for the engine's action, its phase and the unit's state. */
+function choose(action,phase,state,dead,move,gait){
+ if(dead)return 'down'
+ const live=phase>0&&phase<1
+ if(live&&/^attack|^shot|^slam/.test(action))return phase<.32?'attack_wind':phase<.88?'attack_hit':'idle'
+ if(live&&action==='Q')return phase<.25?'guard':phase<.9?'bash':'idle'
+ if(live&&action==='R')return phase<.4?'attack_wind':'attack_hit'
+ if(live&&action==='dodge')return 'bash'
+ if(live&&action==='guard'||state.block)return 'guard'
+ if(state.flash>0)return 'hurt'
+ if(move>.25){const beat=Math.floor(gait/Math.PI*2)%4;return beat===0?'walk_a':beat===2?'walk_b':'idle'}
+ return 'idle'
 }
 export const hasSprite=type=>!!sheets[type]&&/[?&]sprite\b/.test(globalThis.location?.search||'')
 
 // Sheet order S, SE, E, NE, N, NW, W, SW; game yaw 0 faces +y (down the screen).
 export function makeSprite(type,height=Number(globalThis.SPRITE_HEIGHT)||2.15){
- const s=sheets[type],map=texture(s.file).clone()
- map.repeat.set(1/s.cols,1/s.rows)
- const material=new T.SpriteMaterial({map,transparent:true,alphaTest:.05,depthWrite:false})
+ const s=sheets[type],maps={}
+ for(const n of poses){const m=maps[n]=texture('sprites/'+s.name+'_'+n);m.repeat.set(1/s.cols,1/s.rows)}
+ const material=new T.SpriteMaterial({map:maps.idle,transparent:true,alphaTest:.05,depthWrite:false})
  const sprite=new T.Sprite(material),space=new T.Group()
  const h=height/s.tall,w=h*512/576
  sprite.center.set(.5,s.foot);sprite.scale.set(w,h,1);sprite.renderOrder=2
  space.add(sprite)
  // The engine sets the emissive colour on hits; here it tints the sprite.
  const mesh={material:{emissive:new T.Color()}}
- let gait=0,move=0,shown=-1
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0)=>{
+ let gait=0,move=0
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,alt=0,state={})=>{
   const i=((Math.round(yaw/(Math.PI/4))%8)+8)%8
-  if(i!==shown){shown=i;map.offset.set((i%s.cols)/s.cols,1-(Math.floor(i/s.cols)+1)/s.rows)}
   move+=(Math.min(1,speed/50)-move)*(1-Math.exp(-dt*12))
-  gait+=dt*11*move
-  const strike=/attack|Q|E|R|shot|slam/.test(action)&&phase>0&&phase<1?Math.sin(Math.PI*phase):0
-  const bob=Math.abs(Math.sin(gait))*.07*move+Math.sin(sec*2.3)*.012*(1-move)
-  sprite.position.y=bob
-  material.rotation=Math.sin(gait)*.05*move+(dying?-1.2*Math.min(1,dying):0)
-  sprite.scale.set(w*(1+strike*.06),h*(1-strike*.04+Math.sin(sec*2.3)*.006*(1-move)),1)
-  material.opacity=dying?.55:1
+  gait+=dt*9*move
+  const map=maps[choose(action,phase,state,dying,move,gait)]
+  material.map=map
+  map.offset.set((i%s.cols)/s.cols,1-(Math.floor(i/s.cols)+1)/s.rows)
+  sprite.position.y=Math.abs(Math.sin(gait*2))*.03*move+Math.sin(sec*2.3)*.01*(1-move)
+  sprite.scale.set(w,h*(1+Math.sin(sec*2.3)*.006*(1-move)),1)
+  material.opacity=dying?.8:1
   const e=mesh.material.emissive
   material.color.setRGB(1+e.r*2,1+e.g*2,1+e.b*2)
  }
- return {space,pose,mesh,size:1,setScale(){},dispose(){material.dispose();map.dispose();space.removeFromParent()}}
+ return {space,pose,mesh,size:1,setScale(){},dispose(){material.dispose();Object.values(maps).forEach(m=>m.dispose());space.removeFromParent()}}
 }
