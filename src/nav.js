@@ -8,6 +8,7 @@ const N=3, W=MW/N, H=MH/N, LEN=W*H
 const key=(x,y)=>Math.floor(y/N)*W+Math.floor(x/N)
 const center=j=>({x:(j%W+.5)*N,y:((j/W|0)+.5)*N})
 const dirs=[1,-1,W,-W,W+1,W-1,-W+1,-W-1]
+const turns=[Math.PI/6,Math.PI/4,Math.PI/3,Math.PI*7/18]
 const costs=[1,1,1/S,1/S,...Array(4).fill(Math.hypot(1,1/S))]
 
 function polygon(x,y,pts){
@@ -95,11 +96,37 @@ export class Grid {
   for(let i=0;i<n;i++){
    const x2=pos.x+dx,y2=pos.y+dy
    if(this.open(x2,y2)){pos.x=x2;pos.y=y2}
-   else if(slide&&dx&&this.open(x2,pos.y))pos.x=x2
-   else if(slide&&dy&&this.open(pos.x,y2))pos.y=y2
-   else break
+   else if(slide&&Math.abs(dx)>1e-6&&this.open(x2,pos.y))pos.x=x2
+   else if(slide&&Math.abs(dy)>1e-6&&this.open(pos.x,y2))pos.y=y2
+   else if(!slide||!this.glance(pos,dx,dy))break
   }
   return Math.hypot(pos.x-x,(pos.y-y)/S)
+ }
+ /** Against a slanted edge, carry on along it (turned up to 70 degrees,
+  * shortened by how far it turns) instead of stopping dead. */
+ glance(pos,dx,dy){
+  const gy=dy/S
+  for(const t of turns){
+   const c=Math.cos(t),s=Math.sin(t),ways=[]
+   for(const side of [1,-1]){
+    const ux=(dx*c-gy*s*side)*c,uy=(dx*s*side+gy*c)*c*S
+    // Prefer the side that stays open further on, so a corner is not a dither.
+    if(this.open(pos.x+ux,pos.y+uy))ways.push([ux,uy,this.open(pos.x+ux*6,pos.y+uy*6)?2:1])
+   }
+   if(!ways.length)continue
+   const [ux,uy]=ways.sort((a,b)=>b[2]-a[2])[0]
+   pos.x+=ux;pos.y+=uy;return true
+  }
+  // Flush against a jagged edge: step sideways if the way on opens up within
+  // a few cells to that side (a flat wall dead ahead still stops you).
+  const L=Math.hypot(dx,gy)||1,lx=-gy/L,ly=dx/L,fx=dx/L*1.5,fy=gy/L*1.5
+  for(const k of [1.5,3,4.5])for(const side of [1,-1]){
+   const sx=lx*side,sy=ly*side
+   if(!this.open(pos.x+sx*k+fx,pos.y+(sy*k+fy)*S))continue
+   const ux=sx*L*.5,uy=sy*L*.5*S
+   if(this.open(pos.x+ux,pos.y+uy)){pos.x+=ux;pos.y+=uy;return true}
+  }
+  return false
  }
  path(a,b){
   const start=this.nearest(a.x,a.y),goal=this.nearest(b.x,b.y)
