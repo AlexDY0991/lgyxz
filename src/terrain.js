@@ -173,7 +173,7 @@ export class Theatre{
  }
  async setZone(z,focus){
   const code0=++this.revision||1;this.revision=code0
-  const [tex]=await Promise.all([loadT('land'+code(z.id)),this.ready])
+  const [tex]=await Promise.all([loadT('land'+code(z.art||z.id)),this.ready])
   if(code0!==this.revision){tex.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
   this.u.image.value?.dispose();this.u.dynamics.value?.dispose();this.u.image.value=tex;this.u.dynamics.value=dynamicTexture(z)

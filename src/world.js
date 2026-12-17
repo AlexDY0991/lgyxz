@@ -1,9 +1,9 @@
 import { Grid } from './nav.js'
 import { areas, dungeons } from './core.js'
-export const routes={P0:[8],P1:[1,2],P2:[5],S1:[9,4],S2:[10,6],M1:[11,13,3],M2:[12,14,7]}
+export const routes={P0:[8],P1:[1,2,16,17],P2:[5,18,19],S1:[9,4],S2:[10,6],M1:[11,13,3],M2:[12,14,7]}
 export const levels={P0:1,P1:1,P2:11,S1:8,S2:15,M1:20,M2:20}
 /** Level band of each hunting ground. Packs nearer the entrance are lower. */
-export const bands={1:[1,5],2:[5,12],5:[11,20]}
+export const bands={1:[1,5],2:[5,12],5:[11,20],16:[3,8],17:[7,13],18:[12,17],19:[16,20]}
 export function packLevels(z){
  if(z.packLevels)return z.packLevels
  const b=bands[z.id],out={}
@@ -199,3 +199,73 @@ add(7,'黑日王座','fire',[293,519],{
  center:[445,277],packs:[pack('curtain',365,368,'acolyte','acolyte','drake')]
 })
 
+
+/* Four more hunting grounds, reached from the map. Each opens at the bottom
+ * of its level band and has a road back to the port. */
+const home=(x,y)=>gate('home','回云冠港',x,y,8)
+add(16,'雪松伐木场','ice',[262,398],{
+ subtitle:'锯子停在半截树干里，雪地上的脚印却是新的。',minLevel:3,
+ floors:[[300,120,400,110,470,135,560,125,640,160,690,200,700,260,720,320,690,380,640,440,600,500,545,535,470,540,420,510,400,460,340,440,270,430,210,425,190,395,240,360,290,330,300,280,260,250,280,200]],
+ ways:[[16,230,412,200,440]],
+ holes:[[520,255,30,18],[550,168,35,13],[385,145,32,13]],
+ fire:[[575,290,16,.4],[355,145,14,.35]],
+ points:[home(205,440),box(680,300)],
+ packs:[pack('stump',370,330,'hound','bee'),pack('saw',360,200,'hound','moth','bee'),pack('yard',500,470,'soldier','hound'),pack('ring',570,340,'soldier','moth','hound'),pack('cabin',470,190,'soldier','soldier','moth'),pack('pines',640,230,'hound','hound','soldier'),pack('cliff',650,390,'spike','hound')]
+})
+add(17,'赤岩矿坑','fire',[180,330],{
+ subtitle:'矿工逃得匆忙，坑道深处还亮着灯。',minLevel:7,
+ floors:[[130,170,210,120,300,105,400,115,500,100,600,110,700,150,760,190,800,250,820,320,790,380,740,430,680,470,600,500,500,510,400,500,300,480,230,450,170,400,120,340,110,250]],
+ holes:[[590,355,28,34],[432,375,32,28],[355,330,30,17],[450,225,26,18],[515,140,22,20],[370,125,30,16],[235,275,30,17],[615,235,27,15]],
+ fire:[[70,310,14,.4],[200,470,12,.35]],
+ points:[home(140,300),box(715,425)],
+ packs:[pack('shaft',300,200,'soldier','hound'),pack('slag',280,400,'hound','soldier','hound'),pack('cart',420,290,'soldier','soldier','drake'),pack('ore',560,190,'drake','hound','soldier'),pack('pit',510,440,'soldier','drake','drake'),pack('rail',700,310,'drake','soldier','soldier'),pack('head',680,190,'anchor','drake'),pack('deep',740,390,'spike','drake','soldier')]
+})
+add(18,'雾沼遗庭','sea',[440,500],{
+ subtitle:'沼水下面是一座城的屋顶。萤光一闪，就有东西在动。',minLevel:12,dim:.9,
+ floors:[[300,110,420,100,560,110,620,160,680,200,720,260,690,310,620,320,580,350,560,420,520,470,470,530,420,530,390,470,330,430,270,380,210,300,230,240,280,180]],
+ ways:[[12,280,160,240,100,260,72],[14,330,410,240,420,150,470,100,500],[14,560,440,640,460,700,530,760,575],[14,690,320,820,330],[12,680,210,740,150,760,110]],
+ points:[home(420,528),box(258,80)],
+ packs:[pack('steps',400,350,'moth','scribe','mirror'),pack('court',320,290,'mirror','mirror','moth'),pack('font',300,180,'scribe','moth','scribe'),pack('nave',470,180,'mirror','scribe','moth'),pack('east',610,240,'mirror','mirror','scribe'),pack('pool',560,380,'scribe','moth','mirror'),pack('drown',150,470,'siren','moth'),pack('pier',790,330,'librarian','scribe'),pack('wreck',720,540,'siren','mirror')]
+})
+add(19,'断旗要塞','sun',[420,520],{
+ subtitle:'旗还挂着，守军早没了。夜里有人在城头点火。',minLevel:16,
+ floors:[[140,200,200,140,260,120,330,80,420,60,500,40,560,70,640,110,720,140,760,200,760,280,720,340,700,400,640,460,560,500,470,560,380,560,300,500,220,460,140,430,80,400,70,340,90,300,130,260]],
+ fire:[[120,270,14,.4],[712,352,14,.4]],
+ points:[home(420,556),box(700,380)],
+ packs:[pack('gate',300,420,'acolyte','soldier','acolyte'),pack('well',200,330,'acolyte','drake','soldier'),pack('yard',560,420,'acolyte','acolyte','drake'),pack('tower',650,300,'drake','drake','acolyte'),pack('west',330,200,'acolyte','soldier','drake'),pack('keep',500,170,'devour','acolyte'),pack('banner',640,180,'drake','acolyte','acolyte'),pack('hall',450,100,'sunwing','drake'),pack('breach',100,350,'acolyte','drake','acolyte')]
+})
+
+/* Deeper layers of the hunting grounds, like floors of a tower. Each is the
+ * same ground at a darker hour with tougher, different foes: a portal near
+ * the far end leads down, a way back waits at the arrival point. Ids are
+ * 100 + ground*10 + depth (112 = high road, layer 2). */
+const deeper={
+ 2:{moss:'hound',bee:'moth',hound:'mirror',soldier:'acolyte',iron:'spike',wind:'anchor',moth:'scribe',mirror:'drake',scribe:'acolyte',wing:'sunwing',ray:'librarian'},
+ 3:{moss:'drake',bee:'scribe',hound:'acolyte',soldier:'mirror',iron:'spike',wind:'devour',moth:'drake',mirror:'acolyte',scribe:'mirror',wing:'sunwing',ray:'siren'}
+}
+const hours={2:['暮色二层','sea',.86],3:['长夜三层','fire',.76]}
+export const layers=[]
+export const layerId=(base,depth)=>depth<=1?base:100+base*10+depth
+export function addLayers(base,depth=3,step=4){
+ const z=zones[base],grid=nav(base)
+ const far=[...z.packs].sort((u,v)=>Math.hypot(v.x-z.spawn[0],v.y-z.spawn[1])-Math.hypot(u.x-z.spawn[0],u.y-z.spawn[1]))[0]
+ const near=(x,y)=>{const q=grid.nearest(x,y);return [q.x,q.y]}
+ const [dx,dy]=near(far.x+(far.x<450?-26:26),far.y+(far.y<300?-18:18))
+ const [ux,uy]=near(z.spawn[0]+24,z.spawn[1]-14)
+ for(let d=1;d<=depth;d++){
+  const id=layerId(base,d),here=d===1?z:null
+  const down=d<depth?gate('down','通往'+hours[d+1][0],dx,dy,layerId(base,d+1)):null
+  if(here){if(down)here.points.push({...down,portal:true});here.depth=1;continue}
+  const [label,mood,dim]=hours[d]
+  const sub=deeper[d]
+  const points=z.points.filter(b=>b.kind==='service'||b.kind==='chest').map(b=>({...b}))
+  points.push({...gate('up','回到'+(d===2?z.name:hours[d-1][0]),ux,uy,layerId(base,d-1)),portal:true})
+  if(down)points.push({...down,portal:true})
+  zones[id]={...z,id,name:z.name+' · '+label,mood,dim,art:base,depth:d,base,points,
+   subtitle:d===2?'暮色漫过来，熟悉的路上换了一批更凶的东西。':'天彻底黑了。这里的怪物只在长夜里出没。',
+   packs:z.packs.map(g=>({...g,enemies:g.enemies.map(k=>sub[k]||k)})),packLevels:null,next:undefined}
+  bands[id]=[bands[base][0]+step*(d-1),bands[base][1]+step*(d-1)]
+  layers.push(id)
+ }
+}
+for(const b of [1,2,5])addLayers(b)

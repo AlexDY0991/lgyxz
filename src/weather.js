@@ -83,6 +83,7 @@ export class Details {
    g.save();g.translate(x,y);g.scale(1,S);g.globalCompositeOperation='lighter'
    glowAt(g,c,0,0,sc*(chosen?26:17),chosen?.26:.17)
    if(b.marked||b.kind==='boss'||b.kind==='exit'&&b.clear||b.kind==='gate'&&chosen)rune(g,sc*(b.marked?18:13.6),c,t*.32)
+   if(b.portal)vortex(g,sc,t,b.id==='down'?'#b27cff':'#8fe3ff')
    g.restore()
   }
   for(const x of frame.fields||[])this.field(x,g,frame.t)
@@ -562,3 +563,25 @@ export class Details {
   }
  }
 }
+
+/** A layer portal: a slow spiral of light with motes falling in. */
+function vortex(g,sc,t,c){
+ const r=sc*21
+ glowAt(g,c,0,0,r*1.5,.3)
+ g.lineCap='round'
+ for(let k=0;k<3;k++){
+  g.beginPath()
+  for(let i=0;i<=28;i++){
+   const u=i/28,a=t*1.6+k*2.094+u*4.2,rad=r*(1-u*.85)
+   const x=Math.cos(a)*rad,y=Math.sin(a)*rad
+   i?g.lineTo(x,y):g.moveTo(x,y)
+  }
+  g.strokeStyle=c;g.globalAlpha=.5;g.lineWidth=sc*1.6;g.stroke()
+ }
+ for(let i=0;i<6;i++){
+  const u=(t*.5+i/6)%1,a=i*1.7+t*.9,rad=r*(1.25-u)
+  g.globalAlpha=u*.8;dotAt(g,Math.cos(a)*rad,Math.sin(a)*rad,sc*1.3,c)
+ }
+ g.globalAlpha=1
+}
+function dotAt(g,x,y,r,c){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()}

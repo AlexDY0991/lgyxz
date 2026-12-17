@@ -1,10 +1,10 @@
 import { Journey } from './journey.js'
 import { level,createProfile,touch,gearAction,legal,active } from './loot.js'
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
-import { zones,regions,routes,levels } from './world.js'
+import { zones,regions,routes,levels,layers,bands } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S } from './core.js'
 
-const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2])
+const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2,16,17,18,19],layers)
 const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
 const xy=(v,p)=>({x:limited(v?.x,0,900,p.x),y:limited(v?.y,0,600,p.y),manual:!!v?.manual})
@@ -62,7 +62,7 @@ export class Game {
   this.people.set(q.id,q)
   q.alias=String(name).slice(0,14);q.savedAt=this.time
   const home=profile.pos?.zone
-  const place=[1,2,8,5].includes(home)?home:1
+  const place=[1,2,8,5,16,17,18,19,...layers].includes(home)?home:1
   this.scene(place).enter(q,profile.pos)
   return q
  }
@@ -113,7 +113,8 @@ export class Game {
   if(!allowed.includes(id))return
   const g=p.scene,z=zones[id]
   if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
-  if(level(p.data)<levels[z.region])return g.note(p,levels[z.region]+' 级可进入'+z.place)
+  const need=z.minLevel??(z.depth>1?bands[id][0]:levels[z.region])
+  if(level(p.data)<need)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
   if(!z.party){this.begin([p],id,false);return}

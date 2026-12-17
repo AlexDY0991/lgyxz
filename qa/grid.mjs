@@ -2,7 +2,7 @@ import sharp from 'sharp'
 import fs from 'node:fs'
 let chk=process.argv.includes('verify'), data
 if(chk)data=await import('../src/world.js')
-for(let k=1;k<=14;k++){
+for(let k of (process.argv.find(a=>a.startsWith("only="))?.slice(5).split(",").map(Number)||[1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19])){
 let a=[]
 if(chk){
 const {zones,nav}=data,zone=zones[k],g=nav(k);let p=''

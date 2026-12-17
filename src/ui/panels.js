@@ -21,7 +21,7 @@ export class Panels extends Sheets {
   const k=w/900
   g.save();cutPath(g,x,y,w,h,4);g.clip()
   this.rect(x,y,w,h,'#0d0d11')
-  this.image('map'+code(zone.id),x,y,w,h)
+  this.image('map'+code(zone.art||zone.id),x,y,w,h)
   this.rect(x,y,w,h,'#04050b56')
   g.globalAlpha=.62;g.drawImage(walkMask(zone.id),x,y,w,h);g.globalAlpha=1
   const active=here&&this.action('pickSpot','前往地图位置',x,y,w,h,()=>{
@@ -78,7 +78,7 @@ export class Panels extends Sheets {
   const ax=x+32,bx=ax+207,cx=bx+690,mid=650
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
   const goal=f.objective
-  const open=level(p)>=levels[n.region]
+  const gateLv=n.minLevel??levels[n.region],open=level(p)>=gateLv
   for(let [i,k] of regionalList.entries()){
    const pivot=i<3?y+107:i<5?y+321:y+480,offset=i<3?i:i<5?i-3:i-5
    if(offset===0)this.heading(i===0?'公共区域':i===3?'单人副本':'多人副本',ax,pivot,169,i===0?'1–7 人':i===3?'独行':'2–7 人')
@@ -125,7 +125,7 @@ export class Panels extends Sheets {
    }
   }
   let dest=n.dungeon?ids[0]:n.id
-  let label=!open?levels[n.region]+' 级开启':here&&!n.dungeon?'继续探索':n.party?this.app.online?'发起集结':'带队演练':n.dungeon?'从入口挑战':'启程'
+  let label=!open?gateLv+' 级开启':here&&!n.dungeon?'继续探索':n.party?this.app.online?'发起集结':'带队演练':n.dungeon?'从入口挑战':'启程'
   if(n.party&&open&&this.app.online&&f.prep?.id===dest)label='查看集结'
   this.button('depart',label,cx,y+554,248,47,()=>{
    if(n.party){this.open('party');this.partyAt=dest;return}

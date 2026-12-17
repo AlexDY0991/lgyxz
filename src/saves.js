@@ -1,5 +1,6 @@
 import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies} from './loot.js'
 import {heroes,items,learned,skills,clamp} from './core.js'
+import {layers} from './world.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,zoom:352,control:'wasd',sound:false})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -46,7 +47,7 @@ export function readProfile(data){
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
  for(let id of ['M1','M2','S1','S2'])if(valid(data.best?.[id]))p.best[id]=data.best[id]
  const pos=data.pos
- if([1,2,5,8].includes(pos?.zone)&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))p.pos={zone:pos.zone,x:clamp(pos.x,0,900),y:clamp(pos.y,0,600)}
+ if([1,2,5,8,16,17,18,19,...layers].includes(pos?.zone)&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))p.pos={zone:pos.zone,x:clamp(pos.x,0,900),y:clamp(pos.y,0,600)}
  return p
 }
 export class Vault{

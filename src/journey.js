@@ -3,7 +3,7 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.js'
-import {zones,regions,routes,bands,packLevels,levels} from './world.js'
+import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
 import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,gain,bagFull,salvageDust,tally,guide,guideStep,price} from './loot.js'
@@ -171,23 +171,25 @@ export class Journey extends Encounters {
  /** Experience, coin and the odd piece of gear for one kill. */
  bounty(q,e,party=1){
   const p=q.data,before=level(p),lv=e.lv||before,gap=before-lv
+  // Deeper layers of a hunting ground pay more and drop more.
+  const deep=(this.z.depth||1)-1,rich=1+.15*deep
   const scale=gap>=3?Math.max(.2,1-.25*(gap-2)):gap<0?1+Math.min(.32,-.08*gap):1
   if(before<MAX_LEVEL){
-   const xp=Math.round(killXp(lv)*(e.elite?5:1)*scale*party)
+   const xp=Math.round(killXp(lv)*(e.elite?5:1)*scale*party*rich)
    grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
    this.updateLevel(q,before)
   }
-  grant(p,0,Math.round((1+.3*lv)*(e.elite?5:1)))
+  grant(p,0,Math.round((1+.3*lv)*(e.elite?5:1)*rich))
   tally(p,'kills')
-  if(this.rng()>=(e.elite?.35:.05))return
+  if(this.rng()>=(e.elite?.35:.05)*(1+.3*deep))return
   const high=lv>=10,roll=this.rng()
-  const rank=e.elite?(high&&roll<.3?2:1):(lv>=8&&roll<.5?1:0)
+  const rank=e.elite?(high&&roll<.3+.1*deep?2:1):(lv>=8&&roll<.5?1:0)
   const slot=Math.floor(this.rng()*6)
   if(rank<=1&&bagFull(p)){
    p.dust+=salvageDust[rank];touch(p)
    this.note(q,'背包已满 · 自动拆成 '+salvageDust[rank]+' 星尘','g15','loot');return
   }
-  const drop=addItem(p,rank,slot,null,this.rng,lv)
+  const drop=addItem(p,rank,slot,null,this.rng,Math.min(MAX_LEVEL,lv))
   const [dp,dh]=gain(p,drop),better=dp>.05||dp>=0&&dh>.5
   this.fx('loot',e,{to:at(q),source:q.id,c:better?GOLD:SKY,r:8})
   this.note(q,'拾取 '+gearLine(drop)+(better?' · 比身上的好，按 B 换上':''),gearIcon(drop),'loot')
@@ -669,7 +671,7 @@ export class Journey extends Encounters {
   }
   // Hunting is the main road; the story only waits for the level it needs.
   const hunt=n=>{
-   const best=lv<5?1:lv<11?2:5
+   const best=huntingGround(lv,z)
    if(best!==z)return travel(gateTo(z,best),best,'前往'+placeText(best)+'刷怪')
    return g('刷怪升到 '+n+' 级','同级怪经验最多，精英给五倍；组队有经验加成',this.huntSpot(p))
   }
@@ -709,9 +711,11 @@ export class Journey extends Encounters {
    return g('装上一招外来技能','按 K 换上新招式，再到演武场按 F','spar')
   }
   if(lv<MAX_LEVEL)return hunt(MAX_LEVEL)
+  if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))
   if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
   if(z===1)return g('自由历练','可以刷怪、找遗箱，或按 M 去别处','meadow')
   if(z===2)return g('牧野巡游','可以重复守铃，或再挑战鸣风鹿','bell2')
+  if(z!==5)return g('自由历练','刷怪、开遗箱，或按 M 去别处',this.huntSpot(p))
   return g('召来负钟巨鲸','到海崖中央的大钟旁按 F','whale')
  }
  /** The nearest living foe whose level is closest to yours. */
@@ -827,6 +831,20 @@ export class Journey extends Encounters {
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }
-const gateTo=(z,to)=>({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',9:'root'},5:{2:'road',1:'road',8:'home',10:'archive'},8:{1:'camp',2:'camp',5:'camp'}})[z]?.[to]||null
+const roads=(z,to)=>({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',9:'root'},5:{2:'road',1:'road',8:'home',10:'archive'},8:{1:'camp',2:'camp',5:'camp'}})[z]?.[to]||null
+const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
+/** The gate to take from zone z toward zone to, layers included. */
+const gateTo=(z,to)=>{
+ if(ground(z)!==ground(to))return floor(z)>1?'up':roads(z,ground(to))
+ return floor(to)>floor(z)?'down':floor(to)<floor(z)?'up':null
+}
+/** Where to hunt at this level: a ground whose band suits it, staying put if close. */
+const huntingGround=(lv,here)=>{
+ const need=id=>zones[id].minLevel??(floor(id)>1?bands[id][0]:levels[zones[id].region])
+ const miss=id=>{const [a,b]=bands[id];return lv<a||lv>b?99:Math.abs(lv-(a+b)/2)}
+ const open=[1,2,5,16,17,18,19,...layers].filter(id=>lv>=need(id))
+ const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
+ return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
+}
 const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙'})[id]
 

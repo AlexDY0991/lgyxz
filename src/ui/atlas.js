@@ -199,7 +199,7 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,g=this.g
   const z=this.app.wantedZone
   this.rect(0,0,w,h,'#080b10')
-  this.image(z?.id===1?'waycamp':'land'+String(z?.id||15).padStart(2,'0'),0,0,w,h)
+  this.image(z?.id===1?'waycamp':'land'+String(z?.art||z?.id||15).padStart(2,'0'),0,0,w,h)
   this.rect(0,0,w,h,vert(g,0,h,'#05080d96','#08090d65','#07090ef9'))
   const x=w*.5,y=h*.71
   this.center(z?.place||'龙哥英雄传',x,y-54,16,gold,5)
