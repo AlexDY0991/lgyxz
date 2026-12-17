@@ -6,6 +6,7 @@
 import * as T from 'three'
 import { S, U, MW, MH, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric } from './models.js'
+import { hasSprite,makeSprite } from './sprites.js'
 import { Details } from './weather.js'
 import { Fixtures } from './props.js'
 const TAU=Math.PI*2
@@ -241,7 +242,7 @@ export class Theatre{
    if(!visible){if(a)a.group.visible=false;continue}
    if(!a||a.type!==e.model){
     if(a){a.dispose();a.group.removeFromParent()}
-    a=makeActor(e.model);a.type=e.model;a.group=new T.Group()
+    a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model);a.type=e.model;a.group=new T.Group()
     a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
     const extent=a.size*1.28
     a.contact.scale.set(extent,extent*1.01,1)

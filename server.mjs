@@ -50,7 +50,7 @@ function publicFile(req,res){
  let file,mime
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
- else if(/^\/public\/[a-zA-Z0-9]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
+ else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
  else return reply(404)
  if(!existsSync(file))return reply(404)
  const st=statSync(file),etag='"'+st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)+'"'
