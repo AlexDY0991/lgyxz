@@ -56,8 +56,16 @@ export function makeSprite(type,height=Number(globalThis.SPRITE_HEIGHT)||2.15){
   const map=maps[choose(action,phase,state,dying,move,gait)]
   material.map=map
   map.offset.set((i%s.cols)/s.cols,1-(Math.floor(i/s.cols)+1)/s.rows)
-  sprite.position.y=Math.abs(Math.sin(gait*2))*.03*move+Math.sin(sec*2.3)*.01*(1-move)
-  sprite.scale.set(w,h*(1+Math.sin(sec*2.3)*.006*(1-move)),1)
+  // A few painted frames per action, so code supplies the in-between motion:
+  // a lean into the walk, a lunge into each strike, a squash on impact and a
+  // recoil when struck.
+  const live=phase>0&&phase<1,fx=Math.sin(yaw),fz=Math.cos(yaw)
+  const strike=live&&/^attack|^slam|^R/.test(action),shove=live&&(action==='Q'||action==='dodge')
+  const reach=strike?.2*Math.sin(Math.PI*Math.min(1,Math.max(0,(phase-.22)/.7))):shove?.34*Math.sin(Math.PI*phase):0
+  const hit=strike?Math.max(0,1-Math.abs(phase-.4)/.12):0,hurt=!live&&state.flash>0?Math.min(1,state.flash*5):0
+  sprite.position.set(fx*(reach-.1*hurt),Math.abs(Math.sin(gait*2))*.035*move+Math.sin(sec*2.3)*.01*(1-move),fz*(reach-.1*hurt))
+  material.rotation=-fx*(.07*move+(shove?.1*Math.sin(Math.PI*phase):0)-.08*hurt)
+  sprite.scale.set(w*(1+.05*hit),h*(1-.06*hit+Math.sin(sec*2.3)*.006*(1-move)),1)
   material.opacity=dying?.8:1
   const e=mesh.material.emissive
   material.color.setRGB(1+e.r*2,1+e.g*2,1+e.b*2)
