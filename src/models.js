@@ -255,6 +255,28 @@ function shield(b,trim,ember){
  lozenge(b,ember,[0,.032,.211],[.043,.084,.024],z,'glow')
  link(b,gilt,[0,-.415,.065],[0,.31,.104],.004,.014)
 }
+/** Longge's short dragon-head warhammer, its haft along +z from the grip. */
+function warhammer(b,trim,fire,armor){
+ link(b,0x3b2519,[0,0,-.13],[0,0,.43],.021,.019,'leather')
+ for(const k of [-.02,.06,.14,.22])pipe(b,0x2a1a12,.025,.025,.026,[0,0,k],[1,1,1],[half,0,0],'leather',8)
+ oval(b,gilt,[0,0,-.15],[.036,.036,.042],z,'metal',8)
+ tip(b,trim,[0,0,-.17],[0,0,-.19],[0,0,-.24],.018)
+ for(const k of [.29,.36])pipe(b,trim,.029,.031,.022,[0,0,k],[1,1,1],[half,0,0])
+ // Head: a block across the haft, striking face on -y, a dragon's snout and horns on +y.
+ pipe(b,armor,.078,.078,.25,[0,-.02,.49],[1,1,.92],z,'metal',10)
+ pipe(b,trim,.094,.094,.03,[0,-.15,.49],[1,1,.92],z,'metal',12)
+ pipe(b,silver,.084,.09,.035,[0,-.18,.49],[1,1,.92],z,'metal',12)
+ for(const y of [-.07,.05])ring(b,trim,[0,y,.49],.08,.009,[half,0,0],[1,1,.92])
+ lozenge(b,armor,[0,.15,.49],[.07,.075,.085],z,'metal',1)
+ tip(b,trim,[0,.17,.49],[0,.24,.5],[0,.31,.47],.05)
+ for(const s of [-1,1]){
+  tip(b,trim,[s*.05,.13,.53],[s*.08,.16,.6],[s*.07,.13,.69],.022)
+  tip(b,gilt,[s*.06,.1,.46],[s*.1,.07,.42],[s*.12,.02,.42],.016)
+  lozenge(b,fire,[s*.066,.17,.52],[.012,.018,.016],z,'glow')
+ }
+ lozenge(b,fire,[0,-.02,.572],[.03,.06,.012],z,'glow')
+ tip(b,trim,[0,0,.57],[0,0,.6],[0,0,.66],.022)
+}
 function trinket(b,h,t,g){
  if(h===1){
   shield(b,t,g);return
@@ -344,6 +366,11 @@ function makeHuman(h){
    if(h===1)held.rotation.set(.09,.96,.07)
    else if(h===2)held.rotation.set(.14,-.56,-.36)
    trinket(held,h,trim,fire)
+  }
+  if(h===1&&s<0){
+   const grip=bone(hand,'held'+idx,0,-.065,.035)
+   grip.rotation.set(half-.3,0,0);grip.scale.setScalar(.82)
+   warhammer(grip,trim,fire,armor)
   }
  }
  if(h===5){
