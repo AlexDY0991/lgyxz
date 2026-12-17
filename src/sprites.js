@@ -4,9 +4,10 @@
 import * as T from 'three'
 import { link } from './core.js'
 
-// Every Longge sheet is 4 x 2 cells of one size, feet on the same line.
+// Every sheet of a hero is 4 x 2 cells of one size (wide = cell width / height),
+// feet on the same line (foot, from the bottom) and the same standing height (tall).
 const poses=['idle','walk_a','walk_b','attack_wind','attack_hit','bash','guard','hurt','down']
-const sheets={1:{name:'longge',cols:4,rows:2,foot:1-507/576,tall:406/576}}
+const sheets={1:{name:'longge',cols:4,rows:2,wide:512/576,foot:1-507/576,tall:406/576}}
 const cache=new Map()
 // Clones of a texture only upload once their own version moves, so each
 // clone is marked when the shared image arrives.
@@ -42,7 +43,7 @@ export function makeSprite(type,height=Number(globalThis.SPRITE_HEIGHT)||2.15){
  for(const n of poses){const m=maps[n]=texture('sprites/'+s.name+'_'+n);m.repeat.set(1/s.cols,1/s.rows)}
  const material=new T.SpriteMaterial({map:maps.idle,transparent:true,alphaTest:.05,depthWrite:false})
  const sprite=new T.Sprite(material),space=new T.Group()
- const h=height/s.tall,w=h*512/576
+ const h=height/s.tall,w=h*s.wide
  sprite.center.set(.5,s.foot);sprite.scale.set(w,h,1);sprite.renderOrder=2
  space.add(sprite)
  // The engine sets the emissive colour on hits; here it tints the sprite.

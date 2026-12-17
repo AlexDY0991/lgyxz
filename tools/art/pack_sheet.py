@@ -1,7 +1,8 @@
-"""Turn a GPT 8-direction sheet (4 x 2 cells of 512 x 576, order S SE E NE /
+"""Turn a GPT 8-direction sheet (4 x 2 equal cells, order S SE E NE /
 N NW W SW) into a game atlas: clears the faint haze around figures, makes the
 body fully opaque, takes edge colours from the solid neighbours (no fringe),
-and scales each cell down.
+and scales each cell down to 5/8 of its size (512 x 576 -> 320 x 360,
+768 x 768 -> 480 x 480).
 
   python3 -I tools/art/pack_sheet.py art/incoming/.../longge_turnaround.png public/sprites/longge_idle.webp
 """
@@ -9,7 +10,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-CELL_W, CELL_H, OUT_W, OUT_H = 512, 576, 320, 360
+SCALE = 5 / 8
 
 
 def box(x, r):
@@ -39,6 +40,8 @@ def clean(path):
 
 def main(src, dst):
     sheet = clean(src)
+    CELL_W, CELL_H = sheet.width // 4, sheet.height // 2
+    OUT_W, OUT_H = round(CELL_W * SCALE), round(CELL_H * SCALE)
     atlas = Image.new('RGBA', (OUT_W * 4, OUT_H * 2))
     for r in range(2):
         for k in range(4):
