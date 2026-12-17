@@ -43,6 +43,7 @@ export class Wire extends Controls {
      this.pingTime=performance.now();this.send({op:'pingTime'})
     }
    }else if(m.type==='pong')this.latency=Math.ceil(performance.now()-this.pingTime)
+   else if(this.social(m)){}
    else if(m.type==='error'){
     this.home()
     this.error(m.text||'房间暂时无法加入，请检查房间码与模式。')

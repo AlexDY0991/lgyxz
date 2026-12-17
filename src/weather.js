@@ -519,6 +519,23 @@ export class Details {
    const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,whale:56})[u.model]||29
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
+   const bub=this.bubbles?.get(u.id)
+   if(bub){
+    const left=bub.until-performance.now()
+    if(left<=0)this.bubbles.delete(u.id)
+    else{
+     // Speech bubble over the speaker, fading in its last half second.
+     g.save();g.globalAlpha=clamp(left/500,0,1)
+     g.font='500 '+(size+1)+'px '+uiFace
+     const w=Math.min(g.measureText(bub.text).width,260)+18,bx=clamp(x,w/2+6,W-w/2-6),by=Math.max(30,y-30)
+     g.fillStyle='rgba(14,12,11,.84)';g.strokeStyle='rgba(226,196,140,.55)';g.lineWidth=1
+     g.beginPath();g.roundRect(bx-w/2,by-13,w,26,7);g.fill();g.stroke()
+     g.beginPath();g.moveTo(x-5,by+13);g.lineTo(x,by+19);g.lineTo(x+5,by+13);g.closePath();g.fill()
+     g.fillStyle='#f4e8d2';g.textAlign='center';g.textBaseline='middle'
+     g.fillText(bub.text,bx,by+.5,260)
+     g.restore()
+    }
+   }
    if(me){
     if((f.peers||[]).length>1){
      g.save();g.translate(x,y-2);poly(g,[-4,-4,4,-4,0,1],'#ffdb91');g.restore()

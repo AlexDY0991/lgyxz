@@ -143,7 +143,7 @@ export class HUD extends Atlas {
    this.meter(this.W/2,this.H*.697,242,px((t-start)/(end-start)),jade,text)
   }
   if(this.app.settings.hints&&this.app.playTime<18&&!f.boss){
-   const str=this.app.settings.control==='mouse'?'右键移动   ·   Q W E R 施法   ·   空格闪避   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   空格闪避   ·   F 互动'
+   const str=this.app.settings.control==='mouse'?'右键移动   ·   Q W E R 施法   ·   空格闪避   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   空格闪避   ·   F 互动'+(this.app.online?'   ·   Enter 聊天   ·   O 好友':'')
    g.save();g.globalAlpha=px((18-this.app.playTime)*.5)
    this.text(str,this.W/2+66,b-12,13.54,'#d7c9ad','center',ui,400,.16,400,true)
    g.restore()
