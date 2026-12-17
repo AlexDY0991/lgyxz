@@ -14,7 +14,11 @@ const sun=['#f95112','#ffb440','#fff5bd'], frost=['#2583f3','#73dcff','#efffff']
  lyre=['#df7226','#ffd071','#fff9d2'], blood=['#ea2a07','#ff7223','#ffeb93']
 const other={F01:frost,F02:jade,F03:luna,F04:night,B01:jade,B02:night,B03:sea,B04:blood}
 const gamut=[null,sun,frost,jade,sea,luna,night,lyre,frost]
+// Monster strikes: each kind of attack reads differently at a glance.
+const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#fff6c8'],rush:['#8a2f10','#ff8a3a','#ffe6c2'],
+ fan:['#5a2fd8','#b58cff','#f4e8ff'],arc:['#1d6fd6','#7fe4ff','#f0ffff'],heal:jade,slash:['#a31c10','#ff5a34','#ffe1c0']}
 function family(e){
+ if(e.mob)return beasts[e.mob]||beasts.slash
  return other[e.key]||gamut[Number(e.key?.[2])||e.basic]||(e.c?[e.c,e.c,white]:sun)
 }
 const lengths={
@@ -24,6 +28,7 @@ const lengths={
  H07Q:.56,H07W:3,H07E:.89,H07R:2.7,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
 }
 const lifespan=e=>{
+ if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
  if(e.type==='cast')return lengths[e.key]
  if(e.type==='hit')return e.source?(e.crit?.43:.31):0
  if(!e.key&&!e.basic&&!e.echo)return 0
@@ -739,6 +744,102 @@ function summon(g,e,P,t,k,x,y,floor,low){
  }
 }
 
+/** One monster attack landing, in map units around the strike origin. */
+function beast(g,e,P,k,t,x,y,floor,low){
+ const z=e.salt,rr=i=>r(z+i),f=1-k
+ switch(e.mob){
+ case 'leap':{ // a pounce: dust ring and three raking claw marks
+  shift(g,0,0,1,S)
+  if(floor){
+   light(g,P[0],0,0,e.r*1.4,.5*f)
+   arc(g,e.r*(.4+.7*out(k)),col(P[1],.7*f),.9)
+  }else{
+   g.rotate(rr(1)*tau)
+   for(let i=-1;i<=1;i++){
+    const q=curve(8,(u)=>[(u-.5)*e.r*1.9,i*e.r*.32+sin(u*PI)*e.r*.18])
+    const n=Math.max(2,Math.floor(q.length*px(k*4)/2))*2
+    line(g,q.slice(0,n),col('#1a0a06',.75*f),2.1)
+    line(g,q.slice(0,n),col(P[1],.95*f),1.05)
+    line(g,q.slice(0,n),col(P[2],.9*f),.4)
+   }
+  }
+  g.restore();break
+ }
+ case 'line':{ // a needle volley racing down the line
+  if(floor){line(g,[0,0,x,y],col(P[0],.4*f),2.4);break}
+  for(let i=0;i<(low?4:8);i++){
+   const lag=rr(i)*.35,u=px((k-lag)/.45)
+   if(u<=0||u>=1)continue
+   const side=(rr(i+9)-.5)*5,len=.16
+   const ax=x*u+(-y)*side/Math.hypot(x,y||1),ay=y*u+x*side/Math.hypot(x,y||1)
+   const bx=ax-x*len,by=ay-y*len
+   line(g,[bx,by-8,ax,ay-8],col(P[1],.85),.9);line(g,[bx*.5+ax*.5,by*.5+ay*.5-8,ax,ay-8],col(P[2],.95),.4)
+   light(g,P[1],ax,ay-8,3.2,.7)
+  }
+  break
+ }
+ case 'rush':{ // a charge: skid marks, then the ground cracks where it stops
+  if(floor){
+   const d=Math.hypot(x,y)||1,nx=-y/d*5,ny=x/d*5,u=out(px(k*2.2))
+   for(const s of [-1,1])line(g,[s*nx,s*ny,x*u+s*nx,y*u+s*ny],col(P[0],.55*f),1.6)
+   if(k>.3){
+    shift(g,x,y,1,S)
+    for(let i=0;i<9;i++){
+     g.save();g.rotate(i*.7+rr(i)*.5)
+     const L=e.r*(1+rr(i+3))*out(px((k-.3)*3))
+     const q=curve(5,(u,j)=>[u*L,(rr(i*7+j)-.5)*.3*L])
+     line(g,q,col('#160d0a',.7*f),1.5);line(g,q,col(P[1],.9*f),.6)
+     g.restore()
+    }
+    g.restore()
+   }
+  }else if(k>.3){
+   g.translate(x,y-6);chips(g,z,low?6:12,(k-.3)/.7,e.r*1.7,P,true)
+  }
+  break
+ }
+ case 'fan':{ // crystal shards bursting out of the cone
+  if(floor){
+   shift(g,0,0,1,S,0)
+   g.rotate(e.a!=null?Math.PI/2-e.a:0)
+   g.beginPath();g.moveTo(0,0);g.arc(0,0,e.r*out(k),-(e.angle||.8),(e.angle||.8));g.closePath()
+   g.fillStyle=col(P[0],.3*f);g.fill();g.restore();break
+  }
+  const base=e.a!=null?Math.PI/2-e.a:0
+  for(let i=0;i<(low?6:11);i++){
+   const a=base+(rr(i)-.5)*2*(e.angle||.8),d=e.r*out(px(k*1.6))*(.45+.6*rr(i+5))
+   const sx=cos(a)*d,sy=sin(a)*d*S-8-6*sin(k*PI),s2=2.2+2.6*rr(i+2)
+   shift(g,sx,sy,1,1,a+k*6*(rr(i+7)-.5))
+   poly(g,[0,-s2,s2*.45,0,0,s2*1.3,-s2*.45,0],col(P[1],.85*f))
+   poly(g,[0,-s2*.6,s2*.2,0,0,s2*.7,-s2*.2,0],col(P[2],.9*f))
+   g.restore()
+  }
+  break
+ }
+ case 'arc':{ // a falling star: streak from the sky, then a crater
+  const hit=.32
+  if(!floor&&k<hit){
+   const u=k/hit,h0=-150*(1-u)
+   line(g,[18*(1-u)+6,h0-30,18*(1-u),h0],col(P[1],.8),2.2)
+   line(g,[18*(1-u)+3,h0-14,18*(1-u),h0],col(P[2],.95),.9)
+   light(g,P[1],18*(1-u),h0,7,.8)
+   shift(g,0,0,1,S);arc(g,e.r,col(P[1],.25+.3*u),.5);g.restore()
+  }else if(k>=hit){
+   const u=(k-hit)/(1-hit)
+   if(floor){shift(g,0,0,1,S);light(g,P[0],0,0,e.r*1.5,.6*(1-u));arc(g,e.r*(.5+.8*out(u)),col(P[1],.8*(1-u)),1.3);arc(g,e.r*(.3+.5*out(u)),col(P[2],.6*(1-u)),.5);g.restore()}
+   else{g.translate(0,-6);flash(g,P,e.r*.9,u);chips(g,z,low?6:12,u,e.r*1.4,P,true)}
+  }
+  break
+ }
+ default:{ // blades and bites: one hot crescent and sparks
+  if(floor)break
+  shift(g,0,-8,1,S,e.a!=null?Math.PI/2-e.a:0)
+  stroke(g,(e.r||30)*.75,-(e.angle||1)+k*.6,2*(e.angle||1)*out(px(k*2.4)),(e.r||30)*.32,P,f,z)
+  g.restore()
+  if(k>.2){g.translate(0,-8);chips(g,z,low?4:8,(k-.2)/.8,(e.r||30)*.9,P)}
+ }
+ }
+}
 function paint(g,e,vis,floor,low){
  const h=vis.scale,[u,v]=vis.screen(e)
  const t=e.age,k=px(t/e.life),P=e.p
@@ -753,6 +854,7 @@ function paint(g,e,vis,floor,low){
  const ally=!!e.source&&e.source!==vis.me?.id
  shift(g,u,v,h)
  g.globalAlpha=(ally?low?.31:.53:1)*(vis.reduced?.72:1)*(vis.frame.threats?.length&&!floor?.84:1)
+ if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
  case 'cast':summon(g,e,P,t,k,x,y,floor,low);break

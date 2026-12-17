@@ -199,7 +199,8 @@ export class Game {
    // Online clients move their own hero locally and report where it is; the
    // scene checks the step against speed and walls before accepting it.
    const drive=this.online&&finite(c.x)&&finite(c.y)
-   p.input={mx,my,run:!!c.run,attack:!!c.attack,aim:where,drive}
+   const aim=finite(c.ax)&&finite(c.ay)?xy({x:c.ax,y:c.ay},p):where
+   p.input={mx,my,run:!!c.run,attack:!!c.attack,aim,drive}
    if(mx||my){p.hold=null;p.lock=0;p.autoUse=null;p.route=null;p.engaged=Math.min(p.engaged,t+1.4)}
    if(drive)g.steer(p,c.x,c.y,mx,my)
    return

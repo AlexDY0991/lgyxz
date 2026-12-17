@@ -172,7 +172,7 @@ export class Wire extends Controls {
   if(p.active&&!(p.waitUntil>now)&&(moving&&now>=p.sent+50||!moving&&p.wasMoving)){
    p.sent=now
    const run=this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
-   this.send({op:'input',mx,my,run,attack:this.holdAttack,...(this.holdAttack?this.aim():{}),x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100})
+   this.send({op:'input',mx,my,run,attack:this.holdAttack,...(this.holdAttack?(a=>({ax:a.x,ay:a.y}))(this.aim()):{}),x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100})
    this.lastInput=[mx,my,run,this.holdAttack].join(':');this.nextSend=now+274
   }
   p.wasMoving=moving

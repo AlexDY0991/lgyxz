@@ -102,10 +102,13 @@ export class Controls extends Social {
    else if(e.button===0&&this.keys.has('Space'))this.send({op:'attack'})
    else this.walk()
    if(e.button===0&&!point&&!foe?.player){this.holdAttack=!!foe||this.settings.control==='wasd';this.input(true)}
-   if(e.button===2&&!point&&!foe){this.right=true;this.nextPoint=performance.now()+213}
+   // Holding either button on open ground keeps walking toward the cursor.
+   // In mouse mode the left button does it all: right-dragging in a browser
+   // often fires its mouse gestures (back, close tab).
+   if((e.button===2||e.button===0&&this.settings.control==='mouse')&&!point&&!foe){this.right=true;this.nextPoint=performance.now()+213}
   })
   document.addEventListener('pointerup',e=>{
-   if(e.button===2)this.right=false
+   if(e.button===2||e.button===0)this.right=false
    if(e.button===0){this.holdAttack=false;if(this.ui.inGame)this.input(true)}
   })
   c.addEventListener('pointercancel',()=>this.release())
@@ -147,7 +150,9 @@ export class Controls extends Social {
   if(!force&&key===this.lastInput&&(!mx&&!my&&!run&&!attack||t<this.nextSend))return
   this.nextSend=t+(attack?72:274);this.lastInput=key
   if(this.online&&(mx||my)&&this.pred)return   // predicted walking reports itself (wire.js drive)
-  this.send({op:'input',mx,my,run,attack,...(attack?this.aim():{}),...this.drivePos()})
+  // The aim travels as ax/ay: x/y would read as a reported position.
+  const aim=attack?this.aim():null
+  this.send({op:'input',mx,my,run,attack,...(aim?{ax:aim.x,ay:aim.y}:{}),...this.drivePos()})
  }
  locate(){
   const f=this.frame,e=this.engine,p=this.pointer

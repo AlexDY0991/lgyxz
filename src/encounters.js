@@ -107,7 +107,9 @@ export class Encounters extends Combat {
  }
  harmful(e,marks,n,props={}){
   for(const h of marks){
-   this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.a,angle:h.angle,to:h.to,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
+   // Ordinary foes tag the strike with their style so it is drawn as theirs.
+   const mob=!e.boss&&!e.dummy&&e.style?(e.style==='heal'?'line':e.style):undefined
+   this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.a,angle:h.angle,to:h.to,mob,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
   }
   for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h)))this.hurt(p,e,n,props)
  }
