@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# 龙哥英雄传 · 一键部署（Ubuntu 22.04/24.04）
+#
+# 用法（在服务器上以 root 运行，可重复运行，重复运行即更新）：
+#   curl -fsSL https://raw.githubusercontent.com/AlexDY0991/lgyxz/claude/serene-tesla-x4h1pn/tools/deploy/install.sh | bash
+# 有域名时（域名已解析到本机 IP），自动申请 HTTPS 证书：
+#   curl -fsSL .../install.sh | DOMAIN=game.example.com bash
+#
+# 布局：
+#   /opt/longge             游戏代码（git 仓库）
+#   /var/lib/longge         存档数据库 campaign.sqlite
+#   /var/lib/longge/backups 每日备份，保留 14 天
+#   systemd 服务 longge      游戏进程，只监听 127.0.0.1:43971
+#   Caddy                   对外 80/443，转发到游戏进程（含 WebSocket）
+set -euo pipefail
+
+REPO="${REPO:-https://github.com/AlexDY0991/lgyxz.git}"
+BRANCH="${BRANCH:-claude/serene-tesla-x4h1pn}"
+DOMAIN="${DOMAIN:-}"
+APP=/opt/longge
+DATA=/var/lib/longge
+PORT=43971
+
+say(){ printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
+[ "$(id -u)" -eq 0 ] || { echo "请用 root 运行（或在命令前加 sudo）"; exit 1; }
+export DEBIAN_FRONTEND=noninteractive
+
+say "1/7 系统依赖"
+apt-get update -qq
+apt-get install -y -qq git curl ca-certificates gnupg sqlite3 debian-keyring debian-archive-keyring apt-transport-https >/dev/null
+
+# 2 GiB 内存的机器装依赖时容易吃紧，补 2 GiB 交换空间。
+if ! swapon --show | grep -q .; then
+  say "添加 2G 交换空间"
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+say "2/7 Node.js 22"
+need_node=1
+if command -v node >/dev/null; then
+  v=$(node -p 'process.versions.node.split(".").map(Number)' | tr -d '[] ')
+  IFS=, read -r ma mi _ <<<"$v"
+  if [ "$ma" -gt 22 ] || { [ "$ma" -eq 22 ] && [ "$mi" -ge 13 ]; }; then need_node=0; fi
+fi
+if [ "$need_node" -eq 1 ]; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null
+  apt-get install -y -qq nodejs >/dev/null
+fi
+node -v
+
+say "3/7 Caddy（网页入口与 HTTPS）"
+if ! command -v caddy >/dev/null; then
+  curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+  curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt > /etc/apt/sources.list.d/caddy-stable.list
+  apt-get update -qq && apt-get install -y -qq caddy >/dev/null
+fi
+caddy version
+
+say "4/7 拉取游戏代码（$BRANCH）"
+id longge >/dev/null 2>&1 || useradd --system --home "$DATA" --shell /usr/sbin/nologin longge
+mkdir -p "$DATA/backups" && chown -R longge:longge "$DATA"
+if [ -d "$APP/.git" ]; then
+  git -C "$APP" fetch -q origin "$BRANCH"
+  git -C "$APP" checkout -q -B "$BRANCH" FETCH_HEAD
+else
+  git clone -q --depth 50 --branch "$BRANCH" "$REPO" "$APP"
+fi
+git -C "$APP" log --oneline -1
+
+say "5/7 安装依赖并构建"
+cd "$APP"
+npm ci --omit=dev --no-audit --no-fund --loglevel=error
+node build.mjs --fast
+
+say "6/7 游戏服务"
+cat > /etc/systemd/system/longge.service <<EOF
+[Unit]
+Description=Longge Heroes game server
+After=network.target
+
+[Service]
+User=longge
+WorkingDirectory=$APP
+Environment=GAME_HOST=127.0.0.1
+Environment=GAME_PORT=$PORT
+Environment=GAME_DB=$DATA/campaign.sqlite
+ExecStart=/usr/bin/node $APP/server.mjs
+Restart=always
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=20
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=$DATA
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+if [ -n "$DOMAIN" ]; then SITE="$DOMAIN"; else SITE=":80"; fi
+cat > /etc/caddy/Caddyfile <<EOF
+$SITE {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:$PORT
+}
+EOF
+
+# 每日 04:17 备份存档，保留 14 天。
+cat > /etc/cron.d/longge-backup <<EOF
+17 4 * * * longge sqlite3 $DATA/campaign.sqlite ".backup '$DATA/backups/campaign-\$(date +\%F).sqlite'" && find $DATA/backups -name 'campaign-*.sqlite' -mtime +14 -delete
+EOF
+
+# 以后更新只需运行 longge-update。
+cat > /usr/local/bin/longge-update <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+curl -fsSL https://raw.githubusercontent.com/AlexDY0991/lgyxz/$BRANCH/tools/deploy/install.sh | DOMAIN="$DOMAIN" BRANCH="$BRANCH" bash
+EOF
+chmod +x /usr/local/bin/longge-update
+
+systemctl daemon-reload
+systemctl enable -q longge caddy
+systemctl restart longge
+systemctl reload caddy 2>/dev/null || systemctl restart caddy
+
+say "7/7 自检"
+ok=0
+for i in $(seq 1 20); do
+  if curl -fsS "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then ok=1; break; fi
+  sleep 1
+done
+if [ "$ok" -ne 1 ]; then
+  echo "游戏进程没有起来，最近日志："; journalctl -u longge -n 40 --no-pager; exit 1
+fi
+curl -fsS "http://127.0.0.1:$PORT/health"; echo
+if [ -z "$DOMAIN" ]; then
+  curl -fsS -o /dev/null "http://127.0.0.1/health" && echo "Caddy 转发正常"
+fi
+
+IP=$(curl -fsS --max-time 3 http://100.100.100.200/latest/meta-data/eipv4 2>/dev/null || true)
+[ -n "$IP" ] || IP="<你的公网IP>"
+say "部署完成"
+if [ -n "$DOMAIN" ]; then echo "  访问地址：https://$DOMAIN/"; else echo "  访问地址：http://$IP/"; fi
+echo "  查看日志：journalctl -u longge -f"
+echo "  更新游戏：longge-update"
+echo "  存档位置：$DATA/campaign.sqlite（每日自动备份到 $DATA/backups）"
