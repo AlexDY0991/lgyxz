@@ -62,7 +62,10 @@ export class Encounters extends Combat {
  spawnPack(g){
   for(let i=0;i<g.enemies.length;i++){
    let spot=i?step(g,i*2.38+g.x*.027,19+6*i):g
-   const e=this.spawn(g.enemies[i],spot,g.id,!i&&g.chief?g.chief.hp:1)
+   // Raid lieutenants keep their own, gentler multiplier: they already hit
+   // hard, and a long duel with one wears a party down.
+   const chief=!i&&g.chief?g.chief.hp*(this.z.party?TUNE.raidChief/TUNE.raidTrash:1):1
+   const e=this.spawn(g.enemies[i],spot,g.id,chief)
    // A floor's lieutenant: a named, much tougher elite that guards the way on.
    if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70})
   }

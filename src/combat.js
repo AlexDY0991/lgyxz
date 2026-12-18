@@ -303,7 +303,7 @@ export class Combat {
   // A foe's hit is set by level; armor or resistance takes its share off.
   let damage=props.must?p.mhp*ratio:ratio*foeHit(L)*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
-  if(!props.must&&!props.dot)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?TUNE.hitRaid:TUNE.hitSolo
+  if(!props.must&&!props.dot)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?(e?.boss?TUNE.hitRaid:TUNE.hitRaidTrash):TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv){const d=e.lv-p.stat.lv;damage*=clamp(1+(d>0?TUNE.gapIn:.07)*d,.6,2.2)}
   if((block||p.shield>0)&&!props.must){
