@@ -2,6 +2,7 @@ import {S,U,clamp,dir,dst,step,dungeons} from './core.js'
 import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
 import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
+import {TUNE} from './tune.js'
 
 // name, model, size, health per recommended power, archetype, elite
 export const beasts={
@@ -33,14 +34,15 @@ export class Encounters extends Combat {
  spawn(kind,spot,group,scale=1){
   const [name,model,size,hp,style,elite]=beasts[kind]
   const loc=this.grid.nearest(spot.x,spot.y)
-  const count=this.z.party?this.size:1
+  const count=this.z.party?Math.max(this.size,TUNE.raidMin):1
   const lv=this.mobLevel(group)
   // Out in the open, toughness follows the foe's level; dungeons keep theirs.
   const ref=bands[this.z.id]?44+3.2*lv:({20:64,9:67,21:68,4:69,22:90,10:94,23:95,6:97})[this.z.id]||124
   const high=this.z.dungeon&&!this.z.party&&this.high
-  const adjusted=(high?122:ref)*(1+.51*(count-1))
+  const adjusted=(high?122:ref)*(1+TUNE.perHero*(count-1))
   // Raid approach floors are meant to be a long, shared grind.
-  const grind=this.z.sweep&&this.z.party?1.4:1
+  const z=this.z
+  const grind=(z.sweep&&z.party?1.4:1)*(!z.dungeon?1:z.party?TUNE.raidTrash:TUNE.soloTrash)
   const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind))
   const tough=elite?35:0
   const v={id:this.id(),foe:true,lv,name,group,model,kind,style,elite:!!elite,scale:size,
@@ -187,7 +189,7 @@ export class Encounters extends Combat {
    const to=step(e,a,Math.min(distance+50,131))
    if(s%2===0&&(e.kind==='iron'||e.kind==='thorn'))e.shell=this.t+1.14
    this.wind(e,1.39,'蓄势冲撞',false,[bar(e,to,16)],h=>{
-    this.harmful(e,h,harm*1.35,{physical:true})
+    this.harmful(e,h,harm*1.35,{physical:true,stun:e.elite?.6:.35})
     const loc=at(e),dist=dst(e,to)
     this.grid.move(loc,to.x-e.x,to.y-e.y,false)
     const crash=dst(loc,to)>6
@@ -200,11 +202,11 @@ export class Encounters extends Combat {
   }else if(e.style==='fan'){
    this.wind(e,1.16,'碎晶扇浪',s%2===0,[fan(e,target,73,.87)],h=>this.harmful(e,h,harm*1.32),1.7)
   }else if(e.style==='arc'){
-   this.wind(e,1.45,'坠星',true,[disk(target,30)],h=>this.harmful(e,h,harm*1.35),2.25)
+   this.wind(e,1.45,'坠星',true,[disk(target,30)],h=>this.harmful(e,h,harm*1.35,{slow:1}),2.25)
   }else if(e.style==='leap'){
    const where=at(target)
    this.wind(e,.79,'飞扑',false,[disk(where,19)],h=>{
-    this.impel(e,where,57,.22,.44);this.harmful(e,h,harm,{physical:true})
+    this.impel(e,where,57,.22,.44);this.harmful(e,h,harm,{physical:true,slow:1.3})
    },1.55+this.rng()*.5)
   }else{
    this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
@@ -218,9 +220,10 @@ export class Encounters extends Combat {
   const publicBoss=z.id===5
   let [x,y]=z.center||[553,351]
   const b=this.boss=this.spawn(originNames[z.id],{x,y},'chief')
-  const size=1+.75*Math.max(0,n-1)
+  // A raid boss counts at least TUNE.raidMin heroes, so small groups face more.
+  const size=1+.75*Math.max(0,(z.party?Math.max(n,TUNE.raidMin):n)-1)
   const initial=publicBoss?6900:d.hp
-  const adjust=publicBoss||this.high||z.party?1:z.id===4?.45:.68
+  const adjust=(publicBoss||this.high||z.party?1:z.id===4?.45:.68)*(publicBoss?1:z.party?TUNE.raidBoss:TUNE.soloBoss)
   b.mhp=b.hp=Math.round(initial*size*adjust)
   b.boss=true;b.aggro=p.id;b.radius=z.id===7||z.id===5?24:z.id===3?19:15
   b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,n-2)
@@ -272,7 +275,7 @@ export class Encounters extends Combat {
   if(index===1){
    const ranged=dst(e,target)>75
    let attacks=ranged?[disk(target,37)]:[fan(e,target,79,1.14)]
-   this.wind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132,{physical:!ranged}),low?1.22:1.62)
+   this.wind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132,ranged?{}:{physical:true,slow:1.2}),low?1.22:1.62)
    this.advice=ranged?'跑出落点':'离开扇面，或在命中前闪避'
   }else{
    let marks=e.round++%2===0?[ring(e,149,42)]:this.players.filter(live).map(q=>disk(q,28))

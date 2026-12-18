@@ -2,7 +2,7 @@
  * salvage, dungeon rewards and the stats combat reads. */
 import {strict as assert} from 'node:assert'
 import {makeItem,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit} from '../src/gear.js'
-import {createProfile,addItem,gearAction,settle,stats} from '../src/loot.js'
+import {createProfile,addItem,gearAction,settle,stats,required,pointsLeft} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {seedRng} from '../src/core.js'
 
@@ -82,4 +82,18 @@ assert.equal(m.bag[0].rank,3);assert.equal(m.bag[1].rank,4)
 assert.equal(migrateGear(m),m)
 // And reads back unchanged.
 assert.deepEqual(readProfile(JSON.parse(JSON.stringify(m))).bag,m.bag)
-console.log('Gear: qualities, slot affixes, sets, drops, reroll, salvage, rewards and old-save migration PASS')
+
+// Skill points: one per level, caps of 10 and 5, reset refunds all.
+const sk=createProfile(2,false,'技能')
+assert.equal(pointsLeft(sk),0);assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('没有剩余'))
+sk.xp=required(12);sk.gold=5000
+assert.equal(pointsLeft(sk),11)
+for(let n=0;n<11;n++)gearAction(sk,{op:'skillUp',i:n<9?0:3})
+assert.deepEqual(sk.pts,[9,0,0,2]);assert.equal(pointsLeft(sk),0)
+assert.equal(stats(sk).rank[0],9);assert.equal(stats(sk).rank[3],2)
+sk.xp=required(20)
+assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('最高'))
+gearAction(sk,{op:'skillReset'});assert.deepEqual(sk.pts,[0,0,0,0]);assert.equal(sk.gold,5000-600)
+const bad=JSON.parse(JSON.stringify(sk));bad.pts=[9,9,9,4]
+assert.deepEqual(readProfile(bad).pts,[0,0,0,0])
+console.log('Gear: qualities, slot affixes, sets, drops, reroll, salvage, rewards, old-save migration and skill points PASS')

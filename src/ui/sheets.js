@@ -4,12 +4,12 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
 import {SETS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth} from '../gear.js'
-import {level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
+import {level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys)=>{
  if(!t)return null
- const {fixed,extra}=affixLines(t,p.equip[t.slot]===t.uid?p.up[t.slot]:0,keys)
+ const {fixed,extra}=affixLines(t,p.equip[t.slot]===t.uid?p.up[t.slot]:0,keys,p.hero)
  return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+slotNames[t.slot]+' · '+t.lv+' 级'+(t.lock?'  ·  已上锁':''),
   detail:[...fixed,...extra.map(l=>'◇ '+l)].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':better(p,t)?'比身上的好':undefined}
 }
@@ -17,21 +17,31 @@ const pct=n=>Math.round(n*1000)/10+'%'
 /** The stats panel: name, value, help key and where it comes from. */
 export function statRows(st){
  const main=st.main,b=st.base,a=st.add,src=(k,f=x=>Math.round(x))=>'基础 '+f(b[k])+'  ·  装备 +'+f(a[k])
+ const p1=x=>Math.round(x*10)/10+'%',off=main==='str'?'int':'str'
+ const attr=k=>[k==='str'?'力量':'智力',st[k],k,k===main?'装备 +'+st[k]+'  ·  转为同等威力':'对你的职业无效，可拆解或给别的角色用',k!==main]
  return [
   ['威力',Math.round(st.power),'power','等级 '+Math.round(b.power)+'  ·  '+(main==='str'?'力量':'智力')+' +'+Math.round(a.power)],
   ['生命',st.hp,'hp',src('hp')],
-  [main==='str'?'力量':'智力',st[main],main,'另一种属性对本职业无效：'+(main==='str'?'智力 ':'力量 ')+st[main==='str'?'int':'str']],
+  attr('str'),attr('int'),
   ['护甲',st.arm,'arm',src('arm')],
-  ['致命',pct(st.crit),'crit',src('crit',x=>Math.round(x*10)/10+'%')],
   ['魔抗',st.res,'res',src('res')],
+  ['致命',pct(st.crit),'crit',src('crit',p1)],
   ['致命伤害',pct(st.cdmg),'cdmg',src('cdmg',x=>Math.round(x)+'%')],
-  ['闪避',pct(st.dodge),'dodge',src('dodge',x=>Math.round(x*10)/10+'%')],
-  ['急速',pct(st.haste),'haste',src('haste',x=>Math.round(x*10)/10+'%')],
-  ['移速',pct(st.pace),'speed',src('speed',x=>Math.round(x*10)/10+'%')],
-  ['治疗加成',pct(st.heal),'heal',src('heal',x=>Math.round(x*10)/10+'%')],
+  ['急速',pct(st.haste),'haste',src('haste',p1)],
+  ['韧性',pct(st.ten),'ten',src('ten',p1)],
+  ['闪避',pct(st.dodge),'dodge',src('dodge',p1)],
+  ['移速',pct(st.pace),'speed',src('speed',p1)],
+  ['治疗加成',pct(st.heal),'heal',src('heal',p1)],
+  ['吸血',pct(st.leech),'leech',src('leech',p1)],
+  ['生命回复',Math.round(st.regen*10)/10+'/秒','regen',src('regen',x=>Math.round(x*10)/10)],
+  ['首领克制',pct(st.boss),'boss',src('boss',p1)],
+  ['破韧',pct(st.brk),'brk',src('brk',p1)],
+  ['翻滚恢复',pct(st.roll),'roll',src('roll',p1)],
   ['技能等级',st.skill.map(n=>'+'+n).join(' '),'sk','装备上的技能等级词条，按技能栏顺序']
  ]
 }
+/** Stats shown in the bag; the character sheet (C) lists all. */
+const brief=['power','hp','str','int','arm','res','crit','cdmg','haste','ten']
 
 export class Sheets extends HUD {
  shell(title,sub,w=1090,h=677){
@@ -80,10 +90,10 @@ export class Sheets extends HUD {
   this.artIcon(gearIcon(t),cx,y+105,77,col)
   this.text(gearName(t),cx+96,y+124,23.7,col,'left',serif,600,.7,240)
   this.text(ranks[t.rank]+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级'+(where?'   /   '+where:wear?'   /   正在使用':''),cx+96,y+161,14,antique,'left',ui,400,0,244)
-  const up=wear?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys)
+  const up=wear?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero),useless=l=>l.includes('无效')
   let yy=y+206
-  for(const l of fixed){this.text(l,cx,yy,15.6,ivory,'left',ui,500,0,340);yy+=23}
-  for(const l of extra){lozenge(this.g,cx+5,yy,3.2,jade);this.text(l,cx+16,yy,15.2,jade,'left',ui,400,0,324);yy+=23}
+  for(const l of fixed){this.text(l,cx,yy,15.6,useless(l)?dim:ivory,'left',ui,500,0,340);yy+=23}
+  for(const l of extra){lozenge(this.g,cx+5,yy,3.2,useless(l)?dim:jade);this.text(l,cx+16,yy,15.2,useless(l)?dim:jade,'left',ui,400,0,324);yy+=23}
   if(t.set>=0){
    const s=SETS[t.set],n=slots(p).filter(a=>a?.set===t.set).length
    this.text('套装「'+s.name+'」 '+n+' / 4   ·   2 件 '+s.two,cx,yy+4,13.6,gold,'left',ui,500,0,340)
@@ -103,11 +113,12 @@ export class Sheets extends HUD {
   this.text(p.name||h.name,ax+70,y+116,22,ivory,'left',serif,600,1.2,230)
   this.text(h.role+'   /   '+st.lv+' 级',ax+70,y+145,13.6,antique)
   // Hover any stat for what it does and where it comes from.
-  for(let [i,[k,v,id,src]] of statRows(st).entries()){
+  for(let [i,[k,v,id,src,off]] of statRows(st).filter(r=>brief.includes(r[2])).entries()){
    const xx=ax+i%2*158,yy=y+180+22*(i>>1)
    this.action('stat'+id,k,xx-4,yy-15,150,21,null,{title:k+'  '+v,detail:STAT_HELP[id]||STAT_HELP[id.slice(0,2)]||'',note:src},false)
-   this.text(k,xx,yy,13.4,this.hot(xx-4,yy-15,150,21)?gold:dim);this.text(String(v),xx+140,yy,14.6,ivory,'right',number,500)
+   this.text(k,xx,yy,13.4,this.hot(xx-4,yy-15,150,21)?gold:off?faint:dim);this.text(String(v),xx+140,yy,14.6,off?faint:ivory,'right',number,500)
   }
+  this.text('按 C 查看全部属性',ax+300,y+298,12.2,faint,'right')
   this.heading('已装备',ax,y+325,301,'强化随部位保留')
   let chosen=q.page===1?null:findItem(p,q.uid)
   const keys=spellButtons(this.app.settings.control)
@@ -204,7 +215,8 @@ export class Sheets extends HUD {
   const {x,y,w}=this.shell(training?'演武场':'招式书',training?'可试用全部传承招式，离港时恢复原配装':'先选技能栏中的位置，再从下方选招，确认后生效',1144,701)
   const a=x+37,b=x+715,rw=393
   this.divider(b-26,y+101,567)
-  this.heading(h.name+'的招式',a,y+110,617,'前三格保留至少一招本职技能')
+  const left=pointsLeft(p),st=stats(p)
+  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'技能点 剩余 '+left+'   ·   每级伤害 +'+Math.round(SKILL_STEP*100)+'%  冷却 −'+Math.round(SKILL_CD*100)+'%')
   const entries=book.map(k=>skills[k]).concat([h.passiveSkill])
   for(let [j,s] of entries.entries()){
    const l=a+j*124+(j===4?21:0),ay=y+149,active=q.i===j
@@ -212,6 +224,12 @@ export class Sheets extends HUD {
    this.artIcon(s.icon,l+14,ay,67,active?gold:faint,on||active)
    this.keyTag(l+47,ay+64,j===4?36:23,j===4?'被动':keys[j],active)
    this.center(s.name,l+47,ay+97,15.4,active?gold:pale,.2,serif,600,108)
+   if(j<4&&!training){
+    const lv=p.pts[j]+1,max=SKILL_CAP[j]+1,bonus=st.skill[j]
+    this.center('Lv '+lv+' / '+max+(bonus?'  +'+bonus:''),l+40,ay+121,13,lv>1||bonus?jade:dim,0,number,500)
+    if(left>0&&p.pts[j]<SKILL_CAP[j])this.button('up'+j,'+',l+78,ay+108,26,25,()=>this.gear({op:'skillUp',i:j}),false,false,true,
+     {title:'升级 '+keys[j]+' 栏技能',detail:'这一栏的技能 +1 级：伤害、治疗、护盾 +'+Math.round(SKILL_STEP*100)+'%，冷却 −'+Math.round(SKILL_CD*100)+'%。换技能时等级留在栏位上。',note:'剩余 '+left+' 点'})
+   }
   }
   this.divider(a+494,y+151,108)
   this.heading('本职招式',a,y+294,617,'点击已装配的技能可交换位置')
@@ -242,6 +260,11 @@ export class Sheets extends HUD {
   this.button('initial','恢复本职',a,y+625,132,42,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
   if(training||me.loan)this.button('endLoan','结束试招',a+141,y+625,123,42,()=>{this.gear({op:'endLoan'});this.close()})
   else if(this.frame.zone===8)this.button('borrow','试用全部',a+141,y+625,123,42,()=>this.open('practice'))
+  if(!training){
+   const cost=resetCost(p),hub=this.frame.zone===8
+   this.button('resetPts','重置技能点',a+273,y+625,123,42,()=>this.gear({op:'skillReset'}),false,false,hub&&p.pts.some(Boolean)&&p.gold>=cost,
+    {title:'重置技能点',detail:'返还全部技能点，可以重新分配。',note:(hub?'':'只能在云冠港的记忆馆重置  ·  ')+cost+' 金'})
+  }
   this.button('bind',valid?training?'带去试招':'确认装配':'需保留本职招式',a+405,y+625,211,42,()=>{
    this.gear({op:training?'loan':'book',ids:q.ids.slice()})
    if(training)this.close()

@@ -1,4 +1,4 @@
-import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level} from './loot.js'
+import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {heroes,learned,skills,clamp} from './core.js'
 import {STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
 import {layers} from './world.js'
@@ -35,6 +35,9 @@ export function readProfile(data){
  for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['up',7,MAX_UP]]){
   check(vector(data[key],n,m));p[key]=data[key]
  }
+ // Skill points from older saves, or any that do not add up, are refunded.
+ if(all(data.pts,4,(v,i)=>valid(v,0,SKILL_CAP[i]))&&data.pts.reduce((a,b)=>a+b,0)<=level(p)-1)p.pts=data.pts.slice()
+ else p.pts=[0,0,0,0]
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
  let uids=new Set()
  p.bag=copyArray(data.bag,50000,t=>{

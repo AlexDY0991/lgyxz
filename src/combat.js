@@ -1,6 +1,7 @@
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
-import { stats,active,tally } from './loot.js'
+import { stats,active,tally,SKILL_STEP,SKILL_CD } from './loot.js'
 import { foeHit,mitigation } from './gear.js'
+import { TUNE } from './tune.js'
 import { nav } from './world.js'
 import { follow } from './nav.js'
 
@@ -178,6 +179,7 @@ export class Combat {
  }
  stagger(p,e,n,interrupt=false){
   if(!live(e))return
+  n*=1+(p?.stat?.brk||0)
   if(interrupt&&e.cast?.blue){
    this.cancel(e);e.stun=this.t+1.15;e.attackAt=this.t+1.75
    this.fx('number',e,{text:'打断',c:sky,style:'word'});this.fx('break',e,{c:sky,r:22,flash:.25})
@@ -205,8 +207,10 @@ export class Combat {
   // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
   if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
   if(ctx?.boost)ratio*=ctx.boost
+  if(p.stat.boss&&(v.elite||v.boss||v.chief))ratio*=1+p.stat.boss
   const amount=ratio*p.stat.power*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(v.shell>this.t?.48:1)
   v.hp-=amount;v.flash=this.t+.095;v.lastHit=this.t
+  if(p.stat.leech&&p.player&&!v.dummy)this.heal(null,p,amount*p.stat.leech,true)
   if(!v.dummy){
    p.lastHit=this.t;p.engaged=this.t+4.5
    if(!v.aggro)v.aggro=p.id
@@ -296,6 +300,7 @@ export class Combat {
   // A foe's hit is set by level; armor or resistance takes its share off.
   let damage=props.must?p.mhp*ratio:ratio*foeHit(L)*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
+  if(!props.must&&!props.dot)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?TUNE.hitRaid:TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv)damage*=clamp(1+.07*(e.lv-p.stat.lv),.6,1.6)
   if((block||p.shield>0)&&!props.must){
@@ -307,9 +312,15 @@ export class Combat {
     if(p.shield<.01)this.endWard(p)
    }
   }
+  // Tenacity shortens slows and stuns.
+  const ten=1-(p.stat?.ten||0)
   if(props.slow){
    if(p.insulated)p.insulated=false
-   else p.slow=time+props.slow
+   else p.slow=Math.max(p.slow,time+props.slow*ten)
+  }
+  if(props.stun&&!p.dead){
+   p.stun=Math.max(p.stun,time+props.stun*ten);p.hold=null
+   this.fx('number',p,{text:'眩晕',style:'word',c:'#ffd27a',who:p.id})
   }
   if(damage<.1)return
   p.hp=Math.max(0,p.hp-damage);p.flash=this.t+.15
@@ -360,7 +371,7 @@ export class Combat {
  }
  dodge(p,aim){
   if(!live(p)||p.roll<=0||p.dash||p.stun>this.t)return
-  if(p.roll===2)p.rollAt=this.t+6
+  if(p.roll===2)p.rollAt=this.t+6*(1-(p.stat?.roll||0))
   p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19;p.hold=null
   if(p.data&&!p.bot)tally(p.data,'rolls')
   p.lock=0;const q=p.input
@@ -387,9 +398,10 @@ export class Combat {
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
   const a=dir(p,aimAt),spot=shift(p,aimAt,8*U)
   const tint=key==='B04'?fire:key==='B03'?sky:key==='B02'?lilac:playerColor(p)
-  const t=this.t,stat=p.stat,rank=stat.skill?.[index]||0
-  // Each skill level: +12% damage, -3% cooldown.
-  const ult=index===3,ctx={key,seen:new Set(),c:tint,ult,bonusUsed:false,bonus:0,boost:1+.12*rank}
+  const t=this.t,rank=p.stat.rank?.[index]||0,boost=1+SKILL_STEP*rank
+  // Each skill level: more damage, healing and shields, a shorter cooldown.
+  const stat=rank?{...p.stat,power:p.stat.power*boost}:p.stat
+  const ult=index===3,ctx={key,seen:new Set(),c:tint,ult,bonusUsed:false,bonus:0,boost}
   if(p.data&&!p.bot)tally(p.data,'casts')
   let echo
   if(isDamaging){
@@ -403,7 +415,7 @@ export class Combat {
    p.echo=p.echo.filter(e=>e.end>t&&!eligible.includes(e))
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
-  const duration=data.cd*(1-stat.haste)*(1-.03*rank)
+  const duration=data.cd*(1-stat.haste)*(1-SKILL_CD*rank)
   cd(p,key,t,duration)
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(isDamaging&&target)p.target=target.id
@@ -721,7 +733,8 @@ export class Combat {
   if(!live(p))return
   const t=this.t
   if(p.ward?.end<=t)this.endWard(p)
-  if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6}
+  if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6*(1-(p.stat?.roll||0))}
+  if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
   if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
   if(p.hero===6&&p.wolfAt<=t&&!this.pets.some(v=>v.owner===p&&v.family==='wolf'&&live(v)))this.pet(p,'wolf',step(p,p.a-1.4,22))
   if(t-p.lastHit>7&&!this.bossActive&&!p.bot){

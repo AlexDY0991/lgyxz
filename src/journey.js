@@ -8,6 +8,7 @@ import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
 import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,better,bagFull,ranks,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank} from './gear.js'
+import {TUNE} from './tune.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -100,7 +101,7 @@ export class Journey extends Encounters {
  updateLevel(p,before=p.stat.lv){
   if(level(p.data)>before){
    setHero(p,true);this.fx('rise',p,{who:p.id,r:27,c:GOLD,flash:.6})
-   this.note(p,'升至 '+p.stat.lv+' 级',null,'level')
+   this.note(p,'升至 '+p.stat.lv+' 级 · 获得技能点，按 K 分配',null,'level')
   }
  }
  /** Pays out finished first steps, one at a time. */
@@ -145,7 +146,21 @@ export class Journey extends Encounters {
    if(q){q.extra=1;this.note(q,'拾取了一枚光种','seed','loot')}
   }
   if(e.chief)this.chiefDown(e)
-  if(z.dungeon)return
+  if(z.dungeon&&z.packs.some(g=>g.id===e.group)&&!this.groupAlive(e.group)){
+   // In a dungeon each pack calls one wave of reinforcements, then stays dead.
+   this.waved??=new Set()
+   if(TUNE.waves&&!this.waved.has(e.group)&&!this.bossActive){
+    this.waved.add(e.group);this.pendingWaves=(this.pendingWaves||0)+1
+    const group=z.packs.find(g=>g.id===e.group)
+    this.announce('增援赶到','','info')
+    this.after(TUNE.waveDelay,()=>{this.pendingWaves--;if(!this.clear)this.spawnPack(group)})
+   }
+  }
+  if(z.dungeon){
+   // Dungeon trash pays no experience or coin, but can drop gear and stones.
+   if(!e.chief&&!this.run?.training)for(const q of this.players)if(!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))this.loot(q,e)
+   return
+  }
   const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
   // Hunting together pays more: +10% per party member who helped, up to +40%.
   for(const q of possible){
@@ -197,6 +212,11 @@ export class Journey extends Encounters {
   }
   grant(p,0,Math.round((1+.3*lv)*(e.elite?5:1)*rich))
   tally(p,'kills')
+  this.loot(q,e,deep)
+ }
+ /** The odd stone or piece of gear from one kill. */
+ loot(q,e,deep=0){
+  const p=q.data,lv=e.lv||level(p)
   const table=e.elite?DROPS.elite:DROPS.mob
   if(this.rng()<table.stone*(1+.3*deep)){
    p.stone++;touch(p)
@@ -270,6 +290,7 @@ export class Journey extends Encounters {
   if(!this.z.party&&!p.usedRevive){this.note(p,'按 F 用一次原地复苏 · 恢复 40% 生命');return}
   if(this.players.some(live)){
    this.announce(p.name+' 倒下 · 靠近按 F 救援')
+   if(!this.bossActive)this.note(p,'等队友救援，或 8 秒后按 F 回到本层入口')
   }else this.wipe('全队倒下')
  }
  revive(p){
@@ -382,6 +403,8 @@ export class Journey extends Encounters {
   if(p.dead){
    if(!this.z.dungeon){rest(p,this.t,true);p.x=this.z.spawn[0];p.y=this.z.spawn[1]}
    else if(!this.z.party&&!p.usedRevive)this.revive(p)
+   // Between bosses a fallen raider can walk back from the floor's entrance.
+   else if(this.z.party&&!this.bossActive&&this.t-p.down>8){rest(p,this.t,true);[p.x,p.y]=this.z.spawn}
    return
   }
   if(p.hold||this.reviveAt||p.disconnected)return
@@ -389,9 +412,12 @@ export class Journey extends Encounters {
   if(!b){this.note(p,'靠近目标再按 F');return}
   if(dst(b,p)>38){this.directions(p,b.x,b.y,b.id);return}
   if(b.player&&b.dead){
-   if(this.rescues<=0)return this.note(p,'这场的救援次数已用完')
+   // Only boss fights limit rescues.
+   if(this.bossActive&&this.rescues<=0)return this.note(p,'这场首领战的救援次数已用完')
    this.channel(p,'救援 '+b.name,2,()=>{
-    if(b.dead&&this.rescues>0&&b.scene===this){this.rescues--;this.revive(b)}
+    if(!b.dead||b.scene!==this)return
+    if(!this.bossActive){this.revive(b);return}
+    if(this.rescues>0){this.rescues--;this.revive(b)}
    });return
   }
   this.inspect(p,b)
@@ -430,6 +456,7 @@ export class Journey extends Encounters {
   }
  }
  ready(){
+  if(this.pendingWaves>0)return false
   if(this.z.sweep)return !this.mobs.some(v=>live(v)&&!v.dummy)
   return demands[this.z.id]?.every(k=>!!this.flags[k])||false
  }
@@ -673,6 +700,7 @@ export class Journey extends Encounters {
    }
    const order={9:['knotL','root','knotR'],10:['folioW','folioE','mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}[z]
    let next=order.find(k=>!this.flags[k])
+   if(!next){const v=closest(this.mobs.filter(live),p,Infinity);return g('击退增援','增援还在赶来，全部打倒后出口开启',v||null)}
    if(this.sync&&this.sync.end>this.t&&this.sync.who!==p.id)next=this.sync.id==='altarN'?'altarE':'altarN'
    const count=order.filter(k=>this.flags[k]).length,tally='  '+count+' / '+order.length
    if(next==='mirror')return g('找出真镜'+tally,'记住最先闪光的镜子，靠近按 F  ·  按 2 用墨水',this.reveal>this.t?this.correct:'mirror2')

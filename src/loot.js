@@ -48,11 +48,21 @@ export {MAX_UP,UP_STEP,upCost,salvageDust}
 export const price=(tier,lv)=>tier?[80+30*lv,4+Math.floor(lv/2)]:[20+10*lv,0]
 /** Whether t would be an improvement over what is worn in its slot. */
 export const better=(p,t)=>!p.equip.includes(t.uid)&&worth(p.hero,t,p.up[t.slot])>worth(p.hero,worn(p,t.slot),p.up[t.slot])+.5
-export const stats=p=>sumGear(p.hero,level(p),slots(p),p.up)
+/** Skill points: one per level from 2. Q W E reach level 10, R level 5. */
+export const SKILL_CAP=[9,9,9,4],SKILL_STEP=.08,SKILL_CD=.02
+export const pointsLeft=p=>level(p)-1-(p.pts||[]).reduce((a,b)=>a+b,0)
+export const resetCost=p=>30*level(p)
+export function stats(p){
+ const s=sumGear(p.hero,level(p),slots(p),p.up)
+ s.pts=(p.pts||[0,0,0,0]).slice()
+ // Combat reads rank: points plus skill-level affixes, which may pass the cap.
+ s.rank=s.skill.map((n,i)=>n+s.pts[i])
+ return s
+}
 export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
   xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
-  curve:2,counts:{},up:Array(7).fill(0),serial:0,bag:[],equip:Array(7).fill(0),
+  curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
   books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],chests:[],seen:[],journal:[],pos:{zone:1,x:286,y:440},best:{},flags:{},duration:0}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?MAX_LEVEL:1)
@@ -229,6 +239,18 @@ export function gearAction(p,c){
   const [g,d]=upCost(p.up[i]+1)
   if(!spend(p,g,d))return '金币或星尘不足'
   p.up[i]++;tally(p,'ups');result=slotNames[i]+'栏 +'+p.up[i]+' · 更换装备仍然保留';break
+ }
+ case 'skillUp':{
+  if(!valid||i<0||i>3)return
+  if(pointsLeft(p)<=0)return '没有剩余技能点，升级可得'
+  if(p.pts[i]>=SKILL_CAP[i])return i===3?'终极技能最高 5 级':'普通技能最高 10 级'
+  p.pts[i]++;result='技能升到 '+(p.pts[i]+1)+' 级';break
+ }
+ case 'skillReset':{
+  if(!p.pts.some(Boolean))return '还没有分配技能点'
+  const g=resetCost(p)
+  if(!spend(p,g,0))return '重置需要 '+g+' 金'
+  p.pts=[0,0,0,0];result='技能点已全部返还';break
  }
  case 'reroll':{
   // The 洗炼师 rerolls every extra line; fixed lines never change.

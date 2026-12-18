@@ -17,6 +17,7 @@ export const STATS={
  str:['力量',6,false],int:['智力',6,false],crit:['致命',3,true],cdmg:['致命伤害',10,true],
  hp:['生命',70,false],arm:['护甲',25,false],res:['魔抗',25,false],dodge:['闪避',2.5,true],
  haste:['急速',2.5,true],speed:['移速',3,true],heal:['治疗加成',5,true],
+ ten:['韧性',6,true],leech:['吸血',1.2,true],regen:['生命回复',5,false],boss:['首领克制',4,true],brk:['破韧',8,true],roll:['翻滚恢复',5,true],
  sk0:['1 号技能等级',1,false],sk1:['2 号技能等级',1,false],sk2:['3 号技能等级',1,false],sk3:['终极技能等级',1,false]
 }
 /** What each stat does, for tooltips on the character sheet. */
@@ -33,27 +34,34 @@ export const STAT_HELP={
  haste:'缩短技能冷却。上限 30%。',
  speed:'提高跑动速度。上限 25%。',
  heal:'提高自己施放的治疗和护盾。',
- sk:'对应技能 +1 级：伤害、治疗、护盾 +12%，冷却 −3%。'
+ ten:'缩短受到的眩晕和减速时间。上限 60%。首领的冲撞、横扫会把人撞晕。',
+ leech:'造成伤害时按比例回复自身生命。上限 10%。',
+ regen:'每秒回复的生命，战斗中也有效。',
+ boss:'对精英、小首领和首领造成的伤害提高。',
+ brk:'削减敌人韧性的速度提高，更快打出破韧。',
+ roll:'翻滚次数恢复得更快。上限 40%。',
+ sk:'对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过技能点上限。'
 }
 const MAIN='main'
 // Fixed lines in order; 'main' rolls strength or intelligence.
 const FIXED_LINES=[
  [MAIN,'crit','cdmg','sk'],
- ['hp','res',MAIN,'dodge'],
+ ['hp','res',MAIN,'ten'],
  ['hp','arm','res','dodge'],
  ['arm','crit',MAIN,'haste'],
- ['dodge','speed','hp','arm'],
+ ['dodge','speed','hp','ten'],
  ['hp','heal',MAIN,'res'],
  ['crit',MAIN,'cdmg','haste']
 ]
+// Extra lines draw from ten or eleven stats per slot, so a perfect piece is rare.
 const POOLS=[
- ['str','int','crit','cdmg','haste','sk'],
- ['hp','res','arm','str','int','haste'],
- ['hp','arm','res','dodge','str','int'],
- ['str','int','crit','arm','haste','cdmg'],
- ['dodge','speed','hp','res','arm','haste'],
- ['str','int','heal','hp','res','sk'],
- ['crit','cdmg','str','int','haste','dodge']
+ ['str','int','crit','cdmg','haste','sk','boss','brk','leech','speed'],
+ ['hp','res','arm','str','int','haste','ten','regen','heal','crit'],
+ ['hp','arm','res','dodge','str','int','regen','ten','heal','leech'],
+ ['str','int','crit','arm','haste','cdmg','brk','boss','leech','roll'],
+ ['dodge','speed','hp','res','arm','haste','ten','roll','regen','str','int'],
+ ['str','int','heal','hp','res','sk','crit','regen','leech','ten'],
+ ['crit','cdmg','str','int','haste','dodge','boss','brk','leech','heal']
 ]
 /** Physical classes use strength, the rest intelligence. */
 export const mainStat=hero=>hero<=3?'str':'int'
@@ -107,9 +115,11 @@ export const statText=(k,v,keys=null)=>{
  if(k.startsWith('sk')){const i=+k[2];return (keys?(i===3?'终极 ':'')+keys[i]:STATS[k][0].replace(' 号','键'))+' 技能 +'+v+' 级'}
  return STATS[k][0]+' +'+v+(STATS[k][2]?'%':'')
 }
-/** One line per affix, fixed first. Upgrades scale every number. */
-export function affixLines(t,up=0,keys=null){
- const m=1+up*UP_STEP,show=([k,v])=>statText(k,k.startsWith('sk')?v:STATS[k][2]?Math.round(v*m*10)/10:Math.round(v*m),keys)
+/** One line per affix, fixed first. Upgrades scale every number. With a
+ * hero, the attribute that class cannot use is marked. */
+export function affixLines(t,up=0,keys=null,hero=0){
+ const m=1+up*UP_STEP,off=hero?(mainStat(hero)==='str'?'int':'str'):''
+ const show=([k,v])=>statText(k,k.startsWith('sk')?v:STATS[k][2]?Math.round(v*m*10)/10:Math.round(v*m),keys)+(k===off?'（本职业无效）':'')
  return {fixed:t.fx.map(show),extra:t.ex.map(show)}
 }
 /** Enhancement belongs to the slot, so it carries over to newer gear. */
@@ -122,7 +132,7 @@ export const rerollGold=t=>20+5*t.lv
 /** Everything gear adds up to, with base and bonus kept apart for tooltips. */
 export function sumGear(hero,lv,list,up){
  const h=heroes[hero-1],main=mainStat(hero)
- const base={str:0,int:0,power:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0}
+ const base={str:0,int:0,power:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0}
  const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
  const skill=[0,0,0,0],sets=[0,0]
  for(const [s,t] of list.entries()){
@@ -144,7 +154,8 @@ export function sumGear(hero,lv,list,up){
   power:base.power+add.power,hp:Math.round(total('hp')),str:Math.round(add.str),int:Math.round(add.int),
   arm:Math.round(total('arm')),res:Math.round(total('res')),
   crit:Math.min(.6,total('crit')/100),cdmg:total('cdmg')/100,dodge:Math.min(.35,total('dodge')/100),
-  haste:Math.min(.3,total('haste')/100),pace:Math.min(.25,total('speed')/100),heal:total('heal')/100
+  haste:Math.min(.3,total('haste')/100),pace:Math.min(.25,total('speed')/100),heal:total('heal')/100,
+  ten:Math.min(.6,total('ten')/100),leech:Math.min(.1,total('leech')/100),regen:total('regen'),boss:total('boss')/100,brk:total('brk')/100,roll:Math.min(.4,total('roll')/100)
  }
 }
 /** Share of damage armor or resistance removes against a foe of level L. */
@@ -155,7 +166,7 @@ export const mitigation=(r,L)=>r/(r+20+15*clamp(L||1,1,30))
 export const foeHit=L=>1.25*(950*(.6+.02*clamp(L,1,30))+250*grade(L))
 
 /** Rough worth of an item for this hero, used to flag upgrades. */
-const WEIGHT={crit:2.5,cdmg:.8,hp:.12,arm:.25,res:.2,dodge:2,haste:2,speed:1,heal:.4,str:0,int:0}
+const WEIGHT={crit:2.5,cdmg:.8,hp:.12,arm:.25,res:.2,dodge:2,haste:2,speed:1,heal:.4,ten:.8,leech:4,regen:.8,boss:1.5,brk:.6,roll:.8,str:0,int:0}
 export function worth(hero,t,up=0){
  if(!t)return 0
  const main=mainStat(hero),m=1+up*UP_STEP

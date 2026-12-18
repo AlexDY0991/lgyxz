@@ -1,17 +1,37 @@
 /** Deterministic keyboard/click equivalent soak tests, no stat or damage overrides. */
 import { Game,frameDt } from '../src/game.js'
-import { createProfile,level,guideStep,better,upCost } from '../src/loot.js'
+import { createProfile,level,guideStep,better,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
+import { mainStat } from '../src/gear.js'
 import { seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
 import { strict as assert } from 'node:assert'
 
 const report=process.argv.includes('--log')
-export function play(hero,area,count=1,training=false){
+/** A character at level lv in seven pieces of the given quality (0-4) and
+ * enhancement, with skill points spent: what a real player brings. */
+export function geared(hero,lv,rank,up=0,seed=1){
+ const d=createProfile(hero,false,'试炼'+hero),rng=seedRng(seed+hero*7)
+ d.xp=required(lv);d.quest=127;d.tasks=guide.map(s=>s.id);d.gold=2000
+ d.bag=[];d.serial=0
+ for(let s=0;s<7;s++){
+  const t=addItem(d,rank,s,-1,rng,lv)
+  for(const a of [...t.fx,...t.ex])if(a[0]==='str'||a[0]==='int')a[0]=mainStat(hero)
+  d.equip[s]=t.uid
+ }
+ d.up=Array(7).fill(up)
+ let n=lv-1;d.pts=[0,0,0,0]
+ while(n>0){const i=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]))[0];if(i===undefined)break;d.pts[i]++;n--}
+ return d
+}
+const argOf=(k,v)=>{const i=process.argv.indexOf(k);return i>0?Number(process.argv[i+1]):v}
+const kit=process.argv.includes('--lv')?{lv:argOf('--lv',20),rank:argOf('--rank',2),up:argOf('--up',0)}:null
+export function play(hero,area,count=1,training=false,gear=kit){
  const normal=area==='story'
  const w=new Game({rng:seedRng(1135+hero),online:!training})
- const p=w.join(createProfile(hero,!normal)),all=[p]
- if(!training)for(let j=1;j<count;j++)all.push(w.join(createProfile((hero-1+j)%heroes.length+1,true)))
+ const make=h=>gear&&!normal?geared(h,gear.lv,gear.rank,gear.up,h):createProfile(h,!normal)
+ const p=w.join(make(hero)),all=[p]
+ if(!training)for(let j=1;j<count;j++)all.push(w.join(make((hero-1+j)%heroes.length+1)))
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
   if(!training&&count>1){
@@ -27,7 +47,7 @@ export function play(hero,area,count=1,training=false){
  function pilot(p,idx){
   let g=p.scene,z=g.z.id,d=p.data
   const time=g.t
-  if(p.dead){if(!g.z.party)go(p,{op:'use'});return}
+  if(p.dead){if(!g.z.party||!g.bossActive&&g.t-p.down>9)go(p,{op:'use'});return}
   if(g.clear){
    if(normal){go(p,{op:'travel',zone:level(d)>=11?5:2});return}
    return
@@ -52,6 +72,8 @@ export function play(hero,area,count=1,training=false){
   if(!p.bot&&normal&&!d.trial&&g.t-p.lastHit>3&&Math.floor(time*2)%20===0){
    const t=d.bag.find(t=>t.page<2&&better(d,t))
    if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})
+   // Points go to the ultimate first, then evenly across the rest.
+   if(pointsLeft(d)>0){const order=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]));if(order.length)go(p,{op:'gear',action:{op:'skillUp',i:order[0]}})}
    const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
    if(!guideStep(d)&&d.up[k]<10&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
@@ -124,7 +146,7 @@ export function play(hero,area,count=1,training=false){
   }
  }
  let last=0
- for(let i=0;i<(normal?7200:930)/frameDt;i++){
+ for(let i=0;i<(normal?7200:2700)/frameDt;i++){
   if(i%5===0)for(let j=0;j<all.length;j++)pilot(all[j],j)
   w.tick()
   if(i%16===0){
@@ -139,7 +161,7 @@ export function play(hero,area,count=1,training=false){
   if(down&&!p.hadDown)deaths++
   p.hadDown=!!down
   if(normal?p.data.quest===127:p.scene.clear){done=true;break}
-  if(deaths>(normal?60:6)||changes>(normal?60:13))break
+  if(deaths>(normal?60:count>1?14:6)||changes>(normal?60:13))break
  }
  const r={hero:heroes[hero-1].name,area,count,training,done,seconds:w.time|0,battle:battle|0,deaths,
   ending:p.scene.z.id,at:[p.x|0,p.y|0],dead:p.dead,reviveAt:p.scene.reviveAt,boss:p.scene.bossActive,hp:p.hp|0,guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
