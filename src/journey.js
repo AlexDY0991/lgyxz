@@ -146,14 +146,23 @@ export class Journey extends Encounters {
    if(q){q.extra=1;this.note(q,'拾取了一枚光种','seed','loot')}
   }
   if(e.chief)this.chiefDown(e)
-  if(z.dungeon&&z.packs.some(g=>g.id===e.group)&&!this.groupAlive(e.group)){
-   // In a dungeon each pack calls one wave of reinforcements, then stays dead.
+  if(e.chief)this.calm=true
+  const pack=z.dungeon&&z.packs.find(g=>g.id===e.group)
+  if(pack&&!this.groupAlive(e.group)){
+   // In a dungeon an ordinary pack calls one wave of reinforcements, which
+   // runs straight at the heroes. A lieutenant's pack never does, and once
+   // the floor's lieutenant is down no more help comes. Boss floors get none.
    this.waved??=new Set()
-   if(TUNE.waves&&!this.waved.has(e.group)&&!this.bossActive){
+   if(TUNE.waves&&!z.center&&!pack.chief&&!this.calm&&!this.waved.has(e.group)&&!this.bossActive){
     this.waved.add(e.group);this.pendingWaves=(this.pendingWaves||0)+1
-    const group=z.packs.find(g=>g.id===e.group)
-    this.announce('增援赶到','','info')
-    this.after(TUNE.waveDelay,()=>{this.pendingWaves--;if(!this.clear)this.spawnPack(group)})
+    this.announce('增援赶到 · '+pack.enemies.length+' 只','','info')
+    this.after(TUNE.waveDelay,()=>{
+     this.pendingWaves--
+     if(this.clear||this.calm||this.bossActive)return
+     const from=this.mobs.length
+     this.spawnPack({...pack,id:pack.id+'+'})
+     for(const v of this.mobs.slice(from)){v.aggro=closest(this.players,v)?.id;this.fx('smoke',v,{c:'#e0a060',r:24})}
+    })
    }
   }
   if(z.dungeon){
@@ -307,7 +316,8 @@ export class Journey extends Encounters {
   this.reviveAt=this.t+3
  }
  resetBoss(){
-  this.reviveAt=0;this.pending=[];this.threats=[];this.fields=[];this.advice=''
+  // Dropping the timers drops any reinforcements still on the way too.
+  this.reviveAt=0;this.pending=[];this.pendingWaves=0;this.threats=[];this.fields=[];this.advice=''
   this.bossActive=false;this.boss=null;this.pets=[]
   this.mobs=this.mobs.filter(e=>!e.boss&&e.group!=='adds'&&!e.gone)
   this.rescues=Math.ceil(this.players.length/2)
@@ -698,6 +708,7 @@ export class Journey extends Encounters {
    if(this.ready())return g('本层完成：'+this.point('exit').name,'走到出口按 F，进入下一层','exit')
    if(this.z.sweep){
     const chief=this.mobs.find(v=>live(v)&&v.chief),left=this.mobs.filter(v=>live(v)&&!v.dummy)
+    if(!left.length&&this.pendingWaves>0)return g('增援即将赶到','最后一批敌人马上到，打倒后出口开启',null)
     if(chief&&left.length<=4)return g('击败 '+chief.name,'它比普通精英硬得多，留着翻滚躲它的重击',chief)
     return g('清理本层  还剩 '+left.length+' 只',chief?'清完小怪再对付 '+chief.name:'全部打倒后出口开启',closest(left,p,Infinity)||null)
    }
