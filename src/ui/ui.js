@@ -4,7 +4,7 @@ import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem
 import {zones,routes} from '../world.js'
 import {clamp,heroes} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet'}
+const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -53,6 +53,7 @@ export class UI extends Panels {
  }
  back(){
   if(this.app.modal){this.app.closeModal();return}
+  if(this.panel==='trade'&&this.frame?.trade){this.app.send({op:'trade',act:'cancel'});this.close();return}
   if(this.panel){
    this.panel=this.trail?.pop()||'';this.refresh();return
   }

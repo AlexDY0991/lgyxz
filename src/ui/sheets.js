@@ -233,6 +233,7 @@ export class Sheets extends HUD {
    this.text('Lv '+n+(st.skill[j]?' +'+st.skill[j]:''),xx+18,y+584,15,n>1||st.skill[j]?jade:pale,'left',number,500)
   }
   if(!peek)this.text('未分配技能点  '+pointsLeft(p),ax,y+620,13.4,pointsLeft(p)>0?gold:faint)
+  else if(!peek.bot&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))
   // Worn gear.
   this.heading('已装备',bx,y+117,330,'强化 / 部位')
   for(let i=0;i<7;i++){
@@ -262,6 +263,47 @@ export class Sheets extends HUD {
    this.text(k+(off?'（无效）':''),cx,yy,14.2,hot?gold:off?faint:antique)
    this.text(String(v),cx+338,yy,15,off?faint:ivory,'right',number,500,0,180)
   }
+ }
+ /** Trading with one player: my backpack, my offer, their offer. */
+ tradePanel(){
+  const f=this.frame,tr=f.trade,p=this.profile,g=this.g
+  if(!tr){this.close();return}
+  const {x,y,w}=this.shell('交易','和 '+tr.other.name+' 交易   ·   双方锁定后各自确认，交易立即完成',1120,690)
+  const ax=x+33,bx=x+430,cx=x+790,keys=spellButtons(this.app.settings.control),send=c=>this.app.send({op:'trade',...c})
+  this.divider(bx-30,y+103,560);this.divider(cx-30,y+103,560)
+  this.currency(p,x+w-265,y+40)
+  const offered=new Set(tr.mine.items.map(t=>t.uid))
+  const pack=p.bag.filter(t=>t.page===0&&!p.equip.includes(t.uid)&&!t.lock)
+  this.heading('背包',ax,y+117,348,'已装备、上锁的不能交易')
+  for(let i=0;i<36;i++){
+   const xx=ax+(i%6)*58,yy=y+152+(i/6|0)*59,t=pack[i]
+   if(!t){trim(g,xx+.5,yy+.5,52,52,'#36302a','#0e1013',3);continue}
+   const on=this.action('tp'+t.uid,gearName(t),xx,yy,53,53,()=>send({act:'put',uid:t.uid}),iTip(p,t,keys))
+   g.save();if(offered.has(t.uid))g.globalAlpha=.35
+   this.artIcon(gearIcon(t),xx,yy,53,rarity[t.rank],on);this.text(t.lv+'',xx+49,yy+47,11,ivory,'right',number,600);g.restore()
+  }
+  this.text('点击背包里的装备放上交易栏，再点一次取回',ax,y+531,13.4,dim)
+  const side=(o,X,title,mine)=>{
+   this.heading(title,X,y+117,300,o.ok?'已确认':o.lock?'已锁定':'未锁定')
+   for(let i=0;i<8;i++){
+    const xx=X+(i%4)*74,yy=y+152+(i>>2)*74,t=o.items[i]
+    if(!t){trim(g,xx+.5,yy+.5,64,64,o.lock?'#6d5a40':'#36302a','#0e1013',3);continue}
+    const on=this.action((mine?'tm':'tt')+i,gearName(t),xx,yy,64,64,mine?()=>send({act:'put',uid:t.uid}):null,iTip(p,t,keys,!mine),mine)
+    this.artIcon(gearIcon(t),xx,yy,64,rarity[t.rank],on);this.text(t.lv+'',xx+59,yy+58,11.5,ivory,'right',number,600)
+   }
+   mark(g,'coin',X+9,y+330,19,gold);this.text(coin(o.gold),X+26,y+330,21,gold,'left',number,600,.2,200)
+   if(o.lock)this.text(o.ok?'✓ 已确认交易':'✓ 已锁定，等待确认',X,y+372,15,o.ok?jade:gold,'left',ui,500)
+  }
+  side(tr.mine,bx,'我给出',true);side(tr.theirs,cx,tr.other.name+' 给出',false)
+  // Gold steps for my side.
+  const put=tr.mine.gold
+  for(const [j,[label,v]] of [['-100',put-100],['+100',put+100],['+1000',put+1000],['全部',p.gold],['清零',0]].entries())
+   this.button('tg'+j,label,bx+j*62,y+400,56,32,()=>send({act:'gold',amount:v}),false,false,v>=0&&v<=p.gold&&v!==put)
+  const both=tr.mine.lock&&tr.theirs.lock
+  this.para('先放好物品和金币，点「锁定」。任何一边改动都会解除双方锁定。两边都锁定后，再各自点「确认交易」。',bx,y+466,325,14,pale,22,ui,4)
+  this.button('tradeLock',tr.mine.lock?'已锁定':'锁定',bx,y+560,160,44,()=>send({act:'lock'}),!tr.mine.lock,false,!tr.mine.lock)
+  this.button('tradeOk',tr.mine.ok?'等待对方确认':'确认交易',bx+172,y+560,200,44,()=>send({act:'confirm'}),both&&!tr.mine.ok,false,both&&!tr.mine.ok)
+  this.button('tradeCancel','取消交易',bx+384,y+560,150,44,()=>send({act:'cancel'}))
  }
  skillBook(){
   const p=this.profile,g=this.g,h=heroes[p.hero-1],me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)

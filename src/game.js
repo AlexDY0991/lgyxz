@@ -3,6 +3,7 @@ import { level,createProfile,touch,gearAction,legal,active,bankAction } from './
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S } from './core.js'
+import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2,16,17,18,19],layers)
 const finite=Number.isFinite
@@ -49,7 +50,7 @@ export class Game {
   this.tag=tag;this.next=0;this.people=new Map();this.commons=new Map()
   this.scenes=new Set();this.time=0
   // One shared world online: many heroes, grouped into parties of up to 7.
-  this.capacity=online?80:7;this.parties=new Map()
+  this.capacity=online?80:7;this.parties=new Map();this.trades=new Map()
  }
  alloc(){return ++this.next}
  scene(id,run){
@@ -249,6 +250,8 @@ export class Game {
   if(g.bossActive||g.t-p.lastHit<3&&g.z.id!==8&&!g.clear){
    g.note(p,'脱离战斗 3 秒后可更换');return
   }
+  const tr=p.trade&&this.trades.get(p.trade)
+  if(tr&&tr.offer[p.id].items.includes(Number(c.uid))){g.note(p,'这件物品正在交易中');return}
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
   if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
@@ -272,6 +275,85 @@ export class Game {
     for(let j=0;j<5;j++)g.after(.36*j,()=>g.fx('firework',step(p,j*2.4,10+j*11),{r:22+j*5,c:['#ffe493','#73f3dd','#fd9385','#c0c1ff','#ffe2a2'][j],flash:.21}))
    }
   }
+ }
+ /** Trading: ask, accept, put items and gold up, lock, confirm. */
+ tradeOp(p,c){
+  const say=(q,text)=>this.tell(q,text,'g13'),now=this.time,id=Number(c.id)
+  const name=q=>q.alias||q.data.name||q.name
+  const tr=p.trade&&this.trades.get(p.trade)
+  switch(c.act){
+  case 'ask':{
+   const q=this.people.get(id)
+   if(!q||q===p||q.bot||q.disconnected)return say(p,'找不到这位玩家')
+   if(p.data.trial||q.data.trial)return say(p,'体验角色不能交易')
+   if(q.scene!==p.scene)return say(p,'要在同一张地图才能交易')
+   if(tr)return say(p,'你正在交易中')
+   if(q.trade)return say(p,name(q)+' 正在和别人交易')
+   if(p.scene.bossActive)return say(p,'首领战中不能交易')
+   q.tradeAsks=(q.tradeAsks||[]).filter(v=>v.from!==p.id&&now-v.at<30)
+   q.tradeAsks.push({from:p.id,name:name(p),at:now})
+   say(q,name(p)+' 想和你交易 · 点右下角的提示接受');return say(p,'已向 '+name(q)+' 发出交易请求')
+  }
+  case 'accept':{
+   const ask=(p.tradeAsks||[]).find(v=>v.from===id&&now-v.at<30),q=ask&&this.people.get(id)
+   p.tradeAsks=(p.tradeAsks||[]).filter(v=>v.from!==id)
+   if(!q||q.disconnected||q.scene!==p.scene)return say(p,'交易请求已失效')
+   if(tr||q.trade)return say(p,'对方或你正在交易中')
+   const t={id:this.alloc(),a:q.id,b:p.id,offer:{[q.id]:{items:[],gold:0},[p.id]:{items:[],gold:0}},lock:[],ok:[],at:now}
+   this.trades.set(t.id,t);p.trade=q.trade=t.id
+   say(q,name(p)+' 接受了交易');return
+  }
+  case 'decline':{
+   const q=this.people.get(id)
+   p.tradeAsks=(p.tradeAsks||[]).filter(v=>v.from!==id)
+   if(q)say(q,name(p)+' 拒绝了交易');return
+  }
+  }
+  if(!tr)return
+  const other=this.people.get(tr.a===p.id?tr.b:tr.a),mine=tr.offer[p.id]
+  const changed=()=>{tr.lock=[];tr.ok=[];tr.at=now}
+  switch(c.act){
+  case 'put':{
+   const uid=Number(c.uid),t=p.data.bag.find(v=>v.uid===uid)
+   if(mine.items.includes(uid)){mine.items=mine.items.filter(u=>u!==uid);changed();return}
+   if(!tradeable(p.data,t))return say(p,'已装备或上锁的物品不能交易')
+   if(mine.items.length>=TRADE_SLOTS)return say(p,'一次最多交易 '+TRADE_SLOTS+' 件')
+   mine.items.push(uid);changed();return
+  }
+  case 'gold':{
+   const n=Math.floor(Number(c.amount))
+   if(!Number.isFinite(n))return
+   mine.gold=clamp(n,0,p.data.gold);changed();return
+  }
+  case 'lock':
+   if(!tr.lock.includes(p.id))tr.lock.push(p.id);return
+  case 'confirm':
+   if(tr.lock.length<2)return say(p,'双方都锁定后才能确认')
+   if(!tr.ok.includes(p.id))tr.ok.push(p.id)
+   if(tr.ok.length<2)return
+   {
+    const a=this.people.get(tr.a),b=this.people.get(tr.b)
+    const err=swap(a.data,b.data,tr.offer[a.id],tr.offer[b.id])
+    this.endTrade(tr,err||'交易完成')
+    if(!err&&this.online)console.log(JSON.stringify({trade:tr.id,t:new Date().toISOString(),a:a.data.name,b:b.data.name,
+     give:tr.offer[a.id],get:tr.offer[b.id]}))
+   }
+   return
+  case 'cancel':
+   this.endTrade(tr,name(p)+' 取消了交易');return
+  }
+ }
+ endTrade(tr,text){
+  this.trades.delete(tr.id)
+  for(const id of [tr.a,tr.b]){const q=this.people.get(id);if(q){q.trade=0;this.tell(q,text,'g13')}}
+ }
+ /** What one side of a trade sees. */
+ tradeView(p){
+  const tr=p.trade&&this.trades.get(p.trade)
+  if(!tr)return null
+  const q=this.people.get(tr.a===p.id?tr.b:tr.a)
+  const side=u=>({items:tr.offer[u.id].items.map(id=>u.data.bag.find(t=>t.uid===id)).filter(Boolean),gold:tr.offer[u.id].gold,lock:tr.lock.includes(u.id),ok:tr.ok.includes(u.id)})
+  return {id:tr.id,other:{id:q.id,name:q.alias||q.data.name||q.name,hero:q.hero},mine:side(p),theirs:side(q)}
  }
  /** What another player wears: worn pieces, upgrades and skill points. */
  inspect(p,id){
@@ -312,6 +394,7 @@ export class Game {
   if(c.op==='use'){g.interact(p,c.id);return}
   if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}
   if(c.op==='inspect'){this.inspect(p,c.id);return}
+  if(c.op==='trade'){this.tradeOp(p,c);return}
   if(p.dead||g.reviveAt)return
   switch(c.op){
   case 'go':{
@@ -355,6 +438,12 @@ export class Game {
    else if(host)host.scene.note(host,'召集结束 · 至少两人确认才能出发')
    party.prep=null
   }
+  for(const tr of [...this.trades.values()]){
+   const a=this.people.get(tr.a),b=this.people.get(tr.b)
+   if(!a||!b||a.disconnected||b.disconnected)this.endTrade(tr,'对方已离开，交易取消')
+   else if(a.scene!==b.scene)this.endTrade(tr,'离开了地图，交易取消')
+   else if(this.time-tr.at>300)this.endTrade(tr,'交易超时，已取消')
+  }
   for(const p of this.people.values()){
    if(p.disconnected&&this.time>=p.expires)this.remove(p)
    if(!p.disconnected&&this.online&&this.time-p.lastAction>1.5&&p.input){p.input={}}
@@ -384,6 +473,7 @@ export class Game {
   const message=p.mail.splice(0)
   const prep=party?.prep
   p.invites=(p.invites||[]).filter(v=>this.time-v.at<60&&this.parties.has(v.party))
+  p.tradeAsks=(p.tradeAsks||[]).filter(v=>this.time-v.at<30&&this.people.has(v.from))
   const events=g.fxQueue.filter(f=>!f.personal||f.source===p.id)
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
@@ -391,6 +481,7 @@ export class Game {
    clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
+   trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }

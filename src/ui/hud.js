@@ -266,6 +266,11 @@ export class HUD extends Atlas {
    g.save();g.shadowColor='#090908';g.shadowBlur=4;mark(g,key,tx,y,22.5,on?ivory:'#e1c69a',1.45);g.restore()
    this.text(tag,tx,y+23,12.4,on?gold:'#d1c5ac','center',latin,500,0,32,true)
   }
+  for(const [j,a] of (f.asks||[]).slice(0,2).entries()){
+   const yy=h-(f.prep?160:122)-j*40
+   this.button('tradeYes'+a.from,a.name+' 请求交易  ·  接受  '+a.left+'s',w-320,yy,212,32,()=>this.app.send({op:'trade',act:'accept',id:a.from}),true)
+   this.button('tradeNo'+a.from,'拒绝',w-102,yy,64,32,()=>this.app.send({op:'trade',act:'decline',id:a.from}))
+  }
   if(f.prep){
    const y=h-122,c=f.prep
    const text=zones[c.id].place+'  ·  '+c.ready.length+' 人就绪   '+c.left+'s     P'

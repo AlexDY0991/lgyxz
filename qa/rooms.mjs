@@ -77,7 +77,7 @@ export class Guest{
 /** A level-capped character written straight into the database (test setup). */
 function seed(file,key,hero,name,slot=0){
  const db=new Records(file),p=createProfile(hero,false,name)
- p.xp=cap
+ p.xp=cap;p.gold=500
  assert.ok(db.create(digest(key),slot,p))
  db.close()
 }
@@ -166,6 +166,40 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   assert.equal(peek.hero,5);assert.equal(peek.name,team[4].profile.name);assert.equal(peek.bag.length,7)
   assert.ok(!('gold' in peek)&&!('bank' in peek))
   console.log('Inspecting another player shows only their worn gear')
+  // Trade: an item and gold change hands once both lock and confirm.
+  const [A,B]=[team[0],team[1]]
+  assert.equal(A.frame.zone,B.frame.zone)
+  A.send({op:'gear',action:{op:'equip',uid:A.profile.equip[1]}})
+  await until(()=>A.profile.bag.some(t=>!A.profile.equip.includes(t.uid)),'unworn item')
+  const give=A.profile.bag.find(t=>!A.profile.equip.includes(t.uid)),goldA=A.profile.gold,goldB=B.profile.gold,bagB=B.profile.bag.length
+  A.send({op:'trade',act:'ask',id:B.id})
+  await until(()=>B.frame.asks?.some(v=>v.from===A.id),'trade asked')
+  B.send({op:'trade',act:'accept',id:A.id})
+  await until(()=>A.frame.trade&&B.frame.trade,'trade open')
+  A.send({op:'trade',act:'put',uid:give.uid});A.send({op:'trade',act:'gold',amount:120})
+  await until(()=>B.frame.trade.theirs.items.length===1&&B.frame.trade.theirs.gold===120,'offer seen')
+  A.send({op:'gear',action:{op:'dismantle',uid:give.uid}})
+  await until(()=>A.noted(/正在交易中/),'offered item kept')
+  A.send({op:'trade',act:'lock'});B.send({op:'trade',act:'lock'})
+  await until(()=>A.frame.trade.theirs.lock&&B.frame.trade.theirs.lock,'both locked')
+  A.send({op:'trade',act:'confirm'})
+  await until(()=>B.frame.trade?.theirs.ok,'one confirmed')
+  assert.equal(B.profile.bag.length,bagB)
+  B.send({op:'trade',act:'confirm'})
+  await until(()=>!A.frame.trade&&!B.frame.trade&&B.profile.bag.length===bagB+1,'trade done')
+  assert.equal(A.profile.gold,goldA-120);assert.equal(B.profile.gold,goldB+120)
+  assert.ok(!A.profile.bag.some(t=>t.uid===give.uid))
+  const got=B.profile.bag.at(-1);assert.equal(got.slot,give.slot);assert.deepEqual(got.fx,give.fx)
+  // A change after locking unlocks both sides.
+  B.send({op:'trade',act:'ask',id:A.id})
+  await until(()=>A.frame.asks?.some(v=>v.from===B.id),'second ask')
+  A.send({op:'trade',act:'accept',id:B.id})
+  await until(()=>A.frame.trade&&B.frame.trade,'second trade open')
+  A.send({op:'trade',act:'lock'});B.send({op:'trade',act:'gold',amount:10})
+  await until(()=>B.frame.trade.mine.gold===10&&!B.frame.trade.theirs.lock,'unlocked on change')
+  B.send({op:'trade',act:'cancel'})
+  await until(()=>!A.frame.trade&&A.noted(/取消了交易/),'cancelled')
+  console.log('Trading: offers, locks, confirm, swap of items and gold, cancel')
 
   // Reconnect keeps the character and the party.
   const g5=team[4],id5=g5.id

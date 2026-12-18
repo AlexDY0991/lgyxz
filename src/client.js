@@ -111,6 +111,8 @@ export class Client extends Wire {
   if(this.online)this.remember(f,scene)
   this.frame=u.frame=f
   if(f.data){u.profile=f.data;u.bank=f.bank}
+  if(f.trade&&!last?.trade)u.open('trade')
+  else if(!f.trade&&u.panel==='trade')u.close()
   if(scene){
    this.allyId=0;this.queue=[];this.swap(f)
   }
