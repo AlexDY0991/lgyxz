@@ -4,7 +4,8 @@
  */
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {S,U} from './core.js'
+import {S,U,link} from './core.js'
+import {NPCS,NPC_HEIGHT} from './npcs.js'
 import {diffuseAccess} from './patina.js'
 
 const V=(x,y,z)=>new T.Vector3(x,y,z)
@@ -172,9 +173,40 @@ function propName(b){
  if(b.id==='star')return 'star'
  return 'lantern'
 }
+// NPC sheets are packed to one size with the feet on one line (tools/art/pack_npc.py).
+const NPC_W=384,NPC_H=576,NPC_FOOT=14,NPC_TALL=540
+const npcMaps=new Map()
+function npcMap(art){
+ if(!npcMaps.has(art)){
+  const m=new T.TextureLoader().load(link(art));m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
+  npcMaps.set(art,m)
+ }
+ return npcMaps.get(art)
+}
+let blob
+function shadowBlob(){
+ if(!blob){
+  const c=document.createElement('canvas');c.width=c.height=64
+  const g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31)
+  r.addColorStop(0,'rgba(0,0,0,.55)');r.addColorStop(.6,'rgba(0,0,0,.25)');r.addColorStop(1,'rgba(0,0,0,0)')
+  g.fillStyle=r;g.fillRect(0,0,64,64);blob=new T.CanvasTexture(c)
+ }
+ return blob
+}
+/** A painted townsperson: camera-facing figure plus a soft shadow at the feet. */
+function townsfolk(art){
+ const group=new T.Group()
+ const material=new T.SpriteMaterial({map:npcMap(art),transparent:true,alphaTest:.06,depthWrite:false})
+ const fig=new T.Sprite(material),h=NPC_HEIGHT*NPC_H/NPC_TALL
+ fig.center.set(.5,NPC_FOOT/NPC_H);fig.scale.set(h*NPC_W/NPC_H,h,1);fig.renderOrder=2
+ const shade=new T.Mesh(new T.PlaneGeometry(1.25,1.25*S),new T.MeshBasicMaterial({map:shadowBlob(),transparent:true,depthWrite:false}))
+ shade.rotation.x=-Math.PI/2;shade.position.y=.012
+ group.add(shade,fig);group.figure=fig;group.base=fig.scale.clone()
+ return group
+}
 export class Fixtures {
  constructor(scene){
-  this.system=new T.Group();this.objects=new Map();scene.add(this.system)
+  this.system=new T.Group();this.objects=new Map();this.folk=new Map();scene.add(this.system)
  }
  get(k,type){
   let q=this.objects.get(k)
@@ -186,7 +218,7 @@ export class Fixtures {
   return q
  }
  reset(z){
-  this.system.clear();this.objects.clear()
+  this.system.clear();this.objects.clear();this.folk.clear()
   for(let [n,[x,y,ex,ey,width]] of (z.bridges||[]).entries()){
    const dx=(ex-x)/U,dz=(ey-y)/(U*S),len=Math.hypot(dx,dz)
    const steps=Math.max(2,Math.ceil(len/.65)),angle=-Math.atan2(dz,dx)
@@ -201,6 +233,17 @@ export class Fixtures {
  }
  paint(frame,t){
   for(const [id,obj] of this.objects)if(!id.startsWith('slab'))obj.visible=false
+  for(const q of this.folk.values())q.visible=false
+  for(const b of frame.points||[]){
+   const n=b.kind==='service'&&NPCS[b.id]
+   if(!n)continue
+   let q=this.folk.get(b.id)
+   if(!q){q=townsfolk(n.art);this.folk.set(b.id,q);this.system.add(q)}
+   // Stand just behind the spot, so a hero walking up stays in front.
+   q.visible=true;q.position.set(b.x/U,0,(b.y-7)/(S*U))
+   const breathe=Math.sin(t*1.9+b.x)*.008
+   q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)
+  }
   let list=frame.points||[]
   if(frame.star)list=list.concat([{id:'star',...frame.star}])
   for(let b of list){

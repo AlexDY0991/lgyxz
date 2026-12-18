@@ -204,13 +204,16 @@ export class Journey extends Encounters {
   const p=q.data,before=level(p),lv=e.lv||before,gap=before-lv
   // Deeper layers of a hunting ground pay more and drop more.
   const deep=(this.z.depth||1)-1,rich=1+.15*deep
-  const scale=gap>=3?Math.max(.2,1-.25*(gap-2)):gap<0?1+Math.min(.32,-.08*gap):1
+  // Foes far above you pay as if only two levels up, so out-levelled hunting
+  // is slower, not richer; field foes are tougher and pay for it.
+  const scale=gap>=3?Math.max(.2,1-.25*(gap-2)):gap<0?1+Math.min(.16,-.08*gap):1
+  const pay=Math.min(lv,before+2),field=this.z.dungeon?1:TUNE.fieldHp
   if(before<MAX_LEVEL){
-   const xp=Math.round(killXp(lv)*(e.elite?5:1)*scale*party*rich)
+   const xp=Math.round(killXp(pay)*(e.elite?5:1)*scale*party*rich*field)
    grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
    this.updateLevel(q,before)
   }
-  grant(p,0,Math.round((1+.3*lv)*(e.elite?5:1)*rich))
+  grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*rich*field))
   tally(p,'kills')
   this.loot(q,e,deep)
  }

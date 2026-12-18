@@ -208,7 +208,10 @@ export class Combat {
   if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
   if(ctx?.boost)ratio*=ctx.boost
   if(p.stat.boss&&(v.elite||v.boss||v.chief))ratio*=1+p.stat.boss
-  const amount=ratio*p.stat.power*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(v.shell>this.t?.48:1)
+  // Foes above your level shrug off much of the blow: 11% less per level.
+  const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
+  const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
+  const amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(v.shell>this.t?.48:1)
   v.hp-=amount;v.flash=this.t+.095;v.lastHit=this.t
   if(p.stat.leech&&p.player&&!v.dummy)this.heal(null,p,amount*p.stat.leech,true)
   if(!v.dummy){
@@ -302,7 +305,7 @@ export class Combat {
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
   if(!props.must&&!props.dot)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?TUNE.hitRaid:TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
-  if(e?.lv&&p.stat?.lv)damage*=clamp(1+.07*(e.lv-p.stat.lv),.6,1.6)
+  if(e?.lv&&p.stat?.lv){const d=e.lv-p.stat.lv;damage*=clamp(1+(d>0?TUNE.gapIn:.07)*d,.6,2.2)}
   if((block||p.shield>0)&&!props.must){
    if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
    if(has(p,'GA02')&&ready(p,'GA02',time)){p.state.roots=true;cd(p,'GA02',time,6)}

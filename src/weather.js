@@ -4,6 +4,7 @@
  * use the same circles, capsules and cones, including their lock times.
  */
 import {SpellLayer} from './sorcery.js'
+import {NPCS} from './npcs.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random
@@ -477,8 +478,8 @@ export class Details {
    if(x<-45||x>W+45||y<1||y>H+46)continue
    if(b.kind==='mechanism'&&!hot&&!near)continue
    if(b.kind==='exit'&&!b.clear&&!near)continue
-   const u=b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='service'
-   const Y=y-(u?6:b.kind==='chest'?13:21)*s
+   const u=b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='service',folk=b.kind==='service'&&NPCS[b.id]
+   const Y=folk?this.screen(b,52)[1]:y-(u?6:b.kind==='chest'?13:21)*s
    const c=b.clear===false?'#b8aca0':b.marked?GOLD:b.kind==='gate'?ICE:hot?GOLD:'#e6d5b7'
    const pos=Y-4+sin(t*2+b.x)*1.3
    g.save()
@@ -495,7 +496,7 @@ export class Details {
    }
    g.restore()
    if(near||hot||u&&dst(b,this.me)<116){
-    const tx=b.marked&&b.owner?(b.owner===this.me.id?'你的钟':this.actors.get(b.owner)?.name+'的钟'):b.name
+    const tx=b.marked&&b.owner?(b.owner===this.me.id?'你的钟':this.actors.get(b.owner)?.name+'的钟'):folk?folk.name+'  ·  '+folk.role:b.name
     if(near&&(!b.marked||!b.owner)){
      const len=tx.length*size+29
      const px=clamp(x,60,W-60),py=clamp(pos-12,36,H-97)

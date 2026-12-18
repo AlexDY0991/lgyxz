@@ -42,7 +42,7 @@ export class Encounters extends Combat {
   const adjusted=(high?122:ref)*(1+TUNE.perHero*(count-1))
   // Raid approach floors are meant to be a long, shared grind.
   const z=this.z
-  const grind=(z.sweep&&z.party?1.4:1)*(!z.dungeon?1:z.party?TUNE.raidTrash:TUNE.soloTrash)
+  const grind=(z.sweep&&z.party?1.4:1)*(!z.dungeon?TUNE.fieldHp:z.party?TUNE.raidTrash:TUNE.soloTrash)
   const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind))
   const tough=elite?35:0
   const v={id:this.id(),foe:true,lv,name,group,model,kind,style,elite:!!elite,scale:size,
