@@ -242,17 +242,22 @@ export class HUD extends Atlas {
     this.text(f.advice,x,117,14.6,'#ffebc3','center',ui,500,.33,565,true)
    }
   }
-  const peers=f.peers.filter(q=>q.same&&q.id!==f.id)
-  const y=b?75:145
+  // Every party mate: health live on this map, the map's name elsewhere.
+  const peers=f.peers.filter(q=>q.id!==f.id).sort((a,b)=>b.same-a.same)
+  const y=b?75:goal?.step?163:145
   for(let [i,m] of peers.entries()){
-   const yy=y+39*i
-   const hot=this.action('ally'+m.id,'锁定 '+m.name+' 为辅助目标',28,yy-14,147,36,()=>this.app.ally(m.id))
-   g.save();g.beginPath();g.arc(44,yy+1,14.5,0,tau);g.clip();this.image('face'+m.hero,29,yy-14,30,30);g.restore()
+   const yy=y+39*i,far=!m.same
+   const hot=!far&&this.action('ally'+m.id,'锁定 '+m.name+' 为辅助目标',28,yy-14,147,36,()=>this.app.ally(m.id))
+   g.save();if(far)g.globalAlpha=.55
+   g.beginPath();g.arc(44,yy+1,14.5,0,tau);g.clip();this.image('face'+m.hero,29,yy-14,30,30);g.restore()
    g.save();g.translate(44,yy+1);arc(g,15,hot?gold:faint,1.16);g.restore()
-   this.text(m.name+(m.bot?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:ivory,'left',ui,500,0,139,true)
+   this.text(m.name+(m.bot?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:far?dim:ivory,'left',ui,500,0,118,true)
+   this.text(m.lv+'',190,yy-5,11.5,far?faint:antique,'right',number,600,0,24,true)
+   if(far){this.text(zones[m.zone]?.name||'整备中',65,yy+9,11.5,faint,'left',ui,400,0,125,true);continue}
    this.rect(65,yy+5,95,4.7,'#08090cce')
    this.rect(66,yy+6,93*(m.hp/m.mhp),2.7,m.dead?danger:f.weak?.includes(m.id)?'#df874d':jade)
-   if(m.dead)this.text('救援',167,yy+2,12,danger,'left',ui,500,0,44,true)
+   if(!m.dead)this.text(Math.ceil(m.hp)+'',190,yy+8,10.5,pale,'right',number,500,0,34,true)
+   if(m.dead)this.text('救援',165,yy+8,11,danger,'left',ui,500,0,30,true)
   }
  }
  tools(f){

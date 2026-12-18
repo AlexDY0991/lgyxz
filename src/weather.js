@@ -560,7 +560,7 @@ export class Details {
    }
    g.restore()
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.elite?GOLD:'#eee5d6'
-   if(show||u.player||u.elite)text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':tone,size)
+   if(show||u.player&&!this.hideNames||u.elite)text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':tone,size)
   }
  }
 }

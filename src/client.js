@@ -183,7 +183,7 @@ export class Client extends Wire {
   if(this.qa)this.qa.push({t:now,x:f.me.x,y:f.me.y,lx:this.frame.me.x,pose:this.frame.me.pose,act:!!this.pred?.active,others:f.units.filter(u=>u.player&&u.id!==f.me.id).map(u=>[u.id,u.x,u.y])})
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings
-  detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.focusRing=opts.ring
+  detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.hideNames=!opts.names;detail.focusRing=opts.ring
   e.shake=opts.motion
   if(u.inGame)this.locate()
   detail.hover=u.inGame&&this.hover?.id;detail.hotPoint=u.inGame&&this.hotPoint?.id
