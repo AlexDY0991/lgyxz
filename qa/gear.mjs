@@ -1,0 +1,85 @@
+/** Gear: affix counts per quality, slot pools, old-save migration, reroll,
+ * salvage, dungeon rewards and the stats combat reads. */
+import {strict as assert} from 'node:assert'
+import {makeItem,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit} from '../src/gear.js'
+import {createProfile,addItem,gearAction,settle,stats} from '../src/loot.js'
+import {readProfile} from '../src/saves.js'
+import {seedRng} from '../src/core.js'
+
+const rng=seedRng(5)
+const counts={0:[2,1,1],1:[2,1,1],2:[2,2,2],3:[3,1,2],4:[4,2,3]}
+for(let k=0;k<400;k++){
+ const rank=k%5,slot=k%7,t=makeItem(rank,slot,1+k%20,rng)
+ const [f,lo,hi]=counts[rank]
+ assert.equal(t.fx.length,f)
+ assert.ok(t.ex.length>=lo&&t.ex.length<=hi,'extra count '+rank+' '+t.ex.length)
+ for(const [s,v] of [...t.fx,...t.ex])assert.ok(STATS[s]&&v>0)
+ // Armor pieces never roll offense on fixed lines; weapons never roll armor.
+ if(slot===0)assert.ok(!t.fx.concat(t.ex).some(([s])=>['arm','res','hp'].includes(s)))
+ if(slot===2)assert.ok(!t.fx.some(([s])=>['crit','cdmg','str','int'].includes(s)))
+}
+// Higher quality and level give bigger numbers.
+const avg=(rank,lv)=>{let n=0;for(let i=0;i<200;i++)n+=makeItem(rank,2,lv,rng).fx[0][1];return n/200}
+assert.ok(avg(4,20)>avg(2,20)&&avg(2,20)>avg(0,20)&&avg(2,20)>avg(2,1))
+// Set pieces are orange and carry the set's main stat.
+const s=makeItem(0,0,20,rng,1)
+assert.equal(s.rank,4);assert.equal(s.set,1);assert.equal(s.fx[0][0],'int')
+
+// Drop tables add up and mobs rarely drop orange.
+for(const t of Object.values(DROPS))assert.ok(Math.abs(t.ranks.reduce((a,b)=>a+b)-1)<1e-9)
+let orange=0;for(let i=0;i<20000;i++)if(rollRank(DROPS.mob,rng)===4)orange++
+assert.ok(orange>20&&orange<120,'orange '+orange)
+
+// Strength counts for 龙哥, not for 崔敏; set bonuses apply.
+const w={rank:2,slot:0,lv:20,set:-1,fx:[['str',10]],ex:[]}
+assert.equal(sumGear(1,20,[w],[]).add.power,10)
+assert.equal(sumGear(4,20,[w],[]).add.power,0)
+const four=[0,2,3,4].map(slot=>({rank:4,slot,lv:20,set:0,fx:[['str',10]],ex:[]}))
+const st=sumGear(1,20,four,[0,0,0,0,0,0,0])
+assert.ok(Math.abs(st.add.power-43.2)<1e-9);assert.deepEqual(st.gear,['GA02'])
+// Defense: more armor, less damage; higher foes see through more of it.
+assert.ok(mitigation(100,10)>mitigation(50,10)&&mitigation(100,10)>mitigation(100,20))
+assert.ok(foeHit(20)>foeHit(1))
+
+// A new character wears seven white pieces.
+const p=createProfile(4,false,'测试')
+assert.equal(p.equip.filter(Boolean).length,7);assert.equal(p.up.length,7)
+assert.ok(stats(p).hp>0)
+
+// Reroll spends stones and gold and changes only the extra lines.
+const t=addItem(p,3,1,-1,rng,10)
+const fixed=JSON.stringify(t.fx)
+assert.match(gearAction(p,{op:'reroll',uid:t.uid}),/洗炼石/)
+p.stone=5;p.gold=500
+let changed=false
+for(let i=0;i<3;i++){const before=JSON.stringify(t.ex);gearAction(p,{op:'reroll',uid:t.uid});changed||=before!==JSON.stringify(t.ex)}
+assert.ok(changed);assert.equal(JSON.stringify(t.fx),fixed);assert.equal(p.stone,1)
+// Salvage gives stardust by quality.
+const dust=p.dust;gearAction(p,{op:'dismantle',uid:t.uid});assert.equal(p.dust,dust+8)
+
+// Dungeon clears: purple or better, plus stones; raids sometimes drop set pieces.
+const q=createProfile(1,false,'刷本')
+let sets=0,low=0
+for(let i=0;i<300;i++){
+ const g=settle(q,2+i%2,rng)
+ if(g.prize.rank<3)low++
+ if(g.rel){sets++;assert.equal(g.rel.set>=0,true);assert.ok([2,0].includes(g.rel.slot))}
+ q.bag.length=0
+}
+assert.equal(low,0);assert.ok(sets>10&&sets<60,'sets '+sets);assert.equal(q.stone,600)
+
+// An old save converts: six-slot gear, relics to stardust, upgrades kept.
+const old=JSON.parse(JSON.stringify(createProfile(1,false,'旧档')))
+delete old.gearV;delete old.stone
+old.serial=3;old.up=[1,2,3,0,0,4];old.dust=0
+old.bag=[{uid:1,rank:2,slot:1,key:null,lv:12,aff:0,lock:false,page:0},{uid:2,rank:3,slot:4,key:'GA05',lv:20,aff:1,lock:true,page:0},{uid:3,rank:4,slot:6,key:'GR01',lv:20,aff:-1,lock:true,page:0}]
+old.equip=[0,1,0,0,2,0,3];old.sets=old.sets.map(()=>[null,null])
+const m=readProfile(old)
+assert.equal(m.bag.length,2);assert.equal(m.dust,12)
+assert.deepEqual(m.up,[0,4,2,3,0,1,0])
+assert.equal(m.equip[2],1);assert.equal(m.equip[6],2)
+assert.equal(m.bag[0].rank,3);assert.equal(m.bag[1].rank,4)
+assert.equal(migrateGear(m),m)
+// And reads back unchanged.
+assert.deepEqual(readProfile(JSON.parse(JSON.stringify(m))).bag,m.bag)
+console.log('Gear: qualities, slot affixes, sets, drops, reroll, salvage, rewards and old-save migration PASS')

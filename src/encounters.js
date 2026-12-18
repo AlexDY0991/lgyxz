@@ -187,7 +187,7 @@ export class Encounters extends Combat {
    const to=step(e,a,Math.min(distance+50,131))
    if(s%2===0&&(e.kind==='iron'||e.kind==='thorn'))e.shell=this.t+1.14
    this.wind(e,1.39,'蓄势冲撞',false,[bar(e,to,16)],h=>{
-    this.harmful(e,h,harm*1.35)
+    this.harmful(e,h,harm*1.35,{physical:true})
     const loc=at(e),dist=dst(e,to)
     this.grid.move(loc,to.x-e.x,to.y-e.y,false)
     const crash=dst(loc,to)>6
@@ -204,10 +204,10 @@ export class Encounters extends Combat {
   }else if(e.style==='leap'){
    const where=at(target)
    this.wind(e,.79,'飞扑',false,[disk(where,19)],h=>{
-    this.impel(e,where,57,.22,.44);this.harmful(e,h,harm)
+    this.impel(e,where,57,.22,.44);this.harmful(e,h,harm,{physical:true})
    },1.55+this.rng()*.5)
   }else{
-   this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1),1.6)
+   this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
   }
  }
  summon(p){
@@ -272,7 +272,7 @@ export class Encounters extends Combat {
   if(index===1){
    const ranged=dst(e,target)>75
    let attacks=ranged?[disk(target,37)]:[fan(e,target,79,1.14)]
-   this.wind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132),low?1.22:1.62)
+   this.wind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132,{physical:!ranged}),low?1.22:1.62)
    this.advice=ranged?'跑出落点':'离开扇面，或在命中前闪避'
   }else{
    let marks=e.round++%2===0?[ring(e,149,42)]:this.players.filter(live).map(q=>disk(q,28))

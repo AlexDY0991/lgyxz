@@ -3,8 +3,9 @@ import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,items,named,qualities,upgrade,slotstats,affix} from '../core.js'
-import {price,gain,level,required,gearName,rarity,gearIcon,values,findItem,worn,powerLabel,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
+import {dropInfo} from '../gear.js'
+import {price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
@@ -112,8 +113,10 @@ export class Panels extends Sheets {
    this.action('dropSkill',sk.name,cx,y+368,241,52,()=>this.open('skills'),skillHelp(sk))
    this.text(sk.name,cx+63,y+382,17.6,ivory,'left',serif,600,.75)
    this.text(p.learn.includes(sk.id)?'已学会':'首通领悟',cx+63,y+406,13.85,p.learn.includes(sk.id)?jade:dim)
-   this.text(r.pool+'池  /  满级传说 '+Math.round(r.l*100)+'%',cx,y+449,14.2,antique)
-   this.text(r.gold+' 金   ·   '+r.dust+' 星尘'+(n.party?'   ·   圣物 '+Math.round(r.r*100)+'%':''),cx,y+479,14.5,pale)
+   const info=dropInfo(index,n.party)
+   this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
+   this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
+   this.text(info[1].split('：')[0].replace(/「.*/,'')+' '+info[1].split('：')[1]+'   ·   悬停看全部',cx,y+479,13.4,pale,'left',ui,400,0,248)
    if(n.party)this.text(this.app.online?'个人结算，无需抢装备':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
@@ -204,7 +207,10 @@ export class Panels extends Sheets {
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
   this.text(need+' 级    /    '+(raid?'2–7 人':'1–7 人'),b+l-19,y+270,14,antique,'right')
   this.para(captions[idx+1],b,y+330,l,15.5,ivory,24,ui,2)
-  this.text('战利品详见旅人手册    ·    小头目必掉装备，首领必掉高品质',b,y+392,13.8,antique,'left',ui,400,0,l)
+  const info=dropInfo(idx,raid)
+  this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
+  this.text(info[0],b,y+386,13.6,gold,'left',ui,500,0,l)
+  this.text(info[1]+'   ·   悬停查看全部',b,y+410,13.2,antique,'left',ui,400,0,l)
   const ok=level(p)>=need,mine=group?.ready.includes(f.id)
   if(!net){
    if(raid){
@@ -253,14 +259,14 @@ export class Panels extends Sheets {
   }else{
    rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
    if(r.learned)rows.push([skills[r.learned].icon,skills[r.learned].name,'传承招式    /    按 K 装配',jade])
-   if(rel)rows.push([gearIcon(rel),gearName(rel),'专属圣物',gold])
+   if(rel)rows.push([gearIcon(rel),gearName(rel),'套装部件   ·   '+slotNames[rel.slot],rarity[4]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
     const yy=y+162+i*72
     this.artIcon(icon,b,yy,58,c)
     this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15)
     this.text(sub,b+75,yy+43,13.8,pale)
    }
-   this.text((r.xp?r.xp+' 经验     ':'')+r.gold+' 金     '+r.dust+' 星尘'+(r.extra?'   /   含重复圣物 12 星尘':''),b,y+395,16.3,gold)
+   this.text((r.xp?r.xp+' 经验     ':'')+r.gold+' 金     '+r.dust+' 星尘     '+(r.stone||0)+' 洗炼石',b,y+395,16.3,gold)
    this.text('已存入'+['背包','仓库','待取区'][r.prize.page]+'   ·   最快记录 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)
   }
   this.button('loot','查看行装',a,y+473,153,48,()=>this.open('bag'))
@@ -295,18 +301,17 @@ export class Panels extends Sheets {
  merchant(){
   const p=this.profile,lv=level(p),{x,y,w}=this.shell('装备商人','与你同等级的装备  ·  '+lv+' 级',1000,612)
   this.currency(p,x+w-261,y+41)
-  this.heading('精良（蓝）',x+38,y+113,w-76,'随时可买，适合补空位')
-  this.heading('史诗（紫）',x+38,y+349,w-76,lv>=10?'属性更高，带一条随机词条':'10 级后出售')
-  for(let tier=0;tier<2;tier++)for(let i=0;i<6;i++){
-   const xx=x+38+i*155,yy=y+(tier?387:151),t={rank:tier?2:1,slot:i,lv,key:null}
-   const [dp,dh]=gain(p,t),[gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc
-   this.artIcon(gearIcon(t),xx,yy,52,rarity[t.rank])
-   this.text(slotNames[i],xx+60,yy+18,15.5,ivory,'left',serif,600)
-   const better=dp>.05||dp>=0&&dh>.5
-   this.text(dp>.05?'威力 +'+dp.toFixed(1):dh>.5?'生命 +'+Math.round(dh):'不如身上',xx+60,yy+42,12.8,better?jade:dim)
-   this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,142,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
+  this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
+  this.heading('精良（蓝）',x+38,y+349,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
+  for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
+   const xx=x+38+i*132,yy=y+(tier?387:151),rank=tier?2:1,t={rank,slot:i,lv,set:-1}
+   const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
+   this.artIcon(gearIcon(t),xx,yy,48,rarity[rank])
+   this.text(slotNames[i],xx+56,yy+16,15.5,ivory,'left',serif,600)
+   this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
+   this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
   }
-  this.para('买下的装备进背包，按 B 换上。打怪也会掉装备，等级越高越强。强化在铸匠铺，留在栏位上，换装备不丢。',x+38,y+528,w-76,15,pale,24)
+  this.para('词条随机，买下后按 B 查看。打怪掉的装备更可能出紫、橙。拆解换星尘强化部位，强化留在栏位上，换装备不丢。',x+38,y+528,w-76,15,pale,24)
  }
  codex(){
   const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g
@@ -396,10 +401,10 @@ export class Panels extends Sheets {
    this.text('打败敌人自动学习。技能书中可更换两招普通技能和一招终极技能，主城支持先试后学。',a,y+629,14,dim)
   }else if(t===5){
    const answers=[
-    ['个人掉落','每场胜利各得一件，至少史诗。单人本传说率 25%，多人本 55%。小头目也必掉一件装备。'],
+    ['个人掉落','每人各自结算。尾王必掉史诗以上（单人本传说 15%，团队本 40%），另有几率掉本副本的套装部件。小首领必掉一件。'],
     ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
-    ['圣物','逆潮钟庭额外有 8% 掉共鸣心铃，黑日王座 10% 掉暮光龙瞳。各自第 12 胜保底，重复圣物化为 12 星尘。'],
-    ['装备栏','每件史诗或传说有一个词条。花费 240 金和 16 星尘可指定新词条。强化作用于六个部位，满级后每阶增加该部位 2% 的威力与生命。'],
+    ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
+    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。'],
     ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。']
    ]
    for(const [j,[k,s]] of answers.entries()){

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "build": "node build.mjs",
-    "test": "node qa/path.mjs && node qa/rooms.mjs && node qa/accounts.mjs && node qa/social.mjs",
+    "test": "node qa/gear.mjs && node qa/path.mjs && node qa/rooms.mjs && node qa/accounts.mjs && node qa/social.mjs",
     "preview": "node build/room.mjs",
     "pack": "node tools/pack.mjs ./art",
     "review": "node tools/catalog.mjs && node tools/sync-review.mjs",

@@ -1,5 +1,6 @@
 import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level} from './loot.js'
-import {heroes,items,learned,skills,clamp} from './core.js'
+import {heroes,learned,skills,clamp} from './core.js'
+import {STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
 import {layers} from './world.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,zoom:352,control:'wasd',sound:false})
@@ -10,17 +11,18 @@ const small=x=>typeof x==='string'&&x.length<150
 const vector=(a,n,max)=>all(a,n,x=>valid(x,0,max))
 /** One piece of gear, wherever it is kept. */
 export function itemOk(t){
- if(t.lv!==undefined&&!valid(t.lv,1,MAX_LEVEL)||!valid(t.slot,0,6)||!valid(t.rank,0,4))return false
- if([2,3].includes(t.rank)?!valid(t.aff,0,3):t.aff!==-1)return false
- if(t.rank>=3){let it=items.find(s=>s.id===t.key);if(!it||it.slot!==slotNames[t.slot]||(t.rank===4)!==(t.slot===6))return false}
- else if(t.key!==null||t.slot===6)return false
- return typeof t.lock==='boolean'
+ if(!valid(t.lv,1,MAX_LEVEL)||!valid(t.slot,0,6)||!valid(t.rank,0,4)||typeof t.lock!=='boolean')return false
+ if(!Number.isInteger(t.set)||t.set<-1||t.set>=SETS.length||t.set>=0&&(t.rank!==4||!SETS[t.set].pieces[t.slot]))return false
+ const line=a=>Array.isArray(a)&&a.length===2&&STATS[a[0]]&&Number.isFinite(a[1])&&a[1]>0&&a[1]<1000
+ return all(t.fx,t.fx?.length,line)&&t.fx.length<=4&&all(t.ex,t.ex?.length,line)&&t.ex.length<=3
 }
 export function readProfile(data){
  const check=b=>{if(!b)throw Error('无法读取这份存档，请选择游戏导出的原始 JSON 文件。')}
  check(data?.version===4&&typeof data.trial==='boolean'&&valid(data.hero,1,heroes.length)&&(data.trial||nameRE.test(data.name||'')))
+ data=migrateGear(data)
+ if(!Array.isArray(data.sets))data.sets=heroes.map(()=>[null,null])
  const p=createProfile(data.hero,data.trial,data.name||'')
- for(let k of ['v','xp','gold','dust','hero','trial','quest','duration','serial','dye','lastWhale']){
+ for(let k of ['v','xp','gold','dust','stone','hero','trial','quest','duration','serial','dye','lastWhale']){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))
   p[k]=data[k]
  }
@@ -30,11 +32,9 @@ export function readProfile(data){
  p.learn=copyArray(data.learn,8,v=>learned.some(s=>s.id===v))
  p.dyes=copyArray(data.dyes,4,v=>valid(v,0,3))
  for(let k of ['tasks','chests','seen'])p[k]=copyArray(data[k],1024,v=>small(v)||valid(v))
- for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['pity',2,7],['relicPity',2,11],['up',6,MAX_UP]]){
+ for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['up',7,MAX_UP]]){
   check(vector(data[key],n,m));p[key]=data[key]
  }
- check(all(data.wish,2,(k,i)=>items.slice(i*6,i*6+6).some(s=>s.id===k)))
- p.wish=data.wish
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
  let uids=new Set()
  p.bag=copyArray(data.bag,50000,t=>{
@@ -69,7 +69,7 @@ export function readBank(data){
  if(!valid(data.gold)||!valid(data.serial)||!Array.isArray(data.items)||data.items.length>BANK_SIZE)throw Error('仓库数据损坏')
  b.gold=data.gold;b.serial=data.serial
  const uids=new Set()
- b.items=data.items.filter(t=>t&&valid(t.uid,1,b.serial)&&!uids.has(t.uid)&&uids.add(t.uid)&&itemOk(t))
+ b.items=migrateBankItems(data.items).filter(t=>t&&valid(t.uid,1,b.serial)&&!uids.has(t.uid)&&uids.add(t.uid)&&itemOk(t))
  return b
 }
 export class Vault{

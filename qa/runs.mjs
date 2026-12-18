@@ -1,6 +1,6 @@
 /** Deterministic keyboard/click equivalent soak tests, no stat or damage overrides. */
 import { Game,frameDt } from '../src/game.js'
-import { createProfile,level,guideStep,gain,upCost } from '../src/loot.js'
+import { createProfile,level,guideStep,better,upCost } from '../src/loot.js'
 import { seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
@@ -50,7 +50,7 @@ export function play(hero,area,count=1,training=false){
   }
   // Like a player: wear whatever is better, enhance with spare coin.
   if(!p.bot&&normal&&!d.trial&&g.t-p.lastHit>3&&Math.floor(time*2)%20===0){
-   const t=d.bag.find(t=>t.slot<6&&t.page<2&&!d.equip.includes(t.uid)&&(gain(d,t)[0]>.05||gain(d,t)[0]>=0&&gain(d,t)[1]>.5))
+   const t=d.bag.find(t=>t.page<2&&better(d,t))
    if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})
    const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
    if(!guideStep(d)&&d.up[k]<10&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})

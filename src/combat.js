@@ -1,5 +1,6 @@
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
 import { stats,active,tally } from './loot.js'
+import { foeHit,mitigation } from './gear.js'
 import { nav } from './world.js'
 import { follow } from './nav.js'
 
@@ -201,6 +202,9 @@ export class Combat {
   const first=ctx&&!ctx.seen.has(v.id),direct=!!ctx||kind==='basic'
   const broken=v.stagger>this.t
   const frozen=p.hero===8&&v.frozen>this.t
+  // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
+  if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
+  if(ctx?.boost)ratio*=ctx.boost
   const amount=ratio*p.stat.power*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(v.shell>this.t?.48:1)
   v.hp-=amount;v.flash=this.t+.095;v.lastHit=this.t
   if(!v.dummy){
@@ -284,7 +288,14 @@ export class Combat {
    return
   }
   const block=p.state.block>time&&e&&angleDist(dir(p,e),p.state.guardAngle)<1.78
-  let damage=p.mhp*ratio*(props.must?1:block?.35:p.state.shell>time?.60:1)
+  // Physical blows can be dodged outright.
+  if(props.physical&&!props.must&&p.stat?.dodge&&this.rng()<p.stat.dodge){
+   this.fx('number',p,{text:'闪避',style:'word',c:sky,who:p.id});return
+  }
+  const L=p.stat?.lv||1,foeLv=e?.lv||L
+  // A foe's hit is set by level; armor or resistance takes its share off.
+  let damage=props.must?p.mhp*ratio:ratio*foeHit(L)*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
+  if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv)damage*=clamp(1+.07*(e.lv-p.stat.lv),.6,1.6)
   if((block||p.shield>0)&&!props.must){
@@ -328,7 +339,7 @@ export class Combat {
   else this.after(heavy?.12:.06,()=>this.fx('slash',p,{r:Math.min(span+10,heavy?54:46),a:p.a,angle:heavy?1.25:.97,c,source:p.id,basic:p.hero,heavy,flip:swing===2}),p)
   this.after(ranged?span/475+.05:heavy?.2:.13,()=>{
    if(!live(v))return
-   this.hit(p,v,(ranged?.56:heavy?.66:.42)*(crit?1.5:1),null,crit?'crit':'basic',heavy)
+   this.hit(p,v,(ranged?.56:heavy?.66:.42)*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy)
    if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,.8,fire);this.heal(p,p,p.mhp*.05)}
    if(p.state.roots){p.state.roots=false;this.heal(p,p,p.mhp*.04)}
    if(p.hero===2&&span>=6*U&&p.stack<3){
@@ -376,8 +387,9 @@ export class Combat {
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
   const a=dir(p,aimAt),spot=shift(p,aimAt,8*U)
   const tint=key==='B04'?fire:key==='B03'?sky:key==='B02'?lilac:playerColor(p)
-  const ult=index===3,ctx={key,seen:new Set(),c:tint,ult,bonusUsed:false,bonus:0}
-  const t=this.t,stat=p.stat
+  const t=this.t,stat=p.stat,rank=stat.skill?.[index]||0
+  // Each skill level: +12% damage, -3% cooldown.
+  const ult=index===3,ctx={key,seen:new Set(),c:tint,ult,bonusUsed:false,bonus:0,boost:1+.12*rank}
   if(p.data&&!p.bot)tally(p.data,'casts')
   let echo
   if(isDamaging){
@@ -391,7 +403,7 @@ export class Combat {
    p.echo=p.echo.filter(e=>e.end>t&&!eligible.includes(e))
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
-  const duration=data.cd*(1-stat.haste)
+  const duration=data.cd*(1-stat.haste)*(1-.03*rank)
   cd(p,key,t,duration)
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(isDamaging&&target)p.target=target.id

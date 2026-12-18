@@ -1,0 +1,215 @@
+/**
+ * Equipment: five qualities, seven slots, fixed and random affixes, two
+ * four-piece sets. Pure data and arithmetic, shared by server and client.
+ */
+import {heroes,clamp} from './core.js'
+
+export const MAX_ITEM_LEVEL=20
+export const SLOTS=['武器','头盔','胸甲','护手','鞋子','项链','戒指']
+export const QUALITY=['普通','优秀','精良','史诗','传说']
+export const QCOLOR=['#d8d6cc','#86d670','#6fb4f0','#c99bf1','#f5aa58']
+const COEF=[.6,.8,1,1.25,1.55]
+const FIXED=[2,2,2,3,4]
+const EXTRA=[[1,1],[1,1],[2,2],[1,2],[2,3]]
+
+/** name, base value per line on a level 20 blue item, percent? */
+export const STATS={
+ str:['力量',6,false],int:['智力',6,false],crit:['致命',3,true],cdmg:['致命伤害',10,true],
+ hp:['生命',70,false],arm:['护甲',25,false],res:['魔抗',25,false],dodge:['闪避',2.5,true],
+ haste:['急速',2.5,true],speed:['移速',3,true],heal:['治疗加成',5,true],
+ sk0:['1 号技能等级',1,false],sk1:['2 号技能等级',1,false],sk2:['3 号技能等级',1,false],sk3:['终极技能等级',1,false]
+}
+/** What each stat does, for tooltips on the character sheet. */
+export const STAT_HELP={
+ str:'物理职业（龙哥、卓行、皓文）的攻击力。每点力量 +1 威力。',
+ int:'法术职业（崔敏、小孟、文举、好帅、琦姐）的攻击力。每点智力 +1 威力。',
+ power:'所有伤害、治疗和护盾都按威力计算。来自等级和力量或智力。',
+ crit:'暴击几率，所有伤害都能暴击。基础 5%，上限 60%。',
+ cdmg:'暴击时的伤害倍数。基础 150%。',
+ hp:'最大生命值。',
+ arm:'减少受到的物理伤害（近战、冲撞、飞扑）。怪物等级越高，同样护甲减得越少。',
+ res:'减少受到的法术伤害（飞针、扇浪、坠星和首领技能）。',
+ dodge:'有几率完全躲开一次物理攻击。上限 35%。',
+ haste:'缩短技能冷却。上限 30%。',
+ speed:'提高跑动速度。上限 25%。',
+ heal:'提高自己施放的治疗和护盾。',
+ sk:'对应技能 +1 级：伤害、治疗、护盾 +12%，冷却 −3%。'
+}
+const MAIN='main'
+// Fixed lines in order; 'main' rolls strength or intelligence.
+const FIXED_LINES=[
+ [MAIN,'crit','cdmg','sk'],
+ ['hp','res',MAIN,'dodge'],
+ ['hp','arm','res','dodge'],
+ ['arm','crit',MAIN,'haste'],
+ ['dodge','speed','hp','arm'],
+ ['hp','heal',MAIN,'res'],
+ ['crit',MAIN,'cdmg','haste']
+]
+const POOLS=[
+ ['str','int','crit','cdmg','haste','sk'],
+ ['hp','res','arm','str','int','haste'],
+ ['hp','arm','res','dodge','str','int'],
+ ['str','int','crit','arm','haste','cdmg'],
+ ['dodge','speed','hp','res','arm','haste'],
+ ['str','int','heal','hp','res','sk'],
+ ['crit','cdmg','str','int','haste','dodge']
+]
+/** Physical classes use strength, the rest intelligence. */
+export const mainStat=hero=>hero<=3?'str':'int'
+
+export const SETS=[
+ {name:'潮钟',stat:'str',two:'力量 +8%',four:'格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。',key:'GA02',
+  pieces:{0:['潮钟战刃','g20'],2:['潮钟树甲','g02'],3:['潮钟铃腕','g03'],4:['潮钟风靴','g04']}},
+ {name:'暮星',stat:'int',two:'智力 +8%',four:'打破敌人韧性时，额外引爆一次 120% 伤害。',key:'GB05',
+  pieces:{0:['暮星法杖','g21'],2:['暮星鳞甲','g08'],3:['暮星残手','g09'],4:['暮星逐靴','g10']}}
+]
+/** Each dungeon drops one set slot: boots, gloves, chest, weapon. */
+export const SET_SLOT=[4,3,2,0]
+export const SET_CHANCE=[.06,.06,.10,.10]
+const ICONS=['g17','g18','g22','g23','g24','g01','g05']
+const PREFIX=['粗制','精工','巡夜','沉星','龙纹']
+
+export const grade=lv=>.35+.65*clamp(lv,1,MAX_ITEM_LEVEL)/MAX_ITEM_LEVEL
+const round=(k,v)=>k.startsWith('sk')?1:STATS[k][2]?Math.max(.1,Math.round(v*10)/10):Math.max(1,Math.round(v))
+function roll(k,slot,rank,lv,rng,fixedAt=-1){
+ let base=STATS[k][1]
+ if(fixedAt===0&&slot===0&&(k==='str'||k==='int'))base*=1.6
+ if(fixedAt===0&&slot===2&&k==='hp')base*=1.5
+ return round(k,base*grade(lv)*COEF[rank]*(.75+.25*rng()))
+}
+const pickSkill=rng=>'sk'+Math.floor(4*rng())
+const resolve=(k,rng)=>k===MAIN?(rng()<.5?'str':'int'):k==='sk'?pickSkill(rng):k
+function extras(rank,slot,lv,rng){
+ const [lo,hi]=EXTRA[rank],n=lo+Math.floor(rng()*(hi-lo+1))
+ const pool=POOLS[slot].slice(),out=[]
+ for(let i=0;i<n&&pool.length;i++){
+  const k=resolve(pool.splice(Math.floor(rng()*pool.length),1)[0],rng)
+  out.push([k,roll(k,slot,rank,lv,rng)])
+ }
+ return out
+}
+/** A new item without uid or page. set: -1 for none, else 0 or 1. */
+export function makeItem(rank,slot,lv,rng=Math.random,set=-1){
+ rank=clamp(rank|0,0,4);lv=clamp(Math.round(lv),1,MAX_ITEM_LEVEL)
+ if(set>=0)rank=4
+ const fx=FIXED_LINES[slot].slice(0,FIXED[rank]).map((k,i)=>{
+  if(set>=0&&k===MAIN)k=SETS[set].stat
+  k=resolve(k,rng)
+  return [k,roll(k,slot,rank,lv,rng,i)]
+ })
+ return {rank,slot,lv,set,fx,ex:extras(rank,slot,lv,rng),lock:false}
+}
+export const rerollExtras=(t,rng=Math.random)=>{t.ex=extras(t.rank,t.slot,t.lv,rng)}
+export const itemName=t=>!t?'空位':t.set>=0?SETS[t.set].pieces[t.slot][0]:PREFIX[t.rank]+SLOTS[t.slot]
+export const itemIcon=t=>t?.set>=0?SETS[t.set].pieces[t.slot][1]:ICONS[t?.slot??0]
+export const statText=(k,v,keys=null)=>{
+ if(k.startsWith('sk')){const i=+k[2];return (keys?(i===3?'终极 ':'')+keys[i]:STATS[k][0].replace(' 号','键'))+' 技能 +'+v+' 级'}
+ return STATS[k][0]+' +'+v+(STATS[k][2]?'%':'')
+}
+/** One line per affix, fixed first. Upgrades scale every number. */
+export function affixLines(t,up=0,keys=null){
+ const m=1+up*UP_STEP,show=([k,v])=>statText(k,k.startsWith('sk')?v:STATS[k][2]?Math.round(v*m*10)/10:Math.round(v*m),keys)
+ return {fixed:t.fx.map(show),extra:t.ex.map(show)}
+}
+/** Enhancement belongs to the slot, so it carries over to newer gear. */
+export const MAX_UP=10,UP_STEP=.05
+export const upCost=k=>[20*k+10*k*k,Math.floor(k/2)]
+export const salvageDust=t=>t.set>=0?20:[1,2,4,8,15][t.rank]
+export const REROLL_STONES=[1,1,1,2,3]
+export const rerollGold=t=>20+5*t.lv
+
+/** Everything gear adds up to, with base and bonus kept apart for tooltips. */
+export function sumGear(hero,lv,list,up){
+ const h=heroes[hero-1],main=mainStat(hero)
+ const base={str:0,int:0,power:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0}
+ const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
+ const skill=[0,0,0,0],sets=[0,0]
+ for(const [s,t] of list.entries()){
+  if(!t)continue
+  const m=1+(up[s]||0)*UP_STEP
+  if(t.set>=0)sets[t.set]++
+  for(const [k,v] of [...t.fx,...t.ex]){
+   if(k.startsWith('sk'))skill[+k[2]]+=v
+   else add[k]+=v*m
+  }
+ }
+ let mainAdd=add[main]
+ for(const [i,s] of SETS.entries())if(sets[i]>=2&&s.stat===main)mainAdd*=1.08
+ add.power=mainAdd
+ const total=k=>base[k]+add[k]
+ const gear=SETS.filter((s,i)=>sets[i]>=4).map(s=>s.key)
+ return {
+  lv,main,base,add,skill,sets,gear,reach:h.reach,
+  power:base.power+add.power,hp:Math.round(total('hp')),str:Math.round(add.str),int:Math.round(add.int),
+  arm:Math.round(total('arm')),res:Math.round(total('res')),
+  crit:Math.min(.6,total('crit')/100),cdmg:total('cdmg')/100,dodge:Math.min(.35,total('dodge')/100),
+  haste:Math.min(.3,total('haste')/100),pace:Math.min(.25,total('speed')/100),heal:total('heal')/100
+ }
+}
+/** Share of damage armor or resistance removes against a foe of level L. */
+export const mitigation=(r,L)=>r/(r+20+15*clamp(L||1,1,30))
+/** Base hit a foe of level L deals at ratio 1, before defense. Tuned so an
+ * average hero in level-appropriate gear loses the same share of health as
+ * under the old percentage rule. */
+export const foeHit=L=>1.25*(950*(.6+.02*clamp(L,1,30))+250*grade(L))
+
+/** Rough worth of an item for this hero, used to flag upgrades. */
+const WEIGHT={crit:2.5,cdmg:.8,hp:.12,arm:.25,res:.2,dodge:2,haste:2,speed:1,heal:.4,str:0,int:0}
+export function worth(hero,t,up=0){
+ if(!t)return 0
+ const main=mainStat(hero),m=1+up*UP_STEP
+ let n=0
+ for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?8:(k===main?1.6:WEIGHT[k]??0)*v*m
+ if(t.set>=0&&SETS[t.set].stat===main)n+=10
+ return n
+}
+
+/** Drop tables: chance per kill, then white/green/blue/purple/orange. */
+export const DROPS={
+ mob:{chance:.06,ranks:[.55,.30,.12,.027,.003],stone:.04,label:'小怪'},
+ elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],stone:.25,label:'精英'},
+ chief:{chance:1,ranks:[0,.20,.50,.25,.05],stone:1,label:'副本小首领'},
+ solo:{chance:1,ranks:[0,0,0,.85,.15],stone:1,label:'单人副本尾王'},
+ raid:{chance:1,ranks:[0,0,0,.60,.40],stone:2,label:'团队副本尾王'}
+}
+export function rollRank(table,rng=Math.random){
+ let r=rng()
+ for(const [i,w] of table.ranks.entries()){if(r<w)return i;r-=w}
+ return 0
+}
+const pct=n=>(Math.round(n*1000)/10)+'%'
+/** Plain-language loot list for a dungeon, shown on the dungeon panel. */
+export function dropInfo(i,party){
+ const t=party?DROPS.raid:DROPS.solo,s=SET_SLOT[i]
+ return [
+  '尾王必掉 1 件：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4]),
+  '套装'+SLOTS[s]+'「'+SETS[0].pieces[s][0]+'」或「'+SETS[1].pieces[s][0]+'」：'+pct(SET_CHANCE[i]),
+  '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
+  '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
+  '小怪 6% 掉装备，精英 35%，品质随机，偶尔出传说'
+ ]
+}
+
+/** Old six-slot gear (护符 胸甲 护腕 靴子 戒指 徽章 + 圣物) becomes new gear
+ * of a matching quality; relics turn into stardust. */
+const OLD_SLOT=[5,2,3,4,6,1],OLD_RANK=[0,2,3,4]
+export function migrateGear(data,rng=Math.random){
+ if(data.gearV===2)return data
+ const equip=Array(7).fill(0),up=Array(7).fill(0),bag=[]
+ let dust=0
+ const oldUp=Array.isArray(data.up)?data.up:[]
+ oldUp.forEach((n,s)=>{if(s<6)up[OLD_SLOT[s]]=n|0})
+ for(const t of Array.isArray(data.bag)?data.bag:[]){
+  if(!t||!Number.isSafeInteger(t.slot)||!Number.isSafeInteger(t.rank))continue
+  if(t.slot===6||t.rank>=4){dust+=12;continue}
+  const slot=OLD_SLOT[t.slot],n={uid:t.uid,...makeItem(OLD_RANK[t.rank]??0,slot,t.lv??(t.rank>=2?20:5),rng),lock:!!t.lock,page:t.page===2?2:0}
+  if(Array.isArray(data.equip)&&data.equip[t.slot]===t.uid)equip[slot]=t.uid
+  bag.push(n)
+ }
+ return {...data,gearV:2,bag,equip,up,dust:(data.dust|0)+dust,stone:data.stone|0,sets:undefined}
+}
+/** Old warehouse items are converted the same way. */
+export function migrateBankItems(items,rng=Math.random){
+ return items.filter(t=>t&&(t.fx||t.slot!==6&&t.rank<4)).map(t=>t.fx?t:{uid:t.uid,...makeItem(OLD_RANK[t.rank]??0,OLD_SLOT[t.slot],t.lv??20,rng),lock:!!t.lock})
+}

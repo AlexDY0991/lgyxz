@@ -6,7 +6,8 @@ import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.j
 import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
-import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,gain,bagFull,salvageDust,tally,guide,guideStep,price} from './loot.js'
+import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,better,bagFull,ranks,tally,guide,guideStep,price} from './loot.js'
+import {DROPS,rollRank} from './gear.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -177,10 +178,10 @@ export class Journey extends Encounters {
   for(const q of this.players){
    if(q.bot||this.run?.training)continue
    const p=q.data,lv=Math.min(MAX_LEVEL,e.lv||level(p))
-   grant(p,0,20+4*lv,2)
-   const drop=addItem(p,lv>=10||this.z.party?2:1,Math.floor(this.rng()*6),null,this.rng,lv)
+   grant(p,0,20+4*lv,2);p.stone++
+   const drop=addItem(p,rollRank(DROPS.chief,this.rng),Math.floor(this.rng()*7),-1,this.rng,lv)
    this.fx('loot',e,{to:at(q),source:q.id,c:GOLD,r:12})
-   this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · '+(20+4*lv)+' 金','g15','loot')
+   this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · 洗炼石 ×1 · '+(20+4*lv)+' 金',gearIcon(drop),'loot')
   }
  }
  /** Experience, coin and the odd piece of gear for one kill. */
@@ -196,18 +197,22 @@ export class Journey extends Encounters {
   }
   grant(p,0,Math.round((1+.3*lv)*(e.elite?5:1)*rich))
   tally(p,'kills')
-  if(this.rng()>=(e.elite?.35:.05)*(1+.3*deep))return
-  const high=lv>=10,roll=this.rng()
-  const rank=e.elite?(high&&roll<.3+.1*deep?2:1):(lv>=8&&roll<.5?1:0)
-  const slot=Math.floor(this.rng()*6)
-  if(rank<=1&&bagFull(p)){
-   p.dust+=salvageDust[rank];touch(p)
-   this.note(q,'背包已满 · 自动拆成 '+salvageDust[rank]+' 星尘','g15','loot');return
+  const table=e.elite?DROPS.elite:DROPS.mob
+  if(this.rng()<table.stone*(1+.3*deep)){
+   p.stone++;touch(p)
+   this.fx('loot',e,{to:at(q),source:q.id,c:SKY,r:8})
+   this.note(q,'拾取 洗炼石 ×1 · 找洗炼师重随额外词条','g19','loot')
   }
-  const drop=addItem(p,rank,slot,null,this.rng,Math.min(MAX_LEVEL,lv))
-  const [dp,dh]=gain(p,drop),better=dp>.05||dp>=0&&dh>.5
-  this.fx('loot',e,{to:at(q),source:q.id,c:better?GOLD:SKY,r:8})
-  this.note(q,'拾取 '+gearLine(drop)+(better?' · 比身上的好，按 B 换上':''),gearIcon(drop),'loot')
+  if(this.rng()>=table.chance*(1+.3*deep))return
+  const rank=rollRank(table,this.rng),slot=Math.floor(this.rng()*7)
+  if(rank<=1&&bagFull(p)){
+   const n=[1,2][rank];p.dust+=n;touch(p)
+   this.note(q,'背包已满 · 自动拆成 '+n+' 星尘','g15','loot');return
+  }
+  const drop=addItem(p,rank,slot,-1,this.rng,Math.min(MAX_LEVEL,lv))
+  const up=better(p,drop)
+  this.fx('loot',e,{to:at(q),source:q.id,c:rank>=3||up?GOLD:SKY,r:rank>=3?12:8})
+  this.note(q,'拾取 '+ranks[rank]+' '+gearLine(drop)+(up?' · 比身上的好，按 B 换上':''),gearIcon(drop),'loot')
  }
  victory(){
   const publicBoss=this.z.id===5
@@ -224,7 +229,7 @@ export class Journey extends Encounters {
     if(d.lastWhale&&now-d.lastWhale<900000){
      this.note(q,'巨鲸已平静 · 奖励尚在冷却');continue
     }
-    const drop=addItem(d,2,Math.floor(this.rng()*6),null,this.rng)
+    const drop=addItem(d,rollRank(DROPS.chief,this.rng),Math.floor(this.rng()*7),-1,this.rng,level(d))
     d.lastWhale=now;finish(d,'whale');grant(d,0,90,4)
     record(d,'鲸落湾','90 金 · 4 星尘 · '+gearName(drop),gearIcon(drop))
     this.note(q,'负钟巨鲸 · 90 金 · 4 星尘 · '+gearName(drop),gearIcon(drop),'loot')
