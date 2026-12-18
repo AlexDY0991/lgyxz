@@ -19,9 +19,10 @@ export function drawDemo(view,d){
   const label=heroes[i]?.name||'传承',top=111+i*gap,sel=d.group===i
   const on=view.action('role-'+i,label,x,top,144,gap-3,()=>other(i))
   if(on||sel)view.rect(x-32,top,190,gap-3,horiz(g,x-32,190,'#43281000','#79482188','#382f2000'))
-  view.artIcon(i===heroes.length?skills.B04.icon:('face'+(i+1)),x,top+6,42,sel?gold:'#7b6955',sel)
-  view.text(label,x+56,top+27,sel?20:17,on||sel?gold:ivory,'left',serif,600,2,76,true)
-  if(sel)view.text('›',x+111,top+26,25,antique)
+  const size=Math.min(42,gap-7)
+  view.artIcon(i===heroes.length?skills.B04.icon:('face'+(i+1)),x,top+(gap-3-size)/2,size,sel?gold:'#7b6955',sel)
+  view.text(label,x+size+14,top+gap*.4+(gap<44?3:0),gap<44?(sel?17:15):sel?20:17,on||sel?gold:ivory,'left',serif,600,2,76,true)
+  if(sel)view.text('›',x+111,top+gap*.38+(gap<44?3:0),25,antique)
  }
  const left=Math.max(194,W*.159),y=H-104
  view.artIcon(S.icon,left,y+2,62,gold,true)

@@ -259,6 +259,14 @@ export class HUD extends Atlas {
    if(!m.dead)this.text(Math.ceil(m.hp)+'',190,yy+8,10.5,pale,'right',number,500,0,34,true)
    if(m.dead)this.text('救援',165,yy+8,11,danger,'left',ui,500,0,30,true)
   }
+  // Live bonds with the mates on this map.
+  for(const [j,bd] of (f.me.stat?.bonds||[]).entries()){
+   const yy=y+39*peers.length+4+24*j
+   this.action('bond'+bd.id,'羁绊 · '+bd.name,28,yy-11,190,22,()=>{},{title:'羁绊 · '+bd.name,detail:bd.text})
+   glowAt(g,bd.c,40,yy,16,.5)
+   lozenge(g,40,yy,5.5,bd.c,'#3a2418')
+   this.text('羁绊 · '+bd.name,53,yy+4,12.4,bd.c,'left',ui,600,.4,150,true)
+  }
  }
  tools(f){
   const g=this.g,w=this.W,h=this.H

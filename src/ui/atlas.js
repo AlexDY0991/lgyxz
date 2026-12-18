@@ -2,6 +2,7 @@ import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,n
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,lerp} from '../core.js'
 import {level} from '../loot.js'
+import {bondsOf} from '../bonds.js'
 import {zones} from '../world.js'
 export const spellButtons=(input)=>input==='mouse'?['Q','W','E','R']:['Q','E','R','T']
 export function skillHelp(s,kind=''){
@@ -220,23 +221,28 @@ export class Atlas extends Base {
   this.text(sp.name,left,y+114,21,gold,'left',serif,600,.4)
   this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+sp.name.length*22+18,y+114,14,dim)
   this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
+  // Faces shrink to fit between the left margin and the 选定 button.
+  const bonds=bondsOf(this.select)
+  const bx=w-left-301,n=heroes.length,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
   this.text('同行旅人',left,bottom-54,13,antique,'left',serif,500,1.12)
-  line(g,[left+98,bottom-54,left+98+heroes.length*100-82,bottom-54],horiz(g,left+98,heroes.length*100-82,shade(antique,.6),shade(antique,0)),.8)
-  for(let i=0;i<heroes.length;i++){
-   let a=heroes[i],id=i+1,x=left+100*i
-   const on=this.action('pick'+id,a.name,x,bottom-30,84,111,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
+  line(g,[left+98,bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
+  for(let i=0;i<n;i++){
+   let a=heroes[i],id=i+1,x=left+stepX*i
+   const on=this.action('pick'+id,a.name,x,bottom-30,fw+2,fh+32,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
    const active=this.select===id
-   if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+42,bottom+14,76,.36);g.restore()}
-   g.save();cutPath(g,x,bottom-29,82,79,5);g.clip()
-   this.image('face'+id,x,bottom-29,82,79)
-   if(!active&&!on)this.rect(x,bottom-29,82,79,'#080a1363')
+   if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+fw/2,bottom+14,76,.36);g.restore()}
+   g.save();cutPath(g,x,bottom-29,fw,fh,5);g.clip()
+   this.image('face'+id,x,bottom-29,fw,fh)
+   if(!active&&!on)this.rect(x,bottom-29,fw,fh,'#080a1363')
    g.restore()
-   trim(g,x+.5,bottom-28.5,81,78,active?gold:on?ivory:'#72634b',null,4,active?1.6:.91)
-   if(active)lozenge(g,x+41,bottom-29,6.1,ivory,'#ba8850')
-   this.center(a.name,x+41,bottom+70,16,active?gold:on?ivory:'#b6aea4',2)
+   trim(g,x+.5,bottom-28.5,fw-1,fh-1,active?gold:on?ivory:'#72634b',null,4,active?1.6:.91)
+   if(active)lozenge(g,x+fw/2,bottom-29,6.1,ivory,'#ba8850')
+   const tie=bonds.find(b=>b.heroes.includes(id)&&id!==this.select)
+   if(tie){glowAt(g,tie.c,x+fw-7,bottom-22,12,.6);lozenge(g,x+fw-7,bottom-22,4.6,tie.c,'#3a2418')}
+   this.center(a.name,x+fw/2,bottom-29+fh+20,fw<70?14.5:16,active?gold:on?ivory:'#b6aea4',fw<70?1:2)
   }
-  const bx=w-left-301
   this.button('enter','选定 '+hero.name,bx,bottom-9,301,58,()=>this.app.nameHero(this.select),true)
+  if(bonds.length)this.text('羁绊  ·  '+bonds.map(b=>b.name+'（'+b.heroes.filter(h=>h!==this.select).map(h=>heroes[h-1].name).join('、')+'）').join('   '),bx+150,bottom-34,14,'#ffd0b0','center',ui,500,.5,360,true)
   this.text('下一步为角色取名',bx+150,bottom+74,13.4,pale,'center',ui,400,.5,330)
  }
  loading(){

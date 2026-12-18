@@ -64,7 +64,7 @@ const POOLS=[
  ['crit','cdmg','str','int','haste','dodge','boss','brk','leech','heal']
 ]
 /** Physical classes use strength, the rest intelligence. */
-export const mainStat=hero=>hero<=3?'str':'int'
+export const mainStat=hero=>hero<=3||hero===9||hero===11?'str':'int'
 
 export const SETS=[
  {name:'潮钟',stat:'str',two:'力量 +8%',four:'格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。',key:'GA02',

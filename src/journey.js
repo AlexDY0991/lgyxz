@@ -849,7 +849,7 @@ export class Journey extends Encounters {
    const next=[3,0,1,2].find(j=>(j!==3||target.boss||target.elite)&&!(p.cool[p.book[j]]>this.t))
    if(next!==undefined){
     let aim=target
-    if(p.hero===5&&(next===1||next===2))aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
+    if(p.hero===5&&(next===1||next===2)||p.hero===10&&(next===1||next===2)||p.hero===11&&next===1)aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
     this.cast(p,next,at(aim))
    }
   }
@@ -884,6 +884,7 @@ export class Journey extends Encounters {
   if(this.reviveAt){if(this.t>=this.reviveAt)this.resetBoss();return}
   this.drainActions()
   this.tickFields(dt)
+  if(!(this.bondAt>this.t)){this.bondAt=this.t+1;this.checkBonds()}
   for(const q of [...this.players]){
    if(q.scene!==this)continue
    if(q.dead&&this.t-q.down>7&&!this.z.dungeon)this.interact(q)

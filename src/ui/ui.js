@@ -90,7 +90,7 @@ export class UI extends Panels {
    this.select=(this.select-1+(left||code==='ArrowUp'?n-1:1))%n+1
    this.selectedSkill=1;return true
   }
-  if(pick&&!this.panel&&/^Digit[1-8]$/.test(code)){this.select=Number(code.slice(-1));return true}
+  if(pick&&!this.panel&&/^Digit[1-9]$/.test(code)&&+code.slice(-1)<=heroes.length){this.select=Number(code.slice(-1));return true}
   if(ros&&!this.panel&&['ArrowUp','ArrowDown'].includes(code)){
    const n=(this.rosterList||[]).length
    if(n)this.pickRow=(this.pickRow+(code==='ArrowUp'?n-1:1))%n

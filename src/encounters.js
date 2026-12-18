@@ -143,7 +143,7 @@ export class Encounters extends Combat {
     target=closest(this.players,e,Infinity)
     let score=-Infinity
     for(const q of this.players)if(live(q)){
-     let a=(e.threat.get(q.id)||0)/(35+dst(q,e))*.32+(q.hero===1?.8:0)+76/(35+dst(q,e))
+     let a=(e.threat.get(q.id)||0)/(35+dst(q,e))*.32+(q.hero===1||q.hero===11?.8:0)+76/(35+dst(q,e))
      if(a>score){score=a;target=q}
     }
    }else if(previous&&dst(e,previous)<248&&dst(e,e.home)<238)target=previous

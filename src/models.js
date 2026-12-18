@@ -12,13 +12,16 @@ const v=(...a)=>new T.Vector3(...a), col=c=>new T.Color(c), PI=Math.PI, half=PI/
 const z=[0,0,0], whiteGold=0xf4d79a, gilt=0x916636, darkgold=0x76512d, black=0x17151b, steel=0x565765, silver=0xadb0ac, raw=0x2f2021
 const palettes=[null,
  [0x711725,0x3a3335,0xd49a4f,0xffb64c,0x211d19,0xbd8062],
- [0x194172,0x20364a,0xc6c7c3,0x77dfff,0x4b4343,0xd99974],
+ [0x194172,0x20364a,0xc6c7c3,0x77dfff,0x1d1a1c,0xd99974],
  [0x143c33,0x22232a,0xbb9660,0x4fffc3,0x130f12,0xc08561],
  [0x88401d,0x1a4946,0xe4b064,0x51eee4,0x392423,0xe7a57c],
  [0x422f5c,0x413852,0xe0dbcc,0xffefbd,0x1a1117,0xe8b599],
  [0x251f46,0x1c1e28,0xb3c1d4,0x9797ff,0x16121c,0xe0a381],
  [0x9b3529,0x683c29,0xefbd77,0xff957c,0x2e211c,0xd0916b],
- [0x6fa9d6,0xd5e3ef,0xf4f8fc,0x9fe8ff,0x5a3626,0xf0c2a6]]
+ [0x6fa9d6,0xd5e3ef,0xf4f8fc,0x9fe8ff,0x5a3626,0xf0c2a6],
+ [0xe8e0cc,0xc9a45c,0xf4d79a,0xffe48a,0x22160f,0xf0c4a4],
+ [0xe8798f,0x3aa9a6,0xf5ead9,0x8ff4ff,0x6a3d22,0xf2c6aa],
+ [0x9e2338,0xd69a86,0xf6e3cf,0xff9fb0,0x7e3420,0xf0c2a6]]
 const fabrics={metal:0,mesh:1,cloth:2,leather:3,skin:4,glow:5,hair:6,sail:7,pelt:8}
 const prototypes=new Map()
 let tex=[],mat,cloakBase
@@ -108,25 +111,26 @@ function latheShell(b,c,sections,k='metal',n=18,pleats=0,drop=0,shiftX=0,angle=0
 }
 function costume(h,b,hips,s,shoulder,fore,bulk){
  const [cloth,armor,trim,fire,hair,face]=palettes[h]
- const caster=h===4||h===5||h===7||h===8
+ const caster=h===4||h===5||h===7||h===8||h===10
+ const archer=h===2||h===9,guard=h===1||h===11
  const large=h===1||h===6
  const dark=0x251c19
  if(s>0){
   // Long coats carry a split tabard that clears the stride.
   if(caster||h===6){
-   const length=h===5||h===8?.7:h===4?.49:.41
+   const length=h===5||h===8||h===10?.7:h===4?.49:.41
    const hem=h===7?0xb39c77:cloth
    latheShell(hips,hem,[[.026,.19*bulk,.135],[-.14,.225*bulk,.166,-.018],[-length*.7,.294,.211,-.043],[-length,.344,.255,-.064]],'cloth',32,.058,.068)
-   latheShell(hips,h===5?0xaca292:h===8?0xffffff:trim,[[-length+.04,.346,.256,-.064],[-length+.025,.347,.256,-.064]],'metal',32,.06,.068)
+   latheShell(hips,h===5?0xaca292:h===8?0xffffff:h===10?0xf3e3c8:trim,[[-length+.04,.346,.256,-.064],[-length+.025,.347,.256,-.064]],'metal',32,.06,.068)
    const sash=[[-.112,.035],[.131,.035],[.10,-length+.055],[.038,-length-.11],[-.104,-length+.005]]
-   extrude(hips,h===5?0x94718a:h===7?0x78341c:h===4?0x204c47:h===8?0xbfe6ff:0x253142,sash,.01,[0,0,.163],[-.116,.08,-.085],'cloth',.004)
+   extrude(hips,h===5?0x94718a:h===7?0x78341c:h===4?0x204c47:h===8?0xbfe6ff:h===10?0x3aa9a6:0x253142,sash,.01,[0,0,.163],[-.116,.08,-.085],'cloth',.004)
   }else {
    latheShell(hips,armor,[[.033,.179*bulk,.136],[-.087,.222*bulk,.154],[-.196,.239*bulk,.177]],'metal',18,.027,.053)
    const flap=[[-.104,-.023],[.113,-.028],[.079,-.26],[-.036,-.407],[-.117,-.281]]
    extrude(hips,cloth,flap,.008,[.029,.05,.172],[-.183,-.15,-.045],'cloth',.005)
    curve(hips,trim,[[.105,0,.204],[.101,-.184,.226],[.035,-.319,.26]],.006)
   }
-  if(h===2){
+  if(archer){
    // Archery case and fletching silhouette above the left shoulder.
    link(b,raw,[-.075,.026,-.224],[-.312,.509,-.2],.074,.097,'leather')
    for(let j=0;j<6;j++){
@@ -135,7 +139,7 @@ function costume(h,b,hips,s,shoulder,fore,bulk){
     lozenge(b,trim,[x-.094,r-.031,-.244],[.016,.059,.012],[0,.07,.446],'cloth',0)
    }
   }
-  if(h===7||h===2||h===4){
+  if(h===7||archer||h===4){
    curve(b,0x62442b,[[-.21,.485,.116],[-.095,.365,.181],[.016,.264,.193],[.106,.143,.172],[.166,.064,.122]],.035,'leather')
    link(b,trim,[-.083,.381,.209],[.038,.254,.223],.009,.007)
    lozenge(hips,0x694939,[.208,-.044,.115],[.129,.108,.057],[.1,.46,.23],'leather',1)
@@ -168,7 +172,7 @@ function costume(h,b,hips,s,shoulder,fore,bulk){
   latheShell(shoulder,caster&&h!==4?cloth:armor,parts,'metal',18,.035,.042)
   latheShell(shoulder,j===0?trim:darkgold,[[y-.116,rad*1.013,length*1.027,0,x+out*.49],[y-.132,rad*1.01,length*1.02,0,x+out*.65]],'metal',18,.017,.048)
  }
- if(large||h===2){
+ if(large||h===2||h===11){
   for(let j=0;j<4;j++){
    const pts=[[.001,.089],[.089,.087],[.235,.149+.011*j],[.206,.061],[.132,.018],[.007,-.016]].map(([x,y])=>[x*s,y])
    extrude(shoulder,j===0&&h===1?trim:armor,pts,.013,[0,.016-j*.029,-.105+.044*j],[.1,-s*.31,0],'metal',.005)
@@ -194,7 +198,7 @@ function addHair(b,h){
   }
   return
  }
- const short=h===3,long=h===5||h===7||h===8
+ const short=h===3,long=h===5||h===7||h>=8
  for(let j=0;j<23;j++){
   const a=j*2.4,s=Math.sin(a),q=Math.cos(a)
   const x=(j/23-.46)*.182
@@ -221,6 +225,19 @@ function addHair(b,h){
   for(let i=0;i<5;i++){const x=(i-2)*.035;curve(b,base,[[x,.25,.11],[x*1.1,.21,.14],[x*1.2,.17,.142]],.012,'hair')}
   lozenge(b,0xe8f6ff,[.105,.235,.07],[.02,.02,.012],z,'glow')
  }
+ if(h===9||h===11)for(let s of [-1,1])for(let i=0;i<6;i++){
+  // Long hair down the back: straight for 嘉敏, waved for 佳莹.
+  const depth=-.14+i*.035,w=h===11?.03:0
+  curve(b,i%2?(h===9?0x120c08:0x5e2414):base,[[.1*s,.21,depth],[.15*s+w,.1,depth-.02],[.14*s-w,-.02,depth-.03],[.16*s+w,-.15,depth-.08],[.13*s,-.26,depth-.12]],.025,'hair')
+ }
+ if(h===11)lozenge(b,0xffd0d8,[.11,.24,.07],[.022,.014,.012],z,'glow')
+ if(h===10){
+  // Hair pinned up into a high bun, a few loose strands and a starfish pin.
+  oval(b,base,[0,.29,-.1],[.085,.08,.085],z,'hair',12)
+  ring(b,0xf5ead9,[0,.27,-.06],.06,.008,[.9,0,0])
+  for(const s of [-1,1])curve(b,base,[[.1*s,.2,.08],[.12*s,.12,.09],[.11*s,.05,.07]],.01,'hair')
+  lozenge(b,0xff9f80,[-.07,.3,-.04],[.024,.024,.012],z,'glow')
+ }
  if(h===7)for(let s of [-1,1])for(let i=0;i<6;i++){
   const depth=-.139+i*.033
   curve(b,i%2?0x2a211f:base,[[.107*s,.205,depth],[.152*s,.11,depth-.02],[.135*s,.031,depth],[.172*s,-.074,depth-.094],[.145*s,-.146,depth-.13]],.024,'hair')
@@ -229,7 +246,7 @@ function addHair(b,h){
 
 
 function head(b,h){
- const [cloth,armor,trim,fire,hair,face]=palettes[h],female=h==4||h==5||h==8
+ const [cloth,armor,trim,fire,hair,face]=palettes[h],female=h==4||h==5||h>=8
  oval(b,face,[0,.10,.022],[.113,.141,.122],z,'skin',16)
  oval(b,hair,[0,.156,-.012],[.134,.138,.139],[.16,0,0],'hair',14)
  oval(b,hair,[0,.086,-.078],[.121,.117,.085],z,'hair')
@@ -254,11 +271,11 @@ function head(b,h){
  lozenge(b,face,[0,.083,.142],[.018,.033,.022],z,'skin',1)
  link(b,0x863f39,[-.021,.047,.128],[.021,.047,.128],.005,.004,'skin')
 }
-function shield(b,trim,ember){
+function shield(b,trim,ember,rose=false){
  const pos=(b,x,y,z0)=>[x,y,z0]
  const pts=[[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
- extrude(b,0x574638,pts,.047,[0,0,-.045])
- for(const [s,c,k] of [[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]])extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
+ extrude(b,rose?0xd69a86:0x574638,pts,.047,[0,0,-.045])
+ for(const [s,c,k] of (rose?[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
  for(const s of [-1,1]){
   for(let i=0;i<4;i++)tip(b,trim,[0,-.1+.04*i,.10],[s*(.12+i*.014),-.033+.085*i,.13],[s*(.143+.025*i),.104+.103*i,.11],.023)
   for(let j=0;j<7;j++)oval(b,whiteGold,[s*(.228-.012*j),.317-j*.076,.045],[.010,.012,.013],z,'metal',6)
@@ -297,11 +314,19 @@ function halberd(b,trim,fire){
   oval(h,gilt,[sd*.035,.2,0],[.022,.022,.022],z,'metal',6)
  }
 }
+/** 佳莹's slim arming sword: rose-gold guard, a long narrow blade. */
+function sword(b,trim,fire){
+ link(b,0x5a2a24,[0,-.12,0],[0,.08,0],.018,.016,'leather')
+ oval(b,trim,[0,-.13,0],[.026,.026,.026],z,'metal',6)
+ extrude(b,trim,[[-.09,0],[.09,0],[.07,.025],[-.07,.025]],.03,[0,.08,-.015])
+ extrude(b,silver,[[-.022,0],[.022,0],[.016,.62],[0,.7],[-.016,.62]],.01,[0,.1,-.005])
+ link(b,fire,[0,.12,.006],[0,.55,.006],.003,.002,'glow')
+}
 function trinket(b,h,t,g){
- if(h===1){
-  shield(b,t,g);return
+ if(h===1||h===11){
+  shield(b,t,g,h===11);return
  }
- if(h===2){
+ if(h===2||h===9){
   for(const s of [-1,1]){
    const path=[[0,.01*s,.02],[0,.28*s,.03],[0,.55*s,-.119],[0,.68*s,-.307],[0,.80*s,-.268]]
    curve(b,steel,path,.026)
@@ -341,7 +366,7 @@ function fitSkeleton(base,body){
  return freezeParts(base,held)
 }
 function makeHuman(h,painted=null){
- const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||h===8,bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:female?.811:.945
+ const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||h>=8,bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
  const base=bone(null,'base'),hips=bone(base,'hips',0,.91,0),body=bone(hips,'chest',0,.10,0),neck=bone(body,'neck',0,.565,.02)
  // Torso and laminated waist
  oval(hips,raw,[0,.001,0],[.2*bulk,.151,.138],z,'leather')
@@ -397,11 +422,18 @@ function makeHuman(h,painted=null){
   for(let j=0;j<3;j++)pipe(fore,j===1?darkgold:trim,.098*bulk-j*.012,.095*bulk-j*.012,.022,[0,-.065-j*.097,0],[1,1,1.16])
   oval(hand,raw,[0,-.025,.001],[.076,.099,.069],z,'leather')
   for(let i=0;i<4;i++)oval(hand,steel,[s*.045,-.052+i*.025,.033],[.043,.018,.057],z,'metal',7)
-  if(h===3||(h===1||h===2?s>0:s<0)){
-   const held=bone(hand,'held'+idx,h===1?.08:0,h===1?.085:0,h===1?.065:0)
-   if(h===1)held.rotation.set(.09,.96,.07)
-   else if(h===2)held.rotation.set(.14,-.56,-.36)
+  const guard=h===1||h===11,archer=h===2||h===9
+  if(h===3||(guard||archer?s>0:s<0)){
+   const held=bone(hand,'held'+idx,guard?.08:0,guard?.085:0,guard?.065:0)
+   if(guard)held.rotation.set(.09,.96,.07)
+   else if(archer)held.rotation.set(.14,-.56,-.36)
+   if(h===11)held.scale.setScalar(.92)
    trinket(held,h,trim,fire)
+  }
+  if(h===11&&s<0){
+   const grip=bone(hand,'held'+idx,0,-.06,.03)
+   grip.rotation.set(-.12,0,.16)
+   sword(grip,trim,fire)
   }
   if(h===1&&s<0){
    const grip=bone(hand,'held'+idx,0,-.06,.03)
@@ -419,7 +451,7 @@ function makeHuman(h,painted=null){
 function cape(h,body){
  const [c,,trim]=palettes[h]
  const cx=24,cy=24,g=new T.PlaneGeometry(1,1,cx,cy),attr=g.attributes.position
- const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25][h]
+ const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25,1.2,1.3,1.15][h]
  let red=col(c),gold=col(trim),black=col(0x261d21)
  let dye=0
  const fringe=Array.from({length:cx+1},(_,i)=>Math.pow(.5+Math.cos(i*2.35)*.5,2)*.07+Math.abs(i-cx/2)*.003)
@@ -876,7 +908,7 @@ export function makeActor(type){
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
   space.add(mesh)
  }
- const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9][type]:mobScale[type]||1.)
+ const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95][type]:mobScale[type]||1.)
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  let cloth=isHuman&&!body?cape(type,ch):null
@@ -897,7 +929,7 @@ export function makeActor(type){
   const crack=phase<=0||phase>=1?0:phase<.3?-.42*Math.sin(half*phase/.3):phase<.44?-.42+1.52*Math.sin(half*(phase-.3)/.14):1.1-1.1*Math.pow((phase-.44)/.56,.8)
   let swing=combo?crack:['Q','E','R','shot','slam'].includes(action)?punch:0
   const block=action==='W'||action==='guard'?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
-  const isArcher=type===2
+  const isArcher=type===2||type===9,guard=type===1||type===11
   loss=damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
   hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
@@ -928,14 +960,14 @@ export function makeActor(type){
     j.rotation.set(.339+move*(.065+.834*Math.max(0,cos))+.215*block+.287*dash,0,0)
     if(foot)foot.rotation.set(-.091+move*.27*cos,.08*s,0)
     const raise=left?-.03:0
-    let aa=-.192-.126*s+.026*breathing+raise+(-sin*.525+.22)*move-(left&&type===1?block*1.01+1.08*swing:0)
+    let aa=-.192-.126*s+.026*breathing+raise+(-sin*.525+.22)*move-(left&&guard?block*1.01+1.08*swing:0)
     let ee=-.39-(isHuman?.24+.16*s:.12)-move*(.41-.22*cos)
-    if(!left||type!==1){aa+=-1.47*swing-2.01*windup-.62*skill-.36*block;ee+=.67*swing-.65*windup}
+    if(!left||!guard){aa+=-1.47*swing-2.01*windup-.62*skill-.36*block;ee+=.67*swing-.65*windup}
     if(type===3){aa-=.067;ee-=.67}
     if(isArcher){aa+=left?-.89*swing:-.294*swing;ee+=left?.52*swing:-1.02*swing}
     a.rotation.set(aa,-s*.144+.21*swing,(isHuman?.18:.26)*s+s*.077*move+s*skill*.76)
     e.rotation.set(ee,0,-.055*s-.158*s*swing)
-    if(hand)hand.rotation.set(isArcher?.872+move*.22:type===1?.388:.679+.253*move,.11*s,.046*s)
+    if(hand)hand.rotation.set(isArcher?.872+move*.22:guard?.388:.679+.253*move,.11*s,.046*s)
    }
    if(cloth)cloth(sec,move,gait*.4,turn,loss,alt)
   }else {

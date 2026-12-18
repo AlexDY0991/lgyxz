@@ -378,7 +378,7 @@ export class Panels extends Sheets {
     this.text(q[3]+' 经验   /   '+q[4]+' 金   /   '+q[5]+' 星尘',x+w-40,yy,14.4,antique,'right',ui)
    }
    score(g,a,y+550,w-74)
-   this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'等级、装备与学会的传承招式由七位英雄共享。',a,y+598,15.8,gold,'left',ui,400,.25,703)
+   this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'每个角色的等级、装备和招式各自独立，仓库在账号内共享。',a,y+598,15.8,gold,'left',ui,400,.25,703)
    if(f)this.button('trace','追踪目标',x+w-219,y+575,179,46,()=>{this.close();this.app.track()},true)
   }else if(t===3){
    this.tabRow(dungeons.map(d=>d.name),this.entry,a,y+155,w-74,i=>this.entry=i,'boss',31)
@@ -410,10 +410,11 @@ export class Panels extends Sheets {
     ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
     ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
     ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。'],
-    ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。']
+    ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
+    ['羁绊','同队且在同一张地图时生效：龙哥+皓文「兄弟同心」；嘉敏、陈璇、琦姐任意两人「晨曲三重奏」，三人齐聚更强；嘉敏+佳莹「花与箭」；小孟+文举「灯与狼」。']
    ]
    for(const [j,[k,s]] of answers.entries()){
-    let yy=y+189+j*83
+    let yy=y+189+j*70
     this.text(k,a,yy,19.2,gold,'left',serif,600,1.24)
     this.para(s,a+155,yy,785,16,pale,26,ui,3)
    }

@@ -9,14 +9,14 @@ import {createProfile} from './loot.js'
 export const decks=heroes.map(h=>[h.passiveSkill,...h.skills].map(sk=>sk.id))
 decks.push(learned.map(s=>s.id))
 export const reels=decks.flat()
-const hold={H08P:6,H08W:3,H08R:5.2,H01P:3,H01W:3.3,H01R:6.56,H02P:5.42,H02R:3.25,H02E:4,H04E:4,H05P:4.6,H05R:6.24,
+const hold={H09P:4.6,H09R:3.6,H10P:3.6,H10E:4.6,H10R:3,H11P:3.4,H11R:5.6,H08P:6,H08W:3,H08R:5.2,H01P:3,H01W:3.3,H01R:6.56,H02P:5.42,H02R:3.25,H02E:4,H04E:4,H05P:4.6,H05R:6.24,
  H05W:5.61,H06W:4.56,H06P:4.2,H06R:7.21,H07P:4.5,H07W:4.3,H07R:7.05,F01:3.44,F02:2.89,F03:5.68,B04:3.36}
-const ages={H08P:.5,H08Q:.3,H08W:.9,H08E:.4,H08R:.6,H01P:.96,H01Q:.32,H01W:.55,H01E:.19,H01R:.49,H02P:3.76,H02Q:.2,H02W:1,H02E:.17,H02R:.47,
+const ages={H09P:3.2,H09Q:.2,H09W:.5,H09E:.2,H09R:.4,H10P:1.2,H10Q:.3,H10W:.4,H10E:.5,H10R:.5,H11P:2,H11Q:.3,H11W:.4,H11E:.3,H11R:.5,H08P:.5,H08Q:.3,H08W:.9,H08E:.4,H08R:.6,H01P:.96,H01Q:.32,H01W:.55,H01E:.19,H01R:.49,H02P:3.76,H02Q:.2,H02W:1,H02E:.17,H02R:.47,
  H03P:.76,H03Q:.39,H03W:.27,H03E:.2,H03R:.65,H04P:.39,H04Q:.43,H04W:.32,H04E:.62,H04R:.31,H05P:2.55,H05Q:.14,H05W:.4,H05E:.46,H05R:.94,
  H06P:.82,H06Q:.32,H06W:.51,H06E:.15,H06R:.57,H07P:2.87,H07Q:.29,H07W:.43,H07E:.36,H07R:.57,F01:.47,F02:.36,F03:.48,F04:.39,
  B01:.49,B02:.95,B03:.28,B04:.86}
 const temp={F01:1,F02:7,F03:5,F04:4,B01:3,B02:2,B03:4,B04:6}
-const close=['H01P','H01W','H03P','H03W','H03Q','H01Q','F01','F02','H01R','H07R','H04E','H05W']
+const close=['H01P','H01W','H03P','H03W','H03Q','H01Q','F01','F02','H01R','H07R','H04E','H05W','H11P','H11Q','H11W','H11E','H11R']
 export class Playbill{
  constructor(key){
   this.paused=false;this.slow=1;this.clean=false;this.reset(key)
@@ -34,8 +34,8 @@ export class Playbill{
   const world=this.world=new Game({rng:seedRng(948)}),p=this.actor=world.join(createProfile(hero,true))
   p.scene.leave(p)
   const b=world.scene(7)
-  const range=close.includes(key)?(key==='H01P'?24:44):key==='H02P'?119:key==='H07P'?190:
-   ['H02R','H02Q','H04R','H05Q','B03'].includes(key)?116:key==='B01'?72:83
+  const range=close.includes(key)?(key==='H01P'?24:44):key==='H02P'||key==='H09P'?119:key==='H07P'?190:
+   ['H02R','H02Q','H04R','H05Q','H09Q','H10Q','B03'].includes(key)?116:key==='B01'?72:83
   const actor={x:441-range*.44,y:294+range*.163}
   b.enter(p,actor)
   b.clear=true
@@ -87,13 +87,19 @@ export class Playbill{
    after(2.55,()=>{p.route=null;cast(0)})
    break
   case 'H02W':case 'B02':after(.8,()=>cast(0));break
+  case 'H09P':for(let j=0;j<3;j++)after(j*1.1,strike);break
+  case 'H09E':after(.55,strike);break
+  case 'H09R':for(let j=0;j<5;j++)after(.4+j*.56,strike);break
+  case 'H10P':after(0,strike);break
+  case 'H11P':for(let j=0;j<5;j++)after(j*.3,incoming);after(1.75,strike);break
+  case 'H11W':case 'H11E':after(.5,incoming);break
   }
   world.flush()
  }
  get time(){return this.world.time}
  change(step){this.reset(reels[(reels.indexOf(this.key)+reels.length+step)%reels.length])}
  choose(group){
-  const page=decks[(group+8)%8]
+  const page=decks[(group+decks.length)%decks.length]
   this.reset(page[Math.min(page.length-1,this.index)])
  }
  command(code){
@@ -106,7 +112,7 @@ export class Playbill{
   case 'KeyX':this.slow=this.slow===1?.42:1;break
   case 'KeyH':this.clean=!this.clean;break
   case 'KeyR':case 'Enter':this.reset();break
-  default:if(/^Digit[1-8]$/.test(code))this.choose(+code.slice(-1)-1)
+  default:if(/^Digit[1-9]$/.test(code))this.choose(+code.slice(-1)-1)
   }
  }
  advance(dt){

@@ -123,6 +123,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
      if(p.hero===3&&i===1&&!v.cast)continue
      if(p.hero===4&&i===2&&p.shield)continue
      if(p.hero===8&&i===2&&p.ward)continue
+     if(p.hero===9&&i===2&&r>51)continue
      if(i===3&&v.boss&&v.cast?.refs.some(q=>q.end-time<.6))continue
      go(p,{op:'cast',i,...at(v)})
      break
