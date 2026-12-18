@@ -385,7 +385,7 @@ export class Combat {
   p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)
   p.target=v.id
   const span=dst(p,v)
-  // 嘉敏: the farther the shot, the harder it lands (up to 40% at 8 yards).
+  // 茉莉: the farther the shot, the harder it lands (up to 40% at 8 yards).
   const far=p.hero===9?1+.4*clamp((span-3*U)/(5*U),0,1):1
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
   else this.after(heavy?.12:.06,()=>this.fx('slash',p,{r:Math.min(span+10,heavy?54:46),a:p.a,angle:heavy?1.25:.97,c,source:p.id,basic:p.hero,heavy,flip:swing===2}),p)

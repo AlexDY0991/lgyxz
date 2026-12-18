@@ -226,7 +226,7 @@ function addHair(b,h){
   lozenge(b,0xe8f6ff,[.105,.235,.07],[.02,.02,.012],z,'glow')
  }
  if(h===9||h===11)for(let s of [-1,1])for(let i=0;i<6;i++){
-  // Long hair down the back: straight for 嘉敏, waved for 佳莹.
+  // Long hair down the back: straight for 茉莉, waved for 佳莹.
   const depth=-.14+i*.035,w=h===11?.03:0
   curve(b,i%2?(h===9?0x120c08:0x5e2414):base,[[.1*s,.21,depth],[.15*s+w,.1,depth-.02],[.14*s-w,-.02,depth-.03],[.16*s+w,-.15,depth-.08],[.13*s,-.26,depth-.12]],.025,'hair')
  }
