@@ -28,8 +28,24 @@ export const execGame=async(browser,url,W=1420,H=820,init=null)=>{
   if(name)await page.screenshot({path:'qa/cap-'+name+'.jpg',type:'jpeg',quality:95})
  }
  const press=async key=>{await page.keyboard.press(key);await wait(400)}
- const data=(k='adventure')=>page.evaluate(key=>JSON.parse(localStorage.getItem('longge.chimes.v3.'+key)),k)
+ const data=(k='hero0')=>page.evaluate(key=>JSON.parse(localStorage.getItem('longge.chimes.v3.'+key)),k)
  return {ctx,page,click,test,press,wait,errors,requests,w,h,data,scale}
+}
+/** On a world server's home screen: register, create a character, enter. */
+export async function enterOnline(c,account,role,hero=1){
+ const {page,press,wait}=c
+ for(let i=0;i<8&&!await page.locator('#acct-name').count();i++)await press('Enter')
+ await page.waitForSelector('#acct-name',{timeout:20000})
+ await page.fill('#acct-name',account);await page.fill('#acct-pass','secret1')
+ await page.click('#acct-new')
+ await page.waitForFunction(()=>document.getElementById('veil').hidden)
+ const screen=s=>page.waitForFunction(s=>globalThis.qaGame?.ui.screen===s,s,{timeout:45000})
+ await press('Enter');await screen('roster')  // character list (page opened with ?qa)
+ await press('Enter');await screen('choose')  // create
+ await press(String(hero));await press('Enter')
+ await page.fill('#hero-name',role);await press('Enter')
+ await page.waitForFunction(()=>document.getElementById('veil').hidden&&qaGame.ui.screen==='roster')
+ await wait(300);await press('Enter')         // enter the world
 }
 if(process.argv[1]?.endsWith('/browser.mjs')){
  const browser=await launch()
@@ -38,10 +54,22 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   const {ctx,page,click,test,press,wait,errors,requests,w,h,data}=await execGame(browser,url)
   await test('boot')
   await press('Enter')
+  await test('roster-empty')
+  await press('Enter')
   await test('choose-real')
   await press('Enter')
-  await page.waitForFunction(()=>!!localStorage.getItem('longge.chimes.v3.adventure'),{},{timeout:5000})
+  await page.locator('#hero-name').fill('阿龙')
+  await test('name-dialog')
+  await press('Enter')
+  await page.waitForFunction(()=>!!localStorage.getItem('longge.chimes.v3.hero0'),{},{timeout:5000})
+  await test('roster-one')
+  await press('Enter')
   await test('first',2300)
+  // Back to the character list and in again.
+  await press('Escape');await test('camp-first')
+  await click(w/2+154,h/2+2)
+  await test('roster-back',500)
+  await press('Enter');await test('',2000)
   const before=await data()
   console.log('Start',before.hero,before.pos)
   await press('g');await test('guided',1950)
@@ -60,7 +88,8 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   await page.reload()
   await page.locator('#loading').waitFor({state:'hidden'})
   await test('',460)
-  await press('Enter');await test('reloaded',1670)
+  await press('Enter');await press('Enter');await test('reloaded',1670)
+  assert.equal((await data()).name,'阿龙')
   assert.equal((await data()).xp,after.xp)
   assert.deepEqual((await data()).pos,after.pos)
   if(url.startsWith('file:'))assert.ok(requests.every(k=>k.startsWith('file:')),requests.join(','))

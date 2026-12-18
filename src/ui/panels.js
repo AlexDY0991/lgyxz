@@ -74,7 +74,7 @@ export class Panels extends Sheets {
  mapPanel(){
   const g=this.g,f=this.frame,p=this.profile,z=zones[f.zone],n=zones[this.mapAt]||z,r=regions[n.region]
   const ids=routes[n.region],index=dungeons.findIndex(q=>q.id===n.region)
-  const {x,y,w,h}=this.shell('旅图',z.name+'    /    '+(p.trial?'满级试炼':'冒险 '+level(p)+' 级'),1220,699)
+  const {x,y,w,h}=this.shell('旅图',z.name+'    /    '+p.name+'  '+level(p)+' 级',1220,699)
   const ax=x+32,bx=ax+207,cx=bx+690,mid=650
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
   const goal=f.objective
@@ -125,10 +125,9 @@ export class Panels extends Sheets {
    }
   }
   let dest=n.dungeon?ids[0]:n.id
-  let label=!open?gateLv+' 级开启':here&&!n.dungeon?'继续探索':n.party?this.app.online?'发起集结':'带队演练':n.dungeon?'从入口挑战':'启程'
-  if(n.party&&open&&this.app.online&&f.prep?.id===dest)label='查看集结'
+  let label=!open?gateLv+' 级开启':here&&!n.dungeon?'继续探索':n.dungeon?'查看副本':'启程'
   this.button('depart',label,cx,y+554,248,47,()=>{
-   if(n.party){this.open('party');this.partyAt=dest;return}
+   if(n.dungeon){this.open('party');this.partyAt=n.region;return}
    if(here&&!n.dungeon){this.close();return}
    this.propose({op:'travel',zone:dest})
   },true,false,open)
@@ -144,17 +143,17 @@ export class Panels extends Sheets {
  friends(x,y,w=576){
   const f=this.frame,g=this.g
   for(let [j,v] of f.peers.entries()){
-   const xx=x,yy=y+j*59,on=this.action('friend'+v.id,v.name,xx,yy,w,55,()=>{if(v.same&&v.id!==f.id){this.close();this.app.ally(v.id)}},
-    {title:v.name+' · '+heroes[v.hero-1].role,detail:'收藏心愿  '+v.wish.map(k=>named[k].name).join(' / '),note:v.bot?'随行队友':v.away?'正在等候重连':v.same?'在同一地图':'位于另一张地图'})
-   if(on||v.id===f.id)this.rect(xx,yy,w,56,horiz(g,xx,w,'#68513342','#16151211'))
+   const xx=x,yy=y+j*59,on=this.action('friend'+v.id,v.name,xx,yy,w,55,()=>{if(this.panel==='party'){this.partyPick=v.id;return}if(v.same&&v.id!==f.id){this.close();this.app.ally(v.id)}},
+    {title:(v.nick||v.name)+' · '+heroes[v.hero-1].name+' '+heroes[v.hero-1].role,detail:v.lead?'队长':'',note:v.bot?'随行队友':v.away?'正在等候重连':v.same?'在同一地图':'位于另一张地图'})
+   if(on||v.id===f.id||v.id===this.partyPick)this.rect(xx,yy,w,56,horiz(g,xx,w,'#68513342','#16151211'))
    this.artIcon('face'+v.hero,xx+2,yy+3,48,v.id===f.id?gold:faint)
    const ready=f.prep?.ready.includes(v.id)
    this.text(v.nick||v.name,xx+66,yy+15,16.5,ivory,'left',serif,600,.6,125)
-   this.text((v.nick?v.name+' · ':'')+v.lv+' 级'+(v.bot?'  /  随行':v.id===f.id?'  /  自己':''),xx+66,yy+39,13,dim)
+   this.text(heroes[v.hero-1].name+' · '+v.lv+' 级'+(v.bot?'  /  随行':v.lead?'  /  队长':v.id===f.id?'  /  自己':''),xx+66,yy+39,13,v.lead?gold:dim)
    this.text(zones[v.zone]?.name||'整备中',xx+204,yy+16,14.6,v.same?jade:pale,'left',ui,400,0,161)
    this.rect(xx+205,yy+34,129,4,'#504534')
    this.rect(xx+205,yy+34,129*(v.hp/v.mhp),4,'#83b5a7')
-   const state=v.away?'断线 '+v.ttl+'s':v.dead?'已倒下':ready?f.prep.host===v.id?'发起人':'已就绪':v.lv<20?'历练中':v.same?'同行':'远行中'
+   const state=v.away?'断线 '+v.ttl+'s':v.dead?'已倒下':ready?f.prep.host===v.id?'发起人':'已确认':f.prep?'等待确认':v.same?'同图':'远行中'
    this.text(state,xx+w-14,yy+25,15,v.away||v.dead?danger:ready?gold:dim,'right',ui,400)
    line(g,[xx,yy+57,xx+w,yy+57],shade(faint,.47),.8)
   }
@@ -165,49 +164,76 @@ export class Panels extends Sheets {
   this.heading('同行名册',a+29,y+32,w-58,'松开 Tab 关闭')
   this.friends(a+29,y+69,w-58)
  }
+ /** Party on the left (online), dungeon call on the right. */
  partyPanel(){
-  const f=this.frame,z=zones[f.zone],p=this.profile,net=this.app.online
-  const {x,y,w}=this.shell(net?'同行队伍':'随行演练',net?'最多 7 人同行    /    同一房间可自由分头历练':'带电脑队友熟悉多人机制，不消耗道具，不结算战利品',1110,688)
+  const f=this.frame,p=this.profile,net=this.app.online,lead=f.party?.leader===f.id
+  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 7 人组队    ·    队伍共享经验加成    ·    队长召集副本':'单人副本直接进入    ·    团队副本可带随行队友演练',1110,688)
   let a=x+35,b=x+597,l=477,group=f.prep
-  this.heading(net?'房间  '+this.app.room:'本地旅途',a,y+117,510,f.peers.length+' / 7')
+  this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / 7':'')
   this.divider(b-29,y+103,557)
-  this.friends(a,y+156,510)
-  if(net){
-   this.button('invite','复制邀请链接',a,y+600,166,41,()=>this.app.invite(),true)
-   this.button('backup','保管登录密钥',a+177,y+600,170,41,()=>this.app.accountKey())
-   this.text('延迟 '+(this.app.latency||0)+' ms   ·   '+Math.round(this.app.fps||0)+' 帧/秒',a+506,y+621,13.5,jade,'right',number)
-  }else{
-   let ay=y+Math.max(255,Math.min(470,160+f.peers.length*59+18))
-   if(f.peers.length===1){
-    this.image('waycamp',a,ay,509,211)
-    this.para('联机时由真人一起闯关。成长、心愿和掉落各自独立，冒险与满级试炼分开保存。',a,y+506,495,15,pale,24)
-   }
-   this.button('room','前往好友联机',a,y+600,206,41,()=>this.app.lobby(),true)
-   this.text('离开本地前自动保存进度',a+508,y+621,13.4,dim,'right')
+  if(net&&!f.party&&!f.invites?.length){
+   this.para('组队后一起打怪有经验加成（每多一名同图队友 +10%，最多 +40%），也能一起进副本。',a,y+160,505,15.5,pale,25,ui,3)
+   this.button('makeParty','创建队伍',a,y+240,160,42,()=>this.app.send({op:'party',act:'create'}),true)
+  }else this.friends(a,y+156,510)
+  const invites=f.invites||[]
+  for(const [j,v] of invites.entries()){
+   const yy=y+400+j*48
+   this.text(v.from+' 邀请你入队',a,yy+18,15.5,gold,'left',ui,500,0,250)
+   this.button('acc'+v.party,'加入',a+300,yy,96,36,()=>this.app.send({op:'party',act:'accept',party:v.party}),true)
+   this.button('dec'+v.party,'拒绝',a+408,yy,96,36,()=>this.app.send({op:'party',act:'decline',party:v.party}))
   }
-  const id=group?.id||this.partyAt||routes.M1[0],idx=id===routes.M1[0]?2:3,d=dungeons[idx],ready=group?.ready.includes(f.id)
-  this.tabRow(['逆潮钟庭','黑日王座'],idx-2,b,y+99,l,j=>{if(!group)this.partyAt=routes[j?'M2':'M1'][0];else this.notice('请先结束已有集结')},'party')
-  this.image('map'+code(idx===2?3:7),b,y+155,l,162,'cover',.5,.41)
-  this.rect(b,y+155,l,162,vert(this.g,y+155,162,'#17161900','#0c0c1166','#08080bec'))
-  this.text(d.boss,b+19,y+280,22,ivory,'left',serif,600,2)
-  this.text('20 级    /    2–7 人',b+l-19,y+282,14,antique,'right')
-  this.para(captions[idx+1],b,y+351,l,16,ivory,26,ui,3)
-  this.text('传说 55%    ·    '+d.relic+' '+Math.round(d.r*100)+'%    ·    首胜学会「'+d.cdrop+'」',b,y+423,14.1,antique,'left',ui,400,0,l)
-  let ok=level(p)>=20
   if(net){
-   this.heading('集结',b,y+474,l,group?group.ready.length+' 人就绪   /   '+group.left+' 秒':'至少 2 人')
-   this.para(group?'倒数结束时已就绪的成员将共同入场。发起人可以提前出发。':'选择副本并就绪，同一房间的其他人会收到邀请。多人本按实际人数调整。',b,y+520,l,14.8,pale,23,ui,3)
-   const host=group?.host===f.id
-   if(!ready)this.button('ready',!ok?'20 级开启':group?'加入集结':'就绪并召集',b,y+597,l,47,()=>this.propose({op:'travel',zone:id}),true,false,ok)
+   const yy=y+600
+   this.button('inviteName','邀请玩家',a,yy,124,41,()=>this.app.invitePlayer(),!!f.party&&lead||!f.party)
+   this.button('friendList','好友 (O)',a+134,yy,110,41,()=>{this.close();this.app.friends()})
+   if(f.party){
+    if(lead&&this.partyPick&&this.partyPick!==f.id&&f.peers.some(v=>v.id===this.partyPick&&!v.bot)){
+     const id=this.partyPick
+     this.button('kick','移出',a+254,yy,76,41,()=>{this.partyPick=0;this.app.send({op:'party',act:'kick',id})})
+     this.button('lead','转让队长',a+338,yy,100,41,()=>{this.partyPick=0;this.app.send({op:'party',act:'lead',id})})
+    }else this.button('leaveParty','离开队伍',a+254,yy,110,41,()=>this.app.send({op:'party',act:'leave'}))
+   }
+   this.text(this.app.latency+' ms',a+506,yy+21,13.5,jade,'right',number)
+  }
+  // Dungeon picker: all four, with what drops.
+  const ids=['S1','S2','M1','M2'],region=group?zones[group.id].region:ids.includes(this.partyAt)?this.partyAt:'S1'
+  const idx=ids.indexOf(region),d=dungeons[idx],zid=routes[region][0],z=zones[zid],raid=idx>=2,need=levels[region]
+  this.tabRow(dungeons.map(v=>v.name),idx,b,y+99,l,j=>{if(group)this.notice('请先结束已有召集');else this.partyAt=ids[j]},'dun')
+  this.image('map'+code([4,6,3,7][idx]),b,y+150,l,150,'cover',.5,.41)
+  this.rect(b,y+150,l,150,vert(this.g,y+150,150,'#17161900','#0c0c1166','#08080bec'))
+  this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
+  this.text(need+' 级    /    '+(raid?'2–7 人':'1–7 人'),b+l-19,y+270,14,antique,'right')
+  this.para(captions[idx+1],b,y+330,l,15.5,ivory,24,ui,2)
+  this.text('战利品详见旅人手册    ·    小头目必掉装备，首领必掉高品质',b,y+392,13.8,antique,'left',ui,400,0,l)
+  const ok=level(p)>=need,mine=group?.ready.includes(f.id)
+  if(!net){
+   if(raid){
+    this.heading('演练人数',b,y+440,l,'含你自己')
+    this.tabRow(['2 人','3 人','4 人','5 人','6 人','7 人'],this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
+    this.button('drill',ok?'进入演练':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1}),true,false,ok)
+   }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid}),true,false,ok)
+   return
+  }
+  if(group){
+   const host=group.host===f.id
+   this.heading('召集  ·  '+zones[group.id].place,b,y+440,l,group.ready.length+' 人确认   /   '+group.left+' 秒')
+   this.para(host?'队员确认后立即出发，或等倒计时结束。全员确认会自动出发。':'队长正在召集。确认后，出发时会一起传送进副本。',b,y+484,l,14.8,pale,23,ui,3)
+   if(!mine)this.button('ready',ok?'确认参加':need+' 级才能参加',b,y+597,l,47,()=>this.propose({op:'party',act:'ready'}),true,false,ok)
    else{
-    this.button('unready',host?'取消集结':'取消就绪',b,y+597,189,47,()=>this.app.send({op:'unready'}))
-    this.button('launch',host?'立即出发':'等待发起人',b+203,y+597,l-203,47,()=>this.propose({op:'launch'}),true,false,host&&group.ready.length>=2)
+    this.button('unready',host?'取消召集':'取消确认',b,y+597,189,47,()=>this.app.send({op:'unready'}))
+    this.button('launch',host?'立即出发':'等待队长出发',b+203,y+597,l-203,47,()=>this.propose({op:'launch'}),true,false,host&&group.ready.length>=(raid?2:1))
    }
-  }else{
-   this.heading('演练人数',b,y+476,l,'含你自己')
-   this.tabRow(['2 人','3 人','4 人','5 人','6 人','7 人'],this.squad-2,b,y+515,l,j=>this.squad=j+2,'teamN',39)
-   this.button('drill',ok?'进入演练':'20 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:id,training:true,bots:this.squad-1}),true,false,ok)
+   return
   }
+  const crew=f.peers.filter(v=>!v.bot&&!v.away).length
+  this.heading(raid?'团队副本':'单人副本',b,y+440,l,raid?'需要 2 人以上队伍':'可单刷，也可组队')
+  this.para(raid?'由队长召集，队员按 P 确认后一起出发。人越多首领越强，掉落也按人数给出。':f.party&&crew>=2?'队长可以召集队伍一起打，也可以自己单人进入。':'直接进入；想一起打就先组队，由队长召集。',b,y+484,l,14.8,pale,23,ui,3)
+  if(f.party&&crew>=2){
+   const half=raid?l:(l-10)/2
+   if(!raid)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo'}),false,false,ok)
+   this.button('call',!ok?need+' 级开启':lead?'召集队伍':'由队长召集',raid?b:b+half+10,y+597,half,47,()=>this.propose({op:'travel',zone:zid}),true,false,lead&&ok)
+  }else if(raid)this.button('call','先组队（至少 2 人）',b,y+597,l,47,()=>{},true,false,false)
+  else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid}),true,false,ok)
  }
  victory(){
   const f=this.frame,p=this.profile,r=f.rewards
@@ -222,10 +248,10 @@ export class Panels extends Sheets {
   this.heading(r.training?'本地演练':'个人战利品',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){
-   this.para('演练已完成。正式开组时，至少两名 20 级玩家用同一房间码加入，各自就绪后由发起人带队出发。',b,y+188,446,16,pale,26)
-   this.para('演练不会记入保底。可在真人房间获得专属圣物和首领招式。',b,y+301,447,15.8,antique,25)
+   this.para('演练已完成。正式挑战需要在服务器上组队：队长按 P 召集，队员确认后一起出发。',b,y+188,446,16,pale,26)
+   this.para('演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
-   rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot]+(r.forced?'    /   心愿保底':''),rarity[r.prize.rank]])
+   rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
    if(r.learned)rows.push([skills[r.learned].icon,skills[r.learned].name,'传承招式    /    按 K 装配',jade])
    if(rel)rows.push([gearIcon(rel),gearName(rel),'专属圣物',gold])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
@@ -239,11 +265,11 @@ export class Panels extends Sheets {
   }
   this.button('loot','查看行装',a,y+473,153,48,()=>this.open('bag'))
   this.button('retry',r.idx>=2&&!r.training?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
-   if(r.idx>=2&&!r.training){this.open('party');this.partyAt=routes[d.id][0]}
+   if(r.idx>=2&&!r.training){this.open('party');this.partyAt=d.id}
    else this.propose({op:'retry'})
   })
   this.button('toHub','返回云冠港',a+330,y+473,169,48,()=>this.propose({op:'return'}))
-  const next=r.idx<2&&!p.trial&&p.quest!==127,ahead=level(p)>=11?5:2
+  const next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2
   this.button('next',next?'前往'+zones[ahead].name+'刷怪':'选择目的地',a+511,y+473,279,48,()=>next?this.propose({op:'travel',zone:ahead}):this.open('map'),true)
  }
  shop(){
@@ -370,8 +396,8 @@ export class Panels extends Sheets {
    this.text('打败敌人自动学习。技能书中可更换两招普通技能和一招终极技能，主城支持先试后学。',a,y+629,14,dim)
   }else if(t===5){
    const answers=[
-    ['个人掉落','20 级后每场胜利各得一件，至少史诗。单人本传说率 25%，多人本 55%。在 B 的装备心愿中选择想要的传说。'],
-    ['心愿保底','潮钟与暮星分别计数。单人本有 12.5% 直接掉落心愿，多人本 30%。连续七胜没出，第八胜必得。更换同池目标保留进度。'],
+    ['个人掉落','每场胜利各得一件，至少史诗。单人本传说率 25%，多人本 55%。小头目也必掉一件装备。'],
+    ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
     ['圣物','逆潮钟庭额外有 8% 掉共鸣心铃，黑日王座 10% 掉暮光龙瞳。各自第 12 胜保底，重复圣物化为 12 星尘。'],
     ['装备栏','每件史诗或传说有一个词条。花费 240 金和 16 星尘可指定新词条。强化作用于六个部位，满级后每阶增加该部位 2% 的威力与生命。'],
     ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。']
@@ -381,7 +407,6 @@ export class Panels extends Sheets {
     this.text(k,a,yy,19.2,gold,'left',serif,600,1.24)
     this.para(s,a+155,yy,785,16,pale,26,ui,3)
    }
-   if(f)this.button('openWishes','调整心愿',a,y+578,207,43,()=>this.open('wish'),true)
    this.text('本地演练不产生掉落，不计入保底。',x+w-40,y+601,14.5,dim,'right')
   }else{
    const records=p?.journal||[]
@@ -424,21 +449,21 @@ export class Panels extends Sheets {
  }
  camp(){
   const net=this.app.online,p=this.profile,f=this.frame
-  const {x,y,w,h}=this.shell('守夜营地',net?'房间 '+this.app.room+'   ·   战斗继续进行':'已暂停   /   '+(p.trial?'满级试炼':'本地冒险'),682,626)
+  const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626)
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
   this.rect(a,y+102,w-80,161,horiz(g,a,w-80,'#080a0cdb','#0b0d1062','#0d0a093d'))
   this.text(zones[f.zone].name,a+21,y+153,24.8,ivory,'left',serif,600,2,433,true)
   this.text(f.me.name+'  ·  '+level(p)+' 级    /    '+f.objective.title,a+21,y+194,14.8,antique,'left',ui,400,0,525,true)
   const entries=[
-   ['unpause','继续旅程',()=>this.close()],['switch','更换英雄',()=>this.changeHero()],
-   ['map','前往别处',()=>this.open('map')],['group','同行队伍',()=>this.open('party')],
+   ['unpause','继续旅程',()=>this.close()],['switch','返回角色选择',()=>this.app.toRoster()],
+   ['map','前往别处',()=>this.open('map')],['group',net?'队伍与副本':'副本',()=>this.open('party')],
    ['help','旅人手册',()=>this.open('codex')],['pref','游戏设置',()=>this.open('settings')],
    ['export',net?'保管登录密钥':'导出本地存档',()=>net?this.app.accountKey():this.app.exportSave()],
    ['home','保存并回到标题',()=>this.app.homeAsk()]]
   for(let [i,[id,label,cb]] of entries.entries())this.button(id,label,i%2?b:a,y+292+(i>>1)*61,290,46,cb,!i)
   score(g,a,y+543,w-80)
-  this.center((net?'联机进度保存在房主的服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576,15,dim,.45)
+  this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576,15,dim,.45)
  }
  story(){
   const b=this.storyAt,{x,y,w}=this.shell(b.title,'档案残片',658,410)

@@ -2,6 +2,7 @@ import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,n
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,lerp} from '../core.js'
 import {level} from '../loot.js'
+import {zones} from '../world.js'
 export const spellButtons=(input)=>input==='mouse'?['Q','W','E','R']:['Q','E','R','T']
 export function skillHelp(s,kind=''){
  return {title:s.name,icon:s.icon,line:kind+(s.slot==='被动'?'专属被动':s.cd+' 秒冷却'),detail:s.detail}
@@ -84,7 +85,6 @@ export class Atlas extends Base {
   this.background()
   const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
-  const saved=this.app.saved(false)
   emblem(g,x,y-104,.881,.91)
   this.paintedTitle('龙哥英雄传',x,y,clamp(w*.056,70,87))
   const v=y+76
@@ -98,25 +98,17 @@ export class Atlas extends Base {
   this.text('第十三响',x+5,v,20,'#e0c697','center',serif,600,10,164,true)
   let p=y+Math.min(193,h*.227)
   const app=this.app
-  if(app.net){
-   // Served by a room host: an account comes first, then everything is online.
-   if(!app.who){
-    this.homeMenu('venture','登录 / 注册',x,p,()=>app.account(),true)
-    this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
-    this.text('注册后即可开始冒险   ·   换设备用同一账号继续',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
-   }else{
-    const last=app.vault.get('last')
-    this.homeMenu('venture',last?'继续旅程':'踏上旅程',x,p,()=>app.startJourney(),true)
-    this.homeMenu('online','加入好友',x,p+65,()=>app.joinRoom())
-    this.homeMenu('account','账号管理',x,p+115,()=>app.account())
-    this.homeMenu('journal','旅人手册',x,p+165,()=>this.open('codex'))
-    this.text('账号   '+app.who+(last?'     ·     '+heroes[last.hero-1].name:''),x,p+209,13.6,'#bcb09a','center',ui,400,.6,385,true)
-   }
+  if(app.net&&!app.who){
+   // Served by a world host: an account comes first, then everything is online.
+   this.homeMenu('venture','登录 / 注册',x,p,()=>app.account(),true)
+   this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
+   this.text('注册后即可开始冒险   ·   换设备用同一账号继续',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
   }else{
-   this.homeMenu('venture',saved?'继续旅程':'踏上旅程',x,p,()=>saved?app.enter(saved.hero,false):this.choose(false),true)
-   this.homeMenu('online','好友联机',x,p+65,()=>this.open('connect'))
-   this.homeMenu('journal','旅人手册',x,p+115,()=>this.open('codex'))
-   if(saved)this.text('冒险存档     '+heroes[saved.hero-1].name+'   ·   '+level(saved)+' 级',x,p+159,13.6,'#bcb09a','center',ui,400,.6,385,true)
+   this.homeMenu('venture','进入游戏',x,p,()=>app.openRoster(),true)
+   if(app.net)this.homeMenu('account','账号管理',x,p+65,()=>app.account())
+   this.homeMenu('journal','旅人手册',x,p+(app.net?115:65),()=>this.open('codex'))
+   const n=app.net?'':app.vault.roster().length+' / 5 个本地角色'
+   this.text(app.net?'账号   '+app.who+'     ·     每个账号可建 5 个角色，仓库互通':n,x,p+(app.net?159:109),13.6,'#bcb09a','center',ui,400,.6,420,true)
   }
   this.iconButton('settings','gear','游戏设置',49,h-45,()=>this.open('settings'),40)
   this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',101,h-45,()=>this.app.sound(),40)
@@ -124,15 +116,74 @@ export class Atlas extends Base {
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
   this.text('卷一   ·   不眠之城',w-47,h-44,14,'#c8bea8','right',serif,500,3,320,true)
  }
- choose(trial=false,online=false){
-  this.screen='choose';this.panel='';this.trial=trial;this.online=online;this.select=online?(this.app.vault?.get('last')?.hero||1):(this.app.saved(trial)?.hero||1)
+ choose(){
+  this.screen='choose';this.panel='';this.select=this.select||1
   this.selectedSkill=1;this.swapTime=this.time;this.focusId=''
-  this.media.load('hero'+this.select)
   for(let i=1;i<=7;i++)this.media.load('hero'+i)
+ }
+ rosterScreen(list,made){
+  this.present('roster');this.rosterList=list||[]
+  const i=made!==undefined?this.rosterList.findIndex(r=>r.slot===made):-1
+  this.pickRow=i>=0?i:Math.min(this.pickRow||0,Math.max(0,this.rosterList.length-1))
+  for(const r of this.rosterList)this.media.load('hero'+r.hero)
+ }
+ /** Up to five characters per account, each with its own level and gear. */
+ rosterView(){
+  const w=this.W,h=this.H,g=this.g,list=this.rosterList||[],row=list[this.pickRow]
+  const left=Math.max(74,(w-1316)*.5+72)
+  this.image('land15',0,0,w,h)
+  this.rect(0,0,w,h,'#070b11d9')
+  if(row){
+   const artW=Math.min(w*.66,h*1.1),start=w-artW
+   this.image('hero'+row.hero,start,0,artW,h,'cover',.49,.184)
+   this.rect(start-1,0,artW+1,h,horiz(g,start,artW,[0,'#0a0e15'],[.25,'#0c1015b0'],[.5,'#0e101400'],[1,'#07080e40']))
+   this.rect(0,0,start,h,'#0a0e15')
+  }
+  this.rect(0,0,w,h,vert(g,0,h,[0,'#070a1161'],[.2,'#05070800'],[.8,'#090b1080'],[1,'#07080afc']))
+  this.air(false)
+  this.iconButton('back','back','返回标题',left,51,()=>this.back(),40)
+  this.text('选择角色',left+37,52,20,antique,'left',serif,600,2.8)
+  this.text((this.app.net?'账号 '+this.app.who+'   ·   ':'本机   ·   ')+list.length+' / 5 个角色   ·   仓库互通',left+163,53,14,dim)
+  const top=clamp(h*.17,112,170),cw=Math.min(440,w*.4),ch=Math.min(92,(h-top-190)/5-10)
+  for(let i=0;i<5;i++){
+   const r=list[i],y=top+i*(ch+12)
+   if(!r){
+    if(i===list.length){
+     const on=this.action('create','创建角色',left,y,cw,ch,()=>this.choose())
+     trim(g,left+.5,y+.5,cw-1,ch-1,on?gold:'#5e523f','#0c0e12a0',5,1)
+     this.text('＋  创建新角色',left+cw/2,y+ch/2,19,on?ivory:antique,'center',serif,600,3)
+    }else{
+     trim(g,left+.5,y+.5,cw-1,ch-1,'#3a3328','#0a0c0f60',5,.8)
+     this.text('空位',left+cw/2,y+ch/2,15,faint,'center',ui,400,3)
+    }
+    continue
+   }
+   const hero=heroes[r.hero-1],sel=i===this.pickRow
+   const on=this.action('row'+i,r.name,left,y,cw,ch,()=>{if(this.pickRow===i)this.app.play(r);else{this.pickRow=i;this.media.load('hero'+r.hero)}})
+   if(sel){g.save();g.globalCompositeOperation='lighter';glowAt(g,hero.color,left+40,y+ch/2,120,.22);g.restore()}
+   trim(g,left+.5,y+.5,cw-1,ch-1,sel?gold:on?ivory:'#6d5e47',sel?'#1b1914e8':'#0e1015c8',5,sel?1.6:.9)
+   const fs=ch-16
+   g.save();cutPath(g,left+8,y+8,fs,fs,4);g.clip()
+   this.image('face'+r.hero,left+8,y+8,fs,fs)
+   g.restore()
+   this.text(r.name,left+fs+26,y+ch*.36,22,sel?gold:ivory,'left',serif,700,1.5,cw-fs-120)
+   this.text(hero.name+'  ·  '+hero.role,left+fs+26,y+ch*.7,14,hero.color,'left',ui,500,.5,cw-fs-120)
+   this.text(r.lv+' 级',left+cw-18,y+ch*.36,20,sel?gold:pale,'right',number,600)
+   this.text(zones[r.zone]?.name||'',left+cw-18,y+ch*.7,13,dim,'right',ui,400,0,140)
+  }
+  const by=h-104
+  if(row){
+   const hero=heroes[row.hero-1]
+   this.paintedTitle(row.name,w-Math.min(w*.33,520),h*.66,56)
+   this.text(hero.name+'   ·   '+hero.role+'   ·   '+row.lv+' 级',w-Math.min(w*.33,520),h*.66+52,16,antique,'center',ui,500,1.5)
+   this.button('enter','进入世界',w-left-301,by,301,58,()=>this.app.play(row),true)
+   this.button('drop','删除角色',left,by+8,150,42,()=>this.app.removeHero(row))
+  }else this.text('还没有角色。创建一个，开始你的旅程。',left,by+30,16,pale)
+  if(list.length<5&&row)this.button('create2','创建角色',left+164,by+8,150,42,()=>this.choose())
  }
  selectScreen(){
   const w=this.W,h=this.H,g=this.g
-  const presenting=this.screen==='change',hero=heroes[this.select-1],accent=hero.color
+  const hero=heroes[this.select-1],accent=hero.color
   const left=Math.max(74,(w-1316)*.5+72),bottom=h-109
   this.rect(0,0,w,h,'#111418')
   const artW=Math.min(w*.72,h*1.17)
@@ -146,8 +197,8 @@ export class Atlas extends Base {
   glowAt(g,accent,left+112,213,394,.093)
   this.air(false)
   this.iconButton('back','back','返回',left,51,()=>this.back(),40)
-  this.text(presenting?'更换英雄':this.online?'联机同行':this.trial?'满级试炼':'选择英雄',left+37,52,20,antique,'left',serif,600,2.8)
-  this.text(presenting?'共用等级与装备':this.trial?'20 级   ·   使用独立试炼存档':'1 级出发   ·   途中可以自由换人',left+163,53,14,dim)
+  this.text('创建角色',left+37,52,20,antique,'left',serif,600,2.8)
+  this.text('选择职业   ·   创建后职业不能更换',left+163,53,14,dim)
   const labelY=clamp(h*.192,145,211)
   this.text(hero.role+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
   this.paintedTitle(hero.name,left+72,labelY+66,65)
@@ -185,15 +236,8 @@ export class Atlas extends Base {
    this.center(a.name,x+41,bottom+70,16,active?gold:on?ivory:'#b6aea4',2)
   }
   const bx=w-left-301
-  this.button('enter',presenting?'确认更换':this.online?(this.app.connection?.room?'加入房间':'踏上旅程'):this.trial?'进入试炼':'踏上旧驿道',bx,bottom-9,301,58,()=>{
-   if(presenting){this.app.send({op:'gear',action:{op:'hero',i:this.select}});this.screen='play'}
-   else if(this.online)this.app.connect(this.select)
-   else this.app.enter(this.select,this.trial)
-  },true)
-  if(!presenting&&!this.online){
-   const hint=this.trial?'全部招式已解锁   ·   不影响冒险进度':'可单刷升级，也能与同伴下副本'
-   this.text(hint,bx+150,bottom+74,13.4,pale,'center',ui,400,.5,330)
-  }
+  this.button('enter','选定 '+hero.name,bx,bottom-9,301,58,()=>this.app.nameHero(this.select),true)
+  this.text('下一步为角色取名',bx+150,bottom+74,13.4,pale,'center',ui,400,.5,330)
  }
  loading(){
   const w=this.W,h=this.H,g=this.g

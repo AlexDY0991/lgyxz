@@ -1,5 +1,5 @@
 /**
- * 龙哥英雄传 · room host. Run with Node.js 22.13 or newer.
+ * 龙哥英雄传 · world host. Run with Node.js 22.13 or newer.
  * The default bind is local only. GAME_HOST=0.0.0.0 is opt-in for a private LAN.
  * Public deployment needs HTTPS termination and an explicit public origin.
  */
@@ -11,8 +11,9 @@ import {randomUUID} from 'node:crypto'
 import {networkInterfaces} from 'node:os'
 import {WebSocketServer,WebSocket} from 'ws'
 import {Game,frameDt} from './src/game.js'
-import {Records,userId} from './src/records.js'
-import {codeRE,secretRE} from './src/saves.js'
+import {createProfile} from './src/loot.js'
+import {Records,digest} from './src/records.js'
+import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
 const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
@@ -72,34 +73,32 @@ export async function startHost(opts={}){
  const origin=address?new URL(address).origin:''
  const file=opts.file||mode.GAME_DB||resolve(root,'state','campaign.sqlite')
  const slots=Number(opts.slots||mode.GAME_ROOMS||24)
- const db=new Records(file),rooms=new Map(),members=new Map()
+ const db=new Records(file),members=new Map()
  const accounts=new Accounts(db.db)
  const online=new Map() // account name -> member
  const clean=t=>typeof t==='string'?t.normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim():''
- const announce=(room,text)=>{
-  const msg={type:'chat',sys:true,text,t:Date.now()}
-  room.chat.push(msg);if(room.chat.length>24)room.chat.shift()
-  for(const q of room.people)send(q.ws,msg)
- }
  const recent=(m,list,limit,ms)=>{
   const now=Date.now();while(list.length&&now-list[0]>ms)list.shift()
   if(list.length>=limit)return false
   list.push(now);return true
  }
- const chat=(m,text)=>{
+ const chat=(m,text,channel)=>{
   text=clean(text).slice(0,60)
   if(!text)return
   const last=m.chatTimes.at(-1)||0
   if(Date.now()-last<600||!recent(m,m.chatTimes,6,10000))return send(m.ws,{type:'chat',sys:true,text:'发言太快了，稍等一下。',t:Date.now()})
-  const msg={type:'chat',id:m.p.id,from:m.display,hero:m.p.hero,text,t:Date.now()}
-  m.room.chat.push(msg);if(m.room.chat.length>24)m.room.chat.shift()
-  for(const q of m.room.people)send(q.ws,msg)
+  const party=channel==='party'?world.partyOf(m.p):null
+  if(channel==='party'&&!party)return send(m.ws,{type:'chat',sys:true,text:'你还没有队伍。',t:Date.now()})
+  const msg={type:'chat',id:m.p.id,from:m.display,hero:m.p.hero,text,t:Date.now(),party:!!party}
+  if(party){for(const q of world.mates(m.p))send(members.get(q.tag)?.ws,msg);return}
+  hall.chat.push(msg);if(hall.chat.length>24)hall.chat.shift()
+  for(const q of hall.people)send(q.ws,msg)
  }
  const friendList=m=>{
   const f=accounts.friends(m.account)
   const status=r=>{
    const q=online.get(r.name)
-   return {name:r.display,online:!!q?.ws,room:q?.ws?q.room.code:'',here:q?.room===m.room,hero:q?.p.hero||0,lv:q?q.p.stat.lv:0}
+   return {name:r.display,online:!!q?.ws,role:q?.ws?q.p.data.name:'',zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||0,lv:q?q.p.stat.lv:0}
   }
   send(m.ws,{type:'friends',friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display)})
  }
@@ -128,9 +127,8 @@ export async function startHost(opts={}){
    const b=accountKey(name),q=online.get(b)
    if(!accounts.areFriends(m.account,b))return tell('只能邀请好友。')
    if(!q?.ws)return tell('对方现在不在线。')
-   if(q.room===m.room)return tell('对方已经在这个房间里。')
-   send(q.ws,{type:'invite',from:m.display,room:m.room.code})
-   return tell('已邀请「'+q.display+'」。')
+   world.partyOp(m.p,{act:'invite',id:q.p.id})
+   return friendList(m)
   }
  }
  const accountRoute=(req,res)=>{
@@ -156,99 +154,112 @@ export async function startHost(opts={}){
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:{
   threshold:740,serverNoContextTakeover:true,clientNoContextTakeover:true,concurrencyLimit:4,zlibDeflateOptions:{level:3}
  }})
- const newRoom=(code,trial)=>{
-  const match={code,trial,people:new Set(),empty:0,frame:0,chat:[]}
-  const game=match.game=new Game({online:true,tag:randomUUID(),paid:(p,run,result)=>{
-   const m=members.get(p.tag)
-   if(m)m.receipts.push({run:run.id,result})
-  }})
-  rooms.set(code,match)
-  return match
- }
+ // One shared world. Characters belong to an account (owner = digest of its
+ // key); each account plays one character at a time.
+ const world=new Game({online:true,tag:randomUUID(),paid:(p,run,result)=>{
+  const m=members.get(p.tag)
+  if(m)m.receipts.push({run:run.id,result})
+ }})
+ const hall={chat:[],people:new Set(),frame:0}
+ const playing=new Map() // owner -> member
+ const tagOf=(owner,slot)=>owner+'.'+slot
  const save=(arr,force=false)=>{
   const list=[]
   for(const m of arr){
-   const p=m.p,g=m.room.game
-   if(force||m.version!==p.data.v||g.time-m.saved>5||m.receipts.length){
-    g.savePosition(p)
-    list.push({tag:m.tag,profile:p.data,receipts:m.receipts,member:m})
+   const p=m.p
+   if(force||m.version!==p.data.v||world.time-m.saved>5||m.receipts.length||m.bank.v!==m.bankV){
+    world.savePosition(p)
+    list.push({owner:m.owner,slot:m.slot,profile:p.data,bank:m.bank,receipts:m.receipts,member:m})
    }
   }
   if(!list.length)return
-  if(!db.commit(list))throw Error('Settlement already recorded')
-  for(const {member:m} of list){
-   m.version=m.p.data.v;m.receipts=[];m.saved=m.room.game.time
-  }
+  if(!db.commit(list.map(e=>({...e,tag:tagOf(e.owner,e.slot)}))))throw Error('Settlement already recorded')
+  for(const {member:m} of list){m.version=m.p.data.v;m.receipts=[];m.saved=world.time;m.bankV=m.bank.v}
+ }
+ const announce=(text)=>{
+  const msg={type:'chat',sys:true,text,t:Date.now()}
+  hall.chat.push(msg);if(hall.chat.length>24)hall.chat.shift()
+  for(const q of hall.people)send(q.ws,msg)
  }
  const retire=(m,leave=true)=>{
-  if(leave)m.room.game.remove(m.p)
+  if(leave)world.remove(m.p)
   save([m],true)
   if(m.account&&online.get(m.account)===m)online.delete(m.account)
-  m.room.people.delete(m)
-  if(m.room.people.size)announce(m.room,m.display+' 离开了房间')
-  members.delete(m.tag);m.room.people.delete(m);m.ws=null
+  if(playing.get(m.owner)===m)playing.delete(m.owner)
+  hall.people.delete(m)
+  members.delete(m.tag);m.ws=null
  }
- const reportError=(err,room)=>{
-  console.error('Room halted.',err.message)
-  if(!room)return
-  for(const m of room.people){members.delete(m.tag);if(online.get(m.account)===m)online.delete(m.account);reject(m.ws,'房间已中止，请重新连接读取最后一次成功保存的进度。');m.ws=null}
-  rooms.delete(room.code);room.people.clear()
+ const reportError=err=>{
+  console.error('World step failed.',err.message)
  }
  let bound,baseUrl,share=''
+ const rosterOf=s=>({type:'roster',list:db.roster(s.owner),max:5,account:s.display})
  const hello=(ws,c)=>{
-  if(c?.op!=='hello'||c.version!==3||typeof c.room!=='string'||c.room&&!codeRE.test(c.room)||
-   typeof c.key!=='string'||!secretRE.test(c.key)||typeof c.trial!=='boolean'||!Number.isInteger(c.hero)||c.hero<1||c.hero>7||
-   typeof c.nick!=='string'||c.nick.length>18)return reject(ws,'请检查版本和登录信息。')
-  const tag=userId(c.key,c.trial)
-  let m=members.get(tag),code=c.room
-  if(m){
-   if(m.ws&&m.ws.readyState===1&&!c.resume)return reject(ws,'这份进度已在游戏中。不同玩家请使用各自的浏览器资料。')
-   if(m.room.code!==code&&code&&c.resume)return reject(ws,'重连房间已变化，请从标题重新进入。')
-   if(code!==m.room.code&&!c.resume){
-    if(m.ws&&m.ws.readyState===1)return reject(ws,'同一账号不能同时进入两个房间。')
-    retire(m);m=null
-   }
+  if(c?.op!=='hello'||c.version!==4||typeof c.key!=='string'||!secretRE.test(c.key))return reject(ws,'请刷新页面，使用最新版本登录。')
+  const owner=digest(c.key),who=accounts.nameOf(c.key)
+  ws.session={owner,account:who?.name||null,display:who?.display||'旅人'}
+  clearTimeout(ws.authTimer)
+  const m=playing.get(owner)
+  if(m&&c.resume){
+   if(m.ws&&m.ws!==ws)reject(m.ws,'此账号已在另一连接恢复。')
+   world.resume(m.p);attach(ws,m,true);return
   }
-  if(!m){
-   if(c.restore&&!db.exists(c.key))return reject(ws,'这台服务器找不到该密钥，请检查是否连接了原来的房主。')
-   if(c.resume&&!db.read.get(tag))return reject(ws,'找不到原来的进度，请重新登录。')
-   if(!rooms.has(code)&&rooms.size>=slots)return reject(ws,'服务器房间已满，稍后再试。')
-   if(code){
-    const row=db.findParty.get(code)
-    if(!row)return reject(ws,'找不到这个房间，请核对房间码与游戏服务器。')
-    if(!!row.trial!==c.trial)return reject(ws,'请切换到与房主相同的进度模式。')
-   }else code=db.make(c.trial)
-   const room=rooms.get(code)||newRoom(code,c.trial)
-   if(room.people.size>=7)return reject(ws,'房间已有 7 人，断线的成员保留席位 60 秒。')
-   const name=c.nick.trim().replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,9)
-   const p=room.game.join(db.load(tag,c.hero,c.trial),name)
-   const who=accounts.nameOf(c.key)
-   m={p,tag,room,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
-    account:who?.name||null,display:who?.display||name||p.name}
-   p.tag=tag;members.set(tag,m);room.people.add(m)
+  if(m){
+   if(m.ws&&m.ws.readyState===1)return reject(ws,'这个账号已经在游戏中。')
+   retire(m)
+  }
+  send(ws,rosterOf(ws.session))
+ }
+ const attach=(ws,m,resumed=false)=>{
+  m.ws=ws;m.received=-1;ws.member=m
+  send(ws,{type:'welcome',base:share,id:m.p.id,account:m.account?m.display:null,name:m.p.data.name,resumed})
+  send(ws,{type:'chatlog',list:hall.chat.slice(-12)})
+  deliver(m)
+ }
+ const lobbyOp=(ws,c)=>{
+  const s=ws.session,tell=text=>send(ws,{type:'lobby',text})
+  if(c.op==='roster')return send(ws,rosterOf(s))
+  if(c.op==='create'){
+   const name=cleanHeroName(c.name),list=db.roster(s.owner)
+   if(!Number.isInteger(c.hero)||c.hero<1||c.hero>7)return tell('请选择职业。')
+   if(!nameRE.test(name))return tell('名字需要 2–8 个汉字、字母或数字。')
+   if(list.length>=5)return tell('每个账号最多 5 个角色。')
+   if(db.nameTaken(name))return tell('「'+name+'」已经被使用了。')
+   const slot=[0,1,2,3,4].find(i=>!list.some(r=>r.slot===i))
+   if(!db.create(s.owner,slot,createProfile(c.hero,false,name)))return tell('「'+name+'」已经被使用了。')
+   send(ws,{...rosterOf(s),made:slot});return
+  }
+  if(c.op==='remove'){
+   const row=db.roster(s.owner).find(r=>r.slot===c.slot)
+   if(!row||c.name!==row.name)return tell('请输入完整的角色名确认删除。')
+   if(playing.get(s.owner)?.slot===row.slot)return tell('请先退出这个角色。')
+   db.drop(s.owner,row.slot);return send(ws,rosterOf(s))
+  }
+  if(c.op==='play'){
+   const profile=Number.isInteger(c.slot)?db.loadHero(s.owner,c.slot):null
+   if(!profile)return tell('找不到这个角色。')
+   if(playing.has(s.owner))return tell('这个账号已有角色在游戏中。')
+   if(world.people.size>=world.capacity)return tell('服务器人数已满，请稍后再试。')
+   const p=world.join(profile,profile.name),tag=tagOf(s.owner,c.slot)
+   const m={p,tag,owner:s.owner,slot:c.slot,bank:db.loadBank(s.owner),bankV:-1,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
+    account:s.account,display:profile.name}
+   p.tag=tag;p.bank=m.bank;m.bank.v=m.bank.v||0
+   members.set(tag,m);playing.set(s.owner,m);hall.people.add(m)
    if(m.account){const old=online.get(m.account);if(old&&old!==m&&old.ws)reject(old.ws,'账号已在其他地方登录。');online.set(m.account,m)}
    save([m],true)
-   announce(room,m.display+' 加入了房间')
-  }else{
-   code=m.room.code
-   if(m.ws&&m.ws!==ws)reject(m.ws,'此账号已在另一连接恢复。')
-   m.room.game.resume(m.p)
+   attach(ws,m)
+   announce(m.display+' 进入了世界')
   }
-  db.updateParty.run(Date.now(),code)
-  m.ws=ws;m.received=-1;ws.member=m
-  clearTimeout(ws.authTimer)
-  send(ws,{type:'welcome',room:code,trial:c.trial,base:share,id:m.p.id,account:m.account?m.display:null})
-  send(ws,{type:'chatlog',list:m.room.chat.slice(-12)})
-  deliver(m)
  }
  const deliver=m=>{
   const ws=m.ws,p=m.p
   if(!ws||ws.readyState!==1||ws.rejected||p.disconnected)return
   if(ws.bufferedAmount>2*1024*1024){ws.terminate();return}
   if(ws.bufferedAmount>210000)return
-  const frame=m.room.game.snapshot(p,m.received!==p.data.v)
+  const fresh=m.received!==p.data.v||m.bankSeen!==m.bank.v
+  const frame=world.snapshot(p,fresh)
   send(ws,{type:'frame',frame})
-  m.received=p.data.v
+  m.received=p.data.v;m.bankSeen=m.bank.v
  }
  const message=(ws,buf,isBinary)=>{
   if(ws.rejected)return
@@ -258,20 +269,22 @@ export async function startHost(opts={}){
   let c
   try{c=JSON.parse(buf.toString('utf8'))}catch{return reject(ws,'无法识别的消息。')}
   if(!c||typeof c!=='object'||Array.isArray(c))return reject(ws,'无法识别的操作。')
-  if(!ws.member)return hello(ws,c)
-  const m=ws.member
-  if(m.ws!==ws)return
+  if(!ws.session)return hello(ws,c)
   if(c.op==='pingTime'){send(ws,{type:'pong'});return}
-  if(c.op==='leave'){
-   retire(m);ws.member=null;ws.close(1000,'left');return
+  const m=ws.member
+  if(!m||m.ws!==ws){
+   if(['roster','create','remove','play'].includes(c.op))return lobbyOp(ws,c)
+   return
   }
+  if(c.op==='leave'){retire(m);ws.member=null;ws.close(1000,'left');return}
+  if(c.op==='unplay'){retire(m);ws.member=null;send(ws,rosterOf(ws.session));return}
   if(c.op==='hello')return
-  if(c.op==='chat')return chat(m,c.text)
-  if(c.op==='friends'||c.op==='friendAdd'||c.op==='friendAccept'||c.op==='friendRemove'||c.op==='invite')return social(m,c)
-  m.room.game.send(m.p,c)
+  if(c.op==='chat')return chat(m,c.text,c.channel)
+  if(['friends','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
+  world.send(m.p,c)
  }
  web.on('upgrade',(req,socket,head)=>{
-  if(req.url!=='/chime'||!checkOrigin(req,origin)||wss.clients.size>=slots*7+24){socket.destroy();return}
+  if(req.url!=='/chime'||!checkOrigin(req,origin)||wss.clients.size>=world.capacity+40){socket.destroy();return}
   wss.handleUpgrade(req,socket,head,ws=>wss.emit('connection',ws,req))
  })
  wss.on('connection',ws=>{
@@ -288,27 +301,20 @@ export async function startHost(opts={}){
    const m=ws.member
    if(!m||m.ws!==ws)return
    m.ws=null
-   try{m.room.game.disconnect(m.p);save([m],true)}catch(e){reportError(e,m.room)}
+   try{world.disconnect(m.p);save([m],true)}catch(e){reportError(e)}
   })
  })
  const tick=()=>{
-  for(const room of rooms.values()){
-   if(!room.people.size){
-    if(++room.empty>30*20)rooms.delete(room.code)
-    continue
+  if(!members.size)return
+  try{
+   world.tick(frameDt);hall.frame++
+   for(const m of [...members.values()])if(!world.people.has(m.p.id))retire(m,false)
+   save(members.values())
+   if(hall.frame%2===0){
+    for(const m of members.values())deliver(m)
+    world.flush()
    }
-   try{
-    room.empty=0
-    const game=room.game
-    game.tick(frameDt);room.frame++
-    for(const m of room.people)if(!game.people.has(m.p.id))retire(m,false)
-    save(room.people)
-    if(room.frame%2===0){
-     for(const m of room.people)deliver(m)
-     game.flush()
-    }
-   }catch(err){reportError(err,room)}
-  }
+  }catch(err){reportError(err)}
  }
  await new Promise((yes,no)=>{web.once('error',no);web.listen(port,host,yes)})
  bound=web.address().port
@@ -327,10 +333,7 @@ export async function startHost(opts={}){
    ws.alive=false
    if(ws.readyState===1)ws.ping()
   }
-  if(++step%180===0){
-   for(const r of rooms.values())db.updateParty.run(Date.now(),r.code)
-   db.prune()
-  }
+
  },10000)
  let stopped=false
  const close=async()=>{
@@ -349,6 +352,6 @@ if(process.argv[1]&&resolve(process.argv[1])===ownFile){
  const proc=await startHost()
  console.log('龙哥英雄传 · 第十三响\n本机游玩 '+proc.url+'/')
  if(proc.share)console.log('队友可访问 '+proc.share+'/')
- console.log('房间运行中。按 Ctrl+C 保存并结束。')
+ console.log('世界运行中。按 Ctrl+C 保存并结束。')
  for(const sig of ['SIGTERM','SIGINT','SIGHUP'])process.once(sig,()=>proc.close().then(()=>process.exit(0)))
 }

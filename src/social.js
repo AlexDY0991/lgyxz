@@ -1,8 +1,8 @@
-/** Room chat, speech bubbles and the friends list (online play only).
+/** World and party chat, speech bubbles and the friends list (online only).
  *
  * Enter opens the chat line, Enter sends, Escape closes. O opens friends.
- * All of it rides on the room's WebSocket; the server relays chat to the
- * room and keeps friendships per account.
+ * Lines starting with /p go to the party only. The server relays chat to
+ * the world (or party) and keeps friendships per account.
  */
 import {Door} from './door.js'
 import {heroes} from './core.js'
@@ -21,6 +21,7 @@ export class Social extends Door {
 #chatlog div{transition:opacity .6s;padding:1px 0;word-break:break-all}
 #chatlog b{color:#e8c98e;font-weight:600}
 #chatlog .sys{color:#a9c7bd}
+#chatlog .pty{color:#9fd0ff}
 #chatlog.open{background:rgba(8,9,11,.55);border-radius:8px;padding:8px 10px}
 #chatlog.open div{opacity:1!important}
 #chatline{position:fixed;left:22px;bottom:112px;width:min(380px,46vw);z-index:6;font:14px system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding:7px 10px;border-radius:7px;border:1px solid #8d7350;background:rgba(12,12,13,.92);color:#f4e8d2;outline:none}
@@ -34,7 +35,7 @@ export class Social extends Door {
   document.head.append(css)
   const log=document.createElement('div');log.id='chatlog';log.hidden=true
   const line=document.createElement('input');line.id='chatline';line.maxLength=60;line.hidden=true
-  line.placeholder='说点什么，Enter 发送，Esc 取消';line.autocomplete='off'
+  line.placeholder='说点什么，/p 开头发给队伍，Enter 发送';line.autocomplete='off'
   document.body.append(log,line)
   line.addEventListener('keydown',e=>{
    e.stopPropagation()
@@ -44,6 +45,14 @@ export class Social extends Door {
   })
   line.addEventListener('blur',()=>{if(this.typing)setTimeout(()=>this.closeChat(),0)})
   setInterval(()=>this.fadeChat(),1000)
+ }
+ /** Invite any online character by name (friends can also be invited from O). */
+ invitePlayer(){
+  this.dialog('邀请组队','<p>输入在线角色的名字。对方会收到邀请，60 秒内按 P 接受。</p><label>角色名<input id="invite-name" maxlength="8" autocomplete="off" spellcheck="false"></label>',()=>{
+   const name=$('invite-name').value.trim()
+   if(!name)return this.say('请输入角色名。')
+   this.send({op:'party',act:'invite',name});this.closeModal()
+  },'发送邀请')
  }
  /** Called for every server message; returns true when it was a social one. */
  social(m){
@@ -78,7 +87,7 @@ export class Social extends Door {
   log.hidden=!this.online
   log.innerHTML=this.chatLog.slice(-8).map(m=>m.sys
    ?'<div class="sys" data-at="'+m.at+'">'+esc(m.text)+'</div>'
-   :'<div data-at="'+m.at+'"><b>'+esc(m.from)+'</b>：'+esc(m.text)+'</div>').join('')
+   :'<div data-at="'+m.at+'"'+(m.party?' class="pty"':'')+'>'+(m.party?'[队伍] ':'')+'<b>'+esc(m.from)+'</b>：'+esc(m.text)+'</div>').join('')
   this.fadeChat()
  }
  fadeChat(){
@@ -103,24 +112,12 @@ export class Social extends Door {
  }
  sendChat(text){
   text=text.trim()
-  if(text)this.send({op:'chat',text})
+  const party=/^\/p\s/i.test(text)
+  if(party)text=text.slice(3).trim()
+  if(text)this.send({op:'chat',text,channel:party?'party':'world'})
   this.closeChat()
  }
- invited(m){
-  this.addChat({sys:true,text:'「'+m.from+'」邀请你加入房间 '+m.room,t:Date.now()})
-  if(this.modal||this.ui.panel){this.ui.notice('「'+m.from+'」邀请你加入 · 按 O 查看');this.pendingInvite=m;return}
-  this.ui.ask('好友邀请','「'+m.from+'」邀请你加入房间 '+m.room+'。离开当前房间时会自动保存进度。',()=>{this.ui.close();this.joinFriend(m.room)},'加入')
- }
- joinFriend(room){
-  const hero=this.connection?.hero||this.vault.get('last')?.hero||1
-  const c={...this.connection,room,restore:false}
-  if(this.modal)this.closeModal()
-  this.friendsOpen=false
-  this.home()
-  this.connection=c
-  // Let the old room process our leave before the new hello arrives.
-  setTimeout(()=>this.connect(hero),350)
- }
+ invited(m){this.ui.notice('「'+m.from+'」邀请你组队 · 按 P 查看')}
  friends(){
   if(!this.online)return this.ui.notice('联机时才能使用好友')
   this.friendsOpen=true
@@ -138,7 +135,6 @@ export class Social extends Door {
   clearInterval(this.friendTimer)
   this.friendTimer=setInterval(()=>{if(this.friendsOpen&&this.online)this.send({op:'friends'})},8000)
   if(this.friendData)this.renderFriends()
-  if(this.pendingInvite){const m=this.pendingInvite;this.pendingInvite=null;this.friendData&&this.renderFriends();this.say('「'+m.from+'」邀请你加入房间 '+m.room)}
  }
  renderFriends(){
   const box=$('friend-list');if(!box)return
@@ -146,9 +142,8 @@ export class Social extends Door {
   for(const n of d.incoming)rows.push('<div class="friend"><span class="who"><b>'+esc(n)+'</b> <small>想加你为好友</small></span>'+
    '<button type="button" data-op="friendAccept" data-name="'+esc(n)+'">接受</button><button type="button" data-op="friendRemove" data-name="'+esc(n)+'">拒绝</button></div>')
   for(const f of d.friends){
-   const where=f.online?(f.here?'<small class="on">同一房间</small>':'<small class="on">在线 · '+(heroes[f.hero-1]?.name||'')+' '+f.lv+' 级</small>'):'<small>离线</small>'
-   const acts=f.online&&!f.here
-    ?'<button type="button" data-op="join" data-room="'+esc(f.room)+'">加入</button><button type="button" data-op="invite" data-name="'+esc(f.name)+'">邀请</button>':''
+   const where=f.online?'<small class="on">在线 · '+esc(f.role)+' · '+(heroes[f.hero-1]?.role||'')+' '+f.lv+' 级'+(f.mate?' · 队友':'')+'</small>':'<small>离线</small>'
+   const acts=f.online&&!f.mate?'<button type="button" data-op="invite" data-name="'+esc(f.name)+'">邀请组队</button>':''
    rows.push('<div class="friend"><span class="who"><b>'+esc(f.name)+'</b> '+where+'</span>'+acts+
     '<button type="button" data-op="friendRemove" data-name="'+esc(f.name)+'" data-ask="1">删除</button></div>')
   }
@@ -157,8 +152,7 @@ export class Social extends Door {
   box.innerHTML=rows.length?rows.join(''):'<p>还没有好友。输入朋友注册时用的用户名即可发送申请。</p>'
   for(const b of box.querySelectorAll('button')){
    b.onclick=()=>{
-    const {op,name,room}=b.dataset
-    if(op==='join')return this.joinFriend(room)
+    const {op,name}=b.dataset
     if(b.dataset.ask&&b.textContent!=='确认删除'){b.textContent='确认删除';return}
     this.send({op,name})
    }

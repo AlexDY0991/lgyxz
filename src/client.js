@@ -4,7 +4,6 @@ import {UI} from './ui/ui.js'
 import {Media} from './ui/base.js'
 import {Theatre} from './terrain.js'
 import {Game,frameDt} from './game.js'
-import {createProfile} from './loot.js'
 import {zones} from './world.js'
 import {clamp,dst,lerp} from './core.js'
 const $=id=>document.getElementById(id)
@@ -29,8 +28,7 @@ export class Client extends Wire {
   this.ready=true;this.ui.present('home')
   $('loading').hidden=true
   this.startLoop()
-  if(this.invitation||location.hash==='#lobby')this.lobby()
-  else if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
+  if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
   if(this.vault.unreadable.length)this.ui.notice('浏览器存档不可用，请用导入与导出功能保留进度。')
   $('stage').addEventListener('webglcontextlost',e=>{
    e.preventDefault();this.persist(true);this.home()
@@ -71,15 +69,22 @@ export class Client extends Wire {
   this.persist(true)
   if(this.demo){this.demo=null;this.demoHash()}
   this.closeConnection()
+  this.leaveWorld()
+  this.ui.present('home');this.playTime=0
+ }
+ /** Drop the character being played, keeping any connection open. */
+ leaveWorld(){
   this.actor=null;this.world=null;this.ui.profile=null;this.ui.frame=null;this.justJoined=null
   this.revision++;this.frame=null;this.previous=null;this.loading=false;this.queue=[]
-  this.ui.present('home');this.ui.notes=[];this.ui.tab=false;this.dirty=false
-  this.playTime=0
+  this.pred=null;this.snaps=null;this.ui.notes=[];this.ui.tab=false;this.dirty=false
  }
- enter(hero,trial){
-  const p=this.saved(trial)||createProfile(hero,trial)
-  this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game()
+ /** Offline play: one of this browser's characters, with the shared warehouse. */
+ enter(slot){
+  const p=this.vault.heroes[slot]
+  if(!p)return
+  this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game()
   this.actor=this.world.join(p)
+  this.vault.bank.v||=0;this.actor.bank=this.vault.bank;this.bankSaved=this.vault.bank.v
   this.actor.savedAt=0;this.savedVersion=-1;this.lastSave=0
   this.receive(this.world.snapshot(this.actor));this.world.flush();this.persist(true)
  }
@@ -89,7 +94,8 @@ export class Client extends Wire {
   const d=p.data
   if(force||d.v!==this.savedVersion||this.world.time-this.lastSave>=5){
    this.world.savePosition(p)
-   const ok=this.vault.save(d)
+   let ok=this.vault.saveHero(this.slot,d)
+   if(p.bank&&p.bank.v!==this.bankSaved){ok=this.vault.saveBank()&&ok;this.bankSaved=p.bank.v}
    if(!ok&&!this.warned){
     this.warned=true
     this.ui.notice('自动保存不可用，请在 Esc 菜单导出进度。')
@@ -104,7 +110,7 @@ export class Client extends Wire {
   this.arrived=performance.now()
   if(this.online)this.remember(f,scene)
   this.frame=u.frame=f
-  if(f.data)u.profile=f.data
+  if(f.data){u.profile=f.data;u.bank=f.bank}
   if(scene){
    this.allyId=0;this.queue=[];this.swap(f)
   }
@@ -119,9 +125,7 @@ export class Client extends Wire {
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}
   }
   if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()
-  if(f.me.dead&&u.screen==='change')u.present('play')
   if(f.prep&&!last?.prep)this.cue('ping')
-  if(f.me.kind!==last?.me?.kind&&this.online)this.vault.put('last',{nick:this.connection.nick,trial:this.connection.trial,hero:f.me.kind})
  }
  async swap(f){
   const key=++this.revision

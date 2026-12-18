@@ -3,8 +3,8 @@ import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,heroes} from '../core.js'
-import {active} from '../loot.js'
-const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',wish:'wishes',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings'}
+import {active,level} from '../loot.js'
+const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -13,13 +13,8 @@ export class UI extends Panels {
   this.screen=screen;this.panel='';this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
  }
- choose(trial,online){
-  this.present('choose');super.choose(trial,online)
- }
- changeHero(){
-  if(this.frame.me.fighting&&!this.frame.clear&&this.frame.zone!==8){this.notice('脱离战斗 3 秒后可更换英雄');return}
-  if(zones[this.frame.zone].dungeon&&!this.frame.clear){this.notice('请先回到公共区域再换英雄');return}
-  this.choose(this.profile.trial,this.app.online);this.select=this.profile.hero;this.screen='change'
+ choose(){
+  this.present('choose');super.choose()
  }
  close(){
   this.panel='';this.trail=[];this.refresh()
@@ -28,7 +23,6 @@ export class UI extends Panels {
   this.question={title,text,ok,label};this.open('confirm')
  }
  open(which,remember=true){
-  if(which==='connect'){this.app.lobby();return}
   if(!pages[which])return
   if(this.screen!=='play'&&!['codex','confirm','settings'].includes(which))return
   if(this.panel===which){if(which!=='story')this.back();return}
@@ -50,8 +44,10 @@ export class UI extends Panels {
   if(which==='codex'){this.page=f?1:0;this.entry=0}
   if(which==='map')this.mapAt=f.zone
   if(which==='party'){
-   this.squad=this.squad||4
-   this.partyAt=f.prep?.id||routes[zones[f.zone].region==='M2'?'M2':'M1'][0]
+   this.squad=this.squad||4;this.partyPick=0
+   const r=zones[f.prep?.id||f.zone].region
+   if(['S1','S2','M1','M2'].includes(r))this.partyAt=r
+   else if(!this.partyAt)this.partyAt=level(p)>=20?'M1':level(p)>=15?'S2':'S1'
   }
  }
  back(){
@@ -59,9 +55,8 @@ export class UI extends Panels {
   if(this.panel){
    this.panel=this.trail?.pop()||'';this.refresh();return
   }
-  if(this.screen==='choose'){
-   this.present('home')
-  }else if(this.screen==='change')this.present('play')
+  if(this.screen==='choose')this.rosterScreen(this.app.roster||this.rosterList)
+  else if(this.screen==='roster')this.app.home()
   else if(this.screen==='play'){
    if(this.hidden)this.hidden=false
    else this.open('camp')
@@ -87,12 +82,22 @@ export class UI extends Panels {
   if(this.app.modal)return false
   if(this.app.demo){this.app.demoKey(code);return true}
   if(code==='Escape'){this.back();return true}
-  const home=this.screen==='home',pick=this.screen==='choose'||this.screen==='change',left=code==='ArrowLeft',right=code==='ArrowRight'
+  const home=this.screen==='home',pick=this.screen==='choose',ros=this.screen==='roster',left=code==='ArrowLeft',right=code==='ArrowRight'
   if(pick&&!this.panel&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){
    this.select=(this.select+(left||code==='ArrowUp'?5:7))%7+1
    this.selectedSkill=1;return true
   }
   if(pick&&!this.panel&&/^Digit[1-7]$/.test(code)){this.select=Number(code.slice(-1));return true}
+  if(ros&&!this.panel&&['ArrowUp','ArrowDown'].includes(code)){
+   const n=(this.rosterList||[]).length
+   if(n)this.pickRow=(this.pickRow+(code==='ArrowUp'?n-1:1))%n
+   return true
+  }
+  if(ros&&!this.panel&&(code==='Enter'||code==='NumpadEnter')){
+   const r=this.rosterList?.[this.pickRow]
+   if(r)this.app.play(r);else this.choose()
+   return true
+  }
   if(home&&!this.panel&&['ArrowUp','ArrowDown','Tab'].includes(code)){
    const ids=['venture','online','account','journal','settings','sound','full','manage'].filter(id=>this.areas.some(a=>a.id===id))
    let i=ids.indexOf(this.focusId)
@@ -125,7 +130,8 @@ export class UI extends Panels {
   const g=this.g
   g.clearRect(0,0,this.W,this.H)
   if(this.screen==='home')this.home()
-  else if(this.screen==='choose'||this.screen==='change')this.selectScreen()
+  else if(this.screen==='choose')this.selectScreen()
+  else if(this.screen==='roster')this.rosterView()
   else if(this.screen==='loading')this.loading()
   else if(this.screen==='play'){
    if(this.app.demo){drawDemo(this,this.app.demo);this.tipDraw();return}

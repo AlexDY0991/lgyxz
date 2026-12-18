@@ -41,7 +41,7 @@ export function animate(u,pose,time,duration){
 export function setHero(p,refill=false){
  const old=p.mhp?p.hp/p.mhp:1
  p.stat=stats(p.data);p.hero=p.model=p.data.hero
- p.name=heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
+ p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
  p.book=[...(p.loan||active(p.data))]
 }

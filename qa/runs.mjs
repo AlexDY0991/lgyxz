@@ -14,8 +14,12 @@ export function play(hero,area,count=1,training=false){
  if(!training)for(let j=1;j<count;j++)all.push(w.join(createProfile((hero-1+j)%7+1,true)))
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
-  for(const p of all)go(p,{op:'travel',zone:id,training,bots:count-1})
-  if(!training&&count>1)go(p,{op:'launch'})
+  if(!training&&count>1){
+   // A party: the leader invites everyone, calls the dungeon, the rest confirm.
+   for(const q of all.slice(1)){go(p,{op:'party',act:'invite',id:q.id});go(q,{op:'party',act:'accept',party:p.party})}
+   go(p,{op:'travel',zone:id})
+   for(const q of all.slice(1))go(q,{op:'party',act:'ready'})
+  }else go(p,{op:'travel',zone:id,training,bots:count-1})
  }
  if(!normal)start(routes[area][0])
  let deaths=0,zPrev=0,gPrev='',logAt=0,done=false,time=0,summary={},changes=0,battle=0,checks=0

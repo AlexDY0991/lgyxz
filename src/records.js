@@ -1,17 +1,14 @@
-/** Persistent authoritative profiles for a private room host.
+/** Persistent characters and shared warehouses for the world host.
  * The reusable 192-bit login credential is never written to this database.
  * All affected account updates and victory receipts in a tick commit together.
  */
 import {DatabaseSync} from 'node:sqlite'
-import {createHash,randomInt} from 'node:crypto'
+import {createHash} from 'node:crypto'
 import {mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
-import {createProfile,gearAction} from './loot.js'
-import {readProfile} from './saves.js'
-const digits='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
-const generateRoom=()=>Array.from({length:6},()=>digits[randomInt(digits.length)]).join('')
+import {level} from './loot.js'
+import {readProfile,readBank} from './saves.js'
 export const digest=key=>createHash('sha256').update('thirteenth-chime:room:v3:'+key).digest('hex')
-export const userId=(key,trial)=>digest(key)+(trial?'.T':'.A')
 export class Records{
  constructor(file,now=Date.now){
   if(file!==':memory:')mkdirSync(dirname(file),{recursive:true,mode:0o700})
@@ -22,52 +19,56 @@ export class Records{
   PRAGMA foreign_keys=ON;
   PRAGMA synchronous=FULL;
   PRAGMA busy_timeout=4000;
-  CREATE TABLE IF NOT EXISTS player(
-    tag TEXT PRIMARY KEY, profile TEXT NOT NULL, updated INTEGER NOT NULL
+  CREATE TABLE IF NOT EXISTS hero(
+    owner TEXT NOT NULL, slot INTEGER NOT NULL, name TEXT NOT NULL, kind INTEGER NOT NULL,
+    profile TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY(owner,slot)
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS victory(
-    tag TEXT NOT NULL, run TEXT NOT NULL, result TEXT NOT NULL, recorded INTEGER NOT NULL,
-    PRIMARY KEY(tag,run),
-    FOREIGN KEY(tag) REFERENCES player(tag)
+  CREATE UNIQUE INDEX IF NOT EXISTS hero_name ON hero(name COLLATE NOCASE);
+  CREATE TABLE IF NOT EXISTS bank(owner TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER NOT NULL) STRICT;
+  CREATE TABLE IF NOT EXISTS receipt(
+    tag TEXT NOT NULL, run TEXT NOT NULL, result TEXT NOT NULL, recorded INTEGER NOT NULL, PRIMARY KEY(tag,run)
   ) STRICT;
-  CREATE TABLE IF NOT EXISTS party(
-    code TEXT PRIMARY KEY, trial INTEGER NOT NULL, last_active INTEGER NOT NULL
-  ) STRICT;
-  CREATE INDEX IF NOT EXISTS by_time ON party(last_active);
   `)
   const q=sql=>this.db.prepare(sql)
-  this.read=q('SELECT profile,updated FROM player WHERE tag = ?')
-  this.findParty=q('SELECT * FROM party WHERE code = ?')
-  this.newParty=q('INSERT INTO party VALUES(?,?,?)')
-  this.dropOld=q('DELETE FROM party WHERE last_active < ?')
-  this.updateParty=q('UPDATE party SET last_active = ? WHERE code = ?')
-  this.write=q('INSERT INTO player VALUES(?,?,?) ON CONFLICT(tag) DO UPDATE SET profile=excluded.profile, updated=excluded.updated')
-  this.gift=q('INSERT INTO victory VALUES(?,?,?,?) ON CONFLICT(tag,run) DO NOTHING')
-  this.prune()
+  this.gift=q('INSERT INTO receipt VALUES(?,?,?,?) ON CONFLICT(tag,run) DO NOTHING')
+  this.heroes=q('SELECT slot,name,kind,profile FROM hero WHERE owner = ? ORDER BY slot')
+  this.heroAt=q('SELECT profile FROM hero WHERE owner = ? AND slot = ?')
+  this.heroNamed=q('SELECT owner FROM hero WHERE name = ? COLLATE NOCASE')
+  this.heroPut=q('INSERT INTO hero VALUES(?,?,?,?,?,?) ON CONFLICT(owner,slot) DO UPDATE SET profile=excluded.profile, updated=excluded.updated')
+  this.heroDrop=q('DELETE FROM hero WHERE owner = ? AND slot = ?')
+  this.bankGet=q('SELECT data FROM bank WHERE owner = ?')
+  this.bankPut=q('INSERT INTO bank VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET data=excluded.data, updated=excluded.updated')
  }
- prune(){this.dropOld.run(this.now()-48*3600000)}
- make(trial){
-  let code
-  do{code=generateRoom()}while(this.findParty.get(code))
-  this.newParty.run(code,Number(trial),this.now())
-  return code
+ /** The characters of one account (owner = digest of its key). */
+ roster(owner){
+  return this.heroes.all(owner).map(r=>{
+   let lv=1,zone=1
+   try{const p=JSON.parse(r.profile);lv=level(p);zone=p.pos?.zone||1}catch{}
+   return {slot:r.slot,name:r.name,hero:r.kind,lv,zone}
+  })
  }
- exists(key){return !!(this.read.get(userId(key,false))||this.read.get(userId(key,true)))}
- load(tag,hero,trial){
-  const row=this.read.get(tag)
-  if(!row)return createProfile(hero,trial)
-  const p=readProfile(JSON.parse(row.profile))
-  if(p.trial!==trial)throw Error('Invalid mode')
-  if(hero!==p.hero)gearAction(p,{op:'hero',i:hero})
-  return p
+ nameTaken(name){return !!this.heroNamed.get(name)}
+ create(owner,slot,profile){
+  try{this.heroPut.run(owner,slot,profile.name,profile.hero,JSON.stringify(profile),this.now());return true}
+  catch{return false}
+ }
+ loadHero(owner,slot){
+  const row=this.heroAt.get(owner,slot)
+  return row?readProfile(JSON.parse(row.profile)):null
+ }
+ drop(owner,slot){this.heroDrop.run(owner,slot)}
+ loadBank(owner){
+  const row=this.bankGet.get(owner)
+  try{return readBank(row?JSON.parse(row.data):null)}catch{return readBank(null)}
  }
  commit(list){
   if(!list.length)return true
   const now=this.now()
   this.db.exec('BEGIN IMMEDIATE')
   try{
-   for(const {tag,profile,receipts=[]} of list){
-    this.write.run(tag,JSON.stringify(profile),now)
+   for(const {tag,owner,slot,profile,bank,receipts=[]} of list){
+    this.heroPut.run(owner,slot,profile.name,profile.hero,JSON.stringify(profile),now)
+    if(bank)this.bankPut.run(owner,JSON.stringify(bank),now)
     for(const r of receipts){
      if(this.gift.run(tag,r.run,JSON.stringify(r.result),now).changes!==1){
       this.db.exec('ROLLBACK')

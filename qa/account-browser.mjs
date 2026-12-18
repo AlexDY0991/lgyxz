@@ -15,13 +15,14 @@ const browser=await launch()
 const shots=process.argv.includes('--shots')?path.resolve(process.argv[process.argv.indexOf('--shots')+1]||'.'):null
 const cred=page=>page.evaluate(()=>JSON.parse(localStorage.getItem('longge.chimes.v3.credential')))
 async function open(){
- const c=await execGame(browser,host.url+'/#lobby',1280,760)
+ const c=await execGame(browser,host.url+'/',1280,760)
  c.page.on('websocket',ws=>ws.on('framereceived',({payload})=>{
   const m=JSON.parse(payload.toString())
   if(m.type==='error')c.error=m.text
   if(m.type==='frame')c.frame=m.frame
  }))
- // Without an account the lobby link opens the sign-in dialog first.
+ // Without an account the home screen offers only sign-in.
+ await c.press('Enter')
  await c.page.waitForSelector('#acct-name')
  return c
 }
@@ -37,8 +38,13 @@ try{
  await snap(a,'acct-2-home')
  const key=await cred(a.page)
  assert.match(key,/^LG-/)
- await a.press('Enter');await a.wait(500)   // 踏上旅程 → hero choice
- await a.press('Enter')                     // confirm hero
+ await a.press('Enter');await a.wait(700)   // 进入游戏 → empty character list
+ await a.press('Enter');await a.wait(400)   // create → class choice
+ await a.press('Enter')                     // pick the class → name it
+ await a.page.fill('#hero-name','铁拳龙哥');await a.press('Enter')
+ await a.page.waitForFunction(()=>document.getElementById('veil').hidden)
+ await snap(a,'acct-2b-roster')
+ await a.press('Enter')                     // enter the world
  await until(()=>a.frame?.me,'A enters the game',15000)
  const hero=a.frame.me.name
  await a.ctx.close()
@@ -51,9 +57,9 @@ try{
  await b.page.fill('#acct-pass','chime13');await b.page.click('#accept')
  await signedIn(b.page)
  assert.equal(await cred(b.page),key,'same credential after login')
- await b.press('Enter');await b.wait(500);await b.press('Enter')
+ await b.press('Enter');await b.wait(700);await b.press('Enter')   // list → same character
  await until(()=>b.frame?.me,'B enters the game',15000)
- assert.equal(b.frame.me.name,hero)
+ assert.equal(b.frame.me.name,hero);assert.equal(hero,'铁拳龙哥')
  assert.ok(!b.error,b.error)
  await snap(b,'acct-3-in-game')
 

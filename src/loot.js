@@ -78,8 +78,8 @@ export function stats(p){
  }
  return {lv,power,hp:Math.round(hp),crit:bonus[0],haste:bonus[1],pace:bonus[2],heal:bonus[3],gear,reach:h.reach}
 }
-export function createProfile(hero=1,trial=false){
- const p={version:3,v:1,hero,trial,
+export function createProfile(hero=1,trial=false,name=''){
+ const p={version:4,v:1,hero,trial,name,
   xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
   curve:2,counts:{},wish:['GA02','GB05'],pity:[0,0],relicPity:[0,0],up:[0,0,0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
   books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],chests:[],seen:[],journal:[],pos:{zone:1,x:286,y:440},best:{},flags:{},duration:0}
@@ -142,6 +142,44 @@ export function addItem(p,rank,slot,key=null,rng=Math.random,lv=MAX_LEVEL){
  p.bag.push(t);touch(p)
  return t
 }
+/** The account warehouse, shared by all its characters. Pieces get a new
+ * id on each side so the two numbering schemes never collide. */
+export function bankAction(p,bank,c){
+ if(!bank)return
+ const BANK=90
+ let result=''
+ switch(c.op){
+ case 'deposit':{
+  const t=findItem(p,c.uid)
+  if(!t)return
+  const why=protectedBy(p,t)
+  if(why)return why
+  if(bank.items.length>=BANK)return '仓库已满'
+  p.bag=p.bag.filter(a=>a!==t)
+  const {page,...rest}=t
+  bank.items.push({...rest,uid:++bank.serial})
+  result='存入仓库 · '+gearName(t);break
+ }
+ case 'withdraw':{
+  const t=bank.items.find(a=>a.uid===c.uid)
+  if(!t)return
+  if(bagFull(p))return '背包已满'
+  bank.items=bank.items.filter(a=>a!==t)
+  p.bag.push({...t,uid:++p.serial,page:0})
+  result='取出 · '+gearName(t);break
+ }
+ case 'bankGold':{
+  const n=Math.trunc(Number(c.amount))
+  if(!Number.isSafeInteger(n)||!n)return
+  if(n>0){if(p.gold<n)return '金币不足';p.gold-=n;bank.gold+=n;result='存入 '+n+' 金'}
+  else{if(bank.gold<-n)return '仓库金币不足';bank.gold+=n;p.gold-=n;result='取出 '+(-n)+' 金'}
+  break
+ }
+ default:return
+ }
+ bank.v=(bank.v||0)+1;touch(p)
+ return result
+}
 export function legal(p,n,ids,training=false){
  if(!Array.isArray(ids)||ids.length!==4||new Set(ids).size!==4)return false
  const home=ownSkills(n)
@@ -168,9 +206,6 @@ export function gearAction(p,c){
  const i=c.i,t=findItem(p,c.uid),valid=Number.isInteger(i)
  let result=''
  switch(c.op){
- case 'hero':
-  if(!valid||i<1||i>7||p.hero===i)return
-  p.hero=i;result='换成了'+heroes[i-1].name;break
  case 'book':
   if(!legal(p,p.hero,c.ids))return '保留一招本职普通技能，终极技放在末格'
   p.books[p.hero-1]=c.ids.slice();result='已装配新招式';break
@@ -195,10 +230,10 @@ export function gearAction(p,c){
   if(!t||t.rank===4)return
   t.lock=!t.lock;result=t.lock?'已上锁':'已解锁';break
  case 'store':{
-  if(!t)return
-  const page=t.page===0?1:0
-  if(p.bag.filter(g=>g.page===page).length>=[36,90][page])return page?'仓库已满':'背包已满'
-  t.page=page;result=page?'存入仓库':'取入背包';break
+  // Collect a piece from the overflow shelf into the backpack.
+  if(!t||t.page!==2)return
+  if(bagFull(p))return '背包已满'
+  t.page=0;result='取入背包';break
  }
  case 'dismantle':
   if(!t)return

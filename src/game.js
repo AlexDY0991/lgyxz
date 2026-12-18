@@ -1,5 +1,5 @@
 import { Journey } from './journey.js'
-import { level,createProfile,touch,gearAction,legal,active } from './loot.js'
+import { level,createProfile,touch,gearAction,legal,active,bankAction } from './loot.js'
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S } from './core.js'
@@ -47,7 +47,9 @@ export class Game {
  constructor({rng=Math.random,now=Date.now,online=false,paid,tag=''}={}){
   this.frame=0;this.rng=rng;this.now=now;this.online=online;this.paid=paid
   this.tag=tag;this.next=0;this.people=new Map();this.commons=new Map()
-  this.scenes=new Set();this.prep=null;this.time=0
+  this.scenes=new Set();this.time=0
+  // One shared world online: many heroes, grouped into parties of up to 7.
+  this.capacity=online?80:7;this.parties=new Map()
  }
  alloc(){return ++this.next}
  scene(id,run){
@@ -58,10 +60,10 @@ export class Game {
   return g
  }
  join(profile,name=''){
-  if(this.people.size>=7)throw Error('同行人数已满')
+  if(this.people.size>=this.capacity)throw Error('服务器人数已满，请稍后再试')
   let q=player(this.alloc(),profile)
   this.people.set(q.id,q)
-  q.alias=String(name).slice(0,14);q.savedAt=this.time
+  q.alias=String(name||profile.name||'').slice(0,14);q.savedAt=this.time
   const home=profile.pos?.zone
   const place=[1,2,8,5,16,17,18,19,...layers].includes(home)?home:1
   this.scene(place).enter(q,profile.pos)
@@ -73,15 +75,94 @@ export class Game {
   this.withdraw(p)
  }
  withdraw(p){
-  const c=this.prep
+  const c=this.partyOf(p)?.prep
   if(!c)return
   c.ready=c.ready.filter(id=>id!==p.id)
-  if(!c.ready.length)this.prep=null
-  else if(c.host===p.id)c.host=c.ready[0]
+  if(c.host===p.id||!c.ready.length)this.partyOf(p).prep=null
+ }
+ /* Parties. A party is {id, leader, members:[player ids], prep}; invitations
+  * wait on the invited player (p.invites) until answered or for a minute. */
+ partyOf(p){return p.party?this.parties.get(p.party):null}
+ mates(p){const t=this.partyOf(p);return t?t.members.map(id=>this.people.get(id)).filter(Boolean):[p]}
+ tell(p,text,icon=''){p.scene?.note(p,text,icon)}
+ partyOp(p,c){
+  const t=this.partyOf(p),now=this.time
+  const say=(q,text)=>this.tell(q,text,'g13')
+  const all=(party,text)=>{for(const q of this.mates(this.people.get(party.leader)))say(q,text)}
+  switch(c.act){
+  case 'create':
+   if(t)return say(p,'你已经在队伍里')
+   this.makeParty(p);return say(p,'已创建队伍 · 按 P 邀请好友')
+  case 'invite':{
+   const name=typeof c.name==='string'?c.name.trim().slice(0,16):''
+   const q=[...this.people.values()].find(v=>!v.bot&&(v.id===c.id||name&&(v.alias===name||v.data.name===name)))
+   if(!q||q===p)return say(p,name?'找不到在线的「'+name+'」':'找不到这位玩家')
+   if(q.party)return say(p,q.alias+' 已经在别的队伍里')
+   const party=t||this.makeParty(p)
+   if(party.leader!==p.id)return say(p,'只有队长可以邀请')
+   if(party.members.length>=7)return say(p,'队伍已满 7 人')
+   q.invites=(q.invites||[]).filter(v=>v.party!==party.id&&now-v.at<60)
+   q.invites.push({party:party.id,from:p.alias||p.name,at:now})
+   say(q,(p.alias||p.name)+' 邀请你加入队伍 · 按 P 查看')
+   return say(p,'已邀请 '+(q.alias||q.name))
+  }
+  case 'accept':{
+   const inv=(p.invites||[]).find(v=>v.party===c.party&&now-v.at<60),party=inv&&this.parties.get(inv.party)
+   p.invites=(p.invites||[]).filter(v=>v!==inv)
+   if(!party)return say(p,'邀请已过期')
+   if(t)this.leaveParty(p)
+   if(party.members.length>=7)return say(p,'队伍已满')
+   party.members.push(p.id);p.party=party.id
+   return all(party,(p.alias||p.name)+' 加入了队伍')
+  }
+  case 'decline':
+   p.invites=(p.invites||[]).filter(v=>v.party!==c.party);return
+  case 'leave':
+   if(t){this.leaveParty(p);say(p,'已离开队伍')}
+   return
+  case 'kick':{
+   if(!t||t.leader!==p.id||c.id===p.id)return
+   const q=this.people.get(c.id)
+   if(!q||q.party!==t.id)return
+   this.leaveParty(q);say(q,'你被移出了队伍');return all(t,(q.alias||q.name)+' 离开了队伍')
+  }
+  case 'lead':{
+   if(!t||t.leader!==p.id||!t.members.includes(c.id))return
+   t.leader=c.id;t.prep=null
+   return all(t,(this.people.get(c.id)?.alias||'')+' 成为了队长')
+  }
+  case 'ready':{
+   const prep=t?.prep
+   if(!prep||prep.ready.includes(p.id))return
+   if(p.scene.z.dungeon&&!p.scene.clear)return say(p,'先离开当前副本')
+   prep.ready.push(p.id)
+   if(prep.ready.length>=t.members.filter(id=>!this.people.get(id)?.disconnected).length)this.launch(this.people.get(t.leader))
+   return
+  }
+  }
+ }
+ makeParty(p){
+  const party={id:this.alloc(),leader:p.id,members:[p.id],prep:null}
+  this.parties.set(party.id,party);p.party=party.id;p.invites=[]
+  return party
+ }
+ leaveParty(p){
+  const t=this.partyOf(p)
+  if(!t)return
+  this.withdraw(p)
+  t.members=t.members.filter(id=>id!==p.id);p.party=0
+  if(!t.members.length){this.parties.delete(t.id);return}
+  if(t.leader===p.id){t.leader=t.members[0];t.prep=null}
+  if(t.members.length===1){
+   const q=this.people.get(t.members[0])
+   if(q){q.party=0;this.tell(q,'队伍已解散')}
+   this.parties.delete(t.id)
+  }
  }
  resume(p){p.disconnected=false;p.expires=null;p.input={};p.invuln=p.scene.t+1.6}
  remove(p){
   this.savePosition(p)
+  this.leaveParty(p)
   this.people.delete(p.id)
   this.detach(p)
  }
@@ -118,7 +199,10 @@ export class Game {
   if(level(p.data)<need)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
-  if(!z.party){this.begin([p],id,false);return}
+  const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1
+  // Solo dungeons can still be run together: a party leader calls the party.
+  if(!z.party&&(training==='solo'||crew<2||!this.online)){this.begin([p],id,false);return}
+  if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
    const others=[],n=Math.round(limited(bots,1,6,2))
    for(let i of [5,2,1,4,3,6,7]){
@@ -128,23 +212,23 @@ export class Game {
    this.begin([p,...others],id,true)
    return
   }
-  if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人房间')
-  if(this.prep&&this.prep.id!==id)return g.note(p,'先完成已有的集结')
-  if(!this.prep)this.prep={id,until:this.time+prepLimit,ready:[],host:p.id}
-  if(this.prep.ready.includes(p.id))return
-  this.prep.ready.push(p.id)
-  for(let q of this.people.values()){
+  if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人组队')
+  if(!party||party.members.length<2)return g.note(p,'团队副本需要先组队 · 按 P 创建队伍')
+  if(party.leader!==p.id)return g.note(p,'由队长发起召集')
+  if(party.prep&&party.prep.id!==id)return g.note(p,'先完成已有的召集')
+  if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id}
+  for(const q of this.mates(p)){
    if(q===p||q.disconnected)continue
-   q.scene.note(q,p.name+' 已就绪 · P 查看'+z.place,'g13')
+   q.scene.note(q,(p.alias||p.name)+' 召集队伍前往'+z.place+' · 按 P 确认','g13')
   }
  }
  launch(p){
-  const prep=this.prep
-  if(!prep)return
-  if(prep.host!==p.id&&this.people.get(prep.host)&&!this.people.get(prep.host).disconnected)return
-  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&level(q.data)>=20)
-  if(team.length<2){p.scene.note(p,'至少两名满级玩家就绪后出发');return}
-  this.prep=null
+  const party=p&&this.partyOf(p),prep=party?.prep
+  if(!prep||prep.host!==p.id)return
+  const z=zones[prep.id],need=levels[z.region],least=z.party?2:1
+  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&level(q.data)>=need)
+  if(team.length<least){p.scene.note(p,'至少两名 '+need+' 级队员确认后才能出发');return}
+  party.prep=null
   this.begin(team,prep.id,false)
  }
  begin(members,id,training){
@@ -167,14 +251,10 @@ export class Game {
   }
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
-  if(c.op==='hero'&&g.z.dungeon&&!g.clear){
-   g.note(p,'回到公共区域后可换英雄');return
+  if(['deposit','withdraw','bankGold'].includes(c.op)){
+   if(!g.z.service?.bank&&g.z.id!==8)return g.note(p,'仓库在云冠港')
+   const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
   }
-  if(c.op==='loan'){
-   if(g.z.id!==8||!legal(p.data,p.hero,c.ids,true))return
-   p.loan=[...c.ids];setHero(p);g.note(p,'试招生效，离港自动还原');return
-  }
-  if(c.op==='endLoan'){p.loan=null;setHero(p);g.note(p,'已结束试招');return}
   let before=p.data.v,prev=p.hero
   const result=gearAction(p.data,c)
   if(result)g.note(p,result)
@@ -212,11 +292,8 @@ export class Game {
    this.travel(p,c.zone,c.training,c.bots);p.canTravel=this.time+.3;return
   }
   if(c.op==='launch'){this.launch(p);return}
-  if(c.op==='unready'&&this.prep){
-   this.prep.ready=this.prep.ready.filter(x=>x!==p.id)
-   if(this.prep.host===p.id)this.prep=null
-   return
-  }
+  if(c.op==='party'){this.partyOp(p,c);return}
+  if(c.op==='unready'){this.withdraw(p);return}
   if(c.op==='retry'&&g.run&&g.clear){
    this.travel(p,g.run.origin,g.run.training,g.run.size-1);return
   }
@@ -258,11 +335,13 @@ export class Game {
  }
  tick(dt=frameDt){
   this.frame++;this.time+=dt
-  if(this.prep&&this.time>this.prep.until){
-   const host=this.people.get(this.prep.host)
-   if(this.prep.ready.length>=2&&host)this.launch(host)
-   else if(host)host.scene.note(host,'集结结束 · 等到两位玩家再试')
-   this.prep=null
+  for(const party of this.parties.values()){
+   const prep=party.prep
+   if(!prep||this.time<=prep.until)continue
+   const host=this.people.get(prep.host)
+   if(prep.ready.length>=(zones[prep.id].party?2:1)&&host)this.launch(host)
+   else if(host)host.scene.note(host,'召集结束 · 至少两人确认才能出发')
+   party.prep=null
   }
   for(const p of this.people.values()){
    if(p.disconnected&&this.time>=p.expires)this.remove(p)
@@ -285,20 +364,23 @@ export class Game {
    lock:p.lock,target:p.target,insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:null})
-  const peers=[...this.people.values()].concat(g.players.filter(q=>q.bot)).map(q=>({
+  const party=this.partyOf(p)
+  const peers=this.mates(p).concat(g.players.filter(q=>q.bot)).map(q=>({
    id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,
-   hp:Math.ceil(q.hp),mhp:q.mhp,away:q.disconnected,ttl:Math.max(0,Math.ceil(q.expires-this.time))||0,wish:q.data.wish
+   hp:Math.ceil(q.hp),mhp:q.mhp,away:q.disconnected,ttl:Math.max(0,Math.ceil(q.expires-this.time))||0,lead:party?.leader===q.id
   }))
   const message=p.mail.splice(0)
-  const prep=this.prep
+  const prep=party?.prep
+  p.invites=(p.invites||[]).filter(v=>this.time-v.at<60&&this.parties.has(v.party))
   const events=g.fxQueue.filter(f=>!f.personal||f.source===p.id)
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:g.fields,threats:g.threats,rescues:g.rescues,
    clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
+   party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
-   ...includeData?{data:p.data}:{}}
+   ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }
 }
 

@@ -52,7 +52,6 @@ export class Controls extends Social {
    if(basic.includes(code)){this.skill(4+basic.indexOf(code));return}
    if(code==='KeyF'){this.send({op:'use'});return}
    if(code==='KeyG'){this.track();return}
-   if(code==='KeyC'){this.ui.changeHero();return}
    if(code==='KeyX'||(code==='KeyS'&&this.settings.control==='mouse')){this.release();this.send({op:'stop'});return}
    if(this.settings.control==='mouse'&&code==='KeyA'){this.send({op:'attack'});return}
    if(inputSet.has(code))this.input(true)

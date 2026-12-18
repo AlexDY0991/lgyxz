@@ -8,14 +8,15 @@ const BUFFER=.1
 const movers=new Set(['H01E','H02E','H03E','H03R','H06E','F02','B01'])
 const ramp=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 export class Wire extends Controls {
- connect(hero,retry=false){
-  const c=this.connection
-  if(!c)return
+ /** Open the world connection: log in, receive the account's characters,
+  * then enter with one of them. A dropped link resumes the same character. */
+ connect(retry=false){
+  const key=this.vault.get('credential')
+  if(!key)return this.account()
   if(!retry){
    this.ui.present('loading')
-   this.wantedZone=zones[1];this.playTime=0;this.room='';this.online=true
+   this.wantedZone=null;this.playTime=0;this.online=true;this.inWorld=false
    this.started=performance.now();this.rejoining=false;this.seq=0
-   c.hero=hero
   }
   if(!this.online)return
   const ws=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/chime')
@@ -24,23 +25,27 @@ export class Wire extends Controls {
   ws.onopen=()=>{
    if(!this.online||ws!==this.ws)return ws.close()
    this.pingTime=performance.now()
-   ws.send(JSON.stringify({op:'hello',version:3,...c,...(retry?{resume:true}:{})}))
+   ws.send(JSON.stringify({op:'hello',version:4,key,...(retry&&this.inWorld?{resume:true}:{})}))
   }
   ws.onmessage=e=>{
    if(ws!==this.ws||!this.online)return
    let m
    try{m=JSON.parse(e.data)}catch{return}
-   if(m.type==='welcome'){
-    this.latency=Math.floor(performance.now()-this.pingTime);this.pings=[]
-    this.room=c.room=m.room
-    this.roomBase=m.base||''
-    c.restore=false;accepted=true;this.rejoining=false
-    this.invitation=null;this.seq=0
-    if(this.latency<1)this.latency=1
-    clearTimeout(timer)
-    this.vault.put('last',{hero:c.hero,nick:c.nick,trial:c.trial})
-    this.vault.put('credential',c.key)
-    this.justJoined=retry?'已重新连接  ·  '+m.room:'房间 '+m.room+'   ·   按 P 邀请队友'
+   if(m.type==='roster'){
+    accepted=true;clearTimeout(timer)
+    const wasIn=this.inWorld
+    this.rejoining=false;this.inWorld=false;this.seq=0
+    if(wasIn){this.leaveWorld();if(retry)this.ui.notice('连接中断，角色已安全保存')}
+    this.showRoster(m.list,m.made)
+   }else if(m.type==='lobby'){
+    if(this.modal)this.say(m.text);else this.ui.notice(m.text)
+    if(!this.inWorld&&this.ui.screen==='loading')this.showRoster(this.roster||[])
+   }else if(m.type==='welcome'){
+    accepted=true;clearTimeout(timer)
+    this.latency=Math.max(1,Math.floor(performance.now()-this.pingTime));this.pings=[]
+    this.roomBase=m.base||'';this.rejoining=false;this.inWorld=true;this.seq=0
+    this.justJoined=m.resumed?'已重新连接':'欢迎，'+m.name+'   ·   按 P 组队，按 O 加好友'
+    if(this.modal)this.closeModal()
     if(location.hash)history.replaceState(null,'',location.pathname+location.search)
    }else if(m.type==='frame'){
     this.receive(m.frame)
@@ -55,7 +60,7 @@ export class Wire extends Controls {
    else if(this.social(m)){}
    else if(m.type==='error'){
     this.home()
-    this.error(m.text||'房间暂时无法加入，请检查房间码与模式。')
+    this.error(m.text||'暂时无法进入游戏，请稍后再试。')
    }
   }
   ws.onerror=()=>{}
@@ -65,21 +70,24 @@ export class Wire extends Controls {
    if(!accepted&&!retry){
     this.home();this.error('连接失败，请确认你打开的是游戏服务器提供的页面。');return
    }
+   if(!this.inWorld){this.home();this.ui.notice('与服务器的连接已断开');return}
    if(!this.rejoining){this.cutAt=performance.now();this.rejoining=true;this.release()}
    if(performance.now()-this.cutAt>58000){
-    this.home();this.error('超过重连期限，已返回标题。重新进房会读取上次保存的进度。');return
+    this.home();this.error('超过重连期限，已返回标题。重新进入会读取上次保存的进度。');return
    }
-   this.resumeTimer=setTimeout(()=>this.connect(hero,true),Math.min(4000,680+this.seq++*490))
+   this.resumeTimer=setTimeout(()=>this.connect(true),Math.min(4000,680+this.seq++*490))
   }
  }
  closeConnection(){
-  this.online=false;this.rejoining=false
+  this.online=false;this.rejoining=false;this.inWorld=false
   clearTimeout(this.resumeTimer)
   const ws=this.ws
   if(ws?.readyState===1){ws.send(JSON.stringify({op:'leave'}));ws.close(1000,'leave')}
   else if(ws?.readyState===0)ws.close()
-  this.ws=null;this.room='';this.roomBase=null
+  this.ws=null;this.roomBase=null
  }
+ /** Raw lobby message (character list operations) on the open socket. */
+ lobbySend(c){if(this.ws?.readyState===1)this.ws.send(JSON.stringify(c))}
  send(c){
   if(this.online){
    // The server rolls from where it last heard we were: wait there for it

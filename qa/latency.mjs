@@ -7,7 +7,7 @@
 import net from 'node:net'
 import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
-import {execGame,launch} from './browser.mjs'
+import {execGame,launch,enterOnline} from './browser.mjs'
 import {until} from './rooms.mjs'
 
 const LAG=Number(process.env.LAG||250),JITTER=Number(process.env.JITTER||40)
@@ -32,25 +32,14 @@ async function player(name,hash){
  // Low quality so the software renderer here keeps a usable frame rate.
  const low=()=>{if(!localStorage.getItem('longge.chimes.v3.config'))localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'low',motion:false,zoom:352}))}
  const c=await execGame(browser,base+'/?qa'+(legacy?'&legacy':'')+hash,960,560,low)
- c.page.on('websocket',ws=>ws.on('framereceived',({payload})=>{const m=JSON.parse(payload.toString());if(m.type==='welcome')c.room=m.room}))
- await c.page.waitForSelector('#acct-name',{timeout:20000})
- await c.page.fill('#acct-name',name);await c.page.fill('#acct-pass','secret1');await c.page.click('#acct-new')
- if(hash.includes('join')){await c.page.waitForSelector('#room');await c.page.click('#accept')}
- else{
-  await c.page.waitForFunction(()=>document.getElementById('veil').hidden)
-  // The home menu can still be settling on a slow machine: press until it moves on.
-  for(let i=0;i<8&&await c.page.evaluate(()=>qaGame.ui.screen==='home');i++)await c.press('Enter')
- }
- await c.page.waitForFunction(()=>globalThis.qaGame?.ui.screen==='choose',null,{timeout:30000}).catch(async e=>{console.log(name,await c.page.evaluate(()=>[qaGame?.ui.screen,qaGame?.ui.panel,document.getElementById('veil').hidden,document.getElementById('dialog').innerText.slice(0,200)]));throw e});await c.wait(300);await c.press('Enter')
+ await enterOnline(c,name,name+'侠',1)
  await c.page.waitForFunction(()=>globalThis.qaGame?.frame?.me&&globalThis.qaGame.ui.screen==='play',null,{timeout:30000})
  await c.wait(1500)
  return c
 }
 const stats=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return {mean:m,sd:Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}}
 try{
- const a=await player('阿甲','#lobby'),room=a.room
- const b=await player('阿乙','#join=adventure-'+room)
- await until(()=>b.room===room,'same room',5000)
+ const a=await player('阿甲',''),b=await player('阿乙','')
  await a.page.evaluate(()=>{qaGame.qa.length=0})
  await b.page.evaluate(()=>{qaGame.qa.length=0})
  const t0=await a.page.evaluate(()=>performance.now())

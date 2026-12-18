@@ -1,6 +1,7 @@
-import {Vault,readProfile,createSecret,codeRE,secretRE,defaults,saveName} from './saves.js'
-import {level} from './loot.js'
+import {Vault,readProfile,createSecret,secretRE,defaults,nameRE,cleanHeroName,MAX_HEROES} from './saves.js'
+import {level,createProfile} from './loot.js'
 import {heroes} from './core.js'
+import {zones} from './world.js'
 import {Bells} from './sound.js'
 
 const $=id=>document.getElementById(id)
@@ -19,13 +20,11 @@ export class Door {
   this.vault=new Vault()
   this.settings=this.vault.settings;this.bells=new Bells()
   this.modal=false;this.online=false;this.latency=0;this.playTime=0
-  this.invitation=location.hash.slice(1).match(/^join=(adventure|trial)-([0-9A-Z]{6})$/)
   this.local=location.protocol==='file:'
   // Served by a room host: everything goes through a registered account.
   this.net=!this.local&&!globalThis.CATALOG_PREVIEW
   this.who=this.vault.get('account')
  }
- saved(t=false){return this.vault.profiles[Number(t)]}
  cue(id){this.bells.cue(id)}
  sound(){this.setting('sound',!this.settings.sound)}
  setting(id,value){
@@ -68,42 +67,57 @@ export class Door {
   this.modal=false;$('veil').hidden=true;$('dialog').innerHTML=''
   this.ui.canvas.focus({preventScroll:true})
  }
- lobby(){
-  if(globalThis.CATALOG_PREVIEW){
-   this.dialog('网页审查版','<p>这里可体验单机冒险、满级试炼和随行演练。好友联机需要所有人访问同一个独立游戏服务器。</p><p>请在完整工程中运行启动脚本，或查看服务端源码和部署说明。</p><a class="btn go" href="/#code/README.md" target="_blank" rel="noopener">查看联机说明</a>')
-   return
+ /** The account's characters: from the server when online, else this browser. */
+ openRoster(){
+  if(this.net){
+   if(!this.who)return this.account()
+   if(this.ws?.readyState===1&&!this.inWorld)return this.lobbySend({op:'roster'})
+   return this.connect()
   }
-  if(this.local){
-   this.dialog('好友联机','<p>单文件版支持离线冒险与随行演练。真人组队需要连接游戏房主。</p><p>本机开房请先运行完整工程内的「启动游戏.command」。也可以在浏览器里直接打开朋友的邀请链接。</p><a class="btn go" href="http://127.0.0.1:43971/#lobby" target="_blank" rel="noopener">打开本机联机入口</a><p>本地单人存档与联机进度分开保存。</p>')
-   return
-  }
-  if(!this.who)return this.account()
-  this.joinRoom()
+  this.showRoster(this.vault.roster())
  }
- /** Start or continue the account's adventure in a fresh room of one's own. */
- startJourney(room=''){
-  if(!this.who)return this.account()
-  const key=this.vault.get('credential')
-  if(!key)return this.account()
-  this.connection={room,trial:false,nick:this.who.slice(0,9),key,restore:false}
+ showRoster(list,made){
+  this.roster=list
   if(this.modal)this.closeModal()
-  if(this.world)this.home()
-  const last=this.vault.get('last')
-  // Continuing goes straight in with the last hero; a new start or a joined
-  // room still shows the hero choice.
-  if(!room&&last?.hero>=1&&last.hero<=7)this.connect(last.hero)
-  else this.ui.choose(false,true)
+  this.ui.rosterScreen(list,made)
  }
- joinRoom(){
-  if(!this.who)return this.account()
-  const code=this.invitation?.[2]||''
-  this.dialog('加入好友','<p>输入好友给你的六位房间码，或直接打开好友发来的邀请链接。每个房间最多七人。</p>'+
-   '<label>房间码<input id="room" autocomplete="off" placeholder="六位房间码" maxlength="6" autocapitalize="characters" spellcheck="false"></label>',()=>{
-    const room=$('room').value.trim().toUpperCase()
-    if(!codeRE.test(room))return this.say('房间码应为六位大写字母或数字。')
-    this.startJourney(room)
-   },'选择英雄')
-  $('room').value=code
+ /** Pick a class on the choose screen, then name the character here. */
+ nameHero(hero){
+  this.dialog('为你的'+heroes[hero-1].name+'取名','<p>名字就是你在世界里的身份：2–8 个汉字、字母或数字，创建后不能更改。职业创建后也不能更换，想玩别的职业请再建一个角色（每个账号最多 '+MAX_HEROES+' 个，仓库互通）。</p>'+
+   '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
+    const name=cleanHeroName($('hero-name').value)
+    if(!nameRE.test(name))return this.say('名字需要 2–8 个汉字、字母或数字。')
+    if(this.net)return this.lobbySend({op:'create',hero,name})
+    const v=this.vault,slot=v.heroes.findIndex(p=>!p)
+    if(slot<0||slot>=MAX_HEROES)return this.say('最多 '+MAX_HEROES+' 个角色。')
+    if(v.heroes.some(p=>p&&p.name.toLowerCase()===name.toLowerCase()))return this.say('已经有叫「'+name+'」的角色了。')
+    if(!v.saveHero(slot,createProfile(hero,false,name)))return this.say('浏览器无法保存，请检查存储空间。')
+    this.showRoster(v.roster(),slot)
+   },'创建角色')
+ }
+ removeHero(row){
+  if(!row)return
+  this.dialog('删除角色','<p>删除后「'+row.name+'」的等级、背包与装备都会消失，无法恢复。仓库里的东西会保留。</p><label>输入角色名确认<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false"></label>',()=>{
+   const name=cleanHeroName($('hero-name').value)
+   if(name!==row.name)return this.say('请输入完整的角色名。')
+   if(this.net)return this.lobbySend({op:'remove',slot:row.slot,name})
+   this.vault.dropHero(row.slot);this.showRoster(this.vault.roster())
+  },'永久删除')
+ }
+ play(row){
+  if(!row)return
+  if(this.net){this.wantedZone=null;this.ui.present('loading');this.lobbySend({op:'play',slot:row.slot});return}
+  this.enter(row.slot)
+ }
+ /** Esc menu: save and go back to the character list. */
+ toRoster(){
+  const f=this.ui.frame
+  const go=()=>{
+   if(this.online){this.ui.close();this.send({op:'unplay'});return}
+   this.persist(true);this.leaveWorld();this.showRoster(this.vault.roster())
+  }
+  if(f&&zones[f.zone].dungeon&&!f.clear)this.ui.ask('返回角色选择？','会保存进度，但这次副本会中断。',go,'返回角色选择')
+  else go()
  }
  setAccount(name,key){
   this.who=name||null
@@ -112,7 +126,6 @@ export class Door {
  }
  afterLogin(text){
   this.closeModal()
-  if(this.invitation)this.joinRoom()
   this.ui.notice(text)
  }
  async post(body){
@@ -203,21 +216,8 @@ export class Door {
    if(await copy(a.value))this.say('已复制个人密钥，请妥善保管。')
    else{a.type='text';a.focus();a.select();this.say('请用系统复制快捷键保存密钥。')}
   },'复制密钥')
-  $('secret').value=this.connection.key
+  $('secret').value=this.vault.get('credential')||''
   $('reveal').onclick=()=>{$('secret').type=$('secret').type==='text'?'password':'text'}
- }
- invite(){
-  const c=this.connection,hash='#join='+(c.trial?'trial':'adventure')+'-'+this.room
-  const url=(this.roomBase||location.origin)+'/'+hash
-  const loop=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&!this.roomBase
-  this.dialog('邀请队友','<p id="what"></p><label>邀请地址<input id="invite-link" class="key" readonly></label><p id="sharemsg"></p>',async()=>{
-   let a=$('invite-link')
-   if(await copy(a.value))this.say('邀请链接已复制。')
-   else{a.focus();a.select();this.say('请用系统复制快捷键复制地址。')}
-  },'复制地址')
-  $('what').textContent=(c.trial?'满级试炼':'冒险')+'房间  '+this.room+'。在同一台服务器上打开链接，或选择相同模式并输入房间码。'
-  $('invite-link').value=url
-  $('sharemsg').textContent=loop?'现在仅限本机。和朋友在同一网络玩，请从完整工程运行局域网启动脚本，使用它给出的地址。':'链接只包含房间码。每位玩家从自己的浏览器进入并选人。'
  }
  exportSave(){
   if(!this.actor)return
@@ -225,31 +225,34 @@ export class Door {
   this.exportObject(this.actor.data)
   this.ui.notice('已请求下载存档 · 更换浏览器前请保存文件')
  }
- exportObject(p){download(p,'龙哥英雄传-'+saveName(p.trial)+'-'+heroes[p.hero-1].name+'-'+isoDate()+'.json')}
+ exportObject(p){download(p,'龙哥英雄传-'+p.name+'-'+heroes[p.hero-1].name+'-'+isoDate()+'.json')}
  manage(){
-  const p=this.saved(false),q=this.saved(true)
-  const line=t=>t?heroes[t.hero-1].name+' · '+level(t)+' 级':'尚未开始'
-  this.dialog('本地存档','<p>游戏自动保存到当前浏览器。移动单文件、换浏览器或清理网站数据前，请导出存档。联机进度使用独立密钥。</p>'+
-   '<div class="rows"><button type="button" id="saveA">导出冒险</button><button type="button" id="saveB">导出试炼</button></div>'+
-   '<p id="save-info"></p><label>导入本地存档<input id="import" type="file" accept=".json,application/json"></label>',async()=>{
+  const v=this.vault,list=v.heroes.map((p,i)=>p&&{p,i}).filter(Boolean)
+  this.dialog('本地存档','<p>单机角色自动保存在当前浏览器。换浏览器或清理网站数据前，请逐个导出角色。</p><div class="rows" id="exports"></div>'+
+   '<label>导入角色<input id="import" type="file" accept=".json,application/json"></label>',async()=>{
     try{
      const file=$('import').files[0]
      if(!file||file.size>12e6)return this.say('请选择导出的 JSON 存档文件。')
      const p=readProfile(JSON.parse(await file.text()))
-     const title=saveName(p.trial)+'  '+heroes[p.hero-1].name+'   '+level(p)+' 级'
+     if(p.trial)return this.say('试炼存档已不再使用。')
+     const same=v.heroes.findIndex(q=>q&&q.name===p.name),slot=same>=0?same:v.heroes.findIndex(q=>!q)
+     if(slot<0)return this.say('已有 '+MAX_HEROES+' 个角色，请先删除一个。')
+     const title=p.name+'  ·  '+heroes[p.hero-1].name+'  '+level(p)+' 级'
      this.closeModal()
-     this.ui.ask('导入存档？',title+'。将替换本机同类型进度，原有存档会先尝试导出备份。',()=>{
-      const old=this.saved(p.trial)
-      if(old)this.exportObject(old)
-      const ok=this.vault.save(p,true)
-      this.ui.close();this.ui.notice(ok?'已导入 '+title:'暂时无法写入浏览器，进度仅在本次打开时有效。')
+     this.ui.ask('导入角色？',title+(same>=0?'。将覆盖同名角色，原存档会先导出备份。':'。'),()=>{
+      if(same>=0)this.exportObject(v.heroes[same])
+      const ok=v.saveHero(slot,p)
+      this.ui.close();this.ui.notice(ok?'已导入 '+title:'暂时无法写入浏览器。')
+      if(this.ui.screen==='roster')this.showRoster(v.roster())
      },'确认导入')
     }catch{this.say('无法验证这份存档，请使用游戏导出的完整文件。')}
    },'检查存档')
-  $('save-info').textContent='冒险  '+line(p)+'    /    试炼  '+line(q)
-  for(let [el,t] of [[$('saveA'),p],[$('saveB'),q]]){
-   el.disabled=!t;el.style.opacity=t?'1':'.45'
-   el.onclick=()=>this.exportObject(t)
+  const box=$('exports')
+  if(!list.length)box.textContent='还没有角色'
+  for(const {p} of list){
+   const b=document.createElement('button');b.type='button'
+   b.textContent='导出 '+p.name+' · '+level(p)+' 级'
+   b.onclick=()=>this.exportObject(p);box.append(b)
   }
  }
  error(message){
@@ -258,9 +261,7 @@ export class Door {
  }
  homeAsk(){
   const finish=()=>this.home(),f=this.ui.frame
-  if(f&&zonesOf(f).dungeon&&!f.clear)this.ui.ask('返回标题？','会保留已取得的进度，但本次副本将中断，队友可能需要重新集结。',finish,'保存并退出')
+  if(f&&zones[f.zone].dungeon&&!f.clear)this.ui.ask('返回标题？','会保留已取得的进度，但本次副本将中断，队友可能需要重新集结。',finish,'保存并退出')
   else finish()
  }
 }
-import {zones} from './world.js'
-const zonesOf=f=>zones[f.zone]

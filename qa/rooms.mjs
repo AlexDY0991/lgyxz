@@ -1,49 +1,85 @@
-/** Integration test against a real, local room server and a temporary database.
- * Each player connects with a separate credential. No game state is injected.
+/** Integration test of the shared world against a real local server and a
+ * temporary database: characters per account, parties, dungeon calls,
+ * reconnecting, the shared warehouse and persistence across a restart.
  */
 import WebSocket from 'ws'
 import {startHost} from '../server.mjs'
-import {createSecret} from '../src/saves.js'
+import {createSecret,readProfile} from '../src/saves.js'
+import {createProfile,cap} from '../src/loot.js'
+import {Records,digest} from '../src/records.js'
 import {strict as assert} from 'node:assert'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
 import fs from 'node:fs'
 import {setTimeout as pause} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
-import {readProfile} from '../src/saves.js'
 
 export async function until(fn,label,limit=5000){
  const due=Date.now()+limit
  do{if(fn())return;await pause(18)}while(Date.now()<due)
  throw Error('Timed out: '+label)
 }
+/** One browser's worth of connection: log in, pick or create a character, play. */
 export class Guest{
- constructor(url,hero=1,trial=true,key=createSecret()){
-  this.url=url;this.hero=hero;this.trial=trial;this.key=key;this.nick='队友'+hero
-  this.total=0;this.n=0;this.mail=[];this.room=''
+ constructor(url,hero=1,name='',key=createSecret()){
+  this.url=url;this.hero=hero;this.name=name||'队友'+hero;this.key=key
+  this.total=0;this.n=0;this.mail=[];this.got=[]
  }
- async join(room='',extra={}){
-  this.room=room;this.frame=null;this.profile=null;this.error=null;this.welcome=null
+ async connect(resume=false){
+  this.frame=null;this.profile=null;this.error=null;this.welcome=null;this.roster=null;this.lobby=null
   const ws=this.ws=new WebSocket(this.url.replace(/^http/,'ws')+'/chime',{origin:this.url})
-  ws.on('open',()=>this.send({op:'hello',version:3,hero:this.hero,key:this.key,nick:this.nick,trial:this.trial,room,...extra}))
+  ws.on('open',()=>this.send({op:'hello',version:4,key:this.key,...resume?{resume:true}:{}}))
   ws.on('message',buffer=>{
    if(this.ws!==ws)return
-   let m=JSON.parse(buffer.toString())
+   const m=JSON.parse(buffer.toString())
    this.total+=buffer.length
-   if(m.type==='welcome'){this.room=m.room;this.id=m.id;this.welcome=m}
+   if(m.type==='roster'){this.roster=m;this.frame=null;this.welcome=null}
+   else if(m.type==='lobby')this.lobby=m.text
+   else if(m.type==='welcome'){this.id=m.id;this.welcome=m}
    else if(m.type==='error')this.error=m.text
    else if(m.type==='frame'){
-    this.n++;let f=m.frame;this.frame=f;this.mail.push(...f.mail);this.mail=this.mail.slice(-150)
-    if(f.data)this.profile=readProfile(f.data)
-   }
+    this.n++;const f=m.frame;this.frame=f;this.mail.push(...f.mail);this.mail=this.mail.slice(-150)
+    if(f.data){this.profile=readProfile(f.data);this.bank=f.bank}
+   }else this.got.push(m)
   })
   ws.on('error',e=>{this.error=e.message})
-  await until(()=>this.frame||this.error,'signed in')
+  await until(()=>this.roster||this.frame||this.error,'signed in')
+  return this
+ }
+ /** Connect, create the character if the account has none, and enter. */
+ async join(){
+  await this.connect()
+  if(this.error)return this
+  if(!this.roster.list.length){
+   this.roster=null;this.send({op:'create',hero:this.hero,name:this.name})
+   await until(()=>this.roster||this.lobby,'created')
+   if(this.lobby){this.error=this.lobby;return this}
+  }
+  return this.play(this.roster.list[0].slot)
+ }
+ async play(slot){
+  this.lobby=null;this.profile=null;this.send({op:'play',slot})
+  await until(()=>this.profile||this.lobby||this.error,'entered')
+  if(this.lobby)this.error=this.lobby
+  return this
+ }
+ async resume(){
+  await this.connect(true)
+  await until(()=>this.profile||this.error,'resumed')
   return this
  }
  send(o){if(this.ws.readyState===1)this.ws.send(JSON.stringify(o))}
+ party(act,extra={}){this.send({op:'party',act,...extra})}
+ noted(re){return this.mail.some(m=>m.kind==='note'&&re.test(m.text))}
  cut(){this.ws.terminate()}
  leave(){this.send({op:'leave'})}
+}
+/** A level-capped character written straight into the database (test setup). */
+function seed(file,key,hero,name,slot=0){
+ const db=new Records(file),p=createProfile(hero,false,name)
+ p.xp=cap
+ assert.ok(db.create(digest(key),slot,p))
+ db.close()
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const dir=fs.mkdtempSync(path.join(tmpdir(),'longge-game-'))
@@ -51,92 +87,140 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  let host
  const start=async()=>host=await startHost({port:0,host:'127.0.0.1',file})
  try{
+  const keys=Array.from({length:7},()=>createSecret())
+  for(let i=0;i<7;i++)seed(file,keys[i],i+1,'满级'+(i+1))
   await start()
   const {url}=host
+
+  // Characters: create, name rules, five per account, delete with the name.
+  const solo=new Guest(url,2,'阿卓')
+  await solo.connect()
+  assert.deepEqual(solo.roster.list,[])
+  solo.send({op:'create',hero:3,name:'x'})
+  await until(()=>solo.lobby,'short name refused');assert.match(solo.lobby,/2–8/)
+  solo.lobby=null;solo.send({op:'create',hero:3,name:'满级1'})
+  await until(()=>solo.lobby,'taken name refused');assert.match(solo.lobby,/已经被使用/)
+  for(let i=0;i<5;i++){
+   solo.roster=null;solo.send({op:'create',hero:i+1,name:'阿卓'+i})
+   await until(()=>solo.roster,'created '+i)
+   assert.equal(solo.roster.made,i)
+  }
+  solo.lobby=null;solo.send({op:'create',hero:6,name:'阿卓9'})
+  await until(()=>solo.lobby,'sixth refused');assert.match(solo.lobby,/最多 5/)
+  solo.lobby=null;solo.send({op:'remove',slot:4,name:'错名'})
+  await until(()=>solo.lobby,'wrong name refused')
+  solo.roster=null;solo.send({op:'remove',slot:4,name:'阿卓4'})
+  await until(()=>solo.roster,'removed')
+  assert.equal(solo.roster.list.length,4)
+  await solo.play(1)
+  assert.equal(solo.profile.name,'阿卓1');assert.equal(solo.profile.hero,2)
+  const twin=await new Guest(url,1,'',solo.key).connect()
+  assert.match(twin.error,/已经在游戏中/)
+  console.log('Characters: names, limits, delete, one character per account at a time')
+
+  // Shared warehouse: deposit with one character, withdraw with another.
+  solo.send({op:'travel',zone:8})
+  await until(()=>solo.frame.zone===8,'to the port')
+  const gift=solo.profile.bag.find(t=>!solo.profile.equip.includes(t.uid))
+  ??(solo.send({op:'gear',action:{op:'equip',uid:solo.profile.equip[1]}}),null)
+  await until(()=>solo.profile.bag.some(t=>!solo.profile.equip.includes(t.uid)),'an unworn item')
+  const item=gift||solo.profile.bag.find(t=>!solo.profile.equip.includes(t.uid))
+  solo.send({op:'gear',action:{op:'deposit',uid:item.uid}})
+  await until(()=>solo.bank?.items.length===1,'deposited')
+  solo.roster=null;solo.send({op:'unplay'})
+  await until(()=>solo.roster,'back to the roster')
+  await solo.play(2)
+  assert.equal(solo.bank.items.length,1)
+  solo.send({op:'travel',zone:8})
+  await until(()=>solo.frame.zone===8,'second character in port')
+  const before=solo.profile.bag.length
+  solo.send({op:'gear',action:{op:'withdraw',uid:solo.bank.items[0].uid}})
+  await until(()=>solo.bank.items.length===0&&solo.profile.bag.length===before+1,'withdrawn')
+  console.log('Shared warehouse moves gear between characters of one account')
+
+  // Seven capped characters, one party.
   const team=[]
-  const leader=await new Guest(url,1).join()
-  assert.ok(leader.room)
-  const code=leader.room
-  team.push(leader)
-  const wrong=await new Guest(url,1,false).join(code)
-  assert.ok(wrong.error?.includes('进度模式'))
-  for(let count=2;count<=7;count++){
-   const g=await new Guest(url,count).join(code)
-   assert.ok(g.frame)
-   team.push(g)
-   await until(()=>leader.frame.peers.length===count,'others are visible')
-   if([2,4,6,7].includes(count)){
-    const id=g.id
-    g.cut()
-    await until(()=>leader.frame.peers.find(a=>a.id===id)?.away,'grace period')
-    await g.join(code,{resume:true})
-    assert.equal(g.id,id)
-    assert.equal(g.profile.hero,count)
-    await until(()=>!leader.frame.peers.find(a=>a.id===id)?.away,'rejoined')
-    console.log('Synchronized and resumed',count)
-   }
+  for(let i=0;i<7;i++)team.push(await new Guest(url,i+1,'',keys[i]).join())
+  const leader=team[0]
+  assert.equal(leader.profile.name,'满级1')
+  leader.party('create')
+  await until(()=>leader.frame.party?.leader===leader.id,'party made')
+  for(const g of team.slice(1)){
+   leader.party('invite',{name:g.profile.name})
+   await until(()=>g.frame.invites?.length,'invited '+g.profile.name)
+   g.party('accept',{party:g.frame.invites[0].party})
   }
-  const eighth=await new Guest(url).join(code)
-  assert.match(eighth.error,/7 人/)
-  const same=await new Guest(url,1,true,leader.key).join(code)
-  assert.ok(same.error.includes('已在游戏中'))
-  const missing=await new Guest(url).join('',{restore:true})
-  assert.ok(missing.error.includes('密钥'))
-  console.log('Rejected room overflow, duplicate login, wrong mode and unknown recovery key')
-  for(const g of team){
-   g.send({op:'grant',gold:2000000})
-   g.send({op:'gear',action:{op:'upgrade',i:0}})
-   g.send({op:'gear',action:{op:'equip',uid:7}})
-   g.send({op:'gear',action:{op:'book',ids:[g.frame.me.book[0],'F01','B03','B04']}})
-  }
-  await until(()=>team.every(g=>g.profile.up[0]===1&&g.profile.equip[0]===7&&g.frame.me.book[3]==='B04'),'server gear and book')
-  assert.ok(team.every(g=>g.profile.gold===2370))
-  leader.send({op:'go',x:339,y:406})
-  await until(()=>team.at(-1).frame.units.find(q=>q.id===leader.id)?.x>311,'observed movement')
+  await until(()=>team.every(g=>g.frame.party?.id===leader.frame.party.id&&g.frame.peers.length===7),'seven in party')
+  solo.party('invite',{name:'满级2'})
+  await until(()=>solo.noted(/已经在别的队伍/),'busy refused')
+  // Party chat reaches mates only.
+  team[3].send({op:'chat',channel:'party',text:'集合'})
+  await until(()=>leader.got.some(m=>m.type==='chat'&&m.party&&m.text==='集合'),'party chat')
+  await pause(150)
+  assert.ok(!solo.got.some(m=>m.type==='chat'&&m.text==='集合'))
+  console.log('Party of seven, invites by name, party chat')
+
+  // Reconnect keeps the character and the party.
+  const g5=team[4],id5=g5.id
+  g5.cut()
+  await until(()=>leader.frame.peers.find(a=>a.id===id5)?.away,'grace period')
+  await g5.resume()
+  assert.equal(g5.id,id5);assert.equal(g5.frame.party?.id,leader.frame.party.id)
+  await until(()=>!leader.frame.peers.find(a=>a.id===id5)?.away,'rejoined')
+
+  // The leader calls the raid; everyone confirms and it starts by itself.
+  team[2].send({op:'travel',zone:24})
+  await until(()=>team[2].noted(/由队长发起/),'only the leader calls')
   leader.send({op:'travel',zone:24})
-  await until(()=>team.every(g=>g.frame.prep?.id===24),'assembly')
-  for(let g of team.slice(1))g.send({op:'travel',zone:24})
-  await until(()=>leader.frame.prep.ready.length===7,'seven ready')
-  leader.send({op:'launch'})
-  await until(()=>team.every(g=>g.frame.zone===24&&g.frame.peers.every(q=>q.same)&&g.frame.units.filter(q=>q.player).length===7),'entered bridge')
-  const guest=team.at(-1),old=guest.id
-  guest.cut()
-  await until(()=>leader.frame.peers.at(-1).away,'preserved instance')
-  await guest.join(code,{resume:true})
-  assert.equal(guest.id,old);assert.equal(guest.frame.zone,24)
-  assert.equal(leader.frame.scene,guest.frame.scene)
-  console.log('Seven in dungeon, gear and position synchronized, reconnect restored the live instance')
-  for(const g of team.slice(1))g.send({op:'return'})
-  await until(()=>leader.frame.zone===8,'last traveler returned safely')
-  const test1=await new Guest(url,2,false).join()
-  const test2=await new Guest(url,5,false).join(test1.room)
-  for(const g of [test1,test2])g.send({op:'go',id:g.frame.objective.id})
-  await until(()=>test1.frame.units.some(q=>q.foe&&q.hp<q.mhp),'first hit')
-  for(let j=0;j<44&&(!test1.profile.xp||!test2.profile.xp);j++){
-   for(const g of [test1,test2]){
+  await until(()=>team.every(g=>g.frame.prep?.id===24),'call reached the party')
+  for(const g of team.slice(1))g.party('ready')
+  await until(()=>team.every(g=>g.frame.zone===24&&g.frame.units.filter(q=>q.player).length===7),'entered together',8000)
+  const last=team.at(-1),old=last.id
+  last.cut()
+  await until(()=>leader.frame.peers.find(a=>a.id===old)?.away,'preserved instance')
+  await last.resume()
+  assert.equal(last.id,old);assert.equal(last.frame.zone,24)
+  assert.equal(leader.frame.scene,last.frame.scene)
+  console.log('Seven entered the raid on one call; reconnect restored the live instance')
+  for(const g of team)g.send({op:'return'})
+  await until(()=>team.every(g=>g.frame.zone===8),'back in port')
+
+  // A party can run a solo dungeon together; a member may still go alone.
+  for(const g of team.slice(2))g.party('leave')
+  await until(()=>leader.frame.peers.length===2,'party of two')
+  leader.send({op:'travel',zone:20})
+  await until(()=>team[1].frame.prep?.id===20,'solo-dungeon call')
+  team[1].party('ready')
+  await until(()=>leader.frame.zone===20&&team[1].frame.zone===20&&leader.frame.scene===team[1].frame.scene,'two in the beast den')
+  team[2].send({op:'travel',zone:20,training:'solo'})
+  await until(()=>team[2].frame.zone===20&&team[2].frame.scene!==leader.frame.scene,'alone in the den')
+  console.log('Party called a solo dungeon; a single player entered on their own')
+
+  // Two fresh characters fighting in the first field gain experience.
+  const t1=await new Guest(url,2,'新手甲').join(),t2=await new Guest(url,5,'新手乙').join()
+  for(let j=0;j<60&&(!t1.profile.xp||!t2.profile.xp);j++){
+   for(const g of [t1,t2]){
     const v=g.frame.objective
-    if(Number.isInteger(v.id)){
-     g.send({op:'go',id:v.id})
-     g.send({op:'cast',i:j%4,x:v.x,y:v.y})
-    }
+    if(Number.isInteger(v.id)){g.send({op:'go',id:v.id});g.send({op:'cast',i:j%4,x:v.x,y:v.y})}
    }
    await pause(297)
   }
-  assert.ok(test1.profile.xp>0&&test2.profile.xp>0)
-  const prev=test1.profile.xp
-  console.log('Two fresh accounts reached level',test1.frame.me.stat.lv,test2.frame.me.stat.lv)
+  assert.ok(t1.profile.xp>0&&t2.profile.xp>0)
+  const xp=t1.profile.xp
+  console.log('Two new characters reached level',t1.frame.me.stat.lv,t2.frame.me.stat.lv)
+
+  // Everything survives a restart.
   await host.close();await start()
-  for(const g of [...team,test1,test2]){
-   g.url=host.url;await g.join(g.room,{restore:true})
-   assert.ok(g.frame,g.error)
-   if(g.trial){
-    assert.equal(g.profile.gold,2370);assert.equal(g.profile.equip[0],7)
-    assert.equal(g.profile.up[0],1);assert.equal(g.frame.me.book[3],'B04')
-    assert.equal(g.frame.zone,8)
-   }else assert.equal(g.profile.xp,prev)
-  }
-  console.log('After SQLite restart, recovered 7 trial and 2 adventure accounts')
-  for(const g of [...team,test1,test2])g.leave()
+  const again=await new Guest(host.url,1,'',solo.key).connect()
+  assert.deepEqual(again.roster.list.map(r=>r.name),['阿卓0','阿卓1','阿卓2','阿卓3'])
+  await again.play(1)
+  assert.equal(again.bank.items.length,0)
+  const back=await new Guest(host.url,2,'',t1.key).join()
+  assert.ok(back.profile.xp>=xp)
+  const lead=await new Guest(host.url,1,'',keys[0]).join()
+  assert.equal(lead.profile.name,'满级1');assert.equal(lead.frame.party,null)
+  console.log('After restart, characters, warehouse and experience were kept')
+  for(const g of [again,back,lead])g.leave()
   console.log('PASS')
  }finally{if(host)await host.close();fs.rmSync(dir,{recursive:true,force:true})}
 }

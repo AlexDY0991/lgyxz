@@ -146,10 +146,10 @@ export class Journey extends Encounters {
   if(e.chief)this.chiefDown(e)
   if(z.dungeon)return
   const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
-  // Hunting together pays more: +10% per companion who helped, up to +40%.
-  const party=1+.1*Math.min(4,possible.filter(q=>!q.bot).length-1)
+  // Hunting together pays more: +10% per party member who helped, up to +40%.
   for(const q of possible){
    if(q.bot)continue
+   const party=1+.1*Math.min(4,possible.filter(v=>v!==q&&!v.bot&&q.party&&v.party===q.party).length)
    const p=q.data,before=level(p)
    if(z.id===1&&e.group==='first'&&!this.groupAlive('first'))this.rewardStep(q,0)
    if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
