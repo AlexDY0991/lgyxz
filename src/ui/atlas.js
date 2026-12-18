@@ -119,7 +119,7 @@ export class Atlas extends Base {
  choose(){
   this.screen='choose';this.panel='';this.select=this.select||1
   this.selectedSkill=1;this.swapTime=this.time;this.focusId=''
-  for(let i=1;i<=7;i++)this.media.load('hero'+i)
+  for(let i=1;i<=heroes.length;i++)this.media.load('hero'+i)
  }
  rosterScreen(list,made){
   this.present('roster');this.rosterList=list||[]
@@ -221,8 +221,8 @@ export class Atlas extends Base {
   this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+sp.name.length*22+18,y+114,14,dim)
   this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
   this.text('同行旅人',left,bottom-54,13,antique,'left',serif,500,1.12)
-  line(g,[left+98,bottom-54,left+716,bottom-54],horiz(g,left+98,618,shade(antique,.6),shade(antique,0)),.8)
-  for(let i=0;i<7;i++){
+  line(g,[left+98,bottom-54,left+98+heroes.length*100-82,bottom-54],horiz(g,left+98,heroes.length*100-82,shade(antique,.6),shade(antique,0)),.8)
+  for(let i=0;i<heroes.length;i++){
    let a=heroes[i],id=i+1,x=left+100*i
    const on=this.action('pick'+id,a.name,x,bottom-30,84,111,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
    const active=this.select===id

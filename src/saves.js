@@ -18,7 +18,7 @@ export function itemOk(t){
 }
 export function readProfile(data){
  const check=b=>{if(!b)throw Error('无法读取这份存档，请选择游戏导出的原始 JSON 文件。')}
- check(data?.version===4&&typeof data.trial==='boolean'&&valid(data.hero,1,7)&&(data.trial||nameRE.test(data.name||'')))
+ check(data?.version===4&&typeof data.trial==='boolean'&&valid(data.hero,1,heroes.length)&&(data.trial||nameRE.test(data.name||'')))
  const p=createProfile(data.hero,data.trial,data.name||'')
  for(let k of ['v','xp','gold','dust','hero','trial','quest','duration','serial','dye','lastWhale']){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))
@@ -44,10 +44,14 @@ export function readProfile(data){
  const gear=a=>all(a,7,(v,i)=>v===0||p.bag.some(t=>t.uid===v&&t.slot===i))
  check(gear(data.equip))
  p.equip=data.equip
- check(all(data.books,7,(a,i)=>legal(p,i+1,a)))
- p.books=data.books
- check(all(data.sets,7,(a,i)=>all(a,2,t=>t===null||t&&gear(t.equip)&&legal(p,i+1,t.ids))))
- p.sets=data.sets
+ // Saves from before a new class was added keep fewer entries: fill them in.
+ const books=Array.isArray(data.books)?data.books.slice():null,sets=Array.isArray(data.sets)?data.sets.slice():null
+ while(books&&books.length<heroes.length)books.push(p.books[books.length])
+ while(sets&&sets.length<heroes.length)sets.push([null,null])
+ check(all(books,heroes.length,(a,i)=>legal(p,i+1,a)))
+ p.books=books
+ check(all(sets,heroes.length,(a,i)=>all(a,2,t=>t===null||t&&gear(t.equip)&&legal(p,i+1,t.ids))))
+ p.sets=sets
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
  for(let id of ['M1','M2','S1','S2'])if(valid(data.best?.[id]))p.best[id]=data.best[id]
  const pos=data.pos

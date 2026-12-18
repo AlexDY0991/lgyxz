@@ -123,17 +123,24 @@ export class Combat {
   let w=p.ward;p.ward=null;p.shield=0
   const owner=w.owner
   this.fx('shatter',p,{c:w.c,r:29})
+  if(w.frost&&live(p)&&p.scene===this)this.frostNova(p)
   if(w.mirror&&live(owner)&&owner.scene===this)this.splash(owner,p,3*U,1.2,moon)
   if(has(p,'GA06')&&ready(p,'GA06',this.t)&&live(p)){
    cd(p,'GA06',this.t,6);this.splash(p,p,3*U,.8,sky)
   }
  }
- guard(owner,p,n,seconds,c=moon,mirror=false){
+ /** 琦姐: an ice shield bursting slows and hurts everything close by. */
+ frostNova(p){
+  cd(p,'pass',this.t,10)
+  this.fx('nova',p,{c:sky,r:3*U,flash:.3,shake:.4,source:p.id,key:'H08P'})
+  for(const v of unitsIn(this.mobs,p,3*U)){this.slowMob(v,.5,2);this.hit(p,v,1.1)}
+ }
+ guard(owner,p,n,seconds,c=moon,mirror=false,frost=false){
   if(!live(p))return
   const amount=n*(1+(owner.stat?.heal||0))
   if(p.ward&&p.shield>amount&&p.ward.end>this.t+.6)return
   if(p.ward)this.endWard(p)
-  p.ward={owner,end:this.t+seconds,c,mirror};p.shield=amount
+  p.ward={owner,end:this.t+seconds,c,mirror,frost};p.shield=amount
   this.fx('ward',p,{c,r:20,who:p.id})
  }
  heal(owner,p,n,quiet=false){
@@ -193,7 +200,8 @@ export class Combat {
   if(!live(v)||v.invuln>this.t||p.scene!==this||!live(p)||ratio<=0)return
   const first=ctx&&!ctx.seen.has(v.id),direct=!!ctx||kind==='basic'
   const broken=v.stagger>this.t
-  const amount=ratio*p.stat.power*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(v.shell>this.t?.48:1)
+  const frozen=p.hero===8&&v.frozen>this.t
+  const amount=ratio*p.stat.power*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(v.shell>this.t?.48:1)
   v.hp-=amount;v.flash=this.t+.095;v.lastHit=this.t
   if(!v.dummy){
    p.lastHit=this.t;p.engaged=this.t+4.5
@@ -342,7 +350,7 @@ export class Combat {
  dodge(p,aim){
   if(!live(p)||p.roll<=0||p.dash||p.stun>this.t)return
   if(p.roll===2)p.rollAt=this.t+6
-  p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19
+  p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19;p.hold=null
   if(p.data&&!p.bot)tally(p.data,'rolls')
   p.lock=0;const q=p.input
   let a=q.mx||q.my?Math.atan2(q.mx,q.my):aim?dir(p,aim):p.a
@@ -363,7 +371,7 @@ export class Combat {
   if(!live(p)||p.busy>this.t||p.stun>this.t||p.dash||!Number.isInteger(index)||index<0||index>3)return
   const key=p.book[index],data=skills[key]
   if(!data||!ready(p,key,this.t))return
-  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','B02'].includes(key)
+  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','B02'].includes(key)
   const here=at(p),target=this.target(p,aim,9*U),cursorTarget=closest(this.mobs,aim,27)
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
   const a=dir(p,aimAt),spot=shift(p,aimAt,8*U)
@@ -582,6 +590,30 @@ export class Combat {
    ring(p,6*U,2.7,moon)
    for(const q of unitsIn(this.players,p,10*U))q.state.chorus=t+6
    break
+  case 'H08Q':
+   this.fx('bolt',here,{to:spot,c:sky,r:6,duration:.2,key,source:p.id})
+   later(.2,()=>ring(spot,3*U,1.5,sky,v=>this.slowMob(v,.45,2)));break
+  case 'H08W':
+   this.field('frost',spot,3.2*U,.9,sky)
+   later(.9,()=>ring(spot,3.2*U,1.2,sky,v=>{
+    if(v.boss)this.stagger(p,v,25)
+    else{v.stun=this.t+1.5;v.frozen=this.t+1.5;this.cancel(v);this.fx('number',v,{text:'冻结',c:sky,style:'word'})}
+   }));break
+  case 'H08E':
+   if(p.ward)this.endWard(p)
+   this.guard(p,p,p.mhp*.18,6,sky,false,true);p.state.wind=t+2;break
+  case 'H08R':{
+   const id=t,end=t+4
+   p.state.storm=id;p.state.shell=end
+   p.hold={text:'永冬风暴',from:t,until:end,fn:()=>{p.state.shell=0}}
+   this.field('frost',spot,4*U,4,sky)
+   for(let i=0;i<8;i++)later(.3+i*.5,()=>{
+    if(p.state.storm!==id||!(p.hold?.until>this.t-.05)){p.state.shell=Math.min(p.state.shell||0,this.t);return}
+    this.fx('burst',spot,{c:sky,r:4*U,flash:.12,shake:.18,source:p.id,key})
+    for(const v of unitsIn(this.mobs,spot,4*U)){this.slowMob(v,.5,1);hit(v,.35)}
+   })
+   break
+  }
   case 'F01':
    p.state.shell=t+2;this.fx('ward',p,{who:p.id,c:sky,r:20});later(2,()=>ring(p,3*U,1,sky));break
   case 'F02':
@@ -678,6 +710,7 @@ export class Combat {
   const t=this.t
   if(p.ward?.end<=t)this.endWard(p)
   if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6}
+  if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
   if(p.hero===6&&p.wolfAt<=t&&!this.pets.some(v=>v.owner===p&&v.family==='wolf'&&live(v)))this.pet(p,'wolf',step(p,p.a-1.4,22))
   if(t-p.lastHit>7&&!this.bossActive&&!p.bot){
    if(p.hp<p.mhp)this.heal(null,p,p.mhp*.065*dt,true)

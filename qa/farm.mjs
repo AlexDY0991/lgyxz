@@ -9,7 +9,7 @@ export function farm({zone=1,lv=1,count=1,minutes=10,hero=1,seed=7,climb=false}=
  const w=new Game({rng:seedRng(seed+hero*31+zone),online:true})
  const all=[]
  for(let j=0;j<count;j++){
-  const d=createProfile((hero-1+j)%7+1,false)
+  const d=createProfile((hero-1+j)%heroes.length+1,false)
   d.xp=required(lv);d.quest=127
   all.push(w.join(d))
  }

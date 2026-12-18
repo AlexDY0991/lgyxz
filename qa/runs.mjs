@@ -11,7 +11,7 @@ export function play(hero,area,count=1,training=false){
  const normal=area==='story'
  const w=new Game({rng:seedRng(1135+hero),online:!training})
  const p=w.join(createProfile(hero,!normal)),all=[p]
- if(!training)for(let j=1;j<count;j++)all.push(w.join(createProfile((hero-1+j)%7+1,true)))
+ if(!training)for(let j=1;j<count;j++)all.push(w.join(createProfile((hero-1+j)%heroes.length+1,true)))
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
   if(!training&&count>1){
@@ -100,6 +100,7 @@ export function play(hero,area,count=1,training=false){
      if(p.hero===5&&i===2&&p.hp>=.86*p.mhp)continue
      if(p.hero===3&&i===1&&!v.cast)continue
      if(p.hero===4&&i===2&&p.shield)continue
+     if(p.hero===8&&i===2&&p.ward)continue
      if(i===3&&v.boss&&v.cast?.refs.some(q=>q.end-time<.6))continue
      go(p,{op:'cast',i,...at(v)})
      break
@@ -149,7 +150,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
  const [area='S1',name='1',count='1']=process.argv.slice(2)
  const output=[]
  for(const a of area==='all'?['S1','S2','M1','M2','story']:[area]){
-  for(const h of name==='all'?[1,2,3,4,5,6,7]:[Number(name)]){
+  for(const h of name==='all'?heroes.map((_,i)=>i+1):[Number(name)]){
    let n=a.startsWith('M')?Math.max(2,Number(count)):1
    let r=play(h,a,n,process.argv.includes('--bots'))
    output.push(r)

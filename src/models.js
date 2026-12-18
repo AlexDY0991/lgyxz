@@ -17,7 +17,8 @@ const palettes=[null,
  [0x88401d,0x1a4946,0xe4b064,0x51eee4,0x392423,0xe7a57c],
  [0x422f5c,0x413852,0xe0dbcc,0xffefbd,0x1a1117,0xe8b599],
  [0x251f46,0x1c1e28,0xb3c1d4,0x9797ff,0x16121c,0xe0a381],
- [0x9b3529,0x683c29,0xefbd77,0xff957c,0x2e211c,0xd0916b]]
+ [0x9b3529,0x683c29,0xefbd77,0xff957c,0x2e211c,0xd0916b],
+ [0x6fa9d6,0xd5e3ef,0xf4f8fc,0x9fe8ff,0x5a3626,0xf0c2a6]]
 const fabrics={metal:0,mesh:1,cloth:2,leather:3,skin:4,glow:5,hair:6,sail:7,pelt:8}
 const prototypes=new Map()
 let tex=[],mat,cloakBase
@@ -107,18 +108,18 @@ function latheShell(b,c,sections,k='metal',n=18,pleats=0,drop=0,shiftX=0,angle=0
 }
 function costume(h,b,hips,s,shoulder,fore,bulk){
  const [cloth,armor,trim,fire,hair,face]=palettes[h]
- const caster=h===4||h===5||h===7
+ const caster=h===4||h===5||h===7||h===8
  const large=h===1||h===6
  const dark=0x251c19
  if(s>0){
   // Long coats carry a split tabard that clears the stride.
   if(caster||h===6){
-   const length=h===5?.716:h===4?.49:.41
+   const length=h===5||h===8?.7:h===4?.49:.41
    const hem=h===7?0xb39c77:cloth
    latheShell(hips,hem,[[.026,.19*bulk,.135],[-.14,.225*bulk,.166,-.018],[-length*.7,.294,.211,-.043],[-length,.344,.255,-.064]],'cloth',32,.058,.068)
-   latheShell(hips,h===5?0xaca292:trim,[[-length+.04,.346,.256,-.064],[-length+.025,.347,.256,-.064]],'metal',32,.06,.068)
+   latheShell(hips,h===5?0xaca292:h===8?0xffffff:trim,[[-length+.04,.346,.256,-.064],[-length+.025,.347,.256,-.064]],'metal',32,.06,.068)
    const sash=[[-.112,.035],[.131,.035],[.10,-length+.055],[.038,-length-.11],[-.104,-length+.005]]
-   extrude(hips,h===5?0x94718a:h===7?0x78341c:h===4?0x204c47:0x253142,sash,.01,[0,0,.163],[-.116,.08,-.085],'cloth',.004)
+   extrude(hips,h===5?0x94718a:h===7?0x78341c:h===4?0x204c47:h===8?0xbfe6ff:0x253142,sash,.01,[0,0,.163],[-.116,.08,-.085],'cloth',.004)
   }else {
    latheShell(hips,armor,[[.033,.179*bulk,.136],[-.087,.222*bulk,.154],[-.196,.239*bulk,.177]],'metal',18,.027,.053)
    const flap=[[-.104,-.023],[.113,-.028],[.079,-.26],[-.036,-.407],[-.117,-.281]]
@@ -179,6 +180,7 @@ function costume(h,b,hips,s,shoulder,fore,bulk){
   const a=s*.188,z=-.161+.041*j
   tip(shoulder,j%2?0x384253:0x292738,[.024*s,.099,z],[a,.153,z-.051],[s*(.29+.054*Math.cos(j)),.203+.036*Math.sin(j),z-.234],.066)
  }
+ if(h===8)for(let j=0;j<9;j++)oval(b,0xffffff,[Math.sin(j*.7-2.8)*.2,.49-Math.abs(j-4)*.006,Math.cos(j*.7-2.8)*.16],[.06,.045,.06],z,'pelt',8)
  if(h===4||h===5){
   for(let i=0;i<2;i++)curve(b,trim,[[s*.034,.498,.134],[s*.157,.43,.147],[s*.199,.421-i*.022,.073]],.009)
  }
@@ -192,7 +194,7 @@ function addHair(b,h){
   }
   return
  }
- const short=h===3,long=h===5||h===7
+ const short=h===3,long=h===5||h===7||h===8
  for(let j=0;j<23;j++){
   const a=j*2.4,s=Math.sin(a),q=Math.cos(a)
   const x=(j/23-.46)*.182
@@ -210,6 +212,15 @@ function addHair(b,h){
   }
  }
  if(h===5)oval(b,base,[0,.117,-.174],[.116,.105,.112],z,'hair',13)
+ if(h===8){
+  // Shoulder-length waves and see-through bangs.
+  for(let s of [-1,1])for(let i=0;i<5;i++){
+   const depth=-.12+i*.04
+   curve(b,i%2?0x47291c:base,[[.1*s,.21,depth],[.15*s,.12,depth-.01],[.13*s,.04,depth+.02],[.16*s,-.04,depth-.04]],.026,'hair')
+  }
+  for(let i=0;i<5;i++){const x=(i-2)*.035;curve(b,base,[[x,.25,.11],[x*1.1,.21,.14],[x*1.2,.17,.142]],.012,'hair')}
+  lozenge(b,0xe8f6ff,[.105,.235,.07],[.02,.02,.012],z,'glow')
+ }
  if(h===7)for(let s of [-1,1])for(let i=0;i<6;i++){
   const depth=-.139+i*.033
   curve(b,i%2?0x2a211f:base,[[.107*s,.205,depth],[.152*s,.11,depth-.02],[.135*s,.031,depth],[.172*s,-.074,depth-.094],[.145*s,-.146,depth-.13]],.024,'hair')
@@ -218,7 +229,7 @@ function addHair(b,h){
 
 
 function head(b,h){
- const [cloth,armor,trim,fire,hair,face]=palettes[h],female=h==4||h==5
+ const [cloth,armor,trim,fire,hair,face]=palettes[h],female=h==4||h==5||h==8
  oval(b,face,[0,.10,.022],[.113,.141,.122],z,'skin',16)
  oval(b,hair,[0,.156,-.012],[.134,.138,.139],[.16,0,0],'hair',14)
  oval(b,hair,[0,.086,-.078],[.121,.117,.085],z,'hair')
@@ -330,7 +341,7 @@ function fitSkeleton(base,body){
  return freezeParts(base,held)
 }
 function makeHuman(h,painted=null){
- const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5,bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:female?.811:.945
+ const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||h===8,bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:female?.811:.945
  const base=bone(null,'base'),hips=bone(base,'hips',0,.91,0),body=bone(hips,'chest',0,.10,0),neck=bone(body,'neck',0,.565,.02)
  // Torso and laminated waist
  oval(hips,raw,[0,.001,0],[.2*bulk,.151,.138],z,'leather')
@@ -408,7 +419,7 @@ function makeHuman(h,painted=null){
 function cape(h,body){
  const [c,,trim]=palettes[h]
  const cx=24,cy=24,g=new T.PlaneGeometry(1,1,cx,cy),attr=g.attributes.position
- const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13][h]
+ const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25][h]
  let red=col(c),gold=col(trim),black=col(0x261d21)
  let dye=0
  const fringe=Array.from({length:cx+1},(_,i)=>Math.pow(.5+Math.cos(i*2.35)*.5,2)*.07+Math.abs(i-cx/2)*.003)
@@ -865,7 +876,7 @@ export function makeActor(type){
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
   space.add(mesh)
  }
- const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015][type]:mobScale[type]||1.)
+ const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9][type]:mobScale[type]||1.)
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  let cloth=isHuman&&!body?cape(type,ch):null

@@ -35,7 +35,7 @@ export class Media {
  async start(){
   await this.load('land15')
   this.load('sigil')
-  for(let i=1;i<=7;i++)this.load('face'+i)
+  for(let i=1;i<=8;i++)this.load('face'+i)
   this.load('hero1')
   this.load('waycamp')
  }

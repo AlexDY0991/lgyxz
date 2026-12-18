@@ -1,6 +1,6 @@
 import {ivory,antique,gold,dim,pale,jade,serif,ui,vert,horiz,trim,score} from './base.js'
 import {heroes,skills} from '../core.js'
-import {decks} from '../playbill.js'
+import {decks,reels} from '../playbill.js'
 import {spellButtons} from './atlas.js'
 export function drawDemo(view,d){
  if(d.clean)return
@@ -11,15 +11,15 @@ export function drawDemo(view,d){
  view.rect(0,H-211,W,211,vert(g,H-211,211,'#06080900','#090b0edc','#06090bfd'))
  view.rect(0,88,242,H-231,horiz(g,0,242,'#0b0e12a8','#080b1042','#080b1000'))
  view.text('演武场',39,48,31,ivory,'left',serif,600,5)
- view.text('七位英雄    /    四十三项技能',193,49,14,antique,'left',ui,400,1.35)
+ view.text(heroes.length+' 位英雄    /    '+reels.length+' 项技能',193,49,14,antique,'left',ui,400,1.35)
  view.button('replay-exit','返回标题    Esc',W-205,29,163,39,()=>view.app.home())
  score(g,38,87,313,'#b28d5e')
- const gap=Math.min((H-283)/8,69),x=40
+ const gap=Math.min((H-283)/decks.length,69),x=40
  for(let [i,p] of decks.entries()){
   const label=heroes[i]?.name||'传承',top=111+i*gap,sel=d.group===i
   const on=view.action('role-'+i,label,x,top,144,gap-3,()=>other(i))
   if(on||sel)view.rect(x-32,top,190,gap-3,horiz(g,x-32,190,'#43281000','#79482188','#382f2000'))
-  view.artIcon(i===7?skills.B04.icon:('face'+(i+1)),x,top+6,42,sel?gold:'#7b6955',sel)
+  view.artIcon(i===heroes.length?skills.B04.icon:('face'+(i+1)),x,top+6,42,sel?gold:'#7b6955',sel)
   view.text(label,x+56,top+27,sel?20:17,on||sel?gold:ivory,'left',serif,600,2,76,true)
   if(sel)view.text('›',x+111,top+26,25,antique)
  }
@@ -35,7 +35,7 @@ export function drawDemo(view,d){
   const key=d.page[i],s=skills[key],u=ix+i*dx,v=y-1
   const on=view.action('show-'+key,s.name,u-2,v-6,59,82,()=>jump(key),{title:s.name,detail:s.detail})
   view.artIcon(s.icon,u,v,53,i===d.index||on?gold:'#6a5b49',i===d.index)
-  view.center(d.group===7?key:i===0?'被动':spellButtons(view.app.settings.control)[i-1],u+26,v+69,13.2,i===d.index?gold:dim,.4,ui,500)
+  view.center(d.group===heroes.length?key:i===0?'被动':spellButtons(view.app.settings.control)[i-1],u+26,v+69,13.2,i===d.index?gold:dim,.4,ui,500)
  }
  const track=y-28
  view.rect(38,track,W-83,1.3,'#846744aa')

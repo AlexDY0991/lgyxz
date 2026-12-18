@@ -25,7 +25,7 @@ const lengths={
  H01Q:.6,H01W:2,H01E:.64,H01R:5,H02Q:.58,H02W:1.3,H02E:.47,H02R:.93,
  H03Q:.65,H03W:.8,H03E:.53,H03R:.5,H04Q:.33,H04W:.78,H04E:3,H04R:1.55,
  H05Q:.62,H05W:.94,H05E:1.2,H05R:5,H06Q:.5,H06W:3,H06E:.93,H06R:6,
- H07Q:.56,H07W:3,H07E:.89,H07R:2.7,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
+ H07Q:.56,H07W:3,H07E:.89,H07R:2.7,H08Q:.5,H08W:.9,H08E:1.2,H08R:4,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
 }
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
@@ -587,17 +587,17 @@ function bell(g,t,P,lantern=false){
  g.restore()
 }
 
-const targeted=new Set(['H02R','H04W','H05R','H06W','H06R','F03','B04'])
-const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','F01'])
+const targeted=new Set(['H02R','H04W','H05R','H06W','H06R','H08W','H08R','F03','B04'])
+const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','F01'])
 function summon(g,e,P,t,k,x,y,floor,low){
  const a=PI/2-e.a,z=e.salt,id=e.key
  const atTarget=targeted.has(id)||moving.has(id),pulse=out(px(t*4))
- const R=id==='H02R'?U*3.25:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
+ const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
  const life=peak(k,.073,.87)
  if(floor){
   if(atTarget)g.translate(x,y)
   switch(id){
-  case 'H01R':case 'H01W':case 'F01':case 'H03W':{
+  case 'H01R':case 'H01W':case 'F01':case 'H03W':case 'H08E':{
    const big=id==='H01R',size=(big?U*4.5:U*3)*pulse
    fade(g,life*(.51+.42*px(1-2*t)+.39*px((k-.75)*4)))
    if(id==='H01W'||id==='H03W'){
@@ -605,13 +605,13 @@ function summon(g,e,P,t,k,x,y,floor,low){
    }else if(size>1)wheel(g,P,size,t*.35,8,big)
    g.restore();break
   }
-  case 'H05R':case 'H06R':case 'B04':case 'H02R':case 'F03':case 'F02':
+  case 'H05R':case 'H06R':case 'B04':case 'H02R':case 'F03':case 'F02':case 'H08W':case 'H08R':
    if(pulse>.01){
     fade(g,life)
     wheel(g,P,R*pulse,t*(id==='H05R'?.27:-.45),id==='H06R'?5:8)
-    const step=id==='B04'||id==='H02R'?1-k:wrap(t-.12,1)
+    const step=id==='B04'||id==='H02R'||id==='H08W'?1-k:wrap(t-.12,1)
     g.scale(1,S)
-    arc(g,R*step,col(P[2],.86*(id==='H02R'||id==='B04'?1:1-step)),.59)
+    arc(g,R*step,col(P[2],.86*(id==='H02R'||id==='B04'||id==='H08W'?1:1-step)),.59)
     if(id==='H02R'){
      const L=1.5*U
      arc(g,L,col(sun[1],.95),.43)
@@ -643,10 +643,10 @@ function summon(g,e,P,t,k,x,y,floor,low){
  if(atTarget)g.translate(x,y)
  switch(id){
  case 'H01R':if(!painted('fxwings'))dragon(g,t,k,low);break
- case 'H01W':case 'H03W':case 'F01':{
+ case 'H01W':case 'H03W':case 'F01':case 'H08E':{
   fade(g,life)
-  if(id!=='F01')g.translate(14*cos(a),14*S*sin(a))
-  shield(g,P,t,id==='F01')
+  if(id!=='F01'&&id!=='H08E')g.translate(14*cos(a),14*S*sin(a))
+  shield(g,P,t,id==='F01'||id==='H08E')
   if(id==='H03W')for(let j=0;j<2;j++){
    const v=j*PI+t*6
    current(g,0,-13,22*cos(v),-12+20*sin(v),8,P,Math.floor(t*19)+j)
