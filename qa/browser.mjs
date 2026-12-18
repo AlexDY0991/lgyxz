@@ -79,6 +79,7 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   await press('Escape')
   await press('k');await test('realbook');await press('Escape')
   await press('b');await test('realbag');await press('Escape')
+  await press('c');await test('realsheet');await press('Escape')
   await press('Escape');await test('realcamp')
   await click(w/2+154,h/2+185)
   await test('realhome',800)

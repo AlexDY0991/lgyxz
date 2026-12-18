@@ -185,6 +185,8 @@ export class Panels extends Sheets {
    this.button('acc'+v.party,'加入',a+300,yy,96,36,()=>this.app.send({op:'party',act:'accept',party:v.party}),true)
    this.button('dec'+v.party,'拒绝',a+408,yy,96,36,()=>this.app.send({op:'party',act:'decline',party:v.party}))
   }
+  const pick=this.partyPick&&this.partyPick!==f.id&&f.peers.find(v=>v.id===this.partyPick)
+  if(pick)this.button('inspect','查看 '+(pick.nick||pick.name)+' 的装备',a,y+548,240,38,()=>this.app.send({op:'inspect',id:pick.id}))
   if(net){
    const yy=y+600
    this.button('inviteName','邀请玩家',a,yy,124,41,()=>this.app.invitePlayer(),!!f.party&&lead||!f.party)

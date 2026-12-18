@@ -143,7 +143,8 @@ export class Social extends Door {
    '<button type="button" data-op="friendAccept" data-name="'+esc(n)+'">接受</button><button type="button" data-op="friendRemove" data-name="'+esc(n)+'">拒绝</button></div>')
   for(const f of d.friends){
    const where=f.online?'<small class="on">在线 · '+esc(f.role)+' · '+(heroes[f.hero-1]?.role||'')+' '+f.lv+' 级'+(f.mate?' · 队友':'')+'</small>':'<small>离线</small>'
-   const acts=f.online&&!f.mate?'<button type="button" data-op="invite" data-name="'+esc(f.name)+'">邀请组队</button>':''
+   const acts=(f.online?'<button type="button" data-op="inspect" data-name="'+esc(f.name)+'">查看装备</button>':'')+
+    (f.online&&!f.mate?'<button type="button" data-op="invite" data-name="'+esc(f.name)+'">邀请组队</button>':'')
    rows.push('<div class="friend"><span class="who"><b>'+esc(f.name)+'</b> '+where+'</span>'+acts+
     '<button type="button" data-op="friendRemove" data-name="'+esc(f.name)+'" data-ask="1">删除</button></div>')
   }
@@ -154,6 +155,7 @@ export class Social extends Door {
    b.onclick=()=>{
     const {op,name}=b.dataset
     if(b.dataset.ask&&b.textContent!=='确认删除'){b.textContent='确认删除';return}
+    if(op==='inspect')this.closeModal()
     this.send({op,name})
    }
   }

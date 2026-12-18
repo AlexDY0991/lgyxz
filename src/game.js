@@ -273,6 +273,16 @@ export class Game {
    }
   }
  }
+ /** What another player wears: worn pieces, upgrades and skill points. */
+ inspect(p,id){
+  if(this.time<(p.peekAt??0))return
+  p.peekAt=this.time+.4
+  const q=Number.isInteger(id)?this.people.get(id)||p.scene.players.find(v=>v.id===id):null
+  if(!q?.data)return this.tell(p,'找不到这位玩家，对方可能已下线')
+  const d=q.data,bag=d.equip.map(u=>d.bag.find(t=>t.uid===u)).filter(Boolean)
+  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,up:d.up.slice(),pts:(d.pts||[0,0,0,0]).slice(),
+   bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:!!q.bot}})
+ }
  send(p,c){
   if(!p?.scene||p.disconnected||p.bot||!c||typeof c!=='object')return
   const g=p.scene,t=g.t,where=xy(c,p)
@@ -301,6 +311,7 @@ export class Game {
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
   if(c.op==='use'){g.interact(p,c.id);return}
   if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}
+  if(c.op==='inspect'){this.inspect(p,c.id);return}
   if(p.dead||g.reviveAt)return
   switch(c.op){
   case 'go':{

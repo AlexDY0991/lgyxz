@@ -89,6 +89,7 @@ export class Controls extends Social {
    if(e.button===0&&this.ui.click(this.ui.mouse.x,this.ui.mouse.y))return
    if(!this.ui.inGame)return
    if(e.button===2&&this.manual){this.manual=null;return}
+   if(e.button===2&&this.hover?.player&&this.hover.id!==this.frame.id){this.send({op:'inspect',id:this.hover.id});return}
    if(this.over())return
    c.setPointerCapture?.(e.pointerId)
    const aim=this.aim()

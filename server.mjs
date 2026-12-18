@@ -282,6 +282,12 @@ export async function startHost(opts={}){
   if(c.op==='hello')return
   if(c.op==='chat')return chat(m,c.text,c.channel)
   if(['friends','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
+  if(c.op==='inspect'&&typeof c.name==='string'){
+   // A friend in the list is named by account; look up their hero.
+   const q=online.get(accountKey(c.name))
+   if(!q?.p||!accounts.areFriends(m.account,accountKey(c.name)))return send(m.ws,{type:'social',text:'对方现在不在线。'})
+   return world.send(m.p,{op:'inspect',id:q.p.id})
+  }
   world.send(m.p,c)
  }
  web.on('upgrade',(req,socket,head)=>{

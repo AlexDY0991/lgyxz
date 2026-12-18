@@ -159,6 +159,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   await pause(150)
   assert.ok(!solo.got.some(m=>m.type==='chat'&&m.text==='集合'))
   console.log('Party of seven, invites by name, party chat')
+  // Look at a mate's gear: worn pieces only, nothing else from their save.
+  leader.send({op:'inspect',id:team[4].id})
+  await until(()=>leader.mail.some(m=>m.kind==='peek'),'inspect answered')
+  const peek=leader.mail.find(m=>m.kind==='peek').data
+  assert.equal(peek.hero,5);assert.equal(peek.name,team[4].profile.name);assert.equal(peek.bag.length,7)
+  assert.ok(!('gold' in peek)&&!('bank' in peek))
+  console.log('Inspecting another player shows only their worn gear')
 
   // Reconnect keeps the character and the party.
   const g5=team[4],id5=g5.id

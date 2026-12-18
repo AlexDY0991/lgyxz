@@ -7,11 +7,11 @@ import {SETS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth} from '../gear.
 import {level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
-const iTip=(p,t,keys)=>{
+const iTip=(p,t,keys,mine=true)=>{
  if(!t)return null
  const {fixed,extra}=affixLines(t,p.equip[t.slot]===t.uid?p.up[t.slot]:0,keys,p.hero)
  return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+slotNames[t.slot]+' · '+t.lv+' 级'+(t.lock?'  ·  已上锁':''),
-  detail:[...fixed,...extra.map(l=>'◇ '+l)].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':better(p,t)?'比身上的好':undefined}
+  detail:[...fixed,...extra.map(l=>'◇ '+l)].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'比身上的好':undefined}
 }
 const pct=n=>Math.round(n*1000)/10+'%'
 /** The stats panel: name, value, help key and where it comes from. */
@@ -118,7 +118,8 @@ export class Sheets extends HUD {
    this.action('stat'+id,k,xx-4,yy-15,150,21,null,{title:k+'  '+v,detail:STAT_HELP[id]||STAT_HELP[id.slice(0,2)]||'',note:src},false)
    this.text(k,xx,yy,13.4,this.hot(xx-4,yy-15,150,21)?gold:off?faint:dim);this.text(String(v),xx+140,yy,14.6,off?faint:ivory,'right',number,500)
   }
-  this.text('按 C 查看全部属性',ax+300,y+298,12.2,faint,'right')
+  this.action('toSheet','全部属性',ax+190,y+285,114,22,()=>{this.peek=null;this.open('sheet')})
+  this.text('按 C 查看全部属性',ax+300,y+298,12.2,this.hot(ax+190,y+285,114,22)?gold:faint,'right')
   this.heading('已装备',ax,y+325,301,'强化随部位保留')
   let chosen=q.page===1?null:findItem(p,q.uid)
   const keys=spellButtons(this.app.settings.control)
@@ -209,6 +210,59 @@ export class Sheets extends HUD {
  }
 
 
+ /** C: portrait, worn gear and every stat; also shows another player. */
+ characterSheet(){
+  const peek=this.peek,p=peek||this.profile,h=heroes[p.hero-1],st=stats(p),g=this.g
+  const {x,y,w}=this.shell(peek?'查看装备':'角色',peek?(peek.bot?'随行队友':'其他玩家')+'的装备与属性，鼠标放上去看详情':'全部属性来源，鼠标放到每一行上看说明',1120,690)
+  const ax=x+33,bx=x+372,cx=x+748,keys=spellButtons(this.app.settings.control)
+  this.divider(bx-22,y+103,560);this.divider(cx-24,y+103,560)
+  // Portrait and who this is.
+  trim(g,ax,y+100,300,368,'#6d5a40','#0d0e12',6)
+  g.save();cutPath(g,ax+3,y+103,294,362,5);g.clip();this.image('hero'+p.hero,ax+3,y+103,294,362,'cover',.5,.16)
+  this.rect(ax+3,y+383,294,82,vert(g,y+383,82,'#0d0e1200','#0d0e12e8'));g.restore()
+  this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
+  this.text(h.name+'  ·  '+h.role+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
+  const lv=st.lv,lo=required(lv),hi=required(lv+1),part=lv>=20?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
+  this.text(lv>=20?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
+  this.rect(ax,y+507,300,5,'#3a332a');this.rect(ax,y+507,300*part,5,'#c9a55f')
+  this.heading('技能等级',ax,y+545,300,peek?'':'按 K 加点')
+  const names=['Q','E','R','T']
+  for(let j=0;j<4;j++){
+   const xx=ax+j*76,n=st.pts[j]+1
+   this.text(names[j],xx,y+584,14,dim,'left',number,600)
+   this.text('Lv '+n+(st.skill[j]?' +'+st.skill[j]:''),xx+18,y+584,15,n>1||st.skill[j]?jade:pale,'left',number,500)
+  }
+  if(!peek)this.text('未分配技能点  '+pointsLeft(p),ax,y+620,13.4,pointsLeft(p)>0?gold:faint)
+  // Worn gear.
+  this.heading('已装备',bx,y+117,330,'强化 / 部位')
+  for(let i=0;i<7;i++){
+   const b=worn(p,i),yy=y+150+i*62
+   const on=this.action('look'+i,slotNames[i],bx,yy,330,56,null,iTip(p,b,keys,!peek),false)
+   if(on)this.rect(bx,yy,330,56,horiz(g,bx,330,'#68513342','#16151211'))
+   if(b){this.artIcon(gearIcon(b),bx+2,yy+3,50,rarity[b.rank],on);this.text(b.lv+'',bx+46,yy+49,11,ivory,'right',number,600)}
+   else{trim(g,bx+2,yy+3,50,50,'#594b3a','#151418',4)}
+   this.text(b?gearName(b):'空位',bx+66,yy+22,16,b?rarity[b.rank]:dust,'left',serif,600,.3,200)
+   this.text(slotNames[i]+(b?'  ·  '+ranks[b.rank]+'  ·  '+b.lv+' 级':''),bx+66,yy+44,12.8,dim,'left',ui,400,0,200)
+   if(p.up[i])this.text('+'+p.up[i],bx+326,yy+30,16,gold,'right',number,600)
+  }
+  const sets=SETS.map((q,k)=>[q,slots(p).filter(a=>a?.set===k).length]).filter(([,n])=>n)
+  for(const [j,[q,n]] of sets.entries()){
+   const yy=y+600+j*42
+   this.text('「'+q.name+'」 '+n+' / 4',bx,yy,14.4,gold,'left',ui,500)
+   this.text((n>=2?'✓ ':'')+'2 件 '+q.two+'   '+(n>=4?'✓ ':'')+'4 件 特效',bx+120,yy,13,n>=2?jade:dim,'left',ui,400,0,210)
+  }
+  if(!sets.length)this.text('没有套装件  ·  套装从副本首领掉落',bx,y+604,13.4,faint)
+  // Every stat, hover for where it comes from.
+  this.heading('属性',cx,y+117,338,peek?'':'力量、智力只有一种对你有用')
+  for(let [i,[k,v,id,src,off]] of statRows(st).entries()){
+   const yy=y+157+i*26.6
+   this.action('row'+id,k,cx-4,yy-16,346,24,null,{title:k+'  '+v,detail:STAT_HELP[id]||STAT_HELP[id.slice(0,2)]||'',note:src},false)
+   const hot=this.hot(cx-4,yy-16,346,24)
+   if(hot)this.rect(cx-4,yy-16,346,24,horiz(g,cx,346,'#68513330','#16151200'))
+   this.text(k+(off?'（无效）':''),cx,yy,14.2,hot?gold:off?faint:antique)
+   this.text(String(v),cx+338,yy,15,off?faint:ivory,'right',number,500,0,180)
+  }
+ }
  skillBook(){
   const p=this.profile,g=this.g,h=heroes[p.hero-1],me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)
   const training=q.trial,book=q.ids,has=k=>training||h.skills.some(s=>s.id===k)||p.learn.includes(k)

@@ -122,6 +122,7 @@ export class Client extends Wire {
    else if(m.kind==='victory'){
     this.winAt=performance.now()+975;this.cue('victory')
    }else if(m.kind==='open')u.open(m.which)
+   else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet')}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}
   }
   if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()
