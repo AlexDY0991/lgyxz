@@ -859,7 +859,13 @@ export class Journey extends Encounters {
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }
-const roads=(z,to)=>({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',20:'root'},5:{2:'road',1:'road',8:'home',22:'archive'},8:{1:'camp',2:'camp',5:'camp'}})[z]?.[to]||null
+const extra={16:'w16',17:'w17',18:'w18',19:'w19'}
+// The four extra hunting grounds are reached through the port.
+const roads=(z,to)=>{
+ if(extra[to]&&z!==8)return roads(z,8)
+ if(extra[z])return 'home'
+ return ({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',20:'root'},5:{2:'road',1:'road',8:'home',22:'archive'},8:{1:'camp',2:'camp',5:'camp',...extra}})[z]?.[to]||null
+}
 const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
 /** The gate to take from zone z toward zone to, layers included. */
 const gateTo=(z,to)=>{
