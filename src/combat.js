@@ -132,7 +132,7 @@ export class Combat {
    cd(p,'GA06',this.t,6);this.splash(p,p,3*U,.8,sky)
   }
  }
- /** 琦姐: an ice shield bursting slows and hurts everything close by. */
+ /** 大柒: an ice shield bursting slows and hurts everything close by. */
  frostNova(p){
   cd(p,'pass',this.t,10)
   this.fx('nova',p,{c:sky,r:3*U,flash:.3,shake:.4,source:p.id,key:'H08P'})
@@ -339,7 +339,7 @@ export class Combat {
   }
  }
 
- /** 佳莹 shields the people near her: 10% less damage within 6 yards, and
+ /** 乔乔 shields the people near her: 10% less damage within 6 yards, and
   * 30% less inside her 不落花城. */
  cover(p){
   let k=1

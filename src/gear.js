@@ -23,7 +23,7 @@ export const STATS={
 /** What each stat does, for tooltips on the character sheet. */
 export const STAT_HELP={
  str:'物理职业（龙哥、卓行、皓文）的攻击力。每点力量 +1 威力。',
- int:'法术职业（崔敏、小孟、文举、好帅、琦姐）的攻击力。每点智力 +1 威力。',
+ int:'法术职业（崔敏、小孟、文举、好帅、大柒）的攻击力。每点智力 +1 威力。',
  power:'所有伤害、治疗和护盾都按威力计算。来自等级和力量或智力。',
  crit:'暴击几率，所有伤害都能暴击。基础 5%，上限 60%。',
  cdmg:'暴击时的伤害倍数。基础 150%。',

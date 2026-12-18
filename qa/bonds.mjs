@@ -27,7 +27,7 @@ assert.ok(!xm.stat.bonds,'stranger on the map has no bond')
 // The trio grows stronger with all three.
 const two=bondsFor(9,new Set([8])),three=bondsFor(9,new Set([8,10]))
 assert.ok(two.length===1&&three.length===1&&three[0].fx.power>two[0].fx.power,'trio beats pair')
-assert.equal(bondsFor(9,new Set([8,10,11])).length,2,'茉莉 holds two bonds with 琦姐/陈璇 and 佳莹')
+assert.equal(bondsFor(9,new Set([8,10,11])).length,2,'茉莉 holds two bonds with 大柒/璇儿 and 乔乔')
 assert.equal(bondsFor(5,new Set([6])).length,1,'小孟 and 文举')
 for(const b of BONDS)for(const h of b.heroes)assert.ok(b.text[h]&&b.fx[h],b.name+' covers hero '+h)
 // Leaving the party drops the bond.

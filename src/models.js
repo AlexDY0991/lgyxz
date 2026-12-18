@@ -226,7 +226,7 @@ function addHair(b,h){
   lozenge(b,0xe8f6ff,[.105,.235,.07],[.02,.02,.012],z,'glow')
  }
  if(h===9||h===11)for(let s of [-1,1])for(let i=0;i<6;i++){
-  // Long hair down the back: straight for 茉莉, waved for 佳莹.
+  // Long hair down the back: straight for 茉莉, waved for 乔乔.
   const depth=-.14+i*.035,w=h===11?.03:0
   curve(b,i%2?(h===9?0x120c08:0x5e2414):base,[[.1*s,.21,depth],[.15*s+w,.1,depth-.02],[.14*s-w,-.02,depth-.03],[.16*s+w,-.15,depth-.08],[.13*s,-.26,depth-.12]],.025,'hair')
  }
@@ -314,7 +314,7 @@ function halberd(b,trim,fire){
   oval(h,gilt,[sd*.035,.2,0],[.022,.022,.022],z,'metal',6)
  }
 }
-/** 佳莹's slim arming sword: rose-gold guard, a long narrow blade. */
+/** 乔乔's slim arming sword: rose-gold guard, a long narrow blade. */
 function sword(b,trim,fire){
  link(b,0x5a2a24,[0,-.12,0],[0,.08,0],.018,.016,'leather')
  oval(b,trim,[0,-.13,0],[.026,.026,.026],z,'metal',6)
