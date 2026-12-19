@@ -4,7 +4,7 @@ import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem
 import {zones,routes} from '../world.js'
 import {clamp,heroes} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel'}
+const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -44,6 +44,7 @@ export class UI extends Panels {
   if(which==='codex'){this.page=f?1:0;this.entry=0}
   if(which==='sheet')this.media.load('hero'+(this.peek||p).hero)
   if(which==='map')this.mapAt=f.zone
+  if(which==='ranks')this.openRanks()
   if(which==='party'){
    this.squad=this.squad||4;this.partyPick=0
    const r=zones[f.prep?.id||f.zone].region
@@ -118,7 +119,7 @@ export class UI extends Panels {
   }
   if(home&&code==='KeyJ'&&!this.panel){this.open('codex');return true}
   if(this.screen!=='play')return false
-  const which={KeyB:'bag',KeyK:'skills',KeyM:'map',KeyP:'party',KeyJ:'codex',KeyC:'sheet'}[code]
+  const which={KeyB:'bag',KeyK:'skills',KeyM:'map',KeyP:'party',KeyJ:'codex',KeyC:'sheet',KeyL:'ranks'}[code]
   if(which&&this.panel!=='confirm'){
    if(which==='sheet'&&this.peek){this.peek=null;if(this.panel==='sheet')return true}
    if(this.panel&&this.panel!==which)this.close()

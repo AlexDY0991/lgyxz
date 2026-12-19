@@ -16,6 +16,8 @@ import {heroes} from './src/core.js'
 import {Records,digest} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
+import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
+import {level} from './src/loot.js'
 const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
 const assets=resolve(root,'public'),build=resolve(root,'build')
@@ -157,10 +159,42 @@ export async function startHost(opts={}){
  }})
  // One shared world. Characters belong to an account (owner = digest of its
  // key); each account plays one character at a time.
+ const clears=new Map() // run id -> clear waiting to be written
  const world=new Game({online:true,tag:randomUUID(),paid:(p,run,result)=>{
   const m=members.get(p.tag)
   if(m)m.receipts.push({run:run.id,result})
+  if(result.seconds>0){
+   const c=clears.get(run.id)||{dungeon:result.idx,seconds:result.seconds,team:[]}
+   c.team.push({name:p.data.name,hero:p.hero,lv:level(p.data)})
+   clears.set(run.id,c)
+  }
  }})
+ // Leaderboards: rebuilt on a fixed clock from the saved characters.
+ const rankEvery=Math.max(1,Number(opts.rankMinutes||mode.GAME_RANK_MINUTES||30))*60000
+ const ranks={at:0,next:0,boards:{},index:{}}
+ const rebuildRanks=()=>{
+  try{
+   const now=Date.now()
+   const live=new Map([...members.values()].map(m=>[m.p.data.name,m.p.data]))
+   const list=db.allHeroes().map(p=>live.get(p.name)||p).map(rankEntry)
+   Object.assign(ranks,buildRanks(list,db.clears()),{at:now,next:nextTurn(now,rankEvery)})
+  }catch(e){reportError(e)}
+ }
+ const rankView=m=>{
+  const name=m.p.data.name,mine={}
+  for(const b of BOARDS){const r=ranks.index[b.id]?.get(name);if(r)mine[b.id]=r}
+  return {type:'ranks',at:ranks.at,next:ranks.next,every:rankEvery,boards:ranks.boards,mine}
+ }
+ // Anyone on a board can be looked at, online or not.
+ const rankPeek=(m,name)=>{
+  if(typeof name!=='string'||!nameRE.test(name))return
+  let d=[...members.values()].find(q=>q.p.data.name===name)?.p.data
+  if(!d)d=db.loadNamed(name)
+  if(!d)return send(m.ws,{type:'social',text:'找不到这个角色。'})
+  const bag=d.equip.map(u=>d.bag.find(t=>t.uid===u)).filter(Boolean)
+  m.p.mail.push({kind:'peek',data:{id:0,name:d.name,hero:d.hero,xp:d.xp,up:d.up.slice(),pts:(d.pts||[0,0,0,0]).slice(),
+   bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:false,away:true}})
+ }
  const hall={chat:[],people:new Set(),frame:0}
  const playing=new Map() // owner -> member
  const tagOf=(owner,slot)=>owner+'.'+slot
@@ -281,6 +315,14 @@ export async function startHost(opts={}){
   if(c.op==='unplay'){retire(m);ws.member=null;send(ws,rosterOf(ws.session));return}
   if(c.op==='hello')return
   if(c.op==='chat')return chat(m,c.text,c.channel)
+  if(c.op==='ranks'){
+   if(Date.now()-(m.rankAt||0)<1500)return
+   m.rankAt=Date.now();if(!ranks.at)rebuildRanks();return send(m.ws,rankView(m))
+  }
+  if(c.op==='rankPeek'){
+   if(Date.now()-(m.peekAt||0)<600)return
+   m.peekAt=Date.now();return rankPeek(m,c.name)
+  }
   if(['friends','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
   if(c.op==='inspect'&&typeof c.name==='string'){
    // A friend in the list is named by account; look up their hero.
@@ -315,6 +357,10 @@ export async function startHost(opts={}){
   if(!members.size)return
   try{
    world.tick(frameDt);hall.frame++
+   if(clears.size){
+    for(const [run,c] of clears)db.addClear(run,c.dungeon,c.seconds,c.team)
+    clears.clear()
+   }
    for(const m of [...members.values()])if(!world.people.has(m.p.id))retire(m,false)
    save(members.values())
    if(hall.frame%2===0){
@@ -333,6 +379,8 @@ export async function startHost(opts={}){
   const now=performance.now();clock+=Math.min(.25,(now-last)/1000);last=now
   while(clock>=frameDt){clock-=frameDt;tick()}
  },13)
+ rebuildRanks()
+ const rankClock=setInterval(()=>{if(Date.now()>=ranks.next)rebuildRanks()},15000)
  let step=0
  const pulse=setInterval(()=>{
   for(let ws of wss.clients){
@@ -345,7 +393,7 @@ export async function startHost(opts={}){
  let stopped=false
  const close=async()=>{
   if(stopped)return
-  stopped=true;clearInterval(sim);clearInterval(pulse)
+  stopped=true;clearInterval(sim);clearInterval(pulse);clearInterval(rankClock)
   save(members.values(),true)
   for(const ws of wss.clients){ws.member=null;clearTimeout(ws.authTimer);ws.terminate()}
   wss.close()
@@ -353,7 +401,7 @@ export async function startHost(opts={}){
   await new Promise(yes=>web.close(yes))
   db.close()
  }
- return {url:baseUrl,share,close,port:bound}
+ return {url:baseUrl,share,close,port:bound,rebuildRanks}
 }
 if(process.argv[1]&&resolve(process.argv[1])===ownFile){
  const proc=await startHost()

@@ -57,6 +57,7 @@ export class Wire extends Controls {
     const pings=this.pings=[...(this.pings||[]).slice(-4),performance.now()-this.pingTime]
     this.latency=Math.ceil([...pings].sort((x,y)=>x-y)[pings.length>>1])
    }
+   else if(m.type==='ranks'){this.ranks={...m,got:Date.now()}}
    else if(this.social(m)){}
    else if(m.type==='error'){
     this.home()

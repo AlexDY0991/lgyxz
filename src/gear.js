@@ -176,6 +176,23 @@ export function worth(hero,t,up=0){
  return n
 }
 
+/** Gear score: how big the numbers on a piece are, whoever wears it. Each
+ * line counts 100 for the standard roll of its stat on a level 20 blue piece,
+ * so a strength line and a crit line of the same tier are worth the same.
+ * Skill-level lines count like a strong line of the item's tier, set pieces
+ * get 10% more, and enhancement scales every line. A high score does not
+ * mean the piece suits a class: an intelligence staff scores the same on a
+ * warrior. */
+export function gearScore(t,up=0){
+ if(!t)return 0
+ const m=1+up*UP_STEP,tier=grade(t.lv)*COEF[t.rank]
+ let n=0
+ for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?120*tier*v:STATS[k]?100*v*m/STATS[k][1]:0
+ return Math.round(n*(t.set>=0?1.1:1))
+}
+/** A character's score: every worn piece with its slot's enhancement. */
+export const scoreOf=(list,up)=>list.reduce((s,t,i)=>s+gearScore(t,up[i]||0),0)
+
 /** Drop tables: chance per kill, then white/green/blue/purple/orange. */
 export const DROPS={
  mob:{chance:.06,ranks:[.55,.30,.12,.027,.003],stone:.04,label:'小怪'},

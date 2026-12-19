@@ -1,4 +1,5 @@
 import {Sheets} from './sheets.js'
+import {RankBoard} from './rankboard.js'
 import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
@@ -16,7 +17,7 @@ const captions=[
  '让潮线穿过自己的金钟。队友分别引开潮线，待实线出现时侧闪。',
  '双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。'
 ]
-export class Panels extends Sheets {
+export class Panels extends RankBoard(Sheets) {
  regionPlate(zone,x,y,w,h){
   const g=this.g,f=this.frame,here=f.zone===zone.id,way=f.objective
   const k=w/900
@@ -350,7 +351,7 @@ export class Panels extends Sheets {
      ['1  /  2','生命药剂 / 副本道具'],
      ['B  /  K','装备与强化 / 学习及重组招式'],
      ['M  /  P','旅图与传送 / 组队与演练'],
-     ['J  /  Tab','旅人手册 / 按住查看同伴'],
+     ['J  /  L  /  Tab','手册 / 排行榜 / 按住看同伴'],
      ['H  /  Esc','收起界面 / 返回或游戏菜单']]]
    ]
    cols.forEach(([label,rows],col)=>{
@@ -409,7 +410,7 @@ export class Panels extends Sheets {
     ['个人掉落','每人各自结算。尾王必掉史诗以上（单人本传说 15%，团队本 40%），另有几率掉本副本的套装部件。小首领必掉一件。'],
     ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
     ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
-    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。'],
+    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。装备评分只看数值大小，评分高不代表适合你的职业。'],
     ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
     ['羁绊','同队且在同一张地图时生效：龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」；小孟+文举「灯与狼」。']
    ]
@@ -460,7 +461,8 @@ export class Panels extends Sheets {
  }
  camp(){
   const net=this.app.online,p=this.profile,f=this.frame
-  const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626)
+  const extra=net?61:0
+  const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626+extra)
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
   this.rect(a,y+102,w-80,161,horiz(g,a,w-80,'#080a0cdb','#0b0d1062','#0d0a093d'))
@@ -472,9 +474,10 @@ export class Panels extends Sheets {
    ['help','旅人手册',()=>this.open('codex')],['pref','游戏设置',()=>this.open('settings')],
    ['export',net?'保管登录密钥':'导出本地存档',()=>net?this.app.accountKey():this.app.exportSave()],
    ['home','保存并回到标题',()=>this.app.homeAsk()]]
+  if(net)entries.splice(6,0,['ranks','排行榜  ·  L',()=>this.open('ranks')],['friends','好友  ·  O',()=>{this.close();this.app.friends()}])
   for(let [i,[id,label,cb]] of entries.entries())this.button(id,label,i%2?b:a,y+292+(i>>1)*61,290,46,cb,!i)
-  score(g,a,y+543,w-80)
-  this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576,15,dim,.45)
+  score(g,a,y+543+extra,w-80)
+  this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576+extra,15,dim,.45)
  }
  story(){
   const b=this.storyAt,{x,y,w}=this.shell(b.title,'档案残片',658,410)

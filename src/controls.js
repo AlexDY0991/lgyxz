@@ -119,7 +119,7 @@ export class Controls extends Social {
    if(this.ui.inGame){
     const zoom=clamp(this.settings.zoom*Math.exp(clamp(e.deltaY,-100,100)*.00134),245,580)
     this.setting('zoom',zoom)
-   }
+   }else if(this.ui.panel==='ranks')this.ui.rankScroll(e.deltaY)
   },{passive:false})
   window.addEventListener('blur',()=>{
    this.release()

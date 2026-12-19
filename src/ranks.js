@@ -1,0 +1,76 @@
+/** Leaderboards: level, gear score, single stats and dungeon clear times.
+ * The host rebuilds every board on a fixed clock (every 30 minutes by
+ * default) from the saved characters and recorded clears; players read the
+ * latest snapshot. Pure data, shared by server and client. */
+import {heroes,dungeons} from './core.js'
+import {level,stats,slots} from './loot.js'
+import {scoreOf} from './gear.js'
+
+export const TOP=50
+const pct=v=>Math.round(v*1000)/10+'%'
+const int=v=>String(Math.round(v))
+/** id, label, group, how to read the value off a character, how to show it. */
+export const BOARDS=[
+ {id:'lv',label:'等级',group:'综合',get:c=>c.lv*1e9+c.xp,show:r=>r.lv+' 级'},
+ {id:'score',label:'装备评分',group:'综合',get:c=>c.score,show:r=>int(r.v)},
+ {id:'power',label:'威力',group:'属性',get:c=>c.st.power,show:r=>int(r.v)},
+ {id:'hp',label:'生命',group:'属性',get:c=>c.st.hp,show:r=>int(r.v)},
+ {id:'arm',label:'护甲',group:'属性',get:c=>c.st.arm,show:r=>int(r.v)},
+ {id:'res',label:'魔抗',group:'属性',get:c=>c.st.res,show:r=>int(r.v)},
+ {id:'crit',label:'致命',group:'属性',get:c=>c.st.crit,show:r=>pct(r.v)},
+ {id:'cdmg',label:'致命伤害',group:'属性',get:c=>c.st.cdmg,show:r=>pct(r.v)},
+ {id:'haste',label:'急速',group:'属性',get:c=>c.st.haste,show:r=>pct(r.v)},
+ {id:'dodge',label:'闪避',group:'属性',get:c=>c.st.dodge,show:r=>pct(r.v)},
+ {id:'heal',label:'治疗加成',group:'属性',get:c=>c.st.heal,show:r=>pct(r.v)},
+ {id:'boss',label:'首领克制',group:'属性',get:c=>c.st.boss,show:r=>pct(r.v)},
+ ...dungeons.map((d,i)=>({id:'d'+i,label:d.name,group:'副本',dungeon:i,party:i>=2,show:r=>clock(r.v)}))
+]
+export const clock=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')
+export const boardOf=id=>BOARDS.find(b=>b.id===id)
+
+/** One ranked character from a saved profile. */
+export function entry(p){
+ const st=stats(p)
+ return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up),st,best:{...p.best}}
+}
+const teamKey=team=>team.map(m=>m.name).sort().join('|')
+/** Every board from the characters and the clear records.
+ * Returns {boards:{id:[rows]}, index:{id:Map(name -> {rank,v})}}. */
+export function build(chars,clears){
+ const boards={},index={}
+ for(const b of BOARDS){
+  let rows
+  if(b.dungeon!==undefined){
+   // A team keeps only its best time; anyone on a team shares its rank.
+   const best=new Map()
+   // Solo dungeons also take each character's own best from before the
+   // boards existed (shown as an earlier record).
+   const earlier=b.party?[]:chars.filter(c=>c.best?.[dungeons[b.dungeon].id]>0)
+    .map(c=>({dungeon:b.dungeon,seconds:c.best[dungeons[b.dungeon].id],team:[{name:c.name,hero:c.hero,lv:c.lv}],at:0}))
+   for(const c of [...clears,...earlier]){
+    if(c.dungeon!==b.dungeon)continue
+    const k=teamKey(c.team),had=best.get(k)
+    // On a tie the dated clear wins over the undated earlier record.
+    if(!had||c.seconds<had.seconds||c.seconds===had.seconds&&c.at>0&&(!had.at||c.at<had.at))best.set(k,c)
+   }
+   rows=[...best.values()].sort((u,v)=>u.seconds-v.seconds||u.at-v.at)
+    .map(c=>({v:c.seconds,team:c.team,at:c.at}))
+  }else{
+   rows=chars.map(c=>({v:b.get(c),name:c.name,hero:c.hero,lv:c.lv,score:c.score}))
+    .sort((u,v)=>v.v-u.v||v.score-u.score||(u.name<v.name?-1:1))
+  }
+  const map=new Map()
+  rows.forEach((r,i)=>{
+   r.rank=i+1
+   for(const n of r.team?r.team.map(m=>m.name):[r.name])if(!map.has(n))map.set(n,{rank:i+1,v:r.v})
+  })
+  index[b.id]=map
+  boards[b.id]=rows.slice(0,TOP)
+ }
+ return {boards,index}
+}
+/** The next refresh time after now, on a clock of `every` ms (aligned to the
+ * hour, so a 30-minute clock turns at :00 and :30). */
+export const nextTurn=(now,every)=>Math.floor(now/every)*every+every
+/** Short role label for a hero number. */
+export const roleOf=h=>heroes[h-1]?.role||''

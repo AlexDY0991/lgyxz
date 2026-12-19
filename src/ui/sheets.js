@@ -3,14 +3,14 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
-import {SETS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth} from '../gear.js'
+import {SETS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf} from '../gear.js'
 import {level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
  if(!t)return null
- const {fixed,extra}=affixLines(t,p.equip[t.slot]===t.uid?p.up[t.slot]:0,keys,p.hero)
- return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+slotNames[t.slot]+' · '+t.lv+' 级'+(t.lock?'  ·  已上锁':''),
+ const up=p.equip[t.slot]===t.uid?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero)
+ return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+slotNames[t.slot]+' · '+t.lv+' 级 · 评分 '+gearScore(t,up)+(t.lock?'  ·  已上锁':''),
   detail:[...fixed,...extra.map(l=>'◇ '+l)].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'比身上的好':undefined}
 }
 const pct=n=>Math.round(n*1000)/10+'%'
@@ -91,7 +91,13 @@ export class Sheets extends HUD {
   this.text(gearName(t),cx+96,y+124,23.7,col,'left',serif,600,.7,240)
   this.text(ranks[t.rank]+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级'+(where?'   /   '+where:wear?'   /   正在使用':''),cx+96,y+161,14,antique,'left',ui,400,0,244)
   const up=wear?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero),useless=l=>l.includes('无效')
-  let yy=y+206
+  // Score is the size of the numbers, not whether they suit this class.
+  const sc=gearScore(t,up),on=worn(p,t.slot),base=on&&!wear?gearScore(on,p.up[t.slot]):null
+  let note=''
+  if(base!==null){const d=gearScore(t,p.up[t.slot])-base;note='   身上 '+base+(d?'，'+(d>0?'+':'')+d:'，持平')}
+  this.text('评分 '+sc,cx+96,y+186,14,gold,'left',number,600,.2)
+  if(note){this.g.save();this.g.font='600 14px '+number;const w=this.g.measureText('评分 '+sc).width+sc.toString().length*.2;this.g.restore();this.text(note,cx+100+w,y+186,12.6,dim,'left',ui,400,0,200)}
+  let yy=y+212
   for(const l of fixed){this.text(l,cx,yy,15.6,useless(l)?dim:ivory,'left',ui,500,0,340);yy+=23}
   for(const l of extra){lozenge(this.g,cx+5,yy,3.2,useless(l)?dim:jade);this.text(l,cx+16,yy,15.2,useless(l)?dim:jade,'left',ui,400,0,324);yy+=23}
   if(t.set>=0){
@@ -120,7 +126,8 @@ export class Sheets extends HUD {
   }
   this.action('toSheet','全部属性',ax+190,y+285,114,22,()=>{this.peek=null;this.open('sheet')})
   this.text('按 C 查看全部属性',ax+300,y+298,12.2,this.hot(ax+190,y+285,114,22)?gold:faint,'right')
-  this.heading('已装备',ax,y+325,301,'强化随部位保留')
+  this.heading('已装备',ax,y+325,301,'')
+  this.text('装备评分  '+scoreOf(slots(p),p.up),ax+301,y+325,14.5,gold,'right',number,600,.3)
   let chosen=q.page===1?null:findItem(p,q.uid)
   const keys=spellButtons(this.app.settings.control)
   for(let i=0;i<7;i++){
@@ -233,9 +240,10 @@ export class Sheets extends HUD {
    this.text('Lv '+n+(st.skill[j]?' +'+st.skill[j]:''),xx+18,y+584,15,n>1||st.skill[j]?jade:pale,'left',number,500)
   }
   if(!peek)this.text('未分配技能点  '+pointsLeft(p),ax,y+620,13.4,pointsLeft(p)>0?gold:faint)
-  else if(!peek.bot&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))
+  else if(!peek.bot&&!peek.away&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))
   // Worn gear.
-  this.heading('已装备',bx,y+117,330,'强化 / 部位')
+  this.heading('已装备',bx,y+117,330,'')
+  this.text('装备评分  '+scoreOf(slots(p),p.up),bx+330,y+117,15.5,gold,'right',number,600,.3)
   for(let i=0;i<7;i++){
    const b=worn(p,i),yy=y+150+i*62
    const on=this.action('look'+i,slotNames[i],bx,yy,330,56,null,iTip(p,b,keys,!peek),false)

@@ -145,7 +145,7 @@ export class HUD extends Atlas {
   if(this.app.settings.hints&&this.app.playTime<18&&!f.boss){
    const str=this.app.settings.control==='mouse'?'左键移动和攻击   ·   Q W E R 施法   ·   空格闪避   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   空格闪避   ·   F 互动'+(this.app.online?'   ·   Enter 聊天   ·   O 好友':'')
    g.save();g.globalAlpha=px((18-this.app.playTime)*.5)
-   this.text(str,this.W/2+66,b-12,13.54,'#d7c9ad','center',ui,400,.16,400,true)
+   this.text(str,this.W/2+30,b-12,13.54,'#d7c9ad','center',ui,400,.16,400,true)
    g.restore()
   }
  }
@@ -270,8 +270,8 @@ export class HUD extends Atlas {
  }
  tools(f){
   const g=this.g,w=this.W,h=this.H
-  const list=[['sheet','hero','角色','C'],['bag','bag','背包','B'],['skills','skill','招式','K'],['map','map','地图','M'],['party','party','队伍','P'],['codex','book','手册','J'],['camp','gear','选项','Esc']]
-  let x=w-331,y=h-56
+  const list=[['sheet','hero','角色','C'],['bag','bag','背包','B'],['skills','skill','招式','K'],['map','map','地图','M'],['party','party','队伍','P'],['ranks','trophy','排行榜','L'],['codex','book','手册','J'],['camp','gear','选项','Esc']].filter(r=>r[0]!=='ranks'||this.app.online)
+  let x=w-379+(8-list.length)*48,y=h-56
   glowAt(g,'#040507',w-78,h,443,.98,115)
   for(let [i,[id,key,label,tag]] of list.entries()){
    let tx=x+48*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>{if(id==='sheet')this.peek=null;this.open(id)},{title:label+' · '+tag})

@@ -91,6 +91,7 @@ export function emblem(g,x,y,scale=1,alpha=1){
  g.restore()
 }
 const shapes={
+ trophy:['M7 3h10v5a5 5 0 0 1-10 0z M7 5H4q0 5 4.5 5.5 M17 5h3q0 5-4.5 5.5','M12 13v3 M9 16h6l1 5H8z'],
  map:['M3 5 9 2l7 3 5-3v17l-5 3-7-3-6 3z M9 2v17m7-14v17','M5 12l2-2m4-1 2 3 1 0m4 0 1-2'],
  hero:['M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M4 21q0-7 8-7t8 7z','M9 17l3 2 3-2'],
  bag:['M5 8 3 20l3 2h12l3-2-2-12-3-1-1-3H9L8 7z M5 9l4 4h6l4-4M7 15v4m10-4v4','M10 12v3h4v-3M9 4l2-2h2l2 2'],
@@ -230,7 +231,7 @@ export class Base {
   if(icon)this.artIcon(icon,x+13,y+14,45)
   this.text(title,x+(icon?71:18),y+(icon?26:25),17.3,gold,'left',serif,600,.45,w-(icon?81:36))
   if(subtitle)this.text(subtitle,x+(icon?71:18),y+49,13,jade,'left',ui,400,0,w-86)
-  for(let [i,l] of a.entries())this.text(l,x+18,y+(!icon?56:81)+23*i,15.2,pale,'left',ui,400,0,w-34)
+  for(let [i,l] of a.entries())this.text(l,x+18,y+(!icon?56+(subtitle?21:0):81)+23*i,15.2,pale,'left',ui,400,0,w-34)
   if(note)this.text(note,x+18,y+h-22,13.26,antique,'left',ui,400,0,w-35)
  }
  notice(text,icon='',mode='info'){

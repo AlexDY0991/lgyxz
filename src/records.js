@@ -28,15 +28,23 @@ export class Records{
   CREATE TABLE IF NOT EXISTS receipt(
     tag TEXT NOT NULL, run TEXT NOT NULL, result TEXT NOT NULL, recorded INTEGER NOT NULL, PRIMARY KEY(tag,run)
   ) STRICT;
+  CREATE TABLE IF NOT EXISTS clear(
+    run TEXT PRIMARY KEY, dungeon INTEGER NOT NULL, seconds INTEGER NOT NULL, team TEXT NOT NULL, at INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS clear_time ON clear(dungeon,seconds);
   `)
   const q=sql=>this.db.prepare(sql)
   this.gift=q('INSERT INTO receipt VALUES(?,?,?,?) ON CONFLICT(tag,run) DO NOTHING')
   this.heroes=q('SELECT slot,name,kind,profile FROM hero WHERE owner = ? ORDER BY slot')
   this.heroAt=q('SELECT profile FROM hero WHERE owner = ? AND slot = ?')
   this.heroNamed=q('SELECT owner FROM hero WHERE name = ? COLLATE NOCASE')
+  this.heroByName=q('SELECT profile FROM hero WHERE name = ? COLLATE NOCASE')
   this.heroPut=q('INSERT INTO hero VALUES(?,?,?,?,?,?) ON CONFLICT(owner,slot) DO UPDATE SET profile=excluded.profile, updated=excluded.updated')
   this.heroDrop=q('DELETE FROM hero WHERE owner = ? AND slot = ?')
   this.bankGet=q('SELECT data FROM bank WHERE owner = ?')
+  this.clearPut=q('INSERT INTO clear VALUES(?,?,?,?,?) ON CONFLICT(run) DO UPDATE SET team=excluded.team')
+  this.clearAll=q('SELECT dungeon,seconds,team,at FROM clear')
+  this.everyHero=q('SELECT profile FROM hero')
   this.bankPut=q('INSERT INTO bank VALUES(?,?,?) ON CONFLICT(owner) DO UPDATE SET data=excluded.data, updated=excluded.updated')
  }
  /** The characters of one account (owner = digest of its key). */
@@ -55,6 +63,10 @@ export class Records{
  loadHero(owner,slot){
   const row=this.heroAt.get(owner,slot)
   return row?readProfile(JSON.parse(row.profile)):null
+ }
+ loadNamed(name){
+  const row=this.heroByName.get(name)
+  try{return row?readProfile(JSON.parse(row.profile)):null}catch{return null}
  }
  drop(owner,slot){this.heroDrop.run(owner,slot)}
  loadBank(owner){
@@ -79,6 +91,19 @@ export class Records{
    this.db.exec('COMMIT')
    return true
   }catch(e){this.db.exec('ROLLBACK');throw e}
+ }
+ /** A finished dungeon run for the leaderboard: team is [{name,hero,lv}]. */
+ addClear(run,dungeon,seconds,team){this.clearPut.run(run,dungeon,Math.round(seconds),JSON.stringify(team),this.now())}
+ clears(){
+  const out=[]
+  for(const r of this.clearAll.all()){try{out.push({dungeon:r.dungeon,seconds:r.seconds,team:JSON.parse(r.team),at:r.at})}catch{}}
+  return out
+ }
+ /** Every saved character that reads cleanly (for the leaderboards). */
+ allHeroes(){
+  const out=[]
+  for(const r of this.everyHero.all()){try{const p=readProfile(JSON.parse(r.profile));if(!p.trial)out.push(p)}catch{}}
+  return out
  }
  close(){this.db.close()}
 }
