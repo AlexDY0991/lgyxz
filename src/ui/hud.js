@@ -85,7 +85,7 @@ export class HUD extends Atlas {
   glowAt(g,'#030407',160,b+32,731,.99,188)
   this.orb(85,b-53,146,me.hp,me.mhp,me.shield,lv)
   const onOrb=this.action('vitals','角色状态',18,b-119,127,132,()=>this.open('bag'),{
-   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.role+'   /   威力 '+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
+   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.role+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
   const x0=155,y0=b-54,k=46
   const width=6*52+21
   const strip=y0-11,exp=lv<20?(p.xp-required(lv))/(required(lv+1)-required(lv)):1

@@ -20,11 +20,15 @@ export const STATS={
  ten:['韧性',6,true],leech:['吸血',1.2,true],regen:['生命回复',5,false],boss:['首领克制',4,true],brk:['破韧',8,true],roll:['翻滚恢复',5,true],
  sk0:['1 号技能等级',1,false],sk1:['2 号技能等级',1,false],sk2:['3 号技能等级',1,false],sk3:['终极技能等级',1,false]
 }
+/** Strength also hardens armor, intelligence magic resistance. */
+export const STR_ARM=.4,INT_RES=.4
 /** What each stat does, for tooltips on the character sheet. */
 export const STAT_HELP={
- str:'物理职业（龙哥、卓行、皓文）的攻击力。每点力量 +1 威力。',
- int:'法术职业（崔敏、小孟、文举、好帅、大柒）的攻击力。每点智力 +1 威力。',
- power:'所有伤害、治疗和护盾都按威力计算。来自等级和力量或智力。',
+ str:'每点力量 +1 攻击力、+'+STR_ARM+' 护甲。',
+ int:'每点智力 +1 法术强度、+'+INT_RES+' 魔抗。',
+ atk:'物理职业的技能伤害、治疗和护盾按攻击力计算。来自等级和力量。',
+ mag:'法术职业的技能伤害、治疗和护盾按法术强度计算。来自等级和智力。',
+ power:'技能按攻击力或法术强度计算，看职业。',
  crit:'暴击几率，所有伤害都能暴击。基础 5%，上限 60%。',
  cdmg:'暴击时的伤害倍数。基础 150%。',
  hp:'最大生命值。',
@@ -115,11 +119,10 @@ export const statText=(k,v,keys=null)=>{
  if(k.startsWith('sk')){const i=+k[2];return (keys?(i===3?'终极 ':'')+keys[i]:STATS[k][0].replace(' 号','键'))+' 技能 +'+v+' 级'}
  return STATS[k][0]+' +'+v+(STATS[k][2]?'%':'')
 }
-/** One line per affix, fixed first. Upgrades scale every number. With a
- * hero, the attribute that class cannot use is marked. */
+/** One line per affix, fixed first. Upgrades scale every number. */
 export function affixLines(t,up=0,keys=null,hero=0){
- const m=1+up*UP_STEP,off=hero?(mainStat(hero)==='str'?'int':'str'):''
- const show=([k,v])=>statText(k,k.startsWith('sk')?v:STATS[k][2]?Math.round(v*m*10)/10:Math.round(v*m),keys)+(k===off?'（本职业无效）':'')
+ const m=1+up*UP_STEP
+ const show=([k,v])=>statText(k,k.startsWith('sk')?v:STATS[k][2]?Math.round(v*m*10)/10:Math.round(v*m),keys)
  return {fixed:t.fx.map(show),extra:t.ex.map(show)}
 }
 /** Enhancement belongs to the slot, so it carries over to newer gear. */
@@ -132,7 +135,7 @@ export const rerollGold=t=>20+5*t.lv
 /** Everything gear adds up to, with base and bonus kept apart for tooltips. */
 export function sumGear(hero,lv,list,up){
  const h=heroes[hero-1],main=mainStat(hero)
- const base={str:0,int:0,power:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0}
+ const base={str:0,int:0,power:40+3*lv,atk:40+3*lv,mag:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0}
  const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
  const skill=[0,0,0,0],sets=[0,0]
  for(const [s,t] of list.entries()){
@@ -144,14 +147,17 @@ export function sumGear(hero,lv,list,up){
    else add[k]+=v*m
   }
  }
- let mainAdd=add[main]
- for(const [i,s] of SETS.entries())if(sets[i]>=2&&s.stat===main)mainAdd*=1.08
- add.power=mainAdd
+ // Strength makes attack power and armor, intelligence spell power and
+ // magic resistance. A class's skills use one of the two powers.
+ const boost=stat=>SETS.some((s,i)=>sets[i]>=2&&s.stat===stat)?1.08:1
+ add.atk=add.str*boost('str');add.mag=add.int*boost('int')
+ add.arm+=STR_ARM*add.str;add.res+=INT_RES*add.int
+ add.power=main==='str'?add.atk:add.mag
  const total=k=>base[k]+add[k]
  const gear=SETS.filter((s,i)=>sets[i]>=4).map(s=>s.key)
  return {
   lv,main,base,add,skill,sets,gear,reach:h.reach,
-  power:base.power+add.power,hp:Math.round(total('hp')),str:Math.round(add.str),int:Math.round(add.int),
+  power:base.power+add.power,atk:base.atk+add.atk,mag:base.mag+add.mag,hp:Math.round(total('hp')),str:Math.round(add.str),int:Math.round(add.int),
   arm:Math.round(total('arm')),res:Math.round(total('res')),
   crit:Math.min(.6,total('crit')/100),cdmg:total('cdmg')/100,dodge:Math.min(.35,total('dodge')/100),
   haste:Math.min(.3,total('haste')/100),pace:Math.min(.25,total('speed')/100),heal:total('heal')/100,
@@ -171,7 +177,8 @@ export function worth(hero,t,up=0){
  if(!t)return 0
  const main=mainStat(hero),m=1+up*UP_STEP
  let n=0
- for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?8:(k===main?1.6:WEIGHT[k]??0)*v*m
+ const side=k=>k==='str'?STR_ARM*WEIGHT.arm:INT_RES*WEIGHT.res
+ for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?8:(k===main?1.6+side(k):k==='str'||k==='int'?side(k):WEIGHT[k]??0)*v*m
  if(t.set>=0&&SETS[t.set].stat===main)n+=10
  return n
 }

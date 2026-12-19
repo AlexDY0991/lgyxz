@@ -252,10 +252,11 @@ export class Game {
   }
   const tr=p.trade&&this.trades.get(p.trade)
   if(tr&&tr.offer[p.id].items.includes(Number(c.uid))){g.note(p,'这件物品正在交易中');return}
+  if(tr&&Array.isArray(c.uids))c={...c,uids:c.uids.filter(u=>!tr.offer[p.id].items.includes(Number(u)))}
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
   if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
-  if(['deposit','withdraw','bankGold'].includes(c.op)){
+  if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankLock','bankSort'].includes(c.op)){
    if(!g.z.service?.bank&&g.z.id!==8)return g.note(p,'仓库在云冠港')
    const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
   }

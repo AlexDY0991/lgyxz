@@ -160,6 +160,36 @@ export function bankAction(p,bank,c){
   else{if(bank.gold<-n)return '仓库金币不足';bank.gold+=n;p.gold-=n;result='取出 '+(-n)+' 金'}
   break
  }
+ case 'depositMany':{
+  const picked=pickMany(p.bag,c.uids),ok=picked.filter(t=>!protectedBy(p,t))
+  const moved=ok.slice(0,Math.max(0,BANK-bank.items.length))
+  if(!moved.length)return !ok.length?(picked.length?'选中的装备已上锁或正在使用':undefined):'仓库已满'
+  p.bag=p.bag.filter(a=>!moved.includes(a))
+  for(const t of moved){const {page,...rest}=t;bank.items.push({...rest,uid:++bank.serial})}
+  result='存入仓库 '+moved.length+' 件'+(moved.length<picked.length?' · '+(picked.length-moved.length)+' 件未存（上锁、使用中或仓库已满）':'');break
+ }
+ case 'withdrawMany':{
+  const picked=pickMany(bank.items,c.uids),moved=picked.slice(0,Math.max(0,36-p.bag.filter(t=>t.page===0).length))
+  if(!moved.length)return picked.length?'背包已满':undefined
+  bank.items=bank.items.filter(a=>!moved.includes(a))
+  for(const t of moved)p.bag.push({...t,uid:++p.serial,page:0})
+  result='取出 '+moved.length+' 件'+(moved.length<picked.length?' · 背包已满':'');break
+ }
+ case 'bankDismantle':{
+  const picked=pickMany(bank.items,c.uids),junk=picked.filter(t=>!t.lock)
+  if(!junk.length)return picked.length?'选中的装备已上锁':undefined
+  const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
+  p.dust+=dust;bank.items=bank.items.filter(t=>!junk.includes(t))
+  result='拆解仓库里 '+junk.length+' 件 · '+dust+' 星尘';break
+ }
+ case 'bankLock':{
+  const picked=pickMany(bank.items,c.uids)
+  if(!picked.length)return
+  for(const t of picked)t.lock=!!c.lock
+  result=(c.lock?'已上锁 ':'已解锁 ')+picked.length+' 件';break
+ }
+ case 'bankSort':
+  bank.items.sort(gearOrder);result='仓库已整理';break
  default:return
  }
  bank.v=(bank.v||0)+1;touch(p)
@@ -176,6 +206,13 @@ export function legal(p,n,ids,training=false){
   return learned.some(s=>s.id===k&&(s.slot==='终极')===(j===3))
  })
 }
+/** Items named by a list of uids (at most a full warehouse). */
+export const pickMany=(list,uids)=>{
+ if(!Array.isArray(uids))return []
+ const want=new Set(uids.slice(0,120).filter(Number.isSafeInteger))
+ return list.filter(t=>want.has(t.uid))
+}
+export const gearOrder=(a,b)=>a.slot-b.slot||b.rank-a.rank||(b.set>=0)-(a.set>=0)||b.lv-a.lv||a.uid-b.uid
 export function protectedBy(p,t){
  if(t.lock)return '装备已上锁'
  if(p.equip.includes(t.uid))return '请先卸下'
@@ -226,13 +263,31 @@ export function gearAction(p,c){
   p.dust+=salvageDust(t);p.bag=p.bag.filter(a=>a!==t)
   result='拆解 '+gearName(t)+' · '+salvageDust(t)+' 星尘';break
  case 'salvage':{
-  // Everything unlocked and unused in the backpack, white and green only.
-  const junk=p.bag.filter(t=>t.page===0&&t.rank<=1&&!protectedBy(p,t))
-  if(!junk.length)return '背包里没有可拆的白、绿装备'
+  // Everything unlocked and unused in the backpack of the chosen qualities
+  // (white and green when none are named).
+  const want=Array.isArray(c.ranks)?c.ranks.filter(r=>Number.isInteger(r)&&r>=0&&r<=4):[0,1]
+  const junk=p.bag.filter(t=>t.page===0&&want.includes(t.rank)&&!protectedBy(p,t))
+  if(!junk.length)return '背包里没有可拆的'+want.map(r=>ranks[r]).join('、')+'装备'
   const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
   p.dust+=dust;p.bag=p.bag.filter(t=>!junk.includes(t))
   result='拆解 '+junk.length+' 件 · '+dust+' 星尘';break
  }
+ case 'dismantleMany':{
+  const picked=pickMany(p.bag,c.uids),junk=picked.filter(t=>!protectedBy(p,t))
+  if(!junk.length)return picked.length?'选中的装备已上锁或正在使用':undefined
+  const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
+  p.dust+=dust;p.bag=p.bag.filter(t=>!junk.includes(t))
+  result='拆解 '+junk.length+' 件 · '+dust+' 星尘'+(picked.length>junk.length?' · '+(picked.length-junk.length)+' 件上锁或使用中未拆':'');break
+ }
+ case 'lockMany':{
+  const picked=pickMany(p.bag,c.uids)
+  if(!picked.length)return
+  for(const t of picked)t.lock=!!c.lock
+  result=(c.lock?'已上锁 ':'已解锁 ')+picked.length+' 件';break
+ }
+ case 'sort':
+  // Backpack and overflow shelf: by slot, then quality, then level.
+  p.bag.sort(gearOrder);result='背包已整理';break
  case 'upgrade':{
   if(!valid||i<0||i>6)return
   if(p.up[i]>=MAX_UP)return '已强化至顶级'

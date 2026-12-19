@@ -25,14 +25,14 @@ const str={...t,fx:t.fx.map(([k,v])=>[k==='int'?'str':k,v])},int={...t,fx:t.fx.m
 assert.equal(gearScore(str),gearScore(int),'the score does not care which class can use it')
 
 // Boards from plain data: order, ties, team dedupe, index.
-const fake=(name,lv,score,power)=>({name,hero:1,lv,xp:required(lv),score,st:{power,hp:1,arm:1,res:1,crit:.1,cdmg:1.5,haste:0,dodge:0,heal:0,boss:0}})
+const fake=(name,lv,score,power)=>({name,hero:1,lv,xp:required(lv),score,st:{atk:power,mag:power/2,power,hp:1,arm:1,res:1,crit:.1,cdmg:1.5,haste:0,dodge:0,heal:0,boss:0}})
 const team=(...n)=>n.map(x=>({name:x,hero:2,lv:20}))
 const out=build([fake('甲',20,500,90),fake('乙',20,800,80),fake('丙',12,900,95)],[
  {dungeon:0,seconds:300,team:team('甲'),at:1},{dungeon:0,seconds:250,team:team('甲'),at:2},
  {dungeon:0,seconds:280,team:team('乙'),at:3},{dungeon:2,seconds:600,team:team('甲','乙'),at:4},{dungeon:2,seconds:550,team:team('乙','甲'),at:5}])
 assert.deepEqual(out.boards.lv.map(r=>r.name),['乙','甲','丙'],'same level: higher gear score first')
 assert.deepEqual(out.boards.score.map(r=>r.name),['丙','乙','甲'])
-assert.deepEqual(out.boards.power.map(r=>r.name),['丙','甲','乙'])
+assert.deepEqual(out.boards.atk.map(r=>r.name),['丙','甲','乙'])
 assert.deepEqual(out.boards.d0.map(r=>r.v),[250,280],'one row per team, its best time')
 assert.equal(out.boards.d2.length,1,'team order does not matter');assert.equal(out.boards.d2[0].v,550)
 assert.equal(out.index.d2.get('甲').rank,1)
@@ -40,7 +40,7 @@ const older=build([{...fake('丁',20,1,1),best:{S1:200,M1:100}}],[{dungeon:0,sec
 assert.deepEqual(older.boards.d0.map(r=>[r.v,r.at]),[[200,0]],'an earlier personal best counts on solo boards')
 assert.equal(older.boards.d2.length,0,'but not on team boards, where the team is unknown')
 assert.equal(build([{...fake('丁',20,1,1),best:{S1:250}}],[{dungeon:0,seconds:250,team:team('丁'),at:9}]).boards.d0[0].at,9,'a tie shows the dated clear')
-assert.equal(BOARDS.length,16)
+assert.equal(BOARDS.length,17)
 const many=build(Array.from({length:70},(_,i)=>fake('人'+i,1+i%20,i,i)),[])
 assert.equal(many.boards.score.length,TOP,'top 50 only');assert.equal(many.index.score.get('人0').rank,70,'rank kept past 50')
 
@@ -66,7 +66,7 @@ try{
  assert.deepEqual(r.boards.score.map(x=>x.name),['强者','中坚','新人'])
  assert.equal(r.boards.score[0].v,scoreOf(slots(strong),strong.up),'score matches the sheet')
  assert.equal(r.mine.lv.rank,3,'my rank');assert.ok(r.next>r.at&&r.every===30*60000,'30-minute clock')
- assert.equal(r.boards.power[0].v,entry(strong).st.power)
+ assert.equal(r.boards.atk[0].v,entry(strong).st.atk)
  // A recorded clear appears after the next rebuild, not before.
  const side=new Records(file);side.addClear('run-1',1,412,[{name:'新人',hero:9,lv:8}]);side.addClear('run-2',1,380,[{name:'中坚',hero:5,lv:20}]);side.close()
  await new Promise(res=>setTimeout(res,1600))

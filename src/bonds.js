@@ -39,7 +39,7 @@ export function applyBonds(stat,list){
  if(!list?.length)return stat
  const sum={}
  for(const b of list)for(const [k,v] of Object.entries(b.fx||{}))sum[k]=(sum[k]||0)+v
- if(sum.power)stat.power*=1+sum.power
+ if(sum.power){stat.power*=1+sum.power;stat.atk*=1+sum.power;stat.mag*=1+sum.power}
  if(sum.hp)stat.hp=Math.round(stat.hp*(1+sum.hp))
  if(sum.arm)stat.arm=Math.round(stat.arm*(1+sum.arm))
  if(sum.res)stat.res=Math.round(stat.res*(1+sum.res))

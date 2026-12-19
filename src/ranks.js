@@ -13,7 +13,8 @@ const int=v=>String(Math.round(v))
 export const BOARDS=[
  {id:'lv',label:'等级',group:'综合',get:c=>c.lv*1e9+c.xp,show:r=>r.lv+' 级'},
  {id:'score',label:'装备评分',group:'综合',get:c=>c.score,show:r=>int(r.v)},
- {id:'power',label:'威力',group:'属性',get:c=>c.st.power,show:r=>int(r.v)},
+ {id:'atk',label:'攻击力',group:'属性',get:c=>c.st.atk,show:r=>int(r.v)},
+ {id:'mag',label:'法术强度',group:'属性',get:c=>c.st.mag,show:r=>int(r.v)},
  {id:'hp',label:'生命',group:'属性',get:c=>c.st.hp,show:r=>int(r.v)},
  {id:'arm',label:'护甲',group:'属性',get:c=>c.st.arm,show:r=>int(r.v)},
  {id:'res',label:'魔抗',group:'属性',get:c=>c.st.res,show:r=>int(r.v)},
