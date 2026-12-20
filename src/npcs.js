@@ -3,7 +3,7 @@
 export const NPCS={
  smith:{art:'npc1',name:'老铁',role:'铸匠 · 强化'},
  reforge:{art:'npc2',name:'石翁',role:'洗炼师 · 洗炼词条'},
- merchant:{art:'npc3',name:'红绫',role:'装备商人'},
+ merchant:{art:'npc3',name:'红绫',role:'装备商人 · 血药补给'},
  vault:{art:'npc4',name:'钱掌柜',role:'仓库管理员'},
  library:{art:'npc5',name:'书蕴',role:'记忆馆 · 技能与洗点'},
  pier:{art:'npc6',name:'云帆船长',role:'飞艇码头 · 副本'},

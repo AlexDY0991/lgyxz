@@ -42,13 +42,19 @@ button.go,a.go{color:#f9ecd0;background:linear-gradient(#483629,#2a1c17,#4d3326)
 @media(max-height:705px){form{gap:11px}input,select,button{padding:.38em .8em}}
 @media(max-width:596px){form{padding:22px}.rows{gap:7px}.rows label{font-size:12.6px}.rows input{font-size:13px}}
 @media(orientation:portrait) and (pointer:coarse){#rotate:not([hidden]){display:flex!important;padding:32px;text-align:center;line-height:1.85;z-index:5}}
+.handheld{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.handheld form{max-height:94dvh;gap:10px;padding:18px 28px}
+.handheld h2{padding-bottom:9px;font-size:21px}
+.handheld input{font-size:16px}
+.handheld #chatlog{left:calc(env(safe-area-inset-left) + 12px);bottom:8px;font-size:11px;width:150px;max-height:64px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.handheld #chatline{bottom:10px;left:25%;width:50%;font-size:16px}
 </style></head>
 <body>
 <main id="game" aria-label="龙哥英雄传">
 <canvas id="stage" class="layer"></canvas><canvas id="weather" class="layer"></canvas>
 <canvas id="ui" class="layer" tabindex="0" aria-label="动作角色扮演游戏，方向键选择，回车确认。J 打开手册，Esc 返回。"></canvas>
 </main>
-<section id="rotate">请横屏游玩<br>建议使用带键盘和鼠标的电脑</section>
+<section id="rotate">请旋转设备，横屏游玩</section>
 <div id="loading" role="status"><h1>龙哥英雄传</h1><p id="loadline">正在点亮港灯</p><noscript>此游戏需要 JavaScript。</noscript></div>
 <div id="veil" hidden><form id="dialog" role="dialog" aria-modal="true" aria-labelledby="heading" autocomplete="off"></form></div>
 <!-- GAME_SOURCE -->

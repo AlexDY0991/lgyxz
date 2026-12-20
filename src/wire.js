@@ -44,7 +44,7 @@ export class Wire extends Controls {
     accepted=true;clearTimeout(timer)
     this.latency=Math.max(1,Math.floor(performance.now()-this.pingTime));this.pings=[]
     this.roomBase=m.base||'';this.rejoining=false;this.inWorld=true;this.seq=0
-    this.justJoined=m.resumed?'已重新连接':'欢迎，'+m.name+'   ·   按 P 组队，按 O 加好友'
+    this.justJoined=m.resumed?'已重新连接':'欢迎，'+m.name
     if(this.modal)this.closeModal()
     if(location.hash)history.replaceState(null,'',location.pathname+location.search)
    }else if(m.type==='frame'){
@@ -150,7 +150,7 @@ export class Wire extends Controls {
   const me=f.me,now=performance.now()
   const held=this.ui.inGame&&!this.typing&&!this.rejoining
   const k=c=>held&&this.keys?.has('Key'+c)?1:0
-  const mx=k('D')-k('A'),my=k('S')-k('W')
+  const mx=held&&this.pad?this.pad.mx:k('D')-k('A'),my=held&&this.pad?this.pad.my:k('S')-k('W')
   const forced=me.dead||me.stun||me.lift||me.dash||me.pose==='dodge'||me.hold
   let p=this.pred
   const decay=Math.exp(-dt*11)
@@ -163,7 +163,7 @@ export class Wire extends Controls {
   p.ox*=decay;p.oy*=decay
   const moving=(mx||my)&&!(p.waitUntil>now)
   if(moving){
-   const run=this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
+   const run=(this.pad?.run&&!this.holdAttack)||this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
    const speed=(run?84:61)*(1+(me.stat?.pace||0))*(me.slow?.58:1)*(me.trail?1.2:1)
    const len=Math.hypot(mx,my),grid=nav(f.zone)
    // Small steps, so a slow frame still covers the full distance.
@@ -180,9 +180,9 @@ export class Wire extends Controls {
   // While waiting for a roll, our position is about to be replaced: don't report it.
   if(p.active&&!(p.waitUntil>now)&&(moving&&now>=p.sent+50||!moving&&p.wasMoving)){
    p.sent=now
-   const run=this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
+   const run=(this.pad?.run&&!this.holdAttack)||this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
    this.send({op:'input',mx,my,run,attack:this.holdAttack,...(this.holdAttack?(a=>({ax:a.x,ay:a.y}))(this.aim()):{}),x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100})
-   this.lastInput=[mx,my,run,this.holdAttack].join(':');this.nextSend=now+274
+   this.lastInput=[mx.toFixed(2),my.toFixed(2),run,this.holdAttack].join(':');this.nextSend=now+274
   }
   p.wasMoving=moving
  }

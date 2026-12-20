@@ -48,7 +48,7 @@ export function ground(view,f){
   g.restore()
   view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
   if(k<1)continue
-  const prefix=d.rolling?'掷骰中  ':near?'F  ':''
+  const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
   const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=42+label.length*13
   const right=reserved&&y>panelTop-140?view.W-349:view.W-5
   const left=clamp(x-w/2,5,right-w)
@@ -71,7 +71,7 @@ export function ground(view,f){
 export function distribution(view,f){
  const pending=f.rolls||[],next=pending.find(r=>!r.choice)||pending[0],result=f.lootResult
  if(!next&&!result)return
- const g=view.g,x=view.W-339,y=Math.max(248,view.H-333),w=312
+ const g=view.g,x=view.app.mobile?view.W/2-156:view.W-339,y=view.app.mobile?139:Math.max(248,view.H-333),w=312
  if(view.panel){
   if(next&&!next.choice&&view.panel!=='confirm')view.button('rollBack','返回掷骰  ·  '+next.left+' 秒',view.W/2-104,4,208,32,()=>view.close(),true)
   return

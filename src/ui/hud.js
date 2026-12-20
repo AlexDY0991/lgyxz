@@ -1,8 +1,9 @@
+import {mobileHUD} from './mobile.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst} from '../core.js'
-import {level,required,gearName,rarity} from '../loot.js'
+import {remedy,POTION_CD,MAX_POTIONS,level,required,gearName,rarity} from '../loot.js'
 import {zones,nav,regions,routes} from '../world.js'
 
 const chart=new Map()
@@ -100,7 +101,8 @@ export class HUD extends Atlas {
   const extrasInfo=extras[zones[f.zone].region]
   const list=me.book.map(k=>skills[k])
   const keys=spellButtons(this.app.settings.control)
-  const pot={icon:'potion',name:'赤露药水',cd:25,detail:'恢复 30% 生命。进入副本、首领重试或野外脱战 30 秒补满。'}
+  const med=remedy(lv)
+  const pot={icon:'potion',name:med.name+'  '+me.potion+' / '+MAX_POTIONS,cd:POTION_CD,detail:'恢复 '+med.percent+'% 最大生命 · 冷却 '+POTION_CD+' 秒。'+(f.training?'演练专用补给。':'云冠港 · 红绫处购买。')}
   const dash={icon:'dodge',name:'闪避',cd:6,detail:'顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。分摊与点坛仍须配合。'}
   list.push(dash,pot);keys.push('空格','1')
   if(extrasInfo&&(me.extra>0||me.insulated)){
@@ -206,21 +208,8 @@ export class HUD extends Atlas {
   g.restore()
   if(f.elapsed)this.text(timer(f.elapsed)+(f.training?'   演练':''),x,y+r+20,13.2,pale,'center',number,500,.8,165,true)
  }
- compass(f){
-  const w=this.W,g=this.g,zone=zones[f.zone]
-  const b=f.units.find(q=>q.id===f.boss)
-  if(this.app.settings.map)this.minimap(f,w-108,111,73)
-  glowAt(g,'#050609',45,41,425,.66,189)
-  this.text(zone.name,35,39,22.5,ivory,'left',serif,600,2.8,320,true)
-  const goal=f.objective
-  if(!b&&goal){
-   const on=this.action('objective','指引目标',26,59,301,goal.step?82:59,()=>this.app.track())
-   line(g,[34,61,265,61],horiz(g,34,231,'#e7c487b6','#96745100'),.91)
-   lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
-   this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
-   this.text(goal.hint,56,106,13.56,'#d3cdc1','left',ui,400,.2,284,true)
-   if(goal.step)this.text(goal.step,41,131,12.2,'#b79c76','left',ui,400,.2,300,true)
-  }
+ bossBar(f,b){
+  const w=this.W,g=this.g
   if(b){
    const x=w*.5,ww=431,l=x-ww/2
    glowAt(g,'#030306',x,32,468,.91,161)
@@ -243,6 +232,23 @@ export class HUD extends Atlas {
     this.text(f.advice,x,117,14.6,'#ffebc3','center',ui,500,.33,565,true)
    }
   }
+ }
+ compass(f){
+  const w=this.W,g=this.g,zone=zones[f.zone]
+  const b=f.units.find(q=>q.id===f.boss)
+  if(this.app.settings.map)this.minimap(f,w-108,111,73)
+  glowAt(g,'#050609',45,41,425,.66,189)
+  this.text(zone.name,35,39,22.5,ivory,'left',serif,600,2.8,320,true)
+  const goal=f.objective
+  if(!b&&goal){
+   const on=this.action('objective','指引目标',26,59,301,goal.step?82:59,()=>this.app.track())
+   line(g,[34,61,265,61],horiz(g,34,231,'#e7c487b6','#96745100'),.91)
+   lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
+   this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
+   this.text(goal.hint,56,106,13.56,'#d3cdc1','left',ui,400,.2,284,true)
+   if(goal.step)this.text(goal.step,41,131,12.2,'#b79c76','left',ui,400,.2,300,true)
+  }
+  if(b)this.bossBar(f,b)
   // Every party mate: health live on this map, the map's name elsewhere.
   const peers=f.peers.filter(q=>q.id!==f.id).sort((a,b)=>b.same-a.same)
   const y=b?75:goal?.step?163:145
@@ -296,6 +302,7 @@ export class HUD extends Atlas {
  hud(){
   const f=this.frame,p=this.profile
   if(!f||!p||this.hidden)return
+  if(this.app.pad)return mobileHUD(this,f)
   this.compass(f);this.bar(f,p);this.tools(f)
   const w=this.W,h=this.H,g=this.g
   if(f.me.dead||f.locked){

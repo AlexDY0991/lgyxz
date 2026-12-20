@@ -38,6 +38,7 @@ export class UI extends Panels {
    const trial=which==='practice',ids=trial?f.me.book:active(p)
    this.sheet={trial,ids:ids.slice(),i:0,view:ids[0]}
   }
+  if(which==='merchant')this.showGearShop=false
   if(which==='bag'){
    const it=p.bag.find(t=>t.uid===p.equip[0])||p.bag[0]
    this.inv={uid:it?.uid,page:it?.page||0,offset:0,slot:it?.slot||0}
@@ -166,7 +167,7 @@ export class UI extends Panels {
    const x=this.W/2
    this.rect(0,0,this.W,this.H,'#0c0d11a4')
    this.text('正在重连',x,this.H*.43,31,gold,'center',serif,600,5)
-   this.text('保留当前位置 60 秒     /     按 Esc 离开',x,this.H*.43+58,16,ivory,'center')
+   this.text(this.app.pad?'保留当前位置 60 秒':'保留当前位置 60 秒     /     按 Esc 离开',x,this.H*.43+58,16,ivory,'center')
    this.areas=[]
   }
  }

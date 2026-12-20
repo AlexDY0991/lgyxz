@@ -89,7 +89,8 @@ for(let k=1;k<=MAX_UP;k++){
  assert.match(gearAction(smithSave,{...attempt,target:k-1}),/等级已变化/)
  if(k<=7){assert.equal(chance,100);assert.equal(n,0)}
  else{
-  assert.ok(chance>0&&chance<upCost(k-1)[3]&&n>upCost(k-1)[2])
+  assert.equal(chance,[80,80,80,60,60,50,50,40][k-8])
+  assert.ok(chance>0&&chance<=upCost(k-1)[3]&&n>upCost(k-1)[2])
   const snapshot=structuredClone(smithSave)
   assert.match(gearAction(smithSave,attempt),/强化石/)
   assert.deepEqual(smithSave,snapshot)

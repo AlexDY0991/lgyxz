@@ -165,12 +165,12 @@ export function affixLines(t,up=0,keys=null,hero=0){
 }
 /** Enhancement belongs to the slot, so it carries over to newer gear. */
 // k is the target level. Gold, stardust, forge stones, success percent.
-const chances=[95,90,85,80,70,60,50,40]
+const chances=[80,80,80,60,60,50,50,40]
 export const MAX_UP=7+chances.length,UP_STEP=.05
 export const upCost=k=>[20*k+10*k*k,Math.floor(k/2),Math.max(0,k-7),k<=7?100:chances[k-8]]
 export const materials={
  stone:{name:'洗炼石',icon:'g19',rank:1,help:'洗炼装备，重新随机生成额外词条'},
- forgeStone:{name:'强化石',icon:'g16',rank:2,help:'冲 +8 起消耗。精英和副本首领掉落，尾王掉率更高'}
+ forgeStone:{name:'强化石',icon:'g16',rank:2,help:'强化至 +8 及以上时消耗。精英怪和副本首领掉落。'}
 }
 export const salvageDust=t=>t.set>=0?20:[1,2,4,8,15][t.rank]
 export const REROLL_STONES=[1,1,1,2,3]

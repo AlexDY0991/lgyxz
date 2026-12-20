@@ -6,7 +6,7 @@ import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.j
 import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
-import {level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
+import {MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank,makeItem} from './gear.js'
 import {TUNE} from './tune.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
@@ -57,6 +57,9 @@ export class Journey extends Encounters {
   const origin=atPosition||{x:spawn[0],y:spawn[1]}
   const which=(index&&!atPosition)?step(origin,index*2.4,12+index*2):origin
   p.scene=this;this.players.push(p)
+  if(this.run?.training&&p.practiceRun!==this.run.id){
+   p.practiceRun=this.run.id;p.practicePotions=MAX_POTIONS
+  }
   p.loan=null
   Object.assign(p,this.grid.nearest(which.x,which.y))
   rest(p,this.t,!keepCD)
@@ -389,7 +392,7 @@ export class Journey extends Encounters {
    if(!p.data.chests.includes(code)&&!this.run?.training){
     p.data.chests.push(code);grant(p.data,0,32,2)
     this.note(p,'遗箱 · 32 金 · 2 星尘','g15','loot')
-   }else{p.potion=2;this.note(p,'补满赤露药水','potion')}
+   }else this.note(p,'遗箱已空')
    return
   }
   if(b.kind==='boss'){

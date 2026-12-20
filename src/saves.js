@@ -1,4 +1,4 @@
-import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
+import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {successor,heroes,learned,skills,clamp} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
 import {layers} from './world.js'
@@ -24,6 +24,7 @@ export function readProfile(data){
  data=migrateGear(data)
  if(!Array.isArray(data.sets))data.sets=heroes.map(()=>[null,null])
  const p=createProfile(data.hero,data.trial,data.name||'')
+ if(data.potions!==undefined){check(valid(data.potions,0,MAX_POTIONS));p.potions=data.potions}
  if(data.forgeStone===undefined)data={...data,forgeStone:0}
  for(let k of ['v','xp','gold','dust','stone','forgeStone','hero','trial','quest','duration','serial','dye','lastWhale']){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))

@@ -505,7 +505,7 @@ export class Details {
      grad.addColorStop(0,'rgba(8,8,8,0)');grad.addColorStop(.23,'rgba(8,8,8,.72)');grad.addColorStop(.78,'rgba(8,8,8,.72)');grad.addColorStop(1,'rgba(8,8,8,0)')
      g.fillStyle=grad;g.fillRect(px-len,py-14,len*2,28)
      g.strokeStyle=shade(c,.74);g.lineWidth=.85;g.strokeRect(px-len/2,py-8,16,16)
-     text('F',px-len/2+8,py+.3,c,11,600,'Georgia,serif')
+     text(this.mobile?'◇':'F',px-len/2+8,py+.3,c,11,600,'Georgia,serif')
      text(tx,px+10,py,'#fff0cf',size+.4)
      g.restore()
     }else text(tx,x,Math.max(20,pos-15),c,size+1,600,textFace)
@@ -515,7 +515,7 @@ export class Details {
    if(u.gone||u.pet)continue
    const me=u.id===this.me.id,show=this.hover===u.id||this.me.lock===u.id
    if(u.dead){
-    if(u.player&&!me)text('F  救援 '+u.name,...this.screen(u,10),'#ffdd91',size+1)
+    if(u.player&&!me)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
    const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,whale:56})[u.model]||29

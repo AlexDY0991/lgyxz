@@ -9,6 +9,14 @@ import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to the cap. Raise MAX_LEVEL later; the table extends itself. */
 export const MAX_LEVEL=20
+export const MAX_POTIONS=3,POTION_CD=25
+const remedies={
+ 1:{name:'赤露散',percent:20,gold:3},
+ 8:{name:'赤露饮',percent:25,gold:8},
+ 15:{name:'赤露丹',percent:30,gold:15},
+ 20:{name:'赤露灵髓',percent:35,gold:20}
+}
+export const remedy=lv=>remedies[itemTier(lv)]
 /** Experience for one ordinary kill of a level L foe. Elites give five. */
 export const killXp=L=>10+4*L
 /** Minutes of hunting a level n hero should need to reach n+1. */
@@ -64,7 +72,7 @@ export function stats(p){
 }
 export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
-  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
+  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
   books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],chests:[],seen:[],journal:[],pos:{zone:1,x:286,y:440},best:{},flags:{},duration:0}
  for(let j=0;j<7;j++){
@@ -80,13 +88,13 @@ export function touch(p){p.v=(p.v+1)&0x7fffffff}
  * New heroes start on the high road, next to the first pack. */
 const count=(p,k)=>p.counts?.[k]||0
 export const guide=[
- {id:'g1',title:'放三次技能',hunt:true,hint:'对着怪按 Q、E、R，先熟悉手感',done:p=>count(p,'casts')>=3,xp:200,gold:20},
- {id:'g2',title:'翻滚一次',hint:'按空格翻滚，翻滚时不会受伤，用来躲红色预警',done:p=>count(p,'rolls')>=1,xp:150,gold:20},
- {id:'g3',title:'打倒 10 只怪',hint:'刷怪是升级的主要方式，精英怪经验更多',done:p=>count(p,'kills')>=10,xp:400,gold:40,zone:1},
- {id:'g4',title:'找装备商人买一件装备',hint:'回云冠港，商人出售当前等级段的装备',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
- {id:'g5',title:'换上新装备',hint:'按 B 打开背包，点一下装备就能换上',done:p=>count(p,'equips')>=1,xp:150,gold:30},
- {id:'g6',title:'在铸匠铺强化一次',hint:'强化留在装备栏上，以后换装备也不会丢',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
- {id:'g7',title:'刷怪升到 5 级',hunt:true,hint:'按 P 和朋友组队，一起打怪有经验加成',done:p=>level(p)>=5,xp:0,gold:60}
+ {id:'g1',title:'施放 3 次技能',hunt:true,hint:'使用任意主动技能',done:p=>count(p,'casts')>=3,xp:200,gold:20},
+ {id:'g2',title:'翻滚一次',hint:'翻滚期间可躲避伤害',done:p=>count(p,'rolls')>=1,xp:150,gold:20},
+ {id:'g3',title:'击败 10 只怪物',hint:'精英怪提供额外经验',done:p=>count(p,'kills')>=10,xp:400,gold:40,zone:1},
+ {id:'g4',title:'购买 1 件装备',hint:'前往云冠港寻找红绫',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
+ {id:'g5',title:'换上新装备',hint:'在行装中更换装备',done:p=>count(p,'equips')>=1,xp:150,gold:30},
+ {id:'g6',title:'在铸匠铺强化一次',hint:'更换装备保留部位强化等级',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
+ {id:'g7',title:'升至 5 级',hunt:true,hint:'组队击杀可获得经验加成',done:p=>level(p)>=5,xp:0,gold:60}
 ]
 export const guideStep=p=>guide.find(s=>!p.tasks.includes(s.id))
 /** Running counts the tutorial reads (kills, rolls, purchases...). */
@@ -310,8 +318,8 @@ export function gearAction(p,c,rng=Math.random){
   if(p.forgeStone<stones)return '需要 '+stones+' 颗强化石 · 精英和副本首领掉落'
   if(!spend(p,g,d))return '金币或星尘不足'
   p.forgeStone-=stones
-  if(chance<100&&rng()*100>=chance)return '强化失败 · '+slotNames[i]+'栏仍为 +'+p.up[i]+' · 费用和材料已消耗'
-  p.up[i]++;tally(p,'ups');result=slotNames[i]+'栏 +'+p.up[i]+' · 更换装备仍然保留';break
+  if(chance<100&&rng()*100>=chance)return '强化失败 · '+slotNames[i]+' +'+p.up[i]+' · 材料已消耗'
+  p.up[i]++;tally(p,'ups');result='强化成功 · '+slotNames[i]+' +'+p.up[i];break
  }
  case 'skillUp':{
   if(!valid||i<0||i>3)return
@@ -348,7 +356,15 @@ export function gearAction(p,c,rng=Math.random){
   if(bagFull(p))return '背包已满，先拆解一些'
   if(!spend(p,g,d))return '金币或星尘不足'
   const t=addItem(p,tier?2:1,i,-1,Math.random,lv)
-  tally(p,'buys');result='买下 '+gearLine(t)+' · 按 B 换上';break
+  tally(p,'buys');result='已购买 · '+gearLine(t);break
+ }
+ case 'stock':{
+  const missing=MAX_POTIONS-p.potions
+  if(!missing)return '血药已满'
+  const n=c.fill===true?missing:1,med=remedy(level(p))
+  if(!spend(p,n*med.gold,0))return '金币不足'
+  p.potions+=n
+  return med.name+' ×'+n+'  ·  '+p.potions+' / '+MAX_POTIONS
  }
  case 'firework':
   if(!spend(p,75,0))return '需要 75 金'

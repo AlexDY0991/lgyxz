@@ -245,9 +245,15 @@ export class Base {
   // A floor briefing stays up long enough to read; other notices are brief.
   const life=n=>n.mode==='brief'?7.2:3.87
   this.notes=this.notes.filter(n=>this.time-n.t<life(n))
-  for(const [i,n] of this.notes.slice(-3).reverse().entries()){
+  // Keep feedback off the inventory controls and their material costs.
+  const inventory=this.panel==='bag'
+  for(const [i,n] of this.notes.slice(inventory?-1:-3).reverse().entries()){
    let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
-   const len=Math.min(520,76+n.text.length*size),x=w/2,y=h-(this.panel?68:162)-i*37-6*px(t)
+   if(inventory&&this.app.pad)size=20
+   const compact=inventory&&this.app.pad&&!this.inv.manage&&this.inv.page===0
+   const len=Math.min(compact?320:inventory?400:520,76+n.text.length*size)
+   const x=inventory?this.bounds.x+(compact?297:380):w/2
+   const y=inventory?this.bounds.y+40:h-(this.panel?68:162)-i*37-6*px(t)
    g.save();g.globalAlpha=alpha
    this.rect(x-len/2-20,y-17,len+40,34,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))
    if(n.icon)this.artIcon(n.icon,x-len/2+14,y-13,26)

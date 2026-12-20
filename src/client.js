@@ -1,3 +1,4 @@
+import {touchHint} from './touch.js'
 import {Playbill,reels} from './playbill.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
@@ -10,6 +11,11 @@ const $=id=>document.getElementById(id)
 export class Client extends Wire {
  constructor(){
   super()
+  this.mobile=!!globalThis.LONGGE_MOBILE||matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<620
+  if(this.mobile){
+   this.settings.control='wasd'
+   document.body.classList.add('handheld')
+  }
   this.assets=new Media()
   this.ui=new UI(this,$('ui'),this.assets)
   this.ec=0;this.revision=0;this.dirty=false;this.queue=[]
@@ -18,6 +24,11 @@ export class Client extends Wire {
  resize(){
   const w=window.innerWidth,h=window.innerHeight,dpr=devicePixelRatio||1
   this.ui.resize(w,h,dpr)
+  if(this.mobile){
+   const style=getComputedStyle(document.body)
+   this.ui.safeL=(parseFloat(style.paddingLeft)||0)/this.ui.scale
+   this.ui.safeR=(parseFloat(style.paddingRight)||0)/this.ui.scale
+  }
   this.engine?.resize(w,h,dpr,this.settings.quality);this.demoWidth()
   this.lastPaint=0
  }
@@ -107,6 +118,10 @@ export class Client extends Wire {
  }
  receive(f){
   const last=this.frame,u=this.ui
+  if(this.mobile){
+   if(f.objective)f.objective.hint=touchHint(f.objective.hint)
+   if(f.advice)f.advice=touchHint(f.advice)
+  }
   const scene=!last||last.zone!==f.zone||last.scene!==f.scene||f.mail.some(m=>m.kind==='arrive')
   this.previous=scene?null:last
   this.arrived=performance.now()
@@ -122,7 +137,7 @@ export class Client extends Wire {
   if(this.queue.length>160)this.queue.splice(0,this.queue.length-160)
   if(!this.loading&&this.justJoined){this.ui.notice(this.justJoined);this.justJoined=null}
   for(let m of f.mail){
-   if(m.kind==='note')u.notice(m.text,m.icon,m.mode)
+   if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode)
    else if(m.kind==='victory'){
     this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
    }else if(m.kind==='open'&&m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
@@ -185,6 +200,7 @@ export class Client extends Wire {
   if(this.qa)this.qa.push({t:now,x:f.me.x,y:f.me.y,lx:this.frame.me.x,pose:this.frame.me.pose,act:!!this.pred?.active,others:f.units.filter(u=>u.player&&u.id!==f.me.id).map(u=>[u.id,u.x,u.y])})
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings
+  detail.mobile=this.mobile
   detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.hideNames=!opts.names;detail.focusRing=opts.ring
   e.shake=opts.motion
   if(u.inGame)this.locate()

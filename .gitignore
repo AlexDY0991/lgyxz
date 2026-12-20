@@ -10,3 +10,8 @@ review-site/
 build/
 SHA256SUMS.txt
 审查入口.html
+ios/**/xcuserdata/
+ios/**/*.xcuserstate
+ios/**/project.xcworkspace/
+*.ipa
+*.xcarchive/

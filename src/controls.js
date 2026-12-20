@@ -1,3 +1,4 @@
+import {TouchPad} from './touch.js'
 import {Social} from './social.js'
 import {spellButtons} from './ui/atlas.js'
 import {clamp,dir,dst,step,skills,S,U} from './core.js'
@@ -21,6 +22,7 @@ export class Controls extends Social {
   this.keys=new Set();this.pointer={x:0,y:0,seen:false};this.nextSend=0;this.nextPoint=0
   this.lastInput='';this.holdAttack=false;this.right=false;this.manual=null
   const c=this.ui.canvas
+  if(this.mobile)this.pad=new TouchPad(this,shapes)
   document.addEventListener('keydown',e=>{
    if(this.modal){
     if(e.code==='Escape'){e.preventDefault();this.closeModal()}
@@ -112,6 +114,7 @@ export class Controls extends Social {
    if((e.button===2||e.button===0&&this.settings.control==='mouse')&&!point&&!foe){this.right=true;this.nextPoint=performance.now()+213}
   })
   document.addEventListener('pointerup',e=>{
+   if(this.pad&&e.pointerType==='touch')return
    if(e.button===2||e.button===0)this.right=false
    if(e.button===0){this.holdAttack=false;if(this.ui.inGame)this.input(true)}
   })
@@ -140,6 +143,7 @@ export class Controls extends Social {
  over(){return this.ui.hit(this.ui.mouse.x,this.ui.mouse.y)}
  walk(){this.send({op:'go',...this.aim(true)})}
  release(){
+  this.pad?.reset()
   this.keys?.clear();this.holdAttack=false;this.right=false;this.manual=null
   if(this.frame)this.send({op:'input'})
   this.lastInput='';this.nextSend=0
@@ -147,10 +151,10 @@ export class Controls extends Social {
  input(force=false){
   if(!this.ui.inGame||this.rejoining)return
   const a=this.keys,k=c=>Number(a.has('Key'+c)),w=this.settings.control==='wasd'
-  const mx=w?k('D')-k('A'):0,my=w?k('S')-k('W'):0
-  const run=a.has('ShiftLeft')||a.has('ShiftRight'),attack=this.holdAttack
+  const mx=this.pad?.mx||(w?k('D')-k('A'):0),my=this.pad?.my||(w?k('S')-k('W'):0)
+  const run=(this.pad?.run&&!this.holdAttack)||a.has('ShiftLeft')||a.has('ShiftRight'),attack=this.holdAttack
   const t=performance.now()
-  const key=[mx,my,run,attack].join(':')
+  const key=[mx.toFixed(2),my.toFixed(2),run,attack].join(':')
   if(!force&&key===this.lastInput&&(!mx&&!my&&!run&&!attack||t<this.nextSend))return
   this.nextSend=t+(attack?72:274);this.lastInput=key
   if(this.online&&(mx||my)&&this.pred)return   // predicted walking reports itself (wire.js drive)
@@ -181,6 +185,7 @@ export class Controls extends Social {
   }
  }
  aim(ground=false){
+  if(this.pad&&!ground)return this.pad.aim()
   const p=this.frame.me,s=this.pointer
   if(!ground&&this.hover)return {x:this.hover.x,y:this.hover.y}
   if(s.seen&&this.engine?.zone&&!this.over())return this.engine.toMap(s.x,s.y)
@@ -209,7 +214,7 @@ export class Controls extends Social {
   if(!this.ui.inGame||this.rejoining)return
   const f=this.frame,me=f.me
   if(me.dead)return
-  let aim=this.aim()
+  let aim=this.pad&&i===4?step(me,me.a,68):this.aim()
   if(i<4){
    const key=me.book[i]
    if((me.cd[key]||0)>f.t+.09)return

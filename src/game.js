@@ -250,12 +250,13 @@ export class Game {
   const g=p.scene
   if(p.dead||p.disconnected)return
   if(g.bossActive||g.t-p.lastHit<3&&g.z.id!==8&&!g.clear){
-   g.note(p,'脱离战斗 3 秒后可更换');return
+   g.note(p,'脱战 3 秒后可操作装备');return
   }
   const tr=p.trade&&this.trades.get(p.trade)
   if(tr&&tr.offer[p.id].items.includes(Number(c.uid))){g.note(p,'这件物品正在交易中');return}
   if(tr&&Array.isArray(c.uids))c={...c,uids:c.uids.filter(u=>!tr.offer[p.id].items.includes(Number(u)))}
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
+  if(c.op==='stock'&&g.z.id!==8)return g.note(p,'请前往云冠港补给')
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
   if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
   if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankLock','bankSort'].includes(c.op)){
@@ -466,7 +467,7 @@ export class Game {
   const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone)
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
-  Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:p.potion,extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
+  Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
    lock:p.lock,target:p.target,insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:null})

@@ -235,7 +235,7 @@ export class Encounters extends Combat {
   this.resetEntityState()
   for(const q of this.players){
    if(!live(q))continue
-   q.hp=q.mhp;q.potion=2;q.roll=2;q.cool={};q.lastHit=this.t;q.gaveUp=false
+   q.hp=q.mhp;q.roll=2;q.cool={};q.lastHit=this.t;q.gaveUp=false
    if(z.id===4)q.extra=1
    if(z.id===6)q.extra=1
    if(z.id===3)q.insulated=true

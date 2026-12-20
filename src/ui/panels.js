@@ -1,3 +1,4 @@
+import {mobileVendor} from './mobile.js'
 import {Sheets} from './sheets.js'
 import {RankBoard} from './rankboard.js'
 import {walkMask} from './hud.js'
@@ -6,14 +7,14 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier} from '../gear.js'
-import {studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
 const captions=[
  '在风铃镇的废墟中试探敌人，抵达磨坊，夺回三座风铃。',
  '近身时先把树脂留给自己。红线锁定后，带鹿王撞上树柱。',
- '辨认真身，站进发亮的倒影。按 2 用显影墨水辨认镜子。',
+ '辨认真身，站进发亮的倒影。使用显影墨水识别真镜。',
  '让潮线穿过自己的金钟。队友分别引开潮线，待实线出现时侧闪。',
  '双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。'
 ]
@@ -102,7 +103,7 @@ export class Panels extends RankBoard(Sheets) {
   this.tabRow(ids.map(i=>zones[i].name),n.index,bx,y+96,mid,j=>this.mapAt=ids[j],'route')
   this.regionPlate(n,bx,y+153,mid,mid/1.5)
   const here=n.id===f.zone
-  this.text(here?'点击地图寻路   /   金星为任务目标，红点为敌人，浅色为道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
+  this.text(here?'金星  任务目标      红点  敌人      浅色  道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
   this.button('locate','回到当前位置',bx+507,y+607,143,38,()=>this.mapAt=f.zone)
   this.text(n.name,cx,y+119,23,gold,'left',serif,600,1.6,240)
   this.text(n.dungeon?(n.party?'多人  ·  2–7 人':'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–7 人',cx,y+155,14.2,jade)
@@ -114,7 +115,7 @@ export class Panels extends RankBoard(Sheets) {
    const info=dropInfo(index,n.party)
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
-   this.text(info[1].split('：')[0].replace(/「.*/,'')+' '+info[1].split('：')[1]+'   ·   悬停看全部',cx,y+479,13.4,pale,'left',ui,400,0,248)
+   this.text(info[1].split('：')[0].replace(/「.*/,'')+' '+info[1].split('：')[1]+'   ·   掉落详情',cx,y+479,13.4,pale,'left',ui,400,0,248)
    if(n.party)this.text(this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
@@ -168,7 +169,7 @@ export class Panels extends RankBoard(Sheets) {
  /** Party on the left (online), dungeon call on the right. */
  partyPanel(){
   const f=this.frame,p=this.profile,net=this.app.online,lead=f.party?.leader===f.id
-  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 7 人组队    ·    队伍共享经验加成    ·    队长召集副本':'单人副本直接进入    ·    团队副本可带随行队友演练',1110,688)
+  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 7 人':'单人挑战 · 团队演练',1110,688)
   let a=x+35,b=x+597,l=477,group=f.prep
   this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / 7':'')
   this.divider(b-29,y+103,557)
@@ -213,7 +214,7 @@ export class Panels extends RankBoard(Sheets) {
   const info=dropInfo(idx,raid)
   this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
   this.text(info[0],b,y+386,13.6,gold,'left',ui,500,0,l)
-  this.text(info[1]+'   ·   悬停查看全部',b,y+410,13.2,antique,'left',ui,400,0,l)
+  this.text(info[1]+'   ·   掉落详情',b,y+410,13.2,antique,'left',ui,400,0,l)
   const ok=level(p)>=need,mine=group?.ready.includes(f.id)
   if(!net){
    if(raid){
@@ -236,7 +237,7 @@ export class Panels extends RankBoard(Sheets) {
   }
   const crew=f.peers.filter(v=>!v.bot&&!v.away).length
   this.heading(raid?'团队副本':'单人副本',b,y+440,l,raid?'需要 2 人以上队伍':'可单刷，也可组队')
-  this.para(raid?'由队长召集，队员按 P 确认后一起出发。人越多首领越强，掉落也按人数给出。':f.party&&crew>=2?'队长可以召集队伍一起打，也可以自己单人进入。':'直接进入；想一起打就先组队，由队长召集。',b,y+484,l,14.8,pale,23,ui,3)
+  this.para(raid?'全员确认后出发。首领强度和掉落数量随人数提升。':f.party&&crew>=2?'可单人挑战，或由队长召集团队。':'可单人挑战或组队进入。',b,y+484,l,14.8,pale,23,ui,3)
   if(f.party&&crew>=2){
    const half=raid?l:(l-10)/2
    if(!raid)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo'}),false,false,ok)
@@ -257,7 +258,7 @@ export class Panels extends RankBoard(Sheets) {
   this.heading(r.training?'本地演练':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){
-   this.para('演练已完成。正式挑战需要在服务器上组队：队长按 P 召集，队员确认后一起出发。',b,y+188,446,16,pale,26)
+   this.para('正式挑战需联机组队，由队长发起召集。',b,y+188,446,16,pale,26)
    this.para('演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
    rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
@@ -304,7 +305,8 @@ export class Panels extends RankBoard(Sheets) {
   this.button('sparks','燃放  ·  75 金',x+w-213,y+434,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
  }
  merchant(){
-  const p=this.profile,lv=level(p),{x,y,w}=this.shell('装备商人',armorOf(p.hero)+'防具  ·  '+itemTier(lv)+' 级装备',1000,612)
+  if(this.app.pad&&!this.showGearShop)return mobileVendor(this)
+  const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备与血药',1000,630)
   this.currency(p,x+w-261,y+41)
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
   this.heading('精良（蓝）',x+38,y+349,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
@@ -316,7 +318,13 @@ export class Panels extends RankBoard(Sheets) {
    this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
    this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
   }
-  this.para('防具限本职业穿戴，1、8、15、20 级换档。买下后按 B 查看。打怪掉的装备更可能出紫、橙。拆解换星尘强化部位，强化留在栏位上，换装备不丢。',x+38,y+528,w-76,15,pale,24)
+  const med=remedy(lv),missing=MAX_POTIONS-p.potions
+  this.heading('血药补给',x+38,y+517,w-76,'随身携带   '+p.potions+' / '+MAX_POTIONS)
+  this.artIcon('potion',x+38,y+552,48,danger)
+  this.text(med.name+'  ·  '+itemTier(lv)+' 级',x+100,y+564,17,ivory)
+  this.text('恢复 '+med.percent+'% 最大生命    冷却 '+POTION_CD+' 秒',x+100,y+590,14,antique)
+  this.button('stock','购买 1 瓶   '+med.gold+' 金',x+565,y+552,180,48,()=>this.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
+  this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+552,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
  }
  codex(){
   const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g
@@ -333,7 +341,10 @@ export class Panels extends RankBoard(Sheets) {
    this.button('readKeys','查看操作',b,y+577,171,41,()=>this.page=1)
    this.button('readRoad','前往主线',b+185,y+577,171,41,()=>this.page=2)
   }else if(t===1){
-   const cols=[
+   const cols=this.app.pad?[
+    ['移动与交互',[['左摇杆','移动，推至外圈奔跑'],['地面','点按寻路'],['任务','追踪当前目标'],['互动','交谈、拾取或救援'],['头像','查看角色属性'],['队友头像','选中治疗目标']]],
+    ['战斗',[['普攻','按住连续攻击'],['技能','点按自动选敌，拖动瞄准'],['取消施法','拖出圆环后松开'],['翻滚','沿朝向闪避'],['血药','恢复生命，回云冠港补给'],['行装','更换装备、强化与洗炼']]]
+   ]:[
     ['移动与交互',[
      [k?'左键':'W A S D',k?'点地面移动，按住跟随鼠标；点敌人追击':'移动，也可点击地面寻路'],
      ['Shift','奔跑，奔跑时停止普攻'],
@@ -347,7 +358,7 @@ export class Panels extends RankBoard(Sheets) {
      [k?'Q W E R':'Q E R T','四格招式，指向目标施放'],
      ['Ctrl + 技能','向鼠标方向精准施放'],
      ['空格','翻滚两次，每 6 秒恢复一次'],
-     ['1  /  2','生命药剂 / 副本道具'],
+     ['1  /  2','血药 / 副本道具'],
      ['B  /  K','装备与强化 / 研修及重组招式'],
      ['M  /  P','旅图与传送 / 组队与演练'],
      ['J  /  L  /  Tab','手册 / 排行榜 / 按住看同伴'],
@@ -364,7 +375,7 @@ export class Panels extends RankBoard(Sheets) {
    })
    this.divider(a+472,y+161,383)
    this.para('橙红色预告在结算前可以躲开。青色读条可被打断。青绿色区域通常提供保护。',a,y+590,696,15.1,pale,24)
-   this.button('tune','调整按键与画质',x+w-228,y+575,188,43,()=>this.open('settings'),true)
+   this.button('tune','游戏设置',x+w-228,y+575,188,43,()=>this.open('settings'),true)
   }else if(t===2){
    this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–20 级')
    const goals=['冷杉旧驿道','逆风磨坊','棘冠兽穴','坠星海崖','倒影书库','坠星海崖','云冠港']
@@ -403,13 +414,13 @@ export class Panels extends RankBoard(Sheets) {
     this.para(s.detail,xx,yy+72,453,14.5,pale,21,ui,2)
     this.action('read'+j,s.name,xx,yy,450,104,()=>{if(p){this.open('skills');this.sheet.view=s.id}},{...skillHelp(s),note:studyHint(p,s.id)})
    }
-   this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。按 K 装配，演武场可试用全部招式。',a,y+629,14,dim)
+   this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    const answers=[
-    ['拾取与掷骰','金币、星尘自动入账。装备和个人材料落地保留 5 分钟，点击或靠近按 F 拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。'],
+    ['拾取与掷骰','金币、星尘自动入账。装备和个人材料落地保留 5 分钟，靠近后可拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。'],
     ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
     ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
-    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石重随额外词条。部位每级强化 +5%，上限 +15。冲 +8 起消耗强化石，失败扣费不降级。'],
+    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条。部位强化每级 +5%，上限 +15。从 +8 起消耗强化石，失败消耗金币与材料，等级不变。'],
     ['背包','背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
     ['羁绊','同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」。']
    ]
@@ -439,13 +450,14 @@ export class Panels extends RankBoard(Sheets) {
   }
  }
  settings(){
-  const s=this.app.settings,{x,y,w}=this.shell('游戏设置','随时可改，保存在本机',790,694)
+  const s=this.app.settings,{x,y,w}=this.shell('游戏设置','',790,694)
   const a=x+38,b=x+245,ww=w-282
   const opts=[
    ['control','移动方式',['键盘移动  Q E R T','鼠标移动  Q W E R'],['wasd','mouse']],
    ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
    ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶角色名'],['sound','音乐与音效']
   ]
+  if(this.app.mobile){opts.splice(0,1);opts.splice(opts.findIndex(o=>o[0]==='hints'),1)}
   for(const [j,[id,label,names=['关闭','开启'],values=[false,true]]] of opts.entries()){
    const yy=y+104+j*48
    this.text(label,a,yy+15,16.9,ivory,'left',serif,600,1)
@@ -454,7 +466,7 @@ export class Panels extends RankBoard(Sheets) {
   this.text('视野距离',a,y+549,16.9,ivory,'left',serif,600,1)
   const steps=[277,352,440,535],near=steps.reduce((a,b)=>Math.abs(a-s.zoom)<=Math.abs(b-s.zoom)?a:b)
   this.tabRow(['近景','标准','开阔','远景'],steps.indexOf(near),b,y+530,ww,j=>this.app.setting('zoom',steps[j]),'zoom')
-  this.button('full','切换全屏',a,y+610,167,45,()=>this.app.fullscreen())
+  if(!this.app.mobile)this.button('full','切换全屏',a,y+610,167,45,()=>this.app.fullscreen())
   this.button('reset','恢复默认设置',a+182,y+610,196,45,()=>this.app.defaults())
   this.button('done','完成',x+w-209,y+610,171,45,()=>this.back(),true)
  }

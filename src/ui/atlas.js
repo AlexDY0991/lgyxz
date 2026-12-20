@@ -104,17 +104,17 @@ export class Atlas extends Base {
    // Served by a world host: an account comes first, then everything is online.
    this.homeMenu('venture','登录 / 注册',x,p,()=>app.account(),true)
    this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
-   this.text('注册后即可开始冒险   ·   换设备用同一账号继续',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
+   this.text('角色进度随账号同步',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
   }else{
    this.homeMenu('venture','进入游戏',x,p,()=>app.openRoster(),true)
    if(app.net)this.homeMenu('account','账号管理',x,p+65,()=>app.account())
    this.homeMenu('journal','旅人手册',x,p+(app.net?115:65),()=>this.open('codex'))
    const n=app.net?'':app.vault.roster().length+' / 5 个本地角色'
-   this.text(app.net?'账号   '+app.who+'     ·     每个账号可建 5 个角色，仓库互通':n,x,p+(app.net?159:109),13.6,'#bcb09a','center',ui,400,.6,420,true)
+   this.text(app.net?'账号   '+app.who+'     ·     账号仓库共享':n,x,p+(app.net?159:109),13.6,'#bcb09a','center',ui,400,.6,420,true)
   }
   this.iconButton('settings','gear','游戏设置',49,h-45,()=>this.open('settings'),40)
   this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',101,h-45,()=>this.app.sound(),40)
-  this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)
+  if(!app.mobile)this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
   this.text('卷一   ·   不眠之城',w-47,h-44,14,'#c8bea8','right',serif,500,3,320,true)
  }
@@ -180,7 +180,7 @@ export class Atlas extends Base {
    this.text(hero.name+'   ·   '+hero.role+'   ·   '+row.lv+' 级',w-Math.min(w*.33,520),h*.66+52,16,antique,'center',ui,500,1.5)
    this.button('enter','进入世界',w-left-301,by,301,58,()=>this.app.play(row),true)
    this.button('drop','删除角色',left,by+8,150,42,()=>this.app.removeHero(row))
-  }else this.text('还没有角色。创建一个，开始你的旅程。',left,by+30,16,pale)
+  }else this.text('暂无角色',left,by+30,16,pale)
   if(list.length<5&&row)this.button('create2','创建角色',left+164,by+8,150,42,()=>this.choose())
  }
  selectScreen(){

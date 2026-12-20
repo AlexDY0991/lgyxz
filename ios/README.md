@@ -1,0 +1,26 @@
+# 龙哥英雄传 · iPhone 测试版
+
+横屏，iOS 17 或更高版本。客户端资源随 App 打包，联机默认连接 https://game.pipimj.com/ 。网页版和 App 使用同一个联机账号、角色与世界。离线角色只保存在各自的设备中。
+
+## 生成测试包
+
+在装有 Xcode 的 Mac 上，使用 Node.js 22.13 或更高版本。先在 Xcode 里登录 Apple 开发者账号，确认目标 iPhone 已登记，签名证书与描述文件可用。
+
+从仓库根目录运行
+
+```sh
+npm ci
+DEVELOPMENT_TEAM=你的团队ID npm run ios:package
+```
+
+每次更新客户端都要重新打包。脚本会构建 Release，解包验证签名和游戏资源，通过后才替换 `../output/iOS/最新版` 内的 IPA，并复制安装脚本。可通过 `OUT_DIR` 指定其他目录。请勿把签名包提交到仓库。
+
+## 安装
+
+将手机连接到 Mac 并解锁，首次连接要信任电脑，并在「设置 → 隐私与安全性」开启开发者模式。在「最新版」中双击「安装到iPhone.command」，输入设备序号并回车。未登记的设备不能直接安装此开发签名包。
+
+协议有变动时先同步服务器，再刷新浏览器和安装新版 App。服务器更新命令不会更新手机内置的客户端文件。
+
+## 本地测试
+
+`node build.mjs && npm test && npm run test:touch` 检查游戏逻辑和双指触控。浏览器测试需要 Playwright Chromium 或 Microsoft Edge。用 Xcode 打开 `ios/Longge.xcodeproj` 可调试模拟器，仅模拟器 Debug 支持启动参数 `-LocalWorld` 连接本机 43971 端口的测试服。

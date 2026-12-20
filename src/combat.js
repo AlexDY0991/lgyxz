@@ -1,5 +1,5 @@
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
-import { stats,active,tally,SKILL_STEP,SKILL_CD } from './loot.js'
+import { remedy,POTION_CD,touch,stats,active,tally,SKILL_STEP,SKILL_CD } from './loot.js'
 import { foeHit,mitigation } from './gear.js'
 import { TUNE } from './tune.js'
 import { nav } from './world.js'
@@ -49,7 +49,7 @@ export function setHero(p,refill=false){
  p.book=[...(p.loan||active(p.data))]
 }
 export function player(id,profile,bot=false){
- let p={id,bot,data:profile,player:true,x:0,y:0,a:2.4,speed:0,hp:1,mhp:1,mail:[],seen:0,disconnected:false,input:{},cool:{},state:{},motion:0,roll:2,potion:2}
+ let p={id,bot,data:profile,player:true,x:0,y:0,a:2.4,speed:0,hp:1,mhp:1,mail:[],seen:0,disconnected:false,input:{},cool:{},state:{},motion:0,roll:2}
  setHero(p,true)
  return p
 }
@@ -57,7 +57,7 @@ export function rest(p,t,clear=false){
  setHero(p,true)
  Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
-  state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,potion:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
+  state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
   flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,budget:0,drove:0,fix:(p.fix|0)+1})
  if(clear)p.cool={}
@@ -449,10 +449,20 @@ export class Combat {
    cd(p,'GA04',this.t,5);this.field('wind',p,22,2,sky,{to})
   }
  }
+ potionCount(p){
+  return this.run?.training?p.practicePotions:p.data.potions
+ }
  potion(p){
-  if(!live(p)||p.potion<=0||!ready(p,'potion',this.t)||p.hp>=p.mhp-1)return
-  cd(p,'potion',this.t,25);p.potion--
-  this.heal(null,p,p.mhp*.30)
+  if(!live(p)||!ready(p,'potion',this.t))return
+  if(!this.potionCount(p)){
+   if(!p.bot)this.note(p,this.run?.training?'演练补给已用尽':'血药已用尽 · 云冠港红绫处补给','potion')
+   return
+  }
+  if(p.hp>=p.mhp)return
+  if(this.run?.training)p.practicePotions--
+  else{p.data.potions--;touch(p.data)}
+  cd(p,'potion',this.t,POTION_CD)
+  this.heal(null,p,Math.round(p.mhp*remedy(p.stat.lv).percent/100))
  }
  /** Skill-specific behavior. All durations are seconds, positions are projected. */
  cast(p,index,aim){
@@ -938,7 +948,6 @@ export class Combat {
   if(companion&&p.companionAt<=t&&!this.pets.some(v=>v.owner===p&&v.family===companion&&live(v)))this.pet(p,companion,step(p,p.a-1.4,22))
   if(t-p.lastHit>7&&!this.bossActive&&!p.bot){
    if(p.hp<p.mhp)this.heal(null,p,p.mhp*.065*dt,true)
-   if(!this.z.dungeon&&t-p.lastHit>30)p.potion=2
   }
   if(t-p.lastHit>9&&p.bot&&p.hp<p.mhp&&!this.bossActive)this.heal(null,p,p.mhp*.08*dt,true)
   if(p.stun>t||p.hold?.until>t){p.speed=0;return}
@@ -961,11 +970,7 @@ export class Combat {
   p.budget=Math.min(speed*1.3*.5,(p.budget||0)+speed*1.3*dt)
   if(q.drive&&manual){
    moved=p.drove||0;p.drove=0
-   p.speed=lerpSpeed(p.speed,moved/dt)
-   return
-  }
-  p.drove=0
-  if(manual){
+  }else if(manual){
    const len=Math.max(1,Math.hypot(q.mx,q.my))
    moved=this.grid.move(p,speed*dt*q.mx/len,speed*dt*q.my*S/len)
    if(t>=p.busy&&p.state.block<=t||t>=p.busy&&!p.state.block)p.a=Math.atan2(q.mx,q.my)
@@ -985,7 +990,7 @@ export class Combat {
     if(p.scene!==this)return
    }
   }
-  p.speed=moved/dt
+  p.speed=q.drive&&manual?lerpSpeed(p.speed,moved/dt):moved/dt
   if(moved){
    p.moveSum+=moved
    if(p.hero===7&&p.moveSum>=8*U){p.stack=Math.min(2,p.stack+1);p.moveSum-=8*U}

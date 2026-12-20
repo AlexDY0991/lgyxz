@@ -1,0 +1,30 @@
+// !$*UTF8*$!
+{
+ archiveVersion = 1;
+ classes = {};
+ objectVersion = 56;
+ objects = {
+ AA0000000000000000000001 = {isa = PBXProject; buildConfigurationList = AA0000000000000000000101; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base, "zh-Hans"); mainGroup = AA0000000000000000000002; productRefGroup = AA0000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (AA0000000000000000000004); };
+ AA0000000000000000000002 = {isa = PBXGroup; children = (AA0000000000000000000005, AA0000000000000000000006, AA0000000000000000000007, AA0000000000000000000008, AA0000000000000000000015, AA0000000000000000000003); sourceTree = "<group>"; };
+ AA0000000000000000000003 = {isa = PBXGroup; children = (AA0000000000000000000009); name = Products; sourceTree = "<group>"; };
+ AA0000000000000000000004 = {isa = PBXNativeTarget; buildConfigurationList = AA0000000000000000000102; buildPhases = (AA0000000000000000000010,AA0000000000000000000011,AA0000000000000000000012); buildRules = (); dependencies = (); name = Longge; productName = Longge; productReference = AA0000000000000000000009; productType = "com.apple.product-type.application"; };
+ AA0000000000000000000005 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game.swift; sourceTree = "<group>"; };
+ AA0000000000000000000006 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+ AA0000000000000000000007 = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+ AA0000000000000000000008 = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = bundle.sh; sourceTree = "<group>"; };
+ AA0000000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Longge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ AA0000000000000000000010 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AA0000000000000000000013); runOnlyForDeploymentPostprocessing = 0; };
+ AA0000000000000000000011 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AA0000000000000000000014); runOnlyForDeploymentPostprocessing = 0; };
+ AA0000000000000000000012 = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); name = "Bundle game client"; inputPaths = (); outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/World.html"); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "/bin/sh \"$SRCROOT/bundle.sh\""; };
+ AA0000000000000000000013 = {isa = PBXBuildFile; fileRef = AA0000000000000000000005; };
+ AA0000000000000000000014 = {isa = PBXBuildFile; fileRef = AA0000000000000000000007; };
+ AA0000000000000000000101 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000103,AA0000000000000000000104); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ AA0000000000000000000102 = {isa = XCConfigurationList; buildConfigurations = (AA0000000000000000000105,AA0000000000000000000106); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+ AA0000000000000000000103 = {isa = XCBuildConfiguration; buildSettings = { SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SDKROOT = iphoneos; }; name = Debug; };
+ AA0000000000000000000104 = {isa = XCBuildConfiguration; buildSettings = { SWIFT_OPTIMIZATION_LEVEL = "-O"; SDKROOT = iphoneos; }; name = Release; };
+ AA0000000000000000000105 = {isa = XCBuildConfiguration; baseConfigurationReference = AA0000000000000000000015; buildSettings = {}; name = Debug; };
+ AA0000000000000000000106 = {isa = XCBuildConfiguration; baseConfigurationReference = AA0000000000000000000015; buildSettings = {}; name = Release; };
+ AA0000000000000000000015 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Game.xcconfig; sourceTree = "<group>"; };
+ };
+ rootObject = AA0000000000000000000001;
+}
