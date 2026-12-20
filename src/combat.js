@@ -252,11 +252,13 @@ export class Combat {
     if(p.hero===2)p.stack=0
     if(p.hero===7){p.stack=Math.max(0,p.stack-1);this.heal(p,p,p.mhp*.03)}
    }
-   if(first&&p.hero===4&&v.boss){
-    p.chain=(p.lastBoss===v.id?p.chain:0)+1;p.lastBoss=v.id
-   }
-   if(p.hero===4&&ready(p,'pass',this.t)&&(ctx.seen.size>=3||p.chain>=3)){
-    cd(p,'pass',this.t,5);p.chain=0;this.splash(p,v,3*U,1.1,sky)
+   if(p.hero===4&&ready(p,'pass',this.t)){
+    const patient=unitsIn(this.players,p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
+    if(patient){
+     cd(p,'pass',this.t,3)
+     this.fx('beam',v,{to:at(patient),c:mint,key:'H04P',source:p.id})
+     this.heal(p,patient,p.stat.power*.65)
+    }
    }
    if(first&&ctx.seen.size===3&&has(p,'GB01')&&ready(p,'GB01',this.t)){
     cd(p,'GB01',this.t,6);this.splash(p,v,3*U,.9,lilac)
@@ -485,8 +487,8 @@ export class Combat {
   if(isDamaging&&target)p.target=target.id
   animate(p,ult?'R':isDamaging?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
-   ['H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
-  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:spotFx,ally:['H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
+   ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
+  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:spotFx,ally:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
@@ -584,14 +586,28 @@ export class Combat {
   case 'H04Q':
    this.fx('bolt',here,{to:spot,c:sky,r:6,duration:.22,key,source:p.id})
    later(.22,()=>ring(spot,3*U,v=>1.55+(dst(v,spot)<1.12*U?.35:0),sky));break
-  case 'H04W':
-   this.field('vortex',spot,4*U,.6,sky)
-   later(.6,()=>ring(spot,4*U,1.2,sky,v=>{if(v.boss)this.stagger(p,v,20);else this.impel(v,spot,4*U,.28,.11)}));break
-  case 'H04E':
-   this.guard(p,p,p.mhp*.16,3,sky);this.field('mist',p,3*U,3,sky);break
+  case 'H04W':{
+   const q=this.ally(p,aim)
+   this.heal(p,q,stat.power*1.75)
+   ring(q,3*U,.9,mint)
+   break
+  }
+  case 'H04E':{
+   const q=this.ally(p,aim)
+   this.guard(p,q,stat.power*1.6,4,sky);this.field('mist',q,3*U,3,sky)
+   break
+  }
   case 'H04R':
   case 'B03':{
-   const wide=key==='H04R',to=step(p,a,10*U),d=wide?1.9:1.05,r=wide?37:19
+   const wide=key==='H04R',to=step(p,a,10*U),d=wide?1.3:1.05,r=wide?37:19
+   if(wide){
+    const tide=ratio=>{
+     this.fx('burst',p,{key,r:8*U,c:mint,source:p.id})
+     for(const q of unitsIn(this.players,p,8*U))this.heal(p,q,stat.power*ratio)
+    }
+    tide(1.8)
+    for(let i=1;i<=4;i++)later(i,()=>tide(.45))
+   }
    sweep(here,to,r,v=>hit(v,d),sky)
    later(.8,()=>sweep(to,!wide&&has(p,'GA05')?at(p):here,r,v=>{
     if(wide){if(v.boss)this.stagger(p,v,15);else v.stun=this.t+1}

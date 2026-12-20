@@ -1,6 +1,6 @@
 import {Controls} from './controls.js'
 import {zones,nav} from './world.js'
-import {clamp,lerp,dst,S} from './core.js'
+import {clamp,lerp,dst,S,PROTOCOL} from './core.js'
 // Online rendering runs this far behind the freshest snapshot so that late
 // packets still have a neighbour to blend towards.
 const BUFFER=.1
@@ -25,7 +25,7 @@ export class Wire extends Controls {
   ws.onopen=()=>{
    if(!this.online||ws!==this.ws)return ws.close()
    this.pingTime=performance.now()
-   ws.send(JSON.stringify({op:'hello',version:4,key,...(retry&&this.inWorld?{resume:true}:{})}))
+   ws.send(JSON.stringify({op:'hello',version:PROTOCOL,key,...(retry&&this.inWorld?{resume:true}:{})}))
   }
   ws.onmessage=e=>{
    if(ws!==this.ws||!this.online)return

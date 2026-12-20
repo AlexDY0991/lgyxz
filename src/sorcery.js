@@ -597,7 +597,7 @@ const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H
 function summon(g,e,P,t,k,x,y,floor,low){
  const a=PI/2-e.a,z=e.salt,id=e.key
  const atTarget=targeted.has(id)||moving.has(id),pulse=out(px(t*4))
- const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H09W'||id==='H11R'?U*3.5:id==='H10E'||id==='H13W'?U*3:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
+ const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H09W'||id==='H11R'?U*3.5:id==='H04W'||id==='H10E'||id==='H13W'?U*3:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
  const life=peak(k,.073,.87)
  if(floor){
   if(atTarget)g.translate(x,y)

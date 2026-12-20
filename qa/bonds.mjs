@@ -8,7 +8,7 @@ import {strict as assert} from 'node:assert'
 
 const tick=(w,s=1.2)=>{for(let i=0;i<s/frameDt;i++)w.tick()}
 const w=new Game({rng:seedRng(5),online:true})
-const lg=w.join(geared(1,10,1),'甲'),hw=w.join(geared(3,10,1),'乙'),xm=w.join(geared(5,10,1),'丙')
+const lg=w.join(geared(1,10,1),'甲'),hw=w.join(geared(3,10,1),'乙'),xm=w.join(geared(4,10,1),'丙')
 tick(w)
 const base={lg:lg.mhp,hw:hw.stat.power}
 assert.ok(!lg.stat.bonds,'no bond while not in a party')
@@ -28,7 +28,7 @@ assert.ok(!xm.stat.bonds,'stranger on the map has no bond')
 const two=bondsFor(9,new Set([8])),three=bondsFor(9,new Set([8,10]))
 assert.ok(two.length===1&&three.length===1&&three[0].fx.power>two[0].fx.power,'trio beats pair')
 assert.equal(bondsFor(9,new Set([8,10,11])).length,2,'茉莉 holds two bonds with 大柒/璇儿 and 乔乔')
-assert.equal(bondsFor(5,new Set([6])).length,1,'小孟 and 文举')
+assert.equal(bondsFor(5,new Set([6])).length,0)
 for(const b of BONDS)for(const h of b.heroes)assert.ok(b.text[h]&&b.fx[h],b.name+' covers hero '+h)
 // Leaving the party drops the bond.
 w.send(hw,{op:'party',act:'leave'});tick(w)

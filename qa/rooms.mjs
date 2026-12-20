@@ -3,6 +3,7 @@
  * reconnecting, the shared warehouse and persistence across a restart.
  */
 import WebSocket from 'ws'
+import {PROTOCOL} from '../src/core.js'
 import {startHost} from '../server.mjs'
 import {createSecret,readProfile} from '../src/saves.js'
 import {createProfile,cap} from '../src/loot.js'
@@ -28,7 +29,7 @@ export class Guest{
  async connect(resume=false){
   this.frame=null;this.profile=null;this.error=null;this.welcome=null;this.roster=null;this.lobby=null
   const ws=this.ws=new WebSocket(this.url.replace(/^http/,'ws')+'/chime',{origin:this.url})
-  ws.on('open',()=>this.send({op:'hello',version:4,key:this.key,...resume?{resume:true}:{}}))
+  ws.on('open',()=>this.send({op:'hello',version:PROTOCOL,key:this.key,...resume?{resume:true}:{}}))
   ws.on('message',buffer=>{
    if(this.ws!==ws)return
    const m=JSON.parse(buffer.toString())
@@ -88,7 +89,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  const start=async()=>host=await startHost({port:0,host:'127.0.0.1',file})
  try{
   const keys=Array.from({length:7},()=>createSecret())
-  for(let i=0;i<7;i++)seed(file,keys[i],i+1,'满级'+(i+1))
+  for(let i=0;i<7;i++)seed(file,keys[i],[1,2,3,4,10,13,7][i],'满级'+(i+1))
   await start()
   const {url}=host
 
@@ -100,12 +101,17 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   await until(()=>solo.lobby,'short name refused');assert.match(solo.lobby,/2–8/)
   solo.lobby=null;solo.send({op:'create',hero:3,name:'满级1'})
   await until(()=>solo.lobby,'taken name refused');assert.match(solo.lobby,/已经被使用/)
+  for(const hero of [5,6]){
+   solo.lobby=null;solo.send({op:'create',hero,name:'旧职业'})
+   await until(()=>solo.lobby,'retired class refused');assert.match(solo.lobby,/请选择职业/)
+  }
+  solo.lobby=null
   for(let i=0;i<5;i++){
-   solo.roster=null;solo.send({op:'create',hero:i+1,name:'阿卓'+i})
+   solo.roster=null;solo.send({op:'create',hero:[1,2,3,4,7][i],name:'阿卓'+i})
    await until(()=>solo.roster,'created '+i)
    assert.equal(solo.roster.made,i)
   }
-  solo.lobby=null;solo.send({op:'create',hero:6,name:'阿卓9'})
+  solo.lobby=null;solo.send({op:'create',hero:8,name:'阿卓9'})
   await until(()=>solo.lobby,'sixth refused');assert.match(solo.lobby,/最多 5/)
   solo.lobby=null;solo.send({op:'remove',slot:4,name:'错名'})
   await until(()=>solo.lobby,'wrong name refused')
@@ -163,7 +169,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   leader.send({op:'inspect',id:team[4].id})
   await until(()=>leader.mail.some(m=>m.kind==='peek'),'inspect answered')
   const peek=leader.mail.find(m=>m.kind==='peek').data
-  assert.equal(peek.hero,5);assert.equal(peek.name,team[4].profile.name);assert.equal(peek.bag.length,7)
+  assert.equal(peek.hero,10);assert.equal(peek.name,team[4].profile.name);assert.equal(peek.bag.length,7)
   assert.ok(!('gold' in peek)&&!('bank' in peek))
   console.log('Inspecting another player shows only their worn gear')
   // Trade: an item and gold change hands once both lock and confirm.
@@ -238,7 +244,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   console.log('Party called a solo dungeon; a single player entered on their own')
 
   // Two fresh characters fighting in the first field gain experience.
-  const t1=await new Guest(url,2,'新手甲').join(),t2=await new Guest(url,5,'新手乙').join()
+  const t1=await new Guest(url,2,'新手甲').join(),t2=await new Guest(url,4,'新手乙').join()
   for(let j=0;j<60&&(!t1.profile.xp||!t2.profile.xp);j++){
    for(const g of [t1,t2]){
     const v=g.frame.objective

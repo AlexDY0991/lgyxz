@@ -8,7 +8,7 @@ const wantsKeyboard=new Set(['Tab','Space','Escape','Enter','ArrowLeft','ArrowRi
 const shapes={
  H01Q:['fan',3.45,3.45,1.34],H01E:['line',6,.8],H02Q:['fan',10,10,.14],H02R:['spot',10,3.25],
  H03Q:['fan',3.12,3.12,1.38],H03E:['line',5,.8],H03R:['spot',8,3.25],H04Q:['spot',8,3],
- H04W:['spot',8,4],H04R:['line',10,1.4],H05Q:['line',9,.6],H05E:['spot',8,1],
+ H04W:['spot',8,3],H04E:['spot',8,3],H04R:['line',10,1.4],H05Q:['line',9,.6],H05E:['spot',8,1],
  H05R:['spot',8,4],H06Q:['spot',8,1.1],H06R:['spot',8,4],H07Q:['line',9,.66],H07E:['fan',5,5,.98],
  H08Q:['spot',8,3],H08W:['spot',8,3.2],H08R:['spot',8,4],
  H09Q:['line',11,.6],H09W:['spot',8,3.5],H10Q:['line',9,.75],H10E:['spot',8,3],H11Q:['line',4,1],
@@ -213,7 +213,7 @@ export class Controls extends Social {
   if(i<4){
    const key=me.book[i]
    if((me.cd[key]||0)>f.t+.09)return
-   if(['H05W','H05E'].includes(key)&&!manual&&this.allyId&&this.hover?.player!==true){
+   if(['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)&&!manual&&this.allyId&&this.hover?.player!==true){
     const q=f.units.find(q=>q.id===this.allyId&&!q.dead)
     if(q)aim={x:q.x,y:q.y}
    }

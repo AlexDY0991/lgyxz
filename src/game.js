@@ -1,3 +1,4 @@
+import { Drops } from './drops.js'
 import { Journey } from './journey.js'
 import { level,createProfile,touch,gearAction,legal,active,bankAction } from './loot.js'
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
@@ -46,6 +47,7 @@ export const frameDt=1/30
 export const prepLimit=30
 export class Game {
  constructor({rng=Math.random,now=Date.now,online=false,paid,tag=''}={}){
+  this.distribution=new Drops(this)
   this.frame=0;this.rng=rng;this.now=now;this.online=online;this.paid=paid
   this.tag=tag;this.next=0;this.people=new Map();this.commons=new Map()
   this.scenes=new Set();this.time=0
@@ -206,7 +208,7 @@ export class Game {
   if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
    const others=[],n=Math.round(limited(bots,1,6,2))
-   for(let i of [5,2,1,4,3,6,7]){
+   for(let i of [4,2,1,10,3,13,7]){
     if(i===p.hero||others.length>=n)continue
     others.push(player(this.alloc(),createProfile(i,true),true))
    }
@@ -392,6 +394,7 @@ export class Game {
    this.travel(p,g.run.origin,g.run.training,g.run.size-1);return
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
+  if(c.op==='lootVote'){this.distribution.vote(p,c.id,c.choice);return}
   if(c.op==='use'){g.interact(p,c.id);return}
   if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}
   if(c.op==='inspect'){this.inspect(p,c.id);return}
@@ -431,6 +434,7 @@ export class Game {
  }
  tick(dt=frameDt){
   this.frame++;this.time+=dt
+  this.distribution.tick()
   for(const party of this.parties.values()){
    const prep=party.prep
    if(!prep||this.time<=prep.until)continue
@@ -477,7 +481,7 @@ export class Game {
   p.tradeAsks=(p.tradeAsks||[]).filter(v=>this.time-v.at<30&&this.people.has(v.from))
   const events=g.fxQueue.filter(f=>!f.personal||f.source===p.id)
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
-   objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
+   ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:g.fields,threats:g.threats,rescues:g.rescues,
    clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,

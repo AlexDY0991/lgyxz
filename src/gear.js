@@ -256,11 +256,11 @@ const pct=n=>(Math.round(n*1000)/10)+'%'
 export function dropInfo(i,party){
  const t=party?DROPS.raid:DROPS.solo,s=SET_SLOT[i]
  return [
-  '尾王必掉 1 件：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4]),
+  '尾王主掉落：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4]),
   '套装'+SLOTS[s]+'「'+SETS[0].pieces[s][0]+'」或「'+SETS[1].pieces[s][0]+'」：'+pct(SET_CHANCE[i]),
   '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
   '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
-  '小怪 6% 掉装备，精英 35%，品质随机，偶尔出传说'
+  '小怪 6% 掉装备，精英 35%。尾王另掉优秀、精良各 1 件。'
  ]
 }
 

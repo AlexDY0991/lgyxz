@@ -1,5 +1,5 @@
 import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
-import {heroes,learned,skills,clamp} from './core.js'
+import {successor,heroes,learned,skills,clamp} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
 import {layers} from './world.js'
 const root='longge.chimes.v3.'
@@ -59,6 +59,21 @@ export function readProfile(data){
  p.books=books
  check(all(sets,heroes.length,(a,i)=>all(a,2,t=>t===null||t&&gear(t.equip)&&legal(p,i+1,t.ids))))
  p.sets=sets
+ // Retired classes were both cloth casters. Keep inventory and slot upgrades,
+ // remap their skill slots and preserve unlocked electives in both presets.
+ const old=p.hero,next=successor(old)
+ if(next!==old){
+  const convert=ids=>ids.map(k=>{
+   const slot=heroes[old-1].skills.findIndex(s=>s.id===k)
+   if(slot>=0)return heroes[next-1].skills[slot].id
+   if(!p.learn.includes(k))p.learn.push(k)
+   return k
+  })
+  p.books[next-1]=convert(p.books[old-1])
+  p.sets[next-1]=p.sets[old-1].map(a=>a&&{ids:convert(a.ids),equip:a.equip.slice()})
+  p.sets[old-1]=[null,null]
+  p.hero=next
+ }
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
  for(let id of ['M1','M2','S1','S2'])if(valid(data.best?.[id]))p.best[id]=data.best[id]
  const pos=data.pos

@@ -1,6 +1,6 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,lerp} from '../core.js'
+import {playable,heroes,skills,learned,clamp,lerp} from '../core.js'
 import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
 import {bondsOf} from '../bonds.js'
@@ -121,7 +121,7 @@ export class Atlas extends Base {
  choose(){
   this.screen='choose';this.panel='';this.select=this.select||1
   this.selectedSkill=1;this.swapTime=this.time;this.focusId=''
-  for(let i=1;i<=heroes.length;i++)this.media.load('hero'+i)
+  for(const i of playable)this.media.load('hero'+i)
  }
  rosterScreen(list,made){
   this.present('roster');this.rosterList=list||[]
@@ -169,7 +169,7 @@ export class Atlas extends Base {
    this.image('face'+r.hero,left+8,y+8,fs,fs)
    g.restore()
    this.text(r.name,left+fs+26,y+ch*.36,22,sel?gold:ivory,'left',serif,700,1.5,cw-fs-120)
-   this.text(hero.name+'  ·  '+hero.role,left+fs+26,y+ch*.7,14,hero.color,'left',ui,500,.5,cw-fs-120)
+   this.text(hero.name+'  ·  '+hero.job+'  ·  '+hero.role,left+fs+26,y+ch*.7,14,hero.color,'left',ui,500,.5,cw-fs-120)
    this.text(r.lv+' 级',left+cw-18,y+ch*.36,20,sel?gold:pale,'right',number,600)
    this.text(zones[r.zone]?.name||'',left+cw-18,y+ch*.7,13,dim,'right',ui,400,0,140)
   }
@@ -202,7 +202,7 @@ export class Atlas extends Base {
   this.text('创建角色',left+37,52,20,antique,'left',serif,600,2.8)
   this.text('选择职业   ·   创建后职业不能更换',left+163,53,14,dim)
   const labelY=clamp(h*.192,145,211)
-  this.text(hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
+  this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
   this.paintedTitle(hero.name,left+72,labelY+66,65)
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
   this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)
@@ -224,11 +224,11 @@ export class Atlas extends Base {
   this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
   // Faces shrink to fit between the left margin and the 选定 button.
   const bonds=bondsOf(this.select)
-  const bx=w-left-301,n=heroes.length,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
+  const bx=w-left-301,n=playable.length,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
   this.text('同行旅人',left,bottom-54,13,antique,'left',serif,500,1.12)
   line(g,[left+98,bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
   for(let i=0;i<n;i++){
-   let a=heroes[i],id=i+1,x=left+stepX*i
+   let id=playable[i],a=heroes[id-1],x=left+stepX*i
    const on=this.action('pick'+id,a.name,x,bottom-30,fw+2,fh+32,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
    const active=this.select===id
    if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+fw/2,bottom+14,76,.36);g.restore()}

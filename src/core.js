@@ -1,5 +1,9 @@
 import design from './design.json' with {type:'json'}
 export const {heroes,learned,areas,dungeons,items,slotstats,qualities,affix,upgrade,otheritems}=design
+// IDs stay stable across saves, assets and network frames.
+export const PROTOCOL=5
+export const successor=id=>id===5?4:id===6?13:id
+export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
 export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills]).concat(learned).map(s=>[s.id,s]))
 export const named=Object.fromEntries(items.map(t=>[t.id,t]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'

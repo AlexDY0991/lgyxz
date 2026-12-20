@@ -1,8 +1,9 @@
+import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
 import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
-import {clamp,heroes} from '../core.js'
+import {clamp,playable} from '../core.js'
 import {active,level} from '../loot.js'
 const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel'}
 export class UI extends Panels {
@@ -87,11 +88,11 @@ export class UI extends Panels {
   if(code==='Escape'){this.back();return true}
   const home=this.screen==='home',pick=this.screen==='choose',ros=this.screen==='roster',left=code==='ArrowLeft',right=code==='ArrowRight'
   if(pick&&!this.panel&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){
-   const n=heroes.length
-   this.select=(this.select-1+(left||code==='ArrowUp'?n-1:1))%n+1
+   const n=playable.length
+   this.select=playable[(playable.indexOf(this.select)+(left||code==='ArrowUp'?n-1:1))%n]
    this.selectedSkill=1;return true
   }
-  if(pick&&!this.panel&&/^Digit[1-9]$/.test(code)&&+code.slice(-1)<=heroes.length){this.select=Number(code.slice(-1));return true}
+  if(pick&&!this.panel&&/^Digit[1-9]$/.test(code)&&+code.slice(-1)<=playable.length){this.select=playable[Number(code.slice(-1))-1];return true}
   if(ros&&!this.panel&&['ArrowUp','ArrowDown'].includes(code)){
    const n=(this.rosterList||[]).length
    if(n)this.pickRow=(this.pickRow+(code==='ArrowUp'?n-1:1))%n
@@ -140,6 +141,7 @@ export class UI extends Panels {
   else if(this.screen==='loading')this.loading()
   else if(this.screen==='play'){
    if(this.app.demo){drawDemo(this,this.app.demo);this.tipDraw();return}
+   if(!this.hidden&&this.frame)ground(this,this.frame)
    this.hud()
    if(!this.hidden&&!this.panel){
     const dt=this.time-this.startTime
@@ -158,6 +160,7 @@ export class UI extends Panels {
    this.active=!this.app.modal
    this[pages[this.panel]]()
   }
+  if(this.screen==='play'&&this.frame&&!this.hidden&&!this.app.modal)distribution(this,this.frame)
   if(!this.hidden&&!this.app.modal){this.floating();this.tipDraw()}
   if(this.app.rejoining){
    const x=this.W/2

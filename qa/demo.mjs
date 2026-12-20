@@ -19,15 +19,15 @@ try{
  assert.ok(page.url().endsWith('H02P'))
  await press('8');await press('ArrowLeft')
  await test('reel2',710)
- assert.ok(page.url().endsWith('H07R'))
+ assert.ok(page.url().endsWith('H09R'))
  await press('x')
  await press('h');await press('h')
- // Rehearsals are opened by deep link. Test the current 14-row selector.
+ // Rehearsals are opened by deep link. Test the current selector.
  const gap=Math.min((h-283)/decks.length,69)
  await click(83,111+gap*1.5)
  await test('reelBasket',720)
  assert.ok(page.url().endsWith('H02R'))
- await click(83,111+gap*12.5)
+ await click(83,111+gap*(decks.length-1.5))
  await test('moonReel',850)
  assert.ok(page.url().endsWith('H13R'))
  await press('Escape')

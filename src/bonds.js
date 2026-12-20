@@ -16,10 +16,7 @@ export const BONDS=[
   fullText:{8:'伤害 +15%，技能急速 +10%，魔抗 +15%',9:'伤害 +15%，技能急速 +10%，暴击率 +5%',10:'伤害 +15%，技能急速 +10%，治疗 +20%'}},
  {id:'bloom',name:'花与箭',heroes:[9,11],c:'#ff9fb0',
   fx:{9:{crit:.08,cdmg:.15},11:{hp:.08,arm:.2,res:.2}},
-  text:{9:'暴击率 +8%，暴击伤害 +15%',11:'最大生命 +8%，护甲与魔抗 +20%'}},
- {id:'lantern',name:'灯与狼',heroes:[5,6],c:'#c8b8ff',
-  fx:{5:{heal:.2,power:.05},6:{power:.12,hp:.05}},
-  text:{5:'治疗 +20%，伤害 +5%',6:'伤害 +12%，最大生命 +5%'}}
+  text:{9:'暴击率 +8%，暴击伤害 +15%',11:'最大生命 +8%，护甲与魔抗 +20%'}}
 ]
 
 /** Bonds a hero shares with the given set of other heroes present. */

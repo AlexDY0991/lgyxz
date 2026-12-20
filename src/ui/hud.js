@@ -85,7 +85,7 @@ export class HUD extends Atlas {
   glowAt(g,'#030407',160,b+32,731,.99,188)
   this.orb(85,b-53,146,me.hp,me.mhp,me.shield,lv)
   const onOrb=this.action('vitals','角色状态',18,b-119,127,132,()=>this.open('bag'),{
-   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.role+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
+   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.job+' · '+h.role+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
   const x0=155,y0=b-54,k=46
   const width=6*52+21
   const strip=y0-11,exp=lv<20?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
@@ -168,6 +168,7 @@ export class HUD extends Atlas {
   if(f.path?.length){
    g.setLineDash([2.2,3.6]);line(g,[0,0,...f.path.flatMap(q=>[(q.x-p.x)*k,(q.y-p.y)*k])],'#f9dec5b8',.96);g.setLineDash([])
   }
+  for(const d of f.drops||[])lozenge(g,(d.x-p.x)*k,(d.y-p.y)*k,2.8,rarity[d.item.rank],'#130c11')
   for(const b of f.points){
    if(b.spent||b.kind==='mechanism'&&!b.marked)continue
    const x=(b.x-p.x)*k,y=(b.y-p.y)*k

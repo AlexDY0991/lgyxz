@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import {Game} from '../src/game.js'
+import {playable,seedRng,step} from '../src/core.js'
+import {addItem,active} from '../src/loot.js'
+import {readProfile} from '../src/saves.js'
+import {geared} from './runs.mjs'
+import {decks} from '../src/playbill.js'
+import {Records} from '../src/records.js'
+
+assert.deepEqual(playable,[1,2,3,4,7,8,9,10,11,12,13])
+assert.ok(!decks.flat().some(key=>/^H0[56]/.test(key)))
+for(const [old,next] of [[5,4],[6,13]]){
+ const p=geared(old,20,3,3)
+ p.books[old-1][1]='B02'
+ p.sets[old-1][1]={ids:active(p).slice(),equip:p.equip.slice()}
+ const db=new Records(':memory:')
+ db.create('test',0,p)
+ assert.equal(db.roster('test')[0].hero,next)
+ const q=db.loadHero('test',0)
+ assert.equal(q.hero,next)
+ assert.deepEqual(active(q),q.sets[next-1][1].ids)
+ assert.equal(active(q)[1],'B02')
+ assert.equal(q.xp,p.xp);assert.equal(q.name,p.name)
+ assert.deepEqual(q.bag,p.bag);assert.deepEqual(q.equip,p.equip)
+ assert.deepEqual(readProfile(structuredClone(q)),q)
+ db.close()
+}
+const w=new Game({online:true,rng:seedRng(15)})
+const a=w.join(geared(4,20,2)),b=w.join(geared(1,20,2)),outsider=w.join(geared(13,20,2))
+const g=a.scene
+g.mobs=[]
+const use=(p,d)=>w.send(p,{op:'use',id:d.id})
+const vote=(p,d,choice='need')=>w.send(p,{op:'lootVote',id:d.id,choice,value:100})
+const bag=p=>p.data.bag.length
+const monster=()=>g.spawn('moss',step(a,1,10),'mob')
+const drop=(rank,crew=[a,b])=>{
+ const source=monster()
+ g.gearDrop(a,source,crew,rank,20)
+ return [...g.drops.values()].at(-1)
+}
+const tick=n=>{for(let i=0;i<n;i++)w.tick()}
+// Force one actual hunting roll. XP/gold are immediate, equipment is not.
+const coins=a.data.gold
+g.rng=()=>0;g.kill(monster(),a);g.rng=w.rng
+assert.ok(a.data.gold>coins);assert.equal(bag(a),7)
+assert.equal(w.snapshot(a).drops.length,1)
+assert.equal(w.snapshot(outsider).drops.length,0)
+const solo=[...g.drops.values()][0]
+use(outsider,solo);assert.equal(bag(outsider),7)
+w.send(a,{op:'use'});use(a,solo);assert.equal(bag(a),8)
+const orange=drop(4)
+assert.ok(!orange.rolling);use(a,orange);assert.equal(bag(a),9)
+w.send(a,{op:'party',act:'invite',id:b.id})
+w.send(b,{op:'party',act:'accept',party:b.invites[0].party})
+const blue=drop(2)
+use(b,blue);use(a,blue)
+assert.equal(bag(b),8);assert.equal(bag(a),9)
+const purple=drop(3)
+assert.equal(w.snapshot(b).rolls.length,1)
+assert.equal(w.snapshot(outsider).rolls.length,0)
+use(b,purple);vote(outsider,purple);vote(a,purple);vote(a,purple,'pass')
+assert.equal(bag(b),8);assert.equal(w.snapshot(a).rolls[0].choice,'need')
+const random=w.rng
+let dice=[.03,.92,.1]
+w.rng=()=>dice.shift()
+vote(b,purple)
+w.rng=random
+assert.equal(bag(b),9);assert.equal(bag(a),9)
+assert.ok(b.lootResult.line.includes('93 点'))
+assert.deepEqual(b.data.bag.at(-1).fx,purple.item.fx)
+vote(b,purple);use(a,purple)
+assert.equal(bag(b),9);assert.equal(bag(a),9)
+const tie=drop(4)
+w.rng=()=>.5;vote(a,tie);vote(b,tie);w.rng=random
+assert.equal(bag(a)+bag(b),19)
+assert.match(a.lootResult.line,/同点/)
+const passed=drop(3)
+vote(a,passed,'pass');vote(b,passed,'pass')
+assert.ok(!passed.rolling)
+use(outsider,passed);assert.equal(bag(outsider),7)
+use(a,passed);assert.equal(bag(a)+bag(b),20)
+while(bag(b)<36)addItem(b.data,1,1)
+const slow=drop(4)
+vote(b,slow);w.disconnect(a);w.time+=31;tick(1)
+assert.equal(bag(b),37);assert.equal(b.data.bag.at(-1).page,2)
+w.resume(a);vote(a,slow);assert.equal(bag(b),37)
+const expires=drop(2)
+w.time+=301;tick(30);assert.ok(!g.drops.has(expires.id))
+// The healer's direct heal, shield and sustained group ultimate.
+g.mobs=[]
+const hurt=()=>{b.hp=b.mhp/4;a.hp=a.mhp/4}
+hurt()
+g.cast(a,1,b);assert.ok(b.hp>b.mhp/4)
+tick(12);g.cast(a,2,b);assert.ok(b.shield>0)
+tick(12);hurt();g.cast(a,3,b);assert.ok(a.hp>a.mhp/4&&b.hp>b.mhp/4)
+const last=b.hp;tick(34);assert.ok(b.hp>last)
+// Real boss settlement, including the separate set roll, must never auto-equip or auto-loot.
+for(const crew of [[a],[a,b]]){
+ w.begin(crew,4,false)
+ const scene=a.scene
+ scene.mobs=[];scene.summon(a);scene.rng=()=>0
+ const before=bag(a),gold=a.data.gold
+ scene.kill(scene.boss,a)
+ assert.equal(bag(a),before);assert.ok(a.data.gold>gold)
+ assert.equal(scene.drops.size,crew.length*2+2)
+ assert.equal(w.snapshot(a).rolls.length,crew.length===1?0:4)
+ scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*2+2)
+}
+console.log('PASS retired saves, healer, ground loot, boss, party dice, ties, timeouts, overflow, ownership')

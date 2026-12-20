@@ -1,4 +1,4 @@
-import {clamp,link,code,lerp,seedRng,heroes} from '../core.js'
+import {clamp,link,code,lerp,seedRng,playable} from '../core.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
 export const ivory='#f4e8d0',antique='#dcc197',gold='#ecce92',dim='#ada495',dust='#8f8575',faint='#6e5a40',jade='#92cbbd',danger='#f18c71',pale='#c8c1b2'
 export const serif=textFace,ui=uiFace,latin='Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
@@ -35,7 +35,7 @@ export class Media {
  async start(){
   await this.load('land15')
   this.load('sigil')
-  for(let i=1;i<=heroes.length;i++)this.load('face'+i)
+  for(const i of playable)this.load('face'+i)
   this.load('hero1')
   this.load('waycamp')
  }

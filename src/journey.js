@@ -6,8 +6,8 @@ import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.j
 import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
-import {level,touch,stats,settle,grant,studyLevel,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,better,bagFull,ranks,tally,guide,guideStep,price} from './loot.js'
-import {DROPS,rollRank} from './gear.js'
+import {level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
+import {DROPS,rollRank,makeItem} from './gear.js'
 import {TUNE} from './tune.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
@@ -23,12 +23,12 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
  12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙'}
-const trialKeys=['H01Q','H02Q','H03Q','H04Q','H05Q','H06Q','H07Q']
 const placeText=z=>zones[z]?.name
 export class Journey extends Encounters {
  constructor(world,z,run=null){
   super(world,z)
   this.run=run;this.size=run?.size||1;this.high=run?.high||false
+  this.drops=new Map()
   this.points=z.points.map(copy);this.flags={};this.rescues=Math.ceil(this.size/2)
   this.init=world.alloc();this.choices=0;this.bossActive=false;this.advice='';this.clear=false;this.emptyAt=0
   this.sequence=0;this.contributors=new Set();this.groupNotices=[]
@@ -37,7 +37,7 @@ export class Journey extends Encounters {
  }
  point(key){
   if(typeof key==='number')return this.players.find(p=>p.id===key&&p.dead)
-  return this.points.find(q=>q.id===key)
+  return this.drops.get(key)||this.points.find(q=>q.id===key)
  }
  titleFor(key){return skills[key]?.name||'暗纹'}
  groupAlive(key){return this.mobs.some(v=>live(v)&&v.group===key)}
@@ -163,10 +163,14 @@ export class Journey extends Encounters {
   }
   if(z.dungeon){
    // Dungeon trash pays no experience or coin, but can drop gear and stones.
-   if(!e.chief&&!this.run?.training)for(const q of this.players)if(!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))this.loot(q,e)
+   const nearby=this.players.filter(q=>!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))
+   if(!e.chief&&!this.run?.training)for(const q of nearby)this.loot(q,e,nearby)
    return
   }
   const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
+  // Passive bystanders still get the existing shared XP, never a gear roll.
+  const fighters=possible.filter(q=>q===attacker||this.t-e.tags.get(q.id)<20)
+  const crew=possible.filter(q=>fighters.includes(q)||q.party&&fighters.some(v=>v.party===q.party))
   // Hunting together pays more: +10% per party member who helped, up to +40%.
   for(const q of possible){
    if(q.bot)continue
@@ -175,6 +179,7 @@ export class Journey extends Encounters {
    if(z.id===1&&e.group==='first'&&!this.groupAlive('first'))this.rewardStep(q,0)
    if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
    this.bounty(q,e,party)
+   if(crew.includes(q))this.loot(q,e,crew,(z.depth||1)-1)
    if(typeof e.kind==='string'&&['iron','wind','wing','ray'].includes(e.kind)){
     finish(p,e.kind)
    }
@@ -198,8 +203,8 @@ export class Journey extends Encounters {
    if(q.bot||this.run?.training)continue
    const p=q.data,lv=Math.min(MAX_LEVEL,e.lv||level(p))
    grant(p,0,20+4*lv,2);p.stone++
-   const drop=addItem(p,rollRank(DROPS.chief,this.rng),Math.floor(this.rng()*7),-1,this.rng,lv)
-   this.fx('loot',e,{to:at(q),source:q.id,c:GOLD,r:12})
+   const drop=this.gearDrop(q,e,this.players,rollRank(DROPS.chief,this.rng),lv)
+   this.fx('burst',e,{c:GOLD,r:19})
    this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · 洗炼石 ×1 · '+(20+4*lv)+' 金',gearIcon(drop),'loot')
   }
  }
@@ -219,10 +224,14 @@ export class Journey extends Encounters {
   }
   grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*rich*field))
   tally(p,'kills')
-  this.loot(q,e,deep)
+ }
+ gearDrop(q,e,crew,rank,lv){
+  const item=makeItem(rank,Math.floor(this.rng()*7),lv,this.rng,-1,q.hero)
+  this.world.distribution.place(this,e,item,q,crew)
+  return item
  }
  /** The odd stone or piece of gear from one kill. */
- loot(q,e,deep=0){
+ loot(q,e,crew,deep=0){
   const p=q.data,lv=e.lv||level(p)
   const table=e.elite?DROPS.elite:DROPS.mob
   if(this.rng()<table.stone*(1+.3*deep)){
@@ -231,15 +240,7 @@ export class Journey extends Encounters {
    this.note(q,'拾取 洗炼石 ×1 · 找洗炼师重随额外词条','g19','loot')
   }
   if(this.rng()>=table.chance*(1+.3*deep))return
-  const rank=rollRank(table,this.rng),slot=Math.floor(this.rng()*7)
-  if(rank<=1&&bagFull(p)){
-   const n=[1,2][rank];p.dust+=n;touch(p)
-   this.note(q,'背包已满 · 自动拆成 '+n+' 星尘','g15','loot');return
-  }
-  const drop=addItem(p,rank,slot,-1,this.rng,Math.min(MAX_LEVEL,lv))
-  const up=better(p,drop)
-  this.fx('loot',e,{to:at(q),source:q.id,c:rank>=3||up?GOLD:SKY,r:rank>=3?12:8})
-  this.note(q,'拾取 '+ranks[rank]+' '+gearLine(drop)+(up?' · 比身上的好，按 B 换上':''),gearIcon(drop),'loot')
+  this.gearDrop(q,e,crew,rollRank(table,this.rng),lv)
  }
  victory(){
   const publicBoss=this.z.id===5
@@ -250,16 +251,18 @@ export class Journey extends Encounters {
   for(let m of this.mobs)if(m.group==='adds'){m.dead=true;m.gone=true}
   if(publicBoss){
    this.flags.whale=this.t+70
+   const now=this.world.now()
+   const crew=this.players.filter(q=>!q.bot&&(dst(q,boss)<=235||boss.tags.has(q.id))&&(!q.data.lastWhale||now-q.data.lastWhale>=900000))
    for(const q of this.players){
     if(q.bot||dst(q,boss)>235&&!boss.tags.has(q.id))continue
-    const d=q.data,now=this.world.now()
+    const d=q.data
     if(d.lastWhale&&now-d.lastWhale<900000){
      this.note(q,'巨鲸已平静 · 奖励尚在冷却');continue
     }
-    const drop=addItem(d,rollRank(DROPS.chief,this.rng),Math.floor(this.rng()*7),-1,this.rng,level(d))
+    const drop=this.gearDrop(q,boss,crew,rollRank(DROPS.chief,this.rng),level(d))
     d.lastWhale=now;finish(d,'whale');grant(d,0,90,4)
-    record(d,'鲸落湾','90 金 · 4 星尘 · '+gearName(drop),gearIcon(drop))
-    this.note(q,'负钟巨鲸 · 90 金 · 4 星尘 · '+gearName(drop),gearIcon(drop),'loot')
+    record(d,'鲸落湾','90 金 · 4 星尘 · 掉落 '+gearName(drop),gearIcon(drop))
+    this.note(q,'负钟巨鲸 · 90 金 · 4 星尘 · 掉落 '+gearName(drop),gearIcon(drop),'loot')
    }
    this.boss=null
    return
@@ -269,6 +272,8 @@ export class Journey extends Encounters {
   run.paid=true
   const idx=dungeons.findIndex(d=>d.id===this.z.region)
   const seconds=Math.round(run.elapsed)
+  const crew=this.players.filter(q=>!q.bot)
+  const bonusGroups=new Set()
   this.mobs.forEach(e=>{if(!e.boss)e.gone=true})
   for(const p of this.players){
    if(p.bot)continue
@@ -276,13 +281,20 @@ export class Journey extends Encounters {
    if(!run.training){
     const before=level(p.data)
     result=settle(p.data,idx,this.rng,seconds)
+    for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,crew)
+    // Two lower-quality pieces per party add to the burst without multiplying rare rewards.
+    const key=p.party||p.id
+    if(!bonusGroups.has(key)){
+     bonusGroups.add(key)
+     for(const rank of [1,2])this.gearDrop(p,boss,crew,rank,result.prize.lv)
+    }
     this.updateLevel(p,before)
     this.world.paid?.(p,run,result)
    }
    p.rewards=result
    if(p.dead)rest(p,this.t,true)
    p.mail.push({kind:'victory',result})
-   this.fx('loot',boss,{to:at(p),source:p.id,c:GOLD,r:12})
+   if(!run.training)this.note(p,'首领已倒下 · 点击装备或靠近按 F 拾取','g13','loot')
   }
  }
  down(p){
@@ -415,6 +427,7 @@ export class Journey extends Encounters {
   }
   if(p.hold||this.reviveAt||p.disconnected)return
   const b=id!==undefined?this.point(id):this.closestPoint(p,38)
+  if(b?.item&&this.drops.has(b.id))return this.world.distribution.pickup(this,p,b)
   if(!b){this.note(p,'靠近目标再按 F');return}
   if(dst(b,p)>38){this.directions(p,b.x,b.y,b.id);return}
   if(b.player&&b.dead){
@@ -430,6 +443,8 @@ export class Journey extends Encounters {
  }
  closestPoint(p,r=38){
   const allies=this.players.filter(q=>q!==p&&q.dead&&!q.disconnected)
+  const available=[...this.drops.values()].filter(d=>!d.rolling&&d.team.includes(p.id)&&d.expires>this.world.time&&dst(p,d)<=r&&this.grid.clear(p,d))
+  if(available.length&&!allies.some(q=>dst(p,q)<=r))return available.sort((a,b)=>dst(a,p)-dst(b,p))[0]
   const list=allies.concat(this.visiblePoints(p))
   return list.filter(b=>dst(p,b)<=r&&(!b.spent||b.repeat)).sort((u,v)=>(v.player?55:0)-(u.player?55:0)+(v.mark>this.t?20:0)-(u.mark>this.t?20:0)+dst(p,u)-dst(p,v))[0]
  }
@@ -674,7 +689,7 @@ export class Journey extends Encounters {
   }
   // With a gate here, the marker shows it; otherwise the map takes you there.
   const travel=(key,z2,txt)=>g(txt||'前往'+placeText(z2),key?'走到金色标记的路口，按 F 通过':'按 M 打开地图，选择'+placeText(z2),key,z2)
-  if(this.clear)return g('本层已通关','拾取战利品，按 M 选择下一段旅程')
+  if(this.clear)return g('本层已通关','点击装备或靠近按 F，按 G 查看结算')
   if(this.reviveAt)return g('全队倒下，退回检查点',seconds(this.reviveAt-this.t)+'后重来')
   if(p.dead){
    if(!this.z.dungeon)return g('你倒下了','按 F 回到入口复活')
@@ -842,7 +857,7 @@ export class Journey extends Encounters {
    const next=[3,0,1,2].find(j=>(j!==3||target.boss||target.elite)&&!(p.cool[p.book[j]]>this.t))
    if(next!==undefined){
     let aim=target
-    if(p.hero===5&&(next===1||next===2)||p.hero===10&&(next===1||next===2)||p.hero===11&&next===1||p.hero===13&&next===2)aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
+    if(p.hero===4&&(next===1||next===2)||p.hero===10&&(next===1||next===2)||p.hero===11&&next===1||p.hero===13&&next===2)aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
     this.cast(p,next,at(aim))
    }
   }

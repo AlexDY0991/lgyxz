@@ -6,6 +6,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {createHash} from 'node:crypto'
 import {mkdirSync} from 'node:fs'
 import {dirname} from 'node:path'
+import {successor} from './core.js'
 import {level} from './loot.js'
 import {readProfile,readBank} from './saves.js'
 export const digest=key=>createHash('sha256').update('thirteenth-chime:room:v3:'+key).digest('hex')
@@ -52,7 +53,7 @@ export class Records{
   return this.heroes.all(owner).map(r=>{
    let lv=1,zone=1
    try{const p=JSON.parse(r.profile);lv=level(p);zone=p.pos?.zone||1}catch{}
-   return {slot:r.slot,name:r.name,hero:r.kind,lv,zone}
+   return {slot:r.slot,name:r.name,hero:successor(r.kind),lv,zone}
   })
  }
  nameTaken(name){return !!this.heroNamed.get(name)}
@@ -96,7 +97,7 @@ export class Records{
  addClear(run,dungeon,seconds,team){this.clearPut.run(run,dungeon,Math.round(seconds),JSON.stringify(team),this.now())}
  clears(){
   const out=[]
-  for(const r of this.clearAll.all()){try{out.push({dungeon:r.dungeon,seconds:r.seconds,team:JSON.parse(r.team),at:r.at})}catch{}}
+  for(const r of this.clearAll.all()){try{out.push({dungeon:r.dungeon,seconds:r.seconds,team:JSON.parse(r.team).map(m=>({...m,hero:successor(m.hero)})),at:r.at})}catch{}}
   return out
  }
  /** Every saved character that reads cleanly (for the leaderboards). */

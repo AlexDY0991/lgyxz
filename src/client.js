@@ -122,7 +122,7 @@ export class Client extends Wire {
   for(let m of f.mail){
    if(m.kind==='note')u.notice(m.text,m.icon,m.mode)
    else if(m.kind==='victory'){
-    this.winAt=performance.now()+975;this.cue('victory')
+    this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
    }else if(m.kind==='open'&&m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
    else if(m.kind==='open')u.open(m.which)
    else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet')}

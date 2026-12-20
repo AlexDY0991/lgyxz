@@ -12,7 +12,7 @@ import {networkInterfaces} from 'node:os'
 import {WebSocketServer,WebSocket} from 'ws'
 import {Game,frameDt} from './src/game.js'
 import {createProfile} from './src/loot.js'
-import {heroes} from './src/core.js'
+import {playable,PROTOCOL} from './src/core.js'
 import {Records,digest} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
@@ -230,7 +230,7 @@ export async function startHost(opts={}){
  let bound,baseUrl,share=''
  const rosterOf=s=>({type:'roster',list:db.roster(s.owner),max:5,account:s.display})
  const hello=(ws,c)=>{
-  if(c?.op!=='hello'||c.version!==4||typeof c.key!=='string'||!secretRE.test(c.key))return reject(ws,'请刷新页面，使用最新版本登录。')
+  if(c?.op!=='hello'||c.version!==PROTOCOL||typeof c.key!=='string'||!secretRE.test(c.key))return reject(ws,'请刷新页面，使用最新版本登录。')
   const owner=digest(c.key),who=accounts.nameOf(c.key)
   ws.session={owner,account:who?.name||null,display:who?.display||'旅人'}
   clearTimeout(ws.authTimer)
@@ -256,7 +256,7 @@ export async function startHost(opts={}){
   if(c.op==='roster')return send(ws,rosterOf(s))
   if(c.op==='create'){
    const name=cleanHeroName(c.name),list=db.roster(s.owner)
-   if(!Number.isInteger(c.hero)||c.hero<1||c.hero>heroes.length)return tell('请选择职业。')
+   if(!playable.includes(c.hero))return tell('请选择职业。')
    if(!nameRE.test(name))return tell('名字需要 2–8 个汉字、字母或数字。')
    if(list.length>=5)return tell('每个账号最多 5 个角色。')
    if(db.nameTaken(name))return tell('「'+name+'」已经被使用了。')

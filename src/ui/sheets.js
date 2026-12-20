@@ -82,9 +82,15 @@ export class Sheets extends HUD {
   }
  }
  currency(p,x,y){
-  mark(this.g,'coin',x,y,17.4,gold);this.text(coin(p.gold),x+15,y,15.7,gold,'left',number,600,.16,77)
-  mark(this.g,'star',x+106,y,16.5,jade);this.text(coin(p.dust),x+122,y,15.7,jade,'left',number,600,.16,68)
-  this.artIcon('g19',x-96,y-13,26);this.text(String(p.stone||0),x-65,y,15.7,'#9fdcff','left',number,600,.16,40)
+  const items=[['洗炼石',p.stone||0,'#9fdcff','重新随机生成额外词条'],['金币',p.gold,gold,'购买装备、强化与洗炼'],['星尘',p.dust,jade,'拆解装备获得，用于强化与购买精良装备']]
+  for(const [i,[name,value,c,help]] of items.entries()){
+   const left=x-174+i*125
+   if(i===0)this.artIcon('g19',left-13,y-13,26)
+   else mark(this.g,i===1?'coin':'star',left,y,19,c)
+   this.text(name,left+18,y-10,12.6,antique)
+   this.text(coin(value),left+18,y+10,16,c,'left',number,600,.16,88)
+   this.action('currency'+i,name,left-14,y-22,118,44,null,{title:name,detail:help},false)
+  }
  }
  gear(action){this.app.send({op:'gear',action})}
  /** Icon, name and every affix of a piece; returns the y below the lines. */
@@ -190,7 +196,7 @@ export class Sheets extends HUD {
   const st=stats(p)
   this.artIcon('face'+p.hero,ax,y+100,56,'#8b6c42')
   this.text(p.name||h.name,ax+70,y+116,22,ivory,'left',serif,600,1.2,230)
-  this.text(h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+70,y+145,13.6,antique)
+  this.text(h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+70,y+145,13.6,antique)
   // Hover any stat for what it does and where it comes from.
   for(let [i,[k,v,id,src,off,use]] of statRows(st).filter(r=>brief.includes(r[2])).entries()){
    const xx=ax+i%2*158,yy=y+180+22*(i>>1)
@@ -257,7 +263,7 @@ export class Sheets extends HUD {
    {title:'多选',detail:'点选多件装备，一次拆解、存取或上锁。'})
   if(inBank){
    this.heading('仓库金币',bx,y+579,336,'同账号所有角色共用')
-   mark(g,'coin',bx+8,y+626,17.4,gold);this.text(coin(bank?.gold||0),bx+24,y+626,15.7,gold,'left',number,600,.16,90)
+   mark(g,'coin',bx+8,y+626,17.4,gold);this.text('金币 '+coin(bank?.gold||0),bx+24,y+626,14,gold,'left',number,600,.16,90)
    this.button('goldIn','存入…',bx+124,y+610,100,36,()=>this.app.askAmount('存入仓库','把身上的金币存进仓库，同账号的角色都能取用。',p.gold,n=>this.gear({op:'bankGold',amount:n})),false,false,hub&&p.gold>0)
    this.button('goldOut','取出…',bx+234,y+610,100,36,()=>this.app.askAmount('从仓库取出','从仓库取金币到身上。',bank?.gold||0,n=>this.gear({op:'bankGold',amount:-n})),false,false,hub&&(bank?.gold||0)>0)
   }else{
@@ -298,7 +304,7 @@ export class Sheets extends HUD {
   this.button('upgrade',text,cx,y+436,200,38,()=>this.gear({op:'upgrade',i:slot}),false,false,!!u&&p.gold>=u[0]&&p.dust>=u[1])
   const n=REROLL_STONES[rank],gg=rerollGold(t)
   this.button('reroll','洗炼 · '+n+' 石 '+gg+' 金',cx+208,y+436,132,38,()=>this.gear({op:'reroll',uid:t.uid}),false,false,(p.stone||0)>=n&&p.gold>=gg,
-   {title:'洗炼',detail:'重新随机这件装备的全部额外词条（数量也会重随），固定词条不变。',note:'消耗 '+n+' 颗洗炼石和 '+gg+' 金 · 现有 '+(p.stone||0)+' 颗'})
+   {title:'洗炼',detail:'重新随机这件装备的全部额外词条（数量也会重随），固定词条不变。',note:'消耗 '+n+' 颗洗炼石和 '+gg+' 金币 · 现有 '+(p.stone||0)+' 颗'})
   const reason=wear?'':wearError(p.hero,level(p),t)
   this.button('equip',wear?'卸下':reason||'装备',cx,y+504,165,41,()=>this.gear({op:'equip',uid:t.uid}),true,false,!reason&&t.page!==2)
   this.button('store',t.page===0?'存入仓库':'取入背包',cx+175,y+504,165,41,()=>{if(t.page===0){q.uid=null;this.gear({op:'deposit',uid:t.uid})}else this.gear({op:'store',uid:t.uid})},false,false,t.page===2||this.frame.zone===8&&!wear)
@@ -323,7 +329,7 @@ export class Sheets extends HUD {
   g.save();cutPath(g,ax+3,y+103,294,362,5);g.clip();this.image('hero'+p.hero,ax+3,y+103,294,362,'cover',.5,.16)
   this.rect(ax+3,y+383,294,82,vert(g,y+383,82,'#0d0e1200','#0d0e12e8'));g.restore()
   this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
-  this.text(h.name+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
+  this.text(h.name+'  ·  '+h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
   const lv=st.lv,lo=required(lv),hi=required(lv+1),part=lv>=20?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
   this.text(lv>=20?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
   this.rect(ax,y+507,300,5,'#3a332a');this.rect(ax,y+507,300*part,5,'#c9a55f')
@@ -394,7 +400,7 @@ export class Sheets extends HUD {
     const on=this.action((mine?'tm':'tt')+i,gearName(t),xx,yy,64,64,mine?()=>send({act:'put',uid:t.uid}):null,iTip(p,t,keys,!mine),mine)
     this.artIcon(gearIcon(t),xx,yy,64,rarity[t.rank],on);this.text(t.lv+'',xx+59,yy+58,11.5,ivory,'right',number,600)
    }
-   mark(g,'coin',X+9,y+330,19,gold);this.text(coin(o.gold),X+26,y+330,21,gold,'left',number,600,.2,200)
+   mark(g,'coin',X+9,y+330,19,gold);this.text('金币  '+coin(o.gold),X+26,y+330,21,gold,'left',number,600,.2,200)
    if(o.lock)this.text(o.ok?'✓ 已确认交易':'✓ 已锁定，等待确认',X,y+372,15,o.ok?jade:gold,'left',ui,500)
   }
   side(tr.mine,bx,'我给出',true);side(tr.theirs,cx,tr.other.name+' 给出',false)

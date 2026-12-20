@@ -2,7 +2,7 @@
 import { Game,frameDt } from '../src/game.js'
 import { createProfile,level,guideStep,better,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
 import { mainStat } from '../src/gear.js'
-import { seedRng,dst,dir,U,step,heroes } from '../src/core.js'
+import { playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
 import { strict as assert } from 'node:assert'
@@ -31,7 +31,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
  const w=new Game({rng:seedRng(1135+hero),online:!training})
  const make=h=>gear&&!normal?geared(h,gear.lv,gear.rank,gear.up,h):createProfile(h,!normal)
  const p=w.join(make(hero)),all=[p]
- if(!training)for(let j=1;j<count;j++)all.push(w.join(make((hero-1+j)%heroes.length+1)))
+ if(!training)for(let j=1;j<count;j++)all.push(w.join(make(playable[(playable.indexOf(hero)+j)%playable.length])))
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
   if(!training&&count>1){
@@ -53,6 +53,13 @@ export function play(hero,area,count=1,training=false,gear=kit){
    return
   }
   if(p.hold||g.reviveAt||p.dash)return
+  if(!p.bot){
+   for(const d of g.drops.values()){
+    if(!d.team.includes(p.id))continue
+    if(d.rolling)go(p,{op:'lootVote',id:d.id,choice:'need'})
+    else if(dst(p,d)<37)go(p,{op:'use',id:d.id})
+   }
+  }
   if(p.hp<.6*p.mhp)go(p,{op:'potion'})
   const goal=g.goal(p),b=g.boss
   if(!idx&&report&&(gPrev!==goal.title||logAt<w.time)){
@@ -170,7 +177,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
  const [area='S1',name='1',count='1']=process.argv.slice(2)
  const output=[]
  for(const a of area==='all'?['S1','S2','M1','M2','story']:[area]){
-  for(const h of name==='all'?heroes.map((_,i)=>i+1):[Number(name)]){
+  for(const h of name==='all'?playable:[Number(name)]){
    let n=a.startsWith('M')?Math.max(2,Number(count)):1
    let r=play(h,a,n,process.argv.includes('--bots'))
    output.push(r)

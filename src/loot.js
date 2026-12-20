@@ -126,8 +126,10 @@ export function studyHint(p,id){
 }
 export const bagFull=p=>p.bag.filter(t=>t.page===0).length>=36
 export function addItem(p,rank,slot,set=-1,rng=Math.random,lv=MAX_LEVEL){
- const page=bagFull(p)?2:0
- const t={uid:++p.serial,...makeItem(rank,slot,lv,rng,set??-1,p.hero),page}
+ return receiveItem(p,makeItem(rank,slot,lv,rng,set??-1,p.hero))
+}
+export function receiveItem(p,item){
+ const t={...item,uid:++p.serial,page:bagFull(p)?2:0}
  p.bag.push(t);touch(p)
  return t
 }
@@ -365,10 +367,10 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const best=p.best[d.id]
  if(seconds&&(!best||seconds<best))p.best[d.id]=Math.ceil(seconds)
  const ilv=Math.max(lv,floor)
- const prize=addItem(p,rollRank(table,rng),Math.floor(rng()*7),-1,rng,ilv)
- const rel=rng()<SET_CHANCE[i]?addItem(p,4,SET_SLOT[i],rng()<.5?0:1,rng,ilv):null
+ const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,p.hero)
+ const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,rng()<.5?0:1,p.hero):null
  p.stone+=table.stone
  const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,prize,rel,seconds:Math.round(seconds),high:true}
- record(p,d.name+' · 第 '+p.wins[i]+' 胜',gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+'  /  '+gain.gold+' 金 · '+table.stone+' 洗炼石',gearIcon(rel||prize))
+ record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+'  /  '+gain.gold+' 金 · '+table.stone+' 洗炼石',gearIcon(rel||prize))
  return gain
 }

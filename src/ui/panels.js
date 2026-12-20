@@ -110,12 +110,12 @@ export class Panels extends RankBoard(Sheets) {
   if(n.dungeon){
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
    this.text('尾王战利品',cx,y+381,17.6,ivory,'left',serif,600,.75)
-   this.text('个人掉落  ·  '+armorOf(p.hero)+'防具',cx,y+406,13.85,jade)
+   this.text('装备落地  ·  组队紫橙装掷骰',cx,y+406,13.85,jade)
    const info=dropInfo(index,n.party)
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
    this.text(info[1].split('：')[0].replace(/「.*/,'')+' '+info[1].split('：')[1]+'   ·   悬停看全部',cx,y+479,13.4,pale,'left',ui,400,0,248)
-   if(n.party)this.text(this.app.online?'个人结算，无需抢装备':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
+   if(n.party)this.text(this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
    this.heading('此处可见',cx,y+331,248)
@@ -150,7 +150,7 @@ export class Panels extends RankBoard(Sheets) {
    this.artIcon('face'+v.hero,xx+2,yy+3,48,v.id===f.id?gold:faint)
    const ready=f.prep?.ready.includes(v.id)
    this.text(v.nick||v.name,xx+66,yy+15,16.5,ivory,'left',serif,600,.6,125)
-   this.text(heroes[v.hero-1].name+' · '+v.lv+' 级'+(v.bot?'  /  随行':v.lead?'  /  队长':v.id===f.id?'  /  自己':''),xx+66,yy+39,13,v.lead?gold:dim)
+   this.text(heroes[v.hero-1].name+' · '+heroes[v.hero-1].job+' · '+v.lv+' 级'+(v.bot?'  /  随行':v.lead?'  /  队长':v.id===f.id?'  /  自己':''),xx+66,yy+39,13,v.lead?gold:dim)
    this.text(zones[v.zone]?.name||'整备中',xx+204,yy+16,14.6,v.same?jade:pale,'left',ui,400,0,161)
    this.rect(xx+205,yy+34,129,4,'#504534')
    this.rect(xx+205,yy+34,129*(v.hp/v.mhp),4,'#83b5a7')
@@ -254,7 +254,7 @@ export class Panels extends RankBoard(Sheets) {
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
   this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2)
   this.text('已击败    /    '+(f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
-  this.heading(r.training?'本地演练':'个人战利品',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
+  this.heading(r.training?'本地演练':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){
    this.para('演练已完成。正式挑战需要在服务器上组队：队长按 P 召集，队员确认后一起出发。',b,y+188,446,16,pale,26)
@@ -268,10 +268,12 @@ export class Panels extends RankBoard(Sheets) {
     this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15)
     this.text(sub,b+75,yy+43,13.8,pale)
    }
-   this.text((r.xp?r.xp+' 经验     ':'')+r.gold+' 金     '+r.dust+' 星尘     '+(r.stone||0)+' 洗炼石',b,y+395,16.3,gold)
-   this.text('已存入'+['背包','仓库','待取区'][r.prize.page]+'   ·   最快记录 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)
+   this.text((r.xp?r.xp+' 经验     ':'')+r.gold+' 金币     '+r.dust+' 星尘     '+(r.stone||0)+' 洗炼石',b,y+395,16.3,gold)
+   this.text('资源已入账 · 装备请拾取或掷骰   /   最快 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)
   }
-  this.button('loot','查看行装',a,y+473,153,48,()=>this.open('bag'))
+  const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length
+  if(unclaimed||rolling)this.text('场上还有 '+unclaimed+' 件可拾取'+(rolling?'，'+rolling+' 件分配中':'')+'。离开副本前请拾取。',b,y+346,14.5,gold)
+  this.button('loot',unclaimed||rolling?'返回战场':'查看行装',a,y+473,153,48,()=>unclaimed||rolling?this.close():this.open('bag'))
   this.button('retry',r.idx>=2&&!r.training?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
    if(r.idx>=2&&!r.training){this.open('party');this.partyAt=d.id}
    else this.propose({op:'retry'})
@@ -335,7 +337,7 @@ export class Panels extends RankBoard(Sheets) {
      [k?'左键':'W A S D',k?'点地面移动，按住跟随鼠标；点敌人追击':'移动，也可点击地面寻路'],
      ['Shift','奔跑，奔跑时停止普攻'],
      ['左键','点敌人追击，按住连续攻击'],
-     ['F','互动、救援，倒下时复苏'],
+     ['F','拾取装备、互动、救援或复苏'],
      [k?'S  /  A':'X',k?'停步 / 锁定最近敌人':'按 X 取消追击，停止寻路'],
      ['滚轮','拉近或拉远镜头'],
      ['G','前往当前目标或打开对应地图'],
@@ -403,12 +405,12 @@ export class Panels extends RankBoard(Sheets) {
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。按 K 装配，演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    const answers=[
-    ['个人掉落','每人各自结算。尾王必掉史诗以上（单人本传说 15%，团队本 40%），另有几率掉本副本的套装部件。小首领必掉一件。'],
+    ['拾取与掷骰','金币等资源自动入账。点击地上装备或靠近按 F 拾取，保留 5 分钟。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。'],
     ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
     ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
     ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。装备评分只看数值大小，评分高不代表适合你的职业。'],
-    ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
-    ['羁绊','同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」；小孟+文举「灯与狼」。']
+    ['背包','背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
+    ['羁绊','同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」。']
    ]
    for(const [j,[k,s]] of answers.entries()){
     let yy=y+189+j*70
