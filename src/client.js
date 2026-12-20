@@ -74,6 +74,8 @@ export class Client extends Wire {
  }
  /** Drop the character being played, keeping any connection open. */
  leaveWorld(){
+  if(this.friendsOpen)this.closeModal()
+  this.friendData=null;this.friendAlerts=0
   this.actor=null;this.world=null;this.ui.profile=null;this.ui.frame=null;this.justJoined=null
   this.revision++;this.frame=null;this.previous=null;this.loading=false;this.queue=[]
   this.pred=null;this.snaps=null;this.ui.notes=[];this.ui.tab=false;this.dirty=false

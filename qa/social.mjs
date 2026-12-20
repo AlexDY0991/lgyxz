@@ -3,7 +3,13 @@ import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {Guest,until} from './rooms.mjs'
 
-const host=await startHost({port:0,file:':memory:',host:'127.0.0.1'})
+import fs from 'node:fs'
+import path from 'node:path'
+import {tmpdir} from 'node:os'
+
+const tmp=fs.mkdtempSync(path.join(tmpdir(),'chime-social-'))
+const start=()=>startHost({port:0,file:path.join(tmp,'test.sqlite'),host:'127.0.0.1'})
+let host=await start()
 const register=async(name,key)=>{
  const r=await fetch(host.url+'/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'register',name,pass:'secret1',key})})
  assert.ok((await r.json()).ok)
@@ -33,7 +39,7 @@ try{
 
  // Friends by account name: request, accept, list, invite to party, remove.
  a.send({op:'friendAdd',name:'小卓号'})
- await wait(b,m=>m.type==='friendRequest'&&m.from==='阿龙','request delivered')
+ await wait(b,m=>m.type==='friendRequest'&&m.from==='阿龙号'&&m.role==='阿龙','request delivered')
  a.send({op:'friendAdd',name:'没有这个人'})
  await wait(a,m=>m.type==='social'&&/找不到/.test(m.text),'unknown user')
  b.send({op:'friendAccept',name:'阿龙号'})
@@ -48,7 +54,51 @@ try{
  await until(()=>last(a,'friends')?.friends.some(f=>f.mate),'shown as party mate',4000)
  c.send({op:'invite',name:'小卓号'})
  await wait(c,m=>m.type==='social','stranger cannot use friend invite')
- a.send({op:'friendRemove',name:'小卓号'})
- await until(()=>last(a,'friends')&&!last(a,'friends').friends.length,'removed',4000)
- console.log('Social: chat, history, limits, friend requests, party invites and removal PASS')
-}finally{await host.close()}
+ // Whispers are separate from party, speech bubbles and public history.
+ const dm=(g,name,text)=>g.send({op:'whisper',name,text})
+ dm(a,'小卓号','私信一')
+ await wait(b,m=>m.type==='whisper'&&!m.mine&&m.name==='阿龙号'&&m.text==='私信一','inbox')
+ await wait(a,m=>m.type==='whisper'&&m.mine&&m.name==='小卓号','sender echo')
+ assert.ok(!c.got.some(m=>JSON.stringify(m).includes('私信一')))
+ assert.ok(!a.got.some(m=>m.type==='chat'&&m.text==='私信一'))
+ const unread=g=>last(g,'friends')?.friends[0]?.unread
+ await until(()=>unread(b)===1,'online unread')
+ b.send({op:'read',name:'阿龙号',id:last(b,'whisper').id})
+ await until(()=>unread(b)===0,'read receipt')
+ const outsider=new Guest(host.url,3,'第三人')
+ await register('旁观号',outsider.key);await outsider.join()
+ assert.ok(!JSON.stringify(last(outsider,'chatlog')).includes('私信一'))
+ outsider.send({op:'history',name:'阿龙号'})
+ dm(outsider,'阿龙号','不允许发')
+ await until(()=>outsider.got.filter(m=>m.type==='social'&&/只能与/.test(m.text)).length===2,'nonfriend denied')
+ assert.ok(!last(outsider,'history'))
+ dm(a,'小卓号','x'.repeat(201))
+ await wait(a,m=>m.type==='social'&&/200/.test(m.text),'message size')
+ const left=Date.now()
+ b.cut()
+ await until(()=>{a.send({op:'friends'});return last(a,'friends').friends[0].online===false},'disconnected')
+ const seen=last(a,'friends').friends[0].lastSeen
+ assert.ok(seen>=left&&seen<=Date.now())
+ dm(a,'小卓号','离线留言')
+ await wait(a,m=>m.type==='whisper'&&m.text==='离线留言','stored')
+ await host.close();host=await start()
+ const x=new Guest(host.url,1,'阿龙',a.key),y=new Guest(host.url,2,'小卓',b.key)
+ await x.join()
+ assert.equal(last(x,'friends').friends[0].lastSeen,seen)
+ await y.join()
+ assert.equal(unread(y),1)
+ y.send({op:'history',name:'阿龙号'})
+ await wait(y,m=>m.type==='history','history on restart')
+ assert.deepEqual(last(y,'history').list.map(m=>m.text),['私信一','离线留言'])
+ x.send({op:'friendRemove',name:'小卓号'})
+ await until(()=>!last(x,'friends').friends.length&&!last(y,'friends').friends.length,'removed',4000)
+ dm(y,'阿龙号','删除后不能发')
+ await wait(y,m=>m.type==='social'&&/只能与/.test(m.text),'removed friend blocked')
+ x.send({op:'friendAdd',name:'小卓号'})
+ await wait(y,m=>m.type==='friendRequest','new request')
+ y.send({op:'friendAccept',name:'阿龙号'})
+ await until(()=>last(x,'friends').friends.length===1,'accepted again')
+ x.send({op:'history',name:'小卓号'})
+ await wait(x,m=>m.type==='history'&&m.list.length===0,'no history after removal')
+ console.log('Social: chat, party, friends, private messages, last seen, offline delivery, restart and removal PASS')
+}finally{await host.close();fs.rmSync(tmp,{recursive:true,force:true})}

@@ -3,7 +3,7 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
-import {armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
+import {materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
 import {studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
@@ -82,14 +82,14 @@ export class Sheets extends HUD {
   }
  }
  currency(p,x,y){
-  const items=[['洗炼石',p.stone||0,'#9fdcff','重新随机生成额外词条'],['金币',p.gold,gold,'购买装备、强化与洗炼'],['星尘',p.dust,jade,'拆解装备获得，用于强化与购买精良装备']]
-  for(const [i,[name,value,c,help]] of items.entries()){
-   const left=x-174+i*125
-   if(i===0)this.artIcon('g19',left-13,y-13,26)
-   else mark(this.g,i===1?'coin':'star',left,y,19,c)
+  const items=[...Object.entries(materials).map(([key,m])=>[m.name,p[key]||0,key==='stone'?'#b5df97':'#9fdcff',m.help,m.icon]),['金币',p.gold,gold,'购买装备、强化与洗炼'],['星尘',p.dust,jade,'拆解装备获得，用于强化与购买精良装备']]
+  for(const [i,[name,value,c,help,icon]] of items.entries()){
+   const left=x-188+i*94
+   if(icon)this.artIcon(icon,left-13,y-13,26)
+   else mark(this.g,i===2?'coin':'star',left,y,19,c)
    this.text(name,left+18,y-10,12.6,antique)
-   this.text(coin(value),left+18,y+10,16,c,'left',number,600,.16,88)
-   this.action('currency'+i,name,left-14,y-22,118,44,null,{title:name,detail:help},false)
+   this.text(coin(value),left+18,y+10,16,c,'left',number,600,.16,60)
+   this.action('currency'+i,name,left-14,y-22,93,44,null,{title:name,detail:help},false)
   }
  }
  gear(action){this.app.send({op:'gear',action})}
@@ -106,9 +106,10 @@ export class Sheets extends HUD {
   if(base!==null){const d=gearScore(t,p.up[t.slot])-base;note='   身上 '+base+(d?'，'+(d>0?'+':'')+d:'，持平')}
   this.text('评分 '+sc,cx+96,y+186,14,gold,'left',number,600,.2)
   if(note){this.g.save();this.g.font='600 14px '+number;const w=this.g.measureText('评分 '+sc).width+sc.toString().length*.2;this.g.restore();this.text(note,cx+100+w,y+186,12.6,dim,'left',ui,400,0,200)}
+  const row=t.set>=0?Math.min(23,118/(fixed.length+extra.length)):23
   let yy=y+212
-  for(const l of fixed){this.text(l,cx,yy,15.6,useless(l)?dim:ivory,'left',ui,500,0,340);yy+=23}
-  for(const l of extra){lozenge(this.g,cx+5,yy,3.2,useless(l)?dim:jade);this.text(l,cx+16,yy,15.2,useless(l)?dim:jade,'left',ui,400,0,324);yy+=23}
+  for(const l of fixed){this.text(l,cx,yy,15.6,useless(l)?dim:ivory,'left',ui,500,0,340);yy+=row}
+  for(const l of extra){lozenge(this.g,cx+5,yy,3.2,useless(l)?dim:jade);this.text(l,cx+16,yy,15.2,useless(l)?dim:jade,'left',ui,400,0,324);yy+=row}
   if(t.set>=0){
    const s=SETS[t.set],n=slots(p).filter(a=>a?.set===t.set).length
    this.text('套装「'+s.name+'」 '+n+' / 4   ·   2 件 '+s.two,cx,yy+4,13.6,gold,'left',ui,500,0,340)
@@ -299,9 +300,14 @@ export class Sheets extends HUD {
   if(current&&current!==t)this.compareCard(p,t,current,cx,y,keys)
   else this.itemCard(p,t,cx,y)
   const u=p.up[slot]<MAX_UP?upCost(p.up[slot]+1):null
-  this.heading(slotNames[slot]+'栏  +'+p.up[slot]+' / '+MAX_UP,cx,y+397,340,'每级 +'+Math.round(UP_STEP*100)+'% 全部词条')
-  const text=u?'强化  ·  '+u[0]+' 金  '+u[1]+' 星尘':'强化上限'
-  this.button('upgrade',text,cx,y+436,200,38,()=>this.gear({op:'upgrade',i:slot}),false,false,!!u&&p.gold>=u[0]&&p.dust>=u[1])
+  this.heading(slotNames[slot]+'栏  +'+p.up[slot]+' / '+MAX_UP,cx,y+397,340,'每级 +'+Math.round(UP_STEP*100)+'% 数值属性')
+  if(u){
+   const cost=u[0]+' 金币    '+u[1]+' 星尘'+(u[2]?'    强化石 ×'+u[2]+'（有 '+p.forgeStone+'）':'')
+   this.text(cost,cx,y+422,13.5,p.forgeStone<u[2]?danger:antique,'left',ui,500,0,340)
+   this.text(u[2]?'失败扣除费用和材料，强化等级保留。':'冲 +8 起需要强化石，精英和副本首领掉落。',cx,y+489,12.8,dim,'left',ui,400,0,340)
+  }
+  const text=u?'强化至 +'+(p.up[slot]+1)+'  ·  '+u[3]+'%':'已达强化上限'
+  this.button('upgrade',text,cx,y+436,200,38,()=>this.gear({op:'upgrade',i:slot,target:p.up[slot]+1}),false,false,!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2],u?{title:'强化成功率 '+u[3]+'%',detail:'强化保留在部位上，换装备不丢。失败会消耗金币、星尘和强化石。',note:materials.forgeStone.help}:null)
   const n=REROLL_STONES[rank],gg=rerollGold(t)
   this.button('reroll','洗炼 · '+n+' 石 '+gg+' 金',cx+208,y+436,132,38,()=>this.gear({op:'reroll',uid:t.uid}),false,false,(p.stone||0)>=n&&p.gold>=gg,
    {title:'洗炼',detail:'重新随机这件装备的全部额外词条（数量也会重随），固定词条不变。',note:'消耗 '+n+' 颗洗炼石和 '+gg+' 金币 · 现有 '+(p.stone||0)+' 颗'})

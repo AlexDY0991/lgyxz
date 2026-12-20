@@ -1,10 +1,14 @@
 import {gearName,gearIcon,ranks,rarity,slotNames} from '../loot.js'
-import {affixLines,wearError,gearScore} from '../gear.js'
+import {materials,affixLines,wearError,gearScore} from '../gear.js'
 import {clamp} from '../core.js'
 import {trim,vert,horiz,ivory,antique,gold,jade,dim,danger,serif,ui,number} from './base.js'
 import {glowAt,line,star,shade,lozenge} from '../ink.js'
 
 function tip(view,t,note){
+ if(t.material){
+  const {name,icon,help}=materials[t.material]
+  return {title:name+' ×'+t.count,icon,line:'个人掉落 · 不占背包格',detail:help,note}
+ }
  const {fixed,extra}=affixLines(t)
  return {title:gearName(t),icon:gearIcon(t),line:[ranks[t.rank],t.armor||slotNames[t.slot],t.lv+' 级','评分 '+gearScore(t)].join(' · '),
   detail:fixed.concat(extra.map(s=>'◇ '+s)).join('\n'),note}
@@ -17,7 +21,7 @@ export function ground(view,f){
  const panelTop=Math.max(248,view.H-333)
  const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
  for(const d of f.drops){
-  const t=d.item,c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3
+  const t=d.item,mat=materials[t.material],c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3
   const [x,y]=pos(d.x,d.y)
   if(x<-20||x>view.W+20||y<0||y>view.H+50)continue
   const age=Math.max(0,f.t-d.start),k=view.app.settings.motion?clamp(age/.46,0,1):1
@@ -42,10 +46,10 @@ export function ground(view,f){
    }
   }
   g.restore()
-  view.artIcon(gearIcon(t),u-15,v-27,30,c,near)
+  view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
   if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near?'F  ':''
-  const label=prefix+gearName(t),w=42+label.length*13
+  const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=42+label.length*13
   const right=reserved&&y>panelTop-140?view.W-349:view.W-5
   const left=clamp(x-w/2,5,right-w)
   let top=y+5

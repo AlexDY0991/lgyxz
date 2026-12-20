@@ -110,7 +110,7 @@ export class Panels extends RankBoard(Sheets) {
   if(n.dungeon){
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
    this.text('尾王战利品',cx,y+381,17.6,ivory,'left',serif,600,.75)
-   this.text('装备落地  ·  组队紫橙装掷骰',cx,y+406,13.85,jade)
+   this.text('装备和材料落地 · 组队紫橙装掷骰',cx,y+406,13.85,jade)
    const info=dropInfo(index,n.party)
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
@@ -268,8 +268,9 @@ export class Panels extends RankBoard(Sheets) {
     this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15)
     this.text(sub,b+75,yy+43,13.8,pale)
    }
-   this.text((r.xp?r.xp+' 经验     ':'')+r.gold+' 金币     '+r.dust+' 星尘     '+(r.stone||0)+' 洗炼石',b,y+395,16.3,gold)
-   this.text('资源已入账 · 装备请拾取或掷骰   /   最快 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)
+   this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:''),b,y+318,15.2,jade)
+   this.text('已入账    '+(r.xp?r.xp+' 经验     ':'')+r.gold+' 金币     '+r.dust+' 星尘',b,y+395,16.3,gold)
+   this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)
   }
   const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length
   if(unclaimed||rolling)this.text('场上还有 '+unclaimed+' 件可拾取'+(rolling?'，'+rolling+' 件分配中':'')+'。离开副本前请拾取。',b,y+346,14.5,gold)
@@ -405,10 +406,10 @@ export class Panels extends RankBoard(Sheets) {
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。按 K 装配，演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    const answers=[
-    ['拾取与掷骰','金币等资源自动入账。点击地上装备或靠近按 F 拾取，保留 5 分钟。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。'],
+    ['拾取与掷骰','金币、星尘自动入账。装备和个人材料落地保留 5 分钟，点击或靠近按 F 拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。'],
     ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
     ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
-    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。装备评分只看数值大小，评分高不代表适合你的职业。'],
+    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石重随额外词条。部位每级强化 +5%，上限 +15。冲 +8 起消耗强化石，失败扣费不降级。'],
     ['背包','背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
     ['羁绊','同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」。']
    ]

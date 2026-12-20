@@ -263,7 +263,7 @@ export class Game {
    const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
   }
   let before=p.data.v,prev=p.hero
-  const result=gearAction(p.data,c)
+  const result=gearAction(p.data,c,this.rng)
   if(result)g.note(p,result)
   if(before!==p.data.v){
    if(['book','load','hero'].includes(c.op))p.loan=null

@@ -40,6 +40,8 @@ export async function enterOnline(c,account,role,hero=1){
  await page.click('#acct-new')
  await page.waitForFunction(()=>document.getElementById('veil').hidden)
  const screen=s=>page.waitForFunction(s=>globalThis.qaGame?.ui.screen===s,s,{timeout:45000})
+ // Modal dismissal precedes the first frame with the signed-in menu.
+ await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'))
  await press('Enter');await screen('roster')  // character list (page opened with ?qa)
  await press('Enter');await screen('choose')  // create
  await press(String(hero));await press('Enter')

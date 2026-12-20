@@ -2,7 +2,7 @@
  * salvage, dungeon rewards and the stats combat reads. */
 import {strict as assert} from 'node:assert'
 import {makeItem,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit,STR_ARM,INT_RES} from '../src/gear.js'
-import {createProfile,addItem,gearAction,bankAction,settle,stats,required,pointsLeft} from '../src/loot.js'
+import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,settle,stats,required,pointsLeft} from '../src/loot.js'
 import {readProfile,readBank} from '../src/saves.js'
 import {seedRng} from '../src/core.js'
 
@@ -27,8 +27,11 @@ assert.equal(s.rank,4);assert.equal(s.set,1);assert.equal(s.fx[0][0],'int')
 
 // Drop tables add up and mobs rarely drop orange.
 for(const t of Object.values(DROPS))assert.ok(Math.abs(t.ranks.reduce((a,b)=>a+b)-1)<1e-9)
-let orange=0;for(let i=0;i<20000;i++)if(rollRank(DROPS.mob,rng)===4)orange++
-assert.ok(orange>20&&orange<120,'orange '+orange)
+const mob=DROPS.mob,perKill=mob.ranks.map(p=>p*mob.chance)
+assert.ok(perKill[0]>.033&&perKill[1]>.018)
+assert.deepEqual(perKill.slice(2).map(x=>Math.round(x*1e6)),[7200,1620,180])
+let orange=0;for(let i=0;i<100000;i++)if(rollRank(mob,rng)===4)orange++
+assert.ok(orange>75&&orange<165,'orange '+orange)
 
 // Strength makes attack power and armor, intelligence spell power and magic
 // resistance; a class's skills use its own power. Set bonuses apply.
@@ -68,11 +71,40 @@ const q=createProfile(1,false,'刷本')
 let sets=0,low=0
 for(let i=0;i<300;i++){
  const g=settle(q,2+i%2,rng)
+ assert.equal(g.stone,2);assert.ok([0,3].includes(g.forgeStone))
  if(g.prize.rank<3)low++
  if(g.rel){sets++;assert.equal(g.rel.set>=0,true);assert.ok([2,0].includes(g.rel.slot))}
  q.bag.length=0
 }
-assert.equal(low,0);assert.ok(sets>10&&sets<60,'sets '+sets);assert.equal(q.stone,600)
+assert.equal(low,0);assert.ok(sets>10&&sets<60,'sets '+sets);assert.equal(q.stone,0);assert.equal(q.forgeStone,0)
+
+// Old saves start with no forge stones. Attempts are atomic, even on failure.
+const smith=createProfile(1,false,'工匠'),attempt={op:'upgrade',i:0}
+delete smith.forgeStone
+const smithSave=readProfile(smith)
+assert.equal(smithSave.forgeStone,0);assert.equal(MAX_UP,15)
+smithSave.gold=100000;smithSave.dust=500
+for(let k=1;k<=MAX_UP;k++){
+ const [g,d,n,chance]=upCost(k)
+ assert.match(gearAction(smithSave,{...attempt,target:k-1}),/等级已变化/)
+ if(k<=7){assert.equal(chance,100);assert.equal(n,0)}
+ else{
+  assert.ok(chance>0&&chance<upCost(k-1)[3]&&n>upCost(k-1)[2])
+  const snapshot=structuredClone(smithSave)
+  assert.match(gearAction(smithSave,attempt),/强化石/)
+  assert.deepEqual(smithSave,snapshot)
+  smithSave.forgeStone=2*n
+  assert.match(gearAction(smithSave,attempt,()=>.999),/失败/)
+  assert.equal(smithSave.up[0],k-1);assert.equal(smithSave.forgeStone,n)
+  assert.equal(smithSave.gold,snapshot.gold-g);assert.equal(smithSave.dust,snapshot.dust-d)
+  assert.ok(smithSave.v>snapshot.v)
+ }
+ gearAction(smithSave,attempt,()=>0)
+ assert.equal(smithSave.up[0],k);assert.equal(smithSave.forgeStone,0)
+}
+const top=structuredClone(smithSave)
+assert.match(gearAction(smithSave,attempt),/顶级/)
+assert.deepEqual(readProfile(smithSave),top)
 
 // An old save converts: six-slot gear, relics to stardust, upgrades kept.
 const old=JSON.parse(JSON.stringify(createProfile(1,false,'旧档')))

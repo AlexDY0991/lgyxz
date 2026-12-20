@@ -1,6 +1,6 @@
 /** Deterministic keyboard/click equivalent soak tests, no stat or damage overrides. */
 import { Game,frameDt } from '../src/game.js'
-import { createProfile,level,guideStep,better,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
+import { createProfile,level,guideStep,better,MAX_UP,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
 import { mainStat } from '../src/gear.js'
 import { playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
@@ -82,7 +82,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
    // Points go to the ultimate first, then evenly across the rest.
    if(pointsLeft(d)>0){const order=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]));if(order.length)go(p,{op:'gear',action:{op:'skillUp',i:order[0]}})}
    const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
-   if(!guideStep(d)&&d.up[k]<10&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
+   if(!guideStep(d)&&d.up[k]<MAX_UP&&d.forgeStone>=c[2]&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
   let way=null
   for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}

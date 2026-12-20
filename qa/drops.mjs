@@ -43,7 +43,11 @@ const tick=n=>{for(let i=0;i<n;i++)w.tick()}
 const coins=a.data.gold
 g.rng=()=>0;g.kill(monster(),a);g.rng=w.rng
 assert.ok(a.data.gold>coins);assert.equal(bag(a),7)
-assert.equal(w.snapshot(a).drops.length,1)
+assert.equal(w.snapshot(a).drops.length,2)
+assert.equal(a.data.stone,0)
+const stone=w.snapshot(a).drops.find(d=>d.item.material==='stone')
+use(outsider,stone);assert.equal(outsider.data.stone,0)
+use(a,stone);use(a,stone);assert.equal(a.data.stone,1);assert.equal(bag(a),7)
 assert.equal(w.snapshot(outsider).drops.length,0)
 const solo=[...g.drops.values()][0]
 use(outsider,solo);assert.equal(bag(outsider),7)
@@ -52,6 +56,14 @@ const orange=drop(4)
 assert.ok(!orange.rolling);use(a,orange);assert.equal(bag(a),9)
 w.send(a,{op:'party',act:'invite',id:b.id})
 w.send(b,{op:'party',act:'accept',party:b.invites[0].party})
+g.rng=()=>0
+g.loot(a,{...a,elite:true},[a,b]);g.rng=w.rng
+const forge=w.snapshot(a).drops.find(d=>d.item.material==='forgeStone')
+assert.ok(forge&&!forge.rolling);assert.equal(a.data.forgeStone,0)
+assert.ok(!w.snapshot(b).drops.some(d=>d.item.material))
+use(b,forge);use(a,forge);use(a,forge)
+assert.equal(b.data.forgeStone,0);assert.equal(a.data.forgeStone,1)
+assert.equal(bag(a),9)
 const blue=drop(2)
 use(b,blue);use(a,blue)
 assert.equal(bag(b),8);assert.equal(bag(a),9)
@@ -86,6 +98,17 @@ assert.equal(bag(b),37);assert.equal(b.data.bag.at(-1).page,2)
 w.resume(a);vote(a,slow);assert.equal(bag(b),37)
 const expires=drop(2)
 w.time+=301;tick(30);assert.ok(!g.drops.has(expires.id))
+// Lieutenants drop personal materials only in real runs.
+const testHost=new Game({online:true,rng:seedRng(4)}),hero=testHost.join(geared(1,20,2))
+testHost.begin([hero],4,false)
+const stage=hero.scene
+stage.rng=()=>0
+stage.chiefDown({...hero,lv:20})
+assert.deepEqual([...stage.drops.values()].filter(d=>d.item.material).map(d=>d.item.material),['stone','forgeStone'])
+assert.equal(hero.data.stone+hero.data.forgeStone,0)
+stage.run.training=true
+stage.chiefDown({...hero,lv:20})
+assert.equal(stage.drops.size,3)
 // The healer's direct heal, shield and sustained group ultimate.
 g.mobs=[]
 const hurt=()=>{b.hp=b.mhp/4;a.hp=a.mhp/4}
@@ -99,11 +122,14 @@ for(const crew of [[a],[a,b]]){
  w.begin(crew,4,false)
  const scene=a.scene
  scene.mobs=[];scene.summon(a);scene.rng=()=>0
- const before=bag(a),gold=a.data.gold
+ const before=bag(a),gold=a.data.gold,stones=a.data.stone,forged=a.data.forgeStone
  scene.kill(scene.boss,a)
  assert.equal(bag(a),before);assert.ok(a.data.gold>gold)
- assert.equal(scene.drops.size,crew.length*2+2)
+ assert.equal(scene.drops.size,crew.length*4+2)
+ assert.equal(a.data.stone,stones);assert.equal(a.data.forgeStone,forged)
+ const mats=[...scene.drops.values()].filter(d=>d.item.material&&d.team.includes(a.id))
+ assert.deepEqual(mats.map(d=>[d.item.material,d.item.count]),[['stone',1],['forgeStone',2]])
  assert.equal(w.snapshot(a).rolls.length,crew.length===1?0:4)
- scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*2+2)
+ scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*4+2)
 }
 console.log('PASS retired saves, healer, ground loot, boss, party dice, ties, timeouts, overflow, ownership')

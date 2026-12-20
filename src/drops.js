@@ -1,5 +1,6 @@
 import {dst,step} from './core.js'
-import {receiveItem,gearLine,gearIcon,better,ranks,record} from './loot.js'
+import {materials} from './gear.js'
+import {touch,receiveItem,gearLine,gearIcon,better,ranks,record} from './loot.js'
 
 // Each physical item has exactly one entry, shared by the eligible clients.
 // Keep the roster fixed at the kill. Changing teams can't transfer a vote.
@@ -8,6 +9,10 @@ export class Drops {
  constructor(world){
   this.world=world
   this.pending=new Map()
+ }
+ material(scene,source,owner,material,count=1){
+  // Individually rolled materials stay visible and collectible only by their owner.
+  if(count>0)return this.place(scene,source,{material,count,rank:materials[material].rank},owner,[owner])
  }
  place(scene,source,item,owner,participants){
   const voters=participants.filter(q=>!q.bot&&(q===owner||owner.party&&q.party===owner.party))
@@ -70,11 +75,17 @@ export class Drops {
  pickup(scene,p,d){
   if(!d||p.dead||p.disconnected||p.scene!==scene||d.rolling||!d.team.includes(p.id)||this.world.time>=d.expires)return
   if(dst(p,d)>38){scene.directions(p,d.x,d.y,d.id);return}
-  if(!scene.grid.clear(p,d))return scene.note(p,'请绕到装备旁边拾取')
+  if(!scene.grid.clear(p,d))return scene.note(p,'请绕到物品旁边拾取')
   if(!scene.drops.delete(d.id))return
-  const item=receiveItem(p.data,d.item)
-  const suffix=item.page===2?' · 背包已满，已放入待取区':better(p.data,item)?' · 按 B 换上':''
-  scene.note(p,'拾取 '+ranks[item.rank]+' '+gearLine(item)+suffix,gearIcon(item),'loot')
+  if(d.item.material){
+   const {material,count}=d.item,{name,icon}=materials[material]
+   p.data[material]+=count;touch(p.data)
+   scene.note(p,'拾取 '+name+' ×'+count+' · 现有 '+p.data[material]+' 颗',icon,'loot')
+  }else{
+   const item=receiveItem(p.data,d.item)
+   const suffix=item.page===2?' · 背包已满，已放入待取区':better(p.data,item)?' · 按 B 换上':''
+   scene.note(p,'拾取 '+ranks[item.rank]+' '+gearLine(item)+suffix,gearIcon(item),'loot')
+  }
   scene.fx('loot',d,{to:{x:p.x,y:p.y},source:p.id,c:'#ffda87',r:12,personal:true})
  }
  view(p){

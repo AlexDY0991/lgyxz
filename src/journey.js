@@ -202,7 +202,9 @@ export class Journey extends Encounters {
   for(const q of this.players){
    if(q.bot||this.run?.training)continue
    const p=q.data,lv=Math.min(MAX_LEVEL,e.lv||level(p))
-   grant(p,0,20+4*lv,2);p.stone++
+   grant(p,0,20+4*lv,2)
+   this.world.distribution.material(this,e,q,'stone')
+   if(this.rng()<DROPS.chief.forge)this.world.distribution.material(this,e,q,'forgeStone')
    const drop=this.gearDrop(q,e,this.players,rollRank(DROPS.chief,this.rng),lv)
    this.fx('burst',e,{c:GOLD,r:19})
    this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · 洗炼石 ×1 · '+(20+4*lv)+' 金',gearIcon(drop),'loot')
@@ -234,11 +236,8 @@ export class Journey extends Encounters {
  loot(q,e,crew,deep=0){
   const p=q.data,lv=e.lv||level(p)
   const table=e.elite?DROPS.elite:DROPS.mob
-  if(this.rng()<table.stone*(1+.3*deep)){
-   p.stone++;touch(p)
-   this.fx('loot',e,{to:at(q),source:q.id,c:SKY,r:8})
-   this.note(q,'拾取 洗炼石 ×1 · 找洗炼师重随额外词条','g19','loot')
-  }
+  if(this.rng()<table.stone*(1+.3*deep))this.world.distribution.material(this,e,q,'stone')
+  if(table.forge&&this.rng()<table.forge)this.world.distribution.material(this,e,q,'forgeStone')
   if(this.rng()>=table.chance*(1+.3*deep))return
   this.gearDrop(q,e,crew,rollRank(table,this.rng),lv)
  }
@@ -288,13 +287,14 @@ export class Journey extends Encounters {
      bonusGroups.add(key)
      for(const rank of [1,2])this.gearDrop(p,boss,crew,rank,result.prize.lv)
     }
+    for(const key of ['stone','forgeStone'])this.world.distribution.material(this,boss,p,key,result[key])
     this.updateLevel(p,before)
     this.world.paid?.(p,run,result)
    }
    p.rewards=result
    if(p.dead)rest(p,this.t,true)
    p.mail.push({kind:'victory',result})
-   if(!run.training)this.note(p,'首领已倒下 · 点击装备或靠近按 F 拾取','g13','loot')
+   if(!run.training)this.note(p,'首领已倒下 · 点击掉落物或靠近按 F 拾取','g13','loot')
   }
  }
  down(p){
@@ -689,7 +689,7 @@ export class Journey extends Encounters {
   }
   // With a gate here, the marker shows it; otherwise the map takes you there.
   const travel=(key,z2,txt)=>g(txt||'前往'+placeText(z2),key?'走到金色标记的路口，按 F 通过':'按 M 打开地图，选择'+placeText(z2),key,z2)
-  if(this.clear)return g('本层已通关','点击装备或靠近按 F，按 G 查看结算')
+  if(this.clear)return g('本层已通关','点击掉落物或靠近按 F，按 G 查看结算')
   if(this.reviveAt)return g('全队倒下，退回检查点',seconds(this.reviveAt-this.t)+'后重来')
   if(p.dead){
    if(!this.z.dungeon)return g('你倒下了','按 F 回到入口复活')

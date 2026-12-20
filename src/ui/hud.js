@@ -272,12 +272,14 @@ export class HUD extends Atlas {
  tools(f){
   const g=this.g,w=this.W,h=this.H
   const list=[['sheet','hero','角色','C'],['bag','bag','背包','B'],['skills','skill','招式','K'],['map','map','地图','M'],['party','party','队伍','P'],['ranks','trophy','排行榜','L'],['codex','book','手册','J'],['camp','gear','选项','Esc']].filter(r=>r[0]!=='ranks'||this.app.online)
+  if(this.app.online)list.splice(5,0,['friends','mail','好友与私信','O'])
   let x=w-379+(8-list.length)*48,y=h-56
   glowAt(g,'#040507',w-78,h,443,.98,115)
   for(let [i,[id,key,label,tag]] of list.entries()){
-   let tx=x+48*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>{if(id==='sheet')this.peek=null;this.open(id)},{title:label+' · '+tag})
+   let tx=x+48*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>{if(id==='friends')return this.app.friends();if(id==='sheet')this.peek=null;this.open(id)},{title:label+' · '+tag})
    if(on)glowAt(g,'#f9bf64',tx,y,29,.31)
    g.save();g.shadowColor='#090908';g.shadowBlur=4;mark(g,key,tx,y,22.5,on?ivory:'#e1c69a',1.45);g.restore()
+   if(id==='friends'&&this.app.friendAlerts)dot(g,tx+12,y-10,4.5,'#fb8158')
    this.text(tag,tx,y+23,12.4,on?gold:'#d1c5ac','center',latin,500,0,32,true)
   }
   for(const [j,a] of (f.asks||[]).slice(0,2).entries()){

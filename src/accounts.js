@@ -49,6 +49,7 @@ export class Accounts{
   const q=sql=>db.prepare(sql)
   this.now=now
   this.find=q('SELECT * FROM account WHERE name = ?')
+  this.displayName=q('SELECT display FROM account WHERE name=?')
   this.byOwner=q('SELECT display FROM account WHERE owner = ?')
   this.findOwner=q('SELECT name,display FROM account WHERE owner = ?')
   this.insert=q('INSERT INTO account VALUES(?,?,?,?,?,?,?,?,?)')
@@ -61,16 +62,45 @@ export class Accounts{
    a TEXT NOT NULL, b TEXT NOT NULL, state INTEGER NOT NULL, since INTEGER NOT NULL,
    PRIMARY KEY(a,b)
   ) STRICT;
-  CREATE INDEX IF NOT EXISTS friend_b ON friend(b);`)
+  CREATE INDEX IF NOT EXISTS friend_b ON friend(b);
+  CREATE TABLE IF NOT EXISTS presence(
+   name TEXT PRIMARY KEY, last_seen INTEGER NOT NULL
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS whisper(
+   id INTEGER PRIMARY KEY, thread TEXT NOT NULL, sender TEXT NOT NULL, recipient TEXT NOT NULL,
+   body TEXT NOT NULL, sent INTEGER NOT NULL, unread INTEGER NOT NULL DEFAULT 1,
+   FOREIGN KEY(sender,recipient) REFERENCES friend(a,b) ON DELETE CASCADE
+  ) STRICT;
+  CREATE INDEX IF NOT EXISTS whisper_history ON whisper(thread,id);
+  CREATE INDEX IF NOT EXISTS whisper_inbox ON whisper(recipient,sender) WHERE unread=1;`)
   this.db=db
   this.fOne=q('SELECT state FROM friend WHERE a=? AND b=?')
   this.fPut=q('INSERT INTO friend VALUES(?,?,?,?) ON CONFLICT(a,b) DO UPDATE SET state=excluded.state')
   this.fDel=q('DELETE FROM friend WHERE (a=? AND b=?) OR (a=? AND b=?)')
   this.fCount=q('SELECT count(*) n FROM friend WHERE a=?')
-  this.fMine=q('SELECT f.b name,c.display display FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=1 ORDER BY c.display')
+  this.seen=q('INSERT INTO presence VALUES(?,?) ON CONFLICT(name) DO UPDATE SET last_seen=excluded.last_seen')
+  this.fMine=q(`SELECT f.b name,c.display,
+   coalesce(p.last_seen,(SELECT max(updated) FROM hero WHERE owner=c.owner)) lastSeen,
+   (SELECT count(*) FROM whisper WHERE recipient=f.a AND sender=f.b AND unread=1) unread
+   FROM friend f JOIN account c ON c.name=f.b LEFT JOIN presence p ON p.name=f.b
+   WHERE f.a=? AND f.state=1 ORDER BY c.display`)
+  this.dmAdd=q('INSERT INTO whisper(thread,sender,recipient,body,sent) VALUES(?,?,?,?,?)')
+  this.dmTrim=q('DELETE FROM whisper WHERE thread=? AND id <= (SELECT id FROM whisper WHERE thread=? ORDER BY id DESC LIMIT 1 OFFSET 100)')
+  this.dmList=q('SELECT id,sender=? mine,body text,sent t FROM whisper WHERE thread=? ORDER BY id DESC LIMIT 100')
+  this.dmRead=q('UPDATE whisper SET unread=0 WHERE recipient=? AND sender=? AND id<=? AND unread=1')
   this.fIn=q('SELECT f.a name,c.display display FROM friend f JOIN account c ON c.name=f.a WHERE f.b=? AND f.state=0')
   this.fOut=q('SELECT f.b name,c.display display FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=0')
  }
+ markSeen(name){this.seen.run(name,this.now())}
+ // Account names cannot contain ':'. The server supplies both identities.
+ conversation(a,b){return [a,b].sort().join(':')}
+ whisper(a,b,text){
+  const thread=this.conversation(a,b),t=this.now()
+  const {lastInsertRowid:id}=this.dmAdd.run(thread,a,b,text,t)
+  this.dmTrim.run(thread,thread)
+  return {id,t,text}
+ }
+ history(a,b){return this.dmList.all(a,this.conversation(a,b)).reverse()}
  /** The account a progress key belongs to, if any. */
  nameOf(key){
   const row=secretRE.test(key||'')?this.findOwner.get(digest(key)):null

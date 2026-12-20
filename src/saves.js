@@ -24,7 +24,8 @@ export function readProfile(data){
  data=migrateGear(data)
  if(!Array.isArray(data.sets))data.sets=heroes.map(()=>[null,null])
  const p=createProfile(data.hero,data.trial,data.name||'')
- for(let k of ['v','xp','gold','dust','stone','hero','trial','quest','duration','serial','dye','lastWhale']){
+ if(data.forgeStone===undefined)data={...data,forgeStone:0}
+ for(let k of ['v','xp','gold','dust','stone','forgeStone','hero','trial','quest','duration','serial','dye','lastWhale']){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))
   p[k]=data[k]
  }

@@ -79,7 +79,7 @@ export async function startHost(opts={}){
  const db=new Records(file),members=new Map()
  const accounts=new Accounts(db.db)
  const online=new Map() // account name -> member
- const clean=t=>typeof t==='string'?t.normalize('NFKC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim():''
+ const clean=(t,form='NFKC')=>typeof t==='string'?t.normalize(form).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim():''
  const recent=(m,list,limit,ms)=>{
   const now=Date.now();while(list.length&&now-list[0]>ms)list.shift()
   if(list.length>=limit)return false
@@ -101,23 +101,47 @@ export async function startHost(opts={}){
   const f=accounts.friends(m.account)
   const status=r=>{
    const q=online.get(r.name)
-   return {name:r.display,online:!!q?.ws,role:q?.ws?q.p.data.name:'',zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||0,lv:q?q.p.stat.lv:0}
+   return {name:r.display,unread:r.unread,lastSeen:r.lastSeen,online:!!q?.ws,role:q?.ws?q.p.data.name:'',zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||0,lv:q?q.p.stat.lv:0}
   }
-  send(m.ws,{type:'friends',friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display)})
+  send(m.ws,{type:'friends',account:m.username,now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display)})
  }
  const social=(m,c)=>{
   if(!m.account)return send(m.ws,{type:'social',text:'注册账号后才能使用好友功能。'})
-  if(c.op!=='friends'&&!recent(m,m.socialTimes,20,60000))return send(m.ws,{type:'social',text:'操作太频繁，请稍后再试。'})
   const name=typeof c.name==='string'?c.name.slice(0,24):''
   const tell=text=>send(m.ws,{type:'social',text})
   if(c.op==='friends')return friendList(m)
+  if(['whisper','history','read'].includes(c.op)){
+   const peer=accountKey(name)
+   if(!accounts.areFriends(m.account,peer))return tell('只能与已添加的好友私信。')
+   const display=accounts.displayName.get(peer).display
+   if(c.op==='read'){
+    if(Number.isSafeInteger(c.id)&&accounts.dmRead.run(m.account,peer,c.id).changes)friendList(m)
+    return
+   }
+   if(c.op==='history'){
+    if(!recent(m,m.historyTimes,20,10000))return tell('切换对话太快了，请稍后再试。')
+    return send(m.ws,{type:'history',name:display,list:accounts.history(m.account,peer)})
+   }
+   const text=clean(c.text,'NFC')
+   if(!text||text.length>200)return tell('私信需要 1–200 个字符。')
+   if(!recent(m,m.dmTimes,10,10000))return tell('发送太快，请稍后再试。')
+   const msg=accounts.whisper(m.account,peer,text)
+   send(m.ws,{type:'whisper',name:display,mine:true,...msg})
+   const q=online.get(peer)
+   if(q?.ws){
+    send(q.ws,{type:'whisper',name:m.username,mine:false,...msg})
+    friendList(q)
+   }
+   return
+  }
+  if(!recent(m,m.socialTimes,20,60000))return tell('操作太频繁，请稍后再试。')
   if(c.op==='friendAdd'||c.op==='friendAccept'){
    const r=accounts.befriend(m.account,name)
    tell(r.text)
    const q=r.to&&online.get(r.to)
    if(q?.ws){
-    if(r.state==='pending')send(q.ws,{type:'friendRequest',from:m.display})
-    if(r.state==='friends'){send(q.ws,{type:'social',text:'「'+m.display+'」和你成为了好友。'});friendList(q)}
+    if(r.state==='pending'){send(q.ws,{type:'friendRequest',from:m.username,role:m.display});friendList(q)}
+    if(r.state==='friends'){send(q.ws,{type:'social',text:'「'+m.username+'」和你成为了好友。'});friendList(q)}
    }
    return friendList(m)
   }
@@ -219,7 +243,10 @@ export async function startHost(opts={}){
  const retire=(m,leave=true)=>{
   if(leave)world.remove(m.p)
   save([m],true)
-  if(m.account&&online.get(m.account)===m)online.delete(m.account)
+  if(m.account&&online.get(m.account)===m){
+   if(m.ws)accounts.markSeen(m.account)
+   online.delete(m.account)
+  }
   if(playing.get(m.owner)===m)playing.delete(m.owner)
   hall.people.delete(m)
   members.delete(m.tag);m.ws=null
@@ -247,8 +274,9 @@ export async function startHost(opts={}){
  }
  const attach=(ws,m,resumed=false)=>{
   m.ws=ws;m.received=-1;ws.member=m
-  send(ws,{type:'welcome',base:share,id:m.p.id,account:m.account?m.display:null,name:m.p.data.name,resumed})
+  send(ws,{type:'welcome',base:share,id:m.p.id,account:m.account?m.username:null,name:m.p.data.name,resumed})
   send(ws,{type:'chatlog',list:hall.chat.slice(-12)})
+  if(m.account){accounts.markSeen(m.account);friendList(m)}
   deliver(m)
  }
  const lobbyOp=(ws,c)=>{
@@ -277,7 +305,7 @@ export async function startHost(opts={}){
    if(world.people.size>=world.capacity)return tell('服务器人数已满，请稍后再试。')
    const p=world.join(profile,profile.name),tag=tagOf(s.owner,c.slot)
    const m={p,tag,owner:s.owner,slot:c.slot,bank:db.loadBank(s.owner),bankV:-1,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
-    account:s.account,display:profile.name}
+    account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[]}
    p.tag=tag;p.bank=m.bank;m.bank.v=m.bank.v||0
    members.set(tag,m);playing.set(s.owner,m);hall.people.add(m)
    if(m.account){const old=online.get(m.account);if(old&&old!==m&&old.ws)reject(old.ws,'账号已在其他地方登录。');online.set(m.account,m)}
@@ -323,11 +351,11 @@ export async function startHost(opts={}){
    if(Date.now()-(m.peekAt||0)<600)return
    m.peekAt=Date.now();return rankPeek(m,c.name)
   }
-  if(['friends','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
+  if(['friends','history','whisper','read','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
   if(c.op==='inspect'&&typeof c.name==='string'){
    // A friend in the list is named by account; look up their hero.
    const q=online.get(accountKey(c.name))
-   if(!q?.p||!accounts.areFriends(m.account,accountKey(c.name)))return send(m.ws,{type:'social',text:'对方现在不在线。'})
+   if(!q?.ws||!m.account||!accounts.areFriends(m.account,accountKey(c.name)))return send(m.ws,{type:'social',text:'对方现在不在线。'})
    return world.send(m.p,{op:'inspect',id:q.p.id})
   }
   world.send(m.p,c)
@@ -350,7 +378,7 @@ export async function startHost(opts={}){
    const m=ws.member
    if(!m||m.ws!==ws)return
    m.ws=null
-   try{world.disconnect(m.p);save([m],true)}catch(e){reportError(e)}
+   try{if(m.account)accounts.markSeen(m.account);world.disconnect(m.p);save([m],true)}catch(e){reportError(e)}
   })
  })
  const tick=()=>{
@@ -383,6 +411,7 @@ export async function startHost(opts={}){
  const rankClock=setInterval(()=>{if(Date.now()>=ranks.next)rebuildRanks()},15000)
  let step=0
  const pulse=setInterval(()=>{
+  if(++step%6===0)for(const m of online.values())if(m.ws)accounts.markSeen(m.account)
   for(let ws of wss.clients){
    if(!ws.alive){ws.terminate();continue}
    ws.alive=false
@@ -395,6 +424,7 @@ export async function startHost(opts={}){
   if(stopped)return
   stopped=true;clearInterval(sim);clearInterval(pulse);clearInterval(rankClock)
   save(members.values(),true)
+  for(const m of online.values())if(m.ws)accounts.markSeen(m.account)
   for(const ws of wss.clients){ws.member=null;clearTimeout(ws.authTimer);ws.terminate()}
   wss.close()
   web.closeAllConnections()

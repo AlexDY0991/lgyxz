@@ -64,7 +64,7 @@ export function stats(p){
 }
 export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
-  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
+  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
   books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],chests:[],seen:[],journal:[],pos:{zone:1,x:286,y:440},best:{},flags:{},duration:0}
  for(let j=0;j<7;j++){
@@ -230,7 +230,7 @@ export function spend(p,g,d){
  p.gold-=g;p.dust-=d;touch(p)
  return true
 }
-export function gearAction(p,c){
+export function gearAction(p,c,rng=Math.random){
  const i=c.i,t=findItem(p,c.uid),valid=Number.isInteger(i)
  let result=''
  switch(c.op){
@@ -305,8 +305,12 @@ export function gearAction(p,c){
  case 'upgrade':{
   if(!valid||i<0||i>6)return
   if(p.up[i]>=MAX_UP)return '已强化至顶级'
-  const [g,d]=upCost(p.up[i]+1)
+  if(c.target!==undefined&&c.target!==p.up[i]+1)return '强化等级已变化，请重新确认消耗'
+  const [g,d,stones,chance]=upCost(p.up[i]+1)
+  if(p.forgeStone<stones)return '需要 '+stones+' 颗强化石 · 精英和副本首领掉落'
   if(!spend(p,g,d))return '金币或星尘不足'
+  p.forgeStone-=stones
+  if(chance<100&&rng()*100>=chance)return '强化失败 · '+slotNames[i]+'栏仍为 +'+p.up[i]+' · 费用和材料已消耗'
   p.up[i]++;tally(p,'ups');result=slotNames[i]+'栏 +'+p.up[i]+' · 更换装备仍然保留';break
  }
  case 'skillUp':{
@@ -369,8 +373,8 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const ilv=Math.max(lv,floor)
  const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,p.hero)
  const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,rng()<.5?0:1,p.hero):null
- p.stone+=table.stone
- const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,prize,rel,seconds:Math.round(seconds),high:true}
- record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+'  /  '+gain.gold+' 金 · '+table.stone+' 洗炼石',gearIcon(rel||prize))
+ const forgeStone=rng()<table.forge?table.amount:0
+ const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,seconds:Math.round(seconds),high:true}
+ record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
  return gain
 }

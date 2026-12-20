@@ -164,8 +164,14 @@ export function affixLines(t,up=0,keys=null,hero=0){
  return {fixed:t.fx.map(show),extra:t.ex.map(show)}
 }
 /** Enhancement belongs to the slot, so it carries over to newer gear. */
-export const MAX_UP=10,UP_STEP=.05
-export const upCost=k=>[20*k+10*k*k,Math.floor(k/2)]
+// k is the target level. Gold, stardust, forge stones, success percent.
+const chances=[95,90,85,80,70,60,50,40]
+export const MAX_UP=7+chances.length,UP_STEP=.05
+export const upCost=k=>[20*k+10*k*k,Math.floor(k/2),Math.max(0,k-7),k<=7?100:chances[k-8]]
+export const materials={
+ stone:{name:'洗炼石',icon:'g19',rank:1,help:'洗炼装备，重新随机生成额外词条'},
+ forgeStone:{name:'强化石',icon:'g16',rank:2,help:'冲 +8 起消耗。精英和副本首领掉落，尾王掉率更高'}
+}
 export const salvageDust=t=>t.set>=0?20:[1,2,4,8,15][t.rank]
 export const REROLL_STONES=[1,1,1,2,3]
 export const rerollGold=t=>20+5*t.lv
@@ -240,11 +246,12 @@ export const scoreOf=(list,up)=>list.reduce((s,t,i)=>s+gearScore(t,up[i]||0),0)
 
 /** Drop tables: chance per kill, then white/green/blue/purple/orange. */
 export const DROPS={
- mob:{chance:.06,ranks:[.55,.30,.12,.027,.003],stone:.04,label:'小怪'},
- elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],stone:.25,label:'精英'},
- chief:{chance:1,ranks:[0,.20,.50,.25,.05],stone:1,label:'副本小首领'},
- solo:{chance:1,ranks:[0,0,0,.85,.15],stone:1,label:'单人副本尾王'},
- raid:{chance:1,ranks:[0,0,0,.60,.40],stone:2,label:'团队副本尾王'}
+ // Only white and green increase. Per kill, blue stays at .72%, purple .162%, orange .018%.
+ mob:{chance:.15,ranks:[.60,.34,.048,.0108,.0012],stone:.04,label:'小怪'},
+ elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],stone:.25,forge:.25,label:'精英'},
+ chief:{chance:1,ranks:[0,.20,.50,.25,.05],stone:1,forge:.50,label:'副本小首领'},
+ solo:{chance:1,ranks:[0,0,0,.85,.15],stone:1,forge:.85,amount:2,label:'单人副本尾王'},
+ raid:{chance:1,ranks:[0,0,0,.60,.40],stone:2,forge:.95,amount:3,label:'团队副本尾王'}
 }
 export function rollRank(table,rng=Math.random){
  let r=rng()
@@ -260,7 +267,8 @@ export function dropInfo(i,party){
   '套装'+SLOTS[s]+'「'+SETS[0].pieces[s][0]+'」或「'+SETS[1].pieces[s][0]+'」：'+pct(SET_CHANCE[i]),
   '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
   '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
-  '小怪 6% 掉装备，精英 35%。尾王另掉优秀、精良各 1 件。'
+  '强化石：精英 '+pct(DROPS.elite.forge)+'，小首领 '+pct(DROPS.chief.forge)+'，尾王 '+pct(t.forge)+' 掉 '+t.amount+' 颗',
+  '小怪 '+pct(DROPS.mob.chance)+' 掉装备，精英 35%。尾王另掉优秀、精良各 1 件。'
  ]
 }
 
