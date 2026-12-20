@@ -5,7 +5,7 @@ import {clamp,lerp,dst,S} from './core.js'
 // packets still have a neighbour to blend towards.
 const BUFFER=.1
 // Skills that carry the caster somewhere (combat.js impel/rush): treated like a roll.
-const movers=new Set(['H01E','H02E','H03E','H03R','H06E','F02','B01'])
+const movers=new Set(['H01E','H02E','H03E','H03R','H06E','H11Q','H12E','F02','B01'])
 const ramp=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 export class Wire extends Controls {
  /** Open the world connection: log in, receive the account's characters,

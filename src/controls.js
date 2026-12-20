@@ -12,6 +12,8 @@ const shapes={
  H05R:['spot',8,4],H06Q:['spot',8,1.1],H06R:['spot',8,4],H07Q:['line',9,.66],H07E:['fan',5,5,.98],
  H08Q:['spot',8,3],H08W:['spot',8,3.2],H08R:['spot',8,4],
  H09Q:['line',11,.6],H09W:['spot',8,3.5],H10Q:['line',9,.75],H10E:['spot',8,3],H11Q:['line',4,1],
+ H12Q:['fan',3.6,3.6,1.18],H12E:['line',4.5,1],H12R:['fan',5,5,.95],
+ H13Q:['spot',8,2],H13W:['spot',8,3],H13R:['spot',8,4],
  F02:['line',4,1],F03:['spot',8,3],F04:['fan',6,6,.96],B01:['spot',5,3],B03:['line',10,1.4],B04:['spot',8,4]
 }
 export class Controls extends Social {

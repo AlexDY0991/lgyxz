@@ -47,13 +47,13 @@ export const STAT_HELP={
  sk:'对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过技能点上限。'
 }
 const MAIN='main'
-// Fixed lines in order; 'main' rolls strength or intelligence.
+// Fixed main attributes match the recipient, or the set if it has one.
 const FIXED_LINES=[
  [MAIN,'crit','cdmg','sk'],
  ['hp','res',MAIN,'ten'],
  ['hp','arm','res','dodge'],
  ['arm','crit',MAIN,'haste'],
- ['dodge','speed','hp','ten'],
+ ['arm','speed','hp','ten'],
  ['hp','heal',MAIN,'res'],
  ['crit',MAIN,'cdmg','haste']
 ]
@@ -68,7 +68,7 @@ const POOLS=[
  ['crit','cdmg','str','int','haste','dodge','boss','brk','leech','heal']
 ]
 /** Physical classes use strength, the rest intelligence. */
-export const mainStat=hero=>hero<=3||hero===9||hero===11?'str':'int'
+export const mainStat=hero=>hero<=3||hero===9||hero===11||hero===12?'str':'int'
 
 export const SETS=[
  {name:'潮钟',stat:'str',two:'力量 +8%',four:'格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。',key:'GA02',
@@ -80,7 +80,39 @@ export const SETS=[
 export const SET_SLOT=[4,3,2,0]
 export const SET_CHANCE=[.06,.06,.10,.10]
 const ICONS=['g17','g18','g22','g23','g24','g01','g05']
-const PREFIX=['粗制','精工','巡夜','沉星','龙纹']
+// Armor class is separate from the damage stat: archers use STR and cloth.
+export const ARMOR=['重甲','皮甲','布甲']
+export const armorOf=hero=>[1,11].includes(hero)?'重甲':[3,12].includes(hero)?'皮甲':'布甲'
+export const armored=slot=>slot>=1&&slot<=4
+export const TIERS=[1,8,15,20]
+export const itemTier=lv=>TIERS.findLast(n=>n<=lv)??1
+const patterns={
+ 重甲:[['锻铁','守城','狮心','龙骸'],['盔','重甲','铁手','战靴']],
+ 皮甲:[['猎风','渡鸦','赤狼','夜刃'],['兜帽','皮甲','护腕','短靴']],
+ 布甲:[['初星','流萤','月织','天穹'],['发冠','法袍','袖套','云履']]
+}
+const shared={
+ 0:['青铜短刃','风铃长锋','坠星之刃','破晓圣锋'],
+ 5:['旅人坠','银湾项链','潮汐之心','曙光圣链'],
+ 6:['黄铜指环','雾林戒','镜湖指环','黑日之戒']
+}
+export function patternName(slot,lv,armor){
+ const i=TIERS.indexOf(itemTier(lv))
+ if(!armored(slot))return shared[slot][i]
+ if(!patterns[armor])return SLOTS[slot]
+ const [names,parts]=patterns[armor]
+ return names[i]+parts[slot-1]
+}
+// Old items keep the original rolls. Untyped warehouse pieces bind on withdrawal.
+export function fitLegacy(t,hero){
+ if(armored(t.slot)&&!t.armor)t.armor=armorOf(hero)
+ return t
+}
+export function wearError(hero,lv,t){
+ if(t.armor&&t.armor!==armorOf(hero))return '仅可穿'+armorOf(hero)
+ if(lv<(t.required||1))return '需 '+t.required+' 级'
+ return ''
+}
 
 export const grade=lv=>.35+.65*clamp(lv,1,MAX_ITEM_LEVEL)/MAX_ITEM_LEVEL
 const round=(k,v)=>k.startsWith('sk')?1:STATS[k][2]?Math.max(.1,Math.round(v*10)/10):Math.max(1,Math.round(v))
@@ -102,18 +134,24 @@ function extras(rank,slot,lv,rng){
  return out
 }
 /** A new item without uid or page. set: -1 for none, else 0 or 1. */
-export function makeItem(rank,slot,lv,rng=Math.random,set=-1){
- rank=clamp(rank|0,0,4);lv=clamp(Math.round(lv),1,MAX_ITEM_LEVEL)
+export function makeItem(rank,slot,lv,rng=Math.random,set=-1,hero=0){
+ rank=clamp(rank|0,0,4);lv=itemTier(lv)
+ const armor=armored(slot)?(hero?armorOf(hero):ARMOR[Math.floor(rng()*3)]):null
  if(set>=0)rank=4
  const fx=FIXED_LINES[slot].slice(0,FIXED[rank]).map((k,i)=>{
-  if(set>=0&&k===MAIN)k=SETS[set].stat
+  if(k===MAIN&&(set>=0||hero))k=set>=0?SETS[set].stat:mainStat(hero)
   k=resolve(k,rng)
-  return [k,roll(k,slot,rank,lv,rng,i)]
+  let value=roll(k,slot,rank,lv,rng,i)
+  if(armor&&['hp','arm','res'].includes(k)){
+   const factor=armor==='重甲'?1.35:armor==='皮甲'?1.08:.82
+   value=round(k,value*factor)
+  }
+  return [k,value]
  })
- return {rank,slot,lv,set,fx,ex:extras(rank,slot,lv,rng),lock:false}
+ return {rank,slot,lv,required:lv,armor,set,fx,ex:extras(rank,slot,lv,rng),lock:false}
 }
 export const rerollExtras=(t,rng=Math.random)=>{t.ex=extras(t.rank,t.slot,t.lv,rng)}
-export const itemName=t=>!t?'空位':t.set>=0?SETS[t.set].pieces[t.slot][0]:PREFIX[t.rank]+SLOTS[t.slot]
+export const itemName=t=>!t?'空位':t.set>=0?SETS[t.set].pieces[t.slot][0]:patternName(t.slot,t.lv,t.armor)
 export const itemIcon=t=>t?.set>=0?SETS[t.set].pieces[t.slot][1]:ICONS[t?.slot??0]
 export const statText=(k,v,keys=null)=>{
  if(k.startsWith('sk')){const i=+k[2];return (keys?(i===3?'终极 ':'')+keys[i]:STATS[k][0].replace(' 号','键'))+' 技能 +'+v+' 级'}
@@ -139,7 +177,7 @@ export function sumGear(hero,lv,list,up){
  const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
  const skill=[0,0,0,0],sets=[0,0]
  for(const [s,t] of list.entries()){
-  if(!t)continue
+  if(!t||wearError(hero,lv,t))continue
   const m=1+(up[s]||0)*UP_STEP
   if(t.set>=0)sets[t.set]++
   for(const [k,v] of [...t.fx,...t.ex]){
@@ -238,7 +276,7 @@ export function migrateGear(data,rng=Math.random){
  for(const t of Array.isArray(data.bag)?data.bag:[]){
   if(!t||!Number.isSafeInteger(t.slot)||!Number.isSafeInteger(t.rank))continue
   if(t.slot===6||t.rank>=4){dust+=12;continue}
-  const slot=OLD_SLOT[t.slot],n={uid:t.uid,...makeItem(OLD_RANK[t.rank]??0,slot,t.lv??(t.rank>=2?20:5),rng),lock:!!t.lock,page:t.page===2?2:0}
+  const slot=OLD_SLOT[t.slot],n={uid:t.uid,...makeItem(OLD_RANK[t.rank]??0,slot,t.lv??(t.rank>=2?20:5),rng,-1,data.hero),required:1,lock:!!t.lock,page:t.page===2?2:0}
   if(Array.isArray(data.equip)&&data.equip[t.slot]===t.uid)equip[slot]=t.uid
   bag.push(n)
  }

@@ -21,7 +21,9 @@ const palettes=[null,
  [0x6fa9d6,0xd5e3ef,0xf4f8fc,0x9fe8ff,0x5a3626,0xf0c2a6],
  [0xe8e0cc,0xc9a45c,0xf4d79a,0xffe48a,0x22160f,0xf0c4a4],
  [0xe8798f,0x3aa9a6,0xf5ead9,0x8ff4ff,0x6a3d22,0xf2c6aa],
- [0x9e2338,0xd69a86,0xf6e3cf,0xff9fb0,0x7e3420,0xf0c2a6]]
+ [0x9e2338,0xd69a86,0xf6e3cf,0xff9fb0,0x7e3420,0xf0c2a6],
+ [0xa11d25,0x1c293e,0xe3ae64,0xff7021,0x221b1c,0xe6ad89],
+ [0x503580,0x302459,0xe2ebff,0x57ffda,0x191429,0xf2c3a0]]
 const fabrics={metal:0,mesh:1,cloth:2,leather:3,skin:4,glow:5,hair:6,sail:7,pelt:8}
 const prototypes=new Map()
 let tex=[],mat,cloakBase
@@ -111,14 +113,14 @@ function latheShell(b,c,sections,k='metal',n=18,pleats=0,drop=0,shiftX=0,angle=0
 }
 function costume(h,b,hips,s,shoulder,fore,bulk){
  const [cloth,armor,trim,fire,hair,face]=palettes[h]
- const caster=h===4||h===5||h===7||h===8||h===10
+ const caster=h===4||h===5||h===7||h===8||h===10||h===13
  const archer=h===2||h===9,guard=h===1||h===11
  const large=h===1||h===6
  const dark=0x251c19
  if(s>0){
   // Long coats carry a split tabard that clears the stride.
   if(caster||h===6){
-   const length=h===5||h===8||h===10?.7:h===4?.49:.41
+   const length=h===5||h===8||h===10||h===13?.7:h===4?.49:.41
    const hem=h===7?0xb39c77:cloth
    latheShell(hips,hem,[[.026,.19*bulk,.135],[-.14,.225*bulk,.166,-.018],[-length*.7,.294,.211,-.043],[-length,.344,.255,-.064]],'cloth',32,.058,.068)
    latheShell(hips,h===5?0xaca292:h===8?0xffffff:h===10?0xf3e3c8:trim,[[-length+.04,.346,.256,-.064],[-length+.025,.347,.256,-.064]],'metal',32,.06,.068)
@@ -198,7 +200,7 @@ function addHair(b,h){
   }
   return
  }
- const short=h===3,long=h===5||h===7||h>=8
+ const short=h===3,long=h===5||h===7||(h>=8&&h!==12)
  for(let j=0;j<23;j++){
   const a=j*2.4,s=Math.sin(a),q=Math.cos(a)
   const x=(j/23-.46)*.182
@@ -230,6 +232,15 @@ function addHair(b,h){
   const depth=-.14+i*.035,w=h===11?.03:0
   curve(b,i%2?(h===9?0x120c08:0x5e2414):base,[[.1*s,.21,depth],[.15*s+w,.1,depth-.02],[.14*s-w,-.02,depth-.03],[.16*s+w,-.15,depth-.08],[.13*s,-.26,depth-.12]],.025,'hair')
  }
+ if(h===13){
+  ring(b,0xe2ebff,[0,.24,0],.158,.014,[1.57,0,0])
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++)link(b,base,[s*(.02+.034*j),.265,.114],[s*(.024+.034*j),.157,.145],.024,.011,'hair')
+   lozenge(b,0xe2ebff,[.066*s,.318,.089],[.043,.09,.024],[0,0,-s*.76],'metal')
+   link(b,0xe2ebff,[.167*s,.245,0],[.167*s,.037,0],.007)
+   oval(b,0x69ffe8,[.167*s,.031,0],[.022,.032,.022],z,'glow',6)
+  }
+ }
  if(h===11)lozenge(b,0xffd0d8,[.11,.24,.07],[.022,.014,.012],z,'glow')
  if(h===10){
   // Hair pinned up into a high bun, a few loose strands and a starfish pin.
@@ -246,7 +257,7 @@ function addHair(b,h){
 
 
 function head(b,h){
- const [cloth,armor,trim,fire,hair,face]=palettes[h],female=h==4||h==5||h>=8
+ const [cloth,armor,trim,fire,hair,face]=palettes[h],female=h==4||h==5||(h>=8&&h!==12)
  oval(b,face,[0,.10,.022],[.113,.141,.122],z,'skin',16)
  oval(b,hair,[0,.156,-.012],[.134,.138,.139],[.16,0,0],'hair',14)
  oval(b,hair,[0,.086,-.078],[.121,.117,.085],z,'hair')
@@ -323,6 +334,20 @@ function sword(b,trim,fire){
  link(b,fire,[0,.12,.006],[0,.55,.006],.003,.002,'glow')
 }
 function trinket(b,h,t,g){
+ if(h===12){
+  link(b,t,[0,-.19,0],[0,.15,0],.024,.026)
+  link(b,t,[-.14,.105,0],[.14,.105,0],.026)
+  extrude(b,steel,[[-.046,.13],[.054,.13],[.069,.67],[.154,1.04],[-.016,.84],[-.06,.52]],.022,[0,0,-.011])
+  curve(b,g,[[-.044,.13,.014],[-.044,.53,.014],[0,.83,.014],[.154,1.04,.014]],.013,'glow')
+  return
+ }
+ if(h===13){
+  link(b,t,[0,-.14,0],[0,.16,0],.015)
+  ring(b,t,[0,.23,0],.089,.015,z)
+  pipe(b,t,.047,.123,.155,[0,-.173,0],[1,1,1])
+  oval(b,g,[0,-.265,0],[.042,.054,.042],z,'glow',8)
+  return
+ }
  if(h===1||h===11){
   shield(b,t,g,h===11);return
  }
@@ -366,7 +391,7 @@ function fitSkeleton(base,body){
  return freezeParts(base,held)
 }
 function makeHuman(h,painted=null){
- const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||h>=8,bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
+ const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||(h>=8&&h!==12),bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
  const base=bone(null,'base'),hips=bone(base,'hips',0,.91,0),body=bone(hips,'chest',0,.10,0),neck=bone(body,'neck',0,.565,.02)
  // Torso and laminated waist
  oval(hips,raw,[0,.001,0],[.2*bulk,.151,.138],z,'leather')
@@ -451,7 +476,7 @@ function makeHuman(h,painted=null){
 function cape(h,body){
  const [c,,trim]=palettes[h]
  const cx=24,cy=24,g=new T.PlaneGeometry(1,1,cx,cy),attr=g.attributes.position
- const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25,1.2,1.3,1.15][h]
+ const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25,1.2,1.3,1.15,1.04,.79][h]
  let red=col(c),gold=col(trim),black=col(0x261d21)
  let dye=0
  const fringe=Array.from({length:cx+1},(_,i)=>Math.pow(.5+Math.cos(i*2.35)*.5,2)*.07+Math.abs(i-cx/2)*.003)
@@ -498,9 +523,9 @@ function webbing(b,c,surface,m=12,n=9,k='sail'){
 const mixPt=(A,B,q)=>A.map((a,i)=>a+(B[i]-a)*q)
 const row=(fn,m=8)=>Array.from({length:m+1},(_,i)=>fn(i/m))
 function makeAerial(type){
- const ray=type==='ray',silk=type==='moth',light=ray?0x6ff9dc:silk?0xedbeff:0xffb140
- const shade=ray?0x0a2630:silk?0x2b1432:0x241e20,accent=ray?0x267c76:silk?0x905b97:0xa7662e
- const accent2=ray?0x9da883:silk?0xc4af98:0xe8a549
+ const ray=type==='ray',moon=type==='moon',silk=type==='moth'||moon,light=moon?0xaaffed:ray?0x6ff9dc:silk?0xedbeff:0xffb140
+ const shade=moon?0x11445c:ray?0x0a2630:silk?0x2b1432:0x241e20,accent=moon?0x29c8ac:ray?0x267c76:silk?0x905b97:0xa7662e
+ const accent2=moon?0xffdf95:ray?0x9da883:silk?0xc4af98:0xe8a549
  const root=bone(null,'base'),hips=bone(root,'hips',0,ray?1.07:1.21,0),body=bone(hips,'chest')
  const head=bone(body,'neck',0,0,ray?.43:.222),tail=bone(hips,'tail',0,0,ray?-.41:-.171)
  if(ray){
@@ -876,12 +901,12 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={whale:2.53,ray:1.08,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
+const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
 export function makeActor(type){
  const isHuman=typeof type==='number',quad=['hound','wolf','stag','elk','wyrm'].includes(type)
- const aerial=['moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
+ const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
  const painted=isHuman?bodyFor(type):null,key=painted?type+':painted':type
  if(!prototypes.has(key)){
@@ -908,7 +933,7 @@ export function makeActor(type){
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
   space.add(mesh)
  }
- const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95][type]:mobScale[type]||1.)
+ const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95,1,.79][type]:mobScale[type]||1.)
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  let cloth=isHuman&&!body?cape(type,ch):null
@@ -942,7 +967,7 @@ export function makeActor(type){
    hips.rotation.x=.09*Math.sin(flight)-.25*windup+.28*swing
    all.tail.rotation.x=.26*Math.cos(flight+.8)
    all.tail.rotation.y=.34*Math.sin(flight)
-   const butterfly=type==='moth'||type==='wisp'
+   const butterfly=type==='moon'||type==='moth'||type==='wisp'
    all.finL.rotation.z=butterfly?-.41+.72*Math.sin(sec*(type==='moth'?12.9:23.34)+.13*move):type==='ray'?-.14+.34*Math.sin(flight):.12+.51*Math.sin(flight)
    if(butterfly)ch.rotation.x=-.28+.18*Math.sin(flight)+.43*swing
    if(hd)hd.rotation.x=.05*Math.sin(flight)-.1*windup

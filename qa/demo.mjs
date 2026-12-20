@@ -2,7 +2,7 @@ import {launch,execGame} from './browser.mjs'
 import {strict as assert} from 'node:assert'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
-import {Playbill,reels} from '../src/playbill.js'
+import {Playbill,reels,decks} from '../src/playbill.js'
 for(const key of reels){
  const d=new Playbill(key),events=[]
  while(d.time<d.duration)events.push(...d.advance(1/30).events)
@@ -22,20 +22,21 @@ try{
  assert.ok(page.url().endsWith('H07R'))
  await press('x')
  await press('h');await press('h')
+ // Rehearsals are opened by deep link. Test the current 14-row selector.
+ const gap=Math.min((h-283)/decks.length,69)
+ await click(83,111+gap*1.5)
+ await test('reelBasket',720)
+ assert.ok(page.url().endsWith('H02R'))
+ await click(83,111+gap*12.5)
+ await test('moonReel',850)
+ assert.ok(page.url().endsWith('H13R'))
  await press('Escape')
  await test('reelHome')
  assert.equal(await data(),null);assert.equal(await data('trial'),null)
- await click(Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),h*.333+Math.min(193,h*.227)+165)
- await test('entered',1190)
- assert.ok(page.url().endsWith('H01R'))
- await click(83,111+Math.min((h-283)/8,69)+21)
- await test('reelBasket',720)
- assert.ok(page.url().endsWith('H02R'))
- await press('Escape')
- assert.equal(await data(),null);assert.equal(await data('trial'),null)
- await press('Enter');await press('Enter')
+ await press('Enter');await press('Enter');await press('Enter')
+ await page.locator('#hero-name').fill('演武归来');await press('Enter');await press('Enter')
  await test('afterReel',1300)
- assert.ok((await data()).hero===1)
+ assert.equal((await data()).hero,1)
  assert.deepEqual(errors,[])
- console.log('PASS 43 rehearsals / keyboard / mouse / save isolation / return to campaign')
+ console.log('PASS '+reels.length+' rehearsals / keyboard / mouse / save isolation / return to campaign')
 }finally{await browser.close()}

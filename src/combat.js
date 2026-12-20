@@ -56,7 +56,7 @@ export function player(id,profile,bot=false){
 export function rest(p,t,clear=false){
  setHero(p,true)
  Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
-  pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,wolfAt:0,
+  pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,potion:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
   flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,budget:0,drove:0,fix:(p.fix|0)+1})
@@ -391,7 +391,16 @@ export class Combat {
   else this.after(heavy?.12:.06,()=>this.fx('slash',p,{r:Math.min(span+10,heavy?54:46),a:p.a,angle:heavy?1.25:.97,c,source:p.id,basic:p.hero,heavy,flip:swing===2}),p)
   this.after(ranged?span/475+.05:heavy?.2:.13,()=>{
    if(!live(v))return
-   this.hit(p,v,(bash?1.5:ranged?.56:heavy?.66:.42)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash)
+   const third=p.hero===12&&p.stack===2
+   const damage=(bash?1.5:ranged?.56:heavy?.66:.42)+(third?.85:0)
+   const landed=this.hit(p,v,damage*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
+   if(landed&&p.hero===12){
+    p.stack=(p.stack+1)%3
+    if(third){
+     this.fx('slash',p,{r:54,a:p.a,angle:1.35,c:fire,heavy:true,key:'H12P',source:p.id})
+     this.heal(p,p,p.mhp*.04)
+    }
+   }
    if(bash){
     this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
     for(const u of unitsIn(this.mobs,p,3*U))if(!u.boss){u.taunt=p.id;u.tauntEnd=this.t+2}
@@ -448,7 +457,7 @@ export class Combat {
   if(!live(p)||p.busy>this.t||p.stun>this.t||p.dash||!Number.isInteger(index)||index<0||index>3)return
   const key=p.book[index],data=skills[key]
   if(!data||!ready(p,key,this.t))return
-  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','B02'].includes(key)
+  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','H13E','B02'].includes(key)
   const here=at(p),target=this.target(p,aim,9*U),cursorTarget=closest(this.mobs,aim,27)
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
   const a=dir(p,aimAt),spot=shift(p,aimAt,8*U)
@@ -476,8 +485,8 @@ export class Combat {
   if(isDamaging&&target)p.target=target.id
   animate(p,ult?'R':isDamaging?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
-   ['H05W','H05E','H10W','H11W'].includes(key)?at(this.ally(p,aim)):spot
-  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:spotFx,ally:['H05W','H05E','H10W','H11W'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
+   ['H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
+  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:spotFx,ally:['H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
@@ -503,7 +512,7 @@ export class Combat {
    this.fx('slash',p,{c,r,angle,a,flash:.22,source:p.id,key,shake:.22})
    for(const v of unitsIn(this.mobs,p,r))if(dst(p,v)<17||angleDist(a,dir(p,v))<angle){
     if(fn)fn(v)
-    hit(v,value)
+    hit(v,typeof value==='function'?value(v):value)
    }
   }
   const sweep=(from,to,r,fn,c=tint,type='wave')=>{
@@ -757,6 +766,50 @@ export class Combat {
    later(5,()=>ring(o,3.5*U,1.5,rose))
    break
   }
+  case 'H12Q':
+   fan(3.6*U,1.18,1.5,fire);break
+  case 'H12W':{
+   const spin=()=>ring(p,3*U,.85,fire,v=>this.slowMob(v,.35,2))
+   spin();later(.38,spin);break
+  }
+  case 'H12E':
+   rush(4.5*U,1.1,fire);break
+  case 'H12R':
+   fan(5*U,.95,v=>v.hp<v.mhp*.35?5:3.5,fire);break
+  case 'H13Q':
+   this.fx('bolt',p,{to:spot,c:mint,duration:.2,key,source:p.id})
+   later(.2,()=>ring(spot,2*U,1.1,mint,v=>{
+    v.butterflyMarks??=new Map()
+    v.butterflyMarks.set(p.id,this.t+5)
+   }));break
+  case 'H13W':
+   this.fx('burst',spot,{r:3*U,c:lilac,key,source:p.id})
+   for(const v of unitsIn(this.mobs,spot,3*U)){
+    if(v.boss||v.elite||v.chief){this.stagger(p,v,20);continue}
+    this.cancel(v);v.dash=null;v.lift=0;v.stun=Math.max(v.stun||0,t+2.5)
+    this.fx('number',v,{text:'迷惑',c:lilac,style:'word',who:v.id})
+    const foe=closest(this.mobs,v,4*U,u=>u!==v&&!u.boss&&!u.chief&&this.grid.clear(v,u))
+    if(!foe)continue
+    v.a=dir(v,foe)
+    later(.35,()=>{
+     if(!live(v)||!live(foe)||!inside(foe,v,4*U))return
+     this.fx('bolt',v,{to:at(foe),c:lilac,duration:.14,key,source:p.id})
+     hit(foe,.65)
+    })
+   }
+   break
+  case 'H13E':
+   for(const q of new Set([p,this.ally(p,aim)])){
+    this.heal(p,q,stat.power*.9);this.guard(p,q,stat.power*.8,4,mint)
+   }
+   break
+  case 'H13R':
+   ring(spot,4*U,.9,mint)
+   for(let i=1;i<=4;i++)later(i,()=>{
+    this.fx('burst',spot,{c:mint,r:4*U,key,source:p.id})
+    for(const v of unitsIn(this.mobs,spot,4*U))hit(v,.9)
+   })
+   break
   case 'F01':
    p.state.shell=t+2;this.fx('ward',p,{who:p.id,c:sky,r:20});later(2,()=>ring(p,3*U,1,sky));break
   case 'F02':
@@ -783,15 +836,15 @@ export class Combat {
  }
 
  pet(p,family,position){
-  const wolf=family==='wolf',q={id:this.id(),pet:true,family,owner:p,model:wolf?'wolf':p.model,name:wolf?'影狼':'替身',
-   a:p.a,scale:wolf?.94:.96,speed:0,radius:7,hp:wolf?p.mhp*.39:99999,attackAt:this.t,scene:this,...this.grid.nearest(position.x,position.y)}
+  const companion=family!=='double',q={id:this.id(),pet:true,family,owner:p,model:companion?family:p.model,name:family==='moon'?'月蝶':companion?'影狼':'替身',
+   a:p.a,scale:companion?.94:.96,speed:0,radius:7,hp:companion?p.mhp*.39:99999,attackAt:this.t,scene:this,...this.grid.nearest(position.x,position.y)}
   q.mhp=q.hp;this.pets.push(q)
   return q
  }
  removePet(q){
   if(q.gone)return
   q.gone=true
-  if(q.family==='wolf')q.owner.wolfAt=this.t+8
+  if(q.family!=='double')q.owner.companionAt=this.t+8
   this.fx('shatter',q,{r:17,c:lilac})
  }
  chase(u,to,speed,dt,stop=0){
@@ -813,14 +866,20 @@ export class Combat {
  }
  tickPet(q,dt){
   const p=q.owner
-  if(!live(p)||p.hero!==6||p.scene!==this){this.removePet(q);return}
+  if(!live(q))return
+  if(!live(p)||p.hero!==(q.family==='moon'?13:6)||p.scene!==this){this.removePet(q);return}
   if(q.dash){this.slide(q,dt);return}
-  if(q.family!=='wolf')return
+  if(q.family==='double')return
   const target=this.mobs.find(v=>live(v)&&v.id===p.target&&inside(v,p,10*U))||closest(this.mobs,q,6*U,v=>v.aggro&&inside(v,p,9*U))
   if(target){
    this.chase(q,target,94,dt,target.radius+13)
    if(inside(target,q,22)&&q.attackAt<=this.t){
     q.a=dir(q,target);animate(q,'attack',this.t,.44);q.attackAt=this.t+1.5
+    if(q.family==='moon'){
+     this.fx('bolt',q,{to:at(target),c:mint,duration:.15,key:'H13P',source:p.id})
+     this.hit(p,target,target.butterflyMarks?.get(p.id)>this.t?.9:.45)
+     return
+    }
     this.hit(p,target,.48);this.fx('slash',q,{a:q.a,angle:.91,c:lilac,r:20,key:'H06P',source:p.id})
    }
   }else{
@@ -859,7 +918,8 @@ export class Combat {
    const q=unitsIn(this.players,p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
    if(q){cd(p,'pass',t,5);this.fx('beam',p,{to:at(q),c:coral,key:'H10P',source:p.id});this.heal(p,q,p.stat.power*.5)}
   }
-  if(p.hero===6&&p.wolfAt<=t&&!this.pets.some(v=>v.owner===p&&v.family==='wolf'&&live(v)))this.pet(p,'wolf',step(p,p.a-1.4,22))
+  const companion=p.hero===6?'wolf':p.hero===13?'moon':null
+  if(companion&&p.companionAt<=t&&!this.pets.some(v=>v.owner===p&&v.family===companion&&live(v)))this.pet(p,companion,step(p,p.a-1.4,22))
   if(t-p.lastHit>7&&!this.bossActive&&!p.bot){
    if(p.hp<p.mhp)this.heal(null,p,p.mhp*.065*dt,true)
    if(!this.z.dungeon&&t-p.lastHit>30)p.potion=2

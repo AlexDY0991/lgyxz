@@ -2,6 +2,9 @@
  * of one party stand on the same map; any two of its heroes wake it, and a
  * bond with three heroes grows stronger when all three are there. */
 export const BONDS=[
+ {id:'family',name:'父女同心',heroes:[1,13],c:'#99efda',
+  fx:{1:{arm:.15,res:.15},13:{power:.08,heal:.15}},
+  text:{1:'护甲与魔抗 +15%',13:'伤害 +8%，治疗 +15%'}},
  {id:'brothers',name:'兄弟同心',heroes:[1,3],c:'#ffb36b',
   fx:{1:{hp:.15,arm:.2,res:.2},3:{power:.12,crit:.05}},
   text:{1:'最大生命 +15%，护甲与魔抗 +20%',3:'伤害 +12%，暴击率 +5%'}},

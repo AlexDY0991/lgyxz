@@ -5,8 +5,8 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
-import {dropInfo} from '../gear.js'
-import {price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {dropInfo,armorOf,armored,itemTier} from '../gear.js'
+import {studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
@@ -109,11 +109,8 @@ export class Panels extends RankBoard(Sheets) {
   this.para(n.dungeon?captions[index+1]:n.id===1?captions[0]:r.desc,cx,y+198,247,15.7,pale,25,ui,5)
   if(n.dungeon){
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
-   const sk=learned[index+4]
-   this.artIcon(sk.icon,cx,y+370,48)
-   this.action('dropSkill',sk.name,cx,y+368,241,52,()=>this.open('skills'),skillHelp(sk))
-   this.text(sk.name,cx+63,y+382,17.6,ivory,'left',serif,600,.75)
-   this.text(p.learn.includes(sk.id)?'已学会':'首通领悟',cx+63,y+406,13.85,p.learn.includes(sk.id)?jade:dim)
+   this.text('尾王战利品',cx,y+381,17.6,ivory,'left',serif,600,.75)
+   this.text('个人掉落  ·  '+armorOf(p.hero)+'防具',cx,y+406,13.85,jade)
    const info=dropInfo(index,n.party)
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
@@ -264,7 +261,6 @@ export class Panels extends RankBoard(Sheets) {
    this.para('演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
    rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
-   if(r.learned)rows.push([skills[r.learned].icon,skills[r.learned].name,'传承招式    /    按 K 装配',jade])
    if(rel)rows.push([gearIcon(rel),gearName(rel),'套装部件   ·   '+slotNames[rel.slot],rarity[4]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
     const yy=y+162+i*72
@@ -305,24 +301,24 @@ export class Panels extends RankBoard(Sheets) {
   this.button('sparks','燃放  ·  75 金',x+w-213,y+434,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
  }
  merchant(){
-  const p=this.profile,lv=level(p),{x,y,w}=this.shell('装备商人','与你同等级的装备  ·  '+lv+' 级',1000,612)
+  const p=this.profile,lv=level(p),{x,y,w}=this.shell('装备商人',armorOf(p.hero)+'防具  ·  '+itemTier(lv)+' 级装备',1000,612)
   this.currency(p,x+w-261,y+41)
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
   this.heading('精良（蓝）',x+38,y+349,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
   for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
-   const xx=x+38+i*132,yy=y+(tier?387:151),rank=tier?2:1,t={rank,slot:i,lv,set:-1}
+   const xx=x+38+i*132,yy=y+(tier?387:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,armor:armored(i)?armorOf(p.hero):null}
    const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
    this.artIcon(gearIcon(t),xx,yy,48,rarity[rank])
-   this.text(slotNames[i],xx+56,yy+16,15.5,ivory,'left',serif,600)
-   this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
+   this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
+   this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
    this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
   }
-  this.para('词条随机，买下后按 B 查看。打怪掉的装备更可能出紫、橙。拆解换星尘强化部位，强化留在栏位上，换装备不丢。',x+38,y+528,w-76,15,pale,24)
+  this.para('防具限本职业穿戴，1、8、15、20 级换档。买下后按 B 查看。打怪掉的装备更可能出紫、橙。拆解换星尘强化部位，强化留在栏位上，换装备不丢。',x+38,y+528,w-76,15,pale,24)
  }
  codex(){
   const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g
   const p=this.profile,f=this.frame,t=this.page,k=this.app.settings.control==='mouse'
-  this.tabRow(['序章','操作','主线','首领','传承','战利品','旅程记录'],t,a,y+96,w-74,i=>{this.page=i;this.entry=0},'codex')
+  this.tabRow(['序章','操作','主线','首领','研修','战利品','旅程记录'],t,a,y+96,w-74,i=>{this.page=i;this.entry=0},'codex')
   if(t===0){
    this.image('waycamp',a,y+160,431,455,'cover',.5,.5)
    trim(g,a,y+160,431,455,faint);sides(g,a,y+160,431,455)
@@ -349,7 +345,7 @@ export class Panels extends RankBoard(Sheets) {
      ['Ctrl + 技能','向鼠标方向精准施放'],
      ['空格','翻滚两次，每 6 秒恢复一次'],
      ['1  /  2','生命药剂 / 副本道具'],
-     ['B  /  K','装备与强化 / 学习及重组招式'],
+     ['B  /  K','装备与强化 / 研修及重组招式'],
      ['M  /  P','旅图与传送 / 组队与演练'],
      ['J  /  L  /  Tab','手册 / 排行榜 / 按住看同伴'],
      ['H  /  Esc','收起界面 / 返回或游戏菜单']]]
@@ -388,7 +384,7 @@ export class Panels extends RankBoard(Sheets) {
    trim(g,a,y+214,399,277,faint)
    this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)
    this.text(r.theme,a,y+567,15.5,pale)
-   this.text((i>=2?'2–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   首通学会「'+r.cdrop+'」',a,y+603,15,antique)
+   this.text((i>=2?'2–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
    let b=a+436
    for(let [n,[label,text]] of r.nodes.entries()){
     const yy=y+231+n*107
@@ -397,14 +393,14 @@ export class Panels extends RankBoard(Sheets) {
    }
   }else if(t===4){
    for(let [j,s] of learned.entries()){
-    const xx=a+490*(j%2),yy=y+161+114*(j>>1),got=p?.learn.includes(s.id)
+    const xx=a+490*(j%2),yy=y+161+114*(j>>1),got=p&&studied(p,s.id)
     this.artIcon(s.icon,xx,yy,56,got?gold:faint)
     this.text(s.name,xx+72,yy+11,17.7,got?jade:ivory,'left',serif,600,.9)
-    this.text(s.loc+'   /   '+s.enemy+(got?'   ·   已学会':''),xx+72,yy+38,13.6,antique)
+    this.text(s.tag+'   /   '+studyHint(p,s.id),xx+72,yy+38,13.6,antique)
     this.para(s.detail,xx,yy+72,453,14.5,pale,21,ui,2)
-    this.action('read'+j,s.name,xx,yy,450,104,()=>{if(p){this.open('skills');this.sheet.view=s.id}},{...skillHelp(s),note:s.drop})
+    this.action('read'+j,s.name,xx,yy,450,104,()=>{if(p){this.open('skills');this.sheet.view=s.id}},{...skillHelp(s),note:studyHint(p,s.id)})
    }
-   this.text('打败敌人自动学习。技能书中可更换两招普通技能和一招终极技能，主城支持先试后学。',a,y+629,14,dim)
+   this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。按 K 装配，演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    const answers=[
     ['个人掉落','每人各自结算。尾王必掉史诗以上（单人本传说 15%，团队本 40%），另有几率掉本副本的套装部件。小首领必掉一件。'],
@@ -412,7 +408,7 @@ export class Panels extends RankBoard(Sheets) {
     ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
     ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼石可以重随额外词条；拆解换星尘，用来强化部位（每级 +5%）。装备评分只看数值大小，评分高不代表适合你的职业。'],
     ['背包','装备装满背包后自动进入仓库，再满会寄存到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
-    ['羁绊','同队且在同一张地图时生效：龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」；小孟+文举「灯与狼」。']
+    ['羁绊','同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」；小孟+文举「灯与狼」。']
    ]
    for(const [j,[k,s]] of answers.entries()){
     let yy=y+189+j*70

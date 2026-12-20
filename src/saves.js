@@ -1,6 +1,6 @@
 import {cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {heroes,learned,skills,clamp} from './core.js'
-import {STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
+import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
 import {layers} from './world.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:false})
@@ -12,6 +12,8 @@ const vector=(a,n,max)=>all(a,n,x=>valid(x,0,max))
 /** One piece of gear, wherever it is kept. */
 export function itemOk(t){
  if(!valid(t.lv,1,MAX_LEVEL)||!valid(t.slot,0,6)||!valid(t.rank,0,4)||typeof t.lock!=='boolean')return false
+ if(t.armor!=null&&(!armored(t.slot)||!ARMOR.includes(t.armor)))return false
+ if(t.required!=null&&(!TIERS.includes(t.required)||t.required>t.lv))return false
  if(!Number.isInteger(t.set)||t.set<-1||t.set>=SETS.length||t.set>=0&&(t.rank!==4||!SETS[t.set].pieces[t.slot]))return false
  const line=a=>Array.isArray(a)&&a.length===2&&STATS[a[0]]&&Number.isFinite(a[1])&&a[1]>0&&a[1]<1000
  return all(t.fx,t.fx?.length,line)&&t.fx.length<=4&&all(t.ex,t.ex?.length,line)&&t.ex.length<=3
@@ -41,10 +43,12 @@ export function readProfile(data){
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
  let uids=new Set()
  p.bag=copyArray(data.bag,50000,t=>{
-  if(!t||!valid(t.uid,1,p.serial)||uids.has(t.uid)||![0,2].includes(t.page)||!itemOk(t))return false
+  if(!t||!valid(t.uid,1,p.serial)||uids.has(t.uid)||![0,1,2].includes(t.page)||!itemOk(t))return false
+  if(t.page===1)t.page=2
+  fitLegacy(t,p.hero)
   uids.add(t.uid);return true
  })
- const gear=a=>all(a,7,(v,i)=>v===0||p.bag.some(t=>t.uid===v&&t.slot===i))
+ const gear=a=>all(a,7,(v,i)=>v===0||p.bag.some(t=>t.uid===v&&t.slot===i&&!wearError(p.hero,level(p),t)))
  check(gear(data.equip))
  p.equip=data.equip
  // Saves from before a new class was added keep fewer entries: fill them in.

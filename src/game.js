@@ -317,7 +317,7 @@ export class Game {
   case 'put':{
    const uid=Number(c.uid),t=p.data.bag.find(v=>v.uid===uid)
    if(mine.items.includes(uid)){mine.items=mine.items.filter(u=>u!==uid);changed();return}
-   if(!tradeable(p.data,t))return say(p,'已装备或上锁的物品不能交易')
+   if(!tradeable(p.data,t))return say(p,'已装备、上锁或用于预设的物品不能交易')
    if(mine.items.length>=TRADE_SLOTS)return say(p,'一次最多交易 '+TRADE_SLOTS+' 件')
    mine.items.push(uid);changed();return
   }

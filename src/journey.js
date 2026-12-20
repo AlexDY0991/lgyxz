@@ -6,7 +6,7 @@ import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.j
 import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
-import {level,touch,stats,settle,grant,learn,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,better,bagFull,ranks,tally,guide,guideStep,price} from './loot.js'
+import {level,touch,stats,settle,grant,studyLevel,finish,record,milestone,addItem,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,better,bagFull,ranks,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank} from './gear.js'
 import {TUNE} from './tune.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
@@ -82,25 +82,21 @@ export class Journey extends Encounters {
   p.scene=null;p.loan=null
   if(!this.players.some(q=>!q.bot))this.emptyAt=this.world.frame
  }
- teach(p,id){
-  if(p.bot||p.data.learn.includes(id))return
-  const s=skills[id]
-  if(learn(p.data,id,this.rng)){
-   this.note(p,'学会了「'+s.name+'」 · K 重组技能',s.icon,'learn')
-   this.fx('nova',p,{c:SKY,r:35,flash:.21})
-  }else this.note(p,s.name+' · 研习 '+p.data.fix[Number(id.at(-1))-1]+' / 4',s.icon)
- }
  rewardStep(p,i){
   if(p.bot)return
   const before=level(p.data),g=milestone(p.data,i)
   if(!g)return
   this.note(p,g.title+' · '+g.line,'g15','loot')
   this.updateLevel(p,before)
-  if(i===6)this.note(p,'满级 · 两座团队副本已解锁','g13','learn')
+  if(i===6)this.note(p,'钟片已交付 · 20 级可挑战团队副本','g13','learn')
  }
  updateLevel(p,before=p.stat.lv){
   if(level(p.data)>before){
    setHero(p,true);this.fx('rise',p,{who:p.id,r:27,c:GOLD,flash:.6})
+   for(const id of heroes[p.hero-1].electives){
+    const n=studyLevel(p.hero,id)
+    if(before<n&&p.stat.lv>=n&&!p.data.learn.includes(id))this.note(p,'解锁「'+skills[id].name+'」 · 按 K 装配',skills[id].icon,'learn')
+   }
    this.note(p,'升至 '+p.stat.lv+' 级 · 获得技能点，按 K 分配',null,'level')
   }
  }
@@ -180,8 +176,7 @@ export class Journey extends Encounters {
    if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
    this.bounty(q,e,party)
    if(typeof e.kind==='string'&&['iron','wind','wing','ray'].includes(e.kind)){
-    const id={iron:'F01',wind:'F02',wing:'F04',ray:'F03'}[e.kind]
-    finish(p,e.kind);this.teach(q,id)
+    finish(p,e.kind)
    }
    this.progress(q)
   }
@@ -360,9 +355,7 @@ export class Journey extends Encounters {
   if(b.kind==='practice'){
    this.rewardStep(p,0)
    if([0,1,2,3,4,5].every(i=>completed(p,i))&&!completed(p,6)){
-    if(!p.book.some(q=>p.data.learn.includes(q)))this.note(p,'按 K 先装上一招学来的技能')
-    else if(p.loan)this.note(p,'先结束试招，装上已学会的招式')
-    else this.rewardStep(p,6)
+    this.rewardStep(p,6)
    }
    p.mail.push({kind:'open',which:'practice'});return
   }
@@ -778,7 +771,7 @@ export class Journey extends Encounters {
   }
   if(!completed(p,6)){
    if(z!==8)return travel(null,8,'回云冠港交付钟片')
-   return g('装上一招外来技能','按 K 换上新招式，再到演武场按 F','spar')
+   return g('交付最后一块钟片','到演武场按 F 完成交付','spar')
   }
   if(lv<MAX_LEVEL)return hunt(MAX_LEVEL)
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))
@@ -849,7 +842,7 @@ export class Journey extends Encounters {
    const next=[3,0,1,2].find(j=>(j!==3||target.boss||target.elite)&&!(p.cool[p.book[j]]>this.t))
    if(next!==undefined){
     let aim=target
-    if(p.hero===5&&(next===1||next===2)||p.hero===10&&(next===1||next===2)||p.hero===11&&next===1)aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
+    if(p.hero===5&&(next===1||next===2)||p.hero===10&&(next===1||next===2)||p.hero===11&&next===1||p.hero===13&&next===2)aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
     this.cast(p,next,at(aim))
    }
   }

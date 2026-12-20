@@ -3,8 +3,8 @@
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,skills,learned,clamp,dungeons} from './core.js'
-import {SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE} from './gear.js'
+import {heroes,learned,clamp,dungeons} from './core.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to the cap. Raise MAX_LEVEL later; the table extends itself. */
@@ -30,7 +30,7 @@ export function migrateXp(xp){
 const storyXp=[700,4000,6000,7000,8000,6000,3000]
 export const mainQuest=spec.xp.map((q,i)=>{const r=[...q];r[3]=storyXp[i];return r})
 /** What each step of the main story asks, in plain words (tracker and journal). */
-export const questLines=['熟悉战斗：到演武场试招，或去旧驿道打一场','修好逆风磨坊的三座风铃，击败铁背蟹和鸣风鹿','通关副本「棘冠兽穴」','在坠星海崖点亮星灯，击败碎晶翼兽','通关副本「倒影书库」','封住坠星海崖的两处星隙','回云冠港，装上一招外来技能并到演武场试用']
+export const questLines=['熟悉战斗：到演武场试招，或去旧驿道打一场','修好逆风磨坊的三座风铃，击败铁背蟹和鸣风鹿','通关副本「棘冠兽穴」','在坠星海崖点亮星灯，击败碎晶翼兽','通关副本「倒影书库」','封住坠星海崖的两处星隙','回云冠港，到演武场交付最后一块钟片']
 export const ranks=QUALITY
 export const rarity=QCOLOR
 export const slotNames=SLOTS
@@ -45,9 +45,12 @@ export const slots=p=>p.equip.map((uid,i)=>worn(p,i))
 export const itemLevel=t=>t.lv
 export {MAX_UP,UP_STEP,upCost,salvageDust}
 /** Vendor price of a green (tier 0) or blue (tier 1) piece at level lv. */
-export const price=(tier,lv)=>tier?[80+30*lv,4+Math.floor(lv/2)]:[20+10*lv,0]
+export function price(tier,lv){
+ const n=itemTier(lv)
+ return tier?[80+30*n,4+Math.floor(n/2)]:[20+10*n,0]
+}
 /** Whether t would be an improvement over what is worn in its slot. */
-export const better=(p,t)=>!p.equip.includes(t.uid)&&worth(p.hero,t,p.up[t.slot])>worth(p.hero,worn(p,t.slot),p.up[t.slot])+.5
+export const better=(p,t)=>!wearError(p.hero,level(p),t)&&!p.equip.includes(t.uid)&&worth(p.hero,t,p.up[t.slot])>worth(p.hero,worn(p,t.slot),p.up[t.slot])+.5
 /** Skill points: one per level from 2. Q W E reach level 10, R level 5. */
 export const SKILL_CAP=[9,9,9,4],SKILL_STEP=.08,SKILL_CD=.02
 export const pointsLeft=p=>level(p)-1-(p.pts||[]).reduce((a,b)=>a+b,0)
@@ -80,7 +83,7 @@ export const guide=[
  {id:'g1',title:'放三次技能',hunt:true,hint:'对着怪按 Q、E、R，先熟悉手感',done:p=>count(p,'casts')>=3,xp:200,gold:20},
  {id:'g2',title:'翻滚一次',hint:'按空格翻滚，翻滚时不会受伤，用来躲红色预警',done:p=>count(p,'rolls')>=1,xp:150,gold:20},
  {id:'g3',title:'打倒 10 只怪',hint:'刷怪是升级的主要方式，精英怪经验更多',done:p=>count(p,'kills')>=10,xp:400,gold:40,zone:1},
- {id:'g4',title:'找装备商人买一件装备',hint:'回云冠港，商人卖和你同等级的装备',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
+ {id:'g4',title:'找装备商人买一件装备',hint:'回云冠港，商人出售当前等级段的装备',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
  {id:'g5',title:'换上新装备',hint:'按 B 打开背包，点一下装备就能换上',done:p=>count(p,'equips')>=1,xp:150,gold:30},
  {id:'g6',title:'在铸匠铺强化一次',hint:'强化留在装备栏上，以后换装备也不会丢',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
  {id:'g7',title:'刷怪升到 5 级',hunt:true,hint:'按 P 和朋友组队，一起打怪有经验加成',done:p=>level(p)>=5,xp:0,gold:60}
@@ -109,21 +112,22 @@ export function finish(p,k){
  if(p.tasks.includes(k))return false
  p.tasks.push(k);touch(p);return true
 }
-export function learn(p,id,rng=Math.random){
- if(p.learn.includes(id))return false
- const i=Number(id.at(-1))-1
- if(id==='F02'||id==='F03'){
-  p.fix[i]+=1;touch(p)
-  if(p.fix[i]<4&&rng()>=.25)return false
- }
- p.learn.push(id);touch(p)
- record(p,'学会「'+skills[id].name+'」',skills[id].enemy+' 留下的新招式，按 K 重组。',skills[id].icon)
- return true
+// Existing saves retain all previously learned abilities.
+export const studyLevel=(hero,id)=>[8,15,20][heroes[hero-1]?.electives.indexOf(id)]
+export function studied(p,id,hero=p.hero){
+ const n=studyLevel(hero,id)
+ return p.learn.includes(id)||(n!==undefined&&level(p)>=n)
+}
+export function studyHint(p,id){
+ if(!p)return '按角色定位与等级解锁'
+ if(studied(p,id))return '已解锁'
+ const n=studyLevel(p.hero,id)
+ return n?n+' 级解锁':'其他职业'
 }
 export const bagFull=p=>p.bag.filter(t=>t.page===0).length>=36
 export function addItem(p,rank,slot,set=-1,rng=Math.random,lv=MAX_LEVEL){
- const space=[36,90].findIndex((limit,j)=>p.bag.filter(t=>t.page===j).length<limit)
- const t={uid:++p.serial,...makeItem(rank,slot,lv,rng,set??-1),page:space===-1?2:space}
+ const page=bagFull(p)?2:0
+ const t={uid:++p.serial,...makeItem(rank,slot,lv,rng,set??-1,p.hero),page}
  p.bag.push(t);touch(p)
  return t
 }
@@ -150,7 +154,7 @@ export function bankAction(p,bank,c){
   if(!t)return
   if(bagFull(p))return '背包已满'
   bank.items=bank.items.filter(a=>a!==t)
-  p.bag.push({...t,uid:++p.serial,page:0})
+  p.bag.push(fitLegacy({...t,uid:++p.serial,page:0},p.hero))
   result='取出 · '+gearName(t);break
  }
  case 'bankGold':{
@@ -172,7 +176,7 @@ export function bankAction(p,bank,c){
   const picked=pickMany(bank.items,c.uids),moved=picked.slice(0,Math.max(0,36-p.bag.filter(t=>t.page===0).length))
   if(!moved.length)return picked.length?'背包已满':undefined
   bank.items=bank.items.filter(a=>!moved.includes(a))
-  for(const t of moved)p.bag.push({...t,uid:++p.serial,page:0})
+  for(const t of moved)p.bag.push(fitLegacy({...t,uid:++p.serial,page:0},p.hero))
   result='取出 '+moved.length+' 件'+(moved.length<picked.length?' · 背包已满':'');break
  }
  case 'bankDismantle':{
@@ -202,7 +206,7 @@ export function legal(p,n,ids,training=false){
  return ids.every((k,j)=>{
   if(typeof k!=='string')return false
   if(home.includes(k))return (home[3]===k)===(j===3)
-  if(!training&&!p.learn.includes(k))return false
+  if(!training&&!studied(p,k,n))return false
   return learned.some(s=>s.id===k&&(s.slot==='终极')===(j===3))
  })
 }
@@ -229,7 +233,7 @@ export function gearAction(p,c){
  let result=''
  switch(c.op){
  case 'book':
-  if(!legal(p,p.hero,c.ids))return '保留一招本职普通技能，终极技放在末格'
+  if(!legal(p,p.hero,c.ids))return '请选已解锁招式，保留本职普通技，终极技放末格'
   p.books[p.hero-1]=c.ids.slice();result='已装配新招式';break
  case 'preset':
   if(![0,1].includes(i)||level(p)<20)return '20 级后开放双预设'
@@ -241,10 +245,18 @@ export function gearAction(p,c){
   if(![0,1].includes(i))return
   let saved=p.sets[p.hero-1][i]
   if(!saved||!legal(p,p.hero,saved.ids))return
+  for(const [slot,id] of saved.equip.entries()){
+   if(!id)continue
+   const item=findItem(p,id)
+   if(!item||item.slot!==slot||item.page!==0)return '预设装备不在背包里'
+   const error=wearError(p.hero,level(p),item)
+   if(error)return error
+  }
   p.books[p.hero-1]=[...saved.ids];p.equip=[...saved.equip];result='已换上整套预设';break
  }
  case 'equip':
   if(!t||t.page===2)return
+  if(p.equip[t.slot]!==t.uid&&wearError(p.hero,level(p),t))return wearError(p.hero,level(p),t)
   p.equip[t.slot]=p.equip[t.slot]===t.uid?0:t.uid
   if(p.equip[t.slot])tally(p,'equips')
   result=p.equip[t.slot]?'已装备 '+gearName(t):'已卸下 '+gearName(t);break
@@ -344,8 +356,6 @@ export function gearAction(p,c){
  * a separate roll may add this dungeon's set piece, plus reroll stones. */
 export function settle(p,i,rng=Math.random,seconds=0){
  const d=dungeons[i],first=p.wins[i]===0,raid=i>=2,table=raid?DROPS.raid:DROPS.solo
- let ability='B0'+(i+1)
- const learnedNow=learn(p,ability,rng)
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1
  if(!q)grant(p,0,d.gold,d.dust)
  // A repeat clear below the cap is worth about two minutes of hunting.
@@ -358,7 +368,7 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const prize=addItem(p,rollRank(table,rng),Math.floor(rng()*7),-1,rng,ilv)
  const rel=rng()<SET_CHANCE[i]?addItem(p,4,SET_SLOT[i],rng()<.5?0:1,rng,ilv):null
  p.stone+=table.stone
- const gain={idx:i,first,learned:learnedNow?ability:null,xp,gold:d.gold,dust:d.dust,stone:table.stone,prize,rel,seconds:Math.round(seconds),high:true}
+ const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,prize,rel,seconds:Math.round(seconds),high:true}
  record(p,d.name+' · 第 '+p.wins[i]+' 胜',gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+'  /  '+gain.gold+' 金 · '+table.stone+' 洗炼石',gearIcon(rel||prize))
  return gain
 }

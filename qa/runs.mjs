@@ -77,9 +77,6 @@ export function play(hero,area,count=1,training=false,gear=kit){
    const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
    if(!guideStep(d)&&d.up[k]<10&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
-  if(normal&&z===8&&goal.id==='spar'&&!p.book.includes('F01')){
-   go(p,{op:'gear',action:{op:'book',ids:[p.book[0],'F01',p.book[2],p.book[3]]}})
-  }
   let way=null
   for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}
   for(let h of g.threats){

@@ -14,8 +14,8 @@ const sun=['#f95112','#ffb440','#fff5bd'], frost=['#2583f3','#73dcff','#efffff']
  lyre=['#df7226','#ffd071','#fff9d2'], blood=['#ea2a07','#ff7223','#ffeb93'],
  dawn=['#e09a12','#ffe08a','#fffbe6'], coral=['#e0507c','#ff9fc4','#e8fff9'], rose=['#c4263f','#ff8f9c','#fff0ea']
 const other={F01:frost,F02:jade,F03:luna,F04:night,B01:jade,B02:night,B03:sea,B04:blood}
-const gamut=[null,sun,frost,jade,sea,luna,night,lyre,frost,dawn,coral,rose]
-// Hero skills are keyed H01Q…H11R: the two digits pick the hero.
+const gamut=[null,sun,frost,jade,sea,luna,night,lyre,frost,dawn,coral,rose,blood,['#9260ef','#7cf7da','#efffff']]
+// Hero skills are keyed H01Q…H13R: the two digits pick the hero.
 const heroOf=k=>typeof k==='string'&&/^H\d\d/.test(k)?Number(k.slice(1,3)):0
 // Monster strikes: each kind of attack reads differently at a glance.
 const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#fff6c8'],rush:['#8a2f10','#ff8a3a','#ffe6c2'],
@@ -29,7 +29,8 @@ const lengths={
  H03Q:.65,H03W:.8,H03E:.53,H03R:.5,H04Q:.33,H04W:.78,H04E:3,H04R:1.55,
  H05Q:.62,H05W:.94,H05E:1.2,H05R:5,H06Q:.5,H06W:3,H06E:.93,H06R:6,
  H07Q:.56,H07W:3,H07E:.89,H07R:2.7,H08Q:.5,H08W:.9,H08E:1.2,H08R:4,H09Q:.5,H09W:.6,H09E:.47,H09R:1.2,
- H10Q:.56,H10W:.94,H10E:4,H10R:2.7,H11Q:.6,H11W:1.2,H11E:.64,H11R:5,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
+ H10Q:.56,H10W:.94,H10E:4,H10R:2.7,H11Q:.6,H11W:1.2,H11E:.64,H11R:5,
+ H12Q:.6,H12W:.85,H12E:.5,H12R:1,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
 }
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
@@ -591,12 +592,12 @@ function bell(g,t,P,lantern=false){
  g.restore()
 }
 
-const targeted=new Set(['H02R','H04W','H05R','H06W','H06R','H08W','H08R','H09W','H10E','F03','B04'])
+const targeted=new Set(['H13W','H13R','H02R','H04W','H05R','H06W','H06R','H08W','H08R','H09W','H10E','F03','B04'])
 const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H09R','H10W','H11W','H11R','F01'])
 function summon(g,e,P,t,k,x,y,floor,low){
  const a=PI/2-e.a,z=e.salt,id=e.key
  const atTarget=targeted.has(id)||moving.has(id),pulse=out(px(t*4))
- const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H09W'||id==='H11R'?U*3.5:id==='H10E'?U*3:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
+ const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H09W'||id==='H11R'?U*3.5:id==='H10E'||id==='H13W'?U*3:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
  const life=peak(k,.073,.87)
  if(floor){
   if(atTarget)g.translate(x,y)
@@ -609,7 +610,7 @@ function summon(g,e,P,t,k,x,y,floor,low){
    }else if(size>1)wheel(g,P,size,t*.35,8,big)
    g.restore();break
   }
-  case 'H05R':case 'H06R':case 'B04':case 'H02R':case 'F03':case 'F02':case 'H08W':case 'H08R':case 'H09W':case 'H09R':case 'H11R':
+  case 'H05R':case 'H06R':case 'B04':case 'H02R':case 'F03':case 'F02':case 'H08W':case 'H08R':case 'H09W':case 'H09R':case 'H11R':case 'H13W':case 'H13R':
    if(pulse>.01){
     fade(g,life)
     wheel(g,P,R*pulse,t*(id==='H05R'?.27:-.45),id==='H06R'?5:8)
@@ -646,6 +647,15 @@ function summon(g,e,P,t,k,x,y,floor,low){
  }
  if(atTarget)g.translate(x,y)
  switch(id){
+ case 'H13R':case 'H13W':{
+  fade(g,life)
+  for(let j=0;j<(low?5:12);j++){
+   const u=t*2+j*2.4,r=R*(.4+.6*(j%5)/4)
+   const x=r*cos(u),y=S*r*sin(u)-17+8*sin(t*5+j),w=2+2*sin(t*17+j)
+   for(const s of [-1,1])poly(g,[x,y,x+w*s,y-5,x+w*s*.9,y,x+2*s,y+2],P[j%2+1])
+  }
+  g.restore();break
+ }
  case 'H01R':if(!painted('fxwings'))dragon(g,t,k,low);break
  case 'H01W':case 'H03W':case 'F01':case 'H08E':case 'H11W':{
   fade(g,life)

@@ -1,6 +1,7 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,lerp} from '../core.js'
+import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
 import {bondsOf} from '../bonds.js'
 import {zones} from '../world.js'
@@ -201,7 +202,7 @@ export class Atlas extends Base {
   this.text('创建角色',left+37,52,20,antique,'left',serif,600,2.8)
   this.text('选择职业   ·   创建后职业不能更换',left+163,53,14,dim)
   const labelY=clamp(h*.192,145,211)
-  this.text(hero.role+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
+  this.text(hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
   this.paintedTitle(hero.name,left+72,labelY+66,65)
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
   this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)

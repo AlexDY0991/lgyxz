@@ -16,7 +16,7 @@ export function drawDemo(view,d){
  score(g,38,87,313,'#b28d5e')
  const gap=Math.min((H-283)/decks.length,69),x=40
  for(let [i,p] of decks.entries()){
-  const label=heroes[i]?.name||'传承',top=111+i*gap,sel=d.group===i
+  const label=heroes[i]?.name||'研修',top=111+i*gap,sel=d.group===i
   const on=view.action('role-'+i,label,x,top,144,gap-3,()=>other(i))
   if(on||sel)view.rect(x-32,top,190,gap-3,horiz(g,x-32,190,'#43281000','#79482188','#382f2000'))
   const size=Math.min(42,gap-7)

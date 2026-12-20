@@ -12,5 +12,5 @@ export const polar=(a,d)=>({x:Math.sin(a)*d,y:Math.cos(a)*d*S})
 export const near=(a,b,r)=>dst(a,b)<=r
 export const step=(p,a,d)=>({x:p.x+Math.sin(a)*d,y:p.y+Math.cos(a)*d*S})
 export const code=n=>String(n).padStart(2,'0')
-export const charIndex=person=>Number(person.id.slice(-1))
+export const charIndex=person=>Number(person.id.slice(1))
 export const seedRng=seed=>()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
