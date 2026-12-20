@@ -46,8 +46,48 @@ button.go,a.go{color:#f9ecd0;background:linear-gradient(#483629,#2a1c17,#4d3326)
 .handheld form{max-height:94dvh;gap:10px;padding:18px 28px}
 .handheld h2{padding-bottom:9px;font-size:21px}
 .handheld input{font-size:16px}
-.handheld #chatlog{left:calc(env(safe-area-inset-left) + 12px);bottom:8px;font-size:11px;width:150px;max-height:64px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.handheld.in-panel #chatlog{display:none}\n.handheld #chatlog{left:calc(env(safe-area-inset-left) + 12px);bottom:8px;font-size:11px;width:150px;max-height:64px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 .handheld #chatline{bottom:10px;left:25%;width:50%;font-size:16px}
+.handheld{--vh:100dvh;--top:0px;-webkit-text-size-adjust:100%}
+.handheld #veil{inset:var(--top) 0 auto;height:var(--vh);padding:6px calc(env(safe-area-inset-right) + 12px) 6px calc(env(safe-area-inset-left) + 12px);touch-action:pan-y}
+.handheld #dialog{max-height:calc(var(--vh) - 12px);width:min(580px,100%);overscroll-behavior:contain;gap:9px;scroll-padding:8px;grid-auto-rows:max-content}
+.handheld #dialog input{font-size:16px;min-height:42px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+.handheld button{min-height:40px;touch-action:manipulation}
+.handheld button.close{right:9px;top:3px;padding:0;width:46px;height:46px}
+.handheld #veil:has(.gate){background:linear-gradient(90deg,#060a1005,#060a101a 35%,#05070bc9 82%);backdrop-filter:none;justify-items:end}
+.handheld #dialog.gate{width:min(386px,53vw);margin-right:2vw;padding:18px 24px;gap:11px;border-color:#ad8952;outline-color:#645038;box-shadow:0 16px 42px #000b,inset 0 0 60px #080a0d70;background:radial-gradient(ellipse at top,#3b3228aa,transparent 68%),#101318f7}
+.gate #heading{text-align:center;letter-spacing:.18em;font-size:22px;padding-bottom:11px;border-image:linear-gradient(90deg,transparent,#b69964,transparent) 1}
+.gate #heading:before,.gate #heading:after{content:'◆';color:#bc965e;font:9px serif;margin:0 12px;vertical-align:middle}
+.gate label{display:flex;align-items:center;position:relative;color:#d7bc8f}
+.gate label span{position:absolute;left:12px;letter-spacing:.07em;pointer-events:none}
+.handheld .gate label input{background:#0a0d12cc;border-color:#594a38;height:45px;padding:0 10px 0 70px;border-radius:2px}
+.handheld .gate label input:focus{border-color:#dcb475;outline:0;box-shadow:0 0 10px #c789331c}
+.gate .gate-links{display:flex;justify-content:space-between;gap:15px}
+.gate .gate-links button{border:0;background:transparent;width:auto;min-height:34px;padding:0;font:500 14px "PingFang SC",sans-serif;color:#dfc195}
+.gate .gate-links button:only-child{margin:auto}
+.gate .rows .go{height:46px;font-size:18px;letter-spacing:.24em;background:linear-gradient(#6a462d,#3e2419 85%,#573720)}
+.gate #modal-msg{font-size:14px;text-align:center;line-height:1.35}
+.handheld #dialog:has(#friend-list),.handheld #dialog:has(#dm-log){width:min(740px,100%);padding:12px 22px;gap:7px}
+.handheld #dialog:has(#dm-log) #dm-log{height:max(84px,calc(var(--vh) - 198px))}
+.handheld #dialog #friend-list{max-height:max(84px,calc(var(--vh) - 198px));min-height:70px}
+.handheld #dialog #friend-tabs button{font-size:15px;padding:4px}
+.handheld #dialog #friend-list button{padding:5px 9px;min-height:39px}
+.handheld #dm-status{position:absolute;left:45%;top:13px;font-size:12px;max-width:43%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.handheld .compose{position:sticky;bottom:0;background:#131518}
+.handheld #chatline{bottom:auto;top:calc(var(--top) + var(--vh) - 52px);left:20%;width:60%;height:44px}
+.handheld #chatlog.open{left:20%;width:60%;bottom:auto;top:var(--top);height:calc(var(--vh) - 52px);max-height:none;font-size:14px;overflow:auto}
+.handheld.key-open #dialog.gate{width:100%;margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 104px;gap:6px 10px;padding:10px 48px 10px 14px;align-items:center}
+.handheld.key-open .gate #heading,.handheld.key-open .gate .gate-links{display:none}
+.handheld.key-open .gate #modal-msg{grid-row:2;grid-column:1/-1}
+.handheld.key-open .gate .rows{grid-column:3;grid-row:1}
+.handheld.key-open .gate .close{top:8px;right:0}
+.handheld.key-open .gate label input{padding-left:58px}
+.handheld.key-open .gate #accept{letter-spacing:0;font-size:16px;padding:4px}
+.handheld.key-open #dialog:has(.compose)>:not(.compose):not(#modal-msg):not(.close){display:none}
+.handheld.key-open #dialog:has(.compose){padding-right:52px}
+@font-face{font-family:LonggeSerif;src:url("/public/fonts/serif.woff2") format("woff2");font-display:swap;font-weight:600}
+@font-face{font-family:Cinzel;src:url("/public/fonts/cinzel.woff2") format("woff2");font-display:swap;font-weight:600}
+h2,button,a.btn,#loading h1{font-family:Cinzel,LonggeSerif,"Songti SC",serif}
 </style></head>
 <body>
 <main id="game" aria-label="龙哥英雄传">

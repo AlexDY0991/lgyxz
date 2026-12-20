@@ -1,3 +1,4 @@
+import {openArmory} from './ui/armory.js'
 import {touchHint} from './touch.js'
 import {Playbill,reels} from './playbill.js'
 import {Wire} from './wire.js'
@@ -15,6 +16,18 @@ export class Client extends Wire {
   if(this.mobile){
    this.settings.control='wasd'
    document.body.classList.add('handheld')
+   const viewport=window.visualViewport
+   const keyboard=()=>{
+    const height=viewport?.height||innerHeight,top=viewport?.offsetTop||0
+    document.body.style.setProperty('--vh',height+'px')
+    document.body.style.setProperty('--top',top+'px')
+    document.body.classList.toggle('key-open',height<innerHeight*.79)
+    const input=document.activeElement
+    if(input?.tagName==='INPUT'&&input.closest('#dialog'))input.scrollIntoView({block:'nearest'})
+   }
+   viewport?.addEventListener('resize',keyboard)
+   viewport?.addEventListener('scroll',keyboard)
+   keyboard()
   }
   this.assets=new Media()
   this.ui=new UI(this,$('ui'),this.assets)
@@ -140,9 +153,13 @@ export class Client extends Wire {
    if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode)
    else if(m.kind==='victory'){
     this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
-   }else if(m.kind==='open'&&m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
+   }else if(this.pad&&m.kind==='open'&&(m.which==='vault'||m.which==='bag')){
+    if(u.panel!=='bag')u.open('bag')
+    openArmory(u,m.which==='vault'?2:m.service==='smith'||m.service==='reforge'?3:1,undefined,m.service==='reforge'?1:0)
+   }
+   else if(m.kind==='open'&&m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
    else if(m.kind==='open')u.open(m.which)
-   else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet')}
+   else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet');else if(this.pad)openArmory(u,0)}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}
   }
   if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()

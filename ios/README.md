@@ -24,3 +24,9 @@ DEVELOPMENT_TEAM=你的团队ID npm run ios:package
 ## 本地测试
 
 `node build.mjs && npm test && npm run test:touch` 检查游戏逻辑和双指触控。浏览器测试需要 Playwright Chromium 或 Microsoft Edge。用 Xcode 打开 `ios/Longge.xcodeproj` 可调试模拟器，仅模拟器 Debug 支持启动参数 `-LocalWorld` 连接本机 43971 端口的测试服。
+
+## 字体与触控测试
+
+标题使用 Noto Serif SC 600 的中文子集（@fontsource/noto-serif-sc 5.3.2）和 Cinzel 600 拉丁字符（@fontsource/cinzel 5.3.1）。两者均按 SIL OFL 1.1 许可分发，授权文本在 `public/fonts/` 并随 HTML 打包。正文和未收录的人名使用系统字体。网页版由同源服务器提供 WOFF2，iPhone 和离线版本在构建时内嵌字体。
+
+运行 `node build.mjs && npm run test:handheld` 可在内存测试服验证 3 倍屏、登录、角色创建、组队与跨端交易。运行 `npm run test:touch` 检查双指操作、锻造、仓库及拆解。两项测试均使用独立的浏览器环境。

@@ -296,7 +296,7 @@ export class Game {
    if(p.scene.bossActive)return say(p,'首领战中不能交易')
    q.tradeAsks=(q.tradeAsks||[]).filter(v=>v.from!==p.id&&now-v.at<30)
    q.tradeAsks.push({from:p.id,name:name(p),at:now})
-   say(q,name(p)+' 想和你交易 · 点右下角的提示接受');return say(p,'已向 '+name(q)+' 发出交易请求')
+   say(q,name(p)+' 发来交易请求');return say(p,'已向 '+name(q)+' 发出交易请求')
   }
   case 'accept':{
    const ask=(p.tradeAsks||[]).find(v=>v.from===id&&now-v.at<30),q=ask&&this.people.get(id)

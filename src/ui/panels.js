@@ -1,3 +1,4 @@
+import {campMenu,travelMap,equipmentShop,settingsPage,partyPage} from './handheld.js'
 import {mobileVendor} from './mobile.js'
 import {Sheets} from './sheets.js'
 import {RankBoard} from './rankboard.js'
@@ -28,7 +29,9 @@ export class Panels extends RankBoard(Sheets) {
   this.rect(x,y,w,h,'#04050b56')
   g.globalAlpha=.62;g.drawImage(walkMask(zone.id),x,y,w,h);g.globalAlpha=1
   const active=here&&this.action('pickSpot','前往地图位置',x,y,w,h,()=>{
-   const spot={x:(this.mouse.x-x)/k,y:(this.mouse.y-y)/k}
+   const cursor=this.app.pad?this.tap:this.mouse
+   if(!cursor)return
+   const spot={x:(cursor.x-x)/k,y:(cursor.y-y)/k}
    this.close();this.app.send({op:'go',...spot})
   })
   if(here&&f.path?.length){
@@ -75,6 +78,7 @@ export class Panels extends RankBoard(Sheets) {
   sides(g,x,y,w,h)
  }
  mapPanel(){
+  if(this.app.pad)return travelMap(this,regionalList)
   const g=this.g,f=this.frame,p=this.profile,z=zones[f.zone],n=zones[this.mapAt]||z,r=regions[n.region]
   const ids=routes[n.region],index=dungeons.findIndex(q=>q.id===n.region)
   const {x,y,w,h}=this.shell('旅图',z.name+'    /    '+p.name+'  '+level(p)+' 级',1220,699)
@@ -168,13 +172,14 @@ export class Panels extends RankBoard(Sheets) {
  }
  /** Party on the left (online), dungeon call on the right. */
  partyPanel(){
+  if(this.app.pad)return partyPage(this,captions)
   const f=this.frame,p=this.profile,net=this.app.online,lead=f.party?.leader===f.id
   const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 7 人':'单人挑战 · 团队演练',1110,688)
   let a=x+35,b=x+597,l=477,group=f.prep
   this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / 7':'')
   this.divider(b-29,y+103,557)
   if(net&&!f.party&&!f.invites?.length){
-   this.para('组队后一起打怪有经验加成（每多一名同图队友 +10%，最多 +40%），也能一起进副本。',a,y+160,505,15.5,pale,25,ui,3)
+   this.para('同一地图内，每名队友提供 10% 经验加成，最高 40%。',a,y+160,505,15.5,pale,25,ui,3)
    this.button('makeParty','创建队伍',a,y+240,160,42,()=>this.app.send({op:'party',act:'create'}),true)
   }else this.friends(a,y+156,510)
   const invites=f.invites||[]
@@ -192,7 +197,7 @@ export class Panels extends RankBoard(Sheets) {
   if(net){
    const yy=y+600
    this.button('inviteName','邀请玩家',a,yy,124,41,()=>this.app.invitePlayer(),!!f.party&&lead||!f.party)
-   this.button('friendList','好友 (O)',a+134,yy,110,41,()=>{this.close();this.app.friends()})
+   this.button('friendList',this.app.pad?'好友':'好友 (O)',a+134,yy,110,41,()=>{this.close();this.app.friends()})
    if(f.party){
     if(lead&&this.partyPick&&this.partyPick!==f.id&&f.peers.some(v=>v.id===this.partyPick&&!v.bot)){
      const id=this.partyPick
@@ -305,7 +310,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('sparks','燃放  ·  75 金',x+w-213,y+434,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
  }
  merchant(){
-  if(this.app.pad&&!this.showGearShop)return mobileVendor(this)
+  if(this.app.pad)return this.showGearShop?equipmentShop(this):mobileVendor(this)
   const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备与血药',1000,630)
   this.currency(p,x+w-261,y+41)
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
@@ -450,6 +455,7 @@ export class Panels extends RankBoard(Sheets) {
   }
  }
  settings(){
+  if(this.app.pad)return settingsPage(this)
   const s=this.app.settings,{x,y,w}=this.shell('游戏设置','',790,694)
   const a=x+38,b=x+245,ww=w-282
   const opts=[
@@ -457,7 +463,6 @@ export class Panels extends RankBoard(Sheets) {
    ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
    ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶角色名'],['sound','音乐与音效']
   ]
-  if(this.app.mobile){opts.splice(0,1);opts.splice(opts.findIndex(o=>o[0]==='hints'),1)}
   for(const [j,[id,label,names=['关闭','开启'],values=[false,true]]] of opts.entries()){
    const yy=y+104+j*48
    this.text(label,a,yy+15,16.9,ivory,'left',serif,600,1)
@@ -471,6 +476,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('done','完成',x+w-209,y+610,171,45,()=>this.back(),true)
  }
  camp(){
+  if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
   const extra=net?61:0
   const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626+extra)

@@ -1,3 +1,4 @@
+import {openArmory} from './armory.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
 import {Panels} from './panels.js'
@@ -9,7 +10,7 @@ const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPan
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
- refresh(){this.areas=[];this.tip=null;this.focusId='';this.tab=false;this.app.release?.()}
+ refresh(){if(this.app.mobile)document.body.classList.toggle('in-panel',!!this.panel);this.areas=[];this.tip=null;this.focusId='';this.tab=false;this.app.release?.()}
  present(screen){
   this.screen=screen;this.panel='';this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
@@ -38,7 +39,13 @@ export class UI extends Panels {
    const trial=which==='practice',ids=trial?f.me.book:active(p)
    this.sheet={trial,ids:ids.slice(),i:0,view:ids[0]}
   }
-  if(which==='merchant')this.showGearShop=false
+  if(which==='sheet'||which==='bag'){
+   this.lookSlot=null
+   if(which==='bag')this.peek=null
+   if(this.app.pad)openArmory(this,which==='bag'?1:0)
+  }
+  if(which==='trade')this.tradeState={page:0}
+  if(which==='merchant'){this.showGearShop=false;this.shopTier=0}
   if(which==='bag'){
    const it=p.bag.find(t=>t.uid===p.equip[0])||p.bag[0]
    this.inv={uid:it?.uid,page:it?.page||0,offset:0,slot:it?.slot||0}
@@ -48,7 +55,7 @@ export class UI extends Panels {
   if(which==='map')this.mapAt=f.zone
   if(which==='ranks')this.openRanks()
   if(which==='party'){
-   this.squad=this.squad||4;this.partyPick=0
+   this.squad=this.squad||4;this.partyPick=0;this.moreLoot=false
    const r=zones[f.prep?.id||f.zone].region
    if(['S1','S2','M1','M2'].includes(r))this.partyAt=r
    else if(!this.partyAt)this.partyAt=level(p)>=20?'M1':level(p)>=15?'S2':'S1'
@@ -74,6 +81,7 @@ export class UI extends Panels {
   return true
  }
  click(x,y){
+  this.tap={x,y}
   const a=this.hit(x,y)
   if(a)return this.invoke(a)
   if(this.panel&&this.bounds){

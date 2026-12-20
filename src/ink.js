@@ -3,7 +3,7 @@ export const tau=2*Math.PI,PI=Math.PI,cos=Math.cos,sin=Math.sin
 export const px=t=>clamp(t,0,1),out=t=>1-(1-t)**3
 export const wrap=(v,m)=>(v%m+m)%m
 export const GOLD='#ffda94',FIRE='#ff853b',MINT='#87f1d2',ICE='#aee9ff',LILAC='#d0b9ff'
-export const textFace='"Songti SC","STSong","SimSun",serif',uiFace='"PingFang SC","Microsoft YaHei",system-ui,sans-serif'
+export const textFace='Cinzel,LonggeSerif,"Songti SC","STSong","SimSun",serif',uiFace='"PingFang SC","Microsoft YaHei",system-ui,sans-serif'
 const colors=new Map(),mist=[]
 export const shade=(c,a)=>c+Math.round(px(a)*255).toString(16).padStart(2,'0')
 export function makeCanvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c}

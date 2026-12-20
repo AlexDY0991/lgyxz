@@ -1,5 +1,5 @@
-import {itemTier,wearError,SETS,affixLines,REROLL_STONES,rerollGold,gearScore,scoreOf} from '../gear.js'
-import {remedy,MAX_POTIONS,POTION_CD,level,gearName,rarity,gearIcon,slots,ranks,slotNames,better,MAX_UP,upCost} from '../loot.js'
+import {itemTier} from '../gear.js'
+import {remedy,MAX_POTIONS,POTION_CD,level} from '../loot.js'
 import {layout} from '../touch.js'
 import {clamp,skills,dst} from '../core.js'
 import {zones} from '../world.js'
@@ -51,7 +51,7 @@ export function mobileHUD(v,f){
  v.text('Lv.'+p.stat.lv,l+298,43,19,gold,'right',number,600)
  health(l+98,63,203,p)
  v.text(p.hp+' / '+p.mhp,l+98,93,19,ivory,'left',number,500,.4,200,true)
- const actions=[['bag','bag','行装'],['skills','skill','招式'],['party','party','队伍'],...(a.online?[['friends','mail','好友']]:[]),['camp','gear','菜单']]
+ const actions=[['bag','bag','背包'],['skills','skill','招式'],['party','party','队伍'],...(a.online?[['friends','mail','好友']]:[]),['camp','gear','菜单']]
  for(const [i,[key,icon,label]] of actions.entries()){
   const x=r-216-(actions.length-1-i)*82,y=55
   const cb=key==='friends'?()=>a.friends():show(key)
@@ -121,73 +121,6 @@ export function mobileHUD(v,f){
   button('touch-use',label,r-463,h-306,142,64,()=>a.send({op:'use',id}),true)
  }
  if(p.hold)v.meter(w/2,h*.69,235,clamp((f.t-p.hold.start)/(p.hold.end-p.hold.start),0,1),jade,p.hold.text)
-}
-
-// Touch inventory keeps frequent actions on one page. The full warehouse
-// still handles multi-select, comparisons, locks and pending items.
-export function mobileInventory(v){
- const p=v.profile,q=v.inv,g=v.g,{x,y,w}=v.shell('行装','',1240,734)
- const a=x+40,b=x+645,end=x+w-40
- const bag=p.bag.filter(t=>t.page===0),pages=Math.max(1,Math.ceil(bag.length/18))
- q.touchPage=clamp(q.touchPage||0,0,pages-1)
- const selected=bag.find(t=>t.uid===q.uid)
- for(const [i,[label,n]] of [['洗炼石',p.stone],['强化石',p.forgeStone],['金币',p.gold],['星尘',p.dust]].entries()){
-  const xx=x+491+163*i
-  v.text(label,xx,y+41,20,antique)
-  v.text(coin(n),xx+72,y+41,22,ivory,'left',number,600,0,83)
- }
- v.divider(b-30,y+99,600)
- v.text('已装备',a,y+116,24,gold,'left',serif,600)
- v.text('评分  '+scoreOf(slots(p),p.up),a+546,y+116,22,antique,'right')
- const tile=(t,id,X,Y,size)=>{
-  if(!t){trim(g,X,Y,size,size,'#494137','#101115',5);return}
-  v.action(id,gearName(t),X-2,Y-2,size+4,size+4,()=>{q.uid=t.uid;q.slot=t.slot;q.confirm=0})
-  v.artIcon(gearIcon(t),X,Y,size,rarity[t.rank],selected===t)
-  if(selected===t)trim(g,X-2,Y-2,size+4,size+4,gold,null,5,3)
-  if(id.startsWith('item')){
-   v.text(t.lv,X+size-5,Y+size-12,20,ivory,'right',number,600,0,36,true)
-   if(p.equip.includes(t.uid))mark(g,'check',X+16,Y+size-14,22,jade,3)
-   else if(better(p,t))mark(g,'plus',X+size-14,Y+14,19,jade,3)
-  }
- }
- slots(p).forEach((t,i)=>{
-  tile(t,'worn'+i,a+i*79,y+147,70)
-  v.center('+'+p.up[i],a+i*79+35,y+237,20,gold,0,number,600)
- })
- v.text('背包   '+bag.length+' / 36',a,y+286,23,gold,'left',serif,600)
- for(let i=0;i<18;i++){
-  const t=bag[i+q.touchPage*18]
-  tile(t,'item'+t?.uid,a+i%6*93,y+316+Math.floor(i/6)*94,83)
- }
- v.button('manage','仓库与拆解',a,y+621,221,72,()=>{q.manage=true})
- v.button('prev','‹',a+258,y+621,86,72,()=>q.touchPage--,false,false,q.touchPage>0)
- v.center((q.touchPage+1)+' / '+pages,a+402,y+658,23,ivory,0,number)
- v.button('next','›',a+462,y+621,86,72,()=>q.touchPage++,false,false,q.touchPage+1<pages)
- if(!selected){v.center('选择装备',b+270,y+365,26,antique);return}
- const t=selected,s=t.slot,wear=p.equip.includes(t.uid),now=p.up[s],u=now<MAX_UP?upCost(now+1):null
- const n=REROLL_STONES[t.rank],gg=rerollGold(t),reason=wear?'':wearError(p.hero,level(p),t)
- v.artIcon(gearIcon(t),b,y+105,94,rarity[t.rank])
- v.text(gearName(t),b+118,y+129,30,rarity[t.rank],'left',serif,600,.5,301)
- v.text('评分 '+gearScore(t,now),end,y+130,22,gold,'right')
- v.text([ranks[t.rank],t.armor||slotNames[s],t.lv+' 级',wear?'已装备':'换装预览'].join('   ·   '),b+118,y+177,21,antique)
- const {fixed,extra}=affixLines(t,now,['一','二','三','四'],p.hero)
- ;[...fixed,...extra].forEach((l,i)=>v.text(l,b+i%2*273,y+233+Math.floor(i/2)*33,21,i<fixed.length?ivory:jade,'left',ui,500,0,264))
- if(t.set>=0){
-  const set=SETS[t.set]
-  v.text(set.name+'   2 件  '+set.two,b,y+366,19,gold,'left',ui,500,0,end-b)
-  v.text('4 件  '+set.four,b,y+394,18,antique,'left',ui,400,0,end-b)
- }
- line(g,[b,y+422,end,y+422],'#735f44',1.2)
- v.text(slotNames[s]+'强化   +'+now+(u?'  →  +'+(now+1):''),b,y+458,26,gold,'left',serif,600)
- v.text(u?'成功率  '+u[3]+'%':'已满级',end,y+458,24,jade,'right')
- if(u)for(const [j,[name,have]] of [['金币',p.gold],['星尘',p.dust],['强化石',p.forgeStone]].entries()){
-  if(u[j])v.text(name+' '+u[j],b+j*188,y+505,22,have<u[j]?danger:ivory)
- }
- v.text(u?.[2]?'失败消耗金币与材料，强化等级不变。':'更换装备保留强化等级。',b,y+548,20,antique)
- v.button('upgrade',u?'强化':'已满级',b,y+581,265,69,()=>v.gear({op:'upgrade',i:s,target:now+1}),true,false,!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2])
- v.button('equip',wear?'卸下':reason||'装备',end-265,y+581,265,69,()=>v.gear({op:'equip',uid:t.uid}),false,false,!reason)
- v.text('洗炼石 '+n+'    金币 '+gg,b,y+687,20,antique)
- v.button('reroll','洗炼',end-265,y+660,265,55,()=>v.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=n&&p.gold>=gg)
 }
 
 export function mobileVendor(v){

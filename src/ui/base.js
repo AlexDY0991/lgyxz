@@ -1,7 +1,7 @@
 import {clamp,link,code,lerp,seedRng,playable} from '../core.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
 export const ivory='#f4e8d0',antique='#dcc197',gold='#ecce92',dim='#ada495',dust='#8f8575',faint='#6e5a40',jade='#92cbbd',danger='#f18c71',pale='#c8c1b2'
-export const serif=textFace,ui=uiFace,latin='Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
+export const serif=textFace,ui=uiFace,latin='Cinzel,Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
 export const timer=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
 export const coin=n=>Number(n.toFixed(2)).toLocaleString('zh-CN')
 export const inBox=(p,x,y,w,h)=>p.x>=x&&p.y>=y&&p.x<=x+w&&p.y<=y+h
@@ -33,7 +33,7 @@ export class Media {
   return a?.complete&&a.naturalWidth?a:null
  }
  async start(){
-  await this.load('land15')
+  await Promise.all([this.load('land15'),...['LonggeSerif','Cinzel'].map(font=>document.fonts.load('600 24px '+font).catch(()=>[]))])
   this.load('sigil')
   for(const i of playable)this.load('face'+i)
   this.load('hero1')
@@ -134,7 +134,7 @@ export class Base {
  resize(w,h,dpr){
   this.scale=Math.min(w/1336,h/790,1.6)
   this.W=w/this.scale;this.H=h/this.scale
-  const ratio=Math.min(dpr,2,Math.sqrt(4400000/(w*h)))
+  const ratio=Math.min(dpr,this.app.mobile?3:2,Math.sqrt(4400000/(w*h)))
   this.canvas.width=Math.floor(w*ratio);this.canvas.height=Math.floor(h*ratio)
   this.g.setTransform(this.canvas.width/this.W,0,0,this.canvas.height/this.H,0,0)
  }
@@ -152,6 +152,10 @@ export class Base {
  }
  rect(x,y,w,h,c){this.g.fillStyle=c;this.g.fillRect(x,y,w,h)}
  text(str,x,y,size=16,color=ivory,align='left',font=ui,weight=400,sp=0,limit=undefined,shadow=false){
+  if(this.app.mobile){
+   if(size<22){size=Math.max(size,Math.min(22,Math.round(size*1.22)));weight=Math.max(weight,500)}
+   if(size<24&&font===serif)font=ui
+  }
   const g=this.g;g.save();g.textAlign=align;g.textBaseline='middle';g.font=weight+' '+size+'px '+font
   if(sp)g.letterSpacing=sp+'px'
   if(shadow){g.shadowColor='rgba(3,4,6,.97)';g.shadowBlur=5;g.shadowOffsetY=1}
@@ -201,7 +205,7 @@ export class Base {
    for(let i of [-1,1]){const pos=x+w/2+(w/2-12)*i;lozenge(g,pos,y+h/2,2.9,bright?ivory:antique)}
   }
   if(on&&w>90){g.globalCompositeOperation='lighter';glowAt(g,'#b27436',x+w/2,y+h,w*.48,.14,h*.65);g.globalCompositeOperation='source-over'}
-  this.center(label,x+w/2,y+h/2+.8,h>=45?19:15.6,bright||primary?ivory:antique,h>=46?1.4:.35,serif,600,w-(primary?32:13))
+  this.center(label,x+w/2,y+h/2+.8,this.app.mobile&&h>=54?25:h>=45?19:15.6,bright||primary?ivory:antique,h>=46?1.4:.35,serif,600,w-(primary?32:13))
   g.restore();return on
  }
  iconButton(id,icon,label,x,y,cb,s=36,tip=null){
@@ -246,14 +250,15 @@ export class Base {
   const life=n=>n.mode==='brief'?7.2:3.87
   this.notes=this.notes.filter(n=>this.time-n.t<life(n))
   // Keep feedback off the inventory controls and their material costs.
-  const inventory=this.panel==='bag'
-  for(const [i,n] of this.notes.slice(inventory?-1:-3).reverse().entries()){
+  const compact=this.app.pad&&(this.panel==='bag'||this.panel==='sheet')
+  const inventory=this.panel==='bag'||compact
+  for(const [i,n] of this.notes.slice(inventory||this.app.pad&&this.panel?-1:-3).reverse().entries()){
    let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
+   if(this.app.pad&&this.panel&&n.t<this.panelAt)continue
    if(inventory&&this.app.pad)size=20
-   const compact=inventory&&this.app.pad&&!this.inv.manage&&this.inv.page===0
-   const len=Math.min(compact?320:inventory?400:520,76+n.text.length*size)
-   const x=inventory?this.bounds.x+(compact?297:380):w/2
-   const y=inventory?this.bounds.y+40:h-(this.panel?68:162)-i*37-6*px(t)
+   const len=Math.min(compact?470:inventory?400:520,76+n.text.length*size)
+   const x=inventory?this.bounds.x+(compact?954:380):w/2
+   const y=inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-i*37:h-(this.panel?68:162)-i*37-6*px(t)
    g.save();g.globalAlpha=alpha
    this.rect(x-len/2-20,y-17,len+40,34,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))
    if(n.icon)this.artIcon(n.icon,x-len/2+14,y-13,26)

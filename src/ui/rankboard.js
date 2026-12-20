@@ -27,6 +27,7 @@ export const RankBoard=Base=>class extends Base {
   this.rankPage=Math.max(0,Math.min(pages-1,this.rankPage+(this.rankWheel>0?1:-1)));this.rankWheel=0
  }
  rankPanel(){
+  if(this.app.pad)return handheldRanks(this)
   const r=this.app.ranks,net=this.app.online
   const sub=!net?'联机时开放':r?.at?'前 '+TOP+' 名  ·  每 '+Math.round(r.every/60000)+' 分钟刷新  ·  '+hhmm(r.at)+' 更新，下次 '+hhmm(r.next):'正在读取…'
   const {x,y,w,h}=this.shell('排行榜',sub,1144,690),g=this.g
@@ -112,4 +113,42 @@ export const RankBoard=Base=>class extends Base {
    this.button('rnext','下一页',px+124,fy-17,72,32,()=>this.rankPage=Math.min(pages-1,this.rankPage+1),false,false,this.rankPage<pages-1)
   }
  }
+}
+
+function handheldRanks(v){
+ const {x,y}=v.shell('排行榜','',1280,748),a=x+36,b=x+494
+ const r=v.app.ranks,board=boardOf(v.rankTab),rows=r?.boards?.[board.id]||[]
+ const pages=Math.max(1,Math.ceil(rows.length/7)),party=board.dungeon!==undefined
+ v.rankPage=Math.max(0,Math.min(pages-1,v.rankPage))
+ v.askRanks()
+ if(r?.at)v.text('更新于  '+hhmm(r.at),x+278,y+42,22,antique)
+ v.divider(b-27,y+106,601)
+ BOARDS.forEach((item,i)=>{
+  const X=a+(i%2)*210,Y=y+106+Math.floor(i/2)*68
+  v.button('rank-'+item.id,item.label,X,Y,197,59,()=>{v.rankTab=item.id;v.rankPage=0},false,item===board)
+ })
+ v.text(board.label,b,y+131,27,gold,'left',serif,600)
+ const mine=r?.mine?.[board.id]
+ v.text(mine?'我的排名   '+mine.rank:'未上榜',b+746,y+131,22,antique,'right')
+ if(!rows.length)v.center(!r?'正在读取榜单':'暂无上榜记录',b+360,y+390,25,dim)
+ rows.slice(v.rankPage*7,v.rankPage*7+7).forEach((row,i)=>{
+  const Y=y+174+i*64
+  v.rect(b,Y,746,60,i%2?'#090a0e99':'#362f2661')
+  v.text(row.rank,b+29,Y+30,25,MEDAL[row.rank-1]||pale,'center',number,600)
+  const members=party?row.team:[row]
+  members.forEach((m,j)=>{
+   const X=b+70+j*68
+   v.artIcon('face'+m.hero,X,Y+2,56)
+   if(party)v.action('member'+i+'-'+j,m.name,X-3,Y,64,60,()=>v.app.send({op:'rankPeek',name:m.name}))
+  })
+  if(!party){
+   v.action('rrow'+i,row.name,b,Y,746,60,()=>v.app.send({op:'rankPeek',name:row.name}))
+   v.text(row.name,b+143,Y+30,23,ivory,'left',ui,600,0,219)
+   v.text(heroes[row.hero-1]?.name+'  ·  '+roleOf(row.hero),b+385,Y+30,21,antique,'left',ui,500,0,195)
+  }
+  v.text(board.show(row),b+732,Y+31,24,jade,'right',number,600)
+ })
+ v.button('rankPrev','上一页',b,y+648,201,66,()=>v.rankPage--,false,false,v.rankPage>0)
+ v.center((v.rankPage+1)+' / '+pages,b+372,y+680,26,ivory,0,number)
+ v.button('rankNext','下一页',b+545,y+648,201,66,()=>v.rankPage++,false,false,v.rankPage+1<pages)
 }

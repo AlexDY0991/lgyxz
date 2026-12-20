@@ -66,7 +66,7 @@ export class Atlas extends Base {
   g.restore()
  }
  homeMenu(id,label,x,y,cb,primary=false,sub=''){
-  const g=this.g,on=this.action(id,label,x-152,y-23,304,47,cb)
+  const g=this.g,on=this.action(id,label,x-152,y-(this.app.mobile?32:23),304,this.app.mobile?64:47,cb)
   const c=on?ivory:primary?gold:'#c7b99f'
   if(on||primary){
    const w=primary?298:218
@@ -80,7 +80,7 @@ export class Atlas extends Base {
     g.restore()
    }
   }
-  this.text(label,x,y,primary?25.5:on?21:20,c,'center',serif,primary?700:600,primary?5.1:4.2,254,true)
+  this.text(label,x,y,this.app.mobile?(primary?32:25):primary?25.5:on?21:20,c,'center',serif,primary?700:600,primary?5.1:4.2,254,true)
   if(sub)this.text(sub,x,y+30,13,dim,'center',ui,400,.5,300,true)
  }
  home(){
@@ -98,13 +98,14 @@ export class Atlas extends Base {
    g.restore()
   }
   this.text('第十三响',x+5,v,20,'#e0c697','center',serif,600,10,164,true)
+  if(this.app.mobile&&this.app.modal)return
   let p=y+Math.min(193,h*.227)
   const app=this.app
   if(app.net&&!app.who){
    // Served by a world host: an account comes first, then everything is online.
-   this.homeMenu('venture','登录 / 注册',x,p,()=>app.account(),true)
+   this.homeMenu('venture',app.mobile?'登录游戏':'登录 / 注册',x,p,()=>app.account(),true)
    this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
-   this.text('角色进度随账号同步',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
+   if(!app.mobile)this.text('角色进度随账号同步',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
   }else{
    this.homeMenu('venture','进入游戏',x,p,()=>app.openRoster(),true)
    if(app.net)this.homeMenu('account','账号管理',x,p+65,()=>app.account())
@@ -112,11 +113,11 @@ export class Atlas extends Base {
    const n=app.net?'':app.vault.roster().length+' / 5 个本地角色'
    this.text(app.net?'账号   '+app.who+'     ·     账号仓库共享':n,x,p+(app.net?159:109),13.6,'#bcb09a','center',ui,400,.6,420,true)
   }
-  this.iconButton('settings','gear','游戏设置',49,h-45,()=>this.open('settings'),40)
-  this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',101,h-45,()=>this.app.sound(),40)
+  this.iconButton('settings','gear','游戏设置',(this.safeL||0)+49,h-56,()=>this.open('settings'),this.app.mobile?70:40)
+  this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',(this.safeL||0)+(this.app.mobile?133:101),h-56,()=>this.app.sound(),this.app.mobile?70:40)
   if(!app.mobile)this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
-  this.text('卷一   ·   不眠之城',w-47,h-44,14,'#c8bea8','right',serif,500,3,320,true)
+  this.text('卷一   ·   不眠之城',w-47-(this.safeR||0),h-44,14,'#c8bea8','right',serif,500,3,320,true)
  }
  choose(){
   this.screen='choose';this.panel='';this.select=this.select||1

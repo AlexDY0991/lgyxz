@@ -17,7 +17,8 @@
     "review:check": "node tools/sync-review.mjs --check",
     "test:demo": "node qa/demo.mjs",
     "test:touch": "node qa/touch.mjs",
-    "ios:package": "bash ios/package.sh"
+    "ios:package": "bash ios/package.sh",
+    "test:handheld": "node qa/handheld.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

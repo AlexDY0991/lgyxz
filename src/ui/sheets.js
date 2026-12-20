@@ -1,4 +1,5 @@
-import {mobileInventory} from './mobile.js'
+import {skillPage} from './handheld.js'
+import {drawArmory,tradePage} from './armory.js'
 import {HUD} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
@@ -189,7 +190,7 @@ export class Sheets extends HUD {
   })
  }
  inventory(){
-  if(this.app.pad&&!this.inv.manage&&this.inv.page===0)return mobileInventory(this)
+  if(this.app.pad)return drawArmory(this)
   const p=this.profile,me=this.frame.me,h=heroes[p.hero-1]
   const {x,y,w}=this.shell('行装','',1144,681)
   const g=this.g,q=this.inv
@@ -332,7 +333,9 @@ export class Sheets extends HUD {
 
 
  /** C: portrait, worn gear and every stat; also shows another player. */
+ attributeRows(st){return statRows(st)}
  characterSheet(){
+  if(this.app.pad)return drawArmory(this)
   const peek=this.peek,p=peek||this.profile,h=heroes[p.hero-1],st=stats(p),g=this.g
   const {x,y,w}=this.shell(peek?'查看装备':'角色',peek?.name||'',1120,690)
   const ax=x+33,bx=x+372,cx=x+748,keys=spellButtons(this.app.settings.control)
@@ -360,7 +363,7 @@ export class Sheets extends HUD {
   this.text('装备评分  '+scoreOf(slots(p),p.up),bx+330,y+117,15.5,gold,'right',number,600,.3)
   for(let i=0;i<7;i++){
    const b=worn(p,i),yy=y+150+i*62
-   const on=this.action('look'+i,slotNames[i],bx,yy,330,56,null,iTip(p,b,keys,!peek),false)
+   const on=this.action('look'+i,slotNames[i],bx,yy,330,56,()=>this.lookSlot=this.lookSlot===i?null:i,this.lookSlot===i?null:iTip(p,b,keys,!peek),!!b)
    if(on)this.rect(bx,yy,330,56,horiz(g,bx,330,'#68513342','#16151211'))
    if(b){this.artIcon(gearIcon(b),bx+2,yy+3,50,rarity[b.rank],on);this.text(b.lv+'',bx+46,yy+49,11,ivory,'right',number,600)}
    else{trim(g,bx+2,yy+3,50,50,'#594b3a','#151418',4)}
@@ -375,7 +378,13 @@ export class Sheets extends HUD {
    this.text((n>=2?'✓ ':'')+'2 件 '+q.two+'   '+(n>=4?'✓ ':'')+'4 件 特效',bx+120,yy,13,n>=2?jade:dim,'left',ui,400,0,210)
   }
   if(!sets.length)this.text('未激活套装',bx,y+604,13.4,faint)
-  // Every stat, hover for where it comes from.
+  const selected=this.lookSlot!=null&&worn(p,this.lookSlot)
+  if(selected){
+   this.itemCard(p,selected,cx,y)
+   this.button('returnStats','返回属性',cx,y+546,155,51,()=>this.lookSlot=null)
+   if(!peek)this.button('viewBag','前往行装',cx+168,y+546,171,51,()=>{this.open('bag');this.inv.uid=selected.uid},true)
+   return
+  }
   this.heading('属性',cx,y+117,338,'')
   for(let [i,[k,v,id,src,off,use]] of statRows(st).entries()){
    const yy=y+157+i*25.4
@@ -390,6 +399,7 @@ export class Sheets extends HUD {
  tradePanel(){
   const f=this.frame,tr=f.trade,p=this.profile,g=this.g
   if(!tr){this.close();return}
+  if(this.app.pad)return tradePage(this,tr)
   const {x,y,w}=this.shell('交易','交易对象   '+tr.other.name,1120,690)
   const ax=x+33,bx=x+430,cx=x+790,keys=spellButtons(this.app.settings.control),send=c=>this.app.send({op:'trade',...c})
   this.divider(bx-30,y+103,560);this.divider(cx-30,y+103,560)
@@ -429,6 +439,7 @@ export class Sheets extends HUD {
   this.button('tradeCancel','取消交易',bx+384,y+560,150,44,()=>send({act:'cancel'}))
  }
  skillBook(){
+  if(this.app.pad)return skillPage(this)
   const p=this.profile,g=this.g,h=heroes[p.hero-1],me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)
   const training=q.trial,book=q.ids,has=k=>training||h.skills.some(s=>s.id===k)||studied(p,k)
   const {x,y,w}=this.shell(training?'演武场':'招式书',training?'可试用全部研修招式，离港时恢复原配装':'技能配置',1144,701)

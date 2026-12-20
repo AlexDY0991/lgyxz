@@ -364,7 +364,7 @@ export class Journey extends Encounters {
  inspect(p,b){
   if(!live(p)||!b)return
   if(b.kind==='service'){
-   p.mail.push({kind:'open',which:b.value})
+   p.mail.push({kind:'open',which:b.value,service:b.id})
    return
   }
   if(b.kind==='practice'){

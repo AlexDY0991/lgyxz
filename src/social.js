@@ -64,7 +64,7 @@ export class Social extends Door {
   document.head.append(css)
   const log=document.createElement('div');log.id='chatlog';log.hidden=true
   const line=document.createElement('input');line.id='chatline';line.maxLength=60;line.hidden=true
-  line.placeholder='说点什么，/p 开头发给队伍，Enter 发送';line.autocomplete='off'
+  line.enterKeyHint='send';line.placeholder=this.mobile?'世界聊天  ·  /p 队伍聊天':'说点什么，/p 开头发给队伍，Enter 发送';line.autocomplete='off'
   document.body.append(log,line)
   line.addEventListener('keydown',e=>{
    e.stopPropagation()
@@ -78,7 +78,7 @@ export class Social extends Door {
  }
  /** Invite any online character by name (friends can also be invited from O). */
  invitePlayer(){
-  this.dialog('邀请组队','<p>输入在线角色的名字。对方会收到邀请，60 秒内按 P 接受。</p><label>角色名<input id="invite-name" maxlength="8" autocomplete="off" spellcheck="false"></label>',()=>{
+  this.dialog('邀请组队','<p>邀请有效期 60 秒。</p><label>角色名<input id="invite-name" maxlength="8" autocomplete="off" spellcheck="false"></label>',()=>{
    const name=$('invite-name').value.trim()
    if(!name)return this.say('请输入角色名。')
    this.send({op:'party',act:'invite',name});this.closeModal()
@@ -165,7 +165,7 @@ export class Social extends Door {
   if(text)this.send({op:'chat',text,channel:party?'party':'world'})
   this.closeChat()
  }
- invited(m){this.ui.notice('「'+m.from+'」邀请你组队 · 按 P 查看')}
+ invited(m){this.ui.notice('「'+m.from+'」邀请你组队')}
  closeModal(){
   this.friendsOpen=false;clearInterval(this.friendTimer)
   this.peer=null;this.thread=[];this.pendingText=null
@@ -247,8 +247,8 @@ export class Social extends Door {
   this.peer=name;this.thread=[];this.pendingText=null
   this.dialog('私信 · '+name,
    '<p id="dm-status"></p><div id="dm-log" role="log"><p>正在读取…</p></div>'+
-   '<div class="rows compose"><input id="dm-text" maxlength="200" placeholder="输入私信，回车发送" aria-label="私信内容" autocomplete="off"></div>'+
-   '<p>仅双方可在游戏中查看，离线也能留言。服务器保存最近 100 条。</p>',
+   '<div class="rows compose"><input id="dm-text" maxlength="200" placeholder="输入私信" aria-label="私信内容" autocomplete="off"></div>'+
+   (this.mobile?'':'<p>仅双方可在游戏中查看，离线也能留言。服务器保存最近 100 条。</p>'),
    ()=>{
     const text=$('dm-text').value
     if(this.rejoining||this.ws?.readyState!==1)return this.say('网络正在重连，请稍后再发。')

@@ -52,6 +52,7 @@ export class Door {
  dialog(title,body,submit,primary='确认',cancel='返回'){
   this.modal=true;this.release()
   const f=$('dialog'),layer=$('veil')
+  f.className='';f.scrollTop=0
   layer.hidden=false
   f.innerHTML='<h2 id="heading"></h2><button type="button" class="close" id="close-modal" aria-label="关闭">×</button>'+body+'<p class="warn" id="modal-msg" role="alert"></p><div class="rows"><button type="button" id="cancel-modal"></button>'+(submit?'<button class="go" type="submit" id="accept"></button>':'')+'</div>'
   $('heading').textContent=title
@@ -60,7 +61,7 @@ export class Door {
   $('close-modal').onclick=$('cancel-modal').onclick=()=>this.closeModal()
   f.onsubmit=e=>{e.preventDefault();if(submit)submit(f)}
   layer.onpointerdown=e=>{if(e.target===layer)this.closeModal()}
-  requestAnimationFrame(()=>{(f.querySelector('input:not([type=file])')||$('accept')||$('cancel-modal'))?.focus({preventScroll:true})})
+  if(!this.mobile)requestAnimationFrame(()=>{(f.querySelector('input:not([type=file])')||$('accept')||$('cancel-modal'))?.focus({preventScroll:true})})
  }
  /** Ask for a gold amount from 1 to max; quick buttons fill common values. */
  askAmount(title,text,max,done,start=''){
@@ -95,7 +96,7 @@ export class Door {
  }
  /** Pick a class on the choose screen, then name the character here. */
  nameHero(hero){
-  this.dialog('为你的'+heroes[hero-1].name+'取名','<p>名字就是你在世界里的身份：2–8 个汉字、字母或数字，创建后不能更改。职业创建后也不能更换，想玩别的职业请再建一个角色（每个账号最多 '+MAX_HEROES+' 个，仓库互通）。</p>'+
+  this.dialog('创建角色 · '+heroes[hero-1].name,'<p>创建后无法更改角色名与职业。</p>'+
    '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
     const name=cleanHeroName($('hero-name').value)
     if(!nameRE.test(name))return this.say('名字需要 2–8 个汉字、字母或数字。')
@@ -148,6 +149,7 @@ export class Door {
  }
  account(){
   if(this.who)return this.accountMenu(this.who)
+  if(this.mobile)return this.mobileAccount('login')
   this.dialog('登录 / 注册',
    '<p>用同一个账号，换电脑、换手机都能继续同一份进度。</p>'+
    '<label>用户名<input id="acct-name" maxlength="16" autocomplete="username" spellcheck="false" placeholder="2–16 个汉字、字母或数字"></label>'+
@@ -161,6 +163,29 @@ export class Door {
   $('acct-new').onclick=()=>this.register()
   $('acct-reset').onclick=()=>this.recover()
  }
+ mobileAccount(mode,name=''){
+  const reset=mode==='recover',signup=mode==='register'
+  const label=reset?'重设密码':signup?'注册账号':'账号登录'
+  const fields=reset?
+   '<label><span>密钥</span><input id="acct-key" type="password" autocomplete="off" placeholder="恢复密钥"></label><label><span>新密码</span><input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label>':
+   '<label><span>账号</span><input id="acct-name" name="username" maxlength="16" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="'+(signup?'2–16 个汉字、字母或数字':'请输入账号')+'"></label>'+
+   '<label><span>密码</span><input id="acct-pass" name="password" type="password" maxlength="64" autocomplete="'+(signup?'new-password':'current-password')+'" placeholder="'+(signup?'至少 6 位':'请输入密码')+'"></label>'
+  this.dialog(label,fields,()=>reset?this.recover():signup?this.register():this.signIn(),reset?'重设并登录':signup?'创建账号':'登录')
+  const f=$('dialog'),inputs=f.querySelectorAll('input')
+  f.className='gate'
+  if(!reset)inputs[0].value=name
+  inputs[0].enterKeyHint='next';inputs[1].enterKeyHint='go'
+  inputs[0].onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();inputs[1].focus()}}
+  $('cancel-modal').hidden=true
+  f.insertAdjacentHTML('beforeend','<div class="gate-links">'+(signup||reset?
+   '<button type="button" id="acct-login">返回登录</button>':
+   '<button type="button" id="acct-new">注册账号</button><button type="button" id="acct-reset">忘记密码</button>')+'</div>')
+  if(signup||reset)$('acct-login').onclick=()=>this.mobileAccount('login',reset?name:inputs[0].value)
+  else{
+   $('acct-new').onclick=()=>this.mobileAccount('register',inputs[0].value)
+   $('acct-reset').onclick=()=>this.mobileAccount('recover',inputs[0].value)
+  }
+ }
  async recover(){
   const key=$('acct-key').value.trim(),next=$('acct-next').value
   if(!secretRE.test(key))return this.say('请粘贴完整的恢复密钥。')
@@ -173,7 +198,7 @@ export class Door {
   this.afterLogin('密码已重设，欢迎回来，'+r.name+'。')
  }
  fields(){return {name:$('acct-name').value.trim(),pass:$('acct-pass').value}}
- busy(on){for(const id of ['accept','acct-new','acct-reset'])if($(id))$(id).disabled=on}
+ busy(on){for(const id of ['accept','acct-new','acct-reset','acct-login'])if($(id))$(id).disabled=on}
  async register(){
   const {name,pass}=this.fields()
   if(name.length<2)return this.say('请输入用户名。')
