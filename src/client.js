@@ -16,12 +16,13 @@ export class Client extends Wire {
   if(this.mobile){
    this.settings.control='wasd'
    document.body.classList.add('handheld')
+   if(globalThis.LONGGE_MOBILE)document.body.classList.add('ios-app')
    const viewport=window.visualViewport
    const keyboard=()=>{
     const height=viewport?.height||innerHeight,top=viewport?.offsetTop||0
     document.body.style.setProperty('--vh',height+'px')
     document.body.style.setProperty('--top',top+'px')
-    document.body.classList.toggle('key-open',height<innerHeight*.79)
+    document.body.classList.toggle('key-open',height<innerHeight*.79||height<280)
     const input=document.activeElement
     if(input?.tagName==='INPUT'&&input.closest('#dialog'))input.scrollIntoView({block:'nearest'})
    }
@@ -98,6 +99,9 @@ export class Client extends Wire {
  }
  /** Drop the character being played, keeping any connection open. */
  leaveWorld(){
+  if(this.typing)this.closeChat()
+  this.partyChat=false
+  if(this.chatLog){this.chatLog=[];this.bubbles.clear();$('chatline').value='';this.renderChat()}
   if(this.friendsOpen)this.closeModal()
   this.friendData=null;this.friendAlerts=0
   this.actor=null;this.world=null;this.ui.profile=null;this.ui.frame=null;this.justJoined=null

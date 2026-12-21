@@ -33,6 +33,16 @@ say(){ printf '\n\033[1;33m==> %s\033[0m\n' "$*"; }
 [ "$(id -u)" -eq 0 ] || { echo "请用 root 运行（先执行 sudo -i）"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
 
+# 可选的单次维护参数。不写入服务配置或后续更新命令。
+level_user=${LONGGE_LEVEL_ACCOUNT:-}
+level_name=${LONGGE_LEVEL_HERO:-}
+level_target=${LONGGE_LEVEL:-}
+unset LONGGE_LEVEL_ACCOUNT LONGGE_LEVEL_HERO LONGGE_LEVEL
+if [ -n "$level_user$level_name$level_target" ]; then
+  [ -n "$level_user" ] && [ -n "$level_name" ] && [ -n "$level_target" ] && [ -s "$DATA/campaign.sqlite" ] ||
+    { echo "角色升级需要现有数据库、账号、角色名与等级。"; exit 1; }
+fi
+
 say "1/7 系统工具（只装缺少的，不升级已有软件）"
 apt-get update -qq
 apt-get install -y -qq --no-upgrade git curl ca-certificates gnupg sqlite3 xz-utils iproute2 \
@@ -166,7 +176,17 @@ chmod +x /usr/local/bin/longge-update
 
 systemctl daemon-reload
 systemctl enable -q longge
-systemctl restart longge
+if [ -n "$level_target" ]; then
+  # SIGTERM 让在线角色先存盘，避免旧存档覆盖新等级。失败也要恢复服务。
+  systemctl stop longge
+  trap 'systemctl start longge' EXIT
+  runuser -u longge -- "$NODEDIR/bin/node" "$APP/tools/deploy/raise-level.mjs" \
+    "$DATA/campaign.sqlite" "$level_user" "$level_name" "$level_target"
+  systemctl start longge
+  trap - EXIT
+else
+  systemctl restart longge
+fi
 if [ "$WEB" = caddy ]; then
   systemctl enable -q caddy
   systemctl reload caddy 2>/dev/null || systemctl restart caddy

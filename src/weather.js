@@ -529,12 +529,21 @@ export class Details {
      // Speech bubble over the speaker, fading in its last half second.
      g.save();g.globalAlpha=clamp(left/500,0,1)
      g.font='500 '+(size+1)+'px '+uiFace
-     const w=Math.min(g.measureText(bub.text).width,260)+18,bx=clamp(x,w/2+6,W-w/2-6),by=Math.max(30,y-30)
+     if(bub.font!==g.font){
+      bub.font=g.font;bub.label=bub.text
+      if(g.measureText(bub.label).width>260){
+       const chars=Array.from(bub.text)
+       while(chars.length&&g.measureText(chars.join('')+'…').width>260)chars.pop()
+       bub.label=chars.join('')+'…'
+      }
+      bub.width=g.measureText(bub.label).width+18
+     }
+     const w=bub.width,bx=clamp(x,w/2+6,W-w/2-6),by=Math.max(30,y-30)
      g.fillStyle='rgba(14,12,11,.84)';g.strokeStyle='rgba(226,196,140,.55)';g.lineWidth=1
      g.beginPath();g.roundRect(bx-w/2,by-13,w,26,7);g.fill();g.stroke()
      g.beginPath();g.moveTo(x-5,by+13);g.lineTo(x,by+19);g.lineTo(x+5,by+13);g.closePath();g.fill()
      g.fillStyle='#f4e8d2';g.textAlign='center';g.textBaseline='middle'
-     g.fillText(bub.text,bx,by+.5,260)
+     g.fillText(bub.label,bx,by+.5)
      g.restore()
     }
    }

@@ -2,6 +2,10 @@
 
 横屏，iOS 17 或更高版本。客户端资源随 App 打包，联机默认连接 https://game.pipimj.com/ 。网页版和 App 使用同一个联机账号、角色与世界。离线角色只保存在各自的设备中。
 
+## Xcode 真机运行
+
+选择 Longge 和目标 iPhone，按 ⌘R 安装启动。共享方案默认直接启动，避免调试器连接时卡在系统加载阶段。需要 Swift 断点时，进入 Product → Scheme → Edit Scheme → Run → Info，勾选 Debug executable。若旧调试停在 dyld，先用 ⌘. 停止，再从手机桌面打开游戏。无需删除 App。
+
 ## 生成测试包
 
 在装有 Xcode 的 Mac 上，使用 Node.js 22.13 或更高版本。先在 Xcode 里登录 Apple 开发者账号，确认目标 iPhone 已登记，签名证书与描述文件可用。

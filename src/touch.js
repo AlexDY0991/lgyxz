@@ -38,10 +38,12 @@ export class TouchPad{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)app.release()})
  }
  reset(){
-  this.mx=0;this.my=0;this.run=false;this.moveId=null;this.attackId=null;this.cast=null
+  this.mx=0;this.my=0;this.run=false;this.moveId=null;this.attackId=null;this.cast=null;this.chatId=null
  }
  down(id,x,y){
   const a=this.app,u=a.ui
+  // iOS allows keyboard activation from touch release, not the initial pointerdown.
+  if(u.hit(x,y)?.id==='touch-chat'){this.chatId=id;return}
   if(!u.inGame||a.frame?.me.dead||a.frame?.locked){u.click(x,y);return}
   const {stick,buttons}=layout(u)
   const i=buttons.findIndex(([cx,cy,r],j)=>(j!==6||a.frame.me.extra>0)&&Math.hypot(cx-x,cy-y)<r+6)
@@ -97,6 +99,11 @@ export class TouchPad{
  }
  up(id,x,y,cancel){
   const a=this.app
+  if(id===this.chatId){
+   this.chatId=null
+   if(!cancel&&!a.modal&&!a.typing&&a.ui.hit(x,y)?.id==='touch-chat')a.ui.click(x,y)
+   return
+  }
   if(id===this.moveId){
    this.moveId=null;this.mx=0;this.my=0;this.run=false;a.input(true)
   }
