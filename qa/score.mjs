@@ -1,6 +1,7 @@
 // Offline render: exercise the actual Web Audio graph with no device playback.
 import {launch} from './browser.mjs'
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {build} from 'esbuild'
+import {writeFileSync,mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const browser=await launch()
 try{
@@ -42,7 +43,7 @@ try{
   let raw=''
   for(let i=0;i<bytes.length;i+=16384)raw+=String.fromCharCode(...bytes.subarray(i,i+16384))
   return {themes:[...themes],meters,pcm:btoa(raw)}
- },readFileSync('src/sound.js','utf8'))
+ },(await build({entryPoints:['src/sound.js'],format:'esm',bundle:true,write:false})).outputFiles[0].text)
  console.log(result.themes,result.meters)
  assert.deepEqual(result.themes,['port','wild','depth','boss'])
  assert.ok(result.meters.every(([peak,rms])=>peak<1&&rms>.0005))

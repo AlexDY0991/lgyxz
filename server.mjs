@@ -55,6 +55,7 @@ function publicFile(req,res){
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
  else if(key==='/privacy'||key==='/privacy.html'){file=resolve(assets,'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
+ else if(/^\/public\/audio\/(?:[psm]\d|(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
  else if(/^\/public\/models\/[a-zA-Z0-9_]+\.glb$/.test(key)){file=resolve(assets,key.slice(8));mime='model/gltf-binary'}
@@ -62,7 +63,7 @@ function publicFile(req,res){
  if(!existsSync(file))return reply(404)
  const st=statSync(file),etag='"'+st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)+'"'
  res.setHeader('Content-Type',mime);res.setHeader('ETag',etag)
- res.setHeader('Cache-Control',mime==='image/webp'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
+ res.setHeader('Cache-Control',mime==='image/webp'||mime==='audio/mpeg'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
  if(req.headers['if-none-match']===etag)return reply(304)
  res.setHeader('Content-Length',st.size)
  if(req.method==='HEAD')return res.end()

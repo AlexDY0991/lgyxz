@@ -1,5 +1,6 @@
-/* All sound is synthesized at runtime. The engine stays dormant until the
- * player explicitly enables sound. No audio element, sample URL or autoplay. */
+import {Soundtrack} from './soundtrack.js'
+/* The audio graph stays dormant until the
+ * player explicitly enables sound. Synthesized effects and offline fallback. */
 // Eight-bar phrases in D. Rests leave space for player actions and chat.
 const scores={
  port:{beat:.86,bass:[0,5,7,3,5,0,-2,0],top:[19,22,24,26,22,19,17,null,15,19,22,17,14,17,12,null]},
@@ -12,13 +13,14 @@ export class Bells {
  constructor(){this.active=false;this.gates={};this.bar=0}
  enable(ok){
   this.active=ok
-  if(!ok){if(this.ctx){this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.03);this.ctx.suspend().catch(()=>{})}return}
+  if(!ok){this.tracks?.silence();if(this.ctx){this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.03);this.ctx.suspend().catch(()=>{})}return}
   try{
    if(!this.ctx){
     const c=this.ctx=new AudioContext(),master=this.master=c.createGain(),peak=c.createDynamicsCompressor()
     peak.threshold.value=-14;peak.knee.value=9;peak.ratio.value=7
     master.connect(peak);peak.connect(c.destination)
     this.bus=c.createGain();this.bus.connect(master)
+    this.tracks=new Soundtrack(c,master)
     const verb=c.createConvolver(),decay=c.createBuffer(2,c.sampleRate*2,c.sampleRate)
     for(let n=0;n<2;n++){
      let x=decay.getChannelData(n)
@@ -55,9 +57,10 @@ export class Bells {
  chime(hz,vol=.038,t=0){
   for(const [f,a] of [[1,1],[2.01,.31],[3.14,.16],[4.28,.095]])this.voice(hz*f,2.8/f**.48,a*vol,t)
  }
- cue(id,amount=1,e={}){
+ cue(id,amount=1,e={},self=false){
   if(!this.active||!this.ctx)return
   const c=this.ctx,t=c.currentTime
+  if(self&&id==='cast')this.tracks.cast(e)
   const gate=e.heavy||e.crit?id+'!':id
   if(this.gates[gate]>t)return
   this.gates[gate]=t+(id==='hit'?.066:.11)
@@ -105,14 +108,17 @@ export class Bells {
    case 'walk':v(495,.151,.072,0,'wind',190);v(103,.113,.033,0,'triangle',81);break
   }
  }
- tick(f,paused,zone){
-  if(!this.active||!this.ctx||this.ctx.state!=='running'||paused||!f?.me)return
+ tick(f,paused,zone,ui){
+  if(!this.active||!this.ctx||this.ctx.state!=='running')return
+  const recorded=ui&&this.tracks.update(ui,f,zone)
+  if(paused||!f?.me)return
   const t=this.ctx.currentTime
   if(f.me.speed>8&&!f.me.dead&&!(this.walk>t)){
    this.walk=t+Math.max(.22,Math.min(.47,21.2/f.me.speed))
    this.cue('walk',.78)
    if(f.me.kind===1||f.me.kind===11)this.voice(2020,.17,.024,.037,'wind',880)
   }
+  if(recorded)return
   const name=f.boss?'boss':f.zone===8?'port':zone?.dungeon?'depth':'wild'
   if(name!==this.theme){
    this.theme=name;this.bar=0;this.next=t
