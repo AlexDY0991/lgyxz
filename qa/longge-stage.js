@@ -1,3 +1,4 @@
+import {heroes,playable} from '../src/core.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {makeActor,setFabric} from '../src/models.js'
@@ -44,9 +45,27 @@ async function start(){
  const hero=makeActor(1)
  let actor=hero,action=0,yaw=-.22,pitch=.125,zoom=false,spin=false,paused=false,t=0,drag,settle=false
  scene.add(actor.space)
+ const roster=document.querySelector('select'),compare=document.getElementById('compare')
+ const cast=new Map([[1,hero]])
+ let id=1,slow=false
+ for(const n of playable)roster.add(new Option(heroes[n-1].name+' · '+heroes[n-1].role,n))
+ const melee=()=>[1,3,11,12].includes(id)
+ function choose(n){
+  id=n;roster.value=n
+  if(!cast.has(n))cast.set(n,makeActor(n))
+  scene.remove(actor.space);actor=cast.get(n);scene.add(actor.space)
+  compare.disabled=n!==1;compare.textContent='原模型';compare.classList.remove('on')
+  document.querySelector('h1').textContent=heroes[n-1].name
+  document.querySelector('p').textContent=n===1?'重甲　·　方天画戟':heroes[n-1].role
+  buttons[2].textContent=[1,11].includes(n)?'举盾':melee()?'格挡':'守护'
+  buttons[3].textContent=n===3?'直拳':melee()?'横扫':[2,9].includes(n)?'拉弓':'普攻'
+  buttons[4].textContent=melee()?'重击':heroes[n-1].skills[0].name
+  t=0;settle=paused
+ }
+ roster.onchange=()=>choose(+roster.value)
  function resize(){
   renderer.setSize(innerWidth,innerHeight)
-  const ratio=innerWidth/innerHeight,h=(zoom?.77:action>2?1.9:1.61)*Math.max(1,(action>2?1.18:.66)/ratio)
+  const ratio=innerWidth/innerHeight,h=(zoom?.77:action>2?1.84:1.66)*Math.max(1,(action>2?.91:.68)/ratio)
   Object.assign(camera,{left:-h*ratio,right:h*ratio,top:h,bottom:-h})
   camera.updateProjectionMatrix()
  }
@@ -59,6 +78,7 @@ async function start(){
  }
  canvas.onlostpointercapture=()=>drag=null
  const toggle=(id,cb)=>{document.getElementById(id).onclick=e=>e.target.classList.toggle('on',cb(e.target))}
+ toggle('slow',()=>slow=!slow)
  toggle('spin',()=>spin=!spin)
  toggle('pause',b=>{paused=!paused;b.textContent=paused?'继续':'暂停';return paused})
  toggle('view',b=>{zoom=!zoom;b.textContent=zoom?'全身':'近景';resize();return zoom})
@@ -70,18 +90,21 @@ async function start(){
  buttons.forEach((b,i)=>b.onclick=()=>{buttons[action].classList.remove('on');action=i;t=0;settle=paused;resize();b.classList.add('on')})
  let last=performance.now()
  function draw(now){
-  const dt=paused?0:Math.min(.06,(now-last)/1000)
+  const dt=paused?0:Math.min(.06,(now-last)/1000)*(slow?.32:1)
   last=now;t+=dt
   if(spin)yaw+=dt*.65
-  const cy=zoom?1.42:action>2?1.27:1.12
+  const cy=zoom?1.42:action>2?1.15:1.08
   camera.position.set(-6*Math.sin(yaw)*Math.cos(pitch),cy+6*Math.sin(pitch),6*Math.cos(yaw)*Math.cos(pitch))
   camera.lookAt(0,cy,0)
-  actor.pose(0,action===1?75:0,t,settle?.55:dt,['','','guard','attack','attack3'][action],action>2?Math.min(1,(t%1.9)/1.35):0)
+  const speed=action===1?75:action===5?23:action===6?(t%2.4<1.3?84:0):action===7?61:0
+  const facing=action===7?Math.PI*Math.floor(t/1.35):0
+  const move=['','','guard',melee()?'attack':'shot',melee()?'attack3':'Q','','','','R'][action]
+  actor.pose(facing,speed,t,settle?.55:dt,move,action>2?Math.min(1,(t%1.9)/1.35):0)
   settle=false
   renderer.render(scene,camera)
   requestAnimationFrame(draw)
  }
- if(location.hash==='#qa')window.stage={hero,original,set:(a,v,p,sec)=>{action=a;yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
+ if(location.hash==='#qa')window.stage={hero,original,choose,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
  draw(last)
 }
 start().catch(e=>{document.querySelector('p').textContent=e.message;console.error(e)})
