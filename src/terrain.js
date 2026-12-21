@@ -9,7 +9,7 @@ import { makeActor,setFabric } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { loadBodies } from './bodies.js'
 import { Details } from './weather.js'
-import { Fixtures } from './props.js'
+import { Fixtures,prepareTownsfolk } from './props.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
@@ -185,7 +185,7 @@ export class Theatre{
   guide.frustumCulled=false;guide.renderOrder=-10;this.scene.add(guide)
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
   this.ready=Promise.all([Promise.all(tags.map(loadT)).then(arr=>setFabric(arr)),loadBodies().catch(()=>{})])
-  this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.stop=0;this.stopFree=0;this.held=null
+  this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.shakeAt=0
   this.tiles=new Map();this.loading=0
  }
  resize(W,H,dpr=1,q='high'){
@@ -198,7 +198,10 @@ export class Theatre{
  async setZone(z,focus){
   const code0=++this.revision||1;this.revision=code0
   const art=code(z.art||z.id),[w,h]=sizeOf(z),big=w>MW||h>MH
-  const [tex]=await Promise.all([loadT(big?'map'+art:'land'+art),this.ready])
+  const ground=loadT(big?'map'+art:'land'+art)
+  const folk=prepareTownsfolk(z,focus)
+  const [tex]=await Promise.all([ground,this.ready])
+  if(folk&&code0===this.revision)await Promise.race([folk,new Promise(done=>setTimeout(done,150))])
   if(code0!==this.revision){tex.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
   this.dropTiles()
@@ -308,26 +311,18 @@ export class Theatre{
   }
   if(e.shake&&this.shake!==false)this.tremor=Math.max(this.tremor,e.shake)
   if(e.type==='hit'&&e.who!=null&&e.a!=null)this.kicks.set(e.who,{t:this.clock,a:e.a,m:e.heavy?1.6:e.crit?1.3:1})
-  // Hitstop: only for blows the local player lands, so a full party does not
-  // stutter everyone's screen. Short, capped, and never back to back.
-  if(this.me!=null&&this.shake!==false){
-   let hold=0
-   if(e.type==='hit'&&e.source===this.me)hold=e.heavy?.075:e.crit?.06:.035
-   if(e.type==='death'&&e.big)hold=.12
-   if(hold&&this.clock>=this.stopFree){
-    this.stop=Math.max(this.stop,hold);this.stopFree=this.clock+hold+.09
-    if(e.heavy||e.crit)this.tremor=Math.max(this.tremor,e.heavy?.55:.32)
-   }
+  // The target recoils independently. Never freeze a previous world frame:
+  // the camera, other actors and floor warnings must follow the live state.
+  if(this.shake!==false&&this.me!=null&&e.type==='hit'&&e.source===this.me&&
+     (e.heavy||e.crit)&&this.clock>=this.shakeAt){
+   this.shakeAt=this.clock+.16
+   this.tremor=Math.max(this.tremor,e.heavy?.55:.32)
   }
   this.detail.event(e)
  }
  draw(frame,focus,dt=1/60,snap=false){
   if(!this.zone)return
   this.me=frame.me?.id
-  // While a hitstop holds, keep showing the frame it started on and let time
-  // crawl; afterwards the live frame resumes.
-  if(this.stop>0){this.stop-=dt;frame=this.held||frame;dt*=.07}
-  else this.held=frame
   this.clock+=dt;this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap)
   let best=null,p=1e8
   for(let q of this.fires||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}

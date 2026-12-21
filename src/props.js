@@ -4,7 +4,7 @@
  */
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {S,U,link} from './core.js'
+import {S,U,link,dst} from './core.js'
 import {NPCS,NPC_HEIGHT} from './npcs.js'
 import {diffuseAccess} from './patina.js'
 
@@ -178,10 +178,25 @@ const NPC_W=384,NPC_H=576,NPC_FOOT=14,NPC_TALL=540
 const npcMaps=new Map()
 function npcMap(art){
  if(!npcMaps.has(art)){
-  const m=new T.TextureLoader().load(link(art));m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
-  npcMaps.set(art,m)
+  const entry={}
+  entry.ready=new Promise(resolve=>{
+   const m=new T.TextureLoader().load(link(art),resolve,undefined,()=>{
+    // An unavailable portrait must not prevent entry or poison future visits.
+    npcMaps.delete(art);resolve(null)
+   })
+   m.colorSpace=T.SRGBColorSpace;m.anisotropy=4
+   entry.texture=m
+  })
+  npcMaps.set(art,entry)
  }
  return npcMaps.get(art)
+}
+// Request the closest townsfolk alongside the map, before the first draw.
+// A slow sprite may finish after entry; never hold up a usable map for it.
+export function prepareTownsfolk(z,focus){
+ const folk=(z.points||[]).filter(b=>b.kind==='service'&&NPCS[b.id])
+ if(!folk.length)return null
+ return Promise.all(folk.sort((a,b)=>dst(a,focus)-dst(b,focus)).map(b=>npcMap(NPCS[b.id].art).ready))
 }
 let blob
 function shadowBlob(){
@@ -196,7 +211,7 @@ function shadowBlob(){
 /** A painted townsperson: camera-facing figure plus a soft shadow at the feet. */
 function townsfolk(art){
  const group=new T.Group()
- const material=new T.SpriteMaterial({map:npcMap(art),transparent:true,alphaTest:.06,depthWrite:false})
+ const material=new T.SpriteMaterial({map:npcMap(art).texture,transparent:true,alphaTest:.06,depthWrite:false})
  const fig=new T.Sprite(material),h=NPC_HEIGHT*NPC_H/NPC_TALL
  fig.center.set(.5,NPC_FOOT/NPC_H);fig.scale.set(h*NPC_W/NPC_H,h,1);fig.renderOrder=2
  const shade=new T.Mesh(new T.PlaneGeometry(1.25,1.25*S),new T.MeshBasicMaterial({map:shadowBlob(),transparent:true,depthWrite:false}))

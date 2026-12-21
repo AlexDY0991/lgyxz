@@ -253,7 +253,10 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,g=this.g
   const z=this.app.wantedZone
   this.rect(0,0,w,h,'#080b10')
-  this.image(z?.id===1?'waycamp':'land'+String(z?.art||z?.id||15).padStart(2,'0'),0,0,w,h)
+  // Reuse decoded art. A transient loading screen shouldn't compete with
+  // the game for a second map download or a full-size splash image.
+  const art=z?.id===1?'waycamp':'land'+String(z?.art||z?.id||15).padStart(2,'0')
+  this.image(this.media.items[art]?.naturalWidth?art:'land15',0,0,w,h)
   this.rect(0,0,w,h,vert(g,0,h,'#05080d96','#08090d65','#07090ef9'))
   const x=w*.5,y=h*.71
   this.center(z?.place||'龙哥英雄传',x,y-54,16,gold,5)
