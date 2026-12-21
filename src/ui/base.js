@@ -1,4 +1,4 @@
-import {clamp,link,code,lerp,seedRng,playable} from '../core.js'
+import {clamp,link,code,lerp,seedRng} from '../core.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
 export const ivory='#f4e8d0',antique='#dcc197',gold='#ecce92',dim='#ada495',dust='#8f8575',faint='#6e5a40',jade='#92cbbd',danger='#f18c71',pale='#c8c1b2'
 export const serif=textFace,ui=uiFace,latin='Cinzel,Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
@@ -17,27 +17,46 @@ const grd=(g,x,y,u,v,stops)=>{
 export const horiz=(g,x,w,...stops)=>grd(g,x,0,x+w,0,stops)
 export const vert=(g,y,h,...stops)=>grd(g,0,y,0,y+h,stops)
 export class Media {
- constructor(){this.items={};this.loading={};this.bad=[]}
+ constructor(){this.items={};this.loading={};this.retry=new Map();this.large=new Set()}
  load(k){
   if(this.loading[k])return this.loading[k]
-  const i=this.items[k]=new Image()
-  i.decoding='async';i.src=link(k)
-  return this.loading[k]=i.decode().then(()=>i).catch(()=>{
-   if(!i.naturalWidth)this.bad.push(k)
-   return i
+  const image=this.items[k]=new Image()
+  image.decoding='async';image.src=link(k)
+  return this.loading[k]=image.decode().catch(()=>{}).then(()=>{
+   if(image.naturalWidth){
+    this.retry.delete(k)
+    // A player may have already scrolled past this portrait before decode.
+    // Bound the UI cache even if the image is never drawn. The terrain
+    // renderer manages its own GPU textures independently.
+    if(/^(hero|land)\d+$/.test(k)&&k!=='land15'){
+     this.large.add(k)
+     if(this.large.size>4){
+      const old=this.large.values().next().value
+      this.large.delete(old);delete this.items[old];delete this.loading[old]
+     }
+    }
+   }
+   else{
+    const delay=Math.min((this.retry.get(k)?.delay||1000)*2,30000)
+    this.retry.set(k,{delay,after:Date.now()+delay})
+   }
+   return image
   })
  }
  get(k){
+  const failure=this.retry.get(k)
+  if(failure&&Date.now()>=failure.after){
+   this.retry.set(k,{...failure,after:Infinity});delete this.loading[k];delete this.items[k]
+  }
   if(!this.items[k])this.load(k)
   const a=this.items[k]
-  return a?.complete&&a.naturalWidth?a:null
+  if(!a.complete||!a.naturalWidth)return null
+  if(this.large.delete(k))this.large.add(k)
+  return a
  }
  async start(){
-  await Promise.all([this.load('land15'),...['LonggeSerif','Cinzel'].map(font=>document.fonts.load('600 24px '+font).catch(()=>[]))])
-  this.load('sigil')
-  for(const i of playable)this.load('face'+i)
-  this.load('hero1')
-  this.load('waycamp')
+  const [title]=await Promise.all([this.load('land15'),...['LonggeSerif','Cinzel'].map(font=>document.fonts.load('600 24px '+font).catch(()=>[]))])
+  if(!title.naturalWidth)throw Error('标题画面加载失败。')
  }
 }
 export function cutPath(g,x,y,w,h,k=5){

@@ -20,7 +20,7 @@ export class Door {
   this.vault=new Vault()
   this.settings=this.vault.settings;this.bells=new Bells()
   this.modal=false;this.online=false;this.latency=0;this.playTime=0
-  this.local=location.protocol==='file:'
+  this.local=location.protocol==='file:'||!!globalThis.LONGGE_OFFLINE
   // Served by a room host: everything goes through a registered account.
   this.net=!this.local&&!globalThis.CATALOG_PREVIEW
   this.who=this.vault.get('account')

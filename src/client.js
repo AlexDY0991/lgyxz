@@ -49,8 +49,10 @@ export class Client extends Wire {
  async start(){
   this.resize();this.listen()
   await this.assets.start()
-  if(this.assets.bad.length)throw Error('画面资源未能载入，请检查游戏文件。')
   this.ready=true;this.ui.present('home')
+  if(globalThis.LONGGE_MOBILE){
+   globalThis.longgeAtTitle=()=>this.ui.screen==='home'&&!this.modal&&!this.ui.panel&&!this.online
+  }
   $('loading').hidden=true
   this.startLoop()
   if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
@@ -266,6 +268,7 @@ export class Client extends Wire {
     this.paint(now,dt)
     this.bells.tick(this.frame,u.paused||!u.inGame)
     u.draw(this.clock)
+    if(globalThis.LONGGE_MOBILE&&!globalThis.LONGGE_READY)globalThis.LONGGE_READY=true
     u.canvas.style.cursor=u.moused||u.inGame&&(this.hover||this.hotPoint)?'pointer':u.inGame&&this.manual?'crosshair':'default'
    }catch(e){
     this.drawing=false;this.persist(true)

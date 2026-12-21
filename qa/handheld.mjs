@@ -5,7 +5,11 @@ const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
 const browser=await launch()
 try{
  const ctx=await browser.newContext({viewport:{width:852,height:393},deviceScaleFactor:3,isMobile:true,hasTouch:true})
- const page=await ctx.newPage(),errors=[]
+ const page=await ctx.newPage(),errors=[],assets=[]
+ page.on('request',request=>{
+  const url=new URL(request.url())
+  if(url.pathname.startsWith('/public/')||url.pathname==='/game.js')assets.push(url)
+ })
  page.on('pageerror',err=>{console.error(err);errors.push(err)})
  await page.goto(host.url+'/?qa')
  await page.waitForFunction(()=>window.qaGame?.ui.areas.some(a=>a.id==='venture'))
@@ -17,6 +21,13 @@ try{
  const shot=async name=>page.screenshot({path:'qa/cap-hand-'+name+'.jpg',quality:95})
  assert.deepEqual(await page.evaluate(()=>[qaGame.ui.canvas.width,...Array.from(document.fonts).map(f=>f.status)]),[2556,'loaded','loaded'])
  await shot('home')
+ const images=()=>assets.filter(r=>r.pathname.endsWith('.webp')).map(r=>r.pathname)
+ assert.deepEqual(images(),['/public/land15.webp'])
+ const revision=await page.locator('meta[name=longge-build]').getAttribute('content')
+ assert.equal(await page.evaluate(()=>globalThis.CHIME_BUILD),revision)
+ assert.equal(assets.find(r=>r.pathname==='/game.js').searchParams.get('v'),revision)
+ assert.ok(assets.every(r=>r.searchParams.has('v')))
+ assert.ok(!assets.some(r=>r.pathname.endsWith('.glb')))
  await tap('venture');await shot('login')
  // Keep both inputs and the primary button within a short keyboard viewport.
  await page.evaluate(()=>{document.body.style.setProperty('--vh','122px');document.body.classList.add('key-open')})
@@ -38,11 +49,22 @@ try{
  await tap('venture')
  await page.fill('#acct-name','银铃测试');await page.fill('#acct-pass','test123456');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
- await tap('venture');await tap('create');await tap('pick13');await tap('enter')
+ await tap('venture');await tap('create')
+ await page.waitForFunction(()=>qaGame.assets.get('hero1')?.naturalWidth>0)
+ const portraits=()=>images().filter(p=>/\/hero\d+\.webp$/.test(p))
+ assert.deepEqual(portraits(),['/public/hero1.webp'])
+ await tap('pick13')
+ await page.waitForFunction(()=>qaGame.assets.get('hero13')?.naturalWidth>0)
+ assert.deepEqual(portraits(),['/public/hero1.webp','/public/hero13.webp'])
+ await tap('enter')
  await page.fill('#hero-name','银铃');await page.tap('#accept')
  await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.inGame)
  await page.waitForTimeout(900)
+ assert.ok(images().includes('/public/land01.webp'))
+ assert.ok(!images().includes('/public/land02.webp'))
+ assert.ok(assets.every(r=>r.searchParams.has('v')))
+ console.log('PASS versioned requests, title only at startup, lazy portraits and current map')
  // World and party share the same composer. A narrow keyboard viewport must
  // leave the channel switch, edit field, send and close buttons reachable.
  await tap('touch-chat')
@@ -145,6 +167,14 @@ try{
  await desk.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='returnStats'))
  await desk.test('pc-detail')
  await desk.ctx.close()
+ // Rapidly skip portraits before they decode. Keep at most four large UI
+ // images even when there is no later get() call for the skipped portraits.
+ const retained=await page.evaluate(async()=>{
+  const media=qaGame.assets
+  await Promise.all([2,3,4,5,6,7].map(i=>media.load('hero'+i)))
+  return Object.keys(media.items).filter(k=>/^hero\d+$/.test(k))
+ })
+ assert.ok(retained.length>0&&retained.length<=4,retained.join(','))
  assert.equal(errors.length,0)
  console.log('PASS touch registration, creation, online entry, login, friends, party, inspection, trade, skills, 3x UI and fonts')
 }finally{await browser.close();await host.close()}

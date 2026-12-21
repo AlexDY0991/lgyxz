@@ -101,7 +101,11 @@ export class Atlas extends Base {
   if(this.app.mobile&&this.app.modal)return
   let p=y+Math.min(193,h*.227)
   const app=this.app
-  if(app.net&&!app.who){
+  if(globalThis.LONGGE_OFFLINE){
+   this.homeMenu('venture','单机游玩',x,p,()=>app.openRoster(),true)
+   this.homeMenu('retry','重新连接',x,p+66,()=>location.replace('/?longge-retry'))
+   this.text('离线角色仅保存在本机',x,p+126,21,antique,'center',ui,400,.6,420,true)
+  }else if(app.net&&!app.who){
    // Served by a world host: an account comes first, then everything is online.
    this.homeMenu('venture',app.mobile?'登录游戏':'登录 / 注册',x,p,()=>app.account(),true)
    this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
@@ -122,13 +126,11 @@ export class Atlas extends Base {
  choose(){
   this.screen='choose';this.panel='';this.select=this.select||1
   this.selectedSkill=1;this.swapTime=this.time;this.focusId=''
-  for(const i of playable)this.media.load('hero'+i)
  }
  rosterScreen(list,made){
   this.present('roster');this.rosterList=list||[]
   const i=made!==undefined?this.rosterList.findIndex(r=>r.slot===made):-1
   this.pickRow=i>=0?i:Math.min(this.pickRow||0,Math.max(0,this.rosterList.length-1))
-  for(const r of this.rosterList)this.media.load('hero'+r.hero)
  }
  /** Up to five characters per account, each with its own level and gear. */
  rosterView(){

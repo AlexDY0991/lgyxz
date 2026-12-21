@@ -21,6 +21,14 @@ final class Scene: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
     }
 
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        (window?.rootViewController as? World)?.sleepAt = Date()
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        (window?.rootViewController as? World)?.resume()
+    }
+
     func sceneWillResignActive(_ scene: UIScene) {
         (window?.rootViewController as? World)?.releaseInput()
     }
@@ -32,62 +40,202 @@ final class World: UIViewController, WKNavigationDelegate {
     override var prefersHomeIndicatorAutoHidden: Bool { true }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { [.left, .right, .bottom] }
 
+    private enum Source { case server, bundledOnline, offline }
     private var game: WKWebView!
     private var endpoint = URL(string: "https://game.pipimj.com/")!
+    private var source = Source.server
+    private var starting = false
+    private var crashes = 0
+    private var watchdog: Timer?
+    private let status = UILabel()
+    private let retry = UIButton(type: .system)
+    var sleepAt: Date?
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let config = WKWebViewConfiguration()
-        config.allowsInlineMediaPlayback = true
-        config.defaultWebpagePreferences.preferredContentMode = .mobile
-        let scripts = config.userContentController
-        scripts.addUserScript(WKUserScript(source: "window.LONGGE_MOBILE = true", injectionTime: .atDocumentStart, forMainFrameOnly: true))
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("-LocalWorld") {
             endpoint = URL(string: "http://127.0.0.1:43971/?qa")!
         }
         #endif
+        view.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.07, alpha: 1)
+        status.textColor = UIColor(red: 0.92, green: 0.82, blue: 0.65, alpha: 1)
+        status.font = .preferredFont(forTextStyle: .headline)
+        retry.setTitle("重新连接", for: .normal)
+        retry.tintColor = status.textColor
+        retry.addTarget(self, action: #selector(reconnect), for: .touchUpInside)
+        let stack = UIStackView(arrangedSubviews: [status, retry])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            retry.heightAnchor.constraint(equalToConstant: 46)
+        ])
+        boot(.server)
+    }
+
+    @objc private func reconnect() {
+        crashes = 0
+        boot(.server)
+    }
+
+    private func boot(_ next: Source) {
+        watchdog?.invalidate()
+        game?.navigationDelegate = nil
+        game?.stopLoading()
+        game?.removeFromSuperview()
+        source = next
+        starting = true
+        retry.isHidden = true
+        status.isHidden = false
+        status.text = next == .server ? "正在连接云冠港…" : "正在点亮港灯…"
+
+        // A fresh view isolates late callbacks from prior loads. The persistent
+        // website data store and the realm origin stay the same across updates.
+        let config = WKWebViewConfiguration()
+        config.allowsInlineMediaPlayback = true
+        config.defaultWebpagePreferences.preferredContentMode = .mobile
+        let flags = "window.LONGGE_MOBILE=true;window.LONGGE_OFFLINE=\(next == .offline);"
+        config.userContentController.addUserScript(WKUserScript(source: flags, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         game = WKWebView(frame: view.bounds, configuration: config)
         game.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         game.navigationDelegate = self
-        game.isOpaque = false
         game.scrollView.contentInsetAdjustmentBehavior = .never
         game.scrollView.bounces = false
         game.allowsLinkPreview = false
+        game.alpha = 0
         #if DEBUG
         game.isInspectable = true
         #endif
-        view.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.07, alpha: 1)
         view.addSubview(game)
-        boot()
-    }
-
-    private func boot() {
-        guard let file = Bundle.main.url(forResource: "World", withExtension: "html"),
-              let data = try? Data(contentsOf: file, options: .mappedIfSafe) else {
-            let label = UILabel(frame: view.bounds)
-            label.textAlignment = .center
-            label.text = "客户端资源缺失，请重新安装。"
-            label.textColor = .white
-            view.addSubview(label)
+        watchdog = Timer.scheduledTimer(withTimeInterval: next == .server ? 14 : 10, repeats: false) { [weak self] _ in
+            self?.failed()
+        }
+        if next == .server {
+            game.load(URLRequest(url: endpoint, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 9))
             return
         }
-        // A local response with the realm's origin keeps /account, /chime and storage same-origin.
-        let response = HTTPURLResponse(url: endpoint, statusCode: 200, httpVersion: "HTTP/1.1",
-                                       headerFields: ["Content-Type": "text/html; charset=utf-8"])!
+        guard let file = Bundle.main.url(forResource: "World", withExtension: "html"),
+              let data = try? Data(contentsOf: file, options: .mappedIfSafe),
+              let response = HTTPURLResponse(url: endpoint, statusCode: 200, httpVersion: nil,
+                    headerFields: ["Content-Type": "text/html; charset=utf-8"]) else {
+            showRetry()
+            return
+        }
         game.loadSimulatedRequest(URLRequest(url: endpoint), response: response, responseData: data)
+    }
+
+    private func showRetry() {
+        watchdog?.invalidate()
+        starting = false
+        game?.stopLoading()
+        game?.alpha = 0
+        status.isHidden = false
+        status.text = "游戏启动失败"
+        retry.isHidden = false
+    }
+
+    private func failed() {
+        guard starting else { return }
+        if source == .server { boot(.offline) } else { showRetry() }
+    }
+
+    private func sameOrigin(_ url: URL?) -> Bool {
+        url?.scheme == endpoint.scheme && url?.host == endpoint.host && url?.port == endpoint.port
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        let url = action.request.url
-        let same = url?.host == endpoint.host && url?.scheme == endpoint.scheme && url?.port == endpoint.port
-        decisionHandler(same && action.targetFrame?.isMainFrame == true ? .allow : .cancel)
+        guard webView === game, action.targetFrame?.isMainFrame == true,
+              let url = action.request.url, sameOrigin(url), url.path == "/" else {
+            decisionHandler(.cancel)
+            return
+        }
+        if url.query == "longge-retry" && !starting {
+            decisionHandler(.cancel)
+            reconnect()
+            return
+        }
+        decisionHandler(url.query == endpoint.query ? .allow : .cancel)
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        let response = navigationResponse.response as? HTTPURLResponse
+        let valid = webView === game && sameOrigin(response?.url) && response?.statusCode == 200 &&
+            response?.mimeType == "text/html" && navigationResponse.canShowMIMEType
+        decisionHandler(valid ? .allow : .cancel)
+        if !valid && webView === game { failed() }
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if webView === game { failed() }
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if webView === game { failed() }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        checkFirstFrame(webView)
+    }
+
+    private func checkFirstFrame(_ webView: WKWebView) {
+        guard starting, game === webView else { return }
+        // A 200 page can still be a proxy error, an old host, or a partially
+        // deployed build. Only reveal the web view after a real game frame.
+        let check = """
+        (() => {
+          const loading = document.getElementById('loading')
+          if (!loading || !document.querySelector('#game canvas#ui')) return 'invalid'
+          const version = document.querySelector('meta[name="longge-build"]')?.content
+          if (\(source == .server)) {
+            if (!version) return document.querySelector('script[src="/game.js"]') ? 'legacy' : 'invalid'
+            if (version !== window.CHIME_BUILD) return 'invalid'
+          }
+          if (loading.hidden && window.LONGGE_READY) return 'ready'
+          return document.getElementById('loadline')?.innerText.includes('失败') ? 'invalid' : 'wait'
+        })()
+        """
+        webView.evaluateJavaScript(check) { [weak self, weak webView] value, _ in
+            guard let self, let webView, self.game === webView, self.starting else { return }
+            switch value as? String {
+            case "ready":
+                self.starting = false
+                self.watchdog?.invalidate()
+                self.status.isHidden = true
+                webView.alpha = 1
+            case "legacy":
+                self.boot(.bundledOnline)
+            case "wait":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self, weak webView] in
+                    if let webView { self?.checkFirstFrame(webView) }
+                }
+            default: self.failed()
+            }
+        }
+    }
+
+    func resume() {
+        defer { sleepAt = nil }
+        guard let sleepAt, Date().timeIntervalSince(sleepAt) >= 30, !starting, retry.isHidden else { return }
+        game.evaluateJavaScript("window.longgeAtTitle?.() === true") { [weak self, weak game] result, _ in
+            guard let self, game === self.game, result as? Bool == true else { return }
+            self.reconnect()
+        }
     }
 
     func releaseInput() {
         game?.evaluateJavaScript("window.dispatchEvent(new Event('blur'))")
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { boot() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        guard webView === game else { return }
+        crashes += 1
+        if crashes > 2 { showRetry() } else { boot(crashes == 1 ? source : .offline) }
+    }
 }
