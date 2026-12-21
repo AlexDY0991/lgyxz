@@ -175,4 +175,16 @@ for(const q of [...z1.sites,...z1.points.filter(b=>b.kind==='cache')]){
  assert.ok(whelps()>w0&&m.summoned,'a hurt acolyte calls a whelp')
  console.log('Field habits: flee, step back, lunge and summon')
 }
+// Exploration labels and main quest progress must coexist on the same field.
+{
+ const e=new Game({online:true}),h=e.join(createProfile(1,false,'风铃'))
+ const before=h.scene.exploreText(h),gold=h.data.gold
+ h.data.tasks.push('bell1','bell2','bell3','iron','wind')
+ h.scene.progress(h)
+ assert.ok((h.data.quest&2)&&h.data.gold>gold,'bell quest is still rewarded')
+ const paid=h.data.gold
+ h.scene.progress(h)
+ assert.equal(h.data.gold,paid)
+ assert.equal(h.scene.exploreText(h),before)
+}
 console.log('PASS')

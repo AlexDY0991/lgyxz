@@ -394,7 +394,7 @@ export class Journey extends Encounters {
    grant(p.data,25*killXp(b.lv),gold,dust)
    record(p.data,b.name,b.value,'g16')
    this.fx('loot',b,{to:at(p),c:GOLD,r:14})
-   this.note(p,'隐藏宝箱 · '+b.name+' · '+gold+' 金 · '+dust+' 星尘   '+this.progress(p),'g15','loot')
+   this.note(p,'隐藏宝箱 · '+b.name+' · '+gold+' 金 · '+dust+' 星尘   '+this.exploreText(p),'g15','loot')
    p.mail.push({kind:'story',title:b.name,text:b.value})
    this.exploreDone(p);return
   }
@@ -472,11 +472,11 @@ export class Journey extends Encounters {
    const key='site:'+s.id
    if(d.seen.includes(key)||Math.hypot(p.x-s.x,p.y-s.y)>s.r)continue
    d.seen.push(key);grant(d,6*killXp(s.lv),4+s.lv)
-   this.note(p,'发现 · '+s.name+'   '+this.progress(p),'g16','loot')
+   this.note(p,'发现 · '+s.name+'   '+this.exploreText(p),'g16','loot')
    this.exploreDone(p)
   }
  }
- progress(p){const {got,all}=explored(this.z,p.data);return '探索 '+got+' / '+all}
+ exploreText(p){const {got,all}=explored(this.z,p.data);return '探索 '+got+' / '+all}
  exploreDone(p){
   const {got,all}=explored(this.z,p.data),key='explored'+this.z.id
   if(got<all||p.data.seen.includes(key))return
