@@ -236,10 +236,15 @@ export class Details {
   g.clearRect(0,0,w,h)
   if(!this.reduced)this.atmosphere(g,view)
   g.save();g.globalCompositeOperation='lighter'
-  for(const [x,y,r=14] of this.zone.fire||[]){
+  for(const [x,y,r=14] of view.fires||this.zone.fire||[]){
    const [u,v]=view.screen(x,y)
    if(u<-65||u>w+65||v<-60||v>h+136)continue
    glowAt(g,'#ff9735',u,v-3*s,s*r*.54,.19*sin(t*3+x)+.38)
+   if(!this.reduced&&view.quality!=='low'){
+    const pulse=.85+.11*sin(5*t+x)+.04*sin(11*t+y)
+    glowAt(g,'#ed712c',u,v+2*s,r*s*1.74,.18*pulse,r*s*.63)
+    glowAt(g,'#ffcd83',u,v-6*s,r*s*.39,.28*pulse,r*s*.64)
+   }
    const n=r>25?14:6
    for(let j=0;j<n;j++){
     const f=wrap(.4*t+j*.657+x,1),dx=Math.sin(4*f+j+x)*f*6+f*6
@@ -422,6 +427,26 @@ export class Details {
   const ash=mode===1,rain=mode===2
   g.save()
   const density=this.view.quality==='high'?this.air.length:this.view.quality==='low'?52:122
+  if(view.quality!=='low'){
+   // Light shafts drift with the canopy. Keep their contrast below telegraphs.
+   if(mode===0){
+    g.save()
+    g.globalCompositeOperation='lighter'
+    for(let i=0;i<3;i++){
+     const x=w*(.12+i*.39)+sin(t*.12+i)*w*.048-sin(view.x*.003)*w*.055
+     const y=h*(.54+.18*sin(i+1.7)),width=w*(.063+.018*i)
+     const sun=g.createLinearGradient(x,0,x-.39*y,y)
+     sun.addColorStop(0,'rgba(255,219,144,.068)')
+     sun.addColorStop(1,'rgba(230,217,169,0)')
+     poly(g,[x-width*.3,0,x+width*.4,0,x-.39*y+width,y,x-.39*y-width,y],sun)
+    }
+    g.restore()
+   }
+   const shadeEdge=g.createRadialGradient(w*.5,h*.47,h*.29,w*.5,h*.47,Math.hypot(w,h)*.57)
+   shadeEdge.addColorStop(0,'rgba(8,16,34,0)')
+   shadeEdge.addColorStop(1,ash?'rgba(37,9,7,.25)':'rgba(5,16,34,.29)')
+   g.fillStyle=shadeEdge;g.fillRect(0,0,w,h)
+  }
   // Thin moving pockets of mist. Map-anchored parallax keeps the foreground
   // separate from distant haze without stretching the landscape illustration.
   for(let i=0;i<8;i++){

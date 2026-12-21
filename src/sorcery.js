@@ -22,7 +22,7 @@ const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#f
  fan:['#5a2fd8','#b58cff','#f4e8ff'],arc:['#1d6fd6','#7fe4ff','#f0ffff'],heal:jade,slash:['#a31c10','#ff5a34','#ffe1c0']}
 function family(e){
  if(e.mob)return beasts[e.mob]||beasts.slash
- return other[e.key]||gamut[heroOf(e.key)||e.basic]||(e.c?[e.c,e.c,white]:sun)
+ return other[e.key]||gamut[heroOf(e.key)||e.basic||e.hero]||(e.c?[e.c,e.c,white]:sun)
 }
 const lengths={
  H01Q:.6,H01W:2,H01E:.64,H01R:5,H02Q:.58,H02W:1.3,H02E:.47,H02R:.93,
@@ -215,6 +215,11 @@ function slash(g,e,P,k,t,floor,low){
  shift(g,0,floor?0:-11+(jab?z%10-4:0),1,S)
  if(floor){
   const from=a-span
+  if(e.heavy&&!low){
+   const d=radius*.76,opacity=peak(k,.15,.32)
+   light(g,P[0],cos(a)*d,sin(a)*d,R*.74,.34*opacity)
+   stroke(g,R*(.74+.46*out(k)),from,2*span,R*.043,P,.59*opacity,z)
+  }
   if(!e.basic){
    const h=g.createRadialGradient(0,0,0,0,0,R)
    for(let [p,v] of [[0,0],[.36,.07],[.83,.31],[.986,.16],[1,0]])h.addColorStop(p,col(P[0],fadeout*v))
@@ -250,6 +255,16 @@ function slash(g,e,P,k,t,floor,low){
    }
   }
  }else{
+  if(!low&&e.heavy){
+   const tail=sgn*Math.min(Math.abs(len),span*.86)
+   // A broad bevel catches light, then breaks into fine tangential sparks.
+   stroke(g,radius*.948,pos-tail,tail,.21*R,P,.55,z)
+   light(g,P[1],radius*cos(pos),radius*sin(pos),R*.24,.74*(1-k))
+   for(let i=0;i<7;i++){
+    const j=z+i*13,b=pos-tail*r(j),d=radius*(1+r(j+1)*k*.39)
+    spur(g,cos(b)*d,sin(b)*d,b+sgn*1.29,R*(.07+.21*r(j+2)),.51,P[2],1-k)
+   }
+  }
   stroke(g,radius,pos-len,len,edge*R,P,1,z)
   stroke(g,radius*1.053,pos-len*.82,len*.87,R*.032,P,.72,z+1)
   stroke(g,radius*.79,pos-len*.64,len*.61,R*.063,P,.43,z+17)
@@ -876,6 +891,15 @@ function paint(g,e,vis,floor,low){
   if(!floor){
    const radius=(e.r||13)*(e.crit?1.62:1)
    g.translate(0,-12);fade(g,1-k)
+   if(!low&&(e.crit||e.heavy)){
+    const a=PI*.5-(e.a||0)
+    for(let i=0;i<8;i++){
+     const n=e.salt+i*11,b=a+(r(n)-.5)*1.95,d=radius*(.28+out(k)*(1+r(n+1)))
+     const x=d*cos(b),y=S*d*sin(b)+k*k*radius*.6
+     spur(g,x,y,b,radius*(.41-.29*k),.27+r(n+2)*.61,P[i%2+1],1-k)
+    }
+    if(k<.32)light(g,P[1],0,0,radius*1.23,.5*(1-k/.32))
+   }
    glint(g,0,0,radius*(1-.4*k),radius*.57,P,e.salt*.174)
    chips(g,e.salt,low?6:13,k,radius*1.29,P)
    g.restore()

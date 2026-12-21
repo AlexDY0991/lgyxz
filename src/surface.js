@@ -52,7 +52,9 @@ export function forgedSurface(tex){
    .replace('#include <opaque_fragment>',`
     float fres=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
     vec3 edgelight=mix(vec3(.46,.55,.62),vec3(1.1,.77,.44),.5-.5*normal.x);
-    float edge=float(normal.y>.02)*(.065+.12*steel);
+    float edge=smoothstep(-.22,.46,normal.y)*(.098+.17*steel);
+    float sheen=pow(max(0.,dot(normal,normalize(vec3(-.55,.78,.28)))),8.);
+    outgoingLight+=vec3(.19,.27,.42)*sheen*(.12+.31*steel);
     outgoingLight+=edgelight*fres*edge;
     outgoingLight*=mix(.13+.96*aoValue,1.,wisp);
     outgoingLight=outgoingLight/(1.+max(vec3(0.),outgoingLight-.48)*.49);
