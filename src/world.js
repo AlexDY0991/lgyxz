@@ -300,3 +300,7 @@ export function addLayers(base,depth=3,step=4){
  }
 }
 for(const b of [1,5])addLayers(b)
+
+/** Exploration of a big map: named places walked into and hidden caches searched. */
+export const exploreIds=z=>[...(z.sites||[]).map(s=>'site:'+s.id),...(z.points||[]).filter(b=>b.kind==='cache').map(b=>b.id)]
+export const explored=(z,d)=>{const ids=exploreIds(z);return {got:ids.filter(i=>d.seen?.includes(i)).length,all:ids.length}}

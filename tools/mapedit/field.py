@@ -153,6 +153,28 @@ points=[
  gate('sea','坠星海崖',3200,520,5),
  lore('archive','风车工的账册',2040,380,'失踪者的名字旁都画了一只鹿头。军团最后一次开拔，没有带剑，只带了三根琥珀树柱。'),
 ]
+# Hidden caches: shown only up close, searched once per character.
+cache=lambda i,n,x,y,lv,t:{**pt(i,n,x,y,'cache',t),'lv':lv}
+points+=[
+ cache('cacheLake','冰湖边的铁盒',246,667,6,'铁盒冻在冰沿上，盒盖内侧刻着一行小字：“湖底有钟声，别去数。”'),
+ cache('cacheFalls','瀑布下的石缝',1263,925,5,'石缝里塞着一卷油布，裹着几枚铜钱和半张地图。地图上的溪谷没有桥。'),
+ cache('cacheGrove','林中石圈',499,2155,3,'七块立石围成一圈，中间埋着旅人的口粮袋。袋口缝着守夜人的徽记。'),
+ cache('cacheField','风车北边的田埂',2288,128,8,'田埂下压着一只陶罐，罐里是磨坊主藏起来的工钱，还有一封没寄出的信。'),
+ cache('cacheMine','矿道深处的木箱',3550,1300,14,'木箱上写着“第七班 · 勿动”。箱里的矿灯还温着，像有人刚刚离开。'),
+ cache('cacheCanyon','峡谷尽头的枯树',3397,2220,17,'枯树的树洞里挂着一串小铃，风一吹就响。铃下压着一袋晒干的红崖砂。'),
+ cache('cacheTower','钟楼后的崖边',3531,213,20,'崖边的石缝里卡着一截钟索，索头系着守望者的铜牌：“第十三响之后，换我守。”'),
+]
+# Named places: walking into one counts toward the field's exploration.
+S=lambda i,n,x,y,r,lv:{'id':i,'name':n,'x':x,'y':y,'r':r,'lv':lv}
+sites=[
+ S('post','旧驿道',1700,2000,220,1), S('camp','守夜人营地',2150,1950,220,2), S('lean','西南林地',600,1950,300,3),
+ S('bridge','古石桥',2080,1380,160,3), S('chapel','钟铃礼拜堂',1480,1520,200,4), S('moon','月下石柱',870,1520,200,4),
+ S('hollow','古树坡',1060,1120,200,4), S('falls','溪谷瀑布',1450,800,220,5), S('lake','冰封湖',250,700,200,6),
+ S('mill','伐木场',620,560,220,6), S('logs','原木坡',560,940,160,8), S('cabin','林间木屋',1950,400,230,7),
+ S('north','北坡松林',1790,170,200,7), S('windmill','风车农庄',2420,280,220,8), S('bell','断钟遗址',2100,860,200,11),
+ S('shrine','东岸神龛',2360,1330,180,11), S('mine','废弃矿场',2950,1100,300,12), S('slag','熔渣坡',2900,1500,200,13),
+ S('canyon','东南峡谷',3150,1800,300,15), S('spires','尖石林',3150,2100,200,16), S('tower','钟楼高台',3300,480,280,19),
+]
 P=lambda i,x,y,lv,*e:({'id':i,'x':x,'y':y,'enemies':list(e)},lv)
 # A field boss: a named chief with a signature skill (see Encounters.signature).
 C=lambda i,x,y,lv,name,hp,skill,*e:({'id':i,'x':x,'y':y,'enemies':list(e),'chief':{'name':name,'hp':hp,'skill':skill}},lv)
@@ -183,7 +205,7 @@ data={'w':W,'h':H,'art':30,'spawn':[1700,2190],
  'floors':[[10,70,3590,70,3590,2390,10,2390]],
  'block':blocks,
  'fire':[[345,600,24,.45],[2150,1950,30,.5],[770,700,14,.35],[2135,335,14,.35],[3060,860,14,.4],[925,1405,12,.35]],
- 'decks':decks,
+ 'decks':decks,'sites':sites,
  'points':points,'packs':[p for p,_ in packs],'packLevels':{p['id']:lv for p,lv in packs}}
 ids=[p['id'] for p in data['packs']];assert len(ids)==len(set(ids)),ids
 json.dump(data,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))

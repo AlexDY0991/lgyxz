@@ -9,11 +9,11 @@ import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,l
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier} from '../gear.js'
 import {remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
-import {zones,nav,regions,routes,levels,bands} from '../world.js'
+import {zones,nav,regions,routes,levels,bands,explored} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
 const captions=[
- '在风铃镇的废墟中试探敌人，抵达磨坊，夺回三座风铃。',
+ '修好三座钟铃，越往东北怪物越强。地图上的问号是还没去过的地点，角落里还藏着只在近处才看得见的宝箱。',
  '近身时先把树脂留给自己。红线锁定后，带鹿王撞上树柱。',
  '辨认真身，站进发亮的倒影。使用显影墨水识别真镜。',
  '让潮线穿过自己的金钟。队友分别引开潮线，待实线出现时侧闪。',
@@ -60,6 +60,12 @@ export class Panels extends RankBoard(Sheets) {
    for(const m of f.units)if(m.foe&&!m.dead&&!m.dummy)drawPin(m,true)
   }else{
    for(let a of zone.packs)if(a.id!=='training'){dot(g,x+k*a.x,y+k*a.y,4.9,'#1c1010');dot(g,x+k*a.x,y+k*a.y,3.5,danger)}
+  }
+  // Named places: found ones are labelled, the rest wait as question marks.
+  for(const a of zone.sites||[]){
+   const xx=x+k*a.x,yy=y+k*a.y,found=this.profile.seen?.includes('site:'+a.id)
+   if(!found)dot(g,xx,yy-1,8,'#0b0a0bb0')
+   this.text(found?a.name:'?',xx,yy,found?11.5:13,found?'#eadfc8d0':'#e3cf9ee0','center',serif,700,.2,110,true)
   }
   for(let a of (here?f.points:zone.points))drawPin(a)
   if(here){
@@ -122,7 +128,8 @@ export class Panels extends RankBoard(Sheets) {
    if(n.party)this.text(this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
-   this.heading('此处可见',cx,y+331,248)
+   const ex=n.sites&&explored(n,p)
+   this.heading('此处可见',cx,y+331,248,ex?'探索 '+ex.got+' / '+ex.all:undefined)
    const pts=n.points.filter(v=>['gate','service','task','practice'].includes(v.kind))
    let yy=y+370
    for(let b of pts.slice(0,5)){

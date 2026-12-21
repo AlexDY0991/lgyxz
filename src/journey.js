@@ -3,7 +3,7 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
-import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
+import {zones,regions,routes,bands,packLevels,levels,layers,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
 import {MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
@@ -384,8 +384,19 @@ export class Journey extends Encounters {
    this.world.advance(this);return
   }
   if(b.kind==='story'){
-   if(!p.data.seen.includes(b.id)){p.data.seen.push(b.id);record(p,b.name,b.value,'g16')}
+   if(!p.data.seen.includes(b.id)){p.data.seen.push(b.id);record(p.data,b.name,b.value,'g16')}
    p.mail.push({kind:'story',title:b.name,text:b.value});return
+  }
+  if(b.kind==='cache'){
+   if(p.data.seen.includes(b.id))return this.note(p,'这里已经搜过了')
+   p.data.seen.push(b.id)
+   const gold=15+4*b.lv,dust=1+Math.floor(b.lv/5)
+   grant(p.data,25*killXp(b.lv),gold,dust)
+   record(p.data,b.name,b.value,'g16')
+   this.fx('loot',b,{to:at(p),c:GOLD,r:14})
+   this.note(p,'隐藏宝箱 · '+b.name+' · '+gold+' 金 · '+dust+' 星尘   '+this.progress(p),'g15','loot')
+   p.mail.push({kind:'story',title:b.name,text:b.value})
+   this.exploreDone(p);return
   }
   if(b.kind==='chest'){
    if(this.looters.has(p.id))return this.note(p,'箱子已空')
@@ -454,8 +465,29 @@ export class Journey extends Encounters {
   const list=allies.concat(this.visiblePoints(p))
   return list.filter(b=>dst(p,b)<=r&&(!b.spent||b.repeat)).sort((u,v)=>(v.player?55:0)-(u.player?55:0)+(v.mark>this.t?20:0)-(u.mark>this.t?20:0)+dst(p,u)-dst(p,v))[0]
  }
+ /** Walking into a named place of a big map counts toward its exploration. */
+ explore(p){
+  const d=p.data
+  for(const s of this.z.sites){
+   const key='site:'+s.id
+   if(d.seen.includes(key)||Math.hypot(p.x-s.x,p.y-s.y)>s.r)continue
+   d.seen.push(key);grant(d,6*killXp(s.lv),4+s.lv)
+   this.note(p,'发现 · '+s.name+'   '+this.progress(p),'g16','loot')
+   this.exploreDone(p)
+  }
+ }
+ progress(p){const {got,all}=explored(this.z,p.data);return '探索 '+got+' / '+all}
+ exploreDone(p){
+  const {got,all}=explored(this.z,p.data),key='explored'+this.z.id
+  if(got<all||p.data.seen.includes(key))return
+  p.data.seen.push(key);grant(p.data,0,150,8)
+  record(p.data,'踏遍'+this.z.name,'找到了全部 '+all+' 处地点与宝箱 · 150 金 · 8 星尘','g16')
+  this.note(p,'踏遍'+this.z.name+' · 150 金 · 8 星尘','g15','loot')
+ }
  visiblePoints(p){
   return this.points.filter(b=>{
+   // A hidden cache shows only up close, and stays gone once searched.
+   if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
    if(b.kind==='mechanism'&&!this.bossActive&&this.z.id!==9&&this.z.id!==12)return false
    if(b.id==='whale'&&this.bossActive)return false
@@ -910,6 +942,7 @@ export class Journey extends Encounters {
    if(q.scene!==this)continue
    if(q.dead&&this.t-q.down>7&&!this.z.dungeon)this.interact(q)
    if(!q.bot&&(this.world.frame+q.id)%15===0)this.checkGuide(q)
+   if(this.z.sites&&!q.bot&&!q.dead&&(this.world.frame+q.id)%10===0)this.explore(q)
    this.tickPlayer(q,dt)
   }
   for(let pet of this.pets)this.tickPet(pet,dt)

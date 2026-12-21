@@ -188,6 +188,7 @@ export class Encounters extends Combat {
   const harm=e.elite?.114:this.z.id===1?.038:this.z.party?.066:.054
   const distance=dst(e,target),reach=isRanged?119:e.style==='rush'?89:e.style==='fan'?58:e.style==='leap'?44:28
   const slow=e.slowUntil>this.t?1-e.slow:1
+  if(!this.z.dungeon&&this.habit(e,target,distance,harm,dt))return
   if((distance>reach||!this.grid.clear(e,target))&&(!isRanged||distance>reach+5||!this.grid.clear(e,target))){
    this.chase(e,target,(e.style==='leap'?42:e.elite?36:31)*slow,dt,11)
    return
@@ -232,6 +233,41 @@ export class Encounters extends Combat {
   }else{
    this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
   }
+ }
+ /** Open-field habits; true when the foe spent its turn on one.
+  * Beasts break off once when badly hurt and howl for the pack, ranged foes
+  * step back from a hero who closes in, soldiers lunge across a gap, and
+  * dragon acolytes call a whelp once when hurt (can be broken off). */
+ habit(e,target,d,harm,dt){
+  const t=this.t,away=()=>step(e,dir(target,e),60)
+  if(e.fleeUntil>t){this.chase(e,away(),44,dt);return true}
+  if(e.backUntil>t){this.chase(e,away(),40,dt);return true}
+  if(!e.fled&&(e.kind==='hound'||e.kind==='moss')&&e.hp<e.mhp*.25){
+   e.fled=true;e.fleeUntil=t+2;this.cancel(e)
+   this.fx('number',e,{text:'逃跑',style:'word',c:amber})
+   for(const m of this.mobs)if(m!==e&&live(m)&&!m.boss&&!m.aggro&&!m.dummy&&dst(m,e)<220)m.aggro=target.id
+   return true
+  }
+  if(['line','heal','arc'].includes(e.style)&&d<48&&!(e.kiteAt>t)){
+   e.kiteAt=t+3.5;e.backUntil=t+.8
+   this.fx('number',e,{text:'后撤',style:'word',c:blue})
+   return true
+  }
+  if(e.kind==='acolyte'&&!e.summoned&&e.hp<e.mhp*.6&&t>=e.attackAt){
+   e.summoned=true
+   this.wind(e,1.3,'召唤幼龙 · 可打断',true,[disk(e,22)],()=>this.addWave(e,['drake'],e.group),1.2)
+   return true
+  }
+  if(e.style==='slash'&&d>70&&d<170&&t>=e.attackAt&&!(e.chargeAt>t)&&this.grid.clear(e,target)){
+   e.chargeAt=t+6
+   const to=step(e,dir(e,target),Math.min(d-14,150))
+   this.wind(e,.75,'突进',false,[bar(e,to,12)],h=>{
+    const loc=at(e);this.grid.move(loc,to.x-e.x,to.y-e.y,false)
+    this.impel(e,loc,dst(e,loc),.24);this.harmful(e,h,harm*1.2,{physical:true})
+   },1.2)
+   return true
+  }
+  return false
  }
  /** A field boss's own turn; true when it used it. */
  signature(e,target){

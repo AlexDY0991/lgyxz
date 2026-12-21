@@ -4,7 +4,7 @@
 import { strict as assert } from 'node:assert'
 import { Grid } from '../src/nav.js'
 import { Game } from '../src/game.js'
-import { zones } from '../src/world.js'
+import { zones, exploreIds, explored } from '../src/world.js'
 import { createProfile } from '../src/loot.js'
 import { readProfile as loadProfile } from '../src/saves.js'
 import { seedRng, dst, sizeOf, SIGHT, WAKE } from '../src/core.js'
@@ -124,4 +124,55 @@ assert.equal(Math.min(...lv),1);assert.equal(Math.max(...lv),20)
 assert.equal(z1.packLevels.warden,20);assert.ok(z1.packs.find(q=>q.id==='warden').chief)
 for(const q of z1.packs)if(dst(q,start)<500)assert.ok(z1.packLevels[q.id]<=4,'low near the entrance: '+q.id)
 console.log('Field physics: '+Object.keys(wet).length+' water samples blocked, 2 decks walked both ways, banks stop the hero, all '+(z1.points.length+z1.packs.length)+' points reachable')
+// Exploration: every named place and hidden cache can be reached; walking in
+// finds a place once, a cache shows only up close and pays once, and finding
+// everything pays the field's reward once.
+for(const q of [...z1.sites,...z1.points.filter(b=>b.kind==='cache')]){
+ const r=f.path(start,q);assert.ok(r.length&&dst(r.at(-1),q)<(q.r??6),'route to '+q.id)
+}
+{
+ const e=new Game({rng:seedRng(5),online:true}),h=e.join(createProfile(3,false,'探路人'));e.detach(h);e.scene(1).enter(h)
+ const s=h.scene,d=h.data,all=exploreIds(z1).length
+ const step=()=>{for(let i=0;i<10;i++)e.tick()}
+ h.x=z1.spawn[0];h.y=z1.spawn[1];step()
+ assert.ok(d.seen.includes('site:post'),'the entrance is found on arrival')
+ const g0=d.gold,x0=d.xp;h.x=1450;h.y=800;step();step()
+ assert.ok(d.seen.includes('site:falls')&&d.gold>g0&&d.xp>x0,'walking in finds a place and pays')
+ const g1=d.gold;step();assert.equal(d.gold,g1,'a place pays once')
+ const box=z1.points.find(b=>b.id==='cacheFalls')
+ h.x=1450;h.y=800;assert.ok(!s.visiblePoints(h).some(b=>b.id===box.id),'a cache hides from afar')
+ h.x=box.x+30;h.y=box.y;assert.ok(s.visiblePoints(h).some(b=>b.id===box.id),'and shows up close')
+ s.inspect(h,s.point(box.id));assert.ok(d.seen.includes(box.id)&&d.gold>g1,'searching a cache pays')
+ const g2=d.gold;s.inspect(h,s.point(box.id));assert.equal(d.gold,g2,'a cache pays once')
+ assert.ok(!s.visiblePoints(h).some(b=>b.id===box.id),'and is gone once searched')
+ assert.equal(explored(z1,d).got,3)
+ for(const id of exploreIds(z1))if(!d.seen.includes(id))d.seen.push(id)
+ d.seen.splice(d.seen.indexOf('site:tower'),1)
+ const g3=d.gold;h.x=3300;h.y=480;step();step()
+ assert.ok(d.seen.includes('explored1')&&d.gold>=g3+150,'finding everything pays the field reward')
+ assert.equal(explored(z1,d).got,all)
+ assert.ok(d.journal.some(j=>j.title==='踏遍钟鸣原野'))
+ console.log('Exploration: '+z1.sites.length+' places, '+(all-z1.sites.length)+' hidden caches, all reachable and paid once')
+}
+// Field habits, each in a fresh field: a hurt wolf flees and keeps away, a
+// ranged foe steps back from a hero at its side, a soldier lunges across a
+// gap, and a hurt dragon acolyte calls a whelp.
+{
+ const fresh=kind=>{
+  const e=new Game({rng:seedRng(5),online:true}),h=e.join(createProfile(3,true,'试手'));e.detach(h);e.scene(1).enter(h)
+  const m=h.scene.mobs.find(m=>m.kind===kind);h.hp=h.mhp=1e9;h.x=m.x+30;h.y=m.y
+  const run=n=>{for(let i=0;i<n;i++)e.tick()};run(5);return {h,m,run,g:h.scene}
+ }
+ let {h,m,run,g}=fresh('hound');m.hp=m.mhp*.2;run(20)
+ assert.ok(m.fled&&dst(m,h)>45,'a hurt wolf breaks off')
+ ;({h,m,run}=fresh('bee'));h.x=m.x+25;h.y=m.y;run(15)
+ assert.ok(m.kiteAt&&dst(m,h)>40,'a needle bee steps back')
+ ;({h,m,run}=fresh('soldier'));h.x=m.x+130;h.y=m.y;m.attackAt=0;run(3)
+ assert.equal(m.cast?.name,'突进');run(25);assert.ok(dst(m,h)<60,'a soldier lunges across the gap')
+ ;({h,m,run,g}=fresh('acolyte'));m.hp=m.mhp*.5;m.attackAt=0;run(1)
+ assert.equal(m.cast?.name,'召唤幼龙 · 可打断')
+ const whelps=()=>g.mobs.filter(q=>q.kind==='drake'&&q.group===m.group&&!q.dead).length,w0=whelps();run(40)
+ assert.ok(whelps()>w0&&m.summoned,'a hurt acolyte calls a whelp')
+ console.log('Field habits: flee, step back, lunge and summon')
+}
 console.log('PASS')
