@@ -4,19 +4,26 @@
  * Simulation coordinates are projected onto the floor in projected map units.
  */
 import * as T from 'three'
-import { S, U, MW, MH, clamp, lerp, link, code } from './core.js'
+import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { loadBodies } from './bodies.js'
 import { Details } from './weather.js'
 import { Fixtures } from './props.js'
-import { Covers,coverShader } from './covers.js'
+import { Covers,coverShader,maskCanvas } from './covers.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
 const paint=`
 varying vec2 screen;
 uniform sampler2D image;
+uniform sampler2D image1;
+uniform sampler2D image2;
+uniform sampler2D image3;
+uniform sampler2D overview;
+uniform vec4 tiles;
+uniform vec4 have;
+uniform vec2 size;
 uniform sampler2D dynamics;
 uniform vec4 box;
 uniform float t;
@@ -37,9 +44,23 @@ float valueNoise(vec2 p){
  vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
  return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1)),f.x),f.y);
 }
+// A large map's plate is cut into 900 x 600 tiles. The four nearest the
+// camera are bound as image..image3 (tiles.xy is the first one's column and
+// row, tiles.zw one tile's share of the map); a tile still downloading shows
+// the whole-map overview instead. A single-plate map is one tile.
+vec3 plate(vec2 u){
+ vec2 c=clamp(floor(u/tiles.zw)-tiles.xy,0.,1.);
+ vec2 l=clamp(u/tiles.zw-tiles.xy-c,0.,1.);
+ float k=c.x+2.*c.y;
+ if(k<.5){if(have.x>.5)return texture2D(image,l).rgb;}
+ else if(k<1.5){if(have.y>.5)return texture2D(image1,l).rgb;}
+ else if(k<2.5){if(have.z>.5)return texture2D(image2,l).rgb;}
+ else if(have.w>.5)return texture2D(image3,l).rgb;
+ return texture2D(overview,u).rgb;
+}
 void main(){
  vec2 uv=box.xy+screen*box.zw;
- vec2 m=uv*vec2(900.,600.);
+ vec2 m=uv*size;
  vec2 drift=vec2(t*.34,-t*.28);
  vec3 mask=texture2D(dynamics,uv).rgb;
  float n=valueNoise(m/vec2(26.,14.)+drift*.31);
@@ -54,7 +75,7 @@ void main(){
  if(mask.g>.001){
   u.x+=mask.g*wind*(sin(t*1.12+m.y*.22)*.0006+(n-.5)*.002);
  }
- vec3 albedo=texture2D(image,u).rgb;
+ vec3 albedo=plate(u);
  float l=dot(albedo,vec3(.28,.6,.12));
  float cloud=valueNoise(m*.012+drift*.17);
  float shade=.956+.076*cloud;
@@ -89,10 +110,10 @@ function gradientTexture(){
  ctx.fillStyle=g;ctx.fillRect(0,0,96,96);return new T.CanvasTexture(c)
 }
 function dynamicTexture(z){
- const c=canvas(900);c.height=600
- let ctx=c.getContext('2d');ctx.fillStyle='black';ctx.fillRect(0,0,900,600)
+ const [w,h]=sizeOf(z),[c,ctx,k]=maskCanvas(z)
+ ctx.fillStyle='black';ctx.fillRect(0,0,w,h)
  for(const [paths,color] of [[z.brush,'#00ff00'],[z.water,'#ff0000']]){
-  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=3
+  ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=3*k
   for(const pts of paths||[]){
    ctx.beginPath()
    for(let j=0;j<pts.length;j+=2)ctx.lineTo(pts[j],pts[j+1])
@@ -120,6 +141,8 @@ function addLight(map,lit,s,arr,base){
   arr[n].set(L[0],L[1],L[2]||19,L[3]||.36)
  }
 }
+/** Tiles of a large map kept in memory at once (four in view, two ahead). */
+const KEEP=6
 const tags=['surface0','surface1','surface2','surface3']
 const clearColors={sun:[0xffe0ad,0xadc7e7,0x4d4135,2.4],sea:[0xffe5bc,0xa9cae2,0x433d39,2.4],ice:[0xdcecff,0x9cb1dd,0x504040,2.7],fire:[0xffbea1,0xdddedf,0x9a4c36,2.28]}
 export class Theatre{
@@ -146,7 +169,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,rainy:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,rainy:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -163,6 +186,7 @@ export class Theatre{
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
   this.ready=Promise.all([Promise.all(tags.map(loadT)).then(arr=>setFabric(arr)),loadBodies().catch(()=>{})])
   this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.stop=0;this.stopFree=0;this.held=null
+  this.tiles=new Map();this.loading=0
  }
  resize(W,H,dpr=1,q='high'){
   this.W=W;this.H=H;this.quality=q
@@ -173,29 +197,100 @@ export class Theatre{
  }
  async setZone(z,focus){
   const code0=++this.revision||1;this.revision=code0
-  const [tex]=await Promise.all([loadT('land'+code(z.art||z.id)),this.ready])
+  const art=code(z.art||z.id),[w,h]=sizeOf(z),big=w>MW||h>MH
+  const [tex]=await Promise.all([loadT(big?'map'+art:'land'+art),this.ready])
   if(code0!==this.revision){tex.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
-  this.u.image.value?.dispose();this.u.dynamics.value?.dispose();this.u.image.value=tex;this.u.dynamics.value=dynamicTexture(z)
-  this.back.visible=true;this.zone=z;this.cx=focus.x;this.cy=focus.y-13;this.width=this.targetWidth;this.u.dim.value=z.dim||.99
+  this.dropTiles()
+  const u=this.u
+  for(const k of ['image','overview','dynamics'])u[k].value?.dispose()
+  u.image.value=big?null:tex;u.overview.value=big?tex:null
+  u.tiles.value.set(0,0,MW/w,MH/h);u.have.value.set(big?0:1,0,0,0);u.size.value.set(w,h)
+  u.dynamics.value=dynamicTexture(z)
+  this.back.visible=true;this.zone=z;this.big=big;this.cx=focus.x;this.cy=focus.y-13;this.width=this.targetWidth;this.u.dim.value=z.dim||.99
+  if(big){
+   // Show the overview at once and fetch the tile underfoot first.
+   this.want(Math.floor(focus.x/MW),Math.floor(focus.y/MH),0)
+  }
   this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=z.mood==='fire'?1:0
   const [key,sky,earth,intensity]=clearColors[z.mood||'sun']
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth);this.rim.color.setHex(z.mood==='fire'?0xff7840:0xc7dafe)
-  addLight(z,z.fire||[],null,this.u.light.value)
+  this.fires=(z.fire||[]).slice(0,8);this.lightsAt=-1e9
+  addLight(z,this.fires,null,this.u.light.value)
   this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0
+ }
+ /** Large maps: at most KEEP tiles stay in memory; the ones the camera sees
+  * are bound to the shader, the rest are near enough to be needed soon. */
+ dropTiles(){
+  for(const t of this.tiles.values())t.tex?.dispose()
+  this.tiles.clear();this.loading=0
+  for(const k of ['image1','image2','image3'])this.u[k].value=null
+ }
+ want(col,row,d){
+  const [w,h]=sizeOf(this.zone)
+  if(col<0||row<0||col>=w/MW||row>=h/MH)return
+  const key='land'+code(this.zone.art||this.zone.id)+'_'+col+'_'+row
+  let t=this.tiles.get(key)
+  if(t){t.d=d;return}
+  if(this.loading>=2)return
+  t={key,col,row,d,tex:null};this.tiles.set(key,t);this.loading++
+  const rev=this.revision
+  loadT(key).then(tex=>{
+   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4
+   // Tiles are picked per pixel in the shader, so they go without mipmaps.
+   tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.needsUpdate=true
+   if(rev!==this.revision||this.tiles.get(key)!==t)tex.dispose();else t.tex=tex
+  },()=>{t.failed=true}).finally(()=>{if(rev===this.revision)this.loading--})
+ }
+ stream(X,Y,vw,vh){
+  const [w,h]=sizeOf(this.zone),cols=w/MW,rows=h/MH,u=this.u
+  const c0=clamp(Math.floor((X+vw/2)/MW-.5),0,Math.max(0,cols-2)),r0=clamp(Math.floor((Y+vh/2)/MH-.5),0,Math.max(0,rows-2))
+  u.tiles.value.set(c0,r0,MW/w,MH/h)
+  const cx=X+vw/2,cy=Y+vh/2,near=[]
+  for(let r=Math.floor((Y-160)/MH);r<=Math.floor((Y+vh+160)/MH);r++)for(let c=Math.floor((X-200)/MW);c<=Math.floor((X+vw+200)/MW);c++){
+   if(c<0||r<0||c>=cols||r>=rows)continue
+   near.push([c,r,Math.hypot(Math.max(0,Math.abs(cx-(c+.5)*MW)-MW/2),Math.max(0,Math.abs(cy-(r+.5)*MH)-MH/2)/S)])
+  }
+  near.sort((a,b)=>a[2]-b[2])
+  for(const [c,r,d] of near.slice(0,KEEP))this.want(c,r,d)
+  const have=[0,0,0,0]
+  for(let i=0;i<4;i++){
+   const t=this.tiles.get('land'+code(this.zone.art||this.zone.id)+'_'+(c0+i%2)+'_'+(r0+(i>>1)))
+   if(t)t.slot=this.clock
+   u[i?'image'+i:'image'].value=t?.tex||null;have[i]=t?.tex?1:0
+  }
+  u.have.value.set(...have)
+  if(this.tiles.size>KEEP){
+   const spare=[...this.tiles.values()].filter(t=>t.slot!==this.clock&&(t.tex||t.failed))
+   for(const t of spare){
+    t.d=Math.hypot(Math.max(0,Math.abs(cx-(t.col+.5)*MW)-MW/2),Math.max(0,Math.abs(cy-(t.row+.5)*MH)-MH/2)/S)
+   }
+   spare.sort((a,b)=>b.d-a.d)
+   for(const t of spare.slice(0,this.tiles.size-KEEP)){t.tex?.dispose();this.tiles.delete(t.key)}
+  }
  }
  pan(x,y,dt,dx=0,dy=0,snap=false){
   const ratio=this.H/this.W,credit=clamp(this.W/this.H,1.1,2.5)
   this.width=lerp(this.width,this.targetWidth,snap?1:1-Math.exp(-dt*9))
-  const vw=Math.min(MW,Math.min(580/ratio,Math.max(this.width*.68,this.width*Math.min(1.22,credit/1.73))))
+  const [w,h]=sizeOf(this.zone)
+  const vw=Math.min(MW,w,h/ratio,Math.min(580/ratio,Math.max(this.width*.68,this.width*Math.min(1.22,credit/1.73))))
   const vh=vw*ratio
   this.cx=lerp(this.cx,x+dx,snap?1:1-Math.exp(-dt*8.1));this.cy=lerp(this.cy,y-9+dy,snap?1:1-Math.exp(-dt*8.1))
   this.tremor*=Math.exp(-dt*14)
   this.scale=this.W/vw
-  const X=this.x=clamp(this.cx-vw/2+Math.sin(this.clock*137)*this.tremor,0,MW-vw)
-  const Y=this.y=clamp(this.cy-vh/2+Math.sin(this.clock*177)*this.tremor*.67,0,MH-vh)
+  const X=this.x=clamp(this.cx-vw/2+Math.sin(this.clock*137)*this.tremor,0,w-vw)
+  const Y=this.y=clamp(this.cy-vh/2+Math.sin(this.clock*177)*this.tremor*.67,0,h-vh)
   const a=(X+vw/2)/U,b=(Y+vh/2)/(S*U)
-  this.u.box.value.set(X/MW,Y/MH,vw/MW,vh/MH)
+  this.u.box.value.set(X/w,Y/h,vw/w,vh/h)
+  if(this.big)this.stream(X,Y,vw,vh)
+  // The shadow catcher is a fixed square; on a large map it follows the view.
+  this.ground.position.x=a;this.ground.position.z=b
+  if(this.zone.fire?.length>8&&this.clock-this.lightsAt>.5){
+   // Only eight fires can glow at once: the ones nearest the view.
+   this.lightsAt=this.clock
+   this.fires=this.zone.fire.map(q=>[q,(q[0]-X-vw/2)**2+((q[1]-Y-vh/2)/S)**2]).sort((p,q)=>p[1]-q[1]).slice(0,8).map(p=>p[0])
+   addLight(this.zone,this.fires,null,this.u.light.value)
+  }
   const camera=this.cam
   camera.left=-vw/(2*U);camera.right=-camera.left;camera.top=vh/(2*U);camera.bottom=-camera.top;camera.updateProjectionMatrix()
   camera.position.set(a,S*62,b+Math.sqrt(1-S*S)*62);camera.lookAt(a,0,b)
@@ -233,7 +328,7 @@ export class Theatre{
   else this.held=frame
   this.clock+=dt;this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap)
   let best=null,p=1e8
-  for(let q of this.zone.fire||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}
+  for(let q of this.fires||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}
   this.torch.intensity=best?10.5+1.4*Math.cos(this.clock*13):0
   if(best)this.torch.position.set(best[0]/U,1.05,best[1]/(S*U))
   this.u.t.value=this.clock;this.u.pulse.value*=Math.exp(-dt*6.0);this.spark.intensity=this.u.pulse.value*9

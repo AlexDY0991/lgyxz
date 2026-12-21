@@ -2,20 +2,22 @@ import {mobileHUD} from './mobile.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,code,lerp,dst} from '../core.js'
+import {heroes,skills,learned,clamp,code,lerp,dst,sizeOf} from '../core.js'
 import {remedy,POTION_CD,MAX_POTIONS,level,required,gearName,rarity} from '../loot.js'
 import {zones,nav,regions,routes} from '../world.js'
 
 const chart=new Map()
+/** Walkable ground as a faint chart, one pixel per navigation cell; sized to
+ * the map, so it is drawn at the map's own width and height. */
 export function walkMask(id){
  if(chart.has(id))return chart.get(id)
- const map=makeCanvas(300,200),g=map.getContext('2d')
- const mask=nav(id).cells
- let data=g.createImageData(300,200)
- for(let i=0;i<60000;i++){
+ const grid=nav(id),{W,H,LEN}=grid,mask=grid.cells
+ const map=makeCanvas(W,H),g=map.getContext('2d')
+ let data=g.createImageData(W,H)
+ for(let i=0;i<LEN;i++){
   const open=mask[i]
   if(!open)continue
-  const edge=!mask[i+1]||!mask[i-1]||!mask[i+300]||!mask[i-300]
+  const edge=!mask[i+1]||!mask[i-1]||!mask[i+W]||!mask[i-W]
   data.data.set(edge?[231,212,167,202]:[204,187,157,50],4*i)
  }
  g.putImageData(data,0,0)
@@ -166,7 +168,8 @@ export class HUD extends Atlas {
   g.save();g.beginPath();g.arc(0,0,r,0,tau);g.clip()
   const grad=g.createRadialGradient(0,0,10,0,0,r);grad.addColorStop(0,'#17201e2f');grad.addColorStop(1,'#0a0b0c80')
   this.rect(-r,-r,2*r,2*r,grad)
-  g.drawImage(walkMask(f.zone),-p.x*k,-p.y*k,900*k,600*k)
+  const [mw,mh]=sizeOf(zone)
+  g.drawImage(walkMask(f.zone),-p.x*k,-p.y*k,mw*k,mh*k)
   if(f.path?.length){
    g.setLineDash([2.2,3.6]);line(g,[0,0,...f.path.flatMap(q=>[(q.x-p.x)*k,(q.y-p.y)*k])],'#f9dec5b8',.96);g.setLineDash([])
   }

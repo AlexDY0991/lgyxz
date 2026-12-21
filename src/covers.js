@@ -7,7 +7,15 @@
  * x0,y0-x1,y1 is where the object stands on the floor and the outline traces
  * the object as it is painted. */
 import * as T from 'three'
-import { S, U } from './core.js'
+import { S, U, sizeOf } from './core.js'
+
+/** Canvas for a whole-map mask: one pixel per map unit, but no wider than
+ * 1800, so a large map's masks stay small on a phone. */
+export function maskCanvas(z){
+ const [w,h]=sizeOf(z),k=Math.min(1,1800/w),c=document.createElement('canvas')
+ c.width=Math.round(w*k);c.height=Math.round(h*k)
+ const ctx=c.getContext('2d');ctx.scale(k,k);return [c,ctx,k]
+}
 
 export function coverShader(paint){
  return paint
@@ -27,8 +35,7 @@ export class Covers{
   this.cards=[];this.mask.value?.dispose();this.mask.value=null
   const list=z.covers||[]
   if(!list.length)return
-  const c=document.createElement('canvas');c.width=900;c.height=600
-  const g=c.getContext('2d');g.imageSmoothingEnabled=false
+  const [c,g]=maskCanvas(z);g.imageSmoothingEnabled=false
   list.forEach((cover,i)=>{
    const pts=cover.slice(4)
    g.fillStyle=`rgb(${i+1},0,0)`;g.beginPath()

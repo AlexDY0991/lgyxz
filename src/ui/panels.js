@@ -6,7 +6,7 @@ import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
+import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier} from '../gear.js'
 import {remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands} from '../world.js'
@@ -22,7 +22,7 @@ const captions=[
 export class Panels extends RankBoard(Sheets) {
  regionPlate(zone,x,y,w,h){
   const g=this.g,f=this.frame,here=f.zone===zone.id,way=f.objective
-  const k=w/900
+  const k=w/sizeOf(zone)[0]
   g.save();cutPath(g,x,y,w,h,4);g.clip()
   this.rect(x,y,w,h,'#0d0d11')
   this.image('map'+code(zone.art||zone.id),x,y,w,h)
