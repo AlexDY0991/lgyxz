@@ -92,7 +92,6 @@ export class Panels extends RankBoard(Sheets) {
    const l=pivot+31+55*offset,a=regions[k],lock=level(p)<levels[k]
    const on=this.action('region'+k,a.name,ax-5,l,180,51,()=>{
     this.mapAt=z.region===k?f.zone:routes[k][0]
-    if(k==='P1'&&goal?.zone===2)this.mapAt=2
    })
    const chosen=n.region===k
    if(chosen||on)this.rect(ax-7,l,179,50,horiz(g,ax-3,172,chosen?'#9d6b384c':'#69553740','#60504109'))
@@ -383,7 +382,7 @@ export class Panels extends RankBoard(Sheets) {
    this.button('tune','游戏设置',x+w-228,y+575,188,43,()=>this.open('settings'),true)
   }else if(t===2){
    this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–20 级')
-   const goals=['冷杉旧驿道','逆风磨坊','棘冠兽穴','坠星海崖','倒影书库','坠星海崖','云冠港']
+   const goals=['钟鸣原野','原野三铃','棘冠兽穴','坠星海崖','倒影书库','坠星海崖','云冠港']
    const text=questLines
    for(let [j,q] of mainQuest.entries()){
     const yy=y+224+j*48,done=p?.quest&(1<<j)
@@ -461,7 +460,7 @@ export class Panels extends RankBoard(Sheets) {
   const opts=[
    ['control','移动方式',['键盘移动  Q E R T','鼠标移动  Q W E R'],['wasd','mouse']],
    ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
-   ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶角色名'],['sound','音乐与音效']
+   ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶名字（角色与怪物）'],['sound','音乐与音效']
   ]
   for(const [j,[id,label,names=['关闭','开启'],values=[false,true]]] of opts.entries()){
    const yy=y+104+j*48

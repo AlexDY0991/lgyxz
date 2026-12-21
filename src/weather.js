@@ -580,10 +580,13 @@ export class Details {
     continue
    }
    if(u.boss)continue
-   if(u.foe&&!u.aggressive&&!u.elite&&u.hp===u.mhp&&!show)continue
+   // An idle foe shows only its name (unless names are switched off).
+   const idle=u.foe&&!u.aggressive&&!u.elite&&u.hp===u.mhp&&!show
+   if(idle&&this.hideNames)continue
    const health=px(u.hp/u.mhp)
    const barW=Math.round((u.chief?118:u.elite?70:u.player?51:35)*clamp(s/4,.81,1.35))
    let Y=Math.max(y,12),X=Math.floor(x-barW/2)
+   if(!idle){
    g.save();g.shadowColor='#020203';g.shadowBlur=4;g.shadowOffsetY=1
    g.fillStyle='#131111';g.fillRect(X-1,Y-2,barW+2,5)
    g.fillStyle=u.player?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
@@ -593,8 +596,9 @@ export class Details {
     g.fillStyle=u.cast.blue?ICE:'#ebba7e';g.fillRect(X,Y+4,k*barW,1.5)
    }
    g.restore()
+   }
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.elite?GOLD:'#eee5d6'
-   if(show||u.player&&!this.hideNames||u.elite)text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':tone,size)
   }
  }
 }

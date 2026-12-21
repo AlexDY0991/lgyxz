@@ -143,7 +143,7 @@ export function settingsPage(v){
  const options=[
   ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
   ['zoom','视野距离',['近景','标准','开阔','远景'],[277,352,440,535]],
-  ['motion','天气与震动'],['map','小地图'],['numbers','战斗数值'],['ring','脚下光圈'],['names','角色名'],['sound','音乐与音效']
+  ['motion','天气与震动'],['map','小地图'],['numbers','战斗数值'],['ring','脚下光圈'],['names','头顶名字'],['sound','音乐与音效']
  ]
  options.forEach(([id,label,names=['关闭','开启'],values=[false,true]],i)=>{
   const wide=i<2,X=x+37+(wide?0:i%2*535),Y=y+104+(wide?i:1+(i>>1))*98

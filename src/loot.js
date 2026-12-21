@@ -38,7 +38,7 @@ export function migrateXp(xp){
 const storyXp=[700,4000,6000,7000,8000,6000,3000]
 export const mainQuest=spec.xp.map((q,i)=>{const r=[...q];r[3]=storyXp[i];return r})
 /** What each step of the main story asks, in plain words (tracker and journal). */
-export const questLines=['熟悉战斗：到演武场试招，或去钟鸣原野打一场','修好逆风磨坊的三座风铃，击败铁背蟹和鸣风鹿','通关副本「棘冠兽穴」','在坠星海崖点亮星灯，击败碎晶翼兽','通关副本「倒影书库」','封住坠星海崖的两处星隙','回云冠港，到演武场交付最后一块钟片']
+export const questLines=['熟悉战斗：到演武场试招，或去钟鸣原野打一场','修好钟鸣原野的三座钟铃，击败铁背蟹和鸣风鹿','通关副本「棘冠兽穴」','在坠星海崖点亮星灯，击败碎晶翼兽','通关副本「倒影书库」','封住坠星海崖的两处星隙','回云冠港，到演武场交付最后一块钟片']
 export const ranks=QUALITY
 export const rarity=QCOLOR
 export const slotNames=SLOTS

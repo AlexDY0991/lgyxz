@@ -291,7 +291,11 @@ export function addLayers(base,depth=3,step=4){
   zones[id]={...z,id,name:z.name+' · '+label,mood,dim,art:base,depth:d,base,points,
    subtitle:d===2?'暮色漫过来，熟悉的路上换了一批更凶的东西。':'天彻底黑了。这里的怪物只在长夜里出没。',
    packs:z.packs.map(g=>({...g,enemies:g.enemies.map(k=>sub[k]||k)})),packLevels:null,next:undefined}
-  bands[id]=[bands[base][0]+step*(d-1),bands[base][1]+step*(d-1)]
+  // Each layer is step levels harder, but never more than 4 above the cap.
+  const top=20+4,up=v=>Math.min(top,v+step*(d-1))
+  bands[id]=[up(bands[base][0]),up(bands[base][1])]
+  // A hand-placed map keeps its layout of levels, raised by the same step.
+  if(z.packLevels)zones[id].packLevels=Object.fromEntries(Object.entries(packLevels(z)).map(([k,v])=>[k,up(v)]))
   layers.push(id)
  }
 }
