@@ -1,4 +1,5 @@
 import {heroes,playable} from '../src/core.js'
+import {Bells} from '../src/sound.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {makeActor,setFabric} from '../src/models.js'
@@ -60,9 +61,15 @@ async function start(){
   buttons[2].textContent=[1,11].includes(n)?'举盾':melee()?'格挡':'守护'
   buttons[3].textContent=n===3?'直拳':melee()?'横扫':[2,9].includes(n)?'拉弓':'普攻'
   buttons[4].textContent=melee()?'重击':heroes[n-1].skills[0].name
+  buttons[9].textContent=melee()?'连招':'连射'
   t=0;settle=paused
  }
- roster.onchange=()=>choose(+roster.value)
+ const bells=new Bells()
+ const listen=()=>{if(!bells.active)bells.enable(true);return bells.tracks}
+ document.getElementById('music').onchange=e=>listen()?.setTrack(e.target.value)
+ document.getElementById('pick').onclick=()=>listen()?.speak('pick'+id)
+ document.getElementById('ult').onclick=()=>{listen()?.speak('ult'+id);buttons[8].click()}
+ roster.onchange=()=>{choose(+roster.value);if(bells.active)bells.tracks.speak('pick'+id)}
  function resize(){
   renderer.setSize(innerWidth,innerHeight)
   const ratio=innerWidth/innerHeight,h=(zoom?.77:action>2?1.84:1.66)*Math.max(1,(action>2?.91:.68)/ratio)
@@ -98,13 +105,25 @@ async function start(){
   camera.lookAt(0,cy,0)
   const speed=action===1?75:action===5?23:action===6?(t%2.4<1.3?84:0):action===7?61:0
   const facing=action===7?Math.PI*Math.floor(t/1.35):0
-  const move=['','','guard',melee()?'attack':'shot',melee()?'attack3':'Q','','','','R'][action]
-  actor.pose(facing,speed,t,settle?.55:dt,move,action>2?Math.min(1,(t%1.9)/1.35):0)
+  let move=['','','guard',melee()?'attack':'shot',melee()?'attack3':'Q','','','','R','','dodge','impact',''][action]
+  let phase=Math.min(1,(t%1.9)/1.35)
+  if(action===9){
+   const elapsed=t%2.35
+   const i=elapsed<.62?0:elapsed<1.24?1:2
+   phase=(elapsed-i*.62)/(melee()?(i===2?.5:.38):.42)
+   move=phase<1?(melee()?['attack','attack2','attack3'][i]:'shot'):''
+   if(!move)phase=0
+  }
+  if(action===10||action===11){
+   phase=(t%1.4)/(action===10?.32:.35)
+   if(phase>=1){phase=0;move=''}
+  }
+  actor.pose(facing,speed,t,settle?.55:dt,move,move?phase:0,action===12&&t%3<2.35)
   settle=false
   renderer.render(scene,camera)
   requestAnimationFrame(draw)
  }
- if(location.hash==='#qa')window.stage={hero,original,choose,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
+ if(location.hash==='#qa')window.stage={hero,original,choose,bells,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
  draw(last)
 }
 start().catch(e=>{document.querySelector('p').textContent=e.message;console.error(e)})

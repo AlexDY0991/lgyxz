@@ -10,10 +10,10 @@ try{
  page.on('pageerror',err=>errors.push(err.message))
  await page.goto(pathToFileURL(resolve('build/龙哥·试装.html')).href+'#qa')
  await page.waitForFunction(()=>globalThis.stage)
- const ids=await page.locator('select option').evaluateAll(opts=>opts.map(o=>+o.value))
+ const ids=await page.locator('header > select option').evaluateAll(opts=>opts.map(o=>+o.value))
  assert.deepEqual(ids,playable)
  for(const id of ids){
-  await page.selectOption('select',String(id))
+  await page.selectOption('header > select',String(id))
   const result=await page.evaluate(()=>{
    const a=stage.actor
    const bone=k=>a.space.getObjectByName(k)
@@ -29,9 +29,9 @@ try{
      down=h<.13
     }
    }
-   for(const action of ['','attack','attack2','attack3','shot','guard','Q','R','dodge']){
+   for(const action of ['','attack','attack2','attack3','shot','guard','Q','R','dodge','impact','death']){
     for(let i=0;i<=30;i++){
-     a.pose(3,0,4+i/60,1/60,action,i/30)
+     a.pose(3,0,4+i/60,1/60,action,i/30,action==='death')
      a.space.updateMatrixWorld(true)
      for(const b of a.mesh.skeleton.bones)if(!b.matrixWorld.elements.every(Number.isFinite))throw Error(b.name)
     }
@@ -46,6 +46,17 @@ try{
    await page.screenshot({path:'build/motion-'+id+'-'+name+'.jpg',quality:92})
   }
  }
+ await page.selectOption('header > select','1')
+ await page.click('#pick')
+ await page.waitForFunction(()=>stage.bells.tracks.line==='pick1'&&stage.bells.tracks.speech)
+ await page.click('#ult')
+ await page.waitForFunction(()=>stage.bells.tracks.line==='ult1'&&stage.bells.tracks.speech)
+ for(const key of ['p0','p1','p2','s1','s2','m1','m2']){
+  await page.selectOption('#music',key)
+  await page.waitForFunction(k=>stage.bells.tracks.track===k&&stage.bells.tracks.song,key)
+ }
+ await page.selectOption('#music','')
+ assert.ok(await page.evaluate(()=>!stage.bells.tracks.song))
  assert.deepEqual(errors,[])
  console.log('PASS',ids.length,'heroes')
 }finally{await browser.close()}
