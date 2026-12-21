@@ -123,7 +123,7 @@ export async function stageReview(root,site){
   put('robots.txt','User-agent: *\nDisallow: /\n')
   put('game.js',fs.readFileSync(file('build/game.js')))
   const script='<script>window.CATALOG_PREVIEW=true;window.CHIME_FILES='+JSON.stringify(links).replaceAll('<','\\u003c')+';window.REVIEW_REVISION="'+rev+'";</script>'
-  put('play/index.html',read(file('build/index.html')).replace('<head>','<head><base href="/">'+script).replace('src="/game.js"','src="/game.js?v='+rev+'"'))
+  put('play/index.html',read(file('build/index.html')).replace('<head>','<head><base href="/">'+script).replace(/src="\/game\.js(\?v=[^"]*)?"/,'src="/game.js?v='+rev+'"'))
   const files=inventory(stage)
   const info={version:data.version,revision:rev,format,title:log[0].title,game:hash(next('game.js')),payload:fingerprint(files),files}
   put('release.json',json(info))
