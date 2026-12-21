@@ -7,21 +7,23 @@ const data=(name,mime)=>'data:'+mime+';base64,'+readFileSync('public/'+name).toS
 const files={'model:longge':data('models/longge.glb','model/gltf-binary')}
 for(let i=0;i<4;i++)files['surface'+i]=data('surface'+i+'.webp','image/webp')
 mkdirSync('build',{recursive:true})
-writeFileSync('build/龙哥·试装.html',`<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><title>龙哥 · 试装</title>
+writeFileSync('build/龙哥·试装.html',`<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><title>龙哥英雄传 · 演武厅</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 *{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,#39424d,#191e27 44%,#080b10 83%);color:#eddbb7;font-family:"Songti SC",serif}
 canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,nav,aside{position:fixed;left:max(env(safe-area-inset-left),4vw);user-select:none}
-header{top:6vh;pointer-events:none}small{letter-spacing:.32em;font:12px Georgia;color:#c1a77d}
+header{top:6vh}small{letter-spacing:.32em;font:12px Georgia;color:#c1a77d}
 h1{font-weight:500;letter-spacing:.23em;font-size:clamp(28px,4vw,62px);margin:.25em 0}
 p{font-size:13px;letter-spacing:.22em;color:#b9ac98}
 nav{bottom:max(5vh,env(safe-area-inset-bottom));display:flex;gap:5px;flex-wrap:wrap}
 aside{right:max(env(safe-area-inset-right),4vw);left:auto;top:6vh;display:grid;gap:5px}
 button{border:1px solid #82705577;background:#12151adc;color:#cbc1af;font:15px "Songti SC",serif;letter-spacing:.1em;min-height:42px;min-width:74px;cursor:pointer}
 button.on,button:hover{color:#ffdf9b;border-color:#ca9f62;background:#32281f}
-@media(max-width:560px){nav{left:3vw}button{min-width:17vw;font-size:13px}aside{right:3vw}}
-</style><body><canvas></canvas><header><small>THE THIRTEENTH CHIME</small><h1>龙哥</h1><p>重甲　·　方天画戟</p></header>
-<nav><button class="on">待机</button><button>奔跑</button><button>举盾</button><button>横扫</button><button>重击</button></nav>
-<aside><button id="view">近景</button><button id="spin">环视</button><button id="pause">暂停</button><button id="compare">原模型</button></aside>
+select{background:#151923;color:#dfc598;padding:8px 12px;font:15px "Songti SC",serif;border:1px solid #b2905966}
+nav{max-width:92vw}button:disabled{display:none}
+@media(max-width:650px),(max-height:520px){nav{left:3vw;bottom:3vh;gap:3px}button{min-width:60px;font-size:13px;min-height:34px}aside{right:3vw;top:3vh}header{top:3vh;left:3vw}small,p{display:none}h1{font-size:24px}select{padding:6px;font-size:13px}}
+</style><body><canvas></canvas><header><small>THE THIRTEENTH CHIME</small><h1>龙哥</h1><p>重甲　·　方天画戟</p><select aria-label="英雄"></select></header>
+<nav><button class="on">待机</button><button>奔跑</button><button>举盾</button><button>横扫</button><button>重击</button><button>慢走</button><button>急停</button><button>转身</button><button>绝技</button></nav>
+<aside><button id="view">近景</button><button id="spin">环视</button><button id="pause">暂停</button><button id="slow">慢放</button><button id="compare">原模型</button></aside>
 <script>globalThis.CHIME_FILES=${JSON.stringify(files)}</script><script>${code.replace(/<\/script/gi,'<\\/script')}</script></body></html>`)
