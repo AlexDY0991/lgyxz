@@ -3,14 +3,14 @@ import { Journey } from './journey.js'
 import { level,createProfile,touch,gearAction,legal,active,bankAction } from './loot.js'
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands } from './world.js'
-import { heroes,clamp,dungeons,skills,dst,step,S } from './core.js'
+import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2,16,17,18,19],layers)
 const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
-const xy=(v,p)=>({x:limited(v?.x,0,900,p.x),y:limited(v?.y,0,600,p.y),manual:!!v?.manual})
+const xy=(v,p)=>{const [w,h]=sizeOf(p.scene?.z);return {x:limited(v?.x,0,w,p.x),y:limited(v?.y,0,h,p.y),manual:!!v?.manual}}
 const brief=v=>Math.round(v*100)/100
 const packUnit=(u,t)=>{
  const pose=t<u.animEnd?u.pose:''
@@ -465,7 +465,10 @@ export class Game {
  }
  snapshot(p,includeData=true){
   const g=p.scene,t=g.t
-  const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone)
+  // On a large map only what is near this hero is sent; heroes and the boss
+  // always are. Small maps send everything, as before.
+  const big=g.z.big,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
+  const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
@@ -481,10 +484,10 @@ export class Game {
   const prep=party?.prep
   p.invites=(p.invites||[]).filter(v=>this.time-v.at<60&&this.parties.has(v.party))
   p.tradeAsks=(p.tradeAsks||[]).filter(v=>this.time-v.at<30&&this.people.has(v.from))
-  const events=g.fxQueue.filter(f=>!f.personal||f.source===p.id)
+  const events=g.fxQueue.filter(f=>(!f.personal||f.source===p.id)&&near(f))
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
-   boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:g.fields,threats:g.threats,rescues:g.rescues,
+   boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:big?g.fields.filter(near):g.fields,threats:big?g.threats.filter(near):g.threats,rescues:g.rescues,
    clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),

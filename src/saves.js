@@ -1,7 +1,7 @@
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
-import {successor,heroes,learned,skills,clamp} from './core.js'
+import {successor,heroes,learned,skills,clamp,sizeOf} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
-import {layers} from './world.js'
+import {layers,zones} from './world.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:false})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -79,7 +79,11 @@ export function readProfile(data){
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
  for(let id of ['M1','M2','S1','S2'])if(valid(data.best?.[id]))p.best[id]=data.best[id]
  const pos=data.pos
- if([1,2,5,8,16,17,18,19,...layers].includes(pos?.zone)&&Number.isFinite(pos.x)&&Number.isFinite(pos.y))p.pos={zone:pos.zone,x:clamp(pos.x,0,900),y:clamp(pos.y,0,600)}
+ // Open maps remember where you stood; large maps (zone.big) included.
+ if(([1,2,5,8,16,17,18,19,...layers].includes(pos?.zone)||zones[pos?.zone]?.big)&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){
+  const [w,h]=sizeOf(zones[pos.zone])
+  p.pos={zone:pos.zone,x:clamp(pos.x,0,w),y:clamp(pos.y,0,h)}
+ }
  return p
 }
 /** Character names: 2-8 letters, digits or CJK characters. */

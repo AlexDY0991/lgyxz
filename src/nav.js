@@ -3,11 +3,8 @@
  * use the same projected floor as the renderer. Heights are divided by S when
  * measuring distance. A* is only needed for long routes behind obstacles.
  */
-import { MW, MH, S, clamp, dst } from './core.js'
-const N=3, W=MW/N, H=MH/N, LEN=W*H
-const key=(x,y)=>Math.floor(y/N)*W+Math.floor(x/N)
-const center=j=>({x:(j%W+.5)*N,y:((j/W|0)+.5)*N})
-const dirs=[1,-1,W,-W,W+1,W-1,-W+1,-W-1]
+import { S, clamp, dst, sizeOf } from './core.js'
+const N=3
 const turns=[Math.PI/6,Math.PI/4,Math.PI/3,Math.PI*7/18]
 const costs=[1,1,1/S,1/S,...Array(4).fill(Math.hypot(1,1/S))]
 
@@ -22,6 +19,11 @@ function polygon(x,y,pts){
 
 export class Grid {
  constructor(zone){
+  // Each map has its own size (zone.w × zone.h, 900 × 600 unless it says).
+  const [MW,MH]=sizeOf(zone),W=this.W=Math.ceil(MW/N),H=this.H=Math.ceil(MH/N),LEN=this.LEN=W*H
+  this.MW=MW;this.MH=MH
+  this.dirs=[1,-1,W,-W,W+1,W-1,-W+1,-W-1]
+  const key=(x,y)=>this.key(x,y)
   const cells=this.cells=new Uint8Array(LEN)
   this.limit=zone.id
   const paint=(x0,y0,x1,y1,fn,value=1)=>{
@@ -62,11 +64,15 @@ export class Grid {
   }
   this.count=queue.length
   for(let i=0;i<LEN;i++)cells[i]=cells[i]===2?1:0
+  if(LEN>60000)this.coarse=coarseOf(cells,W,H)
  }
- open(x,y){return x>=0&&y>=0&&x<MW&&y<MH&&!!this.cells[key(x,y)]}
+ key(x,y){return Math.floor(y/N)*this.W+Math.floor(x/N)}
+ center(j){return {x:(j%this.W+.5)*N,y:((j/this.W|0)+.5)*N}}
+ open(x,y){return x>=0&&y>=0&&x<this.MW&&y<this.MH&&!!this.cells[this.key(x,y)]}
  /** Find closest walkable point even if a click lands just outside the bridge. */
  nearest(x,y){
   if(this.open(x,y))return {x,y}
+  const W=this.W,H=this.H
   let ix=clamp(Math.floor(x/N),1,W-2),iy=clamp(Math.floor(y/N),1,H-2)
   let best=-1,d=Infinity
   const see=(p,q)=>{
@@ -79,7 +85,7 @@ export class Grid {
    for(let n=-r+1;n<r;n++){see(ix-r,iy+n);see(ix+r,iy+n)}
    if(best>=0&&d<=(r*N)**2)break
   }
-  return center(best)
+  return this.center(best)
  }
  clear(a,b){
   let dx=b.x-a.x,dy=b.y-a.y
@@ -128,62 +134,28 @@ export class Grid {
   }
   return false
  }
- path(a,b){
+ /** A* route. budget caps the cells searched, so a far, walled-off goal on
+  * a large map cannot stall the server; past it the route is empty. On a
+  * large map a long route is first found on the coarse grid, then refined
+  * inside that lane only. */
+ path(a,b,budget=this.LEN){
   const start=this.nearest(a.x,a.y),goal=this.nearest(b.x,b.y)
   if(this.clear(start,goal))return [goal]
-  const source=key(start.x,start.y),dest=key(goal.x,goal.y)
-  const scores=this.scores??=new Float32Array(LEN)
-  const prev=this.prev??=new Int32Array(LEN)
-  const closed=this.closed??=new Uint8Array(LEN)
-  scores.fill(Infinity);closed.fill(0);scores[source]=0
-  const heap=[]
-  const push=(n,f)=>{
-   let i=heap.length
-   while(i>0){
-    const parent=(i-1)>>1
-    if(heap[parent][1]<=f)break
-    heap[i]=heap[parent];i=parent
-   }
-   heap[i]=[n,f]
+  const source=this.key(start.x,start.y),dest=this.key(goal.x,goal.y)
+  const fine=this.fine??=buffers(this.LEN)
+  // On a large map the estimate is weighted: routes may run a little long
+  // (they are straightened afterwards) but search a small part of the map.
+  const greed=this.LEN>60000?1.6:1
+  let found=false
+  if(this.coarse&&dst(start,goal)>LANE_FROM){
+   const lane=this.lane(source,dest)
+   if(lane)found=search(this.cells,this.W,this.dirs,fine,source,dest,budget,greed,lane)
   }
-  const pop=()=>{
-   const top=heap[0][0],last=heap.pop()
-   if(heap.length){
-    let i=0
-    while(true){
-     let child=2*i+1
-     if(child>=heap.length)break
-     if(child+1<heap.length&&heap[child+1][1]<heap[child][1])child++
-     if(heap[child][1]>=last[1])break
-     heap[i]=heap[child];i=child
-    }
-    heap[i]=last
-   }
-   return top
-  }
-  push(source,0)
-  const tx=dest%W,ty=dest/W|0
-  while(heap.length){
-   let n=pop()
-   if(closed[n])continue
-   if(n===dest)break
-   closed[n]=1
-   for(let j=0;j<8;j++){
-    const next=n+dirs[j]
-    if(!this.cells[next]||closed[next])continue
-    if(j>=4&&(!this.cells[n+dirs[j%2]]||!this.cells[n+dirs[j<6?2:3]]))continue
-    const cost=scores[n]+costs[j]
-    if(cost>=scores[next]-.00001)continue
-    prev[next]=n;scores[next]=cost
-    const x=Math.abs(tx-next%W),y=Math.abs(ty-(next/W|0))
-    const small=Math.min(x,y)
-    push(next,cost+(x-small)+(y-small)/S+small*costs[4])
-   }
-  }
-  if(!Number.isFinite(scores[dest]))return []
+  if(!found&&!search(this.cells,this.W,this.dirs,fine,source,dest,budget,greed,null))return []
+  const prev=fine.prev
   let rev=[goal]
-  for(let i=dest;i!==source;i=prev[i])rev.push(center(i))
-  rev.push(center(source))
+  for(let i=dest;i!==source;i=prev[i])rev.push(this.center(i))
+  rev.push(this.center(source))
   let out=[],o=start
   for(let i=rev.length-1;i>=0;){
    let j=0
@@ -192,6 +164,91 @@ export class Grid {
   }
   return out
  }
+ /** Coarse cells along a coarse route from cell to cell, and their
+  * neighbours, as a test on fine cells; null if there is no coarse route. */
+ lane(source,dest){
+  const c=this.coarse,W=this.W
+  const up=j=>((j/W|0)/C|0)*c.W+((j%W)/C|0)
+  const buf=c.buf??=buffers(c.LEN)
+  if(!search(c.cells,c.W,c.dirs,buf,up(source),up(dest),c.LEN,1,null))return null
+  const mark=c.mark??=new Uint32Array(c.LEN),stamp=c.stamp=(c.stamp||0)+1
+  for(let i=up(dest);;i=buf.prev[i]){
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    const k=i+dy*c.W+dx
+    if(k>=0&&k<c.LEN)mark[k]=stamp
+   }
+   if(i===up(source))break
+  }
+  return j=>mark[up(j)]===stamp
+ }
+}
+/** A large map also keeps a coarse grid: a coarse cell is open if at least
+ * half its C × C fine cells are, so a thin wall stays a wall. Only used to
+ * pick the lane a long route searches; if the lane holds no route (a narrow
+ * pass the coarse grid missed) the whole map is searched as before. */
+const C=8,LANE_FROM=150
+function coarseOf(cells,W,H){
+ const cw=Math.ceil(W/C),ch=Math.ceil(H/C),count=new Uint8Array(cw*ch),out=new Uint8Array(cw*ch)
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(cells[y*W+x])count[(y/C|0)*cw+(x/C|0)]++
+ for(let i=0;i<out.length;i++)out[i]=count[i]>=C*C/2?1:0
+ return {cells:out,W:cw,H:ch,LEN:cw*ch,dirs:[1,-1,cw,-cw,cw+1,cw-1,-cw+1,-cw-1]}
+}
+const buffers=n=>({scores:new Float32Array(n),prev:new Int32Array(n),seen:new Uint32Array(n),done:new Uint32Array(n),run:0})
+/** A* over one grid. Stamps instead of clearing every cell per search: a
+ * cell's score counts only if seen this run, closed only if done this run.
+ * allow, if given, limits the cells it may enter. Fills buf.prev. */
+function search(cells,W,dirs,buf,source,dest,budget,greed,allow){
+ const {scores,prev,seen,done}=buf,run=++buf.run
+ const score=n=>seen[n]===run?scores[n]:Infinity
+ seen[source]=run;scores[source]=0
+ const heap=[]
+ const push=(n,f)=>{
+  let i=heap.length
+  while(i>0){
+   const parent=(i-1)>>1
+   if(heap[parent][1]<=f)break
+   heap[i]=heap[parent];i=parent
+  }
+  heap[i]=[n,f]
+ }
+ const pop=()=>{
+  const top=heap[0][0],last=heap.pop()
+  if(heap.length){
+   let i=0
+   while(true){
+    let child=2*i+1
+    if(child>=heap.length)break
+    if(child+1<heap.length&&heap[child+1][1]<heap[child][1])child++
+    if(heap[child][1]>=last[1])break
+    heap[i]=heap[child];i=child
+   }
+   heap[i]=last
+  }
+  return top
+ }
+ push(source,0)
+ const tx=dest%W,ty=dest/W|0
+ let searched=0
+ while(heap.length){
+  let n=pop()
+  if(done[n]===run)continue
+  if(n===dest){buf.searched=searched;return true}
+  if(++searched>budget){buf.searched=searched;return false}
+  done[n]=run
+  for(let j=0;j<8;j++){
+   const next=n+dirs[j]
+   if(!cells[next]||done[next]===run||allow&&!allow(next))continue
+   if(j>=4&&(!cells[n+dirs[j%2]]||!cells[n+dirs[j<6?2:3]]))continue
+   const cost=scores[n]+costs[j]
+   if(cost>=score(next)-.00001)continue
+   prev[next]=n;scores[next]=cost;seen[next]=run
+   const x=Math.abs(tx-next%W),y=Math.abs(ty-(next/W|0))
+   const small=Math.min(x,y)
+   push(next,cost+((x-small)+(y-small)/S+small*costs[4])*greed)
+  }
+ }
+ buf.searched=searched
+ return false
 }
 export function follow(grid,unit,path,d){
  let travelled=0

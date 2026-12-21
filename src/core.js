@@ -9,6 +9,12 @@ export const named=Object.fromEntries(items.map(t=>[t.id,t]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), lerp=(x,y,t)=>x+(y-x)*t
 export const TWO=Math.PI*2, S=.676, U=17.5, MW=900, MH=600
+/** A map's size in map units. Older maps are all MW × MH; a large map sets
+ * w and h (multiples of the 900 × 600 tile its painted plate is cut into). */
+export const sizeOf=z=>[z?.w||MW,z?.h||MH]
+/** Large maps: a client hears about foes within SIGHT of its hero; foes with
+ * no hero within WAKE sleep. A screen is under 600 wide, so both stay off it. */
+export const SIGHT=640, WAKE=720
 export const dst=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)/S)
 export const dir=(a,b)=>Math.atan2(b.x-a.x,(b.y-a.y)/S)
 export const angleDist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))

@@ -2,7 +2,7 @@
  * Event scripts and objective selection. Each public region lives once in
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
-import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S} from './core.js'
+import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {zones,regions,routes,bands,packLevels,levels,layers} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters} from './encounters.js'
@@ -865,6 +865,14 @@ export class Journey extends Encounters {
    }
   }
  }
+ /** On a large map a calm foe with no hero within WAKE stands still and
+  * costs nothing; checked twice a second. A foe in a fight never sleeps. */
+ asleep(v){
+  if(v.aggro||v.cast||v.dash||v.boss)return v.sleeping=false
+  if(this.t<v.sleepCheck)return v.sleeping
+  v.sleepCheck=this.t+.5
+  return v.sleeping=!this.players.some(p=>live(p)&&dst(p,v)<WAKE)
+ }
  separate(){
   const actors=this.mobs.filter(live).concat(this.players.filter(live))
   for(let i=0;i<actors.length;i++){
@@ -906,6 +914,7 @@ export class Journey extends Encounters {
   this.pets=this.pets.filter(live)
   if(!this.clear)for(const v of this.mobs){
    if(v.dead&&this.t-v.deadAt>2.25)v.gone=true
+   else if(this.z.big&&this.asleep(v))v.speed=0
    else this.tickMob(v,dt)
   }
   this.mobs=this.mobs.filter(v=>!v.gone)

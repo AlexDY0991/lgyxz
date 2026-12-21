@@ -6,6 +6,9 @@ import { nav } from './world.js'
 import { follow } from './nav.js'
 import { bondsFor,applyBonds } from './bonds.js'
 
+/** Cells a chasing foe may search for a way round on a large map (about a
+ * 450-unit square); a target further round than that is given up on. */
+const CHASE_CELLS=24000
 export const at=v=>({x:v.x,y:v.y})
 export const playerColor=p=>heroes[p.hero-1]?.color||'#ffdd9b'
 export const has=(p,key)=>p?.stat?.gear.includes(key)
@@ -883,7 +886,8 @@ export class Combat {
    u.a=dir(u,to);u.chasePath=null
   }else{
    if(!u.chasePath?.length||this.t>u.replan||dst(u.chasePath.at(-1),to)>28){
-    u.chasePath=this.grid.path(u,to);u.replan=this.t+.69
+    // On a large map a chase never searches the whole map for a way round.
+    u.chasePath=this.grid.path(u,to,this.z.big?CHASE_CELLS:undefined);u.replan=this.t+.69
    }
    moved=follow(this.grid,u,u.chasePath,step)
   }
