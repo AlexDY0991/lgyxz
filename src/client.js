@@ -4,7 +4,8 @@ import {Playbill,reels} from './playbill.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media} from './ui/base.js'
-import {Theatre} from './terrain.js'
+// Keep WebGL and models off the path to the first interactive title frame.
+const theatre=()=>import('./terrain.js')
 import {Game,frameDt} from './game.js'
 import {zones} from './world.js'
 import {clamp,dst,lerp} from './core.js'
@@ -177,6 +178,8 @@ export class Client extends Wire {
   this.ui.present('loading');this.ui.notes=[]
   try{
    if(!this.engine){
+    const {Theatre}=await theatre()
+    if(key!==this.revision)return
     this.engine=new Theatre($('stage'),$('weather'))
     this.resize()
    }
@@ -284,6 +287,8 @@ function fatal(text){
  $('loading').hidden=false;$('loadline').textContent=text
 }
 export async function boot(){
+ const version=document.querySelector('meta[name="longge-build"]')?.content
+ if(version&&version!==globalThis.CHIME_BUILD)return fatal('版本同步失败，请刷新游戏。')
  const game=new Client()
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}

@@ -55,8 +55,18 @@ export class Media {
   return a
  }
  async start(){
-  const [title]=await Promise.all([this.load('land15'),...['LonggeSerif','Cinzel'].map(font=>document.fonts.load('600 24px '+font).catch(()=>[]))])
-  if(!title.naturalWidth)throw Error('标题画面加载失败。')
+  // The native shell waits for navigation AND the first game frame.
+  // Let slow artwork and fonts arrive behind a usable title and login.
+  const art=()=>Promise.all([this.load('land15'),...['LonggeSerif','Cinzel'].map(font=>document.fonts.load('600 24px '+font).catch(()=>[]))])
+  if(globalThis.LONGGE_MOBILE&&!globalThis.LONGGE_OFFLINE){
+   // A task after load avoids adding image and font requests to the
+   // navigation that the installed WKWebView is still waiting on.
+   if(document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}))
+   await new Promise(resolve=>setTimeout(resolve,100))
+   art()
+   return
+  }
+  await Promise.race([art(),new Promise(resolve=>setTimeout(resolve,650))])
  }
 }
 export function cutPath(g,x,y,w,h,k=5){

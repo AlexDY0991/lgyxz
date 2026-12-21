@@ -211,7 +211,7 @@ export class Panels extends RankBoard(Sheets) {
      this.button('lead','转让队长',a+338,yy,100,41,()=>{this.partyPick=0;this.app.send({op:'party',act:'lead',id})})
     }else this.button('leaveParty','离开队伍',a+254,yy,110,41,()=>this.app.send({op:'party',act:'leave'}))
    }
-   this.text(this.app.latency+' ms',a+506,yy+21,13.5,jade,'right',number)
+   this.text(this.app.latency?this.app.latency+' ms':'测速中',a+506,yy+21,13.5,this.app.latency>300?danger:this.app.latency>150?gold:jade,'right',number)
   }
   // Dungeon picker: all four, with what drops.
   const ids=['S1','S2','M1','M2'],region=group?zones[group.id].region:ids.includes(this.partyAt)?this.partyAt:'S1'

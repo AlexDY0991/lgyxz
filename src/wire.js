@@ -20,11 +20,10 @@ export class Wire extends Controls {
   }
   if(!this.online)return
   const ws=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/chime')
-  let accepted=false
+  let accepted=false,sentAt=null,nextPing=0
   const timer=setTimeout(()=>{if(!accepted&&ws===this.ws)ws.close()},9000)
   ws.onopen=()=>{
    if(!this.online||ws!==this.ws)return ws.close()
-   this.pingTime=performance.now()
    ws.send(JSON.stringify({op:'hello',version:PROTOCOL,key,...(retry&&this.inWorld?{resume:true}:{})}))
   }
   ws.onmessage=e=>{
@@ -42,20 +41,26 @@ export class Wire extends Controls {
     if(!this.inWorld&&this.ui.screen==='loading')this.showRoster(this.roster||[])
    }else if(m.type==='welcome'){
     accepted=true;clearTimeout(timer)
-    this.latency=Math.max(1,Math.floor(performance.now()-this.pingTime));this.pings=[]
+    sentAt=null;nextPing=0;this.latency=0;this.pings=[]
     this.roomBase=m.base||'';this.rejoining=false;this.inWorld=true;this.seq=0
     this.justJoined=m.resumed?'已重新连接':'欢迎，'+m.name
     if(this.modal)this.closeModal()
     if(location.hash)history.replaceState(null,'',location.pathname+location.search)
    }else if(m.type==='frame'){
     this.receive(m.frame)
-    if(performance.now()-this.pingTime>4000){
-     this.pingTime=performance.now();this.send({op:'pingTime'})
+    // Never time login, character selection or the initial WebGL setup.
+    // Only one request at a time: a delayed pong still belongs to its ping.
+    const now=performance.now()
+    if(sentAt===null&&now>=nextPing&&!this.loading&&!document.hidden){
+     sentAt=now;this.send({op:'pingTime'})
     }
-   }else if(m.type==='pong'){
-    // Median of the last few, so one late reply does not show as the delay.
-    const pings=this.pings=[...(this.pings||[]).slice(-4),performance.now()-this.pingTime]
-    this.latency=Math.ceil([...pings].sort((x,y)=>x-y)[pings.length>>1])
+   }else if(m.type==='pong'&&sentAt!==null){
+    const now=performance.now(),rtt=now-sentAt
+    sentAt=null
+    if(document.hidden||!this.inWorld)return
+    const pings=this.pings=[...this.pings.slice(-2),rtt]
+    this.latency=Math.max(1,Math.round(pings.length<3?rtt:[...pings].sort((a,b)=>a-b)[1]))
+    nextPing=now+2000
    }
    else if(m.type==='ranks'){this.ranks={...m,got:Date.now()}}
    else if(this.social(m)){}

@@ -164,7 +164,7 @@ export function partyPage(v,captions){
  v.divider(r-24,y+105,606)
  const peers=f.peers.filter(m=>!m.bot)
  v.text(net?'我的队伍   '+peers.length+' / 7':'本地冒险',l,y+127,27,gold,'left',serif,600)
- if(net)v.text(a.latency+' ms',l+550,y+127,21,jade,'right')
+ if(net)v.text(a.latency?a.latency+' ms':'测速中',l+550,y+127,21,a.latency>300?danger:a.latency>150?gold:jade,'right')
  if(net&&!f.party){
   v.para('同图队友每人提供 10% 经验加成，最多 40%。',l,y+199,542,23,pale,32,ui,2)
   v.button('makeParty','创建队伍',l,y+265,535,72,()=>send('create'),true)

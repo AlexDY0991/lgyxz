@@ -7,8 +7,17 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const folder=path.resolve('build')
 fs.mkdirSync(folder,{recursive:true})
 const cfg={bundle:true,logLevel:'info',legalComments:'inline',charset:'utf8'}
-const client=await build({...cfg,entryPoints:['src/main.js'],format:'iife',platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false})
-const code=client.outputFiles[0].text
+const browser={...cfg,entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
+// WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script
+// so the version check cannot race ES module execution in older shells.
+const renderer=(await build({...browser,entryPoints:['src/terrain.js'],format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
+const part=path.basename(renderer.path)
+const client=await build({...browser,format:'iife',plugins:[{
+ name:'lazy-terrain',
+ setup(b){
+  b.onResolve({filter:/^\.\/terrain\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+part,external:true}:undefined)
+ }
+}]})
 const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')
 const template=fs.readFileSync('index.html','utf8').replace('</body>',()=>'<template id="font-licenses">'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
 
@@ -25,13 +34,15 @@ for(const prefix of ['','sprites/']){
 }
 for(const file of models)manifest['model:'+path.parse(file).name]=url('models/'+file)
 const web=template.replace(/\/public\/(fonts\/(?:cinzel|serif)\.woff2)/g,(_,file)=>url(file))
-const script='globalThis.CHIME_FILES='+JSON.stringify(manifest)+';\n'+code
+const script='globalThis.CHIME_FILES='+JSON.stringify(manifest)+';\n'+client.outputFiles[0].text
 const revision=stamp(web+script)
 const publish=(file,data)=>{
  const temp='build/'+file+'.new-'+process.pid
  fs.writeFileSync(temp,data)
  fs.renameSync(temp,'build/'+file)
 }
+// Publish immutable dependencies before the HTML and versioned entry point.
+publish(part,renderer.contents)
 publish('game.js','globalThis.CHIME_BUILD="'+revision+'";\n'+script)
 publish('index.html',web.replace('</head>','<meta name="longge-build" content="'+revision+'"></head>')
  .replace('<!-- GAME_SOURCE -->','<script src="/game.js?v='+revision+'"></script>'))
@@ -41,6 +52,7 @@ if(!process.argv.includes('--web-only')&&fs.existsSync('server.mjs')){
   banner:{js:"import {createRequire as makeRequire} from 'node:module';const require=makeRequire(import.meta.url);"},external:['bufferutil','utf-8-validate']})
 }
 if(!process.argv.includes('--fast')){
+ const code=(await build({...browser,format:'iife'})).outputFiles[0].text
  // Only the legacy single-map assets ship in the offline fallback. New streaming
  // tiles use underscore-delimited keys (e.g. land20_0_1) and stay on the server.
  const files={}

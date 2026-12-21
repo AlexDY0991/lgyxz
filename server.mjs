@@ -22,7 +22,7 @@ const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
 const assets=resolve(root,'public'),build=resolve(root,'build')
 const mode=process.env
-const send=(ws,data)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data))}
+const send=(ws,data)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data),{compress:data.type==='frame'})}
 function reject(ws,text){
  if(!ws||ws.rejected)return
  ws.rejected=true
@@ -56,6 +56,7 @@ function publicFile(req,res){
  else if(key==='/privacy'||key==='/privacy.html'){file=resolve(assets,'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
  else if(/^\/public\/audio\/(?:[psm]\d|(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
+ else if(/^\/part-[A-Z0-9]{8}\.js$/.test(key)){file=resolve(build,key.slice(1));mime='application/javascript; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
  else if(/^\/public\/models\/[a-zA-Z0-9_]+\.glb$/.test(key)){file=resolve(assets,key.slice(8));mime='model/gltf-binary'}
@@ -63,7 +64,7 @@ function publicFile(req,res){
  if(!existsSync(file))return reply(404)
  const st=statSync(file),etag='"'+st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)+'"'
  res.setHeader('Content-Type',mime);res.setHeader('ETag',etag)
- res.setHeader('Cache-Control',mime==='image/webp'||mime==='audio/mpeg'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
+ res.setHeader('Cache-Control',key.startsWith('/part-')?'private, max-age=31536000, immutable':mime==='image/webp'||mime==='audio/mpeg'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
  if(req.headers['if-none-match']===etag)return reply(304)
  res.setHeader('Content-Length',st.size)
  if(req.method==='HEAD')return res.end()
@@ -182,7 +183,10 @@ export async function startHost(opts={}){
   publicFile(req,res)
  })
  const wss=new WebSocketServer({noServer:true,maxPayload:4096,perMessageDeflate:{
-  threshold:740,serverNoContextTakeover:true,clientNoContextTakeover:true,concurrencyLimit:4,zlibDeflateOptions:{level:3}
+  // Consecutive snapshots repeat most of the same world. Keep a separate
+  // sliding window per socket for frames only. Lobby, chat and private
+  // messages never enter it. Honour peers requesting a fresh window.
+  threshold:740,clientNoContextTakeover:true,concurrencyLimit:4,zlibDeflateOptions:{level:3}
  }})
  // One shared world. Characters belong to an account (owner = digest of its
  // key); each account plays one character at a time.
