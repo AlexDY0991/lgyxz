@@ -1,0 +1,27 @@
+// Standalone inspection stage. Builds from the same rig, textures and actor
+// factory as the game, without a server, user credentials or WebSocket.
+import {build} from 'esbuild'
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+const code=(await build({entryPoints:['qa/longge-stage.js'],bundle:true,format:'iife',write:false,minify:true,charset:'utf8'})).outputFiles[0].text
+const data=(name,mime)=>'data:'+mime+';base64,'+readFileSync('public/'+name).toString('base64')
+const files={'model:longge':data('models/longge.glb','model/gltf-binary')}
+for(let i=0;i<4;i++)files['surface'+i]=data('surface'+i+'.webp','image/webp')
+mkdirSync('build',{recursive:true})
+writeFileSync('build/龙哥·试装.html',`<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><title>龙哥 · 试装</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box}body{margin:0;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,#39424d,#191e27 44%,#080b10 83%);color:#eddbb7;font-family:"Songti SC",serif}
+canvas{position:fixed;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,nav,aside{position:fixed;left:max(env(safe-area-inset-left),4vw);user-select:none}
+header{top:6vh;pointer-events:none}small{letter-spacing:.32em;font:12px Georgia;color:#c1a77d}
+h1{font-weight:500;letter-spacing:.23em;font-size:clamp(28px,4vw,62px);margin:.25em 0}
+p{font-size:13px;letter-spacing:.22em;color:#b9ac98}
+nav{bottom:max(5vh,env(safe-area-inset-bottom));display:flex;gap:5px;flex-wrap:wrap}
+aside{right:max(env(safe-area-inset-right),4vw);left:auto;top:6vh;display:grid;gap:5px}
+button{border:1px solid #82705577;background:#12151adc;color:#cbc1af;font:15px "Songti SC",serif;letter-spacing:.1em;min-height:42px;min-width:74px;cursor:pointer}
+button.on,button:hover{color:#ffdf9b;border-color:#ca9f62;background:#32281f}
+@media(max-width:560px){nav{left:3vw}button{min-width:17vw;font-size:13px}aside{right:3vw}}
+</style><body><canvas></canvas><header><small>THE THIRTEENTH CHIME</small><h1>龙哥</h1><p>重甲　·　方天画戟</p></header>
+<nav><button class="on">待机</button><button>奔跑</button><button>举盾</button><button>横扫</button><button>重击</button></nav>
+<aside><button id="view">近景</button><button id="spin">环视</button><button id="pause">暂停</button><button id="compare">原模型</button></aside>
+<script>globalThis.CHIME_FILES=${JSON.stringify(files)}</script><script>${code.replace(/<\/script/gi,'<\\/script')}</script></body></html>`)

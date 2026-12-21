@@ -374,7 +374,7 @@ function trinket(b,h,t,g){
   for(const s of [-1,1])tip(b,t,[0,.374,0],[.104*s,.471,0],[.142*s,.623,0],.019)
  }
 }
-const heldBones=new Set(['heldL','heldR','halberdHead'])
+const heldBones=new Set(['heldL','heldR','halberdHead','gauntletL','gauntletR'])
 const held=o=>{for(let p=o.parent;p;p=p.parent)if(heldBones.has(p.name))return true;return false}
 /** Moves the procedural skeleton onto a painted body's joints, arms raised
  * into its A-pose; only the held props are kept from the procedural model. */
@@ -386,6 +386,26 @@ function fitSkeleton(base,body){
   b('fore'+k).position.set(0,-j.upper,0);b('fore'+k).rotation.set(0,0,s*j.foreTurn)
   b('hand'+k).position.set(0,-j.lower,0)
   b('thigh'+k).position.set(s*j.thigh[0],j.thigh[1],0);b('calf'+k).position.set(0,j.calf,0);b('foot'+k).position.set(0,j.foot,0)
+ }
+ if(body.rig.plate){
+  const mantle=bone(b('hips'),'mantle',0,.166*body.k,-.105*body.k)
+  bone(mantle,'hem',0,-.251*body.k,-.039*body.k)
+  for(const [k,s] of [['L',-1],['R',1]]){
+   bone(b('chest'),'pauldron'+k,s*j.arm[0],j.arm[1],0)
+   const hand=b('hand'+k),grip=b('held'+k)
+   hand.position.z=.045*body.k
+   grip.position.set(s*.006,-.058,.012)
+   const fist=bone(hand,'gauntlet'+k,0,-.05,.009)
+   oval(fist,0x352021,[0,0,0],[.064,.079,.066],z,'leather')
+   for(let i=0;i<4;i++){
+    oval(fist,0x4e3831,[0,.037-i*.028,.042],[.057,.021,.036],[0,.13*s,0])
+    oval(fist,0xb58952,[s*.025,.037-i*.028,.063],[.018,.016,.016])
+   }
+   oval(fist,0x563630,[-s*.048,.025,.022],[.028,.05,.033],[.4,0,.32*s])
+  }
+  b('heldR').position.set(.076,-.038,.102)
+  b('heldL').scale.setScalar(.84)
+  b('halberdHead').scale.setScalar(1.16)
  }
  b('heldR').scale.setScalar(.85)
  return freezeParts(base,held)
@@ -900,6 +920,7 @@ function makeFoe(type){
  engraving(root,hips,body,head,type,dark,a)
  return freezeParts(root)
 }
+const weaponAngle=new T.Quaternion(),weaponEuler=new T.Euler()
 const TAU=2*Math.PI
 const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
@@ -993,6 +1014,38 @@ export function makeActor(type){
     a.rotation.set(aa,-s*.144+.21*swing,(isHuman?.18:.26)*s+s*.077*move+s*skill*.76)
     e.rotation.set(ee,0,-.055*s-.158*s*swing)
     if(hand)hand.rotation.set(isArcher?.872+move*.22:guard?.388:.679+.253*move,.11*s,.046*s)
+   }
+   if(all.mantle){
+    // Keep the armoured shoulders above the raised arms. The two cape
+    // segments trail the torso and lift progressively as speed increases.
+    const force=Math.max(0,swing),load=Math.max(0,-swing)
+    const heavy=combo===3?force:0,raise=combo===3?load:0
+    const sweep=(combo===1||combo===2)?(combo===2?-1:1)*force*T.MathUtils.smoothstep(phase,.31,.64):0
+    all.mantle.rotation.set(.058+.27*move+.08*dash+.06*force+.022*Math.sin(sec*2.1),.13*ch.rotation.y,-.1*turn)
+    all.hem.rotation.set(.06+.24*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
+    hips.position.y+=.036+.046*block+.09*heavy
+    ch.rotation.x-=.063+.06*force
+    ch.rotation.y=.165+.13*stride+.43*load-.51*force-.32*block+.65*sweep
+    hd.rotation.y=-.72*ch.rotation.y
+    hd.rotation.x-=.036
+    all.pauldronL.rotation.set(-.16*force,.06*force,-.05-.13*force)
+    all.pauldronR.rotation.set(-.15*block,-.05*block,.06+.12*block)
+    all.armL.rotation.set(-.21+.35*stride-.88*force-.46*load-1.29*raise,-.08+.47*force+.33*sweep,-.32-.54*load-.29*force)
+    all.foreL.rotation.set(-.97-.13*move+.37*force-.26*load,0,-.06)
+    all.armR.rotation.set(-.32-.19*stride-.55*block+.1*force,-.25-.33*block,.38-.19*block)
+    all.foreR.rotation.set(-1.07+.21*move-.29*block,0,-.14)
+    // Orient the shield and blade in torso space so elbow flexion doesn't
+    // invert the shield or send the haft through the wielder's head.
+    for(const side of ['L','R']){
+     const grip=all['held'+side]
+     grip.quaternion.copy(all['arm'+side].quaternion).multiply(all['fore'+side].quaternion)
+      .multiply(all['hand'+side].quaternion).invert()
+     if(side==='L'){
+      grip.quaternion.multiply(weaponAngle.setFromEuler(weaponEuler.set(.21+.09*stride+1.18*force-.64*load+.38*heavy-.94*raise,.41*force+.78*sweep,.19-.34*force,'YXZ')))
+     }else{
+      grip.quaternion.multiply(weaponAngle.setFromEuler(weaponEuler.set(-.09,.38-.28*block,.03+.11*block,'XYZ')))
+     }
+    }
    }
    if(cloth)cloth(sec,move,gait*.4,turn,loss,alt)
   }else {

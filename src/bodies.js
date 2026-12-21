@@ -13,9 +13,9 @@ export const linkModel=n=>globalThis.CHIME_FILES?.['model:'+n]||'public/models/'
 
 /** Joints of each body in its source units; x is the +X (shield) side. */
 export const rigs={
- 1:{file:'longge',height:1.093,stand:1.86,
+ 1:{plate:true,file:'longge',height:1.093,stand:1.86,
   hips:.44,chest:.56,neck:.93,crown:1.09,
-  shoulder:[.165,.84],elbow:[.235,.70],wrist:[.28,.56],fingers:[.30,.47],
+  shoulder:[.166,.822],elbow:[.218,.708],wrist:[.282,.555],fingers:[.30,.47],
   hip:[.097,.40],knee:.215,ankle:.06,toe:.07,
   // Behind this depth, below this height, a vertex belongs to the cape.
   cape:{z:-.085,below:.66}}
@@ -23,11 +23,10 @@ export const rigs={
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
 
-// Trial only: the auto-skinned body bends its armour like cloth, so
-// it waits behind ?hd until a proper rig and motion clips arrive.
+// Keep the plate-armour pilot opt-in until phone GPU testing is complete.
 export const wantBodies=()=>/[?&]hd\b/.test(globalThis.location?.search||'')
-export async function loadBodies(){
- if(typeof document==='undefined'||!wantBodies())return
+export async function loadBodies(preview=false){
+ if(typeof document==='undefined'||(!preview&&!wantBodies()))return
  const loader=new GLTFLoader()
  await Promise.all(Object.entries(rigs).map(async([type,r])=>{
   try{
@@ -63,6 +62,7 @@ const kind=n=>n.replace(/[LR]$/,'')
 /** Adds skinIndex / skinWeight to a body geometry for the given bones (in
  * skeleton order, posed at bind and with world matrices updated). */
 export function skin(geometry,bones,r,k){
+ if(r.plate)return plateSkin(geometry,bones,k)
  const at=b=>new T.Vector3().setFromMatrixPosition(b.matrixWorld)
  const named=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
  const segs=[]
@@ -132,4 +132,43 @@ function smooth(geometry,idx,wt,nb){
   const s=top.reduce((a,x)=>a+x[0],0)||1
   for(let j=0;j<4;j++){idx[i*4+j]=top[j]?.[1]||0;wt[i*4+j]=top[j]?top[j][0]/s:0}
  }
+}
+
+// Longge only. Source coordinates measured on the A-pose in longge.glb.
+// Avoid distance-to-bone assignments across the gap between cape and hands.
+function plateSkin(geometry,bones,k){
+ const id=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
+ const pos=geometry.attributes.position,n=pos.count
+ const idx=new Uint16Array(n*4),wt=new Float32Array(n*4)
+ const blend=(v,a,b)=>T.MathUtils.smoothstep(v,a,b)
+ for(let i=0;i<n;i++){
+  const x=pos.getX(i)/k,y=pos.getY(i)/k,z=pos.getZ(i)/k
+  const u=Math.abs(x),s=x<0?'L':'R',j=4*i
+  const pair=(a,b=a,w=0)=>{
+   idx[j]=id[a];idx[j+1]=id[b];wt[j]=1-w;wt[j+1]=w
+  }
+  if((z<-.079||z<-.041&&u>.18)&&y<.79){
+   if(y<.57)pair('hem','mantle',blend(y,.26,.57))
+   else pair('mantle','chest',blend(y,.57,.775))
+  }else if(y>.897&&u<.092){
+   pair('chest','neck',blend(y,.9,.954))
+  }else if(y>.427&&y<.79&&u>T.MathUtils.clamp(.50-.48*y,.14,.203)){
+   if(y<.621){
+    // Fold the long, relaxed fingers inside a closed armoured grip.
+    const w=blend(.552-y,0,.08)
+    pos.setXYZ(i,(x*(1-w)+Math.sign(x)*.299*w)*k,(y+(.509-y)*w)*k,(z*(1-w)+.051*w)*k)
+    pair('hand'+s,'fore'+s,blend(y,.54,.589))
+   }else if(y<.747)pair('fore'+s,'arm'+s,blend(y,.675,.732))
+   else pair('arm'+s,'pauldron'+s,blend(y,.747,.79))
+  }else if(y>.745&&u>.102){
+   pair('chest','pauldron'+s,blend(u,.104,.162))
+  }else if(y<.536){
+   if(y<.132)pair('foot'+s,'calf'+s,blend(y,.047,.108))
+   else if(y<.308)pair('calf'+s,'thigh'+s,blend(y,.183,.255))
+   else pair('thigh'+s,'hips',Math.max(blend(y,.324,.51),1-blend(u,.019,.065)))
+  }else pair('hips','chest',blend(y,.541,.689))
+ }
+ smooth(geometry,idx,wt,bones.length)
+ geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))
+ geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(wt,4))
 }
