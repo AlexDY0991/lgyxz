@@ -53,6 +53,7 @@ function publicFile(req,res){
  }
  let file,mime
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
+ else if(key==='/privacy'||key==='/privacy.html'){file=resolve(assets,'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}

@@ -15,6 +15,10 @@ const call=async(body,headers={})=>{
  return {status:r.status,...await r.json()}
 }
 try{
+ // The privacy policy page (for the App Store listing) is served as HTML.
+ const pp=await fetch(host.url+'/privacy')
+ assert.equal(pp.status,200);assert.match(pp.headers.get('content-type'),/text\/html/)
+ assert.match(await pp.text(),/隐私政策/)
  const key=createSecret(),other=createSecret()
  let r=await call({op:'register',name:'龙哥',pass:'chime13',key})
  assert.ok(r.ok,r.error);assert.equal(r.name,'龙哥')
