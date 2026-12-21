@@ -82,6 +82,7 @@ export class Encounters extends Combat {
    // Out in the open a chief is a field boss with a signature skill.
    if(!i&&g.chief?.skill&&!this.z.dungeon&&fieldBoss[g.chief.skill]){
     e.sig=g.chief.skill;e.sigAt=this.t+fieldBoss[e.sig].first;e.calls=fieldBoss[e.sig].calls.map(c=>[...c])
+    e.base=e.mhp;e.crowd=1
     this.announce(e.name+' 出现了','','info')
    }
   }
@@ -235,6 +236,13 @@ export class Encounters extends Combat {
  /** A field boss's own turn; true when it used it. */
  signature(e,target){
   const t=this.t,def=fieldBoss[e.sig]
+  // More heroes in the fight, more health: +75% for each one after the first
+  // who hit it lately. It only grows, and keeps the share already lost.
+  const crowd=this.players.filter(p=>live(p)&&!p.bot&&t-(e.tags.get(p.id)??-99)<20).length
+  if(crowd>e.crowd){
+   const share=e.hp/e.mhp;e.crowd=crowd
+   e.mhp=Math.round(e.base*(1+.75*(crowd-1)));e.hp=e.mhp*share
+  }
   for(const c of e.calls)if(!c.done&&e.hp<e.mhp*c[0]){
    c.done=true
    this.announce(e.name+' 呼来了援手','','info')
@@ -264,14 +272,14 @@ export class Encounters extends Combat {
   }else if(e.sig==='sand'){
    // 沙暴: a pit under every hero close by and two more at random.
    const spots=[...near.map(p=>at(p)),step(e,this.rng()*6.28,40+this.rng()*50),step(e,this.rng()*6.28,40+this.rng()*50)]
-   this.wind(e,1.5,'沙暴',false,spots.map(o=>disk(o,26)),h=>this.harmful(e,h,.3,{slow:1.2}),1.4)
+   this.wind(e,1.5,'沙暴',false,spots.map(o=>disk(o,26)),h=>this.harmful(e,h,.36,{slow:1.2}),1.4)
   }else if(e.sig==='toll'){
    // 钟鸣震地 (can be broken off) and 钟索, a long lash at the furthest hero.
    if((e.tolls=(e.tolls||0)+1)%2){
-    this.wind(e,1.9,'钟鸣震地 · 可打断',true,[disk(e,82)],h=>this.harmful(e,h,.44,{stun:.5}),1.5)
+    this.wind(e,1.9,'钟鸣震地 · 可打断',true,[disk(e,82)],h=>this.harmful(e,h,.6,{stun:.5}),1.5)
    }else{
     const far=near.sort((a,b)=>dst(b,e)-dst(a,e))[0]||target
-    this.wind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.34,{physical:true}),1.3)
+    this.wind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.46,{physical:true}),1.3)
    }
   }
   return true

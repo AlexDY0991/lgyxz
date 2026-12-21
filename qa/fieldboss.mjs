@@ -10,7 +10,7 @@ import { zones } from '../src/world.js'
 import { geared } from './runs.mjs'
 
 const z1=zones[1]
-export function fight(id,heroes,rank=2,seed=3){
+export function fight(id,heroes,rank=2,seed=3,careless=false){
  const pack=z1.packs.find(g=>g.id===id),lv=z1.packLevels[id]
  const w=new Game({rng:seedRng(seed),online:true})
  const all=heroes.map(h=>w.join(geared(h,lv,rank,Math.min(6,lv>>2),h)))
@@ -18,12 +18,12 @@ export function fight(id,heroes,rank=2,seed=3){
  all.forEach((p,i)=>{w.detach(p);g.enter(p);const s=g.grid.nearest(...Object.values(step(pack,i*1.9+.4,95)));p.x=s.x;p.y=s.y})
  const boss=g.mobs.find(m=>m.group===id&&m.chief)
  assert.ok(boss?.sig,'field boss has a signature: '+id)
- let downs=0,time=0,seen=new Set(),calls=0
+ let downs=0,time=0,seen=new Set(),calls=0,low=1
  const go=(p,c)=>w.send(p,c)
  const pilot=p=>{
   if(p.dead)return
   if(p.hp<.55*p.mhp)go(p,{op:'potion'})
-  for(const h of g.threats)if(expose(p,h)&&h.end-g.t<=.3&&h.end>g.t&&p.roll>0){
+  if(!careless)for(const h of g.threats)if(expose(p,h)&&h.end-g.t<=.3&&h.end>g.t&&p.roll>0){
    go(p,{op:'roll',...at(step(p,dir(h,p)+.4,60))});return
   }
   const v=closest(g.mobs,p,140,m=>live(m)&&m.aggro&&!m.dummy)||(live(boss)?boss:null)
@@ -38,19 +38,22 @@ export function fight(id,heroes,rank=2,seed=3){
   if(i%5===0)all.forEach(pilot)
   w.tick();w.flush();time+=frameDt
   for(const h of g.threats)if(h.source===boss.id&&!seen.has(h.id))seen.add(h.id)
+  for(const p of all)low=Math.min(low,p.dead?0:p.hp/p.mhp)
   for(const p of all)if(p.dead&&!p.counted){p.counted=true;downs++}else if(!p.dead)p.counted=false
   if(!live(boss))break
  }
  calls=boss.calls.filter(c=>c.done).length
- return {id,name:boss.name,lv,heroes:heroes.join(','),killed:!live(boss),seconds:Math.round(time),downs,marks:seen.size,calls}
+ return {id,name:boss.name,lv,heroes:heroes.join(','),killed:!live(boss),seconds:Math.round(time),downs,low:Math.round(low*100),marks:seen.size,calls}
 }
 if(process.argv[1]?.endsWith('/fieldboss.mjs')){
  const rows=[]
  for(const id of ['foreman','bellguard','bone','warden'])for(const team of [[1],[1,5,3]]){
-  const r=fight(id,team);rows.push(r)
-  console.log(r.name,'Lv'+r.lv,'英雄 '+r.heroes,r.killed?'击败':'未击败',r.seconds+'s','倒地 '+r.downs,'技能标记 '+r.marks,'召援 '+r.calls)
+  for(const careless of [false,true]){
+   const r=fight(id,team,2,3,careless);if(!careless)rows.push(r)
+   console.log(r.name,'Lv'+r.lv,'英雄 '+r.heroes,careless?'不躲':'会躲',r.killed?'击败':'未击败',r.seconds+'s','倒地 '+r.downs,'最低血量 '+r.low+'%','技能标记 '+r.marks,'召援 '+r.calls)
+  }
  }
- for(const r of rows.filter(r=>!r.heroes.includes(',')))assert.ok(r.marks>0,'used its skill: '+r.id)
+ for(const r of rows)assert.ok(r.marks>0,'used its skill: '+r.id)
  // A party of three at the boss's level should win.
  for(const r of rows.filter(r=>r.heroes.includes(',')))assert.ok(r.killed,'party beats '+r.id)
  console.log('PASS')
