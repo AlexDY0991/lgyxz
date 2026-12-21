@@ -32,7 +32,7 @@ const through=slot.path({x:200,y:300},{x:3400,y:300})
 assert.ok(through.length&&through.some(q=>q.x>1700&&q.x<1900&&Math.abs(q.y-1200)<8),'through the slot')
 assert.deepEqual(grid.path({x:200,y:200},{x:3400,y:300},2000),[],'a small budget gives up')
 // Old maps keep their 900 × 600 grid.
-const old=new Grid(zones[1])
+const old=new Grid(zones[5])
 assert.equal(old.W,300);assert.equal(old.LEN,60000)
 console.log('Navigation: '+grid.W+'×'+grid.H+' cells, cross-map route searched '+searched+' cells ('+ms.toFixed(0)+' ms), narrow pass, budget stop')
 
@@ -71,6 +71,9 @@ console.log('World: far foes sleep and stay out of snapshots; heroes always sent
 // 3. Saves keep a position anywhere on a large map.
 p.x=2500;p.y=1700;w.savePosition(p)
 const back=loadProfile(JSON.parse(JSON.stringify(p.data)))
-assert.deepEqual(back.pos,{zone:99,x:2500,y:1700})
+assert.deepEqual(back.pos,{zone:99,x:2500,y:1700,m:1})
+// A spot saved on the old 900 × 600 high road (no m) is not kept on the field.
+assert.equal(loadProfile({...JSON.parse(JSON.stringify(p.data)),pos:{zone:1,x:286,y:440}}).pos.m,1)
+assert.equal(loadProfile({...JSON.parse(JSON.stringify(p.data)),pos:{zone:2,x:286,y:440}}).pos.zone,1)
 console.log('Saves: position on a large map kept')
 console.log('PASS')

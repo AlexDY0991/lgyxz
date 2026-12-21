@@ -80,9 +80,12 @@ export function readProfile(data){
  for(let id of ['M1','M2','S1','S2'])if(valid(data.best?.[id]))p.best[id]=data.best[id]
  const pos=data.pos
  // Open maps remember where you stood; large maps (zone.big) included.
- if(([1,2,5,8,16,17,18,19,...layers].includes(pos?.zone)||zones[pos?.zone]?.big)&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){
-  const [w,h]=sizeOf(zones[pos.zone])
-  p.pos={zone:pos.zone,x:clamp(pos.x,0,w),y:clamp(pos.y,0,h)}
+ // A spot on a large map counts only if it was saved on that map (m:1): the
+ // first field replaced the old high road under the same id in v-big1.
+ const z=zones[pos?.zone]
+ if(z&&!z.dungeon&&(!z.big||pos.m===1)&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){
+  const [w,h]=sizeOf(z)
+  p.pos={zone:pos.zone,x:clamp(pos.x,0,w),y:clamp(pos.y,0,h),...z.big?{m:1}:{}}
  }
  return p
 }

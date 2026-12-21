@@ -70,10 +70,10 @@ export class Journey extends Encounters {
    if(this.z.id===4||this.z.id===6||this.z.region==='M2')p.extra=1
    if(this.z.region==='M1')p.insulated=true
   }
-  if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往旧驿道。')
+  if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往钟鸣原野。')
   if(this.z.dungeon&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
   if(!this.z.dungeon){
-   p.data.pos={zone:this.z.id,...at(p)};touch(p.data)
+   p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
   }
   if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
@@ -741,7 +741,7 @@ export class Journey extends Encounters {
    const tag='  '+(guide.indexOf(gs)+1)+' / '+guide.length
    if(gs.zone&&gs.zone!==z)return travel(gateTo(z,gs.zone),gs.zone,gs.title+tag)
    if(gs.at)return g(gs.title+tag,gs.hint,gs.at)
-   const best=lv<5?1:lv<11?2:5
+   const best=lv<11?1:5
    const cost=price(0,lv)[0]
    if(gs.id==='g4'&&p.data.gold<cost){
     const title='攒够 '+cost+' 金再买装备'+tag
@@ -763,7 +763,7 @@ export class Journey extends Encounters {
    return target('bridge','清理石桥','到东边的石桥，打赢一场战斗')
   }
   if(!completed(p,1)){
-   if(z!==2)return travel(z===1?'meadow':null,2)
+   if(z!==1)return travel(null,1)
    const bells=['bell1','bell2','bell3'],b=oneOf(p,bells)
    if(b){
     const done=bells.filter(k=>flag(p,k)).length,[head,where]=this.point(b).name.split(' · ')
@@ -773,10 +773,10 @@ export class Journey extends Encounters {
    if(!flag(p,'wind'))return target('wind','击败鸣风鹿','引它冲锋撞上墙会晕住，趁机输出')
   }
   if(!completed(p,2)&&lv<levels.S1)return hunt(levels.S1)
-  if(!completed(p,2))return travel(z===2?'root':null,20,'通关副本：棘冠兽穴')
+  if(!completed(p,2))return travel(z===1?'root':null,20,'通关副本：棘冠兽穴')
   if(!completed(p,3)){
    if(lv<levels.P2)return hunt(levels.P2)
-   if(z!==5)return travel(z===2?'sea':null,5)
+   if(z!==5)return travel(z===1?'sea':null,5)
    if(!flag(p,'light3'))return g('点亮海门的星灯','走到灯座旁按 F，然后护送它','light1')
    return target('wing','击败碎晶翼兽','在金色标记处，先清小怪再集中打它')
   }
@@ -794,8 +794,7 @@ export class Journey extends Encounters {
   if(lv<MAX_LEVEL)return hunt(MAX_LEVEL)
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))
   if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
-  if(z===1)return g('自由历练','可以刷怪、找遗箱，或按 M 去别处','meadow')
-  if(z===2)return g('牧野巡游','可以重复守铃，或再挑战鸣风鹿','bell2')
+  if(z===1)return g('原野巡游','可以刷怪、重复守铃、找遗箱，或按 M 去别处','bell2')
   if(z!==5)return g('自由历练','刷怪、开遗箱，或按 M 去别处',this.huntSpot(p))
   return g('召来负钟巨鲸','到海崖中央的大钟旁按 F','whale')
  }
@@ -922,12 +921,12 @@ export class Journey extends Encounters {
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }
-const extra={16:'w16',17:'w17',18:'w18',19:'w19'}
-// The four extra hunting grounds are reached through the port.
+const extra={18:'w18',19:'w19'}
+// The two extra hunting grounds are reached through the port.
 const roads=(z,to)=>{
  if(extra[to]&&z!==8)return roads(z,8)
  if(extra[z])return 'home'
- return ({1:{8:'port',2:'meadow',5:'meadow'},2:{1:'road',8:'road',5:'sea',20:'root'},5:{2:'road',1:'road',8:'home',22:'archive'},8:{1:'camp',2:'camp',5:'camp',...extra}})[z]?.[to]||null
+ return ({1:{8:'port',5:'sea',20:'root'},5:{1:'road',8:'home',22:'archive'},8:{1:'camp',5:'camp',...extra}})[z]?.[to]||null
 }
 const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
 /** The gate to take from zone z toward zone to, layers included. */
@@ -939,7 +938,7 @@ const gateTo=(z,to)=>{
 const huntingGround=(lv,here)=>{
  const need=id=>zones[id].minLevel??(floor(id)>1?bands[id][0]:levels[zones[id].region])
  const miss=id=>{const [a,b]=bands[id];return lv<a||lv>b?99:Math.abs(lv-(a+b)/2)}
- const open=[1,2,5,16,17,18,19,...layers].filter(id=>lv>=need(id))
+ const open=[1,5,18,19,...layers].filter(id=>lv>=need(id))
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }

@@ -61,8 +61,10 @@ try{
  await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.inGame)
  await page.waitForTimeout(900)
- assert.ok(images().includes('/public/land01.webp'))
- assert.ok(!images().includes('/public/land02.webp'))
+ // The first field is a large map: its overview and the tiles around the hero.
+ assert.ok(images().includes('/public/map30.webp'))
+ assert.ok(images().includes('/public/land30_1_3.webp'))
+ assert.ok(!images().includes('/public/land30_3_0.webp'))
  assert.ok(assets.every(r=>r.searchParams.has('v')))
  console.log('PASS versioned requests, title only at startup, lazy portraits and current map')
  // World and party share the same composer. A narrow keyboard viewport must

@@ -7,7 +7,7 @@ import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 
-const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2,16,17,18,19],layers)
+const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19],layers)
 const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
 const xy=(v,p)=>{const [w,h]=sizeOf(p.scene?.z);return {x:limited(v?.x,0,w,p.x),y:limited(v?.y,0,h,p.y),manual:!!v?.manual}}
@@ -69,8 +69,8 @@ export class Game {
   this.people.set(q.id,q)
   q.alias=String(name||profile.name||'').slice(0,14);q.savedAt=this.time
   const home=profile.pos?.zone
-  const place=[1,2,8,5,16,17,18,19,...layers].includes(home)?home:1
-  this.scene(place).enter(q,profile.pos)
+  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)
+  this.scene(kept?home:1).enter(q,kept?profile.pos:undefined)
   return q
  }
  disconnect(p){
@@ -188,7 +188,7 @@ export class Game {
  }
  savePosition(p){
   if(!p.scene)return
-  if(!p.scene.z.dungeon&&!p.dead)p.data.pos={zone:p.scene.z.id,x:brief(p.x),y:brief(p.y)}
+  if(!p.scene.z.dungeon&&!p.dead)p.data.pos={zone:p.scene.z.id,x:brief(p.x),y:brief(p.y),...p.scene.z.big?{m:1}:{}}
   p.data.duration=Math.round((p.data.duration||0)+Math.max(0,this.time-(p.savedAt??this.time)))
   p.savedAt=this.time
  }

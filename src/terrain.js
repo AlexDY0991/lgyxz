@@ -232,6 +232,8 @@ export class Theatre{
   const key='land'+code(this.zone.art||this.zone.id)+'_'+col+'_'+row
   let t=this.tiles.get(key)
   if(t){t.d=d;return}
+  // The offline page carries no tiles: it keeps the whole-map picture.
+  if(globalThis.CHIME_FILES&&!globalThis.CHIME_FILES[key]){this.tiles.set(key,{key,col,row,d,tex:null,failed:true});return}
   if(this.loading>=2)return
   t={key,col,row,d,tex:null};this.tiles.set(key,t);this.loading++
   const rev=this.revision

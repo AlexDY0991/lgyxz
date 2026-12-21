@@ -1,9 +1,10 @@
 import { Grid } from './nav.js'
 import { areas, dungeons } from './core.js'
-export const routes={P0:[8],P1:[1,2,16,17],P2:[5,18,19],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
+import field from './maps/field.json' with { type: 'json' }
+export const routes={P0:[8],P1:[1],P2:[5,18,19],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
 export const levels={P0:1,P1:1,P2:11,S1:8,S2:15,M1:20,M2:20}
 /** Level band of each hunting ground. Packs nearer the entrance are lower. */
-export const bands={1:[1,5],2:[5,12],5:[11,20],16:[3,8],17:[7,13],18:[12,17],19:[16,20]}
+export const bands={1:[1,12],5:[11,20],18:[12,17],19:[16,20]}
 export function packLevels(z){
  if(z.packLevels)return z.packLevels
  const b=bands[z.id],out={}
@@ -20,6 +21,7 @@ const add=(id,name,mood,spawn,data)=>{
  const region=Object.keys(routes).find(k=>routes[k].includes(id))
  const index=routes[region].indexOf(id)
  zones[id]={id,name,mood,spawn,region,index,place:regions[region].name,dungeon:region[0]!=='P',party:region[0]==='M',next:routes[region][index+1],...data}
+ zones[id].big=(data.w||900)>900||(data.h||600)>600
 }
 const cache={}
 export const nav=id=>cache[id]??=new Grid(zones[id])
@@ -43,33 +45,16 @@ add(8,'云冠港','sun',[334,392],{
  holes:[[300,334,49,28],[295,297,9,8],[365,276,9]],
  fire:[[160,339,31,.42],[277,256,13,.29],[241,431],[532,289],[405,446]],
  water:[[613,411,687,370,718,399,667,458],[776,323,899,311,899,499,779,537,664,515,734,475,778,429],[22,532,96,482,113,535,65,600,0,600]],
- points:[site('smith','铸匠铺',198,382,'bag'),site('merchant','装备与血药',228,348,'merchant'),site('library','记忆馆',391,291,'skills'),site('reforge','洗炼师',172,408,'bag'),site('vault','仓库',330,300,'vault'),site('pier','飞艇码头',590,372,'party'),site('fair','帆布摊',253,415,'shop'),site('journey','钟楼巡守',547,224,'map'),gate('camp','旧驿道',469,496,1),gate('w16','雪松伐木场 · 3 级',240,285,16),gate('w17','赤岩矿坑 · 7 级',470,255,17),gate('w18','雾沼遗庭 · 12 级',430,360,18),gate('w19','断旗要塞 · 16 级',525,540,19),pt('spar','演武场',192,237,'practice'),lore('fountain','坏掉的日晷',357,348,'泉水正从海面升起。鱼商指着飞过塔尖的鳕鱼，对你说，昨晚大钟多响了一声。\n\n壁炉前的龙哥已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。')],
+ points:[site('smith','铸匠铺',198,382,'bag'),site('merchant','装备与血药',228,348,'merchant'),site('library','记忆馆',391,291,'skills'),site('reforge','洗炼师',172,408,'bag'),site('vault','仓库',330,300,'vault'),site('pier','飞艇码头',590,372,'party'),site('fair','帆布摊',253,415,'shop'),site('journey','钟楼巡守',547,224,'map'),gate('camp','钟鸣原野 · 1–12 级',469,496,1),gate('w18','雾沼遗庭 · 12 级',430,360,18),gate('w19','断旗要塞 · 16 级',525,540,19),pt('spar','演武场',192,237,'practice'),lore('fountain','坏掉的日晷',357,348,'泉水正从海面升起。鱼商指着飞过塔尖的鳕鱼，对你说，昨晚大钟多响了一声。\n\n壁炉前的龙哥已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。')],
  packs:[pack('training',137,153,'dummy','dummy','dummy')]
 })
 
-// The high road and its northern meadow comprise one public hunting region.
-add(1,'冷杉旧驿道','sun',[286,440],{
+// The first large field (3600 × 600·4, art 30): the old high road, the
+// windmill meadow, the cedar camp and the red mine in one open map. Traced
+// in tools/mapedit; the shapes and packs live in src/maps/field.json.
+add(1,'钟鸣原野','sun',field.spawn,{
  subtitle:'暮色停了整整三天。风里又传来第十三声钟鸣。',
- floors:[[208,463,256,432,333,376,356,386,391,388,414,406,363,434,346,478,281,523,219,535,198,520,185,488],[281,348,235,288,188,241,149,209,197,192,240,163,287,144,289,160,245,192,220,219,261,237,299,312,344,322,387,318,416,284,365,247,341,239,405,213,441,177,398,149,388,112,428,119,459,156,452,221,428,236,469,261,498,235,575,176,565,152,538,132,553,118,593,138,649,135,665,155,594,189,531,258,492,291,540,302,537,329,483,309,446,342,425,371,465,402,508,466,448,462,395,418,325,368],[684,373,749,336,805,355,784,387,798,415,747,426,686,398]],
- ways:[[32,250,444,325,406,360,391],[27,349,397,395,365,452,304],[23,426,440,466,464,551,558],[18,449,310,499,305,627,351,719,385,771,349],[24,429,220,404,167,408,121],[30,453,282,523,228,603,165,632,145],[23,385,355,292,319,254,274,213,226]],
- holes:[[229,486,20,13],[372,421,11,10],[324,498,9,8],[478,339,14,10],[343,316,18,12]],
- brush:[[39,26,231,12,211,99,89,152],[39,263,166,360,95,409,0,451],[477,27,528,57,448,135,425,77],[684,495,733,469,823,484,766,535]],
- water:[[548,386,580,379,617,408,682,496,830,583,730,595,656,536,598,484,573,458],[628,288,720,237,802,231,751,266,676,281,626,307]],
- fire:[[226,484,31,.51],[216,412],[327,501],[153,490,14,.41]],
- points:[site('campfire','守夜人营火',254,466,'camp'),gate('port','云冠港',504,518,8),gate('meadow','前往逆风磨坊',637,148,2),pt('stone','青铜钟片',212,220),box(762,388),lore('tree','树根上的刻痕',405,140,'每一道刻痕都是一次日出。数到一百二十七道时，它们突然停了。泥土里有只小钟，铁舌向上。\n\n“听见自己喊救命，千万不要回头。”')],
- packs:[pack('first',382,361,'moss','moss'),pack('bridge',553,324,'iron','bee','moss'),pack('hollow',276,303,'hound','moss','bee'),pack('chapel',519,222,'hound','soldier','bee'),pack('moon',688,374,'soldier','bee','hound')]
-})
-add(2,'逆风磨坊','sun',[359,514],{
- subtitle:'撞响埋在麦地里的旧铃，听钟楼如何回答。',
- floors:[[85,397,159,373,270,385,332,323,377,312,390,271,315,211,268,186,356,158,447,228,506,220,567,205,576,170,624,172,685,137,752,159,691,180,670,209,780,247,796,318,775,372,725,415,654,469,455,532,380,545,316,490,355,443,373,398,271,449,157,467]],
- ways:[[27,314,560,377,492,418,411,433,308,437,266,512,227,599,203,683,152],[25,273,184,372,204,425,236],[21,387,406,308,409,165,435],[19,449,396,509,366,531,359],[35,638,210,694,246,744,326,695,396]],
- block:[[527,259,601,234,671,245,684,315,663,357,593,363,536,331,500,311],[702,195,779,194,810,256,740,247,679,220]],
- holes:[[466,324,10,14],[665,375,16,11],[536,400,12,10]],
- brush:[[188,378,355,338,375,371,301,385],[225,433,364,391,367,440,266,460],[422,467,557,419,618,462,420,520],[490,224,549,180,575,242,491,245]],
- water:[[180,269,284,268,317,280,249,326,188,318,140,260],[46,155,103,145,159,243,129,247]],
- fire:[[175,461,24,.48],[590,126],[746,196]],
- points:[gate('road','旧驿道',330,543,1),pt('bell1','西铃 · 溪谷',201,417),pt('bell2','北铃 · 风车',592,198),pt('bell3','东铃 · 断钟',681,421),gate('root','棘冠兽穴',318,189,20),gate('sea','坠星海崖',704,160,5),box(760,316),lore('archive','风车工的账册',478,382,'失踪者的名字旁都画了一只鹿头。军团最后一次开拔，没有带剑，只带了三根琥珀树柱。')],
- packs:[pack('meadow',407,439,'moss','bee','moss'),pack('stream',310,381,'moss','hound','bee'),pack('crab',383,332,'iron','bee'),pack('west',146,417,'moss','moss','bee'),pack('north',435,254,'bee','bee','hound'),pack('wind',638,180,'wind','hound','bee'),pack('ring',708,271,'hound','bee','moss'),pack('east',656,427,'soldier','hound','bee'),pack('pack',555,461,'moss','hound','soldier')]
+ ...field
 })
 add(5,'坠星海崖','sea',[299,483],{
  subtitle:'云海之下，有东西正背着一座钟楼游来。',
@@ -78,7 +63,7 @@ add(5,'坠星海崖','sea',[299,483],{
  holes:[[104,134,42,21],[292,231,10],[505,263,10],[740,309,24,19]],
  water:[[0,295,102,375,343,417,0,529],[345,540,501,424,562,599,307,600],[779,446,899,291,899,599,661,600]],
  fire:[[459,223,14,.19],[691,308,20,.22],[348,205,16,.35]],
- points:[gate('road','返回牧野',187,533,2),pt('light1','第一盏 · 海门',424,419),pt('light2','第二盏 · 北阶',459,279),pt('light3','第三盏 · 星盘',321,171),gate('archive','倒影书库',522,181,22),pt('rift1','西侧星隙',81,165),pt('rift2','东侧星隙',763,224),pt('whale','大鸣钟 · 召来巨鲸',558,339),role('wave1','鲸歌 · 东',746,389),role('wave2','鲸歌 · 南',602,493),box(708,110),gate('home','云冠港',595,543,8)],
+ points:[gate('road','返回原野',187,533,1),pt('light1','第一盏 · 海门',424,419),pt('light2','第二盏 · 北阶',459,279),pt('light3','第三盏 · 星盘',321,171),gate('archive','倒影书库',522,181,22),pt('rift1','西侧星隙',81,165),pt('rift2','东侧星隙',763,224),pt('whale','大鸣钟 · 召来巨鲸',558,339),role('wave1','鲸歌 · 东',746,389),role('wave2','鲸歌 · 南',602,493),box(708,110),gate('home','云冠港',595,543,8)],
  packs:[pack('flank',424,409,'scribe','moth','mirror'),pack('gate',518,339,'mirror','moth','moth'),pack('ray',435,265,'ray','scribe','moth'),pack('pod',275,229,'mirror','mirror','moth'),pack('wing',179,192,'wing','moth','scribe'),pack('crystal',499,217,'scribe','moth'),pack('bridge',697,273,'moth','mirror','mirror'),pack('sentinel',764,195,'wing','scribe'),pack('manta',711,380,'ray','moth','moth'),pack('pit',593,485,'mirror','scribe','moth')]
 })
 
@@ -259,26 +244,9 @@ add(27,'日殿前厅','fire',[450,540],{
  packs:[pack('gate',300,460,'acolyte','acolyte','drake'),pack('pyre',600,450,'drake','drake','moth'),pack('west',250,320,'acolyte','devour'),pack('east',650,330,'acolyte','drake','acolyte'),pack('wing',350,220,'sunwing','acolyte'),pack('altar',600,220,'drake','acolyte','moth'),pack('sun',450,400,'acolyte','acolyte','drake'),chief('priest',470,200,'黑日祭司',5,'siren','acolyte','drake')]
 })
 
-/* Four more hunting grounds, reached through portals in the port (or the
+/* Two more hunting grounds, reached through portals in the port (or the
  * map). Each opens at the bottom of its level band and has a road back. */
 const home=(x,y)=>gate('home','回云冠港',x,y,8)
-add(16,'雪松伐木场','ice',[262,398],{
- subtitle:'锯子停在半截树干里，雪地上的脚印却是新的。',minLevel:3,
- floors:[[300,120,400,110,470,135,560,125,640,160,690,200,700,260,720,320,690,380,640,440,600,500,545,535,470,540,420,510,400,460,340,440,270,430,210,425,190,395,240,360,290,330,300,280,260,250,280,200]],
- ways:[[16,230,412,200,440]],
- holes:[[520,255,30,18],[550,168,35,13],[385,145,32,13]],
- fire:[[575,290,16,.4],[355,145,14,.35]],
- points:[home(205,440),box(680,300)],
- packs:[pack('stump',370,330,'hound','bee'),pack('saw',360,200,'hound','moth','bee'),pack('yard',500,470,'soldier','hound'),pack('ring',570,340,'soldier','moth','hound'),pack('cabin',470,190,'soldier','soldier','moth'),pack('pines',640,230,'hound','hound','soldier'),pack('cliff',650,390,'spike','hound')]
-})
-add(17,'赤岩矿坑','fire',[180,330],{
- subtitle:'矿工逃得匆忙，坑道深处还亮着灯。',minLevel:7,
- floors:[[130,170,210,120,300,105,400,115,500,100,600,110,700,150,760,190,800,250,820,320,790,380,740,430,680,470,600,500,500,510,400,500,300,480,230,450,170,400,120,340,110,250]],
- holes:[[590,355,28,34],[432,375,32,28],[355,330,30,17],[450,225,26,18],[515,140,22,20],[370,125,30,16],[235,275,30,17],[615,235,27,15]],
- fire:[[70,310,14,.4],[200,470,12,.35]],
- points:[home(140,300),box(715,425)],
- packs:[pack('shaft',300,200,'soldier','hound'),pack('slag',280,400,'hound','soldier','hound'),pack('cart',420,290,'soldier','soldier','drake'),pack('ore',560,190,'drake','hound','soldier'),pack('pit',510,440,'soldier','drake','drake'),pack('rail',700,310,'drake','soldier','soldier'),pack('head',680,190,'anchor','drake'),pack('deep',740,390,'spike','drake','soldier')]
-})
 add(18,'雾沼遗庭','sea',[440,500],{
  subtitle:'沼水下面是一座城的屋顶。萤光一闪，就有东西在动。',minLevel:12,dim:.9,
  floors:[[300,110,420,100,560,110,620,160,680,200,720,260,690,310,620,320,580,350,560,420,520,470,470,530,420,530,390,470,330,430,270,380,210,300,230,240,280,180]],
@@ -327,4 +295,4 @@ export function addLayers(base,depth=3,step=4){
   layers.push(id)
  }
 }
-for(const b of [1,2,5])addLayers(b)
+for(const b of [1,5])addLayers(b)
