@@ -76,4 +76,52 @@ assert.deepEqual(back.pos,{zone:99,x:2500,y:1700,m:1})
 assert.equal(loadProfile({...JSON.parse(JSON.stringify(p.data)),pos:{zone:1,x:286,y:440}}).pos.m,1)
 assert.equal(loadProfile({...JSON.parse(JSON.stringify(p.data)),pos:{zone:2,x:286,y:440}}).pos.zone,1)
 console.log('Saves: position on a large map kept')
+
+// 4. Physics on the first field (zone 1, 钟鸣原野): the river, the pool, the
+// creek and the frozen lake block; the two bridge decks are the only way over;
+// walking straight at the water stops on the bank; every point is reachable.
+const z1=zones[1],f=new Grid(z1)
+const inside=(x,y,pts)=>{let c=false;for(let i=0,j=pts.length-2;i<pts.length;j=i,i+=2){const [x1,y1,x2,y2]=[pts[i],pts[i+1],pts[j],pts[j+1]];if((y1>y)!==(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)c=!c}return c}
+const wet={pool:[1450,600],falls:[1300,780],underFootbridgeN:[1440,890],underFootbridgeS:[1450,1000],river:[1700,1140],
+ aboveStoneBridge:[1990,1300],underArch:[2140,1400],belowArch:[2150,1470],riverSE:[2400,1580],riverS:[2700,2150],creek:[2730,480],lake:[150,700]}
+for(const [k,[x,y]] of Object.entries(wet))assert.ok(!f.open(x,y),'water is blocked: '+k)
+for(const [k,deck] of Object.entries(z1.decks)){
+ let n=0,open=0,x0=Infinity,x1=-Infinity
+ for(let i=0;i<deck.length;i+=2){x0=Math.min(x0,deck[i]);x1=Math.max(x1,deck[i])}
+ for(let x=x0;x<=x1;x+=4)for(let y=0;y<2400;y+=4)if(inside(x,y,deck)){n++;if(f.open(x,y))open++}
+ assert.ok(open/n>.8,k+' deck is mostly open: '+(open/n).toFixed(2))
+}
+// Walk across each bridge with the same stepping the server uses.
+const walk=(from,to,steps=400)=>{const pos={...from};for(let i=0;i<steps;i++){const dx=to.x-pos.x,dy=to.y-pos.y,d=Math.hypot(dx,dy);if(d<3)break;f.move(pos,dx/d*3,dy/d*3)}return pos}
+for(const [k,a,b] of [['footbridge',{x:1320,y:940},{x:1560,y:912}],['stonebridge',{x:1890,y:1440},{x:2290,y:1335}]]){
+ assert.ok(f.open(a.x,a.y)&&f.open(b.x,b.y),k+' landings open')
+ assert.ok(dst(walk(a,b),b)<6,'walks across the '+k)
+ assert.ok(dst(walk(b,a),a)<6,'walks back over the '+k)
+}
+// Straight at the water from a bank, or off the side of a deck: stops dry.
+const stop=(from,dx,dy)=>{const pos={...from};for(let i=0;i<200;i++)f.move(pos,dx,dy,false);return pos}
+assert.ok(stop({x:1600,y:840},0,3).y<1040&&!f.open(1600,1050),'meadow bank stops at the river')
+assert.ok(stop({x:1450,y:925},0,3).y<975,'cannot step off the footbridge into the river')
+assert.ok(stop({x:1450,y:925},0,-3).y>870,'nor upstream of it')
+assert.ok(stop({x:2100,y:1350},0,3).y<1420,'cannot drop under the stone arch')
+assert.ok(stop({x:2100,y:1350},0,-3).y>1290,'nor into the water above the bridge')
+assert.ok(stop({x:2900,y:1720},-3,0).x>2620,'mine yard stops on the bank of the south river')
+// Every point and pack stands on ground connected to the entrance, and a route
+// from the entrance reaches the far corners.
+for(const q of [...z1.points,...z1.packs])assert.ok(f.open(q.x,q.y),'on ground: '+q.id)
+const start={x:z1.spawn[0],y:z1.spawn[1]}
+for(const id of ['steps','root','ice','cabin','north','chest','bone','port']){
+ const q=[...z1.points,...z1.packs].find(q=>q.id===id),r=f.path(start,q)
+ assert.ok(r.length&&dst(r.at(-1),q)<6,'route to '+id)
+}
+// Routes over the river use a deck: west bank to the meadow, camp to the shrine.
+const via=(a,b,deck)=>{const r=[a,...f.path(a,b)];return r.slice(1).some((q,i)=>{const p=r[i];for(let t=0;t<=1;t+=.02)if(inside(p.x+(q.x-p.x)*t,p.y+(q.y-p.y)*t,z1.decks[deck]))return true})}
+assert.ok(via({x:1300,y:960},{x:1640,y:820},'footbridge'),'hollow to meadow goes over the footbridge')
+assert.ok(via({x:1850,y:1480},{x:2360,y:1330},'stonebridge'),'road to shrine goes over the stone bridge')
+// Levels 1-20, low by the entrance, the tower plateau boss at 20.
+const lv=Object.values(z1.packLevels)
+assert.equal(Math.min(...lv),1);assert.equal(Math.max(...lv),20)
+assert.equal(z1.packLevels.warden,20);assert.ok(z1.packs.find(q=>q.id==='warden').chief)
+for(const q of z1.packs)if(dst(q,start)<500)assert.ok(z1.packLevels[q.id]<=4,'low near the entrance: '+q.id)
+console.log('Field physics: '+Object.keys(wet).length+' water samples blocked, 2 decks walked both ways, banks stop the hero, all '+(z1.points.length+z1.packs.length)+' points reachable')
 console.log('PASS')
