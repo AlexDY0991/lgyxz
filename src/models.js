@@ -1,4 +1,5 @@
-import {footwork,strike,weaponPose} from './locomotion.js'
+import {motion} from './motion.js'
+import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
 import {forgedSurface} from './surface.js'
 /**
@@ -922,7 +923,6 @@ function makeFoe(type){
  engraving(root,hips,body,head,type,dark,a)
  return freezeParts(root)
 }
-const weaponAngle=new T.Quaternion(),weaponEuler=new T.Euler()
 const TAU=2*Math.PI
 const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
@@ -952,6 +952,12 @@ export function makeActor(type){
  let mesh=props,skinMat=null
  if(body){
   skinMat=painted.material.clone()
+  // Long fabric settles against the local floor after skinning. This also
+  // catches boot tips and the lower edge of the cape when the body falls.
+  skinMat.onBeforeCompile=shader=>{
+   shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
+    '#include <skinning_vertex>\ntransformed.y=max(.002,transformed.y);')
+  }
   mesh=new T.SkinnedMesh(body,skinMat)
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
   space.add(mesh)
@@ -960,7 +966,8 @@ export function makeActor(type){
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  let cloth=isHuman&&!body?cape(type,ch):null
- const steps=isHuman?footwork(all,type):null
+ const clips=isHuman?motion(all,type,h0):null
+ const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0
  const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,alt=0,unit)=>{
@@ -971,30 +978,24 @@ export function makeActor(type){
   lastYaw+=spin*(1-Math.exp(-dt*23));turn=damp(turn,Math.sin(spin),f)
   space.rotation.y=lastYaw
   gait+=dt*(9.4+Math.min(1.4,speed/58)*3.3)*move
-  const shift=steps?.step(speed,dt,size*altScale*(unit?.scale||1))||0
-  if(steps)move=steps.move
-  const breathing=Math.sin(sec*(steps?.rate||2.36)),stride=steps?steps.sway:Math.sin(gait)*move
+  if(clips){clips.step(speed,dt,size*altScale*(unit?.scale||1));move=clips.move}
+  const breathing=Math.sin(sec*(rates[type]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
   const windup=action==='wind'?Math.sin(half*phase):0,punch=phase>0?Math.sin(PI*phase):0
   // Basic swings: a short pull-back, a fast strike and a slower settle read
   // as a hit; the symmetric bell used by skills reads as a wave.
   const combo=action==='attack2'?2:action==='attack3'?3:action==='attack'?1:0
   const crack=phase<=0||phase>=1?0:phase<.3?-.42*Math.sin(half*phase/.3):phase<.44?-.42+1.52*Math.sin(half*(phase-.3)/.14):1.1-1.1*Math.pow((phase-.44)/.56,.8)
-  let swing=combo?(steps?strike(phase,combo===3):crack):['Q','E','R','shot','slam'].includes(action)?punch:0
+  let swing=combo?(clips?strike(phase,combo===3):crack):['Q','E','R','shot','slam'].includes(action)?punch:0
   const defending=action==='W'||action==='guard'
   braced=damp(braced,defending?1:0,1-Math.exp(-dt*21))
-  const block=steps?braced:defending?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
+  const block=clips?braced:defending?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
   const isArcher=type===2||type===9,guard=type===1||type===11
   loss=damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
-  hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(steps?shift:(.022-.037*Math.cos(gait*2))*move)-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
+  hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
   ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash+(combo===3?.34*swing:0),.25*stride+.81*windup-(combo===2?-.78:.96)*swing+.34*block,-.049*stride-.048*turn)
   if(combo===3)hips.position.y-=.07*Math.max(0,swing)
-  if(steps){
-   hips.rotation.x=steps.lean*move+.097*block+.38*dash+1.17*loss-.11*steps.brake
-   hips.rotation.y=-.095*stride
-   hips.rotation.z+=.043*stride
-   ch.rotation.y+=.04*breathing*(1-move)
-  }
+  if(clips)ch.rotation.y+=.04*breathing*(1-move)
   if(swim){
    const flight=type==='whale'?sec*1.65+move*.28:sec*3.85+move*1.91
    hips.position.y+=Math.sin(flight)*.077
@@ -1014,16 +1015,17 @@ export function makeActor(type){
     all.armL.rotation.y=-.085+stride*.31-swing*.7;all.armR.rotation.y=.084+stride*.28+swing*.7
     ch.rotation.z+=.05*Math.cos(gait*2)
    }else for(const s of [-1,1]){
+    if(clips&&(type===1||type===11||type===12))continue
     const k=s<0?'L':'R',a=all['arm'+k],e=all['fore'+k],b=all['thigh'+k],j=all['calf'+k],foot=all['foot'+k],hand=all['hand'+k]
     const g=gait+(s<0?PI:0),cos=Math.cos(g),sin=Math.sin(g),left=s>0
-    if(!steps){
+    if(!clips){
      b.rotation.set(-.21+(.598*sin-.181)*move-.24*block-.31*dash+.18*s*(1-move),.119*s,.142*s-.09*turn)
      j.rotation.set(.339+move*(.065+.834*Math.max(0,cos))+.215*block+.287*dash,0,0)
      if(foot)foot.rotation.set(-.091+move*.27*cos,.08*s,0)
     }
     const raise=left?-.03:0
-    let aa=-.192-.126*s+.026*breathing+raise+(steps?(.15*move+(left?-steps.free:steps.weapon)*steps.arm*(1-.74*punch)):(-sin*.525+.22)*move)-(left&&guard?block*1.01+1.08*swing:0)
-    let ee=-.39-(isHuman?.24+.16*s:.12)-(steps?.34*move+.13*(left?-1:1)*steps.arm:move*(.41-.22*cos))
+    let aa=-.192-.126*s+.026*breathing+raise+(clips?(.15*move-s*clips.arm*.62*(1-.74*punch)):(-sin*.525+.22)*move)-(left&&guard?block*1.01+1.08*swing:0)
+    let ee=-.39-(isHuman?.24+.16*s:.12)-(clips?.34*move-.13*s*clips.arm:move*(.41-.22*cos))
     if(!left||!guard){aa+=-1.47*swing-2.01*windup-.62*skill-.36*block;ee+=.67*swing-.65*windup}
     if(type===3){aa-=.067;ee-=.67}
     if(isArcher){aa+=left?-.89*swing:-.294*swing;ee+=left?.52*swing:-1.02*swing}
@@ -1034,39 +1036,14 @@ export function makeActor(type){
    if(all.mantle){
     // Keep the armoured shoulders above the raised arms. The two cape
     // segments trail the torso and lift progressively as speed increases.
-    const force=Math.max(0,swing),load=Math.max(0,-swing)
-    const heavy=combo===3?force:0,raise=combo===3?load:0
-    const sweep=(combo===1||combo===2)?(combo===2?-1:1)*force*T.MathUtils.smoothstep(phase,.31,.64):0
-    all.mantle.rotation.set(.058+.27*move+.08*dash+.06*force+.022*Math.sin(sec*2.1),.13*ch.rotation.y,-.1*turn)
-    all.hem.rotation.set(.06+.24*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
-    hips.position.y+=.036+.046*block+.09*heavy
-    ch.rotation.x-=.063+.06*force
-    ch.rotation.y=.10+.18*stride+.025*breathing+(combo===2?-1:1)*(-.4*load+.44*force)-.32*block+.29*sweep
-    hd.rotation.y=-.72*ch.rotation.y
-    hd.rotation.x-=.036
-    all.pauldronL.rotation.set(-.16*force,.06*force,-.05-.13*force)
-    all.pauldronR.rotation.set(-.15*block,-.05*block,.06+.12*block)
-    all.armL.rotation.set(-.21+.52*steps.arm*(1-punch)-.88*force-.46*load-1.29*raise,-.08+.47*force+.33*sweep,-.32-.54*load-.29*force)
-    all.foreL.rotation.set(-.97-.13*move+.37*force-.26*load,0,-.06)
-    all.armR.rotation.set(-.32-.3*steps.arm*(1-punch)-.55*block+.1*force,-.25-.33*block,.38-.19*block)
-    all.foreR.rotation.set(-1.07+.21*move-.29*block,0,-.14)
-    // Orient the shield and blade in torso space so elbow flexion doesn't
-    // invert the shield or send the haft through the wielder's head.
-    for(const side of ['L','R']){
-     const grip=all['held'+side]
-     grip.quaternion.copy(all['arm'+side].quaternion).multiply(all['fore'+side].quaternion)
-      .multiply(all['hand'+side].quaternion).invert()
-     if(side==='L'){
-      grip.quaternion.multiply(weaponAngle.setFromEuler(weaponEuler.set(.21+.09*stride+1.18*force-.64*load+.38*heavy-.94*raise,.12*force+.44*sweep,.19-.34*force,'YXZ')))
-     }else{
-      grip.quaternion.multiply(weaponAngle.setFromEuler(weaponEuler.set(-.09,.38-.28*block,.03+.11*block,'XYZ')))
-     }
-    }
+    const force=Math.max(0,swing)
+    all.mantle.rotation.set(.33+.15*move+.08*dash+.06*force+.022*Math.sin(sec*2.1),.13*ch.rotation.y,-.1*turn)
+    all.hem.rotation.set(.15+.14*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
    }
-   if(steps){
-    steps.plant(turn,loss)
-    if(!all.mantle)weaponPose(all,type,action,phase,move,steps.arm,swing,block,skill,sec)
+   if(clips&&!all.mantle&&type!==1&&type!==11&&type!==12){
+    weaponPose(all,type,action,phase,move,clips.arm,swing,block,skill,sec)
    }
+   if(clips)clips.play(sec,dt,action,phase,dying,unit,spin)
    if(cloth)cloth(sec,move,gait*.4,turn,loss,alt)
   }else {
    hd.rotation.set(.081+Math.sin(sec*2.1)*.078-.42*windup+.46*swing,.052*Math.sin(sec*1.71),-.018)
@@ -1086,7 +1063,7 @@ export function makeActor(type){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,setScale(x){altScale=x},dispose(){skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,setScale(x){altScale=x},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}
