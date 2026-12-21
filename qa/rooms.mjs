@@ -235,6 +235,11 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   // A party can run a solo dungeon together; a member may still go alone.
   for(const g of team.slice(2))g.party('leave')
   await until(()=>leader.frame.peers.length===2,'party of two')
+  // Raids need three: a party of two is turned away at the call.
+  leader.send({op:'travel',zone:24})
+  await until(()=>leader.noted(/团队副本需要 3 人/),'raid needs three')
+  assert.ok(!leader.frame.prep)
+  await new Promise(r=>setTimeout(r,450))  // travel calls are throttled
   leader.send({op:'travel',zone:20})
   await until(()=>team[1].frame.prep?.id===20,'solo-dungeon call')
   team[1].party('ready')

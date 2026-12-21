@@ -227,15 +227,15 @@ export function partyPage(v,captions){
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))
-   v.button('launch',host?'立即出发':'等待队长',r+288,y+641,320,73,()=>go({op:'launch'}),true,false,host&&group.ready.length>=(raid?2:1))
+   v.button('launch',host?'立即出发':'等待队长',r+288,y+641,320,73,()=>go({op:'launch'}),true,false,host&&group.ready.length>=(raid?3:1))
   }
  }else{
-  const party=net&&f.party&&peers.filter(m=>!m.away).length>=2
-  v.text(raid?'团队副本  ·  至少 2 人':'普通副本  ·  单人或组队',r,y+576,23,antique)
+  const crew=net&&f.party?peers.filter(m=>!m.away).length:0,party=crew>=2
+  v.text(raid?'团队副本  ·  至少 3 人':'普通副本  ·  单人或组队',r,y+576,23,antique)
   if(!ok)v.button('lockedDungeon',label,r,y+641,w,73,()=>{},false,false,false)
   else{
    if(!raid)v.button('solo','单人进入',r,y+641,party?280:w,73,()=>go({op:'travel',zone,...(party?{training:'solo'}:{})}),!party)
-   if(raid||party)v.button('call',!party?'至少 2 人组队':leader?'召集队伍':'由队长召集',raid?r:r+296,y+641,raid?w:312,73,()=>go({op:'travel',zone}),true,false,!!party&&leader)
+   if(raid||party)v.button('call',(raid?crew<3:!party)?(raid?'至少 3 人组队':'至少 2 人组队'):leader?'召集队伍':'由队长召集',raid?r:r+296,y+641,raid?w:312,73,()=>go({op:'travel',zone}),true,false,(raid?crew>=3:party)&&leader)
   }
  }
 }

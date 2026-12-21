@@ -236,18 +236,18 @@ export class Panels extends RankBoard(Sheets) {
    if(!mine)this.button('ready',ok?'确认参加':need+' 级才能参加',b,y+597,l,47,()=>this.propose({op:'party',act:'ready'}),true,false,ok)
    else{
     this.button('unready',host?'取消召集':'取消确认',b,y+597,189,47,()=>this.app.send({op:'unready'}))
-    this.button('launch',host?'立即出发':'等待队长出发',b+203,y+597,l-203,47,()=>this.propose({op:'launch'}),true,false,host&&group.ready.length>=(raid?2:1))
+    this.button('launch',host?'立即出发':'等待队长出发',b+203,y+597,l-203,47,()=>this.propose({op:'launch'}),true,false,host&&group.ready.length>=(raid?3:1))
    }
    return
   }
   const crew=f.peers.filter(v=>!v.bot&&!v.away).length
-  this.heading(raid?'团队副本':'单人副本',b,y+440,l,raid?'需要 2 人以上队伍':'可单刷，也可组队')
+  this.heading(raid?'团队副本':'单人副本',b,y+440,l,raid?'需要 3 人以上队伍':'可单刷，也可组队')
   this.para(raid?'全员确认后出发。首领强度和掉落数量随人数提升。':f.party&&crew>=2?'可单人挑战，或由队长召集团队。':'可单人挑战或组队进入。',b,y+484,l,14.8,pale,23,ui,3)
-  if(f.party&&crew>=2){
+  if(f.party&&crew>=(raid?3:2)){
    const half=raid?l:(l-10)/2
    if(!raid)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo'}),false,false,ok)
    this.button('call',!ok?need+' 级开启':lead?'召集队伍':'由队长召集',raid?b:b+half+10,y+597,half,47,()=>this.propose({op:'travel',zone:zid}),true,false,lead&&ok)
-  }else if(raid)this.button('call','先组队（至少 2 人）',b,y+597,l,47,()=>{},true,false,false)
+  }else if(raid)this.button('call','先组队（至少 3 人）',b,y+597,l,47,()=>{},true,false,false)
   else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid}),true,false,ok)
  }
  victory(){

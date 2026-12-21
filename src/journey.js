@@ -141,8 +141,8 @@ export class Journey extends Encounters {
   if(e.kind==='thorn')this.openRoot()
   if(e.kind==='librarian')for(const q of this.players)if(!q.extra){q.extra=1;this.note(q,'显影墨水 · 按 2 辨认真镜','ink','loot')}
   if(e.kind==='acolyte'&&z.id===7){
-   const q=closest(this.players,e,Infinity,v=>v.extra===0)
-   if(q){q.extra=1;this.note(q,'拾取了一枚光种','seed','loot')}
+   const q=closest(this.players,e,Infinity,v=>v.extra<this.seedCap())
+   if(q){q.extra++;this.note(q,'拾取了一枚光种','seed','loot')}
   }
   if(e.chief)this.chiefDown(e)
   if(e.chief)this.calm=true

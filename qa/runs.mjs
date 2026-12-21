@@ -31,7 +31,9 @@ export function play(hero,area,count=1,training=false,gear=kit){
  const w=new Game({rng:seedRng(1135+hero),online:!training})
  const make=h=>gear&&!normal?geared(h,gear.lv,gear.rank,gear.up,h):createProfile(h,!normal)
  const p=w.join(make(hero)),all=[p]
- if(!training)for(let j=1;j<count;j++)all.push(w.join(make(playable[(playable.indexOf(hero)+j)%playable.length])))
+ // --team 1,4,3 picks the party (leader first); otherwise the next heroes in order.
+ const team=process.argv.includes('--team')?process.argv[process.argv.indexOf('--team')+1].split(',').map(Number):null
+ if(!training)for(let j=1;j<count;j++)all.push(w.join(make(team?.[j]??playable[(playable.indexOf(hero)+j)%playable.length])))
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
   if(!training&&count>1){
@@ -178,7 +180,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
  const output=[]
  for(const a of area==='all'?['S1','S2','M1','M2','story']:[area]){
   for(const h of name==='all'?playable:[Number(name)]){
-   let n=a.startsWith('M')?Math.max(2,Number(count)):1
+   let n=a.startsWith('M')?Math.max(3,Number(count)):1
    let r=play(h,a,n,process.argv.includes('--bots'))
    output.push(r)
    console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.done?'':r.ending+' '+r.at+' '+r.guide)

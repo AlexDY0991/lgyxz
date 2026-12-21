@@ -5,6 +5,7 @@ import { at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
+import { TUNE } from './tune.js'
 
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([2,16,17,18,19],layers)
 const finite=Number.isFinite
@@ -216,7 +217,7 @@ export class Game {
    return
   }
   if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人组队')
-  if(!party||party.members.length<2)return g.note(p,'团队副本需要先组队 · 按 P 创建队伍')
+  if(!party||party.members.length<(z.party?TUNE.raidMin:2))return g.note(p,z.party?'团队副本需要 '+TUNE.raidMin+' 人以上组队 · 按 P 创建队伍':'先组队 · 按 P 创建队伍')
   if(party.leader!==p.id)return g.note(p,'由队长发起召集')
   if(party.prep&&party.prep.id!==id)return g.note(p,'先完成已有的召集')
   if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id}
@@ -228,9 +229,9 @@ export class Game {
  launch(p){
   const party=p&&this.partyOf(p),prep=party?.prep
   if(!prep||prep.host!==p.id)return
-  const z=zones[prep.id],need=levels[z.region],least=z.party?2:1
+  const z=zones[prep.id],need=levels[z.region],least=z.party?TUNE.raidMin:1
   const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&level(q.data)>=need)
-  if(team.length<least){p.scene.note(p,'至少两名 '+need+' 级队员确认后才能出发');return}
+  if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   party.prep=null
   this.begin(team,prep.id,false)
  }
@@ -440,8 +441,8 @@ export class Game {
    const prep=party.prep
    if(!prep||this.time<=prep.until)continue
    const host=this.people.get(prep.host)
-   if(prep.ready.length>=(zones[prep.id].party?2:1)&&host)this.launch(host)
-   else if(host)host.scene.note(host,'召集结束 · 至少两人确认才能出发')
+   if(prep.ready.length>=(zones[prep.id].party?TUNE.raidMin:1)&&host)this.launch(host)
+   else if(host)host.scene.note(host,'召集结束 · 至少 '+(zones[prep.id].party?TUNE.raidMin:1)+' 人确认才能出发')
    party.prep=null
   }
   for(const tr of [...this.trades.values()]){

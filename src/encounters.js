@@ -52,6 +52,9 @@ export class Encounters extends Combat {
   this.mobs.push(v)
   return v
  }
+ /** Light seeds each hero may carry in the 蚀日古龙 fight. Three altars
+  * need about four seeds between them, so small parties carry more each. */
+ seedCap(){return this.z.party?Math.max(1,Math.ceil(4/Math.max(1,this.players.length))):1}
  /** A pack has its own level; event waves match the strongest hero there. */
  mobLevel(group){
   const z=this.z,top=Math.max(1,...this.players.filter(p=>!p.bot).map(p=>p.stat?.lv||1))
@@ -223,7 +226,7 @@ export class Encounters extends Combat {
   const publicBoss=z.id===5
   let [x,y]=z.center||[553,351]
   const b=this.boss=this.spawn(originNames[z.id],{x,y},'chief')
-  // A raid boss counts at least TUNE.raidMin heroes, so small groups face more.
+  // A raid boss scales with the heroes there, never fewer than TUNE.raidMin.
   const size=1+.75*Math.max(0,(z.party?Math.max(n,TUNE.raidMin):n)-1)
   const initial=publicBoss?6900:d.hp
   const adjust=(publicBoss||this.high||z.party?1:z.id===4?.45:.68)*(publicBoss?1:z.party?TUNE.raidBoss:TUNE.soloBoss)
@@ -239,7 +242,7 @@ export class Encounters extends Combat {
    if(z.id===4)q.extra=1
    if(z.id===6)q.extra=1
    if(z.id===3)q.insulated=true
-   if(z.id===7)q.extra=1
+   if(z.id===7)q.extra=this.seedCap()
   }
   this.fx('nova',b,{c:auras[originNames[z.id]==='wyrm'?3:1],r:67,flash:.55,shake:1.4})
   this.announce(b.name,'','title')
