@@ -30,6 +30,14 @@ const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
 const act=(m,sec)=>m.attackAt=sec
 const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale'}
 
+/** Field bosses: a signature skill on its own clock, help called at health
+ * thresholds, and (钟楼守望者) a faster clock once badly hurt. */
+export const fieldBoss={
+ saw:{first:3,cd:9,calls:[[.5,['hound','hound']]]},
+ echo:{first:4,cd:11,calls:[[.45,['iron']]]},
+ sand:{first:3.5,cd:10,calls:[[.5,['spike','drake']]]},
+ toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3}
+}
 export class Encounters extends Combat {
  spawn(kind,spot,group,scale=1){
   const [name,model,size,hp,style,elite]=beasts[kind]
@@ -71,6 +79,11 @@ export class Encounters extends Combat {
    const e=this.spawn(g.enemies[i],spot,g.id,chief)
    // A floor's lieutenant: a named, much tougher elite that guards the way on.
    if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70})
+   // Out in the open a chief is a field boss with a signature skill.
+   if(!i&&g.chief?.skill&&!this.z.dungeon&&fieldBoss[g.chief.skill]){
+    e.sig=g.chief.skill;e.sigAt=this.t+fieldBoss[e.sig].first;e.calls=fieldBoss[e.sig].calls.map(c=>[...c])
+    this.announce(e.name+' 出现了','','info')
+   }
   }
  }
  addWave(spot,kinds,group='adds'){
@@ -169,6 +182,7 @@ export class Encounters extends Combat {
   e.aggro=target.id
   if(!e.boss&&target.player)e.tags.set(target.id,this.t)
   if(e.boss){this.bossTurn(e,target,dt);return}
+  if(e.sig&&this.signature(e,target))return
   const isRanged=['arc','heal','line'].includes(e.style)
   const harm=e.elite?.114:this.z.id===1?.038:this.z.party?.066:.054
   const distance=dst(e,target),reach=isRanged?119:e.style==='rush'?89:e.style==='fan'?58:e.style==='leap'?44:28
@@ -217,6 +231,50 @@ export class Encounters extends Combat {
   }else{
    this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
   }
+ }
+ /** A field boss's own turn; true when it used it. */
+ signature(e,target){
+  const t=this.t,def=fieldBoss[e.sig]
+  for(const c of e.calls)if(!c.done&&e.hp<e.mhp*c[0]){
+   c.done=true
+   this.announce(e.name+' 呼来了援手','','info')
+   this.addWave(e,c[1],e.group)
+  }
+  if(def.rage&&!e.rage&&e.hp<e.mhp*def.rage){
+   e.rage=true;this.fx('nova',e,{c:red,r:46,flash:.3,shake:.8})
+   this.announce(e.name+' 狂怒了','','info')
+  }
+  if(t<e.sigAt||t<e.attackAt-.2||dst(e,target)>170||!this.grid.clear(e,target))return false
+  e.sigAt=t+def.cd*(e.rage?.65:1)
+  e.a=dir(e,target)
+  const near=this.players.filter(p=>live(p)&&dst(p,e)<190)
+  if(e.sig==='saw'){
+   // 旋锯横扫: a wide sweep round the foreman; step out of the circle.
+   this.wind(e,1.3,'旋锯横扫',false,[disk(e,58)],h=>this.harmful(e,h,.27,{physical:true}),1.5)
+  }else if(e.sig==='echo'){
+   // 断钟回响: three rings in turn from the guard outward; stand where one
+   // has just broken. The guard's shell takes half its damage while it rings.
+   e.shell=t+3.4
+   const rings=[[42,0],[84,42],[126,84]]
+   const one=k=>this.wind(e,k?.62:1.25,'断钟回响',false,[k?ring(e,rings[k][0],rings[k][1]):disk(e,rings[0][0])],h=>{
+    this.harmful(e,h,.2,{slow:.8})
+    if(k<2)one(k+1)
+   },k<2?.05:1.6)
+   one(0)
+  }else if(e.sig==='sand'){
+   // 沙暴: a pit under every hero close by and two more at random.
+   const spots=[...near.map(p=>at(p)),step(e,this.rng()*6.28,40+this.rng()*50),step(e,this.rng()*6.28,40+this.rng()*50)]
+   this.wind(e,1.5,'沙暴',false,spots.map(o=>disk(o,26)),h=>this.harmful(e,h,.3,{slow:1.2}),1.4)
+  }else if(e.sig==='toll'){
+   // 钟鸣震地 (can be broken off) and 钟索, a long lash at the furthest hero.
+   if((e.tolls=(e.tolls||0)+1)%2){
+    this.wind(e,1.9,'钟鸣震地 · 可打断',true,[disk(e,82)],h=>this.harmful(e,h,.44,{stun:.5}),1.5)
+   }else{
+    const far=near.sort((a,b)=>dst(b,e)-dst(a,e))[0]||target
+    this.wind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.34,{physical:true}),1.3)
+   }
+  }
+  return true
  }
  summon(p){
   const z=this.z

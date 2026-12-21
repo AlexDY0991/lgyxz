@@ -191,9 +191,12 @@ export class Journey extends Encounters {
   if(z.packs.some(g=>g.id===e.group)&&!this.groupAlive(e.group)){
    const group=z.packs.find(g=>g.id===e.group)
    // Hunting grounds refill quickly; the main loop is clearing packs.
-   let delay=e.elite?36:z.id===1?18:24
+   // A field boss takes longer to return.
+   const boss=group.chief?.skill&&!z.dungeon
+   let delay=boss?TUNE.fieldBoss:e.elite?36:z.id===1?18:24
+   if(boss)this.announce('击败了 '+group.chief.name+' · '+delay+' 秒后会再次出现','','info')
    const refill=()=>{
-    if(this.players.some(p=>live(p)&&dst(p,group)<62)){this.after(7,refill);return}
+    if(this.players.some(p=>live(p)&&dst(p,group)<(boss?120:62))){this.after(7,refill);return}
     if(!this.groupAlive(group.id))this.spawnPack(group)
    }
    this.after(delay,refill)

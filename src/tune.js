@@ -5,5 +5,6 @@
  * Damage: how hard foes hit in each kind of place. Level gap: per level a
  * foe is above you, your hits lose gapOut (down to gapFloor) and its hits
  * gain gapIn. raidChief: raid floor lieutenants, kept apart from trash;
- * hitRaidTrash: everything but the boss in a raid hits this hard. */
-export const TUNE={soloTrash:1.9,soloBoss:2.4,raidTrash:3.5,raidChief:2.4,raidBoss:5.5,raidMin:3,perHero:.6,hitField:1.1,fieldHp:1.25,hitSolo:1.5,hitRaid:1.35,hitRaidTrash:1.15,waves:true,waveDelay:5,gapOut:.08,gapFloor:.4,gapIn:.09}
+ * hitRaidTrash: everything but the boss in a raid hits this hard.
+ * fieldBoss: seconds before a field boss (a chief out in the open) returns. */
+export const TUNE={soloTrash:1.9,soloBoss:2.4,raidTrash:3.5,raidChief:2.4,raidBoss:5.5,raidMin:3,perHero:.6,hitField:1.1,fieldHp:1.25,hitSolo:1.5,hitRaid:1.35,hitRaidTrash:1.15,waves:true,waveDelay:5,fieldBoss:150,gapOut:.08,gapFloor:.4,gapIn:.09}

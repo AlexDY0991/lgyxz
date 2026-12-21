@@ -154,7 +154,8 @@ points=[
  lore('archive','风车工的账册',2040,380,'失踪者的名字旁都画了一只鹿头。军团最后一次开拔，没有带剑，只带了三根琥珀树柱。'),
 ]
 P=lambda i,x,y,lv,*e:({'id':i,'x':x,'y':y,'enemies':list(e)},lv)
-C=lambda i,x,y,lv,name,hp,*e:({'id':i,'x':x,'y':y,'enemies':list(e),'chief':{'name':name,'hp':hp}},lv)
+# A field boss: a named chief with a signature skill (see Encounters.signature).
+C=lambda i,x,y,lv,name,hp,skill,*e:({'id':i,'x':x,'y':y,'enemies':list(e),'chief':{'name':name,'hp':hp,'skill':skill}},lv)
 # Levels 1-20 by region, rising away from the entrance: the high road and
 # camp 1-4, the snow plateau and meadow 5-9, the bell, the shrine and the mine
 # 10-14, the south-east canyon 15-17, the bell tower plateau 18-20.
@@ -164,19 +165,19 @@ packs=[
  P('chapel',1480,1520,4,'hound','soldier','bee'), P('hollow',1060,1120,4,'hound','moss','bee'), P('moon',870,1520,4,'soldier','bee','hound'),
  P('stump',520,620,5,'hound','bee'), P('saw',620,500,6,'hound','moth','bee'), P('yard',620,820,6,'soldier','hound'),
  P('ice',300,650,6,'moth','hound'), P('cabin',330,540,7,'soldier','soldier','moth'), P('snow',760,640,7,'soldier','moth','hound'),
- P('logs',560,940,8,'spike','hound'), C('foreman',680,610,9,'伐木场工头',3,'soldier','hound'),
+ P('logs',560,940,8,'spike','hound'), C('foreman',680,610,9,'伐木场工头',3,'saw','soldier','hound'),
  P('meadow',1680,760,5,'moss','bee','moss'), P('crab',1760,960,6,'iron','bee'), P('west',1610,430,6,'moss','moss','bee'),
  P('north',1790,170,7,'bee','bee','hound'), P('farm',1760,470,7,'hound','bee','soldier'), P('pack',1880,860,8,'moss','hound','soldier'),
- P('wind',2150,470,8,'wind','hound','bee'), P('east',2380,700,10,'soldier','hound','bee'), C('bellguard',2050,860,11,'断钟守卫',3,'iron','hound'),
+ P('wind',2150,470,8,'wind','hound','bee'), P('east',2380,700,10,'soldier','hound','bee'), C('bellguard',2050,860,11,'断钟守卫',3,'echo','iron','hound'),
  P('shrine',2360,1330,11,'soldier','hound','drake'),
  P('shaft',2850,950,11,'soldier','hound'), P('slag',2880,1560,12,'hound','soldier','hound'), P('cart',3050,1060,12,'soldier','soldier','drake'),
  P('ore',3250,1120,13,'drake','hound','soldier'), P('pit',3200,1460,13,'soldier','drake','drake'), P('rail',3460,1470,14,'drake','soldier','soldier'),
- C('bone',2950,1390,14,'沙骨巨兽',6,'anchor','drake','spike'),
+ C('bone',2950,1390,14,'沙骨巨兽',6,'sand','anchor','drake','spike'),
  P('gulch',3000,1650,15,'spike','drake','soldier'), P('deep',3050,1800,15,'spike','drake','soldier'),
  P('redcliff',3280,1680,16,'drake','acolyte','spike'), P('spires',3120,1980,16,'anchor','drake','drake'), P('hollowE',3300,2180,17,'spike','drake','acolyte'),
  P('rim',2910,410,18,'drake','soldier','drake'), P('tower',3000,470,18,'drake','drake','acolyte'),
  P('steps',3320,580,19,'anchor','drake'), P('ledge',3500,380,19,'acolyte','drake','anchor'),
- C('warden',3500,560,20,'钟楼守望者',8,'anchor','acolyte','drake'),
+ C('warden',3500,560,20,'钟楼守望者',8,'toll','anchor','acolyte','drake'),
 ]
 data={'w':W,'h':H,'art':30,'spawn':[1700,2190],
  'floors':[[10,70,3590,70,3590,2390,10,2390]],
