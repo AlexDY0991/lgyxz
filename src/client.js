@@ -241,7 +241,7 @@ export class Client extends Wire {
    e.event(event)
    if(!u.paused&&!document.hidden){
     const factor=clamp(1-dst(event,p)/240,0,1)
-    if(factor>.02)this.bells.cue(event.type,factor)
+    if(factor>.02)this.bells.cue(event.type,factor,event)
    }
   }
   this.queue=[]
@@ -266,7 +266,7 @@ export class Client extends Wire {
      this.winAt=0;u.close();u.open('victory')
     }
     this.paint(now,dt)
-    this.bells.tick(this.frame,u.paused||!u.inGame)
+    this.bells.tick(this.frame,u.paused||!u.inGame,zones[this.frame?.zone])
     u.draw(this.clock)
     if(globalThis.LONGGE_MOBILE&&!globalThis.LONGGE_READY)globalThis.LONGGE_READY=true
     u.canvas.style.cursor=u.moused||u.inGame&&(this.hover||this.hotPoint)?'pointer':u.inGame&&this.manual?'crosshair':'default'

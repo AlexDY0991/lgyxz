@@ -1,6 +1,13 @@
 /* All sound is synthesized at runtime. The engine stays dormant until the
  * player explicitly enables sound. No audio element, sample URL or autoplay. */
-const tones=[0,7,12,14,15,19,22,24,26,27]
+// Eight-bar phrases in D. Rests leave space for player actions and chat.
+const scores={
+ port:{beat:.86,bass:[0,5,7,3,5,0,-2,0],top:[19,22,24,26,22,19,17,null,15,19,22,17,14,17,12,null]},
+ wild:{beat:.77,bass:[0,-2,-5,-4,0,3,-2,-5],top:[19,null,17,14,12,14,19,null,24,22,19,15,17,null,14,12]},
+ depth:{beat:.94,bass:[0,0,1,-2,-5,-5,-4,-2],top:[12,null,13,null,19,17,null,null,15,null,13,12,10,null,7,null]},
+ boss:{beat:.52,bass:[0,0,-2,1,0,-5,-4,-2],top:[12,19,15,14,10,17,13,20,12,24,22,17,20,15,17,14]}
+}
+const note=n=>73.416*2**(n/12)
 export class Bells {
  constructor(){this.active=false;this.gates={};this.bar=0}
  enable(ok){
@@ -23,7 +30,10 @@ export class Bells {
     const samples=this.buffer.getChannelData(0)
     for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
    }
-   this.ctx.resume().catch(()=>{});this.master.gain.value=.29;this.next=this.ctx.currentTime;this.gates={}
+   const now=this.ctx.currentTime
+   this.master.gain.cancelScheduledValues(now)
+   this.master.gain.setTargetAtTime(.29,now,.04)
+   this.ctx.resume().catch(()=>{});this.next=now;this.gates={}
   }catch{this.active=false}
  }
  voice(freq,sec,power=.07,at=0,type='sine',end=freq,attack=.012){
@@ -45,12 +55,32 @@ export class Bells {
  chime(hz,vol=.038,t=0){
   for(const [f,a] of [[1,1],[2.01,.31],[3.14,.16],[4.28,.095]])this.voice(hz*f,2.8/f**.48,a*vol,t)
  }
- cue(id,amount=1){
+ cue(id,amount=1,e={}){
   if(!this.active||!this.ctx)return
   const c=this.ctx,t=c.currentTime
-  if(this.gates[id]>t)return
-  this.gates[id]=t+(id==='hit'?.066:.11)
+  const gate=e.heavy||e.crit?id+'!':id
+  if(this.gates[gate]>t)return
+  this.gates[gate]=t+(id==='hit'?.066:.11)
   const v=(hz,d,p,start=0,type,end,attack)=>this.voice(hz,d,p*amount,start,type,end,attack)
+  const hero=e.hero||e.basic
+  if(id==='cast'||id==='bolt'){
+   if(hero===2||hero===9){
+    v(hero===2?410:550,.17,.053,0,'triangle',135)
+    v(3510,.26,.17,.015,'wind',570);return
+   }
+   if(hero===7||hero===13){
+    const pitch=hero===7?293.66:880
+    this.chime(pitch,.046*amount);this.chime(pitch*1.5,.027*amount,.078);return
+   }
+   if(hero===4||hero===8||hero===10){
+    v(310,.58,.14,0,'wind',hero===8?4050:1460,.09)
+    v(hero===8?1318:587,.74,.048,.036,'sine',hero===8?1976:880,.036);return
+   }
+   if(id==='cast'&&(hero===1||hero===11)&&/W$/.test(e.key)){
+    v(175,.36,.17,0,'triangle',75)
+    v(1090,.68,.065,.008,'sine',1072);v(2280,.35,.026,.016,'sine',2196);return
+   }
+  }
   switch(id){
    case 'tap':v(540,.16,.038,0,'triangle',364);v(1680,.08,.061,0,'wind',940);break
    case 'loot':case 'heal':case 'shine':this.chime(id==='heal'?554:659,.036);this.chime(831,.022,.105);break
@@ -58,33 +88,55 @@ export class Bells {
    case 'rise':case 'victory':for(const [i,h] of [147,220,293.66,440,523.25,587.32].entries())this.chime(h,.071,i*.144);break
    case 'ping':this.chime(988,.04);break
    case 'click':v(711,.1,.014,0,'triangle',480);break
-   case 'slash':case 'bolt':case 'rush':case 'wave':v(id==='rush'?711:1490,.29,.216,0,'wind',315,.05);break
-   case 'hit':v(137+Math.random()*44,.171,.13,0,'sine',53);v(2403,.135,.16,0,'wind',341);break
+   case 'slash':
+    v(e.heavy?811:1510,e.heavy?.42:.24,.21,0,'wind',190,.04)
+    if(hero===3)v(131,.18,.12,.035,'sine',49)
+    else v(hero===12?1280:944,.31,.033,.018,'triangle',462)
+    break
+   case 'bolt':case 'rush':case 'wave':v(id==='rush'?711:1490,.29,.216,0,'wind',315,.05);break
+   case 'hit':
+    if(e.heavy||e.crit){
+     v(143,.44,.27,0,'sine',38);v(714,.26,.23,0,'wind',66)
+     if(e.crit)v(1780,.59,.058,.022,'sine',1237)
+    }
+    v(137+Math.random()*44,.171,.13,0,'sine',53);v(2403,.135,.16,0,'wind',341);break
    case 'shatter':case 'break':case 'death':case 'burst':case 'meteor':case 'nova':case 'firework':
     v(173,.48,.19,0,'sine',40);v(1340,.54,.31,0,'wind',53);v(2700,.27,.087,.031,'wind',110);break
    case 'walk':v(495,.151,.072,0,'wind',190);v(103,.113,.033,0,'triangle',81);break
   }
  }
- tick(f,paused){
-  if(!this.active||!this.ctx||this.ctx.state!=='running')return
-  let t=this.ctx.currentTime
-  if(!paused&&f?.me.speed>8&&!(this.walk>t)){
-   this.walk=t+(f.me.speed>70?.266:.346)
-   this.cue('walk')
+ tick(f,paused,zone){
+  if(!this.active||!this.ctx||this.ctx.state!=='running'||paused||!f?.me)return
+  const t=this.ctx.currentTime
+  if(f.me.speed>8&&!f.me.dead&&!(this.walk>t)){
+   this.walk=t+Math.max(.22,Math.min(.47,21.2/f.me.speed))
+   this.cue('walk',.78)
+   if(f.me.kind===1||f.me.kind===11)this.voice(2020,.17,.024,.037,'wind',880)
   }
-  if(this.next<=t){
-   const combat=!!f?.boss,root=73.415*Math.pow(2,[0,-2,-4,-5,0,-5,-2,-4][Math.floor(this.bar/2)%8]/12)
-   this.next=t+(combat?2.25:4.35)
-   this.voice(root,7,.087,0,'triangle',root,.97)
-   this.voice(root*1.501,7,.041,0,'sine',root*1.495,1.12)
-   this.voice(root*3.008,6,.016,0,'sine',root*2.997,1.54)
-   this.voice(f?.zone===5?1140:386,7,.059,0,'wind',560,1.72)
-   for(let j=0;j<3;j++){
-    const s=tones[[5,6,3,2,4,5,7,8,7,5,4,3,6,4,3,1][(this.bar*3+j)%16]]
-    this.chime(146.83*2**(s/12),j?.024:.039,j*(combat?.75:1.45))
-   }
-   if(combat)for(let t of [0,.75,1.5,1.88])this.voice(117,.51,.104,t,'sine',36)
-   this.bar++
+  const name=f.boss?'boss':f.zone===8?'port':zone?.dungeon?'depth':'wild'
+  if(name!==this.theme){
+   this.theme=name;this.bar=0;this.next=t
   }
+  // Schedule a single beat ahead. Drop missed beats after a suspended tab.
+  if(t+.07<this.next)return
+  const {beat,bass,top}=scores[name],i=this.bar%32,b=i>>2,j=i%4
+  const at=Math.max(0,this.next-t),root=note(bass[b]),boss=name==='boss'
+  this.next=t+at+beat;this.bar++
+  if(!j){
+   this.voice(root,beat*5,.083,at,'triangle',root*.998,beat*.52)
+   this.voice(root*1.5,beat*5,.066,at,'sine',root*1.503,beat*.62)
+   this.voice(zone?.mood==='sea'?1060:380,beat*5,.047,at,'wind',boss?130:708,beat*1.2)
+  }
+  const line=top[i>>1]
+  if(!(j%2)&&line!=null){
+   const pitch=note(line+12)
+   this.voice(pitch,beat*2.7,.043,at,'sine',pitch*1.002,.095)
+   this.voice(pitch*2.006,beat*1.35,.012,at,'triangle',pitch*2,.059)
+   if(name==='port'||i%8===0)this.chime(pitch,.019,at)
+  }
+  if(boss||name==='depth'&&j===0){
+   this.voice(j?112:154,.43,j?.075:.15,at,'sine',39)
+   if(j===3)this.voice(590,.22,.076,at+beat*.5,'wind',150)
+  }else if(name==='wild'&&j===3)this.voice(root*3,.87,.025,at,'triangle',root*3.003)
  }
 }
