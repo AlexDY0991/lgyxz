@@ -84,7 +84,7 @@ export function mobileHUD(v,f){
   button('tradeYes',t.name+' · 交易',w/2-180,212,220,55,()=>a.send({op:'trade',act:'accept',id:t.from}),true)
   button('tradeNo','拒绝',w/2+48,212,104,55,()=>a.send({op:'trade',act:'decline',id:t.from}))
  }
- if(a.online)button('touch-chat','聊天',l+330,h-101,110,60,()=>a.openChat())
+ if(a.online)button('touch-chat','聊天',l+321,h-194,126,80,()=>a.openChat())
  if(p.dead||f.locked){
   v.rect(0,0,w,h,'#0a08096a')
   if(p.dead)button('revive','复苏',w/2-130,h/2+50,260,74,()=>a.send({op:'use'}),true)

@@ -28,6 +28,10 @@ export class Social extends Door {
 #chatlog div{transition:opacity .6s;padding:1px 0;word-break:break-all}
 #chatlog b{color:#e8c98e;font-weight:600}
 #chatlog .sys{color:#a9c7bd}
+#chatlog .channel{color:#e4ba7d}
+#chatlog .sys .channel{color:#90caa9}
+#chatlog .pty .channel{color:#8bcaff}
+#chatlog .mine b{color:#9ce9cc}
 #chatlog .pty{color:#9fd0ff}
 #chatlog.open{background:rgba(8,9,11,.55);border-radius:8px;padding:8px 10px}
 #chatlog.open div{opacity:1!important}
@@ -65,14 +69,33 @@ export class Social extends Door {
   const log=document.createElement('div');log.id='chatlog';log.hidden=true
   const line=document.createElement('input');line.id='chatline';line.maxLength=60;line.hidden=true
   line.enterKeyHint='send';line.placeholder=this.mobile?'世界聊天  ·  /p 队伍聊天':'说点什么，/p 开头发给队伍，Enter 发送';line.autocomplete='off'
-  document.body.append(log,line)
+  log.setAttribute('role','log')
+  line.setAttribute('aria-label','聊天内容')
+  if(this.mobile){
+   const dock=document.createElement('section');dock.id='chatdock'
+   const bar=document.createElement('div');bar.id='chatbar';bar.hidden=true
+   bar.innerHTML='<button id="chat-world">世界</button><button id="chat-party">队伍</button><button id="chat-send">发送</button><button id="chat-close" aria-label="收起聊天">×</button>'
+   dock.append(log,bar);document.body.append(dock)
+   $('chat-send').before(line)
+   for(const b of bar.querySelectorAll('button'))b.onpointerdown=e=>e.preventDefault()
+   $('chat-world').onclick=()=>this.selectChannel(false)
+   $('chat-party').onclick=()=>this.selectChannel(true)
+   $('chat-send').onclick=()=>this.sendChat(line.value)
+   $('chat-close').onclick=()=>this.closeChat()
+   dock.onclick=e=>{if(e.target===dock)this.closeChat()}
+   const follow=()=>{
+    if(this.typing&&this.followChat)log.scrollTop=log.scrollHeight
+   }
+   new ResizeObserver(follow).observe(log)
+   log.onscroll=()=>{this.followChat=log.scrollHeight-log.clientHeight-log.scrollTop<12}
+  }else document.body.append(log,line)
   line.addEventListener('keydown',e=>{
    e.stopPropagation()
    if(e.isComposing||e.keyCode===229)return
    if(e.key==='Enter'){e.preventDefault();this.sendChat(line.value)}
    else if(e.key==='Escape'){e.preventDefault();this.closeChat()}
   })
-  line.addEventListener('blur',()=>{if(this.typing)setTimeout(()=>this.closeChat(),0)})
+  if(!this.mobile)line.addEventListener('blur',()=>{if(this.typing)setTimeout(()=>{if(this.typing&&document.activeElement!==line)this.closeChat()},0)})
   setInterval(()=>this.fadeChat(),1000)
   document.addEventListener('visibilitychange',()=>this.readThread())
  }
@@ -90,7 +113,7 @@ export class Social extends Door {
   this.socialSetup()
   switch(m.type){
   case 'chat':this.addChat(m);return true
-  case 'chatlog':this.chatLog=[];for(const x of m.list||[])this.addChat(x,true);return true
+  case 'chatlog':this.chatLog=[];for(const x of m.list||[])this.addChat(x,true);this.renderChat();return true
   case 'friends':
    this.friendData=m
    this.friendAlerts=m.incoming.length+m.friends.reduce((sum,f)=>sum+f.unread,0)
@@ -108,15 +131,15 @@ export class Social extends Door {
     this.thread.push(m)
     if(this.thread.length>100)this.thread.shift()
     this.showThread()
-   }else if(!m.mine)this.ui.notice('「'+m.name+'」发来私信 · 按 O 查看')
+   }else if(!m.mine)this.ui.notice('「'+m.name+'」发来私信'+(this.mobile?'':' · 按 O 查看'))
    return true
   case 'social':
    this.pendingText=null
    if(this.friendsOpen&&$('modal-msg'))this.say(m.text);else this.ui.notice(m.text)
    return true
   case 'friendRequest':
-   this.addChat({sys:true,text:'「'+m.from+'」想加你为好友 · 按 O 处理',t:Date.now()})
-   this.ui.notice('「'+m.from+'」想加你为好友 · 按 O 处理')
+   this.addChat({sys:true,text:'「'+m.from+'」想加你为好友'+(this.mobile?'':' · 按 O 处理'),t:Date.now()})
+   this.ui.notice('「'+m.from+'」想加你为好友'+(this.mobile?'':' · 按 O 处理'))
    return true
   case 'invite':this.invited(m);return true
   }
@@ -124,18 +147,24 @@ export class Social extends Door {
  }
  addChat(m,quiet=false){
   this.socialSetup()
-  this.chatLog.push({...m,at:quiet?Date.now()-HOLD+3000:Date.now()})
+  this.chatLog.push({...m,mine:!quiet&&m.id!=null&&m.id===this.frame?.id,at:quiet?Date.now()-HOLD+3000:Date.now()})
   if(this.chatLog.length>40)this.chatLog.shift()
   if(!m.sys&&m.id!=null&&!quiet)this.bubbles.set(m.id,{text:m.text,until:performance.now()+5200})
   if(!quiet&&!m.sys&&m.id!==this.frame?.me?.id)this.cue?.('tap')
-  this.renderChat()
+  if(!quiet)this.renderChat()
  }
  renderChat(){
   const log=$('chatlog');if(!log)return
   log.hidden=!this.online
-  log.innerHTML=this.chatLog.slice(-8).map(m=>m.sys
-   ?'<div class="sys" data-at="'+m.at+'">'+esc(m.text)+'</div>'
-   :'<div data-at="'+m.at+'"'+(m.party?' class="pty"':'')+'>'+(m.party?'[队伍] ':'')+'<b>'+esc(m.from)+'</b>：'+esc(m.text)+'</div>').join('')
+  const wasAt=log.scrollTop
+  const count=this.mobile?(this.typing?40:2):8
+  log.innerHTML=this.chatLog.slice(-count).map(m=>{
+   const label=m.sys?'系统':m.party?'队伍':'世界'
+   const cls=(m.sys?'sys':m.party?'pty':'')+(m.mine?' mine':'')
+   const who=m.sys?'':'<b>'+esc(m.from)+'</b>：'
+   return '<div class="'+cls+'" data-at="'+m.at+'"><span class="channel">['+label+']</span> '+who+esc(m.text)+'</div>'
+  }).join('')
+  if(this.typing&&this.mobile)log.scrollTop=this.followChat?log.scrollHeight:wasAt
   this.fadeChat()
  }
  fadeChat(){
@@ -145,33 +174,56 @@ export class Social extends Door {
   for(const d of log.children)d.style.opacity=Math.max(0,Math.min(1,(HOLD-(now-Number(d.dataset.at)))/2000))
   if(this.engine)this.engine.detail.bubbles=this.bubbles
  }
+ selectChannel(party){
+  this.partyChat=party
+  $('chat-world').setAttribute('aria-pressed',String(!party))
+  $('chat-party').setAttribute('aria-pressed',String(party))
+  const line=$('chatline')
+  line.placeholder=party?'发送至队伍':'发送至世界'
+  line.focus({preventScroll:true})
+ }
  openChat(){
   if(!this.online)return this.ui.notice('联机时才能聊天')
   this.socialSetup()
-  this.release();this.typing=true
-  const line=$('chatline');line.hidden=false;line.value='';line.focus()
+  this.release();this.typing=true;this.followChat=true
+  const line=$('chatline');line.hidden=false
+  if(this.mobile){
+   $('chatdock').classList.add('active');$('chatbar').hidden=false
+   this.selectChannel(!!this.partyChat)
+  }else{line.value='';line.focus()}
   $('chatlog').classList.add('open');this.renderChat()
  }
  closeChat(){
   const line=$('chatline');if(!line)return
   this.typing=false;line.hidden=true;line.blur()
-  $('chatlog').classList.remove('open')
+  if(this.mobile){$('chatbar').hidden=true;$('chatdock').classList.remove('active')}
+  $('chatlog').classList.remove('open');this.renderChat()
   this.ui.canvas.focus({preventScroll:true})
  }
  sendChat(text){
   text=text.trim()
-  const party=/^\/p\s/i.test(text)
-  if(party)text=text.slice(3).trim()
-  if(text)this.send({op:'chat',text,channel:party?'party':'world'})
+  const prefix=/^\/p\s/i.test(text)
+  const party=prefix||this.partyChat
+  if(prefix)text=text.slice(3).trim()
+  if(!text){if(!this.mobile)this.closeChat();return}
+  if(this.rejoining||this.ws?.readyState!==1||party&&!this.frame?.party){
+   this.followChat=true
+   this.addChat({sys:true,text:this.rejoining||this.ws?.readyState!==1?'连接中断，消息未发送。':'尚未组队，消息未发送。'})
+   return
+  }
+  this.send({op:'chat',text,channel:party?'party':'world'})
+  $('chatline').value=''
   this.closeChat()
  }
  invited(m){this.ui.notice('「'+m.from+'」邀请你组队')}
  closeModal(){
+  this.dmResize?.disconnect()
   this.friendsOpen=false;clearInterval(this.friendTimer)
   this.peer=null;this.thread=[];this.pendingText=null
   super.closeModal()
  }
  friends(tab='list'){
+  this.dmResize?.disconnect()
   if(!this.online||!this.inWorld)return this.ui.notice('进入联机世界后才能使用好友')
   this.socialSetup()
   this.friendsOpen=true;this.friendTab=tab;this.peer=null;this.thread=[];this.pendingText=null
@@ -256,7 +308,12 @@ export class Social extends Door {
     if(this.pendingText)return
     this.pendingText=text;this.send({op:'whisper',name,text})
    },'发送','返回好友')
+  $('dm-text').enterKeyHint='send'
   $('dm-text').after($('accept'))
+  if(this.mobile){
+   this.dmResize??=new ResizeObserver(([e])=>{if(e.target.isConnected)e.target.scrollTop=e.target.scrollHeight})
+   this.dmResize.disconnect();this.dmResize.observe($('dm-log'))
+  }
   $('cancel-modal').onclick=()=>this.friends()
   this.renderFriends()
   this.send({op:'history',name})
