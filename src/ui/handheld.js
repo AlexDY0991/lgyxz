@@ -1,7 +1,7 @@
 import {heroes,skills,learned,code,dungeons} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,gearIcon,gearName,rarity,worn,price,ranks} from '../loot.js'
 import {itemTier,armored,armorOf,dropInfo} from '../gear.js'
-import {regions,routes,levels,zones,bands} from '../world.js'
+import {routes,levels,zones} from '../world.js'
 import {deeds,banner} from './people.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
@@ -99,29 +99,6 @@ export function equipmentShop(v){
   v.text(cur?'已穿 '+ranks[cur.rank]+' '+cur.lv+'级':'未装备',X+110,Y+86,20,dim,'left',ui,500,0,147)
   v.button('buy'+tier+i,gc+' 金币'+(dc?'  '+dc+' 星尘':''),X+9,Y+132,244,73,()=>v.gear({op:'buy',tier,i}),false,false,(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc)
  }
-}
-
-export function travelMap(v,groups){
- const f=v.frame,p=v.profile,z=zones[v.mapAt]||zones[f.zone],r=z.region,ids=routes[r],here=z.id===f.zone
- const {x,y}=v.shell('旅图','',1280,748),a=x+32,b=x+308,c=x+1016
- v.text(zones[f.zone].name+'   ·   '+level(p)+' 级',x+198,y+42,23,antique)
- v.button('locate','当前位置',x+978,y+9,194,59,()=>v.mapAt=f.zone)
- groups.forEach((id,i)=>{
-  const need=levels[id],Y=y+113+85*i
-  v.button('region'+id,regions[id].name+'   '+need+' 级',a,Y,244,71,()=>v.mapAt=zones[f.zone].region===id?f.zone:routes[id][0],false,r===id)
- })
- const need=z.minLevel??levels[r],open=level(p)>=need
- v.text(z.name,b,y+129,28,gold,'left',serif,600,1,418)
- v.text(bands[z.id]?'怪物 '+bands[z.id].join('–')+' 级':z.dungeon?'副本':'公共区域',b+678,y+129,22,jade,'right')
- v.regionPlate(z,b,y+174,678,452)
- ids.forEach((id,i)=>v.button('route'+i,zones[id].name,c,y+102+81*i,230,70,()=>v.mapAt=id,false,id===z.id))
- v.button('followGoal','追踪任务',c,y+548,230,68,()=>{v.close();v.app.track()})
- v.button('depart',!open?need+' 级开启':z.dungeon?'查看副本':here?'继续探索':'启程',c,y+641,230,72,()=>{
-  if(z.dungeon){v.open('party');v.partyAt=r}
-  else if(here)v.close()
-  else v.propose({op:'travel',zone:z.id})
- },true,false,open)
- v.text(here?'金星  任务目标       红点  敌人       浅色  道路':z.subtitle,b,y+670,22,pale,'left',ui,500,0,671)
 }
 
 export function campMenu(v){

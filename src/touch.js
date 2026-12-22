@@ -15,9 +15,29 @@ export function nearestEnemy(f){
  return enemies.find(q=>q.id===f.me.lock)||enemies.sort((a,b)=>dst(f.me,a)-dst(f.me,b))[0]
 }
 
+/** Fingers on the open map: one drags, two pinch, a still one taps. */
+export class MapFingers{
+ constructor(){this.at=new Map();this.still=true}
+ down(id,x,y){this.still=!this.at.size;this.at.set(id,{x,y,sx:x,sy:y})}
+ move(chart,id,x,y){
+  const q=this.at.get(id)
+  if(this.still&&Math.hypot(x-q.sx,y-q.sy)<14)return
+  this.still=false
+  const other=[...this.at].find(([k])=>k!==id)?.[1]
+  if(chart&&other){
+   const was=Math.hypot(q.x-other.x,q.y-other.y),now=Math.hypot(x-other.x,y-other.y)
+   if(was>20)chart.zoom(now/was,(x+other.x)/2,(y+other.y)/2)
+   chart.drag((x-q.x)/2,(y-q.y)/2)
+  }else chart?.drag(x-q.x,y-q.y)
+  q.x=x;q.y=y
+ }
+ /** True when the only finger never moved: that is a tap. */
+ up(id,cancel){return this.at.delete(id)&&!this.at.size&&this.still&&!cancel}
+}
+
 export class TouchPad{
  constructor(app,shapes){
-  this.app=app;this.shapes=shapes
+  this.app=app;this.shapes=shapes;this.fingers=new MapFingers()
   this.reset()
   const canvas=app.ui.canvas
   for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
@@ -39,11 +59,14 @@ export class TouchPad{
  }
  reset(){
   this.mx=0;this.my=0;this.run=false;this.moveId=null;this.attackId=null;this.cast=null;this.chatId=null
+  this.fingers.at.clear()
  }
  down(id,x,y){
   const a=this.app,u=a.ui
   // iOS allows keyboard activation from touch release, not the initial pointerdown.
   if(u.hit(x,y)?.id==='touch-chat'){this.chatId=id;return}
+  // The open map waits for the finger to lift, to tell a tap from a drag.
+  if(u.panel==='map'&&(this.fingers.at.size||u.hit(x,y)?.id==='pickSpot')){this.fingers.down(id,x,y);return}
   if(!u.inGame||a.frame?.me.dead||a.frame?.locked){u.click(x,y);return}
   const {stick,buttons}=layout(u)
   // The open player card lies over the controls; a touch elsewhere puts it away.
@@ -78,6 +101,7 @@ export class TouchPad{
  }
  move(id,x,y){
   const a=this.app
+  if(this.fingers.at.has(id)){this.fingers.move(a.ui.panel==='map'?a.ui.chart:null,id,x,y);return}
   if(id===this.moveId){
    const {stick}=layout(a.ui),dx=x-stick.x,dy=y-stick.y,len=Math.hypot(dx,dy)
    this.mx=len<15?0:dx/len;this.my=len<15?0:dy/len;this.run=len>100
@@ -103,6 +127,10 @@ export class TouchPad{
  }
  up(id,x,y,cancel){
   const a=this.app
+  if(this.fingers.at.has(id)){
+   if(this.fingers.up(id,cancel)&&a.ui.panel==='map')a.ui.click(x,y)
+   return
+  }
   if(id===this.chatId){
    this.chatId=null
    if(!cancel&&!a.modal&&!a.typing&&a.ui.hit(x,y)?.id==='touch-chat')a.ui.click(x,y)

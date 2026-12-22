@@ -1,4 +1,5 @@
-import {campMenu,travelMap,equipmentShop,settingsPage,partyPage} from './handheld.js'
+import {travelMap} from './chart.js'
+import {campMenu,equipmentShop,settingsPage,partyPage} from './handheld.js'
 import {mobileVendor} from './mobile.js'
 import {Sheets} from './sheets.js'
 import {RankBoard} from './rankboard.js'

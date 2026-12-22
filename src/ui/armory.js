@@ -1,5 +1,5 @@
 import {heroes,clamp} from '../core.js'
-import {armorOf,wearError,STAT_HELP,SETS,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
+import {worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
 import {level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
@@ -9,7 +9,7 @@ const headings=['角色','背包','仓库','锻造']
 export function openArmory(v,tab,uid,mode=0){
  const p=v.profile
  const index=tab===1?p.bag.filter(t=>t.page===0).findIndex(t=>t.uid===uid):-1
- v.armory={tab,uid,mode,picks:new Set(),page:Math.max(0,Math.floor(index/24)),bulk:false,extra:false}
+ v.armory={tab,uid,mode,picks:new Set(),page:0,at:index,bulk:false,extra:false}
  v.media.load('hero'+(v.peek||p).hero)
  if(tab===3&&!p.bag.some(t=>t.uid===uid&&t.page===0))v.armory.uid=p.equip.find(Boolean)||p.bag.find(t=>t.page===0)?.uid
  v.panelAt=v.time
@@ -46,10 +46,9 @@ function tile(v,t,id,x,y,n,sel,cb,label='',badge=''){
  }
  if(badge)mark(g,badge,x+20,y+20,24,badge==='lock'?gold:jade,3)
 }
-function equipped(v,p,x,y){
+function equipped(v,p,x,y,w){
  const q=v.armory,g=v.g,h=heroes[p.hero-1],st=stats(p),who=v.peek
  const t=p.bag.find(i=>i.uid===q.uid&&p.equip.includes(i.uid))
- const w=606
  trim(g,x,y+12,w,593,'#766041','#0d1117',7)
  v.image('hero'+p.hero,x+3,y+15,w-6,587,'cover',.5,.2)
  v.rect(x+3,y+15,w-6,587,horiz(g,x,w,'#090b11cc','#090b1100','#090b11aa'))
@@ -67,7 +66,7 @@ function equipped(v,p,x,y){
  v.text([h.job,h.role,armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
  const lo=required(st.lv),fraction=st.lv>=20?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
  v.rect(x+29,y+580,w-58,5,'#504637');v.rect(x+29,y+580,(w-58)*fraction,5,gold)
- const b=x+663
+ const b=x+w+57
  if(t){
   itemInfo(v,p,t,b,y,false,!!who)
   v.button('showStats','返回属性',b,y+548,260,71,()=>q.uid=null)
@@ -117,7 +116,64 @@ function itemInfo(v,p,t,x,y,bank=false,inspect=false){
   const set=SETS[t.set],count=slots(p).filter(i=>i?.set===t.set).length
   v.text(set.name+'  '+count+'/4     2 件  '+set.two,x,y+407,21,count>=2?gold:dim)
   v.para('4 件  '+set.four,x,y+446,552,20,count>=4?gold:dim,27,ui,2)
- }else if(!inspect&&!bank&&!wear&&cur)v.text('当前装备   '+gearName(cur)+'    评分 '+gearScore(cur,up),x,y+418,22,pale)
+ }else if(!inspect&&!bank&&!wear&&cur){
+  v.text('当前装备   '+gearName(cur)+'    评分 '+gearScore(cur,up),x,y+398,22,pale)
+  difference(v,p,t,x,y+436,138,7,4)
+ }
+}
+
+/** The best piece in the bag for every slot it would improve. */
+export function upgrades(p){
+ const best={}
+ for(const t of p.bag)if(t.page===0&&better(p,t)&&(!best[t.slot]||worth(p.hero,t)>worth(p.hero,best[t.slot])))best[t.slot]=t
+ return Object.values(best)
+}
+/** What putting t on does to the character's own numbers. */
+const shown=[['power','',1],['hp','生命',1],['arm','护甲',1],['res','魔抗',1],['crit','致命',100],['cdmg','致命伤害',100],['haste','急速',100],['dodge','闪避',100],['pace','移速',100],['heal','治疗加成',100],['ten','韧性',100],['leech','吸血',100],['regen','生命回复',1],['boss','首领克制',100],['brk','破韧',100],['roll','翻滚恢复',100]]
+export function changes(p,t){
+ const list=slots(p),up=p.up,next=list.slice();next[t.slot]=t
+ const a=sumGear(p.hero,level(p),list,up),b=sumGear(p.hero,level(p),next,up),out=[]
+ for(const [k,name,scale] of shown){
+  const d=Math.round((b[k]-a[k])*scale*10)/10
+  if(d)out.push([name||(mainStat(p.hero)==='str'?'攻击力':'法术强度'),scale===100?d+'%':String(Math.round(d)||d),d>0])
+ }
+ b.skill.forEach((n,i)=>{const d=n-a.skill[i];if(d)out.push([(i===3?'终极':keys[i])+'技能',d+' 级',d>0])})
+ return out
+}
+/** The picked piece beside the one it replaces, and the difference below. */
+function compare(v,p,t,x,y,bank){
+ const cur=worn(p,t.slot),wear=!bank&&p.equip.includes(t.uid),up=p.up[t.slot]||0,W=316
+ const cards=wear||!cur?[[t,wear?'已装备':bank?'仓库':t.page===2?'待领取':'新装备']]:[[t,bank?'仓库':t.page===2?'待领取':'选中'],[cur,'当前装备']]
+ for(const [i,[item,tag]] of cards.entries()){
+  const X=x+i*(W+20),color=rarity[item.rank],wide=cards.length===1?652:W
+  trim(v.g,X,y+8,wide,352,i?'#554938':color,i?'#0a0d1299':'#12151ccc',6,i?1:1.6)
+  v.artIcon(gearIcon(item),X+14,y+22,82,color)
+  v.text(gearName(item),X+110,y+42,27,color,'left',serif,600,.6,wide-124)
+  v.text(ranks[item.rank]+' · '+item.lv+' 级',X+110,y+73,21,antique,'left',ui,500,0,wide-124)
+  v.text(tag,X+110,y+100,20,i?dim:jade,'left',ui,500,0,110)
+  v.text('评分 '+gearScore(item,up),X+wide-14,y+100,21,gold,'right',number,600)
+  score(v.g,X+12,y+122,wide-24)
+  const {fixed,extra}=affixLines(item,up,keys,p.hero),lines=[...fixed,...extra],two=cards.length===1
+  const gap=two?44:Math.min(34,212/lines.length)
+  lines.forEach((l,j)=>{
+   const lx=X+22+(two?j%2*310:0),ly=y+148+(two?j>>1:j)*gap,bonus=j>=fixed.length
+   lozenge(v.g,lx,ly,4,bonus?jade:antique)
+   v.text(l,lx+15,ly,23,bonus?jade:ivory,'left',ui,500,0,W-52)
+  })
+ }
+ const set=t.set>=0?SETS[t.set]:null
+ if(set){
+  const n=slots(p).filter(i=>i?.set===t.set).length
+  v.text(set.name+' '+n+'/4    2 件 '+set.two+'    4 件 '+set.four,x,y+386,20,n>=2?gold:dim,'left',ui,500,0,652)
+ }
+ if(wear||bank&&!cur)return
+ difference(v,p,t,x,y+(set?420:394),131,set?6:9,5)
+}
+/** Green and red numbers: what the character gains and loses. */
+function difference(v,p,t,x,y,step,most,cols){
+ const why=wearError(p.hero,level(p),t),list=why?[]:changes(p,t)
+ v.text(why||(list.length?'换上后':'属性没有变化'),x,y,22,why?danger:antique)
+ list.slice(0,most).forEach(([name,d,good],i)=>v.text(name+' '+(good?'+':'')+d,x+(i+1)%cols*step,y+Math.floor((i+1)/cols)*35,21,good?'#8fdc7c':danger,'left',ui,600,0,step-6))
 }
 
 function pager(v,q,x,y,list,per){
@@ -129,7 +185,7 @@ function pager(v,q,x,y,list,per){
  return list.slice(per*q.page,per*(q.page+1))
 }
 
-function bulkActions(v,p,list,x,y,bank,hub,pending){
+function bulkActions(v,p,list,x,y,bank,hub,pending,per){
  const q=v.armory,chosen=list.filter(t=>q.picks.has(t.uid)),n=chosen.length
  const safe=t=>bank?!t.lock:!protectedBy(p,t),junk=chosen.filter(safe)
  const send=action=>{v.gear(action);q.picks.clear()}
@@ -142,7 +198,7 @@ function bulkActions(v,p,list,x,y,bank,hub,pending){
   v.rect(x+i*112+6,y+226,92,3,rarity[i])
  })
  const uids=chosen.map(t=>t.uid)
- v.button('pickAll','全选本页',x,y+265,266,65,()=>list.slice(q.page*24,q.page*24+24).forEach(t=>q.picks.add(t.uid)))
+ v.button('pickAll','全选本页',x,y+265,266,65,()=>list.slice(q.page*per,q.page*per+per).forEach(t=>q.picks.add(t.uid)))
  v.button('pickNone','清空',x+281,y+265,271,65,()=>q.picks.clear(),false,false,n>0)
  for(const [i,label] of ['上锁','解锁'].entries())v.button('bulkLock'+i,label,x+281*i,y+344,267,64,()=>send({op:bank?'bankLock':'lockMany',uids,lock:!i}),false,false,n>0&&(!bank||hub))
  v.text('可拆解  '+junk.length+' 件    星尘  +'+dust,x,y+457,23,jade)
@@ -156,34 +212,41 @@ function bulkActions(v,p,list,x,y,bank,hub,pending){
  },true,false,junk.length>0&&(!bank||hub))
 }
 
-function storage(v,p,x,y){
+function storage(v,p,x,y,w,wide){
  const q=v.armory,hub=v.frame.zone===8,bank=q.tab===2,pending=!bank&&q.extra
  const list=bank?v.bank?.items||[]:p.bag.filter(t=>t.page===(pending?2:0))
- const b=x+663,change=extra=>{q.extra=extra;q.uid=null;q.page=0;q.picks.clear();q.bulk=false}
+ const b=x+w+57,cols=wide?8:6,cell=wide?(w+6)/8:102,line=wide?90:109,size=wide?Math.min(84,cell-6):94,per=cols*(wide?5:4),change=extra=>{q.extra=extra;q.uid=null;q.page=0;q.picks.clear();q.bulk=false}
  const t=list.find(i=>i.uid===q.uid)
  if(bank){
   v.text('共享仓库   '+list.length+' / 90',x,y+47,27,gold,'left',serif,600)
-  v.text(hub?'云冠港':'回到云冠港后可存取',x+606,y+47,21,hub?jade:antique,'right')
+  v.text(hub?'云冠港':'回到云冠港后可存取',x+w,y+47,21,hub?jade:antique,'right')
  }else{
   const waiting=p.bag.filter(t=>t.page===2).length
   tabs(v,'pack',['背包  '+(p.bag.length-waiting)+'/36','待取  '+waiting],pending?1:0,x,y+4,412,i=>change(!!i),70)
-  v.button('sortPack','整理',x+458,y+8,148,62,()=>v.gear({op:'sort'}),false,false,!pending)
+  v.button('sortPack','整理',x+w-148,y+8,148,62,()=>v.gear({op:'sort'}),false,false,!pending)
  }
- const items=pager(v,q,x+315,y+548,list,24)
- for(let i=0;i<24;i++){
-  const item=items[i],X=x+(i%6)*102,Y=y+98+Math.floor(i/6)*109
+ if(q.at>=0){q.page=Math.floor(q.at/per);q.at=-1}
+ const items=pager(v,q,x+w-289,y+556,list,per)
+ for(let i=0;i<per;i++){
+  if(!bank&&!pending&&q.page*per+i>=36)break
+  const item=items[i],X=x+(i%cols)*cell,Y=y+96+Math.floor(i/cols)*line
   const selected=item&&(q.bulk?q.picks.has(item.uid):item===t)
-  tile(v,item,'item'+item?.uid,X,Y,94,selected,item?()=>{
+  tile(v,item,'item'+item?.uid,X,Y,size,selected,item?()=>{
    if(!q.bulk)q.uid=q.uid===item.uid?null:item.uid
    else if(selected)q.picks.delete(item.uid)
    else q.picks.add(item.uid)
   }:null,item?'Lv. '+item.lv:'',item?(item.lock?'lock':!bank&&p.equip.includes(item.uid)?'check':!bank&&better(p,item)?'plus':''):'')
-  if(q.bulk&&selected){v.rect(X+4,Y+4,86,86,'#082523a6');mark(v.g,'check',X+47,Y+47,52,jade,4)}
+  if(q.bulk&&selected){v.rect(X+4,Y+4,size-8,size-8,'#082523a6');mark(v.g,'check',X+size/2,Y+size/2,52,jade,4)}
  }
- v.button('multi',q.bulk?'完成':'批量管理',x,y+548,bank?158:277,66,()=>{q.bulk=!q.bulk;q.picks.clear()},q.bulk)
- if(bank)v.button('sortPack','整理',x+172,y+548,125,66,()=>v.gear({op:'bankSort'}),false,false,hub)
- if(q.bulk)return bulkActions(v,p,list,b,y,bank,hub,pending)
- if(t)itemInfo(v,p,t,b,y,bank)
+ v.button('multi',q.bulk?'完成':'批量管理',x,y+556,158,66,()=>{q.bulk=!q.bulk;q.picks.clear()},q.bulk)
+ if(bank)v.button('sortPack','整理',x+172,y+556,125,66,()=>v.gear({op:'bankSort'}),false,false,hub)
+ else if(!pending){
+  const best=upgrades(p)
+  v.button('wearBest',best.length?'一键换装':'已是最佳',x+172,y+556,145,66,()=>{for(const u of best)v.gear({op:'equip',uid:u.uid});q.uid=null},false,false,best.length>0)
+ }
+ if(q.bulk)return bulkActions(v,p,list,b,y,bank,hub,pending,per)
+ if(t&&wide)compare(v,p,t,b,y,bank)
+ else if(t)itemInfo(v,p,t,b,y,bank)
  else{
   v.center(bank?'共享仓库':pending?'待取装备':'背包装备',b+276,y+142,32,gold,2)
   score(v.g,b+100,y+187,350)
@@ -210,32 +273,32 @@ function storage(v,p,x,y){
   return
  }
  if(!t)return
- const wear=p.equip.includes(t.uid),reason=wear?'':wearError(p.hero,level(p),t),locked=protectedBy(p,t)
+ const wear=p.equip.includes(t.uid),R=wide?652:552,reason=wear?'':wearError(p.hero,level(p),t),locked=protectedBy(p,t)
  const send=op=>v.gear({op,uid:t.uid})
- v.button('equip',pending?'领取':wear?'卸下':reason||'装备',b,y+498,266,62,()=>send(pending?'store':'equip'),true,false,pending||!reason)
- v.button('forge','前往锻造',b+281,y+498,271,62,()=>openArmory(v,3,t.uid,q.mode),false,false,!pending)
- v.button('lock',t.lock?'解锁':'上锁',b,y+572,142,60,()=>send('lock'))
- v.button('store','存入仓库',b+154,y+572,186,60,()=>send('deposit'),false,false,hub&&!locked&&!pending)
- v.button('dismantle','拆解',b+353,y+572,199,60,()=>v.ask('确认拆解',gearName(t)+' 将被永久拆解，获得 '+salvageDust(t)+' 星尘。',()=>{v.back();send('dismantle')},'确认拆解'),false,false,!locked)
+ v.button('equip',pending?'领取':wear?'卸下':reason||'装备',b,y+498,R/2-7,68,()=>send(pending?'store':'equip'),true,false,pending||!reason)
+ v.button('forge','前往锻造',b+R/2+7,y+498,R/2-7,68,()=>openArmory(v,3,t.uid,q.mode),false,false,!pending)
+ v.button('lock',t.lock?'解锁':'上锁',b,y+578,R*.27,62,()=>send('lock'))
+ v.button('store','存入仓库',b+R*.29,y+578,R*.33,62,()=>send('deposit'),false,false,hub&&!locked&&!pending)
+ v.button('dismantle','拆解',b+R*.64,y+578,R*.36,62,()=>v.ask('确认拆解',gearName(t)+' 将被永久拆解，获得 '+salvageDust(t)+' 星尘。',()=>{v.back();send('dismantle')},'确认拆解'),false,false,!locked)
 }
 
-function forge(v,p,x,y){
- const q=v.armory,g=v.g,reroll=q.mode===1,b=x+663
+function forge(v,p,x,y,w){
+ const q=v.armory,g=v.g,reroll=q.mode===1,b=x+w+57,mid=x+w/2
  const t=p.bag.find(t=>t.uid===q.uid&&t.page===0)
- tabs(v,'forgeTab',['强化','洗炼'],q.mode,x,y+3,606,i=>{q.mode=i;v.panelAt=v.time},70)
+ tabs(v,'forgeTab',['强化','洗炼'],q.mode,x,y+3,w,i=>{q.mode=i;v.panelAt=v.time},70)
  if(t){
   const wear=p.equip.includes(t.uid)
   const up=p.up[t.slot],c=rarity[t.rank]
-  glowAt(g,c,x+302,y+202,264,.17,170)
-  v.artIcon(gearIcon(t),x+236,y+106,134,c,true)
-  v.center(gearName(t),x+303,y+283,32,c,2)
-  v.center([ranks[t.rank],t.armor||slotNames[t.slot],t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),x+303,y+333,23,pale,0,ui)
+  glowAt(g,c,mid,y+202,264,.17,170)
+  v.artIcon(gearIcon(t),mid-67,y+106,134,c,true)
+  v.center(gearName(t),mid,y+283,32,c,2)
+  v.center([ranks[t.rank],t.armor||slotNames[t.slot],t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+333,23,pale,0,ui)
   const {fixed,extra}=affixLines(t,up,keys,p.hero)
   ;[...fixed,...extra].forEach((text,i)=>{
-   v.text(text,x+47+(i%2)*281,y+393+(i>>1)*42,23,i<fixed.length?ivory:jade,'left',ui,500,0,269)
+   v.text(text,mid-256+(i%2)*281,y+393+(i>>1)*42,23,i<fixed.length?ivory:jade,'left',ui,500,0,269)
   })
  }
- v.button('selectGear','从背包选择',x+106,y+552,394,67,()=>openArmory(v,1,t?.uid,q.mode))
+ v.button('selectGear','从背包选择',mid-197,y+552,394,67,()=>openArmory(v,1,t?.uid,q.mode))
  title(v,'已装备',b,y+39,553,'评分  '+scoreOf(slots(p),p.up))
  slots(p).forEach((item,i)=>tile(v,item,'worn'+i,b+80*i,y+87,73,!!item&&item===t,item?()=>q.uid=item.uid:null,'+'+p.up[i]))
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}
@@ -264,18 +327,23 @@ function forge(v,p,x,y){
  },true,false,hasResources&&!(reroll&&t.lock))
 }
 
+/** Panel width beyond the 1280 the layout was drawn for: phones are wider. */
+const room=v=>clamp(v.W-2*Math.max(v.safeL,v.safeR)-24,1280,1560)-1280
+
 export function drawArmory(v){
  const q=v.armory,who=v.panel==='sheet'?v.peek:null,p=who||v.profile
- const {x,y}=v.shell(who?'查看装备':'','',1280,748)
+ const more=room(v),{x,y}=v.shell(who?'查看装备':'','',1280+more,760)
  if(!who)tabs(v,'armory',headings,q.tab,x+20,y+4,674,i=>{
   if(q.tab===i)return
   const uid=q.tab===2||i===2?undefined:q.uid
   openArmory(v,i,uid,q.mode)
  })
- v.divider(x+671,y+111,595)
- if(q.tab===0)equipped(v,p,x+32,y+90)
- else if(q.tab===3)forge(v,p,x+32,y+90)
- else storage(v,p,x+32,y+90)
+ // Side by side comparison needs a wider right half than the other pages.
+ const wide=q.tab!==0&&q.tab!==3&&more>=150,left=606+(wide?more-100:more)
+ v.divider(x+left+65,y+111,595)
+ if(q.tab===0)equipped(v,p,x+32,y+90,left)
+ else if(q.tab===3)forge(v,p,x+32,y+90,left)
+ else storage(v,p,x+32,y+90,left,wide)
 }
 
 export function tradePage(v,tr){

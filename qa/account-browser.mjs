@@ -22,7 +22,8 @@ async function open(){
   if(m.type==='frame')c.frame=m.frame
  }))
  // Without an account the home screen offers only sign-in.
- await c.press('Enter')
+ // Keys count from the first drawn frame on, a moment after loading ends.
+ for(let i=0;i<8&&!await c.page.locator('#acct-name').count();i++)await c.press('Enter')
  await c.page.waitForSelector('#acct-name')
  return c
 }
