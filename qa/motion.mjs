@@ -22,7 +22,7 @@ try{
    for(let i=0;i<240;i++){
     a.pose(0,i<40?23:61,i/60,1/60)
     a.space.updateMatrixWorld(true)
-    const h=ankle.getWorldPosition(v).y/a.size
+    const h=ankle.getWorldPosition(v).y/a.size-stage.heel
     if(i>70){
      low=Math.min(low,h);high=Math.max(high,h)
      if(!down&&h<.13)contacts++

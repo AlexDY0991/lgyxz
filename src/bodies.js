@@ -18,7 +18,13 @@ export const rigs={
   shoulder:[.166,.822],elbow:[.218,.708],wrist:[.282,.555],fingers:[.30,.47],
   hip:[.097,.40],knee:.215,ankle:.06,toe:.07,
   // Behind this depth, below this height, a vertex belongs to the cape.
-  cape:{z:-.085,below:.66}}
+  cape:{z:-.085,below:.66}},
+ // `robe` bodies carry the part tags written by tools/body.py.
+ 9:{robe:true,file:'moli',height:1.156,stand:1.86,
+  hips:.60,chest:.70,neck:.985,crown:1.155,
+  shoulder:[.112,.93],elbow:[.166,.79],wrist:[.252,.658],fingers:[.29,.57],
+  hip:[.058,.60],knee:.335,ankle:.10,toe:.05,
+  tint:.62,handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]}
 }
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
@@ -37,7 +43,7 @@ export async function loadBodies(preview=false){
    geometry.applyMatrix4(new T.Matrix4().makeScale(k,k,k))
    const material=mesh.material
    // Without an environment map fully metallic armour renders near black.
-   const tune=globalThis.BODY_TUNE||{metal:.85,tint:.78}
+   const tune=globalThis.BODY_TUNE||{metal:.85,tint:r.tint||.78}
    material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint)
    bodies.set(Number(type),{geometry,material,rig:r,k})
   }catch(e){console.warn('body',r.file,e)}
@@ -62,6 +68,7 @@ const kind=n=>n.replace(/[LR]$/,'')
 /** Adds skinIndex / skinWeight to a body geometry for the given bones (in
  * skeleton order, posed at bind and with world matrices updated). */
 export function skin(geometry,bones,r,k){
+ if(r.robe)return robeSkin(geometry,bones,r,k)
  if(r.plate)return plateSkin(geometry,bones,k)
  const at=b=>new T.Vector3().setFromMatrixPosition(b.matrixWorld)
  const named=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
@@ -167,6 +174,55 @@ function plateSkin(geometry,bones,k){
    else if(y<.308)pair('calf'+s,'thigh'+s,blend(y,.183,.255))
    else pair('thigh'+s,'hips',Math.max(blend(y,.324,.51),1-blend(u,.019,.065)))
   }else pair('hips','chest',blend(y,.541,.689))
+ }
+ smooth(geometry,idx,wt,bones.length)
+ geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))
+ geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(wt,4))
+}
+
+/** Bodies tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4.
+ * The tags keep a skirt off the legs inside it and long hair off the back. */
+function robeSkin(geometry,bones,r,k){
+ const id=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
+ const pos=geometry.attributes.position,tag=geometry.attributes._part,n=pos.count
+ const idx=new Uint16Array(n*4),wt=new Float32Array(n*4)
+ const ramp=(v,a,b)=>T.MathUtils.smoothstep(v,a,b)
+ // How far past a joint a point is, across the line that halves its angle.
+ const across=(a,b,c)=>{
+  const u=new T.Vector2(b[0]-a[0],b[1]-a[1]).normalize(),v=new T.Vector2(c[0]-b[0],c[1]-b[1]).normalize()
+  const d=u.add(v).normalize();return (x,y)=>(x-b[0])*d.x+(y-b[1])*d.y
+ }
+ const elbow=across(r.shoulder,r.elbow,r.wrist),wrist=across(r.elbow,r.wrist,r.fingers)
+ for(let i=0;i<n;i++){
+  const x=pos.getX(i)/k,y=pos.getY(i)/k,z=pos.getZ(i)/k,u=Math.abs(x),s=x<0?'L':'R',part=Math.round(tag.getX(i))
+  let m=0
+  const put=(name,w)=>{if(w>.004&&m<4){idx[4*i+m]=id[name];wt[4*i+m]=w;m++}}
+  const limb=w=>{
+   const e=ramp(elbow(u,y),-.03,.03),h=ramp(wrist(u,y),-.018,.018)
+   put('arm'+s,w*(1-e));put('fore'+s,w*e*(1-h));put('hand'+s,w*e*h)
+  }
+  if(part===1){
+   const a=ramp(y,r.ankle-.02,r.ankle+.03),b=ramp(y,r.knee-.045,r.knee+.045),c=ramp(y,r.hip[1]-.05,r.hip[1]+.05)
+   put('foot'+s,1-a);put('calf'+s,a*(1-b));put('thigh'+s,b*(1-c));put('hips',c)
+  }else if(part===2){
+   const a=ramp(y,r.neck-.05,r.neck+.02),b=ramp(y,r.waist-.02,r.neck-.08)
+   put('neck',a);put('hair',(1-a)*b);put('hairEnd',(1-a)*(1-b))
+  }else if(part===3){
+   const a=ramp(y,r.hips-.03,r.waist),side=ramp(x,-.03,.03),back=ramp(-z,-.02,.045)
+   put('hips',a)
+   const f=side>.5?'R':'L',near=Math.max(side,1-side),w=1-a
+   put('skirtF'+f,w*(1-back)*near);put('skirtB'+f,w*back*near)
+   put((back>.5?'skirtB':'skirtF')+(f==='R'?'L':'R'),w*(1-near))
+  }else if(part===4)limb(1)
+  else{
+   const a=ramp(u,...r.armpit)*ramp(y,.77,.80)*(1-ramp(y,.985,1.0)),c=ramp(y,r.neck-.03,r.neck+.015)*(1-ramp(u,.06,.09)),h=ramp(y,r.hips+.03,r.chest+.08)
+   if(c>.01){put('neck',c);put('chest',1-c)}
+   else if(a>.01){put('chest',1-a);limb(a)}
+   else{put('hips',1-h);put('chest',h)}
+  }
+  let sum=0;for(let j=0;j<4;j++)sum+=wt[4*i+j]
+  if(!sum){idx[4*i]=id.chest;wt[4*i]=sum=1}
+  for(let j=0;j<4;j++)wt[4*i+j]/=sum
  }
  smooth(geometry,idx,wt,bones.length)
  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))

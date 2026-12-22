@@ -3,7 +3,7 @@ import {Bells} from '../src/sound.js'
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
 import {makeActor,setFabric} from '../src/models.js'
-import {loadBodies,bodyFor} from '../src/bodies.js'
+import {loadBodies,bodyFor,rigs} from '../src/bodies.js'
 
 async function start(){
  const canvas=document.querySelector('canvas')
@@ -40,7 +40,7 @@ async function start(){
  plane.position.y=-.17
  const tx=new T.TextureLoader()
  setFabric(await Promise.all([0,1,2,3].map(i=>tx.loadAsync(CHIME_FILES['surface'+i]))))
- const original=makeActor(1)
+ const plain=new Map(Object.keys(rigs).map(n=>[+n,makeActor(+n)])),original=plain.get(1)
  await loadBodies(true)
  if(!bodyFor(1))throw Error('未加载龙哥模型')
  const hero=makeActor(1)
@@ -55,9 +55,9 @@ async function start(){
   id=n;roster.value=n
   if(!cast.has(n))cast.set(n,makeActor(n))
   scene.remove(actor.space);actor=cast.get(n);scene.add(actor.space)
-  compare.disabled=n!==1;compare.textContent='原模型';compare.classList.remove('on')
+  compare.disabled=!bodyFor(n);compare.textContent='原模型';compare.classList.remove('on')
   document.querySelector('h1').textContent=heroes[n-1].name
-  document.querySelector('p').textContent=n===1?'重甲　·　方天画戟':heroes[n-1].role
+  document.querySelector('p').textContent=n===1?'重甲　·　方天画戟':heroes[n-1].role+(bodyFor(n)?'　·　新模型':'')
   buttons[2].textContent=[1,11].includes(n)?'举盾':melee()?'格挡':'守护'
   buttons[3].textContent=n===3?'直拳':melee()?'横扫':[2,9].includes(n)?'拉弓':'普攻'
   buttons[4].textContent=melee()?'重击':heroes[n-1].skills[0].name
@@ -90,8 +90,8 @@ async function start(){
  toggle('pause',b=>{paused=!paused;b.textContent=paused?'继续':'暂停';return paused})
  toggle('view',b=>{zoom=!zoom;b.textContent=zoom?'全身':'近景';resize();return zoom})
  toggle('compare',b=>{
-  scene.remove(actor.space);actor=actor===hero?original:hero;scene.add(actor.space)
-  b.textContent=actor===hero?'原模型':'高精版';return actor===original
+  scene.remove(actor.space);actor=actor===plain.get(id)?cast.get(id):plain.get(id);scene.add(actor.space)
+  b.textContent=actor===plain.get(id)?'新模型':'原模型';return actor===plain.get(id)
  })
  const buttons=[...document.querySelectorAll('nav button')]
  buttons.forEach((b,i)=>b.onclick=()=>{buttons[action].classList.remove('on');action=i;t=0;settle=paused;resize();b.classList.add('on')})
@@ -123,7 +123,9 @@ async function start(){
   renderer.render(scene,camera)
   requestAnimationFrame(draw)
  }
- if(location.hash==='#qa')window.stage={hero,original,choose,bells,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
+ if(location.hash==='#qa')window.stage={hero,original,
+  // Extra ankle height of a body that wears heels.
+  get heel(){const r=rigs[id];return r?.robe&&actor!==plain.get(id)?r.ankle*r.stand/r.height-.087:0},choose,bells,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
  draw(last)
 }
 start().catch(e=>{document.querySelector('p').textContent=e.message;console.error(e)})

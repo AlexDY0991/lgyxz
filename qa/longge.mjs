@@ -4,7 +4,8 @@ import {build} from 'esbuild'
 import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs'
 const code=(await build({entryPoints:['qa/longge-stage.js'],bundle:true,format:'iife',write:false,minify:true,charset:'utf8'})).outputFiles[0].text
 const data=(name,mime)=>'data:'+mime+';base64,'+readFileSync('public/'+name).toString('base64')
-const files={'model:longge':data('models/longge.glb','model/gltf-binary')}
+const files={}
+for(const file of readdirSync('public/models'))if(file.endsWith('.glb'))files['model:'+file.slice(0,-4)]=data('models/'+file,'model/gltf-binary')
 for(let i=0;i<4;i++)files['surface'+i]=data('surface'+i+'.webp','image/webp')
 for(const file of readdirSync('public/audio'))if(file.endsWith('.mp3'))files['audio:'+file.slice(0,-4)]=data('audio/'+file,'audio/mpeg')
 mkdirSync('build',{recursive:true})

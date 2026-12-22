@@ -40,6 +40,8 @@ const X=new V(1,0,0)
 export function motion(b,id,h0){
  const pole=id===1||id===11||id===12,shield=id===1||id===11
  const leg=-b.calfL.position.y-b.footL.position.y
+ // Robed bodies stand on their own heels: ankle height above the sole.
+ const heel=b.hairEnd?h0+b.thighL.position.y-leg:0,sole=heel||.097
  const root=new T.Object3D(),rig={}
  for(const name of bones){const bone=new T.Object3D();bone.name=name;root.add(bone);rig[name]=bone}
  const mixer=new T.AnimationMixer(root),actions=new Map()
@@ -66,11 +68,11 @@ export function motion(b,id,h0){
    const thigh=b['thigh'+k],calf=b['calf'+k],foot=b['foot'+k]
    ankle.copy(foot.position).applyQuaternion(calf.quaternion).add(calf.position).applyQuaternion(thigh.quaternion)
     .add(thigh.position).applyQuaternion(b.hips.quaternion)
-   toe.set(0,-.092,.201).applyQuaternion(foot.quaternion).applyQuaternion(calf.quaternion)
+   toe.set(0,heel?-heel:-.092,.201).applyQuaternion(foot.quaternion).applyQuaternion(calf.quaternion)
     .applyQuaternion(thigh.quaternion).applyQuaternion(b.hips.quaternion)
-   min=Math.min(min,ankle.y+b.hips.position.y+Math.min(0,toe.y+.097))
+   min=Math.min(min,ankle.y+b.hips.position.y+Math.min(0,toe.y+sole))
   }
-  b.hips.position.y+=Math.max(-.045,Math.min(.16,(b.mantle?.103:.087)-min))
+  b.hips.position.y+=Math.max(heel?-.3:-.045,Math.min(heel?.3:.16,(heel||(b.mantle?.103:.087))-min))
  }
  function step(speed,dt,scale){
   const v=Math.min(105,Math.max(0,speed))
@@ -116,6 +118,11 @@ export function motion(b,id,h0){
   for(const name of bones){
    if(!b[name])continue
    if(full||/^(thigh|calf|foot|hips)/.test(name))b[name].quaternion.copy(rig[name].quaternion)
+  }
+  if(b.hairEnd&&!dying)for(const k of ['L','R']){
+   // The borrowed idle is a wide sword stance; robes stand closer together.
+   const close=.55*(1-move)
+   b['thigh'+k].quaternion.slerp(rotation.identity(),close);b['calf'+k].quaternion.slerp(rotation,close);b['foot'+k].quaternion.slerp(rotation,close)
   }
   if(!full){
    // Keep both hands on the existing bow, lyre, bell or staff. Transfer

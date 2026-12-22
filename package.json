@@ -22,7 +22,8 @@
     "test:people": "node qa/people.mjs",
     "test:panels":"node qa/panels.mjs && node qa/pages.mjs",
     "test:arena": "node qa/arena.mjs",
-    "test:knock": "node qa/knock.mjs"
+    "test:knock": "node qa/knock.mjs",
+    "test:bodies": "node qa/bodies.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

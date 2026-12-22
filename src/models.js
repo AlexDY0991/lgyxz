@@ -335,7 +335,7 @@ function sword(b,trim,fire){
  extrude(b,silver,[[-.022,0],[.022,0],[.016,.62],[0,.7],[-.016,.62]],.01,[0,.1,-.005])
  link(b,fire,[0,.12,.006],[0,.55,.006],.003,.002,'glow')
 }
-function trinket(b,h,t,g){
+function trinket(b,h,t,g,fine=false){
  if(h===12){
   link(b,t,[0,-.19,0],[0,.15,0],.024,.026)
   link(b,t,[-.14,.105,0],[.14,.105,0],.026)
@@ -356,9 +356,14 @@ function trinket(b,h,t,g){
  if(h===2||h===9){
   for(const s of [-1,1]){
    const path=[[0,.01*s,.02],[0,.28*s,.03],[0,.55*s,-.119],[0,.68*s,-.307],[0,.80*s,-.268]]
-   curve(b,steel,path,.026)
-   curve(b,t,path.map(([x,y,z])=>[x+.018,y,z]),.011)
-   for(let j=0;j<3;j++)tip(b,t,[0,.22*s,.028],[s*.066,.28*s,-.02*j],[.003,(.4+j*.06)*s,.14-.069*j],.011)
+   if(fine){
+    // Ivory limbs, gold spine and nocks: slim enough for a painted body.
+    curve(b,0xece2cf,path,.017,'cloth');curve(b,gilt,path.map(([x,y,z])=>[x,y,z+.014]),.008)
+    link(b,gilt,[0,.07*s,.022],[0,.12*s,.026],.026,.02)
+    tip(b,gilt,[0,.66*s,-.27],[0,.78*s,-.3],[0,.88*s,-.23],.018)
+   }else curve(b,steel,path,.026)
+   if(!fine)curve(b,t,path.map(([x,y,z])=>[x+.018,y,z]),.011)
+   for(let j=0;j<(fine?1:3);j++)tip(b,t,[0,.22*s,.028],[s*.066,.28*s,-.02*j],[.003,(.4+j*.06)*s,.14-.069*j],.011)
    const string=bone(b,s>0?'upperString':'lowerString',0,.68*s,-.307)
    link(string,g,z,[0,-.68*s,0],.003,.003,'glow')
   }
@@ -410,7 +415,21 @@ function fitSkeleton(base,body){
   b('heldL').scale.setScalar(.84)
   b('halberdHead').scale.setScalar(1.16)
  }
- b('heldR').scale.setScalar(.85)
+ if(body.rig.robe){
+  const r=body.rig,k=body.k
+  for(const s of ['L','R']){
+   b('hand'+s).position.z=r.handZ*k
+   b('calf'+s).position.z=r.legZ*k*.6;b('foot'+s).position.z=r.legZ*k*.4
+   const side=s==='L'?-1:1
+   bone(b('hips'),'skirtF'+s,side*r.hip[0]*k,(r.hip[1]+.03-r.hips)*k,.02*k)
+   bone(b('hips'),'skirtB'+s,side*r.hip[0]*k,(r.hip[1]+.03-r.hips)*k,-.05*k)
+  }
+  const hair=bone(b('chest'),'hair',0,(r.neck-.03-r.chest)*k,-.05*k)
+  bone(hair,'hairEnd',0,-.15*k,-.03*k)
+  b('heldR')?.position.set(.01,-.085*k,.02)
+  b('heldL')?.position.set(-.01,-.085*k,.02)
+ }
+ b('heldR')?.scale.setScalar(.85)
  return freezeParts(base,held)
 }
 function makeHuman(h,painted=null){
@@ -476,7 +495,7 @@ function makeHuman(h,painted=null){
    if(guard)held.rotation.set(.09,.96,.07)
    else if(archer)held.rotation.set(.14,-.56,-.36)
    if(h===11)held.scale.setScalar(.92)
-   trinket(held,h,trim,fire)
+   trinket(held,h,trim,fire,!!painted?.rig.robe)
   }
   if(h===11&&s<0){
    const grip=bone(hand,'held'+idx,0,-.06,.03)
@@ -940,6 +959,20 @@ function lit(shader,light){
 }
 const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
+// Skirt panels are pushed by whichever leg reaches them: the front ones by a
+// leg swinging forward, the back ones by a leg or heel going back.
+const bend=q=>2*Math.atan2(q.x,q.w)
+function drape(b,sec,move,stride,turn,loss){
+ const alive=1-loss,air=Math.sin(sec*2.1)
+ for(const s of ['L','R']){
+  const g=s==='L'?-1:1,leg=shortest(bend(b['thigh'+s].quaternion)),knee=Math.max(0,shortest(bend(b['calf'+s].quaternion)))
+  b['skirtF'+s].rotation.set(Math.min(.12*move,leg*.96)+.012*air,0,(.02+.05*move)*g*alive)
+  b['skirtB'+s].rotation.set(Math.max(0,leg)*.92+Math.max(0,knee-.35)*.2+(.1*move+.02*air)*alive,0,(-.05*turn+.03*g*move)*alive)
+ }
+ const lean=b.hips.rotation.x+b.chest.rotation.x
+ b.hair.rotation.set((Math.max(-.1,.06*move-.35*lean)+.012*air)*alive,0,(-.09*turn-.03*stride)*alive)
+ b.hairEnd.rotation.set((.12*move+.03*Math.sin(sec*2.1-.9))*alive,0,(-.09*turn-.05*stride)*alive)
+}
 export function makeActor(type){
  const isHuman=typeof type==='number',quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
@@ -1061,6 +1094,7 @@ export function makeActor(type){
     weaponPose(all,type,action,phase,move,clips.arm,swing,block,skill,sec)
    }
    if(clips)clips.play(sec,dt,action,phase,dying,unit,spin)
+   if(all.hairEnd)drape(all,sec,move,stride,turn,loss)
    if(cloth)cloth(sec,move,gait*.4,turn,loss,alt)
   }else {
    hd.rotation.set(.081+Math.sin(sec*2.1)*.078-.42*windup+.46*swing,.052*Math.sin(sec*1.71),-.018)
