@@ -151,6 +151,13 @@ export function motion(b,id,h0){
    b.hem.rotation.x+=.33*Math.sin(Math.PI*dead)
    b.mantle.rotation.x*=1-smooth((dead-.2)/.53)
   }
+  if(dying&&!pole)for(const k of ['L','R']){
+   // A long weapon held in a real fist falls flat instead of standing in the floor.
+   if(!b['held'+k]||!b['hand'+k].userData.palm)continue
+   tmp.copy(base.quaternion).multiply(b.chest.quaternion).multiply(b['arm'+k].quaternion).multiply(b['fore'+k].quaternion)
+    .multiply(b['hand'+k].quaternion).multiply(b['held'+k].quaternion)
+   grip(k,tmp.slerp(rotation.setFromEuler(rot.set(1.5,0,k==='L'?.5:-.5)),smooth(dead*1.5)))
+  }
   if(!dying)floor()
   else base.position.y=Math.max(.28,base.position.y)
   if(roll>0){

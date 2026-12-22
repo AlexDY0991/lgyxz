@@ -20,23 +20,30 @@ export const rigs={
   // Behind this depth, below this height, a vertex belongs to the cape.
   cape:{z:-.085,below:.66}},
  // `robe` bodies carry the part tags written by tools/body.py.
- 9:{robe:true,file:'moli',height:1.156,stand:1.86,
+ 9:{robe:true,live:true,file:'moli',height:1.156,stand:1.86,
   hips:.60,chest:.70,neck:.985,crown:1.155,
   shoulder:[.112,.93],elbow:[.166,.79],wrist:[.252,.658],fingers:[.29,.57],
   hip:[.058,.60],knee:.335,ankle:.10,toe:.05,
-  tint:.62,grips:'R',handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]}
+  tint:.62,grips:'R',handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]},
+ 8:{robe:true,live:true,file:'daqi',height:1.137,stand:1.86,
+  hips:.63,chest:.72,neck:.965,crown:1.137,
+  shoulder:[.105,.905],elbow:[.166,.779],wrist:[.246,.641],fingers:[.286,.545],
+  hip:[.06,.63],knee:.35,ankle:.09,toe:.05,
+  tint:.8,grips:'L',handZ:.03,legZ:-.02,waist:.76,armpit:[.1,.15],
+  // A full coat: the front and back panels share a wide strip at the sides.
+  seam:[-.07,.15]}
 }
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
 
-// Keep the plate-armour pilot opt-in until phone GPU testing is complete.
+// `live` bodies are in the game for everybody; the others wait behind ?hd.
 export const wantBodies=()=>/[?&]hd\b/.test(globalThis.location?.search||'')
 const asked=new Map()
 /** Fetches one hero's body the first time that hero is seen. Until it arrives,
  * and whenever it cannot, the hero is drawn with the simple model. */
 export function askBody(type,preview=false){
  const r=rigs[type]
- if(!r||typeof document==='undefined'||(!preview&&!wantBodies()))return null
+ if(!r||typeof document==='undefined'||(!preview&&!r.live&&!wantBodies()))return null
  if(!asked.has(type))asked.set(type,fetchBody(type,r).catch(e=>{
   console.warn('body',r.file,e)
   setTimeout(()=>asked.delete(type),20000)
@@ -235,7 +242,8 @@ export function clench(geometry,r,k){
  return out
 }
 
-/** Bodies tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4.
+/** Bodies tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4,
+ * locks over the chest 5, wide cuffs 6.
  * The tags keep a skirt off the legs inside it and long hair off the back. */
 function robeSkin(geometry,bones,r,k){
  const id=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
@@ -252,8 +260,8 @@ function robeSkin(geometry,bones,r,k){
   const x=pos.getX(i)/k,y=pos.getY(i)/k,z=pos.getZ(i)/k,u=Math.abs(x),s=x<0?'L':'R',part=Math.round(tag.getX(i))
   let m=0
   const put=(name,w)=>{if(w>.004&&m<4){idx[4*i+m]=id[name];wt[4*i+m]=w;m++}}
-  const limb=w=>{
-   const e=ramp(elbow(u,y),-.03,.03),h=ramp(wrist(u,y),-.018,.018)
+  const limb=(w,cuff)=>{
+   const e=ramp(elbow(u,y),-.03,.03),h=cuff?0:ramp(wrist(u,y),-.018,.018)
    put('arm'+s,w*(1-e));put('fore'+s,w*e*(1-h));put('hand'+s,w*e*h)
   }
   if(part===1){
@@ -263,12 +271,14 @@ function robeSkin(geometry,bones,r,k){
    const a=ramp(y,r.neck-.05,r.neck+.02),b=ramp(y,r.waist-.02,r.neck-.08)
    put('neck',a);put('hair',(1-a)*b);put('hairEnd',(1-a)*(1-b))
   }else if(part===3){
-   const a=ramp(y,r.hips-.03,r.waist),side=ramp(x,-.03,.03),back=ramp(-z,-.02,.045)
+   const a=ramp(y,r.hips-.03,r.waist),side=ramp(x,-.03,.03),back=ramp(-z,...r.seam||[-.02,.045])
    put('hips',a)
    const f=side>.5?'R':'L',near=Math.max(side,1-side),w=1-a
    put('skirtF'+f,w*(1-back)*near);put('skirtB'+f,w*back*near)
    put((back>.5?'skirtB':'skirtF')+(f==='R'?'L':'R'),w*(1-near))
-  }else if(part===4)limb(1)
+  }else if(part===5){
+   const a=ramp(y,r.neck-.06,r.neck+.03);put('neck',a);put('chest',1-a)
+  }else if(part===4||part===6)limb(1,part===6)
   else{
    const a=ramp(u,...r.armpit)*ramp(y,.77,.80)*(1-ramp(y,.985,1.0)),c=ramp(y,r.neck-.03,r.neck+.015)*(1-ramp(u,.06,.09)),h=ramp(y,r.hips+.03,r.chest+.08)
    if(c>.01){put('neck',c);put('chest',1-c)}

@@ -336,6 +336,19 @@ function sword(b,trim,fire){
  link(b,fire,[0,.12,.006],[0,.55,.006],.003,.002,'glow')
 }
 function trinket(b,h,t,g,fine=false){
+ if(h===8&&fine){
+  // 大柒: a silver rod under a burst of ice, after her portrait.
+  link(b,0xc9d6ea,[0,-.78,0],[0,.5,0],.014,.019);tip(b,0x9fd8ff,[0,-.76,0],[0,-.83,0],[0,-.92,0],.022,'glow')
+  for(const y of [-.7,-.16,.14,.36,.5])pipe(b,0x8fa3c4,.025,.025,.022,[0,y,0],[1,1,1],z,'metal',10)
+  for(const s of [0,PI])curve(b,0xe6eefb,Array.from({length:9},(_,i)=>[.034*Math.cos(s+i*.95),.3+i*.036,.034*Math.sin(s+i*.95)]),.007,'metal',18)
+  const ice=(a,len,wide,c,k,y=.66)=>{
+   const m=piece(b,new T.OctahedronGeometry(1,0),c,[Math.sin(a)*len*.5,y+Math.cos(a)*len*.5,0],[0,0,-a],[wide,len*.55,wide*.8],k);return m
+  }
+  ice(0,.38,.055,0x4f9fe8,'glow')
+  for(const [a,l] of [[.85,.27],[-.85,.27],[1.65,.22],[-1.65,.22],[2.5,.16],[-2.5,.16]])ice(a,l,.038,l>.25?0x3f86d8:0x6fb4ee,'glow')
+  for(const s of [-1,1])lozenge(b,0x9fdcff,[0,.66,s*.03],[.045,.07,.04],z,'glow')
+  return
+ }
  if(h===12){
   link(b,t,[0,-.19,0],[0,.15,0],.024,.026)
   link(b,t,[-.14,.105,0],[.14,.105,0],.026)

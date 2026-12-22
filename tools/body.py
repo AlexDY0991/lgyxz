@@ -6,6 +6,7 @@
 - 贴图缩到手机够用的大小（颜色 1024，金属/法线 512），转 webp；
 - 按「哪些面连在一起」和贴图颜色给每个顶点打部位标签 _PART：
   0 躯干  1 腿和靴子（独立的一块）  2 头发  3 裙摆  4 手臂
+  5 垂在胸前的头发  6 宽袖口（跟着小臂，不跟着手掌）
   游戏里 src/bodies.js 按标签绑骨骼，裙摆不会粘到腿上。
 """
 import argparse, io, json, struct
@@ -19,6 +20,8 @@ ap.add_argument('--detail', type=int, default=512)
 ap.add_argument('--hair', type=float, default=.5, help='头发最低到身高的几成')
 ap.add_argument('--waist', type=float, default=.655, help='腰线在身高的几成')
 ap.add_argument('--dark', type=float, default=95, help='头发颜色的亮度上限；浅色头发要改')
+ap.add_argument('--brown', action='store_true', help='头发是棕色、衣服是深蓝等冷色时用：按颜色冷暖认头发')
+ap.add_argument('--sleeve', action='store_true', help='宽袖盖住手腕时用：只有肤色的部分算手')
 a = ap.parse_args()
 
 raw = open(a.src, 'rb').read()
@@ -65,13 +68,19 @@ root = np.array([find(i) for i in rep])
 
 tall = pos[:, 1].max()
 px = np.asarray(color.resize((1024, 1024)), np.float32)
-shade = px[np.clip((uv[:, 1] % 1 * 1024).astype(int), 0, 1023), np.clip((uv[:, 0] % 1 * 1024).astype(int), 0, 1023)].mean(1)
+dye = px[np.clip((uv[:, 1] % 1 * 1024).astype(int), 0, 1023), np.clip((uv[:, 0] % 1 * 1024).astype(int), 0, 1023)]
+shade, warm = dye.mean(1), dye[:, 0] - dye[:, 2]
 part = np.zeros(len(pos), np.float32)
 for r in np.unique(root):
     m = root == r; low, high = pos[m, 1].min() / tall, pos[m, 1].max() / tall
     if low < .02 and high < .75: part[m] = 1
+    # 靴子上单独的小饰品
+    elif high < .4 and high - low < .06 and np.abs(pos[m, 0]).max() < .16 * tall: part[m] = 1
 rest = part == 0
-part[rest & (shade < a.dark) & (pos[:, 2] < -.02) & (pos[:, 1] > a.hair * tall)] = 2
+locks = rest & (shade < a.dark) & (pos[:, 1] > a.hair * tall)
+if a.brown: locks &= warm > 12
+part[locks & (pos[:, 2] < -.02)] = 2
+if a.brown: part[locks & (pos[:, 2] >= -.02) & (pos[:, 1] < .9 * tall)] = 5
 # 手臂：从指尖沿着网格往上找，找到快要连上身体（腋下）为止
 edge = np.concatenate([rep[tri[:, [0, 1]]], rep[tri[:, [1, 2]]], rep[tri[:, [2, 0]]]])
 spot = np.zeros((rep.max() + 1, 3)); spot[rep] = pos
@@ -92,6 +101,7 @@ for side in (-1, 1):
     print('手臂', '左右'[side > 0], '腋下高度 %.3f' % top)
     part[best[rep] & (part != 1)] = 4
 part[rest & (part == 0) & (pos[:, 1] < a.waist * tall)] = 3
+if a.sleeve: part[(part == 4) & ~((warm > 38) & (shade > 90))] = 6
 
 out = bytearray(); views = []; accs = []
 def put(data, target=None):
@@ -127,4 +137,4 @@ text = json.dumps(new, separators=(',', ':')).encode(); text += b' ' * (-len(tex
 with open(a.out, 'wb') as f:
     f.write(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(out)))
     f.write(struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(out), b'BIN\0') + out)
-print('面', len(tri), '顶点', len(pos), '部位', {k: int((part == i).sum()) for i, k in enumerate(['躯干', '腿', '头发', '裙摆', '手臂'])}, '大小 %d KB' % ((28 + len(text) + len(out)) // 1024))
+print('面', len(tri), '顶点', len(pos), '部位', {k: int((part == i).sum()) for i, k in enumerate(['躯干', '腿', '头发', '裙摆', '手臂', '胸前头发', '袖口'])}, '大小 %d KB' % ((28 + len(text) + len(out)) // 1024))

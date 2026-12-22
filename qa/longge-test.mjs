@@ -1,4 +1,5 @@
 /** Build the game first (node build.mjs). Uses a temporary local world. */
+import {playable} from '../src/core.js'
 import './longge.mjs'
 import {strict as assert} from 'node:assert'
 import {pathToFileURL} from 'node:url'
@@ -56,11 +57,17 @@ try{
  await page.close()
  const c=await execGame(browser,host.url+'/?qa&hd')
  await enterOnline(c,'试装账号','试装龙哥',1)
- await c.page.waitForFunction(()=>[...qaGame.engine.actors.values()].some(a=>a.type===1&&a.space.getObjectByName('mantle')))
+ await c.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===1&&a.space.getObjectByName('mantle')))
  assert.equal(c.requests.filter(r=>r.includes('/models/longge.glb?v=')).length,1)
  // Heroes nobody on the map is playing are not downloaded.
  assert.deepEqual(c.requests.filter(r=>r.includes('/models/')&&!r.includes('longge')),[])
  await c.test(null)
  await c.page.screenshot({path:'build/longge-game.jpg',quality:95})
+ // Without ?hd: finished heroes wear their new body, 龙哥 still his old one.
+ const plain=await execGame(browser,host.url+'/?qa')
+ await enterOnline(plain,'新模型账号','新模型大柒',playable.indexOf(8)+1)
+ await plain.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===8&&a.painted&&a.space.getObjectByName('hairEnd')))
+ await plain.test(null)
+ assert.deepEqual(plain.requests.filter(r=>r.includes('/models/')).map(r=>r.match(/models\/(\w+)/)[1]),['daqi'])
  console.log('PASS Longge weights, motion, equipment, model comparison and in-game HD load')
 }finally{await browser.close();await host.close()}
