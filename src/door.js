@@ -40,7 +40,7 @@ export class Door {
   this.vault.settingsChanged()
  }
  defaults(){
-  Object.assign(this.settings,defaults());this.setting('sound',false);this.resize()
+  Object.assign(this.settings,defaults());this.setting('sound',this.settings.sound);this.resize()
   if(this.engine)this.engine.targetWidth=this.settings.zoom
  }
  async fullscreen(){

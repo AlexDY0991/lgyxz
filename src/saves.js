@@ -3,7 +3,7 @@ import {successor,heroes,learned,skills,clamp,sizeOf} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,migrateGear,migrateBankItems} from './gear.js'
 import {layers,zones} from './world.js'
 const root='longge.chimes.v3.'
-export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:false})
+export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
 const all=(list,len,ok)=>Array.isArray(list)&&list.length===len&&list.every(ok)
 const copyArray=(a,n,check)=>{if(!Array.isArray(a)||a.length>n||!a.every(check))throw Error('存档格式损坏');return a}
@@ -109,6 +109,8 @@ export class Vault{
   const s=this.get('config')||{}
   this.settings=defaults()
   for(const [k,v] of Object.entries(this.settings))if(typeof s[k]===typeof v&&typeof v==='boolean'&&k!=='sound')this.settings[k]=s[k]
+  // Old saves always wrote sound:false, even when sound was enabled.
+  if(typeof s.muted==='boolean')this.settings.sound=!s.muted
   if(['normal','high','low'].includes(s.quality))this.settings.quality=s.quality
   if(s.control==='mouse')this.settings.control='mouse'
   if(Number.isFinite(s.zoom))this.settings.zoom=clamp(s.zoom,245,580)
@@ -127,7 +129,10 @@ export class Vault{
  get(k){try{return JSON.parse(localStorage.getItem(root+k))}catch{return null}}
  put(k,d){try{localStorage.setItem(root+k,JSON.stringify(d));return true}catch{this.failed=true;return false}}
 
- settingsChanged(){this.put('config',{...this.settings,sound:false})}
+ settingsChanged(){
+  const {sound,...rest}=this.settings
+  this.put('config',{...rest,muted:!sound})
+ }
 }
 export const codeRE=/^[0123456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/
 export const secretRE=/^LG-[A-Za-z0-9_-]{32}$/

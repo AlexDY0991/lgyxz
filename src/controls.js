@@ -23,6 +23,14 @@ export class Controls extends Social {
   this.lastInput='';this.holdAttack=false;this.right=false;this.manual=null
   const c=this.ui.canvas
   if(this.mobile)this.pad=new TouchPad(this,shapes)
+  // Audio must begin inside a user gesture. TouchPad consumes pointer events,
+  // so capture them before the canvas and retry on touch release for WebKit.
+  const unlock=e=>{
+   if(!e.isTrusted||!this.settings.sound||document.hidden)return
+   if(!this.bells.active)this.bells.enable(true)
+   else if(this.bells.ctx.state!=='running')this.bells.ctx.resume().catch(()=>{})
+  }
+  for(const type of ['pointerdown','touchend','keydown'])document.addEventListener(type,unlock,{capture:true,passive:true})
   document.addEventListener('keydown',e=>{
    if(this.modal){
     if(e.code==='Escape'){e.preventDefault();this.closeModal()}
