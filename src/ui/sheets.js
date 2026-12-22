@@ -1,5 +1,6 @@
 import {skillPage} from './handheld.js'
-import {drawArmory,tradePage} from './armory.js'
+import {drawArmory} from './armory.js'
+import {tradePage} from './deal.js'
 import {HUD} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'

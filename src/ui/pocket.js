@@ -1,0 +1,285 @@
+/** Phone pages: the main menu, the handbook, the vendors and the spoils of a
+ * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
+ * is what stays readable on a six inch screen. */
+import {heroes,skills,learned,code,dungeons,clamp} from '../core.js'
+import {level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,mainQuest,questLines,pointsLeft} from '../loot.js'
+import {itemTier,armored,armorOf} from '../gear.js'
+import {routes,levels,zones} from '../world.js'
+import {tabs,title,upgrades,openArmory} from './armory.js'
+import {answers} from './answers.js'
+import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
+import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,emblem,timer} from './base.js'
+
+const ink='#0a0d1299',star='#a9c8ff'
+/** Amounts with their marks, laid out from the right edge. */
+export function purse(v,list,right,y){
+ let x=right
+ for(const [icon,value,c] of list.slice().reverse()){
+  const s=coin(value),w=s.length*13+12
+  v.text(s,x,y,23,c,'right',number,600);x-=w+14
+  if(icon==='coin'||icon==='star')mark(v.g,icon,x+4,y,25,c,1.6)
+  else v.artIcon(icon,x-10,y-14,28)
+  x-=34
+ }
+}
+const coins=p=>[['coin',p.gold,gold],['star',p.dust,star]]
+/** A column of page names. */
+export function rail(v,id,labels,at,x,y,w,h,cb,gap=8){
+ labels.forEach((name,i)=>{
+  const Y=y+i*(h+gap),on=i===at
+  v.action(id+i,name,x,Y,w,h,()=>cb(i))
+  v.rect(x,Y,w,h,horiz(v.g,x,w,on?'#b9874666':'#ffffff0a',on?'#b9874610':'#ffffff03'))
+  if(on)v.rect(x,Y,4,h,gold)
+  v.text(name,x+22,Y+h/2+1,on?26:24,on?gold:pale,'left',serif,600,1,w-32)
+ })
+}
+
+/** What waits for attention, looked up a couple of times a second. */
+export function reminders(v){
+ const f=v.frame,p=v.profile
+ if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0}
+ return {bag:v.remind.bag,skills:v.remind.skill,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
+}
+export function badge(v,x,y,n){
+ if(!n)return
+ dot(v.g,x,y,13,'#1a0d09');dot(v.g,x,y,11,'#d9573a')
+ v.text(n>9?'9+':n,x,y+1,17,'#fff','center',number,700)
+}
+
+export function campMenu(v){
+ const a=v.app,g=v.g,net=a.online,p=v.profile,h=heroes[p.hero-1],lv=level(p),now=reminders(v)
+ const {x,y}=v.shell('菜单','',1240,724),l=x+34,W=330,r=l+W+28,H=594
+ // Who is playing.
+ v.media.load('hero'+p.hero)
+ trim(g,l,y+98,W,H,'#766041','#0d1117',7)
+ v.image('hero'+p.hero,l+3,y+101,W-6,H-6,'cover',.5,.15)
+ v.rect(l+3,y+350,W-6,H-255,vert(g,y+350,H-255,'#0a0c1200','#080c13e8','#080c13fc'))
+ v.text(v.frame.me.name,l+22,y+474,31,ivory,'left',serif,600,1,W-120,true)
+ v.text('Lv.'+lv,l+W-22,y+475,25,gold,'right',number,700)
+ v.text(h.name+'  ·  '+h.role,l+22,y+513,22,antique,'left',ui,500,0,W-44)
+ const from=required(lv),to=required(lv+1),part=to>from?clamp((p.xp-from)/(to-from),0,1):1
+ v.rect(l+22,y+541,W-44,9,'#1b1712');v.rect(l+22,y+541,(W-44)*part,9,horiz(g,l+22,W-44,'#a57a3e','#ffdf9c'))
+ v.text('经验',l+22,y+571,20,dim);v.text(Math.floor(part*100)+'%',l+W-22,y+571,20,antique,'right',number,600)
+ score(g,l+14,y+594,W-28)
+ ;[['coin','金币',p.gold,gold],['star','星尘',p.dust,star]].forEach(([icon,name,n,c],i)=>{
+  const X=l+22+i*150
+  mark(g,icon,X+13,y+627,27,c,1.6);v.text(name,X+36,y+616,18,dim);v.text(coin(n),X+36,y+643,23,c,'left',number,600,0,105)
+ })
+ v.text(zones[v.frame.zone].name+(net?'':'  ·  已暂停'),l+22,y+676,20,pale,'left',ui,500,0,W-44)
+ // Where to go.
+ const open=id=>()=>v.open(id)
+ const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],
+  ['map','map','旅图',open('map')],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],
+  ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
+  ['help','book','手册',open('codex')],['pref','gear','设置',open('settings')],
+  net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
+ const tw=198,th=152
+ tiles.forEach(([id,icon,label,cb,n],i)=>{
+  const X=r+(i%4)*(tw+11),Y=y+98+(i>>2)*(th+11),star=id==='arena'||id==='group'
+  const on=v.action(id,label,X,Y,tw,th,cb)
+  trim(g,X,Y,tw,th,on?gold:star?'#a27a49':'#4d4233',vert(g,Y,th,star?'#4a3322':'#22211f','#121317'),6,star?1.6:1.2)
+  glowAt(g,star?'#d28a45':'#8f6b42',X+tw/2,Y+62,66,.2,52)
+  mark(g,icon,X+tw/2,Y+60,60,star||on?'#ffe1a1':'#d9b680',1.35)
+  v.center(label,X+tw/2,Y+121,25,ivory,1,serif,600,tw-16)
+  badge(v,X+tw-20,Y+20,n)
+ })
+ const Y=y+608,bw=(tw*2+11-12)/2
+ v.button('switch','切换角色',r,Y,bw,84,()=>a.toRoster())
+ v.button('home','返回标题',r+bw+12,Y,bw,84,()=>a.homeAsk())
+ v.button('unpause','继续旅程',r+2*tw+22,Y,tw*2+11,84,()=>v.close(),true)
+}
+
+export function handbook(v){
+ const g=v.g,p=v.profile,f=v.frame,t=v.page,names=['序章','操作','主线','首领','研修','规则','旅程']
+ const {x,y}=v.shell('旅人手册','',1280,748),a=x+262,w=984,go=i=>{v.page=i;v.entry=0}
+ rail(v,'codex',names,t,x+28,y+98,200,78,go,11)
+ v.divider(x+244,y+98,616)
+ const chips=(id,list,cols,Y,H=62)=>{
+  const each=(w+10)/cols
+  list.forEach((n,i)=>v.button(id+i,n,a+i%cols*each,Y+(i/cols|0)*(H+10),each-10,H,()=>v.entry=i,false,i===v.entry))
+ }
+ if(t===0){
+  v.image('waycamp',a,y+104,400,604,'cover',.5,.5);trim(g,a,y+104,400,604,'#766041',null,6,1.3)
+  const b=a+440,W=w-440
+  v.text('钟敲了十三下',b,y+146,34,gold,'left',serif,600,3)
+  let Y=y+216
+  for(const s of ['第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。','龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。'])Y+=v.para(s,b,Y,W,25,ivory,40,serif,5)+30
+  v.text('“可这已经是第三个黄昏了。”',b-10,Y+6,26,antique,'left',serif,600,1)
+  v.button('readKeys','查看操作',b,y+632,(W-14)/2,76,()=>go(1));v.button('readRoad','前往主线',b+(W+14)/2,y+632,(W-14)/2,76,()=>go(2),true)
+ }else if(t===1){
+  const half=(w-44)/2
+  ;[['移动与互动',[['左摇杆','移动，推到外圈奔跑'],['点地面','自动寻路过去'],['任务条','前往当前目标'],['互动','交谈、拾取、救援'],['头像','查看角色属性'],['队友头像','选为治疗目标']]],
+   ['战斗',[['普攻','按住连续攻击'],['技能','点按自动选敌，拖动瞄准'],['取消','拖出圆环再松手'],['翻滚','沿朝向闪避，存两次'],['血药','回云冠港可以补给'],['点玩家','交易、组队、切磋']]]]
+  .forEach(([name,rows],i)=>{
+   const X=a+i*(half+44)
+   title(v,name,X,y+122,half)
+   rows.forEach(([k,s],j)=>{const Y=y+188+j*62;v.text(k,X,Y,24,gold,'left',ui,600);v.text(s,X+128,Y,23,ivory,'left',ui,500,0,half-128)})
+  })
+  ;[['#ff9a55','橙红色区域','结算前躲开'],['#7fd8ff','青色读条','可以打断'],['#7fe3b4','青绿色区域','站进去受保护']].forEach(([c,k,s],i)=>{
+   const X=a+i*(w/3)
+   dot(g,X+10,y+594,9,c);v.text(k,X+30,y+580,23,ivory,'left',ui,600);v.text(s,X+30,y+610,21,pale)
+  })
+  v.button('tune','游戏设置',a+w-250,y+642,250,68,()=>v.open('settings'),true)
+ }else if(t===2){
+  title(v,'找齐钟片',a,y+122,w,p?'已完成 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'')
+  const next=p?mainQuest.findIndex((_,i)=>!(p.quest&(1<<i))):-1
+  mainQuest.forEach((q,j)=>{
+   const Y=y+165+j*66,done=p?.quest&(1<<j),now=j===next
+   v.rect(a,Y,w,60,now?horiz(g,a,w,'#b9874655','#b987460c'):j%2?'#ffffff05':'#ffffff0b')
+   if(now)v.rect(a,Y,4,60,gold)
+   if(done)mark(g,'check',a+32,Y+30,26,jade,2.4);else v.text(j+1,a+32,Y+31,25,now?gold:dim,'center',number,600)
+   v.text(questLines[j],a+66,Y+31,23,done?dim:now?ivory:pale,'left',ui,now?600:500,0,w-330)
+   v.text(coin(q[3])+' 经验   '+q[4]+' 金',a+w-16,Y+31,21,done?dim:antique,'right',ui,500,0,230)
+  })
+  if(f)v.button('trace','前往当前目标',a+w-330,y+640,330,70,()=>{v.close();v.app.track()},true)
+  if(f?.objective)v.text('当前   '+f.objective.title,a,y+676,24,gold,'left',ui,600,0,w-350)
+ }else if(t===3){
+  chips('boss',dungeons.map(d=>d.name),4,y+98)
+  const d=dungeons[v.entry],iw=356,b=a+iw+30,W=w-iw-30
+  v.image('map'+code(routes[d.id].at(-1)),a,y+184,iw,524,'cover',.5,.42)
+  v.rect(a,y+460,iw,248,vert(g,y+460,248,'#07090d00','#07090df5'));trim(g,a,y+184,iw,524,'#766041',null,6,1.3)
+  v.text(d.boss,a+22,y+604,31,gold,'left',serif,600,2)
+  v.text(levels[d.id]+' 级  ·  '+(v.entry>=2?'2–7 人':'1–7 人'),a+22,y+646,23,ivory)
+  v.text('尾王必掉史诗或传说',a+22,y+680,21,antique)
+  d.nodes.forEach(([k,s],n)=>{
+   const Y=y+204+n*130
+   v.center(n+1,b+18,Y+2,25,gold,0,number);v.text(k,b+48,Y+1,26,ivory,'left',serif,600,1)
+   v.para(s,b+48,Y+37,W-50,22,pale,31,ui,3)
+  })
+ }else if(t===4){
+  const s=learned[v.entry],got=p&&studied(p,s.id),each=w/4
+  learned.forEach((k,i)=>{
+   const X=a+i%4*each,Y=y+104+(i>>2)*150,on=i===v.entry,have=p&&studied(p,k.id)
+   v.action('study'+i,k.name,X,Y,each-12,138,()=>v.entry=i)
+   trim(g,X,Y,each-12,138,on?gold:'#4d4233',on?'#3a2d1f99':ink,5,on?2:1.1)
+   v.artIcon(k.icon,X+(each-12)/2-38,Y+12,76,have?gold:dim,on)
+   v.center(k.name,X+(each-12)/2,Y+112,23,have?jade:ivory,0,ui,600,each-24)
+  })
+  v.text(s.name,a,y+444,32,gold,'left',serif,600,1)
+  v.text(got?'已学会':studyHint(p,s.id),a+w,y+444,23,got?jade:antique,'right')
+  score(g,a,y+474,w)
+  v.para(s.detail,a,y+512,w,25,ivory,38,ui,3)
+  v.text('8、15 级解锁研修，部分职业 20 级另有终极技。',a,y+676,21,dim,'left',ui,500,0,w-350)
+  if(p&&f)v.button('toBook','打开招式书',a+w-330,y+640,330,70,()=>{v.open('skills');v.sheet.view=s.id},true)
+ }else if(t===5){
+  chips('rule',answers.map(q=>q[0]),3,y+98)
+  const [k,s]=answers[v.entry]
+  v.text(k,a,y+286,33,gold,'left',serif,600,2);score(g,a,y+318,w)
+  v.para(s,a,y+362,w,26,ivory,44,ui,7)
+ }else{
+  const list=p?.journal||[],per=7,pages=Math.max(1,Math.ceil(list.length/per))
+  if(!list.length){emblem(g,a+w/2,y+350,1.7,.8);v.center('在路上听见的第一声钟鸣，将被记在这里。',a+w/2,y+468,25,antique,1)}
+  list.slice(per*v.entry,per*v.entry+per).forEach((m,j)=>{
+   const Y=y+100+j*76
+   v.rect(a,Y,w,70,j%2?'#ffffff05':'#ffffff0b');v.artIcon(m.icon,a+8,Y+7,56)
+   v.text(m.title,a+80,Y+36,24,gold,'left',serif,600,0,310);v.text(m.line,a+400,Y+36,22,pale,'left',ui,500,0,w-416)
+  })
+  if(pages>1){
+   v.button('last','上一页',a,y+642,200,66,()=>v.entry--,false,false,v.entry>0)
+   v.center((v.entry+1)+' / '+pages,a+w/2,y+676,25,ivory,0,number)
+   v.button('more','下一页',a+w-200,y+642,200,66,()=>v.entry++,false,false,v.entry+1<pages)
+  }
+ }
+}
+
+export function clothStall(v){
+ const p=v.profile,g=v.g,{x,y,w}=v.shell('帆布摊','',1180,664),a=x+34,W=w-68
+ purse(v,coins(p),x+w-84,y+41)
+ const each=(W+14)/4,colors=[heroes[p.hero-1].color,'#b2493a','#348274','#5369ac']
+ ;['原色','赤枫','松石','薄暮'].forEach((name,j)=>{
+  const X=a+j*each,cw=each-14,mid=X+cw/2,c=colors[j],use=p.dye===j,own=p.dyes.includes(j)
+  trim(g,X,y+98,cw,372,use?gold:'#4d4233',vert(g,y+98,372,'#1c1b1b','#0e1014'),6,use?2:1.2)
+  glowAt(g,c,mid,y+212,130,.3)
+  g.save();g.translate(mid,y+214);g.scale(1.9,1.9)
+  poly(g,[-30,-45,30,-45,30,16,0,39,-30,16],vert(g,-45,85,c,shade(c,.43)))
+  line(g,[-30,-45,-30,16,0,39,30,16,30,-45,-30,-45],antique,1);emblem(g,0,-8,.42);g.restore()
+  v.center(name,mid,y+338,28,use?gold:ivory,2)
+  if(!own)v.center('500 金  +  20 星尘',mid,y+375,21,p.gold>=500&&p.dust>=20?antique:danger,0,ui,500)
+  else v.center(use?'正在使用':'已拥有',mid,y+375,21,jade,0,ui,500)
+  v.button('cloth'+j,use?'使用中':own?'换上':'购买',X+16,y+398,cw-32,60,()=>v.gear({op:'dye',i:j}),!own,use,!use&&(own||p.gold>=500&&p.dust>=20))
+ })
+ trim(g,a,y+490,W,140,'#4d4233',horiz(g,a,W,'#3a261f','#12131a'),6,1.2)
+ for(const [i,c] of ['#ffe493','#73f3dd','#fd9385'].entries())glowAt(g,c,a+60+i*32,y+555-i%2*26,38,.6)
+ v.text('港湾烟花',a+180,y+538,29,gold,'left',serif,600,2)
+ v.text('五束烟花在港口上空绽开，同一场景的人都能看见。',a+180,y+582,22,pale,'left',ui,500,0,W-460)
+ v.button('sparks','燃放   75 金',a+W-250,y+520,230,80,()=>{v.close();v.gear({op:'firework'})},true,false,p.gold>=75)
+}
+
+export function vendorPage(v){
+ const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
+ const at=v.showGearShop?1+(v.shopTier||0):0
+ v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3)
+ tabs(v,['toMed','equipmentShop','tier1'],['血药','优秀装备','精良装备'],at,x+150,y+4,570,i=>{v.showGearShop=i>0;v.shopTier=Math.max(0,i-1)})
+ purse(v,coins(p),x+w-84,y+41)
+ if(!at){
+  const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430
+  trim(g,a,y+100,390,590,'#4d4233',vert(g,y+100,590,'#2a1613','#0e1014'),7,1.3)
+  glowAt(g,'#d8452f',a+195,y+330,230,.34)
+  v.artIcon('potion',a+85,y+216,220,danger)
+  v.center(med.name,a+195,y+500,34,ivory,3);v.center(itemTier(lv)+' 级血药',a+195,y+546,23,antique,0,ui,500)
+  v.text('恢复 '+med.percent+'% 最大生命',b,y+146,33,ivory,'left',serif,600,1)
+  v.text('冷却 '+POTION_CD+' 秒，战斗中也能喝。竞技场里不能使用。',b,y+196,23,pale,'left',ui,500,0,R)
+  score(g,b,y+232,R)
+  v.text('随身携带',b,y+276,24,gold,'left',ui,600);v.text(p.potions+' / '+MAX_POTIONS,b+R,y+276,26,jade,'right',number,600)
+  for(let i=0;i<MAX_POTIONS;i++){
+   const X=b+i*128,has=i<p.potions
+   trim(g,X,y+310,112,112,has?'#a5523b':'#4d4233',ink,6,1.3)
+   if(has)v.image('potion',X+8,y+318,96,96);else mark(g,'plus',X+56,y+366,36,'#5d5140',1.6)
+  }
+  v.button('stock','买 1 瓶   '+med.gold+' 金币',b,y+500,R,82,()=>v.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
+  v.button('fill',missing?'补满   '+med.gold*missing+' 金币':'已经带满',b,y+604,R,86,()=>v.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
+  return
+ }
+ const tier=at-1,rank=tier+1,[gc,dc]=price(tier,lv),shut=tier&&lv<10,each=(W+14)/4
+ for(let i=0;i<8;i++){
+  const X=a+i%4*each,Y=y+98+(i>>2)*304,cw=each-14
+  if(i===7){
+   v.para('装备等级 '+itemTier(lv)+' 级，护甲类型为'+armorOf(p.hero)+'。\n每件带 2 条固定词条和 '+rank+' 条随机词条。',X+10,Y+44,cw-20,22,dim,34,ui,7)
+   continue
+  }
+  const t={rank,slot:i,lv:itemTier(lv),set:-1,armor:armored(i)?armorOf(p.hero):null},cur=worn(p,i)
+  const up=!cur||cur.lv<t.lv&&cur.rank<=rank||cur.rank<rank&&cur.lv<=t.lv
+  trim(g,X,Y,cw,290,up&&!shut?'#6f8f5a':'#4d4233',vert(g,Y,290,'#1c1c1d','#0e1014'),6,1.2)
+  v.artIcon(gearIcon(t),X+14,Y+16,96,rarity[rank])
+  v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text('可提升',X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
+  v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
+  v.text(cur?'身上   '+ranks[cur.rank]+' '+cur.lv+' 级':'身上   空',X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
+  v.text(gc+' 金'+(dc?'  +  '+dc+' 星尘':''),X+16,Y+184,23,p.gold>=gc&&p.dust>=dc?gold:danger,'left',ui,600,0,cw-30)
+  v.button('buy'+tier+i,shut?'10 级开放':'购买',X+14,Y+212,cw-28,64,()=>v.gear({op:'buy',tier,i}),false,false,!shut&&p.gold>=gc&&p.dust>=dc)
+ }
+}
+
+export function spoilsPage(v,r){
+ const f=v.frame,p=v.profile,g=v.g,d=dungeons[r.idx],{x,y,w}=v.shell(r.training?'演练完成':r.first?'首次通关':'钟片归位','',1240,724)
+ const a=x+34,iw=390,b=a+iw+34,W=w-iw-102,H=470
+ v.image('map'+code(f.zone),a,y+98,iw,H,'cover',.51,.42)
+ v.rect(a,y+300,iw,H-202,vert(g,y+300,H-202,'#05070800','#07090afa'));trim(g,a,y+98,iw,H,'#a27a49',null,6,1.6)
+ v.text(d.boss,a+24,y+424,34,ivory,'left',serif,600,2)
+ v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600)
+ const best=p.best[d.id]??r.seconds
+ v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474,22,best>=r.seconds?jade:antique,'right')
+ v.text(d.name+'  ·  '+f.peers.filter(q=>q.same).length+' 人',a+24,y+518,22,pale)
+ title(v,r.training?'演练':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
+ if(r.training)v.para('演练没有掉落。正式挑战需要联机组队，由队长召集。',b,y+190,W,25,pale,40)
+ else{
+  [r.prize,r.rel].filter(Boolean).forEach((t,i)=>{
+   const Y=y+170+i*126,c=rarity[t.rank]
+   v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
+   v.artIcon(gearIcon(t),b+18,Y+11,90,c)
+   v.text(gearName(t),b+130,Y+40,30,c,'left',serif,600,1,W-150)
+   v.text((i?'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique)
+  })
+  const Y=y+(r.rel?448:330)
+  ;[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
+   const X=b+i*W/all.length
+   v.text(name,X,Y,21,dim);v.text('+'+coin(n),X,Y+36,29,c,'left',number,600)
+  })
+ }
+ const left=f.drops?.filter(q=>!q.rolling).length||0,rolling=f.rolls?.length||0
+ if(left||rolling)v.text('场上还有 '+left+' 件没捡'+(rolling?'，'+rolling+' 件在掷骰':'')+'，离开前记得拾取。',b,y+546,23,gold,'left',ui,600,0,W)
+ const raid=r.idx>=2&&!r.training,next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2,each=(w-68+12)/4,B=y+602
+ v.button('loot',left||rolling?'返回拾取':'查看背包',a,B,each-12,86,()=>left||rolling?v.close():v.open('bag'))
+ v.button('retry',raid?'重新集结':'再次挑战',a+each,B,each-12,86,()=>{if(raid){v.open('party');v.partyAt=d.id}else v.propose({op:'retry'})})
+ v.button('toHub','返回云冠港',a+2*each,B,each-12,86,()=>v.propose({op:'return'}))
+ v.button('next',next?'前往'+zones[ahead].name:'选择目的地',a+3*each,B,each-12,86,()=>next?v.propose({op:'travel',zone:ahead}):v.open('map'),true)
+}

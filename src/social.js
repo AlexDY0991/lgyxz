@@ -237,7 +237,8 @@ export class Social extends Door {
    const label=m.sys?'系统':m.party?'队伍':'世界'
    const cls=(m.sys?'sys':m.party?'pty':'')+(m.mine?' mine':'')
    const who=m.sys?'':'<b'+(m.id!=null?' data-id="'+esc(m.id)+'"':'')+'>'+esc(m.from)+'</b>：'
-   return '<div class="'+cls+'" data-at="'+m.at+'"><span class="channel">['+label+']</span> '+who+esc(m.text)+'</div>'
+   const pic=this.mobile&&this.typing&&!m.sys&&m.hero?'<img alt="" src="'+esc(link('face'+m.hero))+'">':''
+   return '<div class="'+cls+'" data-at="'+m.at+'">'+pic+'<span class="channel">['+label+']</span> '+who+esc(m.text)+'</div>'
   }).join('')
   if(this.typing&&this.mobile)log.scrollTop=this.followChat?log.scrollHeight:wasAt
   this.fadeChat()
@@ -255,7 +256,6 @@ export class Social extends Door {
   $('chat-party').setAttribute('aria-pressed',String(party))
   const line=$('chatline')
   line.placeholder=party?'发送至队伍':'发送至世界'
-  line.focus({preventScroll:true})
  }
  openChat(){
   if(!this.online)return this.ui.notice('联机时才能聊天')

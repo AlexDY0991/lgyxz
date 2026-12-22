@@ -1,12 +1,12 @@
-import {itemTier} from '../gear.js'
-import {remedy,MAX_POTIONS,POTION_CD,level} from '../loot.js'
+import {level,required} from '../loot.js'
+import {reminders,badge} from './pocket.js'
 import {layout} from '../touch.js'
-import {clamp,skills,dst} from '../core.js'
+import {clamp,skills,dst,U} from '../core.js'
 import {zones} from '../world.js'
 import {arc,dot,line,glowAt,shade} from '../ink.js'
 import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill} from './versus.js'
-import {ui,serif,number,ivory,antique,gold,jade,danger,mark,trim,horiz,vert,coin} from './base.js'
+import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
  const g=v.g
@@ -46,15 +46,17 @@ export function mobileHUD(v,f){
   v.rect(x+1,y+1,(len-2)*clamp(q.hp/q.mhp,0,1),11,horiz(g,x,len,'#a22d31','#f07555'))
   if(q.shield)v.rect(x,y+14,len*Math.min(1,q.shield/q.mhp),4,'#8cdafa')
  }
- const duel=versusBar(v,f)
+ const duel=versusBar(v,f),now=reminders(v),shut=[]
  if(!duel){
  v.rect(l,20,380,89,horiz(g,l,380,'#0b0e11ef','#0b0e11b0','#0b0e1100'))
  roundIcon(v,'face'+p.model,l+42,65,41,gold)
  v.action('sheet','角色',l,14,315,92,show('sheet'))
  v.text(p.name,l+98,42,24,ivory,'left',serif,600,1,158,true)
  v.text('Lv.'+p.stat.lv,l+298,43,19,gold,'right',number,600)
+ const lv=level(v.profile),from=required(lv),to=required(lv+1),part=to>from?clamp((v.profile.xp-from)/(to-from),0,1):1
+ v.rect(l+98,79,203,5,'#110d0fcc');v.rect(l+98,79,203*part,5,horiz(g,l+98,203,'#a57a3e','#ffdf9c'))
  health(l+98,63,203,p)
- v.text(p.hp+' / '+p.mhp,l+98,93,19,ivory,'left',number,500,.4,200,true)
+ v.text(p.hp+' / '+p.mhp,l+98,99,19,ivory,'left',number,500,.4,200,true)
  const actions=[['bag','bag','背包'],['skills','skill','招式'],['party','party','队伍'],...(a.online?[['friends','mail','好友']]:[]),['camp','gear','菜单']]
  for(const [i,[key,icon,label]] of actions.entries()){
   const x=r-216-(actions.length-1-i)*82,y=55
@@ -62,21 +64,24 @@ export function mobileHUD(v,f){
   v.action('touch-'+key,label,x-39,10,78,93,cb)
   dot(g,x,y-10,31,'#121215d6');mark(g,icon,x,y-10,36,gold,1.45)
   v.text(label,x,y+34,19,ivory,'center',serif,600,1,72,true)
-  if(key==='friends'&&a.friendAlerts||key==='party'&&(f.invites.length||f.applies?.length||f.prep))dot(g,x+25,y-31,8,'#ff7f49')
+  badge(v,x+26,y-31,now[key])
  }
  }
  if(a.settings.map)v.minimap(f,r-83,108,80)
  v.text(zones[f.zone].name,r-83,217,21,gold,'center',serif,600,1,220,true)
  if(f.boss)v.bossBar(f,f.units.find(q=>q.id===f.boss))
  else if(f.objective&&!duel){
-  v.rect(l,119,370,65,horiz(g,l,370,'#151214df','#15121413'))
-  v.rect(l,119,4,65,gold)
-  v.text(f.objective.title,l+19,151,23,gold,'left',serif,600,.5,312,true)
-  v.action('objective','前往目标',l,112,360,78,()=>a.track())
+  const o=f.objective,step=(o.step||'').split('  ·  ')[0].trim(),far=o.x!==undefined&&(o.zone===undefined||o.zone===f.zone)?Math.round(dst(p,o)/U):null
+  v.rect(l,121,370,72,horiz(g,l,370,'#151214e6','#151214a0','#15121410'))
+  v.rect(l,121,4,72,gold)
+  v.text(o.title,l+18,144,24,gold,'left',ui,600,0,300,true)
+  v.text([step,far>3?far+' 码':''].filter(Boolean).join('    '),l+18,175,20,'#d8cdb9','left',ui,500,0,300,true)
+  mark(g,'right',l+336,157,26,gold,2.2)
+  v.action('objective','前往目标',l,114,370,84,()=>a.track())
  }
  const peers=duel?[]:f.peers.filter(m=>m.id!==p.id)
  peers.forEach((q,i)=>{
-  const x=l+(i%3)*102+42,y=251+Math.floor(i/3)*114
+  const x=l+(i%3)*102+42,y=259+Math.floor(i/3)*114
   const on=q.id===a.allyId
   roundIcon(v,'face'+q.hero,x,y,35,on?jade:antique)
   health(x-39,y+32,78,q)
@@ -86,7 +91,15 @@ export function mobileHUD(v,f){
  if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show('party'),true)
  if(!duel)banner(v,f,f.boss||f.prep?214:128)
  waitingPill(v,f,w/2,f.boss?300:f.prep?214:28)
- if(a.online)button('touch-chat','聊天',l+321,h-194,126,80,()=>a.openChat())
+ if(a.online){
+  const cx=l+356,cy=h-150
+  v.action('touch-chat','聊天',cx-46,cy-46,92,92,()=>a.openChat())
+  dot(g,cx,cy,35,'#121215d6');g.save();g.translate(cx,cy);arc(g,35,'#8d73508c',1.6);g.restore()
+  mark(g,'chat',cx,cy+1,38,gold,1.45)
+ }
+ // The world's own labels keep clear of these corners.
+ shut.push([0,0,l+390,205],[r-600,0,900,112],[r-190,0,400,240])
+ if(a.engine)a.engine.detail.shut=shut.map(q=>q.map(n=>n*v.scale))
  if(p.dead||f.locked){
   v.rect(0,0,w,h,'#0a08096a')
   if(p.dead)button('revive','复苏',w/2-130,h/2+50,260,74,()=>a.send({op:'use'}),true)
@@ -120,21 +133,14 @@ export function mobileHUD(v,f){
  const id=f.interact??nearest?.id
  if(id!==undefined&&!pad.cast&&!duel){
   const label=String(id).startsWith('loot:')?'拾取':typeof id==='number'?'救援':'互动'
+  const where=label==='互动'?a.engine?.detail.nearName:''
+  if(where){
+   const cx=r-392,len=Math.min(330,where.length*23+50)
+   v.rect(cx-len/2,h-344,len,34,horiz(g,cx-len/2,len,'#0a0c1000','#0a0c10d0','#0a0c10d0','#0a0c1000'))
+   v.text(where,cx,h-327,22,gold,'center',ui,600,0,len-24,true)
+  }
   button('touch-use',label,r-463,h-306,142,64,()=>a.send({op:'use',id}),true)
  }
  if(p.hold)v.meter(w/2,h*.69,235,clamp((f.t-p.hold.start)/(p.hold.end-p.hold.start),0,1),jade,p.hold.text)
  drawCard(v,f)
-}
-
-export function mobileVendor(v){
- const p=v.profile,lv=level(p),med=remedy(lv),missing=MAX_POTIONS-p.potions
- const {x,y,w}=v.shell('红绫','',922,507),a=x+48,end=x+w-48
- v.text('金币   '+coin(p.gold),end-60,y+41,23,gold,'right')
- v.artIcon('potion',a,y+119,128,danger)
- v.text(med.name+'  ·  '+itemTier(lv)+' 级',a+166,y+145,31,ivory,'left',serif,600)
- v.text('携带   '+p.potions+' / '+MAX_POTIONS,end,y+146,24,jade,'right')
- v.text('恢复 '+med.percent+'% 最大生命      冷却 '+POTION_CD+' 秒',a+166,y+211,24,antique)
- v.button('stock','购买 1 瓶    '+med.gold+' 金币',a,y+283,402,83,()=>v.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
- v.button('fill',missing?'补满    '+med.gold*missing+' 金币':'已满',end-402,y+283,402,83,()=>v.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
- v.button('equipmentShop','装备商店',a,y+397,826,73,()=>{v.showGearShop=true})
 }

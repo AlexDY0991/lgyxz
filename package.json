@@ -20,7 +20,7 @@
     "ios:package": "bash ios/package.sh",
     "test:handheld": "node qa/handheld.mjs",
     "test:people": "node qa/people.mjs",
-    "test:panels": "node qa/panels.mjs",
+    "test:panels":"node qa/panels.mjs && node qa/pages.mjs",
     "test:arena": "node qa/arena.mjs"
   },
   "dependencies": {

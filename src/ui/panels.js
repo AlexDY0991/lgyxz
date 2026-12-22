@@ -1,7 +1,8 @@
 import {arenaPage} from './versus.js'
+import {answers} from './answers.js'
+import {campMenu,handbook,clothStall,vendorPage,spoilsPage} from './pocket.js'
 import {travelMap} from './chart.js'
-import {campMenu,equipmentShop,settingsPage,partyPage} from './handheld.js'
-import {mobileVendor} from './mobile.js'
+import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
 import {RankBoard} from './rankboard.js'
 import {walkMask} from './hud.js'
@@ -261,6 +262,7 @@ export class Panels extends RankBoard(Sheets) {
  victory(){
   const f=this.frame,p=this.profile,r=f.rewards
   if(!r){this.close();return}
+  if(this.app.pad)return spoilsPage(this,r)
   const d=dungeons[r.idx],rel=r.rel,tx=d.name+'  ·  '+timer(r.seconds)
   const {x,y,w,h}=this.shell(r.training?'演练完成':r.first?'首次通关':'钟片归位',tx,864,563)
   const a=x+36,b=x+367,g=this.g
@@ -298,6 +300,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('next',next?'前往'+zones[ahead].name+'刷怪':'选择目的地',a+511,y+473,279,48,()=>next?this.propose({op:'travel',zone:ahead}):this.open('map'),true)
  }
  shop(){
+  if(this.app.pad)return clothStall(this)
   const p=this.profile,{x,y,w}=this.shell('帆布摊','云冠港的暮市',742,528),g=this.g
   this.currency(p,x+w-261,y+41)
   this.heading('披风染色',x+38,y+121,w-76,'购入后可以随时换回')
@@ -318,7 +321,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('sparks','燃放  ·  75 金',x+w-213,y+434,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
  }
  merchant(){
-  if(this.app.pad)return this.showGearShop?equipmentShop(this):mobileVendor(this)
+  if(this.app.pad)return vendorPage(this)
   const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备与血药',1000,630)
   this.currency(p,x+w-261,y+41)
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
@@ -340,6 +343,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+552,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
  }
  codex(){
+  if(this.app.pad)return handbook(this)
   const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g
   const p=this.profile,f=this.frame,t=this.page,k=this.app.settings.control==='mouse'
   this.tabRow(['序章','操作','主线','首领','研修','战利品','旅程记录'],t,a,y+96,w-74,i=>{this.page=i;this.entry=0},'codex')
@@ -429,14 +433,6 @@ export class Panels extends RankBoard(Sheets) {
    }
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
-   const answers=[
-    ['拾取与掷骰','金币、星尘自动入账。装备和个人材料落地保留 5 分钟，靠近后可拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。'],
-    ['角色与仓库','每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。'],
-    ['套装','潮钟（力量）和暮星（智力）各 4 件：兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器。2 件、4 件各有效果。'],
-    ['装备词条','白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条。部位强化每级 +5%，上限 +15。从 +8 起消耗强化石，失败消耗金币与材料，等级不变。'],
-    ['背包','背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。'],
-    ['羁绊','同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」。']
-   ]
    for(const [j,[k,s]] of answers.entries()){
     let yy=y+189+j*70
     this.text(k,a,yy,19.2,gold,'left',serif,600,1.24)

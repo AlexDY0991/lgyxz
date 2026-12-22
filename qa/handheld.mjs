@@ -70,6 +70,9 @@ try{
  // World and party share the same composer. A narrow keyboard viewport must
  // leave the channel switch, edit field, send and close buttons reachable.
  await tap('touch-chat')
+ // Opening the chat is for reading; the keyboard comes with the input line.
+ assert.notEqual(await page.evaluate(()=>document.activeElement.id),'chatline')
+ await page.tap('#chatline')
  assert.equal(await page.evaluate(()=>document.activeElement.id),'chatline')
  await page.tap('#chat-party')
  await page.fill('#chatline','还没有队伍')

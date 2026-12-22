@@ -1,17 +1,18 @@
 import {heroes,skills,learned,code,dungeons} from '../core.js'
-import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,gearIcon,gearName,rarity,worn,price,ranks} from '../loot.js'
-import {itemTier,armored,armorOf,dropInfo} from '../gear.js'
+import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
+import {dropInfo} from '../gear.js'
+import {tabs,room} from './armory.js'
 import {routes,levels,zones} from '../world.js'
 import {deeds,banner} from './people.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
 export function skillPage(v){
  const q=v.sheet,p=v.profile,h=heroes[p.hero-1],training=q.trial,book=q.ids
- const {x,y}=v.shell(training?'演武场':'招式书','',1280,748)
- const a=x+34,b=x+747,left=pointsLeft(p),st=stats(p),hub=v.frame.zone===8
+ const more=room(v),{x,y}=v.shell(training?'演武场':'招式书','',1280+more,748)
+ const a=x+34,b=x+747,wide=499+more,left=pointsLeft(p),st=stats(p),hub=v.frame.zone===8
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
- v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+230,y+41,23,jade)
+ v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+230,y+41,24,left?gold:dim,'left',ui,600)
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
  book.map(k=>skills[k]).concat(h.passiveSkill).forEach((s,i)=>{
@@ -22,7 +23,7 @@ export function skillPage(v){
   v.center(i===4?'被动':'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+240,20,q.i===i?jade:antique,0,ui)
  })
  const labels=training?['招式选择','推荐搭配']:['招式选择','推荐搭配','我的预设']
- labels.forEach((name,i)=>v.button('skillTab'+i,name,a+i*225,y+273,214,65,()=>q.tab=i,false,tab===i))
+ tabs(v,'skillTab',labels,tab,a,y+266,664,i=>q.tab=i,64)
  if(tab===0){
   const available=h.skills.concat(learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id)))
   available.forEach((s,j)=>{
@@ -59,62 +60,32 @@ export function skillPage(v){
  v.artIcon(s.icon,b,y+106,92,gold)
  v.text(s.name,b+113,y+133,30,gold,'left',serif,600)
  v.text(passive?'英雄被动':(ult?'终极技能':'普通技能')+'     冷却 '+s.cd+' 秒',b+113,y+178,22,jade)
- v.para(s.detail,b,y+246,483,23,ivory,35,ui,7)
+ v.para(s.detail,b,y+246,wide-16,24,ivory,37,ui,5)
+ const swap=!training&&at>=0&&at!==slot&&at!==3
  if(at>=0&&!training){
   const cap=SKILL_CAP[at]+1
-  v.text('等级  '+(p.pts[at]+1)+' / '+cap,b,y+542,23,antique)
-  v.button('up'+at,'升级',b+260,y+509,222,67,()=>v.gear({op:'skillUp',i:at}),false,false,left>0&&p.pts[at]+1<cap)
+  const lv=p.pts[at]+1,n=(wide-16-(cap-1)*7)/cap
+  v.text('等级  '+lv+' / '+cap+(st.skill[at]?'     装备 +'+st.skill[at]:''),b,y+436,24,gold,'left',ui,600)
+  for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+462,n,13,i<lv?null:'#5a4a36',i<lv?'#f0c778':'#0b0d11',2,1)
+  v.para('每升一级，伤害、治疗、护盾 +'+Math.round(SKILL_STEP*100)+'%，冷却 −'+Math.round(SKILL_CD*100)+'%。',b,y+504,wide-16,21,pale,28,ui,2)
+  v.button('up'+at,lv>=cap?'已满级':left>0?'升级':'没有技能点',b+(swap?256:0),y+530,wide-16-(swap?256:0),67,()=>v.gear({op:'skillUp',i:at}),false,false,left>0&&lv<cap)
  }else if(!passive){
-  v.button('assign',!ok?studyHint(p,s.id):at===slot?'已装配':(at>=0?'交换至':'装配至')+'第 '+(slot+1)+' 格',b,y+507,482,72,()=>{
+  v.button('assign',!ok?studyHint(p,s.id):at===slot?'已装配':(at>=0?'交换至':'装配至')+'第 '+(slot+1)+' 格',b,y+525,wide-16,72,()=>{
    if(at>=0)book[at]=book[slot]
    book[slot]=s.id;q.i=slot
   },false,false,ok&&at!==slot)
  }
- if(!training&&at>=0&&at!==slot&&at!==3)v.button('swap','换至第 '+(slot+1)+' 格',b,y+419,246,65,()=>{book[at]=book[slot];book[slot]=s.id;q.i=slot})
+ if(swap)v.button('swap','换至第 '+(slot+1)+' 格',b,y+530,244,67,()=>{book[at]=book[slot];book[slot]=s.id;q.i=slot})
  const valid=legal(p,p.hero,book,training)
- score(v.g,a,y+610,1207)
+ score(v.g,a,y+616,1207+more)
  v.button('initial','恢复本职',a,y+639,200,72,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
  if(training||v.frame.me.loan)v.button('endLoan','结束试招',a+215,y+639,206,72,()=>{v.gear({op:'endLoan'});v.close()})
  else if(hub)v.button('borrow','演武场',a+215,y+639,206,72,()=>v.open('practice'))
  if(!training)v.button('resetPts','重置技能点',a+436,y+639,222,72,()=>v.ask('重置技能点','消耗 '+resetCost(p)+' 金币，返还已分配的技能点。',()=>{v.back();v.gear({op:'skillReset'})}),false,false,hub&&p.pts.some(Boolean)&&p.gold>=resetCost(p))
- v.button('bind',valid?training?'开始试招':'确认装配':'需保留本职招式',b,y+639,482,72,()=>{
+ v.button('bind',valid?training?'开始试招':'确认装配':'需保留本职招式',b,y+639,wide-16,72,()=>{
   v.gear({op:training?'loan':'book',ids:book.slice()})
   if(training)v.close()
  },true,false,valid)
-}
-
-export function equipmentShop(v){
- const p=v.profile,lv=level(p),{x,y}=v.shell('装备商店','',1200,724)
- v.text('金币   '+coin(p.gold)+'        星尘   '+coin(p.dust),x+338,y+41,24,gold)
- v.button('toMed','血药补给',x+908,y+9,193,58,()=>v.showGearShop=false)
- const tier=v.shopTier||0,rank=tier+1,[gc,dc]=price(tier,lv)
- for(const [i,label] of ['优秀','精良'].entries())v.button('tier'+i,label,x+36+i*216,y+102,199,66,()=>v.shopTier=i,false,i===tier)
- v.text(tier&&lv<10?'10 级解锁':itemTier(lv)+' 级    '+armorOf(p.hero),x+1150,y+136,24,antique,'right')
- for(let i=0;i<7;i++){
-  const X=x+39+i%4*284,Y=y+200+(i>>2)*248
-  const t={rank,slot:i,lv:itemTier(lv),set:-1,armor:armored(i)?armorOf(p.hero):null},cur=worn(p,i)
-  v.rect(X,Y,262,220,'#090c1166')
-  v.artIcon(gearIcon(t),X+11,Y+17,88,rarity[rank])
-  v.text(gearName(t),X+110,Y+42,25,rarity[rank],'left',serif,600,0,149)
-  v.text(cur?'已穿 '+ranks[cur.rank]+' '+cur.lv+'级':'未装备',X+110,Y+86,20,dim,'left',ui,500,0,147)
-  v.button('buy'+tier+i,gc+' 金币'+(dc?'  '+dc+' 星尘':''),X+9,Y+132,244,73,()=>v.gear({op:'buy',tier,i}),false,false,(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc)
- }
-}
-
-export function campMenu(v){
- const net=v.app.online,{x,y}=v.shell('菜单','',1000,710)
- const a=x+38
- v.image('waycamp',a,y+100,924,140)
- v.rect(a,y+100,924,140,horiz(v.g,a,924,'#080a0cf5','#0d121747'))
- v.text(zones[v.frame.zone].name,a+26,y+144,31,gold,'left',serif,600,2)
- v.text(net?'联机世界  ·  战斗继续':'本地冒险  ·  已暂停',a+26,y+201,23,ivory)
- v.button('arena','竞技场',a+640,y+124,260,92,()=>v.open('arena'),true)
- const open=id=>()=>v.open(id)
- const entries=[['map','旅图',open('map')],['group','队伍与副本',open('party')],['help','旅人手册',open('codex')],
- ['pref','游戏设置',open('settings')],...(net?[['ranks','排行榜',open('ranks')],['friends','好友',()=>{v.close();v.app.friends()}]]:[]),
- ['export',net?'恢复密钥':'导出存档',()=>net?v.app.accountKey():v.app.exportSave()],['switch','切换角色',()=>v.app.toRoster()],['home','返回标题',()=>v.app.homeAsk()]]
- entries.forEach(([id,label,cb],i)=>v.button(id,label,a+(i%3)*314,y+269+Math.floor(i/3)*98,295,79,cb))
- v.button('unpause','继续旅程',a,y+594,924,80,()=>v.close(),true)
 }
 
 export function settingsPage(v){
@@ -127,9 +98,15 @@ export function settingsPage(v){
  options.forEach(([id,label,names=['关闭','开启'],values=[false,true]],i)=>{
   const wide=i<2,X=x+37+(wide?0:i%2*535),Y=y+104+(wide?i:1+(i>>1))*98
   const width=(wide?812:289)/names.length
-  v.text(label,X,Y+33,25,ivory,'left',serif,600)
+  v.text(label,X,Y+34,25,ivory,'left',serif,600)
   const val=id==='zoom'?values.reduce((a,b)=>Math.abs(a-s.zoom)<=Math.abs(b-s.zoom)?a:b):s[id]
-  names.forEach((n,j)=>v.button('set'+id+j,n,X+202+j*width,Y,width-8,66,()=>v.app.setting(id,values[j]),false,values[j]===val))
+  if(wide){names.forEach((n,j)=>v.button('set'+id+j,n,X+202+j*width,Y,width-8,66,()=>v.app.setting(id,values[j]),false,values[j]===val));return}
+  // One switch: a tap anywhere on the row turns it over.
+  const g=v.g,sx=X+390,on=!!val
+  v.rect(X-14,Y,501,66,'#ffffff08')
+  v.action('set'+id+(on?0:1),label,X-14,Y,501,66,()=>v.app.setting(id,!on))
+  g.beginPath();g.roundRect(sx,Y+13,82,40,20);g.fillStyle=on?'#3f7a62':'#22211f';g.fill();g.strokeStyle=on?'#8fe0bb':'#5f5342';g.lineWidth=1.5;g.stroke()
+  g.beginPath();g.arc(sx+(on?61:21),Y+33,15,0,Math.PI*2);g.fillStyle=on?'#eafff4':'#8d8475';g.fill()
  })
  v.button('reset','恢复默认',x+37,y+597,252,72,()=>v.app.defaults())
  v.button('done','完成',x+765,y+597,280,72,()=>v.back(),true)

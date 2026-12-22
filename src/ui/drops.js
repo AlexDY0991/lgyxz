@@ -1,7 +1,7 @@
 import {gearName,gearIcon,ranks,rarity,slotNames} from '../loot.js'
 import {materials,affixLines,wearError,gearScore} from '../gear.js'
 import {clamp} from '../core.js'
-import {trim,vert,horiz,ivory,antique,gold,jade,dim,danger,serif,ui,number} from './base.js'
+import {trim,vert,horiz,ivory,antique,gold,jade,dim,pale,danger,serif,ui,number} from './base.js'
 import {glowAt,line,star,shade,lozenge} from '../ink.js'
 
 function tip(view,t,note){
@@ -20,6 +20,8 @@ export function ground(view,f){
  const reserved=f.rolls?.length||f.lootResult
  const panelTop=Math.max(248,view.H-333)
  const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
+ // Phones draw at about half size: bigger plates, further apart.
+ const big=view.app.pad,row=big?38:26,tall=big?35:23
  for(const d of f.drops){
   const t=d.item,mat=materials[t.material],c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3
   const [x,y]=pos(d.x,d.y)
@@ -49,28 +51,63 @@ export function ground(view,f){
   view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
   if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
-  const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=42+label.length*13
+  const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+label.length*21:42+label.length*13
   const right=reserved&&y>panelTop-140?view.W-349:view.W-5
   const left=clamp(x-w/2,5,right-w)
   let top=y+5
   for(let j=0;j<18;j++){
-   top=j<9?y+5+26*j:y-55-26*(j-9)
-   if(top>8&&top<view.H-96&&!occupied.some(r=>r.x<left+w&&r.x+r.w>left&&Math.abs(r.y-top)<25))break
+   top=j<9?y+5+row*j:y-30-row*(j-8)
+   if(top>8&&top<view.H-96&&!occupied.some(r=>r.x<left+w&&r.x+r.w>left&&Math.abs(r.y-top)<row-1))break
   }
   occupied.push({x:left,y:top,w})
   const pick=()=>view.app.send({op:'use',id:d.id})
   const note=d.rolling?'队伍正在分配这件装备':'点击前往拾取或靠近按 F  ·  剩余 '+d.left+' 秒'
-  const hover=view.action(d.id,label,left,top,w,23,pick,tip(view,t,note),!d.rolling)
+  const hover=view.action(d.id,label,left,top,w,tall,pick,tip(view,t,note),!d.rolling)
   if(!d.rolling)view.action('icon'+d.id,label,x-15,y-27,30,30,pick)
   if(top>y+6||x>left+w)line(g,[x,y+1,clamp(x,left+5,left+w-5),top],shade(c,.5),1)
-  trim(g,left,top,w,23,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':'#0b0b12dc',4)
-  lozenge(g,left+11,top+11.5,3.3,c)
-  view.center(label,left+w/2+4,top+12,13.2,hover?ivory:c,.4,ui,600,w-24)
+  trim(g,left,top,w,tall,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':'#0b0b12dc',4)
+  lozenge(g,left+(big?15:11),top+tall/2,big?5:3.3,c)
+  view.center(label,left+w/2+(big?7:4),top+tall/2+.5,big?22:13.2,hover?ivory:c,.4,ui,600,w-24)
+ }
+}
+/** The same choice for thumbs: a card at the top centre with two big buttons. */
+function shareOut(v,r,result,pending){
+ const g=v.g,w=560,x=v.W/2-w/2,left=r?.left
+ if(v.panel){
+  if(r&&!r.choice&&v.panel!=='confirm')v.button('rollBack','返回掷骰  '+left+' 秒',v.W/2-150,4,300,60,()=>v.close(),true)
+  return
+ }
+ let y=124
+ if(r){
+  const t=r.item,c=rarity[t.rank],need=pending.filter(q=>!q.choice).length,me=v.frame.me,why=wearError(me.model,me.stat.lv,t)
+  trim(g,x,y,w,226,c,vert(g,y,226,'#1a1917f7','#0c0f16f7'),8,1.6)
+  v.rect(x+3,y+3,w-6,122,horiz(g,x,w,shade(c,.26),shade(c,.02)))
+  v.rect(x+3,y+3,(w-6)*left/30,5,left<=6?danger:c)
+  v.artIcon(gearIcon(t),x+18,y+20,94,c)
+  v.text(gearName(t),x+130,y+40,29,c,'left',serif,600,.7,300)
+  v.text(ranks[t.rank]+' · '+(t.armor||slotNames[t.slot])+' · '+t.lv+' 级',x+130,y+74,22,ivory,'left',ui,500,0,300)
+  v.text(why||'评分 '+gearScore(t),x+130,y+104,21,why?danger:antique,'left',ui,500,0,300)
+  v.text(left+' 秒',x+w-20,y+40,26,left<=6?danger:gold,'right',number,600)
+  if(need>1)v.text('还有 '+(need-1)+' 件',x+w-20,y+104,20,antique,'right')
+  const choose=choice=>()=>{
+   if(v.time<(v.nextVote||0))return
+   v.nextVote=v.time+.28;v.app.send({op:'lootVote',id:r.id,choice})
+  }
+  if(!r.choice){
+   v.button('need'+r.id,'掷骰',x+18,y+140,w*.58-24,70,choose('need'),true)
+   v.button('pass'+r.id,'放弃',x+w*.58+6,y+140,w*.42-24,70,choose('pass'))
+  }else v.center((r.choice==='need'?'已掷骰':'已放弃')+'，等待队友  '+r.count+' / '+r.total,x+w/2,y+176,24,jade,0,ui,600)
+  y+=238
+ }
+ if(result){
+  trim(g,x,y,w,86,'#716044','#0b0e14f2',6)
+  v.text(result.line,x+20,y+30,24,gold,'left',serif,600,0,w-40);v.text(result.details,x+20,y+62,20,pale,'left',ui,500,0,w-40)
  }
 }
 export function distribution(view,f){
  const pending=f.rolls||[],next=pending.find(r=>!r.choice)||pending[0],result=f.lootResult
  if(!next&&!result)return
+ if(view.app.pad)return shareOut(view,next,result,pending)
  const g=view.g,x=view.app.mobile?view.W/2-156:view.W-339,y=view.app.mobile?139:Math.max(248,view.H-333),w=312
  if(view.panel){
   if(next&&!next.choice&&view.panel!=='confirm')view.button('rollBack','返回掷骰  ·  '+next.left+' 秒',view.W/2-104,4,208,32,()=>view.close(),true)

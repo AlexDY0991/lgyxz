@@ -1,5 +1,5 @@
 import {heroes,clamp} from '../core.js'
-import {worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
+import {worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
 import {level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
@@ -16,11 +16,11 @@ export function openArmory(v,tab,uid,mode=0){
  v.refresh()
 }
 
-function tabs(v,id,labels,active,x,y,width,on,h=68){
+export function tabs(v,id,labels,active,x,y,width,on,h=68){
  const g=v.g,step=width/labels.length
  labels.forEach((name,i)=>{
   const X=x+step*i,sel=i===active
-  v.action(id+i,name,X,y,step,h,()=>on(i))
+  v.action(Array.isArray(id)?id[i]:id+i,name,X,y,step,h,()=>on(i))
   if(sel){
    v.rect(X,y,step,h,vert(g,y,h,'#b38b4900','#c5934836'))
    line(g,[X,y+h,X+step,y+h],horiz(g,X,step,'#aa82442f','#fbd795','#aa82442f'),2)
@@ -29,12 +29,12 @@ function tabs(v,id,labels,active,x,y,width,on,h=68){
   v.center(name,X+step/2,y+h/2,sel?29:25,sel?gold:pale,2,serif,600,step-10)
  })
 }
-function title(v,text,x,y,w,sub=''){
+export function title(v,text,x,y,w,sub=''){
  v.text(text,x,y,26,gold,'left',serif,600,1.4,w*.56)
  v.text(sub,x+w,y,22,antique,'right',ui,500,0,w*.54)
  score(v.g,x,y+26,w)
 }
-function tile(v,t,id,x,y,n,sel,cb,label='',badge=''){
+export function tile(v,t,id,x,y,n,sel,cb,label='',badge=''){
  const g=v.g
  if(t)v.artIcon(gearIcon(t),x,y,n,rarity[t.rank],sel)
  else trim(g,x,y,n,n,'#554938','#0b0e13c2',5)
@@ -176,7 +176,7 @@ function difference(v,p,t,x,y,step,most,cols){
  list.slice(0,most).forEach(([name,d,good],i)=>v.text(name+' '+(good?'+':'')+d,x+(i+1)%cols*step,y+Math.floor((i+1)/cols)*35,21,good?'#8fdc7c':danger,'left',ui,600,0,step-6))
 }
 
-function pager(v,q,x,y,list,per){
+export function pager(v,q,x,y,list,per){
  const pages=Math.max(1,Math.ceil(list.length/per))
  q.page=clamp(q.page,0,pages-1)
  v.button('prev','‹',x,y,85,66,()=>q.page--,false,false,q.page>0)
@@ -290,13 +290,22 @@ function forge(v,p,x,y,w){
   const wear=p.equip.includes(t.uid)
   const up=p.up[t.slot],c=rarity[t.rank]
   glowAt(g,c,mid,y+202,264,.17,170)
-  v.artIcon(gearIcon(t),mid-67,y+106,134,c,true)
-  v.center(gearName(t),mid,y+283,32,c,2)
-  v.center([ranks[t.rank],t.armor||slotNames[t.slot],t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+333,23,pale,0,ui)
-  const {fixed,extra}=affixLines(t,up,keys,p.hero)
-  ;[...fixed,...extra].forEach((text,i)=>{
-   v.text(text,mid-256+(i%2)*281,y+393+(i>>1)*42,23,i<fixed.length?ivory:jade,'left',ui,500,0,269)
+  v.artIcon(gearIcon(t),mid-60,y+96,120,c,true)
+  v.center(gearName(t)+(up?'  +'+up:''),mid,y+252,31,c,2)
+  v.center([ranks[t.rank],t.armor||slotNames[t.slot],t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+298,23,pale,0,ui)
+  const now=affixLines(t,up,keys,p.hero),grows=!reroll&&up<MAX_UP,then=grows?affixLines(t,up+1,keys,p.hero):now
+  const was=[...now.fixed,...now.extra],will=[...then.fixed,...then.extra],half=(w-24)/2
+  was.forEach((text,i)=>{
+   const X=x+i%2*(half+24),Y=y+374+(i>>1)*44,bonus=i>=now.fixed.length,change=will[i]!==text
+   v.rect(X,Y,half,38,reroll&&bonus?'#3f6b5740':'#ffffff0a')
+   v.text(text,X+14,Y+20,23,bonus?jade:ivory,'left',ui,500,0,half-(change?150:24))
+   if(change)v.text('→  '+will[i].match(/[+-]?[\d.]+[^\d]*$/)?.[0],X+half-12,Y+20,23,gold,'right',number,600)
   })
+  if(!reroll)for(let i=0;i<MAX_UP;i++){
+   // Fifteen steps; the ones that can fail are redder.
+   const n=(w-14*6)/MAX_UP,X=x+i*(n+6),on=i<up,hard=upCost(i+1)[3]<100
+   trim(g,X,y+350,n,11,on?null:hard?'#7a4332':'#5a4a36',on?hard?'#ff9a55':'#f0c778':'#0b0d11',2,1)
+  }
  }
  v.button('selectGear','从背包选择',mid-197,y+552,394,67,()=>openArmory(v,1,t?.uid,q.mode))
  title(v,'已装备',b,y+39,553,'评分  '+scoreOf(slots(p),p.up))
@@ -310,16 +319,16 @@ function forge(v,p,x,y,w){
  const boost=k=>Math.round(k*UP_STEP*100)+'%'
  v.text(reroll?'洗炼后立即替换原有的额外词条。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+268,22,pale)
  const costs=reroll?[['金币',gg,p.gold],['洗炼石',n,p.stone]]:!u?[]:[['金币',u[0],p.gold],['星尘',u[1],p.dust],['强化石',u[2],p.forgeStone]]
- costs.forEach(([name,need,have],i)=>{
-  if(!need)return
-  const Y=y+330+i*51
-  v.rect(b,Y-22,552,45,'#090b10aa')
-  v.text(name,b+14,Y,23,antique)
+ costs.filter(q=>q[1]).forEach(([name,need,have],i)=>{
+  const Y=y+336+i*62,icon={金币:'coin',星尘:'star'}[name]
+  v.rect(b,Y-27,552,54,have>=need?'#090b10aa':'#3a141080')
+  if(icon)mark(g,icon,b+30,Y,29,name==='金币'?gold:jade,1.6);else v.artIcon(materials[name==='洗炼石'?'stone':'forgeStone'].icon,b+11,Y-20,40)
+  v.text(name,b+62,Y,24,antique)
   v.text(coin(have)+'  /  '+coin(need),b+536,Y,23,have>=need?ivory:danger,'right',number,600)
  })
  const label=reroll?'洗炼':max?'已满级':'强化'
  const hint=reroll?(t.lock?'请先解锁装备':'洗炼结果无法撤销'):u?.[2]?'失败消耗金币与材料，强化等级不变。':''
- v.text(hint,b,y+495,21,antique)
+ v.text(hint,b,y+518,21,antique)
  v.button(reroll?'reroll':'upgrade',label,b,y+542,552,79,()=>{
   if(reroll){
    v.ask('确认洗炼','消耗 '+n+' 颗洗炼石与 '+gg+' 金币，重新生成「'+gearName(t)+'」的额外词条。',()=>{v.back();v.gear({op:'reroll',uid:t.uid})},'洗炼')
@@ -328,7 +337,7 @@ function forge(v,p,x,y,w){
 }
 
 /** Panel width beyond the 1280 the layout was drawn for: phones are wider. */
-const room=v=>clamp(v.W-2*Math.max(v.safeL,v.safeR)-24,1280,1560)-1280
+export const room=v=>clamp(v.W-2*Math.max(v.safeL,v.safeR)-24,1280,1560)-1280
 
 export function drawArmory(v){
  const q=v.armory,who=v.panel==='sheet'?v.peek:null,p=who||v.profile
@@ -344,41 +353,4 @@ export function drawArmory(v){
  if(q.tab===0)equipped(v,p,x+32,y+90,left)
  else if(q.tab===3)forge(v,p,x+32,y+90,left)
  else storage(v,p,x+32,y+90,left,wide)
-}
-
-export function tradePage(v,tr){
- const p=v.profile,q=v.tradeState,send=(act,extra={})=>v.app.send({op:'trade',act,...extra})
- const {x,y}=v.shell('交易','',1280,748),a=x+31,b=x+667
- const pack=p.bag.filter(t=>t.page===0&&!protectedBy(p,t))
- const sel=q.other?tr.theirs.items.find(t=>t.uid===q.uid):pack.find(t=>t.uid===q.uid)
- const offered=t=>tr.mine.items.some(u=>u.uid===t.uid)
- title(v,'可交易装备',a,y+121,574,'金币  '+coin(p.gold))
- const items=pager(v,q,a+282,y+451,pack,18)
- for(let i=0;i<18;i++){
-  const t=items[i]
-  tile(v,t,'tp'+t?.uid,a+i%6*96,y+168+(i/6|0)*93,84,!!t&&sel===t,t?()=>{q.uid=t.uid;q.other=false}:null,t?'Lv. '+t.lv:'',t&&offered(t)?'check':'')
- }
- v.button('tgAsk','设置金币',a,y+451,253,66,()=>v.app.askAmount('交易金币','随身金币  '+coin(p.gold),p.gold,n=>send('gold',{amount:n}),tr.mine.gold||''),false,false,p.gold>0)
- if(sel){
-  const {fixed,extra}=affixLines(sel,0,keys)
-  v.text(gearName(sel)+'   ·   '+(sel.armor||slotNames[sel.slot])+'   ·   '+sel.lv+' 级',a,y+562,23,rarity[sel.rank],'left',serif,600,0,382)
-  if(!q.other)v.button('tradeItem',offered(sel)?'移除':'放入',a+390,y+539,180,59,()=>send('put',{uid:sel.uid}),true)
-  v.para([...fixed,...extra].join('    '),a,y+624,570,21,pale,30,ui,4)
- }else v.text('已装备、已上锁及预设中的物品不可交易。',a,y+594,22,dim)
- v.divider(b-30,y+98,610)
- for(const [index,o] of [tr.mine,tr.theirs].entries()){
-  const Y=y+122+index*221
-  title(v,index?tr.other.name:'我方',b,Y,565,o.ok?'已确认':o.lock?'已锁定':'未锁定')
-  for(let j=0;j<8;j++){
-   const t=o.items[j]
-   tile(v,t,(index?'tt':'tm')+j,b+j*71,Y+42,65,!!t&&!!q.other===!!index&&t.uid===q.uid,t?()=>{q.uid=t.uid;q.other=!!index}:null)
-  }
-  v.text('金币   '+coin(o.gold),b,Y+151,23,gold)
-  if(!index&&o.gold)v.button('tgClear','清零',b+391,Y+125,171,55,()=>send('gold',{amount:0}))
- }
- const both=tr.mine.lock&&tr.theirs.lock
- v.text(both?'请核对双方物品与金币。':'双方锁定后可确认交易。',b,y+559,22,pale)
- v.button('tradeCancel','取消交易',b,y+631,171,78,()=>send('cancel'))
- v.button('tradeLock',tr.mine.lock?'已锁定':'锁定',b+182,y+631,167,78,()=>send('lock'),!tr.mine.lock,false,!tr.mine.lock)
- v.button('tradeOk',tr.mine.ok?'等待对方':'确认交易',b+361,y+631,202,78,()=>send('confirm'),both,false,both&&!tr.mine.ok)
 }

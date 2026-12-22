@@ -498,6 +498,14 @@ export class Details {
    g.shadowColor='#0d0907';g.shadowBlur=4;g.shadowOffsetY=1
    g.strokeText(label,x,y);g.fillStyle=c;g.fillText(label,x,y);g.restore()
   }
+  // On a phone, names of places stay out from under the buttons and off each other.
+  this.nearName=''
+  const kept=[],room=(label,x,y,n)=>{
+   if(!this.mobile)return true
+   const w=Array.from(label).length*n*.55+4,q=[x-w,y-n*.7,2*w,n*1.4]
+   if([...this.shut||[],...kept].some(k=>q[0]<k[0]+k[2]&&q[0]+q[2]>k[0]&&q[1]<k[1]+k[3]&&q[1]+q[3]>k[1]))return false
+   kept.push(q);return true
+  }
   for(const b of f.points||[]){
    if(b.spent&&!b.repeat||b.kind==='mechanism'&&!b.marked&&!b.lit&&b.lit!==false)continue
    const [x,y]=this.screen(b),near=b.id===f.interact,hot=f.objective?.id===b.id||b.id===this.hotPoint||b.marked
@@ -523,7 +531,9 @@ export class Details {
    g.restore()
    if(near||hot||u&&dst(b,this.me)<116){
     const tx=b.marked&&b.owner?(b.owner===this.me.id?'你的钟':this.actors.get(b.owner)?.name+'的钟'):folk?folk.name+'  ·  '+folk.role:b.name
-    if(near&&(!b.marked||!b.owner)){
+    // Phones write the name over the action button instead.
+    if(near&&this.mobile)this.nearName=tx
+    else if(near&&(!b.marked||!b.owner)){
      const len=tx.length*size+29
      const px=clamp(x,60,W-60),py=clamp(pos-12,36,H-97)
      g.save();g.font='500 '+size+'px '+uiFace
@@ -531,10 +541,13 @@ export class Details {
      grad.addColorStop(0,'rgba(8,8,8,0)');grad.addColorStop(.23,'rgba(8,8,8,.72)');grad.addColorStop(.78,'rgba(8,8,8,.72)');grad.addColorStop(1,'rgba(8,8,8,0)')
      g.fillStyle=grad;g.fillRect(px-len,py-14,len*2,28)
      g.strokeStyle=shade(c,.74);g.lineWidth=.85;g.strokeRect(px-len/2,py-8,16,16)
-     text(this.mobile?'◇':'F',px-len/2+8,py+.3,c,11,600,'Georgia,serif')
+     text('F',px-len/2+8,py+.3,c,11,600,'Georgia,serif')
      text(tx,px+10,py,'#fff0cf',size+.4)
      g.restore()
-    }else text(tx,x,Math.max(20,pos-15),c,size+1,600,textFace)
+    }else{
+     const ty=Math.max(20,pos-15)
+     if(room(tx,x,ty,size+1))text(tx,x,ty,c,size+1,600,textFace)
+    }
    }
   }
   for(const u of f.units){
