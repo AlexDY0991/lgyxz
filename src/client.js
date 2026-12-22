@@ -10,6 +10,12 @@ import {Game,frameDt} from './game.js'
 import {zones} from './world.js'
 import {clamp,dst,lerp} from './core.js'
 const $=id=>document.getElementById(id)
+function startup(percent){
+ const bar=$('startup')
+ if(!bar)return
+ bar.setAttribute('aria-valuenow',percent)
+ $('startup-fill').style.width=$('startup-value').textContent=percent+'%'
+}
 export class Client extends Wire {
  constructor(){
   super()
@@ -48,12 +54,13 @@ export class Client extends Wire {
   this.lastPaint=0
  }
  async start(){
-  this.resize();this.listen()
+  this.resize();this.listen();startup(85)
   await this.assets.start()
   this.ready=true;this.ui.present('home')
   if(globalThis.LONGGE_MOBILE){
    globalThis.longgeAtTitle=()=>this.ui.screen==='home'&&!this.modal&&!this.ui.panel&&!this.online
   }
+  startup(100)
   $('loading').hidden=true
   this.startLoop()
   if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
@@ -176,6 +183,12 @@ export class Client extends Wire {
   const key=++this.revision
   this.loading=true;this.winAt=0;this.ec=0;this.queue=[];this.wantedZone=zones[f.zone]
   this.ui.present('loading');this.ui.notes=[]
+  // These are stage weights, not a timer. Ignore callbacks from a zone
+  // that was replaced by a teleport or disconnect.
+  const progress=value=>{
+   if(key===this.revision)this.ui.loadPercent=Math.max(this.ui.loadPercent,Math.round(value))
+  }
+  progress(10)
   try{
    if(!this.engine){
     const {Theatre}=await theatre()
@@ -184,7 +197,12 @@ export class Client extends Wire {
     this.resize()
    }
    this.engine.targetWidth=this.settings.zoom;this.demoWidth()
-   await this.engine.setZone(this.wantedZone,f.me)
+   progress(30)
+   await this.engine.setZone(this.wantedZone,f.me,fraction=>progress(30+fraction*65))
+   if(key!==this.revision)return
+   progress(100)
+   this.ui.draw(this.clock)
+   await new Promise(resolve=>requestAnimationFrame(resolve))
    if(key!==this.revision)return
    this.loading=false;this.playTime=0;this.ec=0;this.ui.present('play')
    this.lastTick=performance.now()
@@ -284,6 +302,7 @@ export class Client extends Wire {
  }
 }
 function fatal(text){
+ if($('startup'))$('startup').hidden=true
  $('loading').hidden=false;$('loadline').textContent=text
 }
 export async function boot(){

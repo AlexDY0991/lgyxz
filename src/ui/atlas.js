@@ -262,7 +262,17 @@ export class Atlas extends Base {
   this.center(z?.place||'龙哥英雄传',x,y-54,16,gold,5)
   this.center(z?.name||'第十三响',x,y,42,ivory,7)
   this.center(z?.subtitle||'钟声从海底传来。',x,y+57,18,antique,1.5)
-  g.save();g.translate(x,y+123)
-  arc(g,12,'#6e5844',.96);arc(g,12,gold,1.86,this.time*4,this.time*4+2.1);g.restore()
+  const pct=clamp(this.loadPercent||0,0,100),length=Math.min(570,w*.53)
+  const left=x-length/2,top=Math.min(y+114,h-68),end=left+length*pct/100
+  g.save()
+  this.rect(left-4,top-5,length+8,16,'#080b10')
+  g.strokeStyle='#997348';g.lineWidth=1;g.strokeRect(left-4,top-5,length+8,16)
+  this.rect(left,top,length,6,'#30291f')
+  this.rect(left,top,end-left,6,horiz(g,left,Math.max(end-left,1),'#a86628','#e9b45e','#ffe7a6'))
+  glowAt(g,'#ffbf53',end,top+3,22,.44)
+  for(const xx of [left-5,left+length+5])lozenge(g,xx,top+3,8,'#493522','#edc780')
+  lozenge(g,end,top+3,5,'#fff4cd','#ffdf92')
+  this.center(pct+'%',x,top+37,22,ivory,1,number)
+  g.restore()
  }
 }

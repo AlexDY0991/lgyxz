@@ -18,7 +18,7 @@ export class Soundtrack{
   const song=/^[psm]\d$/.test(key)
   const group=[...this.cache.keys()].filter(k=>/^[psm]\d$/.test(k)===song)
   if(group.length>=(song?2:5))this.cache.delete(group[0])
-  entry=fetch(asset(key)).then(r=>{
+  entry=fetch(asset(key),{priority:song?'low':'auto'}).then(r=>{
    if(!r.ok)throw Error('audio '+r.status)
    return r.arrayBuffer()
   }).then(bytes=>this.ctx.decodeAudioData(bytes)).catch(()=>{
@@ -73,7 +73,8 @@ export class Soundtrack{
   }
   if(pick&&now>=this.when){this.when=Infinity;this.speak('pick'+pick)}
   const playing=ui.screen==='play'&&frame?.me&&!ui.app?.demo
-  const region=playing?zone?.region?.toLowerCase():''
+  const menu=ui.screen==='home'||ui.screen==='roster'||ui.screen==='choose'
+  const region=playing?zone?.region?.toLowerCase():menu?'p0':''
   this.setTrack(region&&asset(region)?region:'')
   if(!playing&&this.line.startsWith('ult'))this.speak('')
   if(playing&&frame.me.kind!==this.hero){

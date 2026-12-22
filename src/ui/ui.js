@@ -12,6 +12,7 @@ export class UI extends Panels {
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
  refresh(){if(this.app.mobile)document.body.classList.toggle('in-panel',!!this.panel);this.areas=[];this.tip=null;this.focusId='';this.tab=false;this.app.release?.()}
  present(screen){
+  if(screen==='loading')this.loadPercent=4
   this.screen=screen;this.panel='';this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
  }
