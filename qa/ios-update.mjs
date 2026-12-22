@@ -25,7 +25,7 @@ const mock=createServer((req,res)=>{
  if(/^\/part-[A-Z0-9]{8}\.js$/.test(path))return reply(200,'application/javascript',readFileSync('build'+path))
  if(path==='/game.js'){
   if(phase==='missing')return reply(404,'text/plain','missing')
-  const patch=script.replaceAll(build,phase==='mixed'?'different':phase).replaceAll('第十三响','试服 · '+phase)
+  const patch=script.replaceAll(build,phase==='mixed'?'different':phase).replaceAll('LEGENDS OF LONGGE','试服 · '+phase)
   const report=`
    const reportReady=setInterval(()=>{
     if(!window.LONGGE_READY)return

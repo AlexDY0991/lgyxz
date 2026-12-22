@@ -13,7 +13,7 @@ xcodebuild -quiet -project ios/Longge.xcodeproj -scheme Longge -configuration Re
   DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" CODE_SIGN_STYLE=Automatic build
 mkdir -p "$stage/Payload"
 ditto "$dd/Build/Products/Release-iphoneos/Longge.app" "$stage/Payload/Longge.app"
-ipa='龙哥英雄传.ipa'
+ipa='龙哥传说.ipa'
 (cd "$stage" && /usr/bin/zip -qry "$ipa" Payload)
 unzip -tq "$stage/$ipa"
 unzip -q "$stage/$ipa" -d "$stage/verify"

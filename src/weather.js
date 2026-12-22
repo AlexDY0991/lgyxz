@@ -5,6 +5,7 @@
  */
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
+import {AURA} from './loot.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random
@@ -101,6 +102,7 @@ export class Details {
      this.stride.set(u.id,t);this.burst(u,u.trail?4:2,u.trail?ICE:this.zone.mood==='fire'?FIRE:'#c9b395',8,.43,.11)
     }
    }
+   if(u.glow)this.halo(g,u,x,y)
    const hover=this.hover===u.id||this.me?.lock===u.id
    const rival=u.player&&u.foe
    if(u.boss||u.elite||me||hover||rival){
@@ -129,6 +131,29 @@ export class Details {
    g.restore()
   }
   if(this.preview)this.previewArea(g)
+ }
+ /** The ground under a fully forged hero: a frosted ring, or a burning seal. */
+ halo(g,u,x,y){
+  const c=AURA[u.glow].c,r=this.scale*9.4,t=this.reduced?0:this.time+u.id*.7,beat=.5+.5*sin(t*2.2)
+  g.save();g.translate(x,y);g.scale(1,S);g.globalCompositeOperation='lighter'
+  glowAt(g,c,0,0,r*(u.glow>1?1.95:1.6),(u.glow>1?.4:.28)+.08*beat)
+  if(u.glow>1){rune(g,r*1.22,c,t*.5);arc(g,r*1.5,shade(c,.5),1.1)}
+  else arc(g,r*1.16,shade(c,.6),1.2)
+  for(let i=0;i<(u.glow>1?3:2);i++){const a=t*(u.glow>1?-1.1:.8)+i*tau/(u.glow>1?3:2);arc(g,r*(u.glow>1?1.5:1.16),shade(c,.95),2.2,a,a+.75)}
+  g.restore()
+ }
+ /** Motes that rise around them, drawn over the body. */
+ motes(g,u){
+  const [x,y]=this.screen(u,u.lift?u.lift*U:0),s=this.scale,strong=u.glow>1,c=AURA[u.glow].c
+  if(x<-60||x>this.W+60||y<-60||y>this.H+100)return
+  glowAt(g,c,x,y-11*s,s*(strong?15:12),strong?.17:.11)
+  if(this.reduced)return
+  const n=this.view.quality==='low'?4:strong?13:7
+  for(let i=0;i<n;i++){
+   const f=wrap(this.time*(strong?.62:.38)+i*.618+u.id*.31,1),a=i*2.4+this.time*(strong?.9:.5),d=s*(6.6-2.6*f)
+   const X=x+cos(a)*d,Y=y+sin(a)*d*S-s*f*(strong?30:24),k=sin(PI*f)
+   dot(g,X,Y,s*(strong?.36:.27)*(1.1-.5*f),shade(i%3?c:'#fff4d6',k*.95));glowAt(g,c,X,Y,s*(strong?2.4:1.7),.42*k)
+  }
  }
  previewArea(g){
   const d=this.preview,[x,y]=this.screen(this.me),[tx,ty]=this.screen(d),s=this.scale
@@ -254,6 +279,7 @@ export class Details {
     if(j%2===0)glowAt(g,'#ff811f',a,b,s*1.53,.29*(1-f))
    }
   }
+  for(const u of frame.units)if(u.glow&&!u.dead&&!u.gone)this.motes(g,u)
   for(const b of frame.points||[]){
    if(b.spent&&!b.marked||b.lit===false&&!b.marked||!['task','mechanism','boss','exit'].includes(b.kind))continue
    const y=b.id.startsWith('pole')?23:b.id.startsWith('altar')||b.id.startsWith('sun')?10:14

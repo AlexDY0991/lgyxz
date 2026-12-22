@@ -237,7 +237,7 @@ export class Journey extends Encounters {
   tally(p,'kills')
  }
  gearDrop(q,e,crew,rank,lv){
-  const item=makeItem(rank,Math.floor(this.rng()*7),lv,this.rng,-1,q.hero)
+  const item=makeItem(rank,Math.floor(this.rng()*7),Math.min(MAX_LEVEL,lv),this.rng,-1,q.hero)
   this.world.distribution.place(this,e,item,q,crew)
   return item
  }

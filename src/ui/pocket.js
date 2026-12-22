@@ -2,8 +2,8 @@
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
 import {heroes,skills,learned,code,dungeons,clamp} from '../core.js'
-import {level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,mainQuest,questLines,pointsLeft} from '../loot.js'
-import {itemTier,armored,armorOf} from '../gear.js'
+import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,mainQuest,questLines,pointsLeft} from '../loot.js'
+import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
 import {answers} from './answers.js'
@@ -162,7 +162,7 @@ export function handbook(v){
   v.text('8、15 级解锁研修，部分职业 20 级另有终极技。',a,y+676,21,dim,'left',ui,500,0,w-350)
   if(p&&f)v.button('toBook','打开招式书',a+w-330,y+640,330,70,()=>{v.open('skills');v.sheet.view=s.id},true)
  }else if(t===5){
-  chips('rule',answers.map(q=>q[0]),3,y+98)
+  chips('rule',answers.map(q=>q[0]),4,y+98)
   const [k,s]=answers[v.entry]
   v.text(k,a,y+286,33,gold,'left',serif,600,2);score(g,a,y+318,w)
   v.para(s,a,y+362,w,26,ivory,44,ui,7)
@@ -216,7 +216,7 @@ export function vendorPage(v){
   trim(g,a,y+100,390,590,'#4d4233',vert(g,y+100,590,'#2a1613','#0e1014'),7,1.3)
   glowAt(g,'#d8452f',a+195,y+330,230,.34)
   v.artIcon('potion',a+85,y+216,220,danger)
-  v.center(med.name,a+195,y+500,34,ivory,3);v.center(itemTier(lv)+' 级血药',a+195,y+546,23,antique,0,ui,500)
+  v.center(med.name,a+195,y+500,34,ivory,3);v.center(remedyTier(lv)+' 级血药',a+195,y+546,23,antique,0,ui,500)
   v.text('恢复 '+med.percent+'% 最大生命',b,y+146,33,ivory,'left',serif,600,1)
   v.text('冷却 '+POTION_CD+' 秒，战斗中也能喝。竞技场里不能使用。',b,y+196,23,pale,'left',ui,500,0,R)
   score(g,b,y+232,R)
@@ -234,10 +234,10 @@ export function vendorPage(v){
  for(let i=0;i<8;i++){
   const X=a+i%4*each,Y=y+98+(i>>2)*304,cw=each-14
   if(i===7){
-   v.para('装备等级 '+itemTier(lv)+' 级，护甲类型为'+armorOf(p.hero)+'。\n每件带 2 条固定词条和 '+rank+' 条随机词条。',X+10,Y+44,cw-20,22,dim,34,ui,7)
+   v.para('装备等级 '+itemTier(lv)+' 级，适合你的'+armorOf(p.hero)+'和'+kindOf(p.hero)+'。\n每件带 2 条固定词条和 '+rank+' 条随机词条。',X+10,Y+44,cw-20,22,dim,34,ui,7)
    continue
   }
-  const t={rank,slot:i,lv:itemTier(lv),set:-1,armor:armored(i)?armorOf(p.hero):null},cur=worn(p,i)
+  const t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)},cur=worn(p,i)
   const up=!cur||cur.lv<t.lv&&cur.rank<=rank||cur.rank<rank&&cur.lv<=t.lv
   trim(g,X,Y,cw,290,up&&!shut?'#6f8f5a':'#4d4233',vert(g,Y,290,'#1c1c1d','#0e1014'),6,1.2)
   v.artIcon(gearIcon(t),X+14,Y+16,96,rarity[rank])

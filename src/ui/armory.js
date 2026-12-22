@@ -1,6 +1,6 @@
 import {heroes,clamp} from '../core.js'
-import {worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
-import {level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
+import {typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
+import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
 
@@ -64,7 +64,7 @@ function equipped(v,p,x,y,w){
  v.text(p.name||h.name,x+30,y+500,36,ivory,'left',serif,600,2,315,true)
  v.text('Lv. '+st.lv,x+w-29,y+500,29,gold,'right',number,600)
  v.text([h.job,h.role,armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
- const lo=required(st.lv),fraction=st.lv>=20?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
+ const lo=required(st.lv),fraction=st.lv>=MAX_LEVEL?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
  v.rect(x+29,y+580,w-58,5,'#504637');v.rect(x+29,y+580,(w-58)*fraction,5,gold)
  const b=x+w+57
  if(t){
@@ -88,7 +88,7 @@ function equipped(v,p,x,y,w){
   v.text(q.stat.source,b,y+492,21,gold,'left',ui,500,0,552)
   v.para(STAT_HELP[q.stat.key]||'',b,y+536,552,22,pale,32,ui,3)
  }else{
-  v.text(st.lv>=20?'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
+  v.text(st.lv>=MAX_LEVEL?'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
   if(who&&!p.bot&&!p.away&&v.app.online)v.button('askTrade','请求交易',b,y+542,553,75,()=>v.app.send({op:'trade',act:'ask',id:p.id}),true)
   else if(!who){
    v.button('detailsBag','更换装备',b,y+542,265,75,()=>openArmory(v,1))
@@ -103,7 +103,7 @@ function itemInfo(v,p,t,x,y,bank=false,inspect=false){
  v.artIcon(gearIcon(t),x,y+20,102,color)
  v.text(gearName(t),x+125,y+48,32,color,'left',serif,600,1,270)
  v.text('评分 '+points,x+552,y+48,23,gold,'right',number,600)
- v.text([ranks[t.rank],t.armor||slotNames[s],t.lv+' 级',wear?'已装备':bank?'仓库':t.page===2?'待领取':'换装预览'].join('  ·  '),x+126,y+99,22,antique,'left',ui,500,0,426)
+ v.text([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':bank?'仓库':t.page===2?'待领取':'换装预览'].join('  ·  '),x+126,y+99,22,antique,'left',ui,500,0,426)
  const delta=cur&&!wear&&!bank?points-gearScore(cur,up):null
  title(v,slotNames[s]+(up?'  +'+up:''),x,y+166,552,delta!==null?'评分变化   '+(delta>0?'+':'')+delta:t.lock?'已上锁':'')
  const {fixed,extra}=affixLines(t,up,keys,p.hero)
@@ -116,6 +116,9 @@ function itemInfo(v,p,t,x,y,bank=false,inspect=false){
   const set=SETS[t.set],count=slots(p).filter(i=>i?.set===t.set).length
   v.text(set.name+'  '+count+'/4     2 件  '+set.two,x,y+407,21,count>=2?gold:dim)
   v.para('4 件  '+set.four,x,y+446,552,20,count>=4?gold:dim,27,ui,2)
+ }else if(powerText(t)){
+  v.para(powerText(t),x,y+(!inspect&&!bank&&!wear&&cur?384:407),552,20,t.power?gold:dim,27,ui,2)
+  if(!inspect&&!bank&&!wear&&cur)difference(v,p,t,x,y+446,138,7,4)
  }else if(!inspect&&!bank&&!wear&&cur){
   v.text('当前装备   '+gearName(cur)+'    评分 '+gearScore(cur,up),x,y+398,22,pale)
   difference(v,p,t,x,y+436,138,7,4)
@@ -164,10 +167,12 @@ function compare(v,p,t,x,y,bank){
  const set=t.set>=0?SETS[t.set]:null
  if(set){
   const n=slots(p).filter(i=>i?.set===t.set).length
-  v.text(set.name+' '+n+'/4    2 件 '+set.two+'    4 件 '+set.four,x,y+386,20,n>=2?gold:dim,'left',ui,500,0,652)
+  v.para(set.name+' '+n+'/4 · 2 件 '+set.two+' · 4 件 '+set.four,x,y+384,652,20,n>=2?gold:dim,26,ui,2)
  }
+ const power=!set&&powerText(t)
+ if(power)v.para(power,x,y+384,652,20,t.power?gold:dim,26,ui,2)
  if(wear||bank&&!cur)return
- difference(v,p,t,x,y+(set?420:394),131,set?6:9,5)
+ difference(v,p,t,x,y+(power||set?438:394),131,set||power?6:9,5)
 }
 /** Green and red numbers: what the character gains and loses. */
 function difference(v,p,t,x,y,step,most,cols){
@@ -292,7 +297,7 @@ function forge(v,p,x,y,w){
   glowAt(g,c,mid,y+202,264,.17,170)
   v.artIcon(gearIcon(t),mid-60,y+96,120,c,true)
   v.center(gearName(t)+(up?'  +'+up:''),mid,y+252,31,c,2)
-  v.center([ranks[t.rank],t.armor||slotNames[t.slot],t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+298,23,pale,0,ui)
+  v.center([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+298,23,pale,0,ui)
   const now=affixLines(t,up,keys,p.hero),grows=!reroll&&up<MAX_UP,then=grows?affixLines(t,up+1,keys,p.hero):now
   const was=[...now.fixed,...now.extra],will=[...then.fixed,...then.extra],half=(w-24)/2
   was.forEach((text,i)=>{
@@ -310,14 +315,15 @@ function forge(v,p,x,y,w){
  v.button('selectGear','从背包选择',mid-197,y+552,394,67,()=>openArmory(v,1,t?.uid,q.mode))
  title(v,'已装备',b,y+39,553,'评分  '+scoreOf(slots(p),p.up))
  slots(p).forEach((item,i)=>tile(v,item,'worn'+i,b+80*i,y+87,73,!!item&&item===t,item?()=>q.uid=item.uid:null,'+'+p.up[i]))
+ v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim)
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}
  const slot=t.slot,now=p.up[slot],u=now<MAX_UP?upCost(now+1):null
  const n=REROLL_STONES[t.rank],gg=rerollGold(t),hasResources=reroll?p.stone>=n&&p.gold>=gg:!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2]
  const max=!reroll&&!u
- v.text(reroll?'重置额外词条':slotNames[slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+216,29,gold,'left',serif,600,1)
- v.text(reroll?'保留固定词条':u?'成功率  '+u[3]+'%':'已满级',b+552,y+216,25,jade,'right')
+ v.text(reroll?'重置额外词条':slotNames[slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1)
+ v.text(reroll?'保留固定词条':u?'成功率  '+u[3]+'%':'已满级',b+552,y+223,25,jade,'right')
  const boost=k=>Math.round(k*UP_STEP*100)+'%'
- v.text(reroll?'洗炼后立即替换原有的额外词条。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+268,22,pale)
+ v.text(reroll?'洗炼后立即替换原有的额外词条。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+271,22,pale)
  const costs=reroll?[['金币',gg,p.gold],['洗炼石',n,p.stone]]:!u?[]:[['金币',u[0],p.gold],['星尘',u[1],p.dust],['强化石',u[2],p.forgeStone]]
  costs.filter(q=>q[1]).forEach(([name,need,have],i)=>{
   const Y=y+336+i*62,icon={金币:'coin',星尘:'star'}[name]

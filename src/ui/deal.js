@@ -1,6 +1,6 @@
 /** Trading on a phone: both offers side by side on top, the pack below. */
-import {gearIcon,gearName,rarity,slotNames,protectedBy,ranks} from '../loot.js'
-import {affixLines,gearScore} from '../gear.js'
+import {gearIcon,gearName,rarity,protectedBy,ranks} from '../loot.js'
+import {typeOf,powerText,affixLines,gearScore} from '../gear.js'
 import {tile,pager,room} from './armory.js'
 import {serif,ui,number,gold,ivory,antique,jade,pale,dim,vert,horiz,coin,mark,trim} from './base.js'
 
@@ -56,12 +56,13 @@ export function tradePage(v,tr){
  const b=a+half+20
  trim(g,b,Y,half,238,'#4d4233','#0a0d1299',6,1.1)
  if(sel){
-  const c=rarity[sel.rank],{fixed,extra}=affixLines(sel,0,keys),lines=[...fixed,...extra],action=!q.other&&!tr.mine.lock
+  const c=rarity[sel.rank],{fixed,extra}=affixLines(sel,0,keys),lines=[...fixed,...extra],power=powerText(sel),action=!q.other&&!tr.mine.lock
   v.rect(b+2,Y+2,half-4,74,horiz(g,b,half,c+'33',c+'00'))
   v.artIcon(gearIcon(sel),b+12,Y+8,62,c)
   v.text(gearName(sel),b+88,Y+27,26,c,'left',serif,600,0,half-(action?250:110))
-  v.text(ranks[sel.rank]+' · '+(sel.armor||slotNames[sel.slot])+' · '+sel.lv+' 级 · 评分 '+gearScore(sel),b+88,Y+59,20,antique,'left',ui,500,0,half-(action?250:110))
+  v.text(ranks[sel.rank]+' · '+typeOf(sel)+' · '+sel.lv+' 级 · 评分 '+gearScore(sel),b+88,Y+59,20,antique,'left',ui,500,0,half-(action?250:110))
   if(action)v.button('tradeItem',offered(sel)?'取回':'放入',b+half-146,Y+10,134,58,()=>send('put',{uid:sel.uid}),true)
+  if(power)v.para(power,b+20,Y+228-(power.length>34?26:0),half-40,20,sel.power?gold:dim,25,ui,2)
   lines.slice(0,8).forEach((l,i)=>v.text(l,b+20+i%2*(half/2-10),Y+103+(i>>1)*31,22,i<fixed.length?ivory:jade,'left',ui,500,0,half/2-34))
  }else v.para('点一件装备查看词条。\n穿戴中、上锁和预设里的装备不能交易。',b+22,Y+62,half-44,23,dim,38)
  const B=y+604,H=82

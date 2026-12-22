@@ -6,15 +6,15 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
-import {materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
-import {studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
+import {typeOf,powerText,materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
+import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
  if(!t)return null
  const up=p.equip[t.slot]===t.uid?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero)
- return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+(t.armor||slotNames[t.slot])+' · '+t.lv+' 级 · 评分 '+gearScore(t,up)+(t.lock?'  ·  已上锁':''),
-  detail:[...fixed,...extra.map(l=>'◇ '+l)].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'推荐装备':undefined}
+ return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级 · 评分 '+gearScore(t,up)+(t.lock?'  ·  已上锁':''),
+  detail:[...fixed,...extra.map(l=>'◇ '+l),...powerText(t)?[powerText(t)]:[]].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'推荐装备':undefined}
 }
 const pct=n=>Math.round(n*1000)/10+'%'
 /** The stats panel: name, value, help key and where it comes from. */
@@ -101,7 +101,7 @@ export class Sheets extends HUD {
   const col=rarity[t.rank],wear=p.equip.includes(t.uid),keys=spellButtons(this.app.settings.control)
   this.artIcon(gearIcon(t),cx,y+105,77,col)
   this.text(gearName(t),cx+96,y+124,23.7,col,'left',serif,600,.7,240)
-  this.text(ranks[t.rank]+'  ·  '+(t.armor||slotNames[t.slot])+'  ·  '+t.lv+' 级'+(where?'   /   '+where:wear?'   /   正在使用':''),cx+96,y+161,14,antique,'left',ui,400,0,244)
+  this.text(ranks[t.rank]+'  ·  '+typeOf(t)+'  ·  '+t.lv+' 级'+(where?'   /   '+where:wear?'   /   正在使用':''),cx+96,y+161,14,antique,'left',ui,400,0,244)
   const up=wear?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero),useless=l=>l.includes('无效')
   // Score is the size of the numbers, not whether they suit this class.
   const sc=gearScore(t,up),on=worn(p,t.slot),base=on&&!wear?gearScore(on,p.up[t.slot]):null
@@ -109,7 +109,7 @@ export class Sheets extends HUD {
   if(base!==null){const d=gearScore(t,p.up[t.slot])-base;note='   身上 '+base+(d?'，'+(d>0?'+':'')+d:'，持平')}
   this.text('评分 '+sc,cx+96,y+186,14,gold,'left',number,600,.2)
   if(note){this.g.save();this.g.font='600 14px '+number;const w=this.g.measureText('评分 '+sc).width+sc.toString().length*.2;this.g.restore();this.text(note,cx+100+w,y+186,12.6,dim,'left',ui,400,0,200)}
-  const row=t.set>=0?Math.min(23,118/(fixed.length+extra.length)):23
+  const row=t.set>=0||powerText(t)?Math.min(23,118/(fixed.length+extra.length)):23
   let yy=y+212
   for(const l of fixed){this.text(l,cx,yy,15.6,useless(l)?dim:ivory,'left',ui,500,0,340);yy+=row}
   for(const l of extra){lozenge(this.g,cx+5,yy,3.2,useless(l)?dim:jade);this.text(l,cx+16,yy,15.2,useless(l)?dim:jade,'left',ui,400,0,324);yy+=row}
@@ -117,7 +117,7 @@ export class Sheets extends HUD {
    const s=SETS[t.set],n=slots(p).filter(a=>a?.set===t.set).length
    this.text('套装「'+s.name+'」 '+n+' / 4   ·   2 件 '+s.two,cx,yy+4,13.6,gold,'left',ui,500,0,340)
    this.para('4 件 '+s.four,cx,yy+27,340,13.2,dim,19,ui,2);yy+=60
-  }
+  }else if(powerText(t)){this.para(powerText(t),cx,yy+5,340,13.4,t.power?gold:dim,20,ui,3);yy+=60}
   return yy
  }
  /** Several pieces chosen at once: dismantle, move or lock them together. */
@@ -171,7 +171,7 @@ export class Sheets extends HUD {
    this.text('评分 '+sc,X,y+192,14,gold,'left',number,600,.2)
   }
   const sa=gearScore(t,up),sb=gearScore(cur,up),UP='#7fd88a',DOWN='#f07a64'
-  col(t,cx,'这件  '+(t.armor||''),sa);col(cur,cx+178,'身上  '+(cur.armor||''),sb)
+  col(t,cx,'这件  '+(t.armor||t.kind||''),sa);col(cur,cx+178,'身上  '+(cur.armor||cur.kind||''),sb)
   line(g,[cx+170,y+104,cx+170,y+198],'#4e4131',.8)
   const d=sa-sb
   this.text(d?(d>0?'▲ ':'▼ ')+Math.abs(d):'持平',cx+152,y+192,14,d>0?UP:d<0?DOWN:dim,'right',number,600)
@@ -316,7 +316,7 @@ export class Sheets extends HUD {
    }
   }else this.text('强化等级随部位保留',cx,y+451,14,antique)
   this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>this.gear({op:'upgrade',i:slot,target:now+1}),true,false,!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2],
-   {title:'部位强化',detail:'每级提升 5% 数值属性，换装保留强化等级。',note:'强化上限 +'+MAX_UP})
+   {title:'部位强化',detail:'每级提升 5% 数值属性，换装保留强化等级。\n'+auraLine(p),note:'强化上限 +'+MAX_UP})
   this.button('reroll','洗炼  '+n+' 石 · '+gg+' 金',cx+172,y+473,168,40,()=>this.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=n&&p.gold>=gg,
    {title:'洗炼',detail:'重置额外词条及其数量，保留固定词条。',note:'洗炼石 '+p.stone+' / '+n+'    金币 '+gg})
   this.text(u?.[2]?'强化失败消耗材料与金币，等级不变。':'更换装备保留部位强化等级。',cx,y+532,13.2,dim)
@@ -347,8 +347,8 @@ export class Sheets extends HUD {
   this.rect(ax+3,y+383,294,82,vert(g,y+383,82,'#0d0e1200','#0d0e12e8'));g.restore()
   this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
   this.text(h.name+'  ·  '+h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
-  const lv=st.lv,lo=required(lv),hi=required(lv+1),part=lv>=20?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
-  this.text(lv>=20?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
+  const lv=st.lv,lo=required(lv),hi=required(lv+1),part=lv>=MAX_LEVEL?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
+  this.text(lv>=MAX_LEVEL?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
   this.rect(ax,y+507,300,5,'#3a332a');this.rect(ax,y+507,300*part,5,'#c9a55f')
   this.heading('技能等级',ax,y+545,300,'')
   const names=this.app.pad?['1','2','3','4']:spellButtons(this.app.settings.control)

@@ -5,7 +5,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 app="$tmp/Payload/Longge.app"
 echo '请用数据线连接 iPhone，解锁并开启开发者模式。'
-unzip -q '龙哥英雄传.ipa' -d "$tmp"
+unzip -q '龙哥传说.ipa' -d "$tmp"
 codesign --verify --deep --strict "$app"
 security cms -D -i "$app/embedded.mobileprovision" -o "$tmp/profile.plist"
 xcrun devicectl list devices --json-output "$tmp/devices.json" >/dev/null
@@ -28,4 +28,4 @@ PY
 read -r -p '输入设备序号并回车安装，直接回车取消：' n
 if ! [[ "$n" =~ ^[1-9][0-9]*$ ]] || [ ! -f "$tmp/$n" ]; then echo '已取消。'; exit 0; fi
 xcrun devicectl device install app --device "$(cat "$tmp/$n")" "$app"
-echo '安装完成，请在 iPhone 上打开《龙哥英雄传》。'
+echo '安装完成，请在 iPhone 上打开《龙哥传说》。'

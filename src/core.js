@@ -1,7 +1,11 @@
 import design from './design.json' with {type:'json'}
 export const {heroes,learned,areas,dungeons,items,slotstats,qualities,affix,upgrade,otheritems}=design
 // IDs stay stable across saves, assets and network frames.
-export const PROTOCOL=7
+export const PROTOCOL=8
+/** Heroes may reach LEVEL_CAP today. Gear, foes and experience are laid out
+ * up to LEVEL_MAX, so opening more levels starts with raising the first
+ * number (docs/等级与装备规划.md lists the rest). */
+export const LEVEL_CAP=20,LEVEL_MAX=60
 export const successor=id=>id===5?4:id===6?13:id
 export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
 export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills]).concat(learned).map(s=>[s.id,s]))

@@ -1,10 +1,9 @@
 /**
- * Equipment: five qualities, seven slots, fixed and random affixes, two
- * four-piece sets. Pure data and arithmetic, shared by server and client.
+ * Equipment: five qualities, seven slots, two builds of every pattern, five
+ * weapon families, legendary powers and six four-piece sets. Pure data and arithmetic, shared by server and client.
  */
-import {heroes,clamp} from './core.js'
+import {heroes,clamp,LEVEL_CAP,LEVEL_MAX} from './core.js'
 
-export const MAX_ITEM_LEVEL=20
 export const SLOTS=['武器','头盔','胸甲','护手','鞋子','项链','戒指']
 export const QUALITY=['普通','优秀','精良','史诗','传说']
 export const QCOLOR=['#d8d6cc','#86d670','#6fb4f0','#c99bf1','#f5aa58']
@@ -57,6 +56,17 @@ const FIXED_LINES=[
  ['hp','heal',MAIN,'res'],
  ['crit',MAIN,'cdmg','haste']
 ]
+// The second build of a slot leans the other way: speed and boss damage on
+// weapons, magic resistance and recovery on armor.
+const OTHER_LINES=[
+ [MAIN,'haste','boss','sk'],
+ ['hp','arm','haste','regen'],
+ ['hp','res','regen','ten'],
+ ['res','cdmg',MAIN,'brk'],
+ ['res','dodge','hp','roll'],
+ ['hp',MAIN,'crit','sk'],
+ ['haste',MAIN,'boss','leech']
+]
 // Extra lines draw from ten or eleven stats per slot, so a perfect piece is rare.
 const POOLS=[
  ['str','int','crit','cdmg','haste','sk','boss','brk','leech','speed'],
@@ -70,12 +80,46 @@ const POOLS=[
 /** Physical classes use strength, the rest intelligence. */
 export const mainStat=hero=>hero<=3||hero===9||hero===11||hero===12?'str':'int'
 
+/** two: always on with two pieces (stat: its main stat +8%, or flat bonus
+ * lines, or share of health). four: a combat effect, see combat.js. */
+const suit=(weapon,chest,gloves,boots,icons)=>({0:[weapon,icons[0]],2:[chest,icons[1]],3:[gloves,icons[2]],4:[boots,icons[3]]})
 export const SETS=[
- {name:'潮钟',stat:'str',two:'力量 +8%',four:'格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。',key:'GA02',
-  pieces:{0:['潮钟战刃','g20'],2:['潮钟树甲','g02'],3:['潮钟铃腕','g03'],4:['潮钟风靴','g04']}},
- {name:'暮星',stat:'int',two:'智力 +8%',four:'打破敌人韧性时，额外引爆一次 120% 伤害。',key:'GB05',
-  pieces:{0:['暮星法杖','g21'],2:['暮星鳞甲','g08'],3:['暮星残手','g09'],4:['暮星逐靴','g10']}}
+ {name:'潮钟',stat:'str',main:.08,two:'力量 +8%',four:'格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。',key:'GA02',alt:0,heroes:[1,2,3,9,11,12],
+  pieces:suit('潮钟战刃','潮钟树甲','潮钟铃腕','潮钟风靴',['g20','g02','g03','g04'])},
+ {name:'暮星',stat:'int',main:.08,two:'智力 +8%',four:'打破敌人韧性时，额外引爆一次 120% 伤害。',key:'GB05',alt:0,heroes:[4,5,6,7,8,10],
+  pieces:suit('暮星法杖','暮星鳞甲','暮星残手','暮星逐靴',['g21','g08','g09','g10'])},
+ {name:'赤霄',stat:'str',bonus:{crit:5},two:'致命 +5%',four:'造成暴击后 4 秒内，伤害提高 10%。',key:'SA01',alt:0,heroes:[2,3,9,12],
+  pieces:suit('赤霄战刃','赤霄战甲','赤霄铁爪','赤霄疾靴',['g20','g08','g03','g04'])},
+ {name:'山岳',stat:'str',life:.08,two:'最大生命 +8%',four:'受到攻击时，获得自身 8% 生命的护盾，持续 5 秒，每 10 秒一次。',key:'SA02',alt:1,heroes:[1,11],
+  pieces:suit('山岳战盾','山岳重铠','山岳铁拳','山岳踏靴',['g20','g02','g03','g04'])},
+ {name:'霜月',stat:'int',bonus:{haste:5},two:'急速 +5%',four:'施放终极技能后 8 秒内，伤害提高 15%。',key:'SB01',alt:1,heroes:[6,7,8,13],
+  pieces:suit('霜月法杖','霜月长袍','霜月指套','霜月云靴',['g21','g08','g09','g10'])},
+ {name:'春汐',stat:'int',bonus:{heal:10},two:'治疗加成 +10%',four:'治疗生命低于 60% 的友方时，附加其 6% 生命的护盾，持续 4 秒，每 6 秒一次。',key:'SB02',alt:1,heroes:[4,5,10,13],
+  pieces:suit('春汐法杖','春汐羽衣','春汐绫袖','春汐浪靴',['g21','g08','g09','g10'])}
 ]
+/** The two sets made with this hero in mind. */
+export const setsFor=hero=>SETS.flatMap((s,i)=>!hero||s.heroes.includes(hero)?[i]:[])
+/** Legendary powers: every orange piece outside a set carries one. The
+ * combat rules behind each key live in combat.js. */
+const SHIELDS=[1,3,4,5,6,8,10,11,13],SLOWS=[1,2,4,8,9,10,11,12],HEALS=[3,4,5,7,10,13]
+export const POWERS={
+ GB03:{name:'残像',slot:0,text:'位移后 3 秒内，首个伤害技能在原地重演一击，造成 35% 伤害。8 秒一次。'},
+ GR02:{name:'龙瞳',slot:0,text:'命中破韧的敌人 3 秒后，补上这段时间自身直接伤害的 10%，最高 180%。每次破韧一次。'},
+ GR01:{name:'共鸣',slot:1,text:'打断或破韧时，自己和生命最低的队友各得 8% 生命的护盾，持续 4 秒。15 秒一次。'},
+ GA06:{name:'碎钟',slot:1,heroes:SHIELDS,text:'自身护盾破裂或到期时，对周围敌人造成 80% 伤害。6 秒一次。'},
+ GB02:{name:'暮鳞',slot:2,text:'生命降到 35% 以下时，获得自身 16% 生命的护盾，持续 4 秒。40 秒一次。'},
+ GA03:{name:'铃鸣',slot:3,text:'打断敌人后，冷却最长的普通技能缩短 1.5 秒。6 秒一次。'},
+ GA04:{name:'追风',slot:4,text:'翻滚后留下风道，经过的友方移速提高 20%，持续 2 秒。5 秒一次。'},
+ GB04:{name:'逐星',slot:4,text:'移动 6 米后，下一次普攻弹射到另一名敌人，造成 70% 伤害。4 秒一次。'},
+ GA01:{name:'棘心',slot:5,heroes:SLOWS,text:'命中被减速的敌人时，脚下生刺，造成 75% 范围伤害。5 秒一次。'},
+ GB06:{name:'夜镜',slot:5,heroes:HEALS,text:'治疗自己或友方时，最近的敌人受到 65% 伤害。4 秒一次。'},
+ GB01:{name:'棱光',slot:6,text:'单次技能命中三个敌人后，追加一圈 90% 伤害。6 秒一次。'},
+ GA05:{name:'引潮',slot:6,heroes:heroes.flatMap((h,i)=>h.reach>=6?[i+1]:[]),text:'远程命中时附加 50% 范围水花。6 秒一次。'}
+}
+export function pickPower(slot,hero,rng=Math.random){
+ const fit=Object.keys(POWERS).filter(k=>POWERS[k].slot===slot&&(!hero||!POWERS[k].heroes||POWERS[k].heroes.includes(hero)))
+ return fit[Math.min(fit.length-1,Math.floor(rng()*fit.length))]
+}
 /** Each dungeon drops one set slot: boots, gloves, chest, weapon. */
 export const SET_SLOT=[4,3,2,0]
 export const SET_CHANCE=[.06,.06,.10,.10]
@@ -84,24 +128,43 @@ const ICONS=['g17','g18','g22','g23','g24','g01','g05']
 export const ARMOR=['重甲','皮甲','布甲']
 export const armorOf=hero=>[1,11].includes(hero)?'重甲':[3,12].includes(hero)?'皮甲':'布甲'
 export const armored=slot=>slot>=1&&slot<=4
-export const TIERS=[1,8,15,20]
+/** Weapon families, each shared by the heroes who fight that way. */
+export const KINDS=['战盾','长弓','利刃','法杖','乐器']
+const wields={1:0,11:0,2:1,9:1,3:2,12:2,4:3,5:3,6:3,8:3,13:3,7:4,10:4}
+export const kindOf=hero=>KINDS[wields[hero]??2]
+/** What a piece is, in a word: armor class, weapon family or slot. */
+export const typeOf=t=>t.armor||t.kind||SLOTS[t.slot]
+/** Item levels. A hero meets a new one every three to five levels. */
+export const TIERS=[1,4,8,12,15,20,25,30,35,40,45,50,55,60]
 export const itemTier=lv=>TIERS.findLast(n=>n<=lv)??1
+// One name per item level and build (first row / second row), then the word
+// for the piece. Weapons change their word at levels 15 and 40.
+const w=s=>s.split(' ')
 const patterns={
- 重甲:[['锻铁','守城','狮心','龙骸'],['盔','重甲','铁手','战靴']],
- 皮甲:[['猎风','渡鸦','赤狼','夜刃'],['兜帽','皮甲','护腕','短靴']],
- 布甲:[['初星','流萤','月织','天穹'],['发冠','法袍','袖套','云履']]
+ 重甲:[w('锻铁 铁卫 守城 磐石 狮心 龙骸 玄钢 镇海 烈阳 千嶂 雷狱 不朽 天阙 传世'),
+      w('粗铁 戍边 铜墙 破阵 虎贲 炎铸 寒铁 苍鳞 血誓 崩岳 裂霄 永夜 诸天 终焉'),w('盔 重甲 铁手 战靴')],
+ 皮甲:[w('猎风 游侠 渡鸦 追影 赤狼 夜刃 疾风 银狐 翎羽 幻豹 惊雷 逐日 踏星 无痕'),
+      w('山行 林语 灰隼 伏击 荆棘 血牙 沙行 霜爪 蛇鳞 猎龙 破空 掠影 星痕 弑神'),w('兜帽 皮甲 护腕 短靴')],
+ 布甲:[w('初星 学徒 流萤 云纹 月织 天穹 霜羽 幻海 琉璃 星河 天音 曜日 太虚 归墟'),
+      w('素麻 晨露 青岚 风吟 潮音 落霞 冰绡 紫电 灵犀 梦华 玄光 九霄 无相 万象'),w('发冠 法袍 袖套 云履')]
 }
-const shared={
- 0:['青铜短刃','风铃长锋','坠星之刃','破晓圣锋'],
- 5:['旅人坠','银湾项链','潮汐之心','曙光圣链'],
- 6:['黄铜指环','雾林戒','镜湖指环','黑日之戒']
+const blades=[w('青铜 新兵 风铃 碧涛 坠星 破晓 寒芒 沧澜 赤焰 惊鸿 雷鸣 龙吟 星陨 开天'),
+             w('生铁 旅人 潮生 霜语 月蚀 裂空 流火 深渊 幽冥 苍穹 御风 斩月 灭世 混元')]
+const forms={战盾:w('木盾 战盾 圣盾'),长弓:w('短弓 长弓 神弓'),利刃:w('短刃 战刃 狂刃'),法杖:w('木杖 法杖 圣杖'),乐器:w('短笛 竖琴 天琴')}
+const jewels={
+ 5:[w('旅人坠 珊瑚坠 银湾项链 听潮坠 潮汐之心 曙光圣链 霜泪坠 沧海明珠 赤霞链 千山佩 雷音坠 龙魂链 星穹之心 永恒之心'),
+    w('麻绳符 猎牙坠 荆棘链 鹰眼坠 狼王牙 暗月链 风暴之眼 深渊之瞳 血玉坠 破军链 裂空坠 屠龙坠 天罚之证 终焉之瞳')],
+ 6:[w('黄铜指环 海贝戒 雾林戒 琥珀戒 镜湖指环 黑日之戒 寒霜戒 蓝潮戒 赤金戒 山魂戒 奔雷戒 龙鳞戒 星环 万古指环'),
+    w('铁线环 骨戒 藤蔓戒 双蛇戒 月牙戒 蚀心戒 流沙戒 海妖之戒 焰心戒 碎岳戒 闪电环 龙牙戒 陨星戒 无尽之戒')]
 }
-export function patternName(slot,lv,armor){
- const i=TIERS.indexOf(itemTier(lv))
- if(!armored(slot))return shared[slot][i]
- if(!patterns[armor])return SLOTS[slot]
- const [names,parts]=patterns[armor]
- return names[i]+parts[slot-1]
+// Weapons from before the families existed: any hero may hold them.
+const plain={1:'青铜短刃',8:'风铃长锋',15:'坠星之刃',20:'破晓圣锋'}
+export function patternName(slot,lv,type,alt=0){
+ const tier=itemTier(lv),i=TIERS.indexOf(tier)
+ if(slot===0)return forms[type]?blades[alt?1:0][i]+forms[type][tier<15?0:tier<40?1:2]:plain[tier]||'旧制长锋'
+ if(jewels[slot])return jewels[slot][alt?1:0][i]
+ if(!patterns[type])return SLOTS[slot]
+ return patterns[type][alt?1:0][i]+patterns[type][2][slot-1]
 }
 // Old items keep the original rolls. Untyped warehouse pieces bind on withdrawal.
 export function fitLegacy(t,hero){
@@ -110,17 +173,22 @@ export function fitLegacy(t,hero){
 }
 export function wearError(hero,lv,t){
  if(t.armor&&t.armor!==armorOf(hero))return '仅可穿'+armorOf(hero)
+ if(t.kind&&t.kind!==kindOf(hero))return '仅可用'+kindOf(hero)
  if(lv<(t.required||1))return '需 '+t.required+' 级'
  return ''
 }
 
-export const grade=lv=>.35+.65*clamp(lv,1,MAX_ITEM_LEVEL)/MAX_ITEM_LEVEL
+/** Size of a line against level 20, and straight on beyond it: a level 60
+ * piece has 2.3 times the strength of a level 20 one. Percentages have caps,
+ * so past level 20 they only creep up, by a quarter at level 60. */
+export const grade=lv=>.35+.65*clamp(lv,1,LEVEL_MAX)/20
+const lineGrade=(k,lv)=>STATS[k][2]&&lv>20?1+.25*(clamp(lv,20,LEVEL_MAX)-20)/(LEVEL_MAX-20):grade(lv)
 const round=(k,v)=>k.startsWith('sk')?1:STATS[k][2]?Math.max(.1,Math.round(v*10)/10):Math.max(1,Math.round(v))
 function roll(k,slot,rank,lv,rng,fixedAt=-1){
  let base=STATS[k][1]
  if(fixedAt===0&&slot===0&&(k==='str'||k==='int'))base*=1.6
  if(fixedAt===0&&slot===2&&k==='hp')base*=1.5
- return round(k,base*grade(lv)*COEF[rank]*(.75+.25*rng()))
+ return round(k,base*lineGrade(k,lv)*COEF[rank]*(.75+.25*rng()))
 }
 const pickSkill=rng=>'sk'+Math.floor(4*rng())
 const resolve=(k,rng)=>k===MAIN?(rng()<.5?'str':'int'):k==='sk'?pickSkill(rng):k
@@ -133,12 +201,15 @@ function extras(rank,slot,lv,rng){
  }
  return out
 }
-/** A new item without uid or page. set: -1 for none, else 0 or 1. */
+/** A new item without uid or page. set: -1 for none, else an index of SETS.
+ * With a hero it is made for that hero's armor, weapon and main stat. */
 export function makeItem(rank,slot,lv,rng=Math.random,set=-1,hero=0){
  rank=clamp(rank|0,0,4);lv=itemTier(lv)
  const armor=armored(slot)?(hero?armorOf(hero):ARMOR[Math.floor(rng()*3)]):null
  if(set>=0)rank=4
- const fx=FIXED_LINES[slot].slice(0,FIXED[rank]).map((k,i)=>{
+ const kind=slot===0?hero?kindOf(hero):KINDS[Math.floor(rng()*KINDS.length)]:null
+ const alt=set>=0?SETS[set].alt:rng()<.5?0:1
+ const fx=(alt?OTHER_LINES:FIXED_LINES)[slot].slice(0,FIXED[rank]).map((k,i)=>{
   if(k===MAIN&&(set>=0||hero))k=set>=0?SETS[set].stat:mainStat(hero)
   k=resolve(k,rng)
   let value=roll(k,slot,rank,lv,rng,i)
@@ -148,11 +219,27 @@ export function makeItem(rank,slot,lv,rng=Math.random,set=-1,hero=0){
   }
   return [k,value]
  })
- return {rank,slot,lv,required:lv,armor,set,fx,ex:extras(rank,slot,lv,rng),lock:false}
+ const t={rank,slot,lv,required:lv,armor,set,alt,fx,ex:extras(rank,slot,lv,rng),lock:false}
+ if(kind)t.kind=kind
+ if(rank===4&&set<0)t.power=pickPower(slot,hero,rng)
+ return t
 }
-export const rerollExtras=(t,rng=Math.random)=>{t.ex=extras(t.rank,t.slot,t.lv,rng)}
-export const itemName=t=>!t?'空位':t.set>=0?SETS[t.set].pieces[t.slot][0]:patternName(t.slot,t.lv,t.armor)
-export const itemIcon=t=>t?.set>=0?SETS[t.set].pieces[t.slot][1]:ICONS[t?.slot??0]
+/** Orange pieces from before powers existed gain one on their first reroll. */
+export const awaits=t=>t?.rank===4&&t.set<0&&!t.power
+export function rerollExtras(t,rng=Math.random,hero=0){
+ t.ex=extras(t.rank,t.slot,t.lv,rng)
+ if(awaits(t))t.power=pickPower(t.slot,hero,rng)
+}
+export function itemName(t){
+ if(!t)return '空位'
+ if(t.set>=0)return t.kind?SETS[t.set].name+forms[t.kind][1]:SETS[t.set].pieces[t.slot][0]
+ return (t.power?POWERS[t.power].name+'·':'')+patternName(t.slot,t.lv,t.armor||t.kind,t.alt)
+}
+/** Weapon families without a picture of their own borrow the sword. */
+const KIND_ICONS={战盾:'g06',法杖:'g21'},POWER_ICONS={GB01:'g11',GB06:'g07',GA01:'g01',GB02:'g08',GA05:'g05',GA03:'g03',GA04:'g04',GB04:'g10'}
+export const itemIcon=t=>!t?ICONS[0]:t.set>=0?t.kind&&KIND_ICONS[t.kind]||SETS[t.set].pieces[t.slot][1]:POWER_ICONS[t.power]||KIND_ICONS[t.kind]||(t.slot===5&&t.alt?'g07':t.slot===6&&t.alt?'g11':ICONS[t.slot])
+/** What a legendary piece does beyond its numbers, or how to wake it. */
+export const powerText=t=>t?.power?'特效「'+POWERS[t.power].name+'」'+POWERS[t.power].text:awaits(t)?'旧版传说装备：洗炼一次可获得传说特效。':''
 export const statText=(k,v,keys=null)=>{
  if(k.startsWith('sk')){const i=+k[2];return (keys?(i===3?'终极 ':'')+keys[i]:STATS[k][0].replace(' 号','键'))+' 技能 +'+v+' 级'}
  return STATS[k][0]+' +'+v+(STATS[k][2]?'%':'')
@@ -181,11 +268,12 @@ export function sumGear(hero,lv,list,up){
  const h=heroes[hero-1],main=mainStat(hero)
  const base={str:0,int:0,power:40+3*lv,atk:40+3*lv,mag:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0}
  const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
- const skill=[0,0,0,0],sets=[0,0]
+ const skill=[0,0,0,0],sets=SETS.map(()=>0),powers=[]
  for(const [s,t] of list.entries()){
   if(!t||wearError(hero,lv,t))continue
   const m=1+(up[s]||0)*UP_STEP
   if(t.set>=0)sets[t.set]++
+  if(t.power&&!powers.includes(t.power))powers.push(t.power)
   for(const [k,v] of [...t.fx,...t.ex]){
    if(k.startsWith('sk'))skill[+k[2]]+=v
    else add[k]+=v*m
@@ -193,12 +281,15 @@ export function sumGear(hero,lv,list,up){
  }
  // Strength makes attack power and armor, intelligence spell power and
  // magic resistance. A class's skills use one of the two powers.
- const boost=stat=>SETS.some((s,i)=>sets[i]>=2&&s.stat===stat)?1.08:1
+ const pairs=SETS.filter((s,i)=>sets[i]>=2)
+ const boost=stat=>1+pairs.reduce((n,s)=>n+(s.stat===stat&&s.main||0),0)
+ for(const s of pairs)for(const [k,v] of Object.entries(s.bonus||{}))add[k]+=v
+ add.hp+=pairs.reduce((n,s)=>n+(s.life||0),0)*(base.hp+add.hp)
  add.atk=add.str*boost('str');add.mag=add.int*boost('int')
  add.arm+=STR_ARM*add.str;add.res+=INT_RES*add.int
  add.power=main==='str'?add.atk:add.mag
  const total=k=>base[k]+add[k]
- const gear=SETS.filter((s,i)=>sets[i]>=4).map(s=>s.key)
+ const gear=[...new Set([...SETS.filter((s,i)=>sets[i]>=4).map(s=>s.key),...powers])]
  return {
   lv,main,base,add,skill,sets,gear,reach:h.reach,
   power:base.power+add.power,atk:base.atk+add.atk,mag:base.mag+add.mag,hp:Math.round(total('hp')),str:Math.round(add.str),int:Math.round(add.int),
@@ -209,11 +300,11 @@ export function sumGear(hero,lv,list,up){
  }
 }
 /** Share of damage armor or resistance removes against a foe of level L. */
-export const mitigation=(r,L)=>r/(r+20+15*clamp(L||1,1,30))
+export const mitigation=(r,L)=>r/(r+20+15*clamp(L||1,1,LEVEL_MAX))
 /** Base hit a foe of level L deals at ratio 1, before defense. Tuned so an
  * average hero in level-appropriate gear loses the same share of health as
  * under the old percentage rule. */
-export const foeHit=L=>1.25*(950*(.6+.02*clamp(L,1,30))+250*grade(L))
+export const foeHit=L=>1.25*(950*(.6+.02*clamp(L,1,LEVEL_MAX))+250*grade(Math.min(L,LEVEL_CAP)))
 
 /** Rough worth of an item for this hero, used to flag upgrades. */
 const WEIGHT={crit:2.5,cdmg:.8,hp:.12,arm:.25,res:.2,dodge:2,haste:2,speed:1,heal:.4,ten:.8,leech:4,regen:.8,boss:1.5,brk:.6,roll:.8,str:0,int:0}
@@ -224,21 +315,23 @@ export function worth(hero,t,up=0){
  const side=k=>k==='str'?STR_ARM*WEIGHT.arm:INT_RES*WEIGHT.res
  for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?8:(k===main?1.6+side(k):k==='str'||k==='int'?side(k):WEIGHT[k]??0)*v*m
  if(t.set>=0&&SETS[t.set].stat===main)n+=10
+ if(t.power)n+=!POWERS[t.power].heroes||POWERS[t.power].heroes.includes(hero)?10:2
  return n
 }
 
 /** Gear score: how big the numbers on a piece are, whoever wears it. Each
  * line counts 100 for the standard roll of its stat on a level 20 blue piece,
  * so a strength line and a crit line of the same tier are worth the same.
- * Skill-level lines count like a strong line of the item's tier, set pieces
- * get 10% more, and enhancement scales every line. A high score does not
+ * Skill-level lines and legendary powers count like a strong line of the
+ * item's tier, set pieces get 10% more, and enhancement scales every line. A high score does not
  * mean the piece suits a class: an intelligence staff scores the same on a
  * warrior. */
 export function gearScore(t,up=0){
  if(!t)return 0
  const m=1+up*UP_STEP,tier=grade(t.lv)*COEF[t.rank]
  let n=0
- for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?120*tier*v:STATS[k]?100*v*m/STATS[k][1]:0
+ for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?120*tier*v:STATS[k]?100*v*m/STATS[k][1]*grade(t.lv)/lineGrade(k,t.lv):0
+ if(t.power)n+=100*tier
  return Math.round(n*(t.set>=0?1.1:1))
 }
 /** A character's score: every worn piece with its slot's enhancement. */
@@ -263,8 +356,8 @@ const pct=n=>(Math.round(n*1000)/10)+'%'
 export function dropInfo(i,party){
  const t=party?DROPS.raid:DROPS.solo,s=SET_SLOT[i]
  return [
-  '尾王主掉落：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4]),
-  '套装'+SLOTS[s]+'「'+SETS[0].pieces[s][0]+'」或「'+SETS[1].pieces[s][0]+'」：'+pct(SET_CHANCE[i]),
+  '尾王主掉落：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4])+'（必带特效）',
+  '套装'+SLOTS[s]+'：'+pct(SET_CHANCE[i])+'，从适合本职业的两套里出一件',
   '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
   '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
   '强化石：精英 '+pct(DROPS.elite.forge)+'，小首领 '+pct(DROPS.chief.forge)+'，尾王 '+pct(t.forge)+' 掉 '+t.amount+' 颗',

@@ -262,7 +262,7 @@ export class Door {
   this.exportObject(this.actor.data)
   this.ui.notice('已请求下载存档 · 更换浏览器前请保存文件')
  }
- exportObject(p){download(p,'龙哥英雄传-'+p.name+'-'+heroes[p.hero-1].name+'-'+isoDate()+'.json')}
+ exportObject(p){download(p,'龙哥传说-'+p.name+'-'+heroes[p.hero-1].name+'-'+isoDate()+'.json')}
  manage(){
   const v=this.vault,list=v.heroes.map((p,i)=>p&&{p,i}).filter(Boolean)
   this.dialog('本地存档','<p>单机角色自动保存在当前浏览器。换浏览器或清理网站数据前，请逐个导出角色。</p><div class="rows" id="exports"></div>'+

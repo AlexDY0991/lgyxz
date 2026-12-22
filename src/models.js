@@ -926,6 +926,19 @@ function makeFoe(type){
 const TAU=2*Math.PI
 const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
+/** The light of a fully forged hero: the outline glows and a band of light
+ * climbs the body. xyz is the colour, w the strength (0 costs nothing). */
+function lit(shader,light){
+ shader.uniforms.aura=light.aura;shader.uniforms.auraTime=light.time
+ shader.fragmentShader='uniform vec4 aura;uniform float auraTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+  if(aura.w>0.){
+   vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+   float rim=pow(1.-abs(dot(normal,eye)),3.1);
+   float band=pow(.5+.5*sin(vViewPosition.y*3.6+auraTime*2.1),14.);
+   gl_FragColor.rgb+=aura.rgb*aura.w*(rim*(1.05+.25*sin(auraTime*2.6))+band*.3);
+  }`)
+}
+const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
 export function makeActor(type){
  const isHuman=typeof type==='number',quad=['hound','wolf','stag','elk','wyrm'].includes(type)
@@ -944,7 +957,8 @@ export function makeActor(type){
  const {geo,template,body}=prototypes.get(key)
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
- const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=mat.onBeforeCompile
+ const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0}}:null
+ const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=light?shader=>{mat.onBeforeCompile(shader);lit(shader,light)}:mat.onBeforeCompile
  const props=new T.SkinnedMesh(geo,bodyMat)
  props.add(root);root.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(skel)
@@ -957,6 +971,7 @@ export function makeActor(type){
   skinMat.onBeforeCompile=shader=>{
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
     '#include <skinning_vertex>\ntransformed.y=max(.002,transformed.y);')
+   if(light)lit(shader,light)
   }
   mesh=new T.SkinnedMesh(body,skinMat)
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
@@ -966,6 +981,8 @@ export function makeActor(type){
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  let cloth=isHuman&&!body?cape(type,ch):null
+ const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()
+ if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light)}}
  const clips=isHuman?motion(all,type,h0):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0
@@ -1063,7 +1080,7 @@ export function makeActor(type){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,setScale(x){altScale=x},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

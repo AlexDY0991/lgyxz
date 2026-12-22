@@ -1,5 +1,5 @@
 import { Grid } from './nav.js'
-import { areas, dungeons } from './core.js'
+import { areas, dungeons, LEVEL_CAP } from './core.js'
 import field from './maps/field.json' with { type: 'json' }
 export const routes={P0:[8],P1:[1],P2:[5,18,19],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
 export const levels={P0:1,P1:1,P2:11,S1:8,S2:15,M1:20,M2:20}
@@ -292,7 +292,7 @@ export function addLayers(base,depth=3,step=4){
    subtitle:d===2?'暮色漫过来，熟悉的路上换了一批更凶的东西。':'天彻底黑了。这里的怪物只在长夜里出没。',
    packs:z.packs.map(g=>({...g,enemies:g.enemies.map(k=>sub[k]||k)})),packLevels:null,next:undefined}
   // Each layer is step levels harder, but never more than 4 above the cap.
-  const top=20+4,up=v=>Math.min(top,v+step*(d-1))
+  const top=LEVEL_CAP+4,up=v=>Math.min(top,v+step*(d-1))
   bands[id]=[up(bands[base][0]),up(bands[base][1])]
   // A hand-placed map keeps its layout of levels, raised by the same step.
   if(z.packLevels)zones[id].packLevels=Object.fromEntries(Object.entries(packLevels(z)).map(([k,v])=>[k,up(v)]))

@@ -88,16 +88,16 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
   emblem(g,x,y-104,.881,.91)
-  this.paintedTitle('龙哥英雄传',x,y,clamp(w*.056,70,87))
+  this.paintedTitle('龙哥传说',x,y,clamp(w*.064,80,99))
   const v=y+76
   for(let d of [-1,1]){
    g.save();g.translate(x,v);g.scale(d,1)
-   line(g,[73,0,198,0],horiz(g,70,129,'#ebc284','#cc9d68a2','#dcba7300'),1)
-   lozenge(g,71,0,3.6,'#ebd397','#7e552f')
-   poly(g,[84,0,111,-2.1,147,0,111,.91],'#d8b67ab3')
+   line(g,[131,0,246,0],horiz(g,128,119,'#ebc284','#cc9d68a2','#dcba7300'),1)
+   lozenge(g,129,0,3.6,'#ebd397','#7e552f')
+   poly(g,[142,0,169,-2.1,205,0,169,.91],'#d8b67ab3')
    g.restore()
   }
-  this.text('第十三响',x+5,v,20,'#e0c697','center',serif,600,10,164,true)
+  this.text('LEGENDS OF LONGGE',x+2,v,16.5,'#e0c697','center',latin,600,3.4,230,true)
   if(this.app.mobile&&this.app.modal)return
   let p=y+Math.min(193,h*.227)
   const app=this.app
@@ -259,8 +259,8 @@ export class Atlas extends Base {
   this.image(this.media.items[art]?.naturalWidth?art:'land15',0,0,w,h)
   this.rect(0,0,w,h,vert(g,0,h,'#05080d96','#08090d65','#07090ef9'))
   const x=w*.5,y=h*.71
-  this.center(z?.place||'龙哥英雄传',x,y-54,16,gold,5)
-  this.center(z?.name||'第十三响',x,y,42,ivory,7)
+  this.center(z?.place||'Legends of Longge',x,y-54,16,gold,5)
+  this.center(z?.name||'龙哥传说',x,y,42,ivory,7)
   this.center(this.loadNote||z?.subtitle||'钟声从海底传来。',x,y+57,this.loadNote?22:18,this.loadNote?ivory:antique,1.5)
   const pct=clamp(this.loadPercent||0,0,100),length=Math.min(570,w*.53)
   const left=x-length/2,top=Math.min(y+114,h-68),end=left+length*pct/100

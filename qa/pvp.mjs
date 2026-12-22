@@ -25,6 +25,8 @@ const spar=(...heroes)=>{
  const all=world(...heroes),[w,a,b]=all
  all.slice(1).forEach((p,i)=>place(p,400+i*30,360))
  ask(w,a,b);assert.ok(a.duel&&a.duel===b.duel);run(w,3.2);assert.equal(a.duel.phase,'fight')
+ // Gear can restore its own wearer; without it, any change comes from somebody else.
+ for(const p of all.slice(1))p.stat.regen=0
  return all
 }
 

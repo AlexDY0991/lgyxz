@@ -10,8 +10,8 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,sizeOf} from '../core.js'
-import {dropInfo,armorOf,armored,itemTier} from '../gear.js'
-import {remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
+import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,explored} from '../world.js'
 
 const regionalList=['P0','P1','P2','S1','S2','M1','M2']
@@ -327,7 +327,7 @@ export class Panels extends RankBoard(Sheets) {
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
   this.heading('精良（蓝）',x+38,y+349,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
   for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
-   const xx=x+38+i*132,yy=y+(tier?387:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,armor:armored(i)?armorOf(p.hero):null}
+   const xx=x+38+i*132,yy=y+(tier?387:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
    const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
    this.artIcon(gearIcon(t),xx,yy,48,rarity[rank])
    this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
@@ -337,7 +337,7 @@ export class Panels extends RankBoard(Sheets) {
   const med=remedy(lv),missing=MAX_POTIONS-p.potions
   this.heading('血药补给',x+38,y+517,w-76,'随身携带   '+p.potions+' / '+MAX_POTIONS)
   this.artIcon('potion',x+38,y+552,48,danger)
-  this.text(med.name+'  ·  '+itemTier(lv)+' 级',x+100,y+564,17,ivory)
+  this.text(med.name+'  ·  '+remedyTier(lv)+' 级',x+100,y+564,17,ivory)
   this.text('恢复 '+med.percent+'% 最大生命    冷却 '+POTION_CD+' 秒',x+100,y+590,14,antique)
   this.button('stock','购买 1 瓶   '+med.gold+' 金',x+565,y+552,180,48,()=>this.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
   this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+552,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
@@ -394,7 +394,7 @@ export class Panels extends RankBoard(Sheets) {
    this.para('橙红色预告在结算前可以躲开。青色读条可被打断。青绿色区域通常提供保护。',a,y+590,696,15.1,pale,24)
    this.button('tune','游戏设置',x+w-228,y+575,188,43,()=>this.open('settings'),true)
   }else if(t===2){
-   this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–20 级')
+   this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–'+MAX_LEVEL+' 级')
    const goals=['钟鸣原野','原野三铃','棘冠兽穴','坠星海崖','倒影书库','坠星海崖','云冠港']
    const text=questLines
    for(let [j,q] of mainQuest.entries()){
@@ -434,9 +434,9 @@ export class Panels extends RankBoard(Sheets) {
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    for(const [j,[k,s]] of answers.entries()){
-    let yy=y+189+j*70
-    this.text(k,a,yy,19.2,gold,'left',serif,600,1.24)
-    this.para(s,a+155,yy,785,16,pale,26,ui,3)
+    const xx=a+j%2*486,yy=y+172+(j>>1)*115
+    this.text(k,xx,yy,17.6,gold,'left',serif,600,1.24)
+    this.para(s,xx,yy+25,458,13.8,pale,19.5,ui,4)
    }
    this.text('本地演练不产生掉落，不计入保底。',x+w-40,y+601,14.5,dim,'right')
   }else{

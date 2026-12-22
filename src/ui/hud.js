@@ -4,7 +4,7 @@ import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,sizeOf} from '../core.js'
-import {remedy,POTION_CD,MAX_POTIONS,level,required,gearName,rarity} from '../loot.js'
+import {MAX_LEVEL,remedy,POTION_CD,MAX_POTIONS,level,required,gearName,rarity} from '../loot.js'
 import {zones,nav,regions,routes} from '../world.js'
 
 const chart=new Map()
@@ -92,13 +92,13 @@ export class HUD extends Atlas {
    title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.job+' · '+h.role+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
   const x0=155,y0=b-54,k=46
   const width=6*52+21
-  const strip=y0-11,exp=lv<20?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
+  const strip=y0-11,exp=lv<MAX_LEVEL?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
   this.text(me.name,x0+1,y0-24,15.8,ivory,'left',serif,600,1.7,100,true)
   const nameW=me.name.length*17+1
   this.text('·  '+h.role,x0+nameW+6,y0-24,12.5,antique,'left',ui,400,.34,120,true)
   this.rect(x0,strip,width-4,2.5,'#100d0e')
   this.rect(x0,strip,(width-4)*exp,1.62,horiz(g,x0,width,'#bb8441','#f8d18c','#ad7c49'))
-  if(lv<20)star(g,x0+(width-4)*exp,strip,3.7,'#ffedb2')
+  if(lv<MAX_LEVEL)star(g,x0+(width-4)*exp,strip,3.7,'#ffedb2')
   const pass=readout(f)
   if(pass)this.text(pass,x0+width-6,y0-24,13.1,jade,'right',ui,400,.3,157,true)
   const extrasInfo=extras[zones[f.zone].region]

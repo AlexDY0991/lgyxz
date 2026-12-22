@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 龙哥英雄传 · 一键部署（Ubuntu 22.04/24.04）
+# 龙哥传说 · 一键部署（Ubuntu 22.04/24.04）
 #
 # 用法（在服务器上以 root 运行，可重复运行，重复运行即更新）：
 #   curl -fsSL https://raw.githubusercontent.com/AlexDY0991/lgyxz/claude/serene-tesla-x4h1pn/tools/deploy/install.sh | bash
@@ -125,7 +125,7 @@ node build.mjs --fast
 say "6/7 游戏服务"
 cat > /etc/systemd/system/longge.service <<UNIT
 [Unit]
-Description=Longge Heroes game server
+Description=Legends of Longge game server
 After=network.target
 
 [Service]

@@ -3,20 +3,26 @@
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,learned,clamp,dungeons} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE} from './gear.js'
+import {heroes,learned,clamp,dungeons,LEVEL_CAP} from './core.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
- * from 1 to the cap. Raise MAX_LEVEL later; the table extends itself. */
-export const MAX_LEVEL=20
+ * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
+export const MAX_LEVEL=LEVEL_CAP
 export const MAX_POTIONS=3,POTION_CD=25
 const remedies={
  1:{name:'赤露散',percent:20,gold:3},
  8:{name:'赤露饮',percent:25,gold:8},
  15:{name:'赤露丹',percent:30,gold:15},
- 20:{name:'赤露灵髓',percent:35,gold:20}
+ 20:{name:'赤露灵髓',percent:35,gold:20},
+ 30:{name:'碧落散',percent:37,gold:30},
+ 40:{name:'碧落丹',percent:39,gold:42},
+ 50:{name:'九天露',percent:42,gold:56},
+ 60:{name:'九天灵髓',percent:45,gold:72}
 }
-export const remedy=lv=>remedies[itemTier(lv)]
+/** The level a potion is sold from. */
+export const remedyTier=lv=>+Object.keys(remedies).findLast(n=>n<=lv)||1
+export const remedy=lv=>remedies[remedyTier(lv)]
 /** Experience for one ordinary kill of a level L foe. Elites give five. */
 export const killXp=L=>10+4*L
 /** Minutes of hunting a level n hero should need to reach n+1. */
@@ -30,7 +36,7 @@ export const level=p=>{let n=1;while(n<MAX_LEVEL&&p.xp>=ladder[n+1])n++;return n
 /** Saves from before the hunting curve keep their level and progress. */
 export function migrateXp(xp){
  const old=n=>50*n*(n-1),lv=Math.min(20,Math.floor((1+Math.sqrt(1+.08*xp))*.5))
- if(lv>=20)return cap
+ if(lv>=20)return required(20)
  const part=(xp-old(lv))/(old(lv+1)-old(lv))
  return Math.round(required(lv)+clamp(part,0,.999)*levelNeed(lv))
 }
@@ -49,12 +55,18 @@ export const worn=(p,s)=>findItem(p,p.equip[s])
 export const gearName=itemName
 export const gearLine=t=>t?itemName(t)+' · '+t.lv+' 级':'空位'
 export const gearIcon=itemIcon
+/** Forging all seven slots lights up the hero: ice at +10, golden fire at
+ * +15. Everybody on the map sees it; it changes no number. */
+export const AURA=[null,{at:10,name:'冰辉',c:'#7fd8ff'},{at:15,name:'金焰',c:'#ffb347'}]
+export const lowest=p=>p.equip.every(Boolean)?Math.min(...p.up):0
+export const aura=p=>{const n=lowest(p);return n>=AURA[2].at?2:n>=AURA[1].at?1:0}
+export const auraLine=p=>['全身 +10 点亮冰辉，+15 点亮金焰 · 现在最低 +'+lowest(p),'冰辉已点亮 · 全身 +15 换成金焰 · 现在最低 +'+lowest(p),'金焰已点亮'][aura(p)]
 export const slots=p=>p.equip.map((uid,i)=>worn(p,i))
 export const itemLevel=t=>t.lv
 export {MAX_UP,UP_STEP,upCost,salvageDust}
 /** Vendor price of a green (tier 0) or blue (tier 1) piece at level lv. */
 export function price(tier,lv){
- const n=itemTier(lv)
+ const n=itemTier(lv)===4?2:itemTier(lv) // a first purchase stays cheap
  return tier?[80+30*n,4+Math.floor(n/2)]:[20+10*n,0]
 }
 /** Whether t would be an improvement over what is worn in its slot. */
@@ -319,7 +331,8 @@ export function gearAction(p,c,rng=Math.random){
   if(!spend(p,g,d))return '金币或星尘不足'
   p.forgeStone-=stones
   if(chance<100&&rng()*100>=chance)return '强化失败 · '+slotNames[i]+' +'+p.up[i]+' · 材料已消耗'
-  p.up[i]++;tally(p,'ups');result='强化成功 · '+slotNames[i]+' +'+p.up[i];break
+  const was=aura(p)
+  p.up[i]++;tally(p,'ups');result='强化成功 · '+slotNames[i]+' +'+p.up[i]+(aura(p)>was?' · 全身 +'+AURA[aura(p)].at+'，点亮'+AURA[aura(p)].name:'');break
  }
  case 'skillUp':{
   if(!valid||i<0||i>3)return
@@ -339,7 +352,7 @@ export function gearAction(p,c,rng=Math.random){
   const n=REROLL_STONES[t.rank],g=rerollGold(t)
   if(p.stone<n)return '需要 '+n+' 颗洗炼石，打怪掉落'
   if(!spend(p,g,0))return '需要 '+g+' 金'
-  p.stone-=n;rerollExtras(t);result='洗炼完成 · '+gearName(t);break
+  p.stone-=n;{const fresh=awaits(t);rerollExtras(t,rng,p.hero);result='洗炼完成 · '+gearName(t)+(fresh?' · 获得传说特效':'')}break
  }
  case 'dye':
   if(!valid||i<0||i>3)return
@@ -374,6 +387,7 @@ export function gearAction(p,c,rng=Math.random){
  touch(p)
  return result
 }
+const pick=(list,rng)=>list[Math.min(list.length-1,Math.floor(rng()*list.length))]
 /** One victory: the final boss always gives a purple or orange piece,
  * a separate roll may add this dungeon's set piece, plus reroll stones. */
 export function settle(p,i,rng=Math.random,seconds=0){
@@ -388,7 +402,7 @@ export function settle(p,i,rng=Math.random,seconds=0){
  if(seconds&&(!best||seconds<best))p.best[d.id]=Math.ceil(seconds)
  const ilv=Math.max(lv,floor)
  const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,p.hero)
- const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,rng()<.5?0:1,p.hero):null
+ const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,pick(setsFor(p.hero),rng),p.hero):null
  const forgeStone=rng()<table.forge?table.amount:0
  const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,seconds:Math.round(seconds),high:true}
  record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))

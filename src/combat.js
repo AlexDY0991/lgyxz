@@ -167,11 +167,13 @@ export class Combat {
  }
  heal(owner,p,n,quiet=false){
   if(!live(p)||this.parted(owner,p))return 0
+  const weak=p.hp<p.mhp*.6
   const total=n*(1+(owner?.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount
   if(amount>=1&&!quiet){
    this.fx('number',p,{text:'+'+Math.round(amount),c:mint,who:p.id,style:'life'})
    this.fx('heal',p,{who:p.id,c:mint})
+   if(weak&&p.player&&has(owner,'SB02')&&ready(owner,'SB02',this.t)){cd(owner,'SB02',this.t,6);this.guard(owner,p,p.mhp*.06,4,mint)}
    if(has(owner,'GB06')&&ready(owner,'GB06',this.t)){
     const b=closest(this.foes(owner),p,8*U)
     if(b){cd(owner,'GB06',this.t,4);this.fx('beam',p,{to:at(b),c:moon});this.hit(owner,b,.65)}
@@ -246,7 +248,9 @@ export class Combat {
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)
+  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)
+  // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
+  if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   if(v.player){
    amount=this.hurt(v,p,0,{blow:amount*TUNE.pvp*this.world.duels.edge(p),physical:p.stat.main==='str'})
    if(!amount)return
@@ -380,6 +384,7 @@ export class Combat {
   else if(p.hp/p.mhp<.35&&has(p,'GB02')&&ready(p,'GB02',time)){
    this.guard(p,p,p.mhp*.16,4);cd(p,'GB02',time,40)
   }
+  if(!props.dot&&!p.dead&&!(p.shield>0)&&has(p,'SA02')&&ready(p,'SA02',time)){cd(p,'SA02',time,10);this.guard(p,p,p.mhp*.08,5,'#d9b27a')}
   return whole
  }
 
@@ -540,6 +545,7 @@ export class Combat {
   const duration=data.cd*(1-stat.haste)*(1-SKILL_CD*rank)
   cd(p,key,t,duration)
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
+  if(ult&&has(p,'SB01'))p.state.zenith=t+8
   if(isDamaging&&target)p.target=target.id
   animate(p,ult?'R':isDamaging?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
