@@ -32,6 +32,7 @@ for(const file of audio)manifest['audio:'+path.parse(file).name]=url('audio/'+fi
 for(const prefix of ['','sprites/']){
  for(const file of prefix?list(prefix,'.webp'):names)manifest[prefix+path.parse(file).name]=url(prefix+file)
 }
+for(const file of list('film','.mp4'))manifest['video:'+path.parse(file).name]=url('film/'+file)
 for(const file of models)manifest['model:'+path.parse(file).name]=url('models/'+file)
 const web=template.replace(/\/public\/(fonts\/(?:cinzel|serif)\.woff2)/g,(_,file)=>url(file))
 const script='globalThis.CHIME_FILES='+JSON.stringify(manifest)+';\n'+client.outputFiles[0].text
@@ -56,7 +57,7 @@ if(!process.argv.includes('--fast')){
  // Only the legacy single-map assets ship in the offline fallback. New streaming
  // tiles use underscore-delimited keys (e.g. land20_0_1) and stay on the server.
  const files={}
- for(const n of audio)files['audio:'+path.parse(n).name]='data:audio/mpeg;base64,'+fs.readFileSync('public/audio/'+n).toString('base64')
+ for(const n of audio.filter(f=>!f.startsWith('film')))files['audio:'+path.parse(n).name]='data:audio/mpeg;base64,'+fs.readFileSync('public/audio/'+n).toString('base64')
  for(const n of names.filter(f=>!/^land\d+_/.test(f)))files[n.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('public/'+n).toString('base64')
  for(const n of models)files['model:'+n.slice(0,-4)]='data:model/gltf-binary;base64,'+fs.readFileSync('public/models/'+n).toString('base64')
  const body='<script>globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>'

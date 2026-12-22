@@ -13,7 +13,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>fetched.push(new URL(r.url()).pathname))
   await page.goto(host.url+'/?qa'+q);await page.waitForFunction(()=>window.qaGame?.ui.areas.some(a=>a.id==='venture'),null,{timeout:20000});return page
  }
- let page=await open('');assert.equal(await page.locator('.cinema').count(),0);assert.ok(!fetched.some(f=>f.includes('/deep')));await page.context().close()
+ let page=await open('');assert.equal(await page.locator('.cinema').count(),0);assert.ok(!fetched.some(f=>f.includes('/deep')||f.includes('/film/')||f.includes('film1')));await page.context().close()
  page=await open('&film');await page.locator('.cinema .begin').waitFor({timeout:30000});await page.locator('.cinema .begin').tap()
  await page.waitForTimeout(3500)
  const lit=await page.evaluate(()=>{const c=document.querySelectorAll('.film-layer')[0],g=c.getContext('webgl2');return [c.width,g.getError()]})
@@ -22,5 +22,10 @@ try{
  await page.waitForFunction(()=>qaGame.film==='skipped');assert.equal(await page.locator('.cinema').count(),0)
  const [x,y]=await page.evaluate(()=>{const v=qaGame.ui,a=v.areas.find(a=>a.id==='venture');return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]})
  await page.touchscreen.tap(x,y);await page.waitForFunction(()=>!document.querySelector('#veil').hidden,null,{timeout:8000})
+ // Every moving shot has its file, served as video, and a painting to fall back on.
+ for(const c of prologue.shots.filter(s=>s.clip)){
+  assert.ok(c.art&&fetched.includes('/public/film/'+c.clip+'.mp4'),c.clip)
+  const r=await fetch(host.url+'/public/film/'+c.clip+'.mp4');assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'video/mp4');assert.ok((await r.arrayBuffer()).byteLength<2.6e6)
+ }
  assert.deepEqual(errors,[]);console.log('PASS prologue: opens, plays, skips, and stays out of the way')
 }finally{await browser.close();await host.close()}

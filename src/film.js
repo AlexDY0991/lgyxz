@@ -116,6 +116,22 @@ const DEFAULT={cam:[.5,.5,1],off:ZERO,mid:[.5,.5],dolly:0,fire:0,water:0,sway:0,
 
 const picture=src=>new Promise((yes,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>yes(i);i.onerror=()=>no(Error(src));i.src=src})
 
+/** A video that follows the film's clock: it runs on its own while in step and
+ * is only moved when it has drifted. Always silent; the score carries sound. */
+const footage=async key=>{
+ const from=globalThis.CHIME_FILES?.['video:'+key];if(!from)return null
+ // Through a blob: Safari refuses plain addresses without byte ranges.
+ const data=await fetch(from).then(r=>r.ok?r.blob():null).catch(()=>null);if(!data)return null
+ const src=URL.createObjectURL(data.type?data:new Blob([data],{type:'video/mp4'}))
+ return new Promise(yes=>{
+ const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=src
+ let ready=false;const give=ok=>{if(ready)return;ready=true;clearTimeout(late);yes(ok?{
+  at(t){if(v.paused&&t<v.duration-.05){v.currentTime=t;v.play().catch(()=>{})}else if(Math.abs(v.currentTime-t)>.35&&!v.seeking&&t<v.duration)v.currentTime=t;return v.readyState>1?v:null},
+  rest(){if(!v.paused)v.pause()},drop(){v.pause();v.removeAttribute('src');v.load();URL.revokeObjectURL(src)}}:null)}
+ const late=setTimeout(()=>give(false),12000)
+ v.oncanplaythrough=()=>give(true);v.onloadeddata=()=>give(true);v.onerror=()=>give(false);v.load()
+})}
+
 export class Film{
  /** `stage` holds the two canvases; `reel` is a script from films/. */
  constructor(stage,reel,W,H,dpr=1){
@@ -143,6 +159,10 @@ export class Film{
   const all=[...new Set(this.reel.shots.flatMap(s=>(s.panels||[s]).map(p=>p.art).filter(Boolean)))];let done=0
   const plate=this.reel.shots.find(s=>s.wall)?.wall;if(plate)this.wall=this.upload(await picture(link(plate)),true)
   await document.fonts?.load('600 40px LonggeSerif','第').catch(()=>{})
+  // Moving shots are short videos; if one will not load, its painting plays.
+  this.clips=new Map()
+  await Promise.all(this.reel.shots.filter(s=>s.clip).map(async s=>{const c=await (this.reel.frames||footage)(s.clip);if(c)this.clips.set(s.clip,c)}))
+  if(this.closed)return this.dropClips()
   await Promise.all(all.map(async key=>{
    const [art,deep]=await Promise.all([picture(link(key)),picture(link('deep'+key))]);if(this.closed)return
    this.tex.set(key,{art:this.upload(art,true),deep:this.upload(deep),ratio:art.width/art.height});progress?.(++done/all.length)
@@ -185,6 +205,7 @@ export class Film{
   const shake=[jolt*sin(t*71)*.6,jolt*sin(t*83+1)]
   for(const s of this.reel.shots){
    const u=t-s.at;if(u<0||u>s.len)continue
+   if(this.clips?.has(s.clip))continue
    const k=(s.ease||smooth)(u/s.len),a=px(s.fade?u/s.fade:1)
    for(const p of s.panels||[s]){
     const w=u-(p.wait||0);if(w<0)continue
@@ -193,7 +214,17 @@ export class Film{
    }
   }
   g.setTransform(this.k,0,0,this.k,0,0);g.clearRect(0,0,W,H)
-  for(const s of this.reel.shots){const u=t-s.at;if(u>=0&&u<=s.len)s.over?.(g,u,this,s)}
+  for(const s of this.reel.shots){
+   const u=t-s.at,c=this.clips?.get(s.clip),on=u>=0&&u<=s.len
+   if(c&&!on)c.rest?.()
+   if(!on)continue
+   const v=c?.at((s.from||0)+u)
+   if(v){
+    const w=v.videoWidth||v.width,h=v.videoHeight||v.height,z=Math.max(W/w,H/h)*(1.012+(s.push||0)*u/s.len),y=s.shift||0
+    g.globalAlpha=px(s.fade?u/s.fade:1);g.drawImage(v,(W-w*z)/2+shake[0]*W,(H-h*z)*(.5+y)+shake[1]*H,w*z,h*z);g.globalAlpha=1
+   }
+   if(!c||s.both)s.over?.(g,u,this,s)
+  }
   const f=this.reel.flash?.(t),veil=()=>{g.fillStyle=shade(f.c||'#fff3dc',px(f.a));g.fillRect(0,0,W,H)},dark=f?.c==='#000000'
   if(f?.a>0&&!dark)veil()
   this.bars(g,W,H,t)
@@ -205,8 +236,9 @@ export class Film{
   const v=g.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,W*.62);v.addColorStop(0,'#0000');v.addColorStop(1,'#000000a8');g.fillStyle=v;g.fillRect(0,0,W,H)
   const h=H*.072*(this.reel.frame?.(t)??1);g.fillStyle='#000';g.fillRect(0,0,W,h);g.fillRect(0,H-h,W,h)
  }
+ dropClips(){for(const c of this.clips?.values()||[])c.drop?.()}
  close(){
-  this.closed=true;this.canvas.remove();this.over.remove()
+  this.closed=true;this.dropClips();this.canvas.remove();this.over.remove()
   for(const t of this.tex.values()){this.gl.deleteTexture(t.art);this.gl.deleteTexture(t.deep)}
   this.tex.clear();this.gl.getExtension('WEBGL_lose_context')?.loseContext()
  }

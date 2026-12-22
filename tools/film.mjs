@@ -10,22 +10,29 @@ const root=path.resolve(import.meta.dirname,'..'),[,,mode='stills',out='film.jpg
 const code=(await build({stdin:{resolveDir:root+'/src',contents:`
 import {Film} from './film.js';import {prologue} from './films/prologue.js';import {studio} from './films/score.js'
 let film
+const still=src=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src})
+const frames=async key=>{const n=clips[key];if(!n)return null;const cache=new Map();return {at(t){const i=Math.max(0,Math.min(n-1,Math.floor(t*24)));return cache.get(i)},async ready(t){const i=Math.max(0,Math.min(n-1,Math.floor(t*24)));if(!cache.has(i)){if(cache.size>4)cache.clear();cache.set(i,await still('/clip/'+key+'/'+i+'.jpg'))}}}}
 window.length=prologue.length
-window.open_=async(w,h)=>{film=new Film(document.body,{...prologue,capture:true,sharp:1},w,h,1);await film.load()}
-window.frame=(t,q=.9)=>{film.draw(t);const c=document.createElement('canvas');c.width=film.W;c.height=film.H;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,film.W,film.H);g.drawImage(film.over,0,0);return c.toDataURL('image/jpeg',q)}
+window.open_=async(w,h)=>{film=new Film(document.body,{...prologue,capture:true,sharp:1,frames},w,h,1);await film.load()}
+window.frame=async(t,q=.9)=>{for(const s of prologue.shots)if(s.clip&&t>=s.at&&t<=s.at+s.len)await film.clips.get(s.clip)?.ready((s.from||0)+t-s.at);film.draw(t);const c=document.createElement('canvas');c.width=film.W;c.height=film.H;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,film.W,film.H);g.drawImage(film.over,0,0);return c.toDataURL('image/jpeg',q)}
 window.sound=async()=>{
  const c=new OfflineAudioContext(2,Math.ceil(prologue.length*44100),44100),music=await c.decodeAudioData(await (await fetch('/public/audio/'+prologue.music+'.mp3')).arrayBuffer())
- prologue.score(studio(c,c.destination),0,{music});const b=await c.startRendering(),n=b.length,a=new Int16Array(n*2);let top=0
+ const scene=Object.keys(clips).length&&await c.decodeAudioData(await (await fetch('/public/audio/'+prologue.scene+'.mp3')).arrayBuffer())
+ prologue.score(studio(c,c.destination),0,{music,scene});const b=await c.startRendering(),n=b.length,a=new Int16Array(n*2);let top=0
  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++){top=Math.max(top,Math.abs(d[i]));a[i*2+ch]=Math.max(-1,Math.min(1,d[i]*.9))*32767}}
  const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return [btoa(s),top]}
 window.ready=true`},bundle:true,format:'esm',write:false})).outputFiles[0].text
+// Clips are taken apart into frames, so a drawn second is always exact.
+const reelDir=fs.mkdtempSync(path.join(os.tmpdir(),'clips-')),clips={}
+for(const f of fs.existsSync(root+'/public/film')?fs.readdirSync(root+'/public/film'):[]){const k=path.parse(f).name;fs.mkdirSync(reelDir+'/'+k);if(!spawnSync('ffmpeg',['-v','error','-i',root+'/public/film/'+f,'-q:v','2','-start_number','0',reelDir+'/'+k+'/%d.jpg']).status)clips[k]=fs.readdirSync(reelDir+'/'+k).length}
 const types={'.webp':'image/webp','.mp3':'audio/mpeg','.woff2':'font/woff2'}
-const page0='<meta charset=utf-8><style>@font-face{font-family:LonggeSerif;src:url(/public/fonts/serif.woff2);font-weight:600}@font-face{font-family:Cinzel;src:url(/public/fonts/cinzel.woff2);font-weight:600}body{margin:0;background:#000}canvas{position:fixed;left:0;top:0}</style><body><script type=module src=/film.js></script>'
+const page0='<meta charset=utf-8><style>@font-face{font-family:LonggeSerif;src:url(/public/fonts/serif.woff2);font-weight:600}@font-face{font-family:Cinzel;src:url(/public/fonts/cinzel.woff2);font-weight:600}body{margin:0;background:#000}canvas{position:fixed;left:0;top:0}</style><body><script>window.clips='+JSON.stringify(clips)+'</script><script type=module src=/film.js></script>'
 const server=http.createServer((q,r)=>{
  const u=decodeURIComponent(q.url.split('?')[0]),f=path.join(root,u)
  if(u==='/'){r.setHeader('content-type','text/html');return r.end(page0)}
  if(u==='/film.js'){r.setHeader('content-type','text/javascript');return r.end(code)}
  if(u.startsWith('/public/')&&f.startsWith(root+'/public/')&&fs.existsSync(f)){r.setHeader('content-type',types[path.extname(f)]||'application/octet-stream');return fs.createReadStream(f).pipe(r)}
+ const c=u.match(/^\/clip\/([a-z0-9]+)\/(\d+)\.jpg$/);if(c&&clips[c[1]]){r.setHeader('content-type','image/jpeg');return fs.createReadStream(reelDir+'/'+c[1]+'/'+c[2]+'.jpg').pipe(r)}
  r.writeHead(404);r.end()
 }).listen(0,'127.0.0.1');await new Promise(r=>server.on('listening',r))
 const browsers=[],start=async()=>{const b=await chromium.launch({executablePath:process.env.BROWSER_BIN||undefined,args:['--enable-unsafe-swiftshader','--mute-audio']});browsers.push(b);return b}
@@ -49,4 +56,4 @@ try{
   const r=spawnSync('ffmpeg',['-y','-v','error','-framerate',String(fps),'-i',dir+'/%05d.jpg','-f','s16le','-ar','44100','-ac','2','-i',dir+'/a.pcm','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',out],{stdio:'inherit'})
   fs.rmSync(dir,{recursive:true});if(r.status)process.exitCode=1
  }
-}finally{for(const b of browsers)await b.close();server.close()}
+}finally{for(const b of browsers)await b.close();server.close();fs.rmSync(reelDir,{recursive:true})}

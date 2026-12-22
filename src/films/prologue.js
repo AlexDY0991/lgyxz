@@ -4,7 +4,9 @@ import {sweep,motes,glowAt,shade,vert,poly,px,out,sin,PI,smooth} from '../film.j
 import {textFace} from '../ink.js'
 
 const BEAT=.4878,CARD=3*BEAT                    // 123 beats a minute, as in m2
-const A=0,B=5.7,C=11.2,TOLL=14.4,D=17.5,E=21.9,F=26.4,HUSH=29.2,G=31.3,SOLO=G+5*CARD,WALL=SOLO+5*BEAT,END=WALL+5.6
+// The first six shots are moving pictures (public/film, made from the same
+// paintings); each keeps its painted version for when the video cannot load.
+const A=0,B=5.6,C=11.2,TOLL=C+3.9,D=17.1,E=22.1,EYE=E+1.2,F=27.7,ROAR=F+3.5,HUSH=F+5.05,G=HUSH+1.9,SOLO=G+5*CARD,WALL=SOLO+5*BEAT,END=WALL+5.4
 const face={1:[.56,.17],2:[.41,.26],3:[.585,.21],4:[.525,.17],7:[.62,.25],8:[.55,.26],9:[.49,.24],10:[.58,.24],11:[.5,.2],12:[.48,.25],13:[.52,.3]}
 const pairs=[[2,9],[12,3],[10,4],[7,13],[11,8]]
 const NIGHT={gain:[.5,.62,.98],lift:[.008,.014,.035]}
@@ -37,7 +39,7 @@ const wall=order.map((id,i)=>({art:'hero'+id,wait:i%2*.06+Math.abs(i-5)*.05,take
  }}))
 
 export const prologue={
- title:'第十三声',length:END,music:'m2',
+ title:'第十三声',length:END,music:'m2',scene:'film1',
  frame:t=>px(t/1.2),
  flash(t){
   if(t<1.6)return {a:1-smooth(t/1.6),c:'#000000'}
@@ -49,32 +51,32 @@ export const prologue={
   for(let i=0;i<5;i++)for(const w of [0,BEAT]){const u=t-G-i*CARD-w;if(u>=0&&u<.16)return {a:(w?.22:.5)*(1-u/.16)}}
   for(const s of [SOLO,WALL]){const u=t-s;if(u>=0&&u<.4)return {a:.85*(1-u/.4)}}
  },
- jolts:[{at:TOLL,len:1.1,power:.007},{at:24.3,len:.7,power:.004},{at:F+.5,len:2.2,power:.009},{at:SOLO,len:.5,power:.008},{at:WALL+.3,len:.5,power:.006},
+ jolts:[{at:TOLL,len:1.1,power:.007},{at:EYE,len:.7,power:.003},{at:ROAR,len:1.6,power:.008},{at:SOLO,len:.5,power:.008},{at:WALL+.3,len:.5,power:.006},
   ...pairs.flatMap((_,i)=>[{at:G+i*CARD+.08,len:.25,power:.004},{at:G+i*CARD+BEAT+.08,len:.25,power:.004}])],
  shots:[
   // The old high road under a sunset three days long.
-  {at:A,len:B,art:'map30',cam:sweep([.44,.62,.74],[.5,.4,.52]),off:sweep([-.01,.024],[.01,-.02]),dolly:sweep(0,.2),fire:.6,water:.8,bloom:.4,sat:.82,
+  {at:A,len:B,clip:'field',art:'map30',cam:sweep([.44,.62,.74],[.5,.4,.52]),off:sweep([-.01,.024],[.01,-.02]),dolly:sweep(0,.2),fire:.6,water:.8,bloom:.4,sat:.82,
    gain:[1.08,.84,.76],lift:[.045,.02,.045],fog:sweep([.60,.40,.36,.95],[.50,.32,.32,.5]),
    over(g,u,f){motes(g,u,f.W,f.H,{n:44,c:['#ffcf8a','#ff9d5c'],rise:.03,drift:.05,a:.7})}},
   // The port: every clock at midnight.
-  {at:B,len:C-B,art:'land08',cam:sweep([.47,.3,.52],[.43,.185,.2]),off:sweep([.012,.012],[-.008,-.008]),dolly:sweep(0,.2),fire:2.6,water:1,bloom:.34,...NIGHT,sat:.92,
+  {at:B,len:C-B,clip:'port',art:'land08',cam:sweep([.47,.3,.52],[.43,.185,.2]),off:sweep([.012,.012],[-.008,-.008]),dolly:sweep(0,.2),fire:2.6,water:1,bloom:.34,...NIGHT,sat:.92,
    fog:[.10,.15,.27,.85],over(g,u,f){motes(g,u+20,f.W,f.H,{n:30,c:['#9fc4ff','#ffd9a0'],rise:.02,drift:.03,a:.45,seed:3})}},
   // The belfry. Nobody pulls the rope.
-  {at:C,len:D-C,art:'land03',wall:'filmbelfry',patch:[.31,0,.265,.23995],cam:sweep([.445,.24,.56],[.443,.1,.35]),off:sweep([-.012,.008],[.01,-.004]),dolly:sweep(0,.2),fire:1.3,bloom:.4,rays:.16,light:[.45,-.02],
+  {at:C,len:D-C,clip:'belfry',art:'land03',wall:'filmbelfry',patch:[.31,0,.265,.23995],cam:sweep([.445,.24,.56],[.443,.1,.35]),off:sweep([-.012,.008],[.01,-.004]),dolly:sweep(0,.2),fire:1.3,bloom:.4,rays:.16,light:[.45,-.02],
    swing:t=>t<TOLL-.5?.04*px((t-C)/2):.04+.16*px((t-TOLL+.5)/.5)*Math.exp(-Math.max(0,t-TOLL)*.35),shock:{at:TOLL,power:1.5,from:[.5,.36]},
    gain:[.86,.95,1.05],fog:[.32,.42,.48,.4],over(g,u,f){
     motes(g,u+40,f.W,f.H,{n:46,c:['#cfe4ff','#ffe2ae'],rise:-.012,drift:.015,a:.6,seed:5})
     const s=C+u-TOLL;if(s>0&&s<1.4)for(let i=0;i<3;i++){const q=px((s-i*.13)/1.1);if(q>0&&q<1){g.save();g.globalCompositeOperation='lighter';g.beginPath();g.ellipse(f.W/2,f.H*.36,out(q)*f.W*.62,out(q)*f.W*.4,0,0,7);g.strokeStyle=shade('#ffd38c',.42*(1-q)**1.5);g.lineWidth=(1-q)*9+1;g.stroke();g.restore()}}
    }},
   // Look up.
-  {at:D,len:E-D+.5,art:'land27',cam:sweep([.19,.075,.17],[.31,.25,.56]),off:sweep([.012,.012],[-.012,-.01]),dolly:sweep(.12,0),fire:1.6,bloom:.5,sun:[.1785,.0685],gain:[1.12,.92,.86],
+  {at:D,len:E-D+.1,clip:'eclipse',art:'land27',cam:sweep([.19,.075,.17],[.31,.25,.56]),off:sweep([.012,.012],[-.012,-.01]),dolly:sweep(.12,0),fire:1.6,bloom:.5,sun:[.1785,.0685],gain:[1.12,.92,.86],
    fog:[.12,.04,.05,.5],over(g,u,f){motes(g,u+60,f.W,f.H,{n:60,rise:.05,a:.85,seed:7})}},
   // Old bones, and one of them is not dead.
-  {at:E,len:F-E,fade:.6,art:'land26',cam:sweep([.46,.29,.42],[.41,.222,.19]),off:sweep([-.012,.008],[.01,-.006]),dolly:sweep(0,.24),fire:1.5,bloom:.35,
-   gain:[1.2,1.14,1.12],fog:[.08,.05,.07,.35],eyeAt:[.4065,.231],eye:t=>{const u=t-24.3;return u<0?0:px(u/.12)*(u<.5?1.6-u:1.1+.14*sin(t*5))},
+  {at:E,len:F-E,clip:'dragon',art:'land26',cam:sweep([.46,.29,.42],[.41,.222,.19]),off:sweep([-.012,.008],[.01,-.006]),dolly:sweep(0,.24),fire:1.5,bloom:.35,
+   gain:[1.2,1.14,1.12],fog:[.08,.05,.07,.35],eyeAt:[.4065,.231],eye:t=>{const u=t-EYE;return u<0?0:px(u/.12)*(u<.5?1.6-u:1.1+.14*sin(t*5))},
    over(g,u,f){motes(g,u+80,f.W,f.H,{n:70,rise:.08,a:.9,seed:9})}},
   // The throne unfolds its wings.
-  {at:F,len:HUSH-F,ease:k=>k*k,art:'land07',cam:sweep([.6,.3,.72],[.607,.16,.42]),off:sweep([0,.014],[0,-.01]),dolly:sweep(0,.34),fire:sweep(1.6,3.4),bloom:sweep(.45,1.1),
+  {at:F,len:HUSH-F,clip:'throne',ease:k=>k*k,art:'land07',cam:sweep([.6,.3,.72],[.607,.16,.42]),off:sweep([0,.014],[0,-.01]),dolly:sweep(0,.34),fire:sweep(1.6,3.4),bloom:sweep(.45,1.1),
    gain:[1.1,.84,.78],roll:sweep(0,.045),fog:[.14,.05,.05,.4],over(g,u,f){motes(g,u*2.4+99,f.W,f.H,{n:90,rise:.22,size:1.3,seed:11})}},
   ...pairs.map(pairShot),
   // 龙哥 alone, the shield toward us.
@@ -109,18 +111,19 @@ export const prologue={
   {at:B+.7,len:4.2,text:'云冠港的大钟，再没走过一格。'},
   {at:C+.5,len:2.3,text:'可是今夜，风里传来——'},
   {at:TOLL+.35,len:2.6,text:'第十三声钟鸣',size:.125,y:.78,gap:.42,pace:.05,gold:true,glow:'#ff9a3c'},
-  {at:D+.7,len:3.4,text:'那是守钟人的警告：抬头，看天。'},
-  {at:E+.7,len:3.5,text:'有巨龙，吞掉了清晨。'},
-  {at:HUSH+.25,len:1.8,text:'而有人，应声而来。',y:.5,size:.075}
+  {at:D+.6,len:3.7,text:'那是守钟人的警告：抬头，看天。'},
+  {at:E+1.6,len:3.5,text:'有巨龙，吞掉了清晨。'},
+  {at:HUSH+.1,len:1.78,pace:.05,text:'而有人，应声而来。',y:.5,size:.075}
  ],
  score(s,t,buffers){
   s.wind(t,7.5,.24,240,520,{flat:true});s.pad(t+.1,7.4,[73.4,110,146.8,174.6],.05);s.toll(t+.5,.07,92)
   s.wind(t+B-1,7.5,.16,420,260,{flat:true});s.pad(t+B-.3,6.9,[65.4,98,155.6,196],.05)
   for(let i=0;i<5;i++)s.tone(t+B+.9+i*.9,1900,.07,.09,{attack:.002,type:'triangle'})      // a clock, then none
-  s.wind(t+C,3.4,.2,200,900,{flat:true});s.pad(t+C-.4,3.8,[61.7,92.5,123.5],.045);s.rise(t+TOLL-2.2,2.15,.2);s.toll(t+TOLL,.42);s.boom(t+TOLL,.4);s.toll(t+TOLL+3.1,.2,92)
-  s.pad(t+D-.4,6,[58.3,87.3,116.5,138.6],.055);for(let i=0;i<9;i++)s.heart(t+D+.7+i*1.02,.26+.03*i)
-  s.wind(t+E,5,.2,160,420,{flat:true});s.boom(t+24.3,.6);s.tone(t+24.3,622,2.4,.05,{to:587});s.tone(t+24.3,46,2.2,.3,{type:'sawtooth',to:40,attack:.2})
-  s.rise(t+F-1.4,1.9,.2);s.roar(t+F+.45,.85);s.boom(t+F+.45,.6);s.rise(t+HUSH-1.5,1.45,.3);s.boom(t+HUSH-.05,.5)
+  s.wind(t+C,3.4,.2,200,900,{flat:true});s.pad(t+C-.4,3.8,[61.7,92.5,123.5],.045);s.rise(t+TOLL-2.2,2.15,.2);s.toll(t+TOLL,.42);s.boom(t+TOLL,.4);s.toll(t+D+1.2,.16,92)
+  s.pad(t+D-.4,6,[58.3,87.3,116.5,138.6],.055);for(let i=0;i<10;i++)s.heart(t+D+.7+i*1.02,.26+.03*i)
+  s.wind(t+E,5,.2,160,420,{flat:true});s.boom(t+EYE,.45);s.tone(t+EYE,622,2.4,.04,{to:587});s.tone(t+EYE,46,2.2,.2,{type:'sawtooth',to:40,attack:.2})
+  s.boom(t+F+.05,.4);s.pad(t+F-.2,4,[55,82.4,110,130.8],.05);s.rise(t+ROAR-1.6,1.6,.2);s.roar(t+ROAR,buffers.scene?.45:.85);s.boom(t+ROAR,.5);
+  if(buffers.scene)s.music(buffers.scene,t,0,HUSH-.03,.95,.06);s.rise(t+HUSH-1.5,1.45,.3);s.boom(t+HUSH-.05,.5)
   s.wind(t+HUSH+.1,2,.1,300,700);s.heart(t+HUSH+.75,.4);s.rise(t+G-1,.98,.2)
   if(buffers.music)s.music(buffers.music,t+G,.21+BEAT*8,END-G,1.25,2.4)
   for(let i=0;i<5;i++){s.slash(t+G+i*CARD-.05,.24);s.boom(t+G+i*CARD,.3);s.slash(t+G+i*CARD+BEAT-.05,.2)}

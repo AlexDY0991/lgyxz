@@ -62,7 +62,7 @@ function publicFile(req,res){
  res.setHeader('X-Content-Type-Options','nosniff')
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('Cross-Origin-Resource-Policy','same-origin')
- res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: ws: wss:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob: ws: wss:; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
  if(!['GET','HEAD'].includes(req.method))return reply(405)
  const key=req.url.split('?')[0]
  if(key==='/health'){
@@ -73,10 +73,11 @@ function publicFile(req,res){
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
  else if(key==='/privacy'||key==='/privacy.html'){file=resolve(assets,'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
- else if(/^\/public\/audio\/(?:[psm]\d|(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
+ else if(/^\/public\/audio\/(?:[psm]\d|film\d|(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
  else if(/^\/part-[A-Z0-9]{8}\.js$/.test(key)){file=resolve(build,key.slice(1));mime='application/javascript; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
+ else if(/^\/public\/film\/[a-z0-9]+\.mp4$/.test(key)){file=resolve(assets,key.slice(8));mime='video/mp4'}
  else if(/^\/public\/models\/[a-zA-Z0-9_]+\.glb$/.test(key)){file=resolve(assets,key.slice(8));mime='model/gltf-binary'}
  else return reply(404)
  if(!existsSync(file))return reply(404)
@@ -87,7 +88,7 @@ function publicFile(req,res){
  // Addresses with ?v= carry a content hash (build.mjs), so they never change.
  const fixed=key.startsWith('/part-')||key.startsWith('/public/')&&/[?&]v=[0-9a-f]{16}$/.test(req.url)
  res.setHeader('Content-Type',mime);res.setHeader('ETag',etag)
- res.setHeader('Cache-Control',fixed?'private, max-age=31536000, immutable':mime==='image/webp'||mime==='audio/mpeg'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
+ res.setHeader('Cache-Control',fixed?'private, max-age=31536000, immutable':mime==='image/webp'||mime==='audio/mpeg'||mime==='video/mp4'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
  if(/^(text|application)\//.test(mime))res.setHeader('Vary','Accept-Encoding')
  if(req.headers['if-none-match']===etag)return reply(304)
  if(kind){

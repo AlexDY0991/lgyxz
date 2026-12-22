@@ -39,10 +39,10 @@ export async function screen(reel,{sound=true}={}){
   try{
    ctx=new AudioContext();await ctx.resume()
    if(sound){
-    const url=globalThis.CHIME_FILES?.['audio:'+reel.music]||'public/audio/'+reel.music+'.mp3'
-    const music=await fetch(url).then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).catch(()=>null)
+    const get=key=>key?fetch(globalThis.CHIME_FILES?.['audio:'+key]||'public/audio/'+key+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).catch(()=>null):null
+    const [music,scene]=await Promise.all([get(reel.music),get(film.clips.size?reel.scene:'')])
     if(over)return
-    base=ctx.currentTime+.15;reel.score(studio(ctx,ctx.destination),base,{music})
+    base=ctx.currentTime+.15;reel.score(studio(ctx,ctx.destination),base,{music,scene})
    }else base=ctx.currentTime
   }catch{ctx=null}
   if(over)return
