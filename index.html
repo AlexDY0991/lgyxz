@@ -85,13 +85,6 @@ button.go,a.go{color:#f9ecd0;background:linear-gradient(#483629,#2a1c17,#4d3326)
 .gate .gate-links button:only-child{margin:auto}
 .gate .rows .go{height:46px;font-size:18px;letter-spacing:.24em;background:linear-gradient(#6a462d,#3e2419 85%,#573720)}
 .gate #modal-msg{font-size:14px;text-align:center;line-height:1.35}
-.handheld #dialog:has(#friend-list),.handheld #dialog:has(#dm-log){width:min(740px,100%);padding:12px 22px;gap:7px}
-.handheld #dialog:has(#dm-log) #dm-log{height:max(84px,calc(var(--vh) - 198px))}
-.handheld #dialog #friend-list{max-height:max(84px,calc(var(--vh) - 198px));min-height:70px}
-.handheld #dialog #friend-tabs button{font-size:15px;padding:4px}
-.handheld #dialog #friend-list button{padding:5px 9px;min-height:39px}
-.handheld #dm-status{position:absolute;left:45%;top:13px;font-size:12px;max-width:43%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.handheld .compose{position:sticky;bottom:0;background:#131518}
 .handheld.key-open #dialog.gate{width:100%;margin:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 104px;gap:6px 10px;padding:10px 48px 10px 14px;align-items:center}
 .handheld.key-open .gate #heading,.handheld.key-open .gate .gate-links{display:none}
 .handheld.key-open .gate #modal-msg{grid-row:2;grid-column:1/-1}
@@ -99,12 +92,6 @@ button.go,a.go{color:#f9ecd0;background:linear-gradient(#483629,#2a1c17,#4d3326)
 .handheld.key-open .gate .close{top:8px;right:0}
 .handheld.key-open .gate label input{padding-left:58px}
 .handheld.key-open .gate #accept{letter-spacing:0;font-size:16px;padding:4px}
-.handheld.key-open #dialog:has(.compose){padding:8px 52px 8px 12px;gap:4px;grid-template-rows:auto minmax(0,1fr) auto auto;height:calc(var(--vh) - 12px)}
-.handheld.key-open #dialog:has(.compose) :is(h2,#dm-status,#friend-tabs,#friend-list,.rows:not(.compose)){display:none}
-.handheld.key-open #dialog #dm-log{height:auto;grid-row:2;min-height:0;padding:0 8px}
-.handheld.key-open #dialog .compose{grid-row:3}
-.handheld.key-open #dialog .compose :is(input,button){height:42px;padding:4px 12px}
-.handheld.key-open #dialog:has(.compose) #modal-msg{grid-row:4}
 @font-face{font-family:LonggeSerif;src:url("/public/fonts/serif.woff2") format("woff2");font-display:swap;font-weight:600}
 @font-face{font-family:Cinzel;src:url("/public/fonts/cinzel.woff2") format("woff2");font-display:swap;font-weight:600}
 h2,button,a.btn{font-family:Cinzel,LonggeSerif,"Songti SC",serif}

@@ -46,6 +46,8 @@ export class TouchPad{
   if(u.hit(x,y)?.id==='touch-chat'){this.chatId=id;return}
   if(!u.inGame||a.frame?.me.dead||a.frame?.locked){u.click(x,y);return}
   const {stick,buttons}=layout(u)
+  // The open player card lies over the controls; a touch elsewhere puts it away.
+  if(u.card&&/^(who|inspect|askTrade)/.test(u.hit(x,y)?.id||'')){u.click(x,y);return}
   const i=buttons.findIndex(([cx,cy,r],j)=>(j!==6||a.frame.me.extra>0)&&Math.hypot(cx-x,cy-y)<r+6)
   if(i===7){
    if(this.attackId!==null)return
@@ -61,14 +63,16 @@ export class TouchPad{
    if(this.moveId!==null)return
    this.moveId=id;this.move(id,x,y)
   }else if(!u.click(x,y)){
-   const at=a.engine.toMap(x*u.scale,y*u.scale)
-   const unit=a.frame.units.find(q=>!q.pet&&q.id!==a.frame.id&&dst(at,{x:q.x,y:q.y-7})<Math.max(14,q.radius))
-   if(unit?.player)a.ally(unit.id)
-   else if(unit?.foe&&!unit.dead)a.send({op:'go',id:unit.id,...at})
+   const at=a.engine.toMap(x*u.scale,y*u.scale),open=u.card
+   u.card=null
+   const person=a.playerAt(at,20/a.engine.scale)
+   if(person){a.tapPlayer(person,x,y);return}
+   const unit=a.frame.units.find(q=>!q.pet&&!q.player&&dst(at,{x:q.x,y:q.y-7})<Math.max(14,q.radius))
+   if(unit?.foe&&!unit.dead)a.send({op:'go',id:unit.id,...at})
    else{
     const point=a.frame.points.find(q=>dst(q,at)<24)
     if(point)a.send({op:'use',id:point.id})
-    else a.send({op:'go',...at})
+    else if(!open)a.send({op:'go',...at})
    }
   }
  }

@@ -1,6 +1,7 @@
 import {openArmory} from './armory.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
+import {drawCard} from './people.js'
 import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
@@ -13,7 +14,7 @@ export class UI extends Panels {
  refresh(){if(this.app.mobile)document.body.classList.toggle('in-panel',!!this.panel);this.areas=[];this.tip=null;this.focusId='';this.tab=false;this.app.release?.()}
  present(screen){
   if(screen==='loading')this.loadPercent=4
-  this.screen=screen;this.panel='';this.trail=[];this.refresh()
+  this.screen=screen;this.panel='';this.card=null;this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
  }
  choose(){
@@ -34,6 +35,7 @@ export class UI extends Panels {
    if(this.trail.includes(which))this.trail=this.trail.slice(0,this.trail.indexOf(which))
    else this.trail.push(this.panel)
   }
+  if(which!=='sheet')this.card=null
   this.hidden=false;this.panel=which;this.refresh();this.panelAt=this.time
   const f=this.frame,p=this.profile
   if(which==='skills'||which==='practice'){
@@ -68,6 +70,7 @@ export class UI extends Panels {
   if(this.panel){
    this.panel=this.trail?.pop()||'';this.refresh();return
   }
+  if(this.card){this.card=null;return}
   if(this.screen==='choose')this.rosterScreen(this.app.roster||this.rosterList)
   else if(this.screen==='roster')this.app.home()
   else if(this.screen==='play'){
@@ -153,6 +156,7 @@ export class UI extends Panels {
    if(this.app.demo){drawDemo(this,this.app.demo);this.tipDraw();return}
    if(!this.hidden&&this.frame)ground(this,this.frame)
    this.hud()
+   if(!this.app.pad&&!this.panel&&!this.hidden&&this.frame)drawCard(this,this.frame)
    if(!this.hidden&&!this.panel){
     const dt=this.time-this.startTime
     if(dt<3.4&&!this.frame.boss){

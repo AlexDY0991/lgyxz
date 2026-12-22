@@ -13,7 +13,7 @@ import {networkInterfaces} from 'node:os'
 import {WebSocketServer,WebSocket} from 'ws'
 import {Game,frameDt} from './src/game.js'
 import {createProfile} from './src/loot.js'
-import {playable,PROTOCOL} from './src/core.js'
+import {playable,successor,PROTOCOL} from './src/core.js'
 import {Records,digest} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
@@ -136,9 +136,20 @@ export async function startHost(opts={}){
   const f=accounts.friends(m.account)
   const status=r=>{
    const q=online.get(r.name)
-   return {name:r.display,unread:r.unread,lastSeen:r.lastSeen,online:!!q?.ws,role:q?.ws?q.p.data.name:'',zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||0,lv:q?q.p.stat.lv:0}
+   return {name:r.display,unread:r.unread,lastSeen:r.lastSeen,online:!!q?.ws,role:q?.ws?q.p.data.name:r.role||'',id:q?.ws?q.p.id:0,
+    zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||(r.kind?successor(r.kind):0),lv:q?q.p.stat.lv:0}
   }
-  send(m.ws,{type:'friends',account:m.username,now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display)})
+  send(m.ws,{type:'friends',account:m.username,now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display),
+   roles:Object.fromEntries(f.incoming.concat(f.outgoing).map(r=>[r.display,{role:r.role||'',hero:r.kind?successor(r.kind):0}]))})
+ }
+ const memberOf=id=>{const p=world.people.get(id);return p&&members.get(p.tag)}
+ /** What the card of another player shows. The account name goes to friends only. */
+ const card=(m,id)=>{
+  const q=Number.isInteger(id)?memberOf(id):null
+  if(!q?.ws)return send(m.ws,{type:'card',id,gone:true})
+  const party=world.partyOf(q.p),friend=m.account&&q.account&&m!==q?accounts.relation(m.account,q.account):'none'
+  send(m.ws,{type:'card',id,name:q.display,hero:q.p.hero,lv:q.p.stat.lv,score:rankEntry(q.p.data).score,zone:q.p.scene?.z.id||0,
+   party:party?.id||0,size:party?.members.length||0,friend,account:friend==='friend'?q.username:''})
  }
  const social=(m,c)=>{
   if(!m.account)return send(m.ws,{type:'social',text:'注册账号后才能使用好友功能。'})
@@ -171,8 +182,11 @@ export async function startHost(opts={}){
   }
   if(!recent(m,m.socialTimes,20,60000))return tell('操作太频繁，请稍后再试。')
   if(c.op==='friendAdd'||c.op==='friendAccept'){
-   const r=accounts.befriend(m.account,name)
-   tell(r.text)
+   // A player tapped on the map or in the chat is named by id.
+   const seen=Number.isInteger(c.id)?memberOf(c.id):null
+   if(Number.isInteger(c.id)&&!seen?.account)return tell(seen?'对方还没有注册账号。':'找不到这位玩家。')
+   const r=accounts.befriend(m.account,seen?seen.username:name)
+   tell(seen?r.text.replace(r.display||seen.username,seen.display):r.text)
    const q=r.to&&online.get(r.to)
    if(q?.ws){
     if(r.state==='pending'){send(q.ws,{type:'friendRequest',from:m.username,role:m.display});friendList(q)}
@@ -349,7 +363,7 @@ export async function startHost(opts={}){
    if(world.people.size>=world.capacity)return tell('服务器人数已满，请稍后再试。')
    const p=world.join(profile,profile.name),tag=tagOf(s.owner,c.slot)
    const m={p,tag,owner:s.owner,slot:c.slot,bank:db.loadBank(s.owner),bankV:-1,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
-    account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[]}
+    account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[],cardTimes:[]}
    p.tag=tag;p.bank=m.bank;m.bank.v=m.bank.v||0
    members.set(tag,m);playing.set(s.owner,m);hall.people.add(m)
    if(m.account){const old=online.get(m.account);if(old&&old!==m&&old.ws)reject(old.ws,'账号已在其他地方登录。');online.set(m.account,m)}
@@ -395,6 +409,7 @@ export async function startHost(opts={}){
    if(Date.now()-(m.peekAt||0)<600)return
    m.peekAt=Date.now();return rankPeek(m,c.name)
   }
+  if(c.op==='card')return recent(m,m.cardTimes,20,10000)&&card(m,c.id)
   if(['friends','history','whisper','read','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
   if(c.op==='inspect'&&typeof c.name==='string'){
    // A friend in the list is named by account; look up their hero.

@@ -101,6 +101,7 @@ export class Controls extends Social {
    c.focus({preventScroll:true})
    if(e.button===0&&this.ui.click(this.ui.mouse.x,this.ui.mouse.y))return
    if(!this.ui.inGame)return
+   if(this.ui.card&&!this.over()){this.ui.card=null;if(!this.hover)return}
    if(e.button===2&&this.manual){this.manual=null;return}
    if(e.button===2&&this.hover?.player&&this.hover.id!==this.frame.id){this.send({op:'inspect',id:this.hover.id});return}
    if(this.over())return
@@ -110,8 +111,7 @@ export class Controls extends Social {
    const point=this.hotPoint,foe=this.hover
    if(foe&&foe.foe){this.send({op:'go',id:foe.id,x:foe.x,y:foe.y})}
    else if(foe?.player){
-    if(foe.dead)this.send({op:'go',point:foe.id,x:foe.x,y:foe.y})
-    else this.ally(foe.id)
+    this.tapPlayer(foe,this.ui.mouse.x,this.ui.mouse.y)
    }else if(point)this.send({op:'go',point:point.id,x:point.x,y:point.y})
    else if(e.button===0&&this.keys.has('Space'))this.send({op:'attack'})
    else this.walk()
@@ -199,6 +199,31 @@ export class Controls extends Social {
   if(s.seen&&this.engine?.zone&&!this.over())return this.engine.toMap(s.x,s.y)
   const enemy=this.frame.units.find(u=>u.id===p.lock&&!u.dead)
   return enemy?{x:enemy.x,y:enemy.y}:step(p,p.a,68)
+ }
+ /** The player drawn under a point of the map: the whole body and the name
+  * above it count, not only the feet. A foe standing closer wins in a fight. */
+ playerAt(at,reach=9){
+  const f=this.frame,near=(u,r,up)=>Math.hypot((at.x-u.x)/Math.max(r,reach),(at.y-u.y+up)/Math.max(up*1.5,reach))
+  let best=null,score=1
+  for(const u of f.units){
+   if(!u.player||u.id===f.id)continue
+   const s=near(u,13,u.dead?6:17)
+   if(s<score){best=u;score=s}
+  }
+  if(!best||!f.me.fighting&&!f.boss)return best
+  return f.units.some(u=>u.foe&&!u.dead&&near(u,Math.max(14,u.radius),7)<score)?null:best
+ }
+ /** Friends in need come first; otherwise tapping someone opens their card. */
+ tapPlayer(q,x,y){
+  const mate=this.frame.peers.some(m=>m.id===q.id)
+  if(q.dead||mate&&(this.frame.me.fighting||this.frame.boss))return this.ally(q.id)
+  this.openCard({id:q.id,name:q.name,hero:q.kind,lv:q.lv,bot:q.bot},x,y)
+ }
+ openCard(who,x=this.ui.W/2,y=this.ui.H/2){
+  if(!who.id||who.id===this.frame?.id)return
+  this.cue('tap')
+  this.ui.card={...who,x,y,info:null}
+  if(this.online)this.send({op:'card',id:who.id})
  }
  ally(id){
   const q=this.frame.units.find(q=>q.id===id)

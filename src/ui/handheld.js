@@ -2,7 +2,8 @@ import {heroes,skills,learned,code,dungeons} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,gearIcon,gearName,rarity,worn,price,ranks} from '../loot.js'
 import {itemTier,armored,armorOf,dropInfo} from '../gear.js'
 import {regions,routes,levels,zones,bands} from '../world.js'
-import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark} from './base.js'
+import {deeds,banner} from './people.js'
+import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
 export function skillPage(v){
  const q=v.sheet,p=v.profile,h=heroes[p.hero-1],training=q.trial,book=q.ids
@@ -156,74 +157,97 @@ export function settingsPage(v){
  v.button('done','完成',x+765,y+597,280,72,()=>v.back(),true)
 }
 
+/** One of the seven places in the party. */
+function seat(v,m,x,y,group,open){
+ const g=v.g,w=134,h=186
+ if(!m){
+  trim(g,x,y,w,h,'#4b4132','#0a0d1299',5)
+  if(open){v.action('seat'+x+'.'+y,'邀请',x,y,w,h,()=>v.app.invitePlayer());mark(g,'plus',x+w/2,y+74,40,'#a98f66',1.6)}
+  v.center(open?'邀请':'空位',x+w/2,y+(open?128:h/2),22,open?antique:'#665d50',0,ui,500)
+  return
+ }
+ const sel=m.id===v.partyPick,ready=group?.ready.includes(m.id),bad=m.away||m.dead,self=m.id===v.frame.id
+ if(!self)v.action('friend'+m.id,m.nick||m.name,x,y,w,h,()=>{
+  v.partyPick=sel?0:m.id;v.partyInfo=null
+  if(!sel&&v.app.online&&!m.bot)v.app.send({op:'card',id:m.id})
+ })
+ trim(g,x,y,w,h,sel?gold:ready?jade:'#7d6540','#0b0f15',5,sel||ready?2.4:1.3)
+ g.save();if(bad)g.globalAlpha*=.42
+ v.image('face'+m.hero,x+4,y+4,w-8,126,'cover',.5,.2);g.restore()
+ v.rect(x+4,y+66,w-8,65,vert(g,y+66,65,'#0b0f1500','#0b0f15f5'))
+ if(m.lead){v.rect(x+4,y+4,56,27,'#7d5426e8');v.center('队长',x+32,y+18,19,'#ffecc0',0,ui,600)}
+ const state=m.away?'断线':m.dead?'倒下':ready?'已确认':m.same?'':'异地'
+ if(state)v.text(state,x+w-10,y+19,19,bad?danger:jade,'right',ui,600,0,70,true)
+ v.center(m.nick||m.name,x+w/2,y+120,23,sel?gold:ivory,0,ui,600,w-12)
+ v.center(m.lv+' 级 · '+(heroes[m.hero-1]?.name||''),x+w/2,y+149,19,antique,0,ui,500,w-10)
+ v.rect(x+10,y+168,w-20,8,'#1b1210');v.rect(x+10,y+168,(w-20)*Math.max(0,Math.min(1,m.hp/m.mhp)),8,horiz(g,x+10,w-20,'#a22d31','#f07555'))
+}
+/** The eighth cell calls for company in the world chat. */
+function recruit(v,x,y,open){
+ const g=v.g,w=134,h=186,a=v.app,left=Math.ceil(30-(v.time-(v.calledAt??-99))),ok=open&&left<=0
+ trim(g,x,y,w,h,ok?'#a27a49':'#4b4132',vert(g,y,h,ok?'#4a3322':'#14161b','#14110f'),5,1.4)
+ mark(g,'audio',x+w/2,y+70,44,ok?gold:'#665d50',1.6)
+ v.center('世界招募',x+w/2,y+124,22,ok?ivory:'#7d7466',0,ui,600,w-10)
+ v.center(left>0?left+' 秒后可再发':'喊人来组队',x+w/2,y+154,18,ok?antique:'#665d50',0,ui,500,w-10)
+ if(ok)v.action('recruit','世界招募',x,y,w,h,()=>{
+  const n=dungeons[['S1','S2','M1','M2'].indexOf(v.partyAt)]?.name||'野外刷怪'
+  v.calledAt=v.time
+  a.send({op:'chat',channel:'world',text:'招募队友：'+n+'，'+Math.max(1,v.frame.peers.filter(m=>!m.bot).length)+'/7 人。点我的名字可申请入队'})
+  v.notice('已在世界频道发出招募')
+ })
+}
 export function partyPage(v,captions){
  const f=v.frame,p=v.profile,a=v.app,net=a.online,group=f.prep,leader=f.party?.leader===f.id
  const {x,y}=v.shell(net?'队伍与副本':'副本演练','',1280,748)
  const l=x+34,r=x+636,w=608
  const send=(act,data={})=>a.send({op:'party',act,...data})
  v.divider(r-24,y+105,606)
- const peers=f.peers.filter(m=>!m.bot)
- v.text(net?'我的队伍   '+peers.length+' / 7':'本地冒险',l,y+127,27,gold,'left',serif,600)
- if(net)v.text(a.latency?a.latency+' ms':'测速中',l+550,y+127,21,a.latency>300?danger:a.latency>150?gold:jade,'right')
- if(net&&!f.party){
-  v.para('同图队友每人提供 10% 经验加成，最多 40%。',l,y+199,542,23,pale,32,ui,2)
-  v.button('makeParty','创建队伍',l,y+265,535,72,()=>send('create'),true)
-  const invites=f.invites||[]
-  invites.slice(0,3).forEach((inv,i)=>{
-   const Y=y+360+i*80
-   v.text(inv.from+' 邀请入队',l,Y+32,22,ivory,'left',ui,500,0,275)
-   v.button('acc'+inv.party,'加入',l+285,Y,120,65,()=>send('accept',{party:inv.party}),true)
-   v.button('dec'+inv.party,'拒绝',l+418,Y,120,65,()=>send('decline',{party:inv.party}))
-  })
- }else{
-  f.peers.forEach((m,i)=>{
-   const X=l+(i%2)*282,Y=y+176+(i>>1)*94,sel=m.id===v.partyPick
-   v.action('friend'+m.id,m.name,X,Y,271,87,()=>v.partyPick=m.id)
-   v.rect(X,Y,271,87,sel?'#694a2d99':'#07090d9f')
-   v.artIcon('face'+m.hero,X+5,Y+5,76,sel?gold:dim,sel)
-   v.text(m.nick||m.name,X+91,Y+24,22,ivory,'left',ui,600,0,174)
-   v.text(m.away?'断线':m.dead?'已倒下':group?.ready.includes(m.id)?'已确认':(m.lead?'队长 · ':'')+(m.same?'同图':'异地')+'  '+m.lv+'级',X+91,Y+59,19,m.away||m.dead?danger:jade)
-   v.rect(X+91,Y+77,171*m.hp/m.mhp,3,jade)
-  })
-  const who=f.peers.find(m=>m.id===v.partyPick&&m.id!==f.id)
-  if(who){
-   v.button('inspect','装备',l,y+556,126,63,()=>a.send({op:'inspect',id:who.id}))
-   if(net&&!who.bot){
-    v.button('askTrade','交易',l+137,y+556,126,63,()=>a.send({op:'trade',act:'ask',id:who.id}),false,false,who.same)
-    if(leader)for(const [i,act] of ['lead','kick'].entries()){
-     const label=i?'移出':'转让队长'
-     v.button(act,label,l+274+i*138,y+556,130,63,()=>v.ask(label,'选中队员  '+who.name,()=>{v.back();send(act,{id:who.id});v.partyPick=0}))
-    }
-   }
-  }
- }
+ const peers=f.peers.filter(m=>!m.bot),crowd=net?peers:f.peers,mayInvite=net&&(!f.party||leader)&&peers.length<7
+ v.text(net?'我的队伍   '+Math.max(1,peers.length)+' / 7':'本地冒险',l,y+127,27,gold,'left',serif,600)
+ if(net)v.text(a.latency?a.latency+' ms':'测速中',l+566,y+127,21,a.latency>300?danger:a.latency>150?gold:jade,'right')
+ // Seven seats. Tap a teammate to act on them, an empty seat to fill it.
+ const self={id:f.id,name:f.me.name,nick:p.name,hero:p.hero,lv:f.me.stat.lv,hp:f.me.hp,mhp:f.me.mhp,same:true,lead:!!f.party&&leader}
+ const seats=(f.party||!net?crowd:[self]).slice(0,7)
+ for(let i=0;i<(net?7:seats.length);i++)seat(v,seats[i],l+i%4*143,y+156+(i>>2)*196,group,mayInvite)
+ if(net)recruit(v,l+3*143,y+352,mayInvite)
+ const who=seats.find(m=>m.id===v.partyPick&&m.id!==f.id)
+ if(who){
+  const acts=deeds(v,{...who,info:v.partyInfo?.id===who.id?v.partyInfo:null}).filter(d=>['inspect','askTrade','whoChat','whoAdd'].includes(d[0]))
+  if(leader&&!who.bot)for(const [act,label] of [['lead','转让队长'],['kick','移出']])
+   acts.push([act,label,()=>v.ask(label,'选中队员  '+(who.nick||who.name),()=>{v.back();send(act,{id:who.id});v.partyPick=0}),true])
+  const each=(566-(acts.length-1)*8)/acts.length
+  acts.forEach(([id,label,run,on],i)=>v.button(id,{askTrade:'交易',inspect:'装备',whoAdd:label.includes('已')?'已申请':'加好友'}[id]||label,l+i*(each+8),y+558,each,70,()=>{if(id==='whoChat')v.close();run()},false,false,on))
+ }else v.text(net?'同图队友每人 +10% 经验，最多 +40%':'可在右侧选择副本单人挑战或带随行演练',l,y+594,22,pale,'left',ui,500,0,566)
  if(net){
-  v.button('inviteName','邀请玩家',l,y+642,188,71,()=>a.invitePlayer())
-  v.button('friendList','好友',l+201,y+642,144,71,()=>{v.close();a.friends()})
-  if(f.party)v.button('leaveParty','离开队伍',l+358,y+642,189,71,()=>v.ask('离开队伍','确定退出当前队伍？',()=>{v.back();send('leave')}))
+  const row=f.party?[['inviteName','邀请玩家',()=>a.invitePlayer(),mayInvite],['friendList','好友',()=>{v.close();a.friends()},true],['leaveParty','离开队伍',()=>v.ask('离开队伍','确定退出当前队伍？',()=>{v.back();send('leave')}),true]]:
+   [['makeParty','创建队伍',()=>send('create'),true],['inviteName','邀请玩家',()=>a.invitePlayer(),true],['friendList','好友',()=>{v.close();a.friends()},true]]
+  row.forEach(([id,label,run,on],i)=>v.button(id,label,l+i*192,y+641,182,73,run,id==='makeParty',false,on))
+  banner(v,f,y+14)
  }
  const ids=['S1','S2','M1','M2'],reg=group?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
  const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=i>=2,ok=level(p)>=need,ready=group?.ready.includes(f.id)
  dungeons.forEach((u,j)=>v.button('dun'+j,u.name,r+j*154,y+102,146,66,()=>{v.partyAt=ids[j];v.moreLoot=false},false,i===j,!group))
- v.image('map'+code([4,6,3,7][i]),r,y+189,w,138,'cover',.5,.41)
- v.rect(r,y+189,w,138,vert(v.g,y+189,138,'#0a0c1100','#06070bef'))
- v.text(d.boss,r+21,y+286,30,ivory,'left',serif,600)
- v.text(need+' 级    '+(raid?'2–7 人':'1–7 人'),r+w-22,y+289,24,gold,'right')
- v.action('dunDrops','掉落详情',r,y+347,w,157,()=>v.moreLoot=!v.moreLoot)
- if(v.moreLoot)dropInfo(i,raid).forEach((line,j)=>v.text(line,r,y+358+j*29,20,pale,'left',ui,500,0,w))
+ v.image('map'+code([4,6,3,7][i]),r,y+184,w,222,'cover',.5,.41)
+ v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
+ trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
+ v.text(d.boss,r+21,y+344,32,ivory,'left',serif,600)
+ v.text(need+' 级 · '+(raid?'3–7 人团队':'1–7 人'),r+21,y+383,22,ok?gold:danger)
+ v.text(raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
+ v.action('dunDrops','掉落详情',r,y+410,w,210,()=>v.moreLoot=!v.moreLoot)
+ if(v.moreLoot)dropInfo(i,raid).forEach((line,j)=>v.text(line,r,y+432+j*29,20,pale,'left',ui,500,0,w))
  else{
-  v.para(captions[i+1],r,y+366,w,23,pale,32,ui,2)
-  v.text(dropInfo(i,raid)[0],r,y+465,22,gold,'left',ui,500,0,397)
-  v.button('moreLoot','掉落详情',r+414,y+436,194,62,()=>v.moreLoot=true)
+  v.para(captions[i+1],r,y+440,w,23,pale,32,ui,2)
+  v.text(dropInfo(i,raid)[0],r,y+530,22,gold,'left',ui,500,0,410)
+  v.button('moreLoot','掉落详情',r+438,y+499,170,62,()=>v.moreLoot=true)
  }
  const label=need+' 级开启',go=c=>v.propose(c)
  if(!net&&raid){
-  v.text('演练人数',r,y+574,22,antique)
-  for(let n=2;n<=7;n++)v.button('teamN'+(n-2),String(n),r+109+(n-2)*84,y+541,78,65,()=>v.squad=n,false,v.squad===n)
+  v.text('演练人数',r,y+602,22,antique)
+  for(let n=2;n<=7;n++)v.button('teamN'+(n-2),String(n),r+109+(n-2)*84,y+571,78,62,()=>v.squad=n,false,v.squad===n)
   v.button('drill',ok?'进入演练':label,r,y+641,w,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1}),true,false,ok)
  }else if(group){
   const host=group.host===f.id
-  v.text(group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+577,25,jade)
+  v.text(group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))
@@ -231,7 +255,6 @@ export function partyPage(v,captions){
   }
  }else{
   const crew=net&&f.party?peers.filter(m=>!m.away).length:0,party=crew>=2
-  v.text(raid?'团队副本  ·  至少 3 人':'普通副本  ·  单人或组队',r,y+576,23,antique)
   if(!ok)v.button('lockedDungeon',label,r,y+641,w,73,()=>{},false,false,false)
   else{
    if(!raid)v.button('solo','单人进入',r,y+641,party?280:w,73,()=>go({op:'travel',zone,...(party?{training:'solo'}:{})}),!party)

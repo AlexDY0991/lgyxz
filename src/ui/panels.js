@@ -503,14 +503,14 @@ export class Panels extends RankBoard(Sheets) {
   this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576+extra,15,dim,.45)
  }
  story(){
-  const b=this.storyAt,{x,y,w}=this.shell(b.title,'档案残片',658,410)
-  this.para(b.text,x+45,y+138,w-90,18.5,ivory,31,serif,6)
-  this.button('read','收起',x+w/2-91,y+326,182,46,()=>this.back(),true)
+  const b=this.storyAt,pad=this.app.pad,{x,y,w,h}=this.shell(b.title,'档案残片',pad?820:658,pad?500:410),tall=pad?84:46
+  this.para(b.text,x+45,y+138,w-90,pad?25:18.5,ivory,pad?40:31,serif,6)
+  this.button('read','收起',x+w/2-(pad?130:91),y+h-tall-38,pad?260:182,tall,()=>this.back(),true)
  }
  confirm(){
-  const q=this.question,{x,y,w}=this.shell(q.title,'',639,332)
-  this.para(q.text,x+38,y+128,w-76,17.1,pale,28,ui,4)
-  this.button('cancel','取消',x+41,y+242,254,48,()=>this.back())
-  this.button('yes',q.label,x+w-296,y+242,254,48,()=>q.ok(),true)
+  const q=this.question,pad=this.app.pad,{x,y,w,h}=this.shell(q.title,'',pad?760:639,pad?410:332),tall=pad?90:48,wide=(w-104)/2
+  this.para(q.text,x+38,y+(pad?134:128),w-76,pad?25:17.1,pale,pad?37:28,ui,4)
+  this.button('cancel','取消',x+41,y+h-tall-(pad?34:42),wide,tall,()=>this.back())
+  this.button('yes',q.label,x+w-41-wide,y+h-tall-(pad?34:42),wide,tall,()=>q.ok(),true)
  }
 }

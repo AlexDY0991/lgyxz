@@ -81,15 +81,18 @@ export class Accounts{
   this.seen=q('INSERT INTO presence VALUES(?,?) ON CONFLICT(name) DO UPDATE SET last_seen=excluded.last_seen')
   this.fMine=q(`SELECT f.b name,c.display,
    coalesce(p.last_seen,(SELECT max(updated) FROM hero WHERE owner=c.owner)) lastSeen,
-   (SELECT count(*) FROM whisper WHERE recipient=f.a AND sender=f.b AND unread=1) unread
+   (SELECT count(*) FROM whisper WHERE recipient=f.a AND sender=f.b AND unread=1) unread,
+   (SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,
+   (SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind
    FROM friend f JOIN account c ON c.name=f.b LEFT JOIN presence p ON p.name=f.b
    WHERE f.a=? AND f.state=1 ORDER BY c.display`)
   this.dmAdd=q('INSERT INTO whisper(thread,sender,recipient,body,sent) VALUES(?,?,?,?,?)')
   this.dmTrim=q('DELETE FROM whisper WHERE thread=? AND id <= (SELECT id FROM whisper WHERE thread=? ORDER BY id DESC LIMIT 1 OFFSET 100)')
   this.dmList=q('SELECT id,sender=? mine,body text,sent t FROM whisper WHERE thread=? ORDER BY id DESC LIMIT 100')
   this.dmRead=q('UPDATE whisper SET unread=0 WHERE recipient=? AND sender=? AND id<=? AND unread=1')
-  this.fIn=q('SELECT f.a name,c.display display FROM friend f JOIN account c ON c.name=f.a WHERE f.b=? AND f.state=0')
-  this.fOut=q('SELECT f.b name,c.display display FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=0')
+  this.heroOwner=q('SELECT c.name,c.display FROM hero h JOIN account c ON c.owner=h.owner WHERE h.name=? COLLATE NOCASE')
+  this.fIn=q('SELECT f.a name,c.display display,(SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,(SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind FROM friend f JOIN account c ON c.name=f.a WHERE f.b=? AND f.state=0')
+  this.fOut=q('SELECT f.b name,c.display display,(SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,(SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=0')
  }
  markSeen(name){this.seen.run(name,this.now())}
  // Account names cannot contain ':'. The server supplies both identities.
@@ -108,10 +111,14 @@ export class Accounts{
  }
  friends(name){return {friends:this.fMine.all(name),incoming:this.fIn.all(name),outgoing:this.fOut.all(name)}}
  areFriends(a,b){return this.fOne.get(a,b)?.state===1}
+ /** What b is to a: 'friend', 'sent', 'asked' or 'none'. */
+ relation(a,b){return this.areFriends(a,b)?'friend':this.fOne.get(a,b)?'sent':this.fOne.get(b,a)?'asked':'none'}
  /** Send or accept a request. Returns {text, to?, state} where state is
   * 'pending', 'friends' or 'none'. */
  befriend(from,target){
-  const to=nameKey(target),row=this.find.get(to)
+  // A friend can be added by account or by character name; accounts win.
+  let to=nameKey(target),row=this.find.get(to)
+  if(!row){const owner=this.heroOwner.get(cleanName(target));if(owner){to=owner.name;row=owner}}
   if(!row)return {state:'none',text:'找不到用户「'+cleanName(target)+'」。'}
   if(to===from)return {state:'none',text:'不能添加自己。'}
   if(this.areFriends(from,to))return {state:'none',text:'你们已经是好友了。'}

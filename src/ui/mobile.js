@@ -4,6 +4,7 @@ import {layout} from '../touch.js'
 import {clamp,skills,dst} from '../core.js'
 import {zones} from '../world.js'
 import {arc,dot,line,glowAt,shade} from '../ink.js'
+import {drawCard,banner} from './people.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,trim,horiz,vert,coin} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
@@ -58,7 +59,7 @@ export function mobileHUD(v,f){
   v.action('touch-'+key,label,x-39,10,78,93,cb)
   dot(g,x,y-10,31,'#121215d6');mark(g,icon,x,y-10,36,gold,1.45)
   v.text(label,x,y+34,19,ivory,'center',serif,600,1,72,true)
-  if(key==='friends'&&a.friendAlerts||key==='party'&&(f.invites.length||f.prep))dot(g,x+25,y-31,8,'#ff7f49')
+  if(key==='friends'&&a.friendAlerts||key==='party'&&(f.invites.length||f.applies?.length||f.prep))dot(g,x+25,y-31,8,'#ff7f49')
  }
  if(a.settings.map)v.minimap(f,r-83,108,80)
  v.text(zones[f.zone].name,r-83,217,21,gold,'center',serif,600,1,220,true)
@@ -79,11 +80,7 @@ export function mobileHUD(v,f){
   if(q.same)v.action('ally'+q.id,q.name,x-47,y-45,94,108,()=>a.ally(q.id))
  })
  if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show('party'),true)
- if(f.asks?.length){
-  const t=f.asks[0]
-  button('tradeYes',t.name+' · 交易',w/2-180,212,220,55,()=>a.send({op:'trade',act:'accept',id:t.from}),true)
-  button('tradeNo','拒绝',w/2+48,212,104,55,()=>a.send({op:'trade',act:'decline',id:t.from}))
- }
+ banner(v,f,f.boss||f.prep?214:128)
  if(a.online)button('touch-chat','聊天',l+321,h-194,126,80,()=>a.openChat())
  if(p.dead||f.locked){
   v.rect(0,0,w,h,'#0a08096a')
@@ -121,6 +118,7 @@ export function mobileHUD(v,f){
   button('touch-use',label,r-463,h-306,142,64,()=>a.send({op:'use',id}),true)
  }
  if(p.hold)v.meter(w/2,h*.69,235,clamp((f.t-p.hold.start)/(p.hold.end-p.hold.start),0,1),jade,p.hold.text)
+ drawCard(v,f)
 }
 
 export function mobileVendor(v){

@@ -17,7 +17,7 @@ const packUnit=(u,t)=>{
  const v={id:u.id,x:brief(u.x),y:brief(u.y),model:u.model,a:brief(u.a||0),speed:Math.round(u.speed||0),
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
  if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
- if(u.player){v.player=true;v.dye=u.data.dye;v.kind=u.hero}
+ if(u.player){v.player=true;v.dye=u.data.dye;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party}
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
  if(u.bot)v.bot=true
  if(u.scale)v.scale=u.scale
@@ -125,6 +125,29 @@ export class Game {
   }
   case 'decline':
    p.invites=(p.invites||[]).filter(v=>v.party!==c.party);return
+  // Asking to join someone: their leader decides, or they do when on their own.
+  case 'apply':{
+   const q=this.people.get(c.id),party=q&&this.partyOf(q),lead=party?this.people.get(party.leader):q
+   if(!q||q===p||q.bot||!lead||lead.disconnected)return say(p,'找不到这位玩家')
+   if(t)return say(p,'请先离开现在的队伍')
+   if(party?.members.length>=7)return say(p,'对方队伍已满')
+   lead.applies=(lead.applies||[]).filter(v=>v.id!==p.id&&now-v.at<60)
+   lead.applies.push({id:p.id,name:p.alias||p.name,hero:p.hero,lv:p.stat.lv,at:now})
+   say(lead,(p.alias||p.name)+' 申请加入你的队伍')
+   return say(p,'已向 '+(lead.alias||lead.name)+' 申请入队')
+  }
+  case 'admit':case 'refuse':{
+   const ask=(p.applies||[]).find(v=>v.id===c.id&&now-v.at<60),q=ask&&this.people.get(ask.id)
+   p.applies=(p.applies||[]).filter(v=>v.id!==c.id)
+   if(!q||q.disconnected)return say(p,'申请已过期')
+   if(c.act==='refuse')return say(q,(p.alias||p.name)+' 没有通过入队申请')
+   if(t&&t.leader!==p.id)return say(p,'只有队长可以通过申请')
+   if(q.party)return say(p,(q.alias||q.name)+' 已经在别的队伍里')
+   if(t?.members.length>=7)return say(p,'队伍已满')
+   const party=t||this.makeParty(p)
+   party.members.push(q.id);q.party=party.id;q.invites=[]
+   return all(party,(q.alias||q.name)+' 加入了队伍')
+  }
   case 'leave':
    if(t){this.leaveParty(p);say(p,'已离开队伍')}
    return
@@ -504,6 +527,7 @@ export class Game {
   const prep=party?.prep
   p.invites=(p.invites||[]).filter(v=>this.time-v.at<60&&this.parties.has(v.party))
   p.tradeAsks=(p.tradeAsks||[]).filter(v=>this.time-v.at<30&&this.people.has(v.from))
+  p.applies=(p.applies||[]).filter(v=>this.time-v.at<60&&this.people.has(v.id)&&!this.people.get(v.id).party&&(!party||party.leader===p.id))
   const events=g.fxQueue.filter(f=>(!f.personal||f.source===p.id)&&near(f))
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
@@ -511,6 +535,7 @@ export class Game {
    clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
+   applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
    trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}

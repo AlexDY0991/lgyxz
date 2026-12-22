@@ -28,7 +28,7 @@ try{
 
  // A sends a friend request from the friends panel (O).
  await a.press('o');await a.page.waitForSelector('#friend-name')
- await a.page.fill('#friend-name','小卓');await a.page.click('#accept')
+ await a.page.fill('#friend-name','小卓');await a.page.click('#friend-send')
  await a.page.waitForFunction(()=>/等待对方通过/.test(document.getElementById('friend-list')?.textContent))
  // B sees the request and accepts.
  await b.page.waitForFunction(()=>/想加你为好友/.test(document.getElementById('chatlog')?.textContent))
@@ -53,9 +53,8 @@ try{
  assert.equal(await b.page.inputValue('#dm-text'),'好，我玩小曹。')
  assert.ok(!(await b.page.textContent('#chatlog')).includes('八点见'))
  await snap(b,'social-3-private')
- await b.page.click('#cancel-modal')
  // B invites A into a party straight from the list; A accepts in the P panel.
- await b.page.click('#friend-list button[data-op=invite]')
+ await b.page.click('#dm-acts button[data-op=invite]')
  await until(()=>a.frame.invites?.length,'invite reached A',8000)
  await b.press('Escape')
  await a.press('Escape');await a.wait(200)     // A still has the friends panel open
