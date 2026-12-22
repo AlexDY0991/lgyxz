@@ -47,7 +47,9 @@ const packUnit=(u,t)=>{
 export const frameDt=1/30
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag=''}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null}={}){
+  // With onError set (the server), a map that throws is contained; see tick.
+  this.onError=onError
   this.distribution=new Drops(this)
   this.frame=0;this.rng=rng;this.now=now;this.online=online;this.paid=paid
   this.tag=tag;this.next=0;this.people=new Map();this.commons=new Map()
@@ -114,8 +116,10 @@ export class Game {
    const inv=(p.invites||[]).find(v=>v.party===c.party&&now-v.at<60),party=inv&&this.parties.get(inv.party)
    p.invites=(p.invites||[]).filter(v=>v!==inv)
    if(!party)return say(p,'邀请已过期')
-   if(t)this.leaveParty(p)
+   if(party===t)return
+   // Check for room first: a full party must not cost you the one you are in.
    if(party.members.length>=7)return say(p,'队伍已满')
+   if(t)this.leaveParty(p)
    party.members.push(p.id);p.party=party.id
    return all(party,(p.alias||p.name)+' 加入了队伍')
   }
@@ -456,8 +460,24 @@ export class Game {
    if(!p.disconnected&&this.online&&this.time-p.lastAction>1.5&&p.input){p.input={}}
   }
   for(const z of [...this.scenes]){
-   if(z.players.some(u=>!u.bot))z.tick(dt)
-   else if(z.run)this.scenes.delete(z)
+   if(!z.players.some(u=>!u.bot)){if(z.run)this.scenes.delete(z);continue}
+   if(!this.onError){z.tick(dt);continue}
+   try{z.tick(dt);z.faults=0}
+   catch(e){
+    this.onError(e,z)
+    // A map broken for a whole second is closed and its heroes go to port.
+    if((z.faults=(z.faults||0)+1)>=30)this.closeScene(z)
+   }
+  }
+ }
+ /** Drop a broken map. The next visitor gets a fresh one. */
+ closeScene(z){
+  this.scenes.delete(z)
+  if(this.commons.get(z.z.id)===z)this.commons.delete(z.z.id)
+  for(const p of [...z.players]){
+   z.leave(p)
+   if(p.bot)continue
+   this.scene(8).enter(p);this.tell(p,'这张地图出了问题，已送你回云冠港')
   }
  }
  flush(){
@@ -472,7 +492,7 @@ export class Game {
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
-   lock:p.lock,target:p.target,insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
+   lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:null})
   const party=this.partyOf(p)

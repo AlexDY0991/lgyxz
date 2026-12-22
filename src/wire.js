@@ -169,7 +169,7 @@ export class Wire extends Controls {
   const moving=(mx||my)&&!(p.waitUntil>now)
   if(moving){
    const run=(this.pad?.run&&!this.holdAttack)||this.keys.has('ShiftLeft')||this.keys.has('ShiftRight')
-   const speed=(run?84:61)*(1+(me.stat?.pace||0))*(me.slow?.58:1)*(me.trail?1.2:1)
+   const speed=(run?84:61)*(1+(me.stat?.pace||0))*(me.slow?.58:1)*(me.boost||1)
    const len=Math.hypot(mx,my),grid=nav(f.zone)
    // Small steps, so a slow frame still covers the full distance.
    for(let left=dt;left>0;left-=.05){const h=Math.min(.05,left);grid.move(p,speed*h*mx/len,speed*h*my*S/len)}

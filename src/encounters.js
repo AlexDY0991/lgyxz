@@ -172,6 +172,7 @@ export class Encounters extends Combat {
    e.aggro=0;e.speed=0
    if(!e.boss){
     if(dst(e,e.home)>4)this.chase(e,e.home,36,dt,3.5)
+    if(e.sig&&this.t-(e.lastHit||0)>12)this.calmDown(e)
     if(this.t-(e.lastHit||0)>12)e.hp=Math.min(e.mhp,e.hp+e.mhp*.12*dt)
    }
    return
@@ -269,6 +270,15 @@ export class Encounters extends Combat {
   }
   return false
  }
+ /** A field boss left alone forgets the fight: the next hero to come meets
+  * it at its own health, not at the health a whole party gave it. */
+ calmDown(e){
+  if(e.crowd===1&&!e.rage&&!e.calls.some(c=>c.done))return
+  const share=e.hp/e.mhp
+  e.mhp=e.base;e.hp=e.base*share;e.crowd=1;e.rage=false;e.tags.clear();e.threat.clear()
+  e.calls=fieldBoss[e.sig].calls.map(c=>[...c])
+  for(const m of this.mobs)if(m.calledBy===e.id&&!m.aggro)m.gone=true
+ }
  /** A field boss's own turn; true when it used it. */
  signature(e,target){
   const t=this.t,def=fieldBoss[e.sig]
@@ -282,7 +292,9 @@ export class Encounters extends Combat {
   for(const c of e.calls)if(!c.done&&e.hp<e.mhp*c[0]){
    c.done=true
    this.announce(e.name+' 呼来了援手','','info')
+   const from=this.mobs.length
    this.addWave(e,c[1],e.group)
+   for(const m of this.mobs.slice(from))m.calledBy=e.id
   }
   if(def.rage&&!e.rage&&e.hp<e.mhp*def.rage){
    e.rage=true;this.fx('nova',e,{c:red,r:46,flash:.3,shake:.8})

@@ -62,7 +62,7 @@ export function rest(p,t,clear=false){
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
-  flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,budget:0,drove:0,fix:(p.fix|0)+1})
+  nextPing:0,flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,budget:0,drove:0,fix:(p.fix|0)+1})
  if(clear)p.cool={}
 }
 const shift=(unit,target,d)=>dst(unit,target)<=d?at(target):step(unit,dir(unit,target),d)
@@ -966,6 +966,7 @@ export class Combat {
   if(p.dash){this.slide(p,dt);return}
   const aura=this.players.some(g=>g.hero===10&&g!==p&&live(g)&&inside(p,g,8*U))?.1:0
   const q=p.input, pace=1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0)+aura
+  p.boost=pace // sent to the hero's own client, which walks ahead of us
   const speed=(q.run?84:61)*(1+p.stat.pace)*pace*(p.slow>t?.58:1)
   const manual=q.mx||q.my
   let v=this.mobs.find(v=>live(v)&&v.id===p.lock)

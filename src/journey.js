@@ -46,7 +46,10 @@ export class Journey extends Encounters {
  }
  directions(p,x,y,action=null){
   const dest=this.grid.nearest(x,y)
-  p.route=this.grid.path(p,dest)
+  // Asked again for the place we are already walking to: keep the route. Two
+  // ways round of nearly equal length would otherwise swap back and forth.
+  const end=p.route?.at(-1)
+  if(!end||dst(end,dest)>3)p.route=this.grid.path(p,dest)
   p.lock=0;p.engaged=0;p.target=0;p.autoUse=action
   p.hold=null
   if(!p.bot)this.fx('click',dest,{c:action?GOLD:MINT,source:p.id,r:9,personal:true})
