@@ -51,7 +51,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
   const time=g.t
   if(p.dead){if(!g.z.party||!g.bossActive&&g.t-p.down>9)go(p,{op:'use'});return}
   if(g.clear){
-   if(normal){go(p,{op:'travel',zone:level(d)>=11?5:2});return}
+   if(normal){go(p,{op:'travel',zone:level(d)>=11?5:1});return}
    return
   }
   if(p.hold||g.reviveAt||p.dash)return

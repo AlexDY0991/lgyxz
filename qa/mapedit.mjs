@@ -30,16 +30,24 @@ try{
  const click=async(x,y,o)=>{const [a,b]=await at(x,y);await page.mouse.click(a,b,o)}
  // A wall across the road near the first pack.
  await page.keyboard.press('3')
- for(const [x,y] of [[360,340],[410,340],[410,380],[360,380]])await click(x,y)
+ // Coordinates come from the map itself, so redrawing it does not break this.
+ const near=await ed(()=>editor.map.packs.find(p=>p.id==='first')),walls=await ed(()=>editor.map.block.length)
+ for(const [x,y] of [[-60,-50],[60,-50],[60,50],[-60,50]])await click(near.x+x,near.y+y)
  await page.keyboard.press('Enter');await settle()
  const walled=await ed(()=>editor.grid.count)
  if(!(walled<count-100))fail('wall did not cut the grid '+walled+' vs '+count)
  if((await ed(()=>editor.offGround)).join()!=='first')fail('pack under the wall not flagged '+await ed(()=>editor.offGround))
  await page.keyboard.press('Control+z');await settle()
- if(await ed(()=>editor.grid.count)!==count||(await ed(()=>editor.map.block.length))!==0)fail('undo did not restore the wall')
+ if(await ed(()=>editor.grid.count)!==count||(await ed(()=>editor.map.block.length))!==walls)fail('undo did not restore the wall')
  // Drag a pack into the river: flagged.
  await page.keyboard.press('Escape');await ed(()=>editor.layer='packs')
- const [a,b]=await at(553,324),[c,d]=await at(640,470)
+ const pack=await ed(()=>editor.map.packs.find(p=>p.id==='bridge')),grid1=nav(1)
+ let river=null
+ for(let r=30;!river&&r<400;r+=10)for(let k=0;k<16&&!river;k++){
+  const x=pack.x+Math.cos(k*Math.PI/8)*r,y=pack.y+Math.sin(k*Math.PI/8)*r
+  if([[0,0],[25,0],[-25,0],[0,25],[0,-25]].every(([i,j])=>!grid1.open(x+i,y+j)))river=[x,y]
+ }
+ const [a,b]=await at(pack.x,pack.y),[c,d]=await at(...river)
  await page.mouse.move(a,b);await page.mouse.down();await page.mouse.move(c,d,{steps:6});await page.mouse.up();await settle()
  if(!(await ed(()=>editor.offGround)).includes('bridge'))fail('pack in the river not flagged')
  // A new 2 × 2 large map: draw a floor reaching east, a pack on it, save.
