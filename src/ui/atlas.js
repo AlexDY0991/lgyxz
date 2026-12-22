@@ -261,7 +261,7 @@ export class Atlas extends Base {
   const x=w*.5,y=h*.71
   this.center(z?.place||'龙哥英雄传',x,y-54,16,gold,5)
   this.center(z?.name||'第十三响',x,y,42,ivory,7)
-  this.center(z?.subtitle||'钟声从海底传来。',x,y+57,18,antique,1.5)
+  this.center(this.loadNote||z?.subtitle||'钟声从海底传来。',x,y+57,this.loadNote?22:18,this.loadNote?ivory:antique,1.5)
   const pct=clamp(this.loadPercent||0,0,100),length=Math.min(570,w*.53)
   const left=x-length/2,top=Math.min(y+114,h-68),end=left+length*pct/100
   g.save()

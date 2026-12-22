@@ -21,7 +21,8 @@
     "test:handheld": "node qa/handheld.mjs",
     "test:people": "node qa/people.mjs",
     "test:panels":"node qa/panels.mjs && node qa/pages.mjs",
-    "test:arena": "node qa/arena.mjs"
+    "test:arena": "node qa/arena.mjs",
+    "test:knock": "node qa/knock.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

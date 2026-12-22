@@ -4,6 +4,8 @@ import {clamp,lerp,dst,S,PROTOCOL} from './core.js'
 // Online rendering runs this far behind the freshest snapshot so that late
 // packets still have a neighbour to blend towards.
 const BUFFER=.1
+// Pauses before the second, third and fourth try to get in.
+const KNOCKS=[900,2500,5000]
 // Skills that carry the caster somewhere (combat.js impel/rush): treated like a roll.
 const movers=new Set(['H01E','H02E','H03E','H03R','H06E','H11Q','H12E','F02','B01'])
 const ramp=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
@@ -16,12 +18,14 @@ export class Wire extends Controls {
   if(!retry){
    this.ui.present('loading')
    this.wantedZone=null;this.playTime=0;this.online=true;this.inWorld=false
-   this.started=performance.now();this.rejoining=false;this.seq=0
+   this.started=performance.now();this.rejoining=false;this.seq=0;this.knocks=0;this.ui.loadNote=''
   }
   if(!this.online)return
+  clearTimeout(this.resumeTimer)
   const ws=this.ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/chime')
   let accepted=false,sentAt=null,nextPing=0
-  const timer=setTimeout(()=>{if(!accepted&&ws===this.ws)ws.close()},9000)
+  // close() on a socket that never opened can take a while to report back.
+  const timer=setTimeout(()=>{if(!accepted&&ws===this.ws){ws.close();ws.onclose()}},9000)
   ws.onopen=()=>{
    if(!this.online||ws!==this.ws)return ws.close()
    ws.send(JSON.stringify({op:'hello',version:PROTOCOL,key,...(retry&&this.inWorld?{resume:true}:{})}))
@@ -31,7 +35,7 @@ export class Wire extends Controls {
    let m
    try{m=JSON.parse(e.data)}catch{return}
    if(m.type==='roster'){
-    accepted=true;clearTimeout(timer)
+    this.ui.loadNote='';accepted=true;clearTimeout(timer)
     const wasIn=this.inWorld
     this.rejoining=false;this.inWorld=false;this.seq=0
     if(wasIn){this.leaveWorld();if(retry)this.ui.notice('连接中断，角色已安全保存')}
@@ -73,8 +77,16 @@ export class Wire extends Controls {
   ws.onclose=()=>{
    clearTimeout(timer)
    if(!this.online||ws!==this.ws)return
-   if(!accepted&&!retry){
-    this.home();this.error('连接失败，请确认你打开的是游戏服务器提供的页面。');return
+   ws.onclose=null
+   if(!accepted&&!this.inWorld){
+    // A server that restarts or a phone between networks answers again within
+    // seconds: knock a few times before calling it a failure.
+    const wait=KNOCKS[this.knocks++]
+    if(wait){
+     this.ws=null;this.ui.loadNote='没有连上，正在重试  '+this.knocks+' / '+KNOCKS.length
+     this.resumeTimer=setTimeout(()=>this.connect(true),wait);return
+    }
+    this.unreachable();return
    }
    if(!this.inWorld){this.home();this.ui.notice('与服务器的连接已断开');return}
    if(!this.rejoining){this.cutAt=performance.now();this.rejoining=true;this.release()}
@@ -84,8 +96,22 @@ export class Wire extends Controls {
    this.resumeTimer=setTimeout(()=>this.connect(true),Math.min(4000,680+this.seq++*490))
   }
  }
+ /** Says which part is down: this phone's network, the server, or only the
+  * live connection, and offers to try again. */
+ async unreachable(){
+  this.home()
+  const mine=this.troubled={}
+  let up=false
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),5000)
+  try{up=(await fetch('/?ping='+Date.now(),{method:'HEAD',cache:'no-store',signal:stop.signal})).ok}catch{}
+  clearTimeout(timer)
+  if(this.troubled!==mine||this.online||this.modal||this.ui.screen!=='home')return
+  this.error(navigator.onLine===false?'手机没有连上网络。请打开 Wi-Fi 或移动数据后重试。':
+   up?'能打开网页，但进不了游戏。常见原因是当前 Wi-Fi、VPN 或代理拦截了游戏连接，请换成移动数据或关闭 VPN 后重试。':
+   '连不上游戏服务器。可能正在更新，请过一分钟重试；一直不行就换个网络。',()=>this.connect())
+ }
  closeConnection(){
-  this.online=false;this.rejoining=false;this.inWorld=false
+  this.online=false;this.rejoining=false;this.inWorld=false;this.ui.loadNote=''
   clearTimeout(this.resumeTimer)
   const ws=this.ws
   if(ws?.readyState===1){ws.send(JSON.stringify({op:'leave'}));ws.close(1000,'leave')}

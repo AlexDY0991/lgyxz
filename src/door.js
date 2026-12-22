@@ -292,8 +292,8 @@ export class Door {
    b.onclick=()=>this.exportObject(p);box.append(b)
   }
  }
- error(message){
-  this.dialog('钟声中断','<p id="problem"></p>',()=>{this.closeModal();this.home()},'回到标题')
+ error(message,again){
+  this.dialog('钟声中断','<p id="problem"></p>',()=>{this.closeModal();if(again)again();else this.home()},again?'重新连接':'回到标题')
   $('problem').textContent=message
  }
  homeAsk(){
