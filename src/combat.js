@@ -209,6 +209,8 @@ export class Combat {
   const broken=v.stagger>this.t
   const frozen=p.hero===8&&v.frozen>this.t
   const marked=p.hero===9&&v.sunBy===p.id&&v.sunMark>this.t
+  // Tag the impact before a skill or proc can independently roll a crit.
+  const basic=kind==='basic'||kind==='crit'||kind==='followup'
   // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
   if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
   if(ctx?.boost)ratio*=ctx.boost
@@ -226,7 +228,7 @@ export class Combat {
    v.tags.set(p.id,this.t)
   }
   const a=dir(p,v)
-  this.fx('hit',v,{who:v.id,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,hero:p.player?p.hero:undefined,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
+  this.fx('hit',v,{who:v.id,basic:basic?p.hero:undefined,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,hero:p.player?p.hero:undefined,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
   // Direct hits shove ordinary foes back a little; elites barely, bosses not
   // at all, and nothing is moved out of its own wind-up.
   if(direct&&!v.boss&&!v.dummy&&!v.cast&&!v.dash&&v.hp>0){
@@ -402,12 +404,12 @@ export class Combat {
    if(landed&&p.hero===12){
     p.stack=(p.stack+1)%3
     if(third){
-     this.fx('slash',p,{r:54,a:p.a,angle:1.35,c:fire,heavy:true,key:'H12P',source:p.id})
+     this.fx('slash',p,{r:54,a:p.a,angle:1.35,c:fire,heavy:true,silent:true,key:'H12P',source:p.id})
      this.heal(p,p,p.mhp*.04)
     }
    }
    if(bash){
-    this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
+    this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,silent:true,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
     for(const u of unitsIn(this.mobs,p,3*U))if(!u.boss){u.taunt=p.id;u.tauntEnd=this.t+2}
     this.heal(p,p,p.mhp*.06)
    }
@@ -417,7 +419,7 @@ export class Combat {
     for(let i=0;i<2;i++){
      const u=closest(this.mobs,v,5*U,u=>!seen.has(u.id))
      if(!u)break
-     seen.add(u.id);this.fx('bolt',v,{to:at(u),c:dawn,duration:.12,source:p.id,basic:9});this.hit(p,u,.55)
+     seen.add(u.id);this.fx('bolt',v,{to:at(u),c:dawn,duration:.12,source:p.id,basic:9});this.hit(p,u,.55,null,'followup')
     }
    }
    if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,.8,fire);this.heal(p,p,p.mhp*.05)}
@@ -433,7 +435,7 @@ export class Combat {
    }
    if(p.state.stride){
     const target=closest(this.mobs,v,5*U,u=>u!==v)
-    if(target){this.hit(p,target,.70);this.fx('bolt',v,{to:at(target),c:moon})}
+    if(target){this.hit(p,target,.70,null,'followup');this.fx('bolt',v,{to:at(target),c:moon,silent:true})}
     p.state.stride=false
    }
   },p)
@@ -906,11 +908,11 @@ export class Combat {
    if(inside(target,q,22)&&q.attackAt<=this.t){
     q.a=dir(q,target);animate(q,'attack',this.t,.44);q.attackAt=this.t+1.5
     if(q.family==='moon'){
-     this.fx('bolt',q,{to:at(target),c:mint,duration:.15,key:'H13P',source:p.id})
-     this.hit(p,target,target.butterflyMarks?.get(p.id)>this.t?.9:.45)
+     this.fx('bolt',q,{to:at(target),c:mint,duration:.15,silent:true,key:'H13P',source:p.id})
+     this.hit(p,target,target.butterflyMarks?.get(p.id)>this.t?.9:.45,null,'followup')
      return
     }
-    this.hit(p,target,.48);this.fx('slash',q,{a:q.a,angle:.91,c:lilac,r:20,key:'H06P',source:p.id})
+    this.hit(p,target,.48,null,'followup');this.fx('slash',q,{a:q.a,angle:.91,c:lilac,r:20,silent:true,key:'H06P',source:p.id})
    }
   }else{
    if(dst(q,p)>218){Object.assign(q,at(p));q.speed=0}

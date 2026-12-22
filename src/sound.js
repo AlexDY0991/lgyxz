@@ -1,6 +1,5 @@
 import {Soundtrack} from './soundtrack.js'
-/* The audio graph stays dormant until the
- * player explicitly enables sound. Synthesized effects and offline fallback. */
+/* Start on the first user gesture. Synthesized effects and offline fallback. */
 // Eight-bar phrases in D. Rests leave space for player actions and chat.
 const scores={
  port:{beat:.86,bass:[0,5,7,3,5,0,-2,0],top:[19,22,24,26,22,19,17,null,15,19,22,17,14,17,12,null]},
@@ -57,8 +56,55 @@ export class Bells {
  chime(hz,vol=.038,t=0){
   for(const [f,a] of [[1,1],[2.01,.31],[3.14,.16],[4.28,.095]])this.voice(hz*f,2.8/f**.48,a*vol,t)
  }
+ // Keep sustained attacks short and separate from the skill and damage gates.
+ // Each nearby group shares a budget, so allies never mask the player's cue.
+ basicCue(id,amount,e,self){
+  const hit=id==='hit',key=(self?'own':'near')+(hit?'Impact':'Swing')
+  const now=this.ctx.currentTime
+  if(this.gates[key]>now)return
+  this.gates[key]=now+(self?.07:.15)
+  const hero=e.basic,ice=hero===8,bow=hero===2||hero===9
+  const fist=hero===3,blade=hero===1||hero===11||hero===12
+  const weight=e.heavy||e.crit
+  const level=amount*(self?1.3:.46)*(weight?1.22:1)
+  const pitch=(.93+Math.random()*.14)*(weight?.86:1)
+  const air=(from,to,sec,volume,attack,delay=0)=>
+   this.voice(from*pitch,sec,volume*level,delay,'wind',to*pitch,attack)
+  const ring=(hz,sec,volume,delay=0)=>
+   this.voice(hz*pitch,sec,volume*level,delay,'sine',hz*pitch*.99,.002)
+  if(hit){
+   // Contact, then a small material detail. No ascending whistle on crits.
+   air(fist?690:1120,260,.124,.19,.003)
+   this.voice((fist?169:207)*pitch,weight?.185:.135,((blade||fist)?.094:.063)*level,.005,'sine',76*pitch,.004)
+   if(ice){
+    air(2680,1140,.067,.076,.002)
+    ring(891,.115,.018,.004)
+    ring(1384,.078,.011,.018+Math.random()*.013)
+   }else if(blade)ring(hero===12?721:489,.158,.024,.006)
+   else if(bow)air(2180,790,.066,.074,.002,.012)
+   return
+  }
+  if(id==='slash'){
+   air(fist?640:1260,215,weight?.255:.187,.22,.03)
+   if(blade)air(2240,640,.114,.059,.013,.012)
+  }else if(ice){
+   // Frost gathers in a breath, followed by a brief ice crack.
+   air(465,1280,.19,.165,.031)
+   air(1930,670,.122,.089,.009,.024)
+   ring(357,.154,.027,.011)
+   ring(664,.144,.018,.026)
+  }else if(bow){
+   air(1840,455,.155,.123,.009)
+   ring(328,.127,.051,.004)
+   ring(653,.075,.016,.009)
+  }else{
+   air(hero===13?1100:762,308,.21,.178,.027)
+   ring(hero===7?392:hero===13?587:330,.18,.03,.016)
+  }
+ }
  cue(id,amount=1,e={},self=false){
-  if(!this.active||!this.ctx)return
+  if(!this.active||!this.ctx||e.silent)return
+  if(e.basic&&(id==='slash'||id==='bolt'||id==='hit'))return this.basicCue(id,amount,e,self)
   const c=this.ctx,t=c.currentTime
   if(self&&id==='cast')this.tracks.cast(e)
   const gate=e.heavy||e.crit?id+'!':id
