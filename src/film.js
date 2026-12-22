@@ -171,7 +171,11 @@ export class Film{
   const s=p.shock&&t-p.shock.at
   this.set('force',s>0&&s<1.8?p.shock.power*(1-s/1.8):0);this.set('shock',s>0?out(s/1.8)*.95:0);this.set('shockAt',p.shock?.from||[.5,.5])
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex.art);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex.deep)
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.wall||null);this.set('patch_',p.patch||[0,0,1,1]);gl.drawArrays(gl.TRIANGLES,0,3)
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.wall||null);this.set('patch_',p.patch||[0,0,1,1]);
+  // A slanted window touches only its own strip of the screen.
+  const b=get('box'),cut=b[1]>b[0],lean=Math.abs(b[2])/2+.002
+  if(cut){const l=Math.max(0,Math.floor((b[0]-lean)*W)),r=Math.min(W,Math.ceil((b[1]+lean)*W));if(r<=l)return;gl.enable(gl.SCISSOR_TEST);gl.scissor(l,0,r-l,H)}
+  gl.drawArrays(gl.TRIANGLES,0,3);if(cut)gl.disable(gl.SCISSOR_TEST)
  }
  /** Draws second t of the film. Any t, in any order. */
  draw(t){

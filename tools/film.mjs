@@ -28,9 +28,10 @@ const server=http.createServer((q,r)=>{
  if(u.startsWith('/public/')&&f.startsWith(root+'/public/')&&fs.existsSync(f)){r.setHeader('content-type',types[path.extname(f)]||'application/octet-stream');return fs.createReadStream(f).pipe(r)}
  r.writeHead(404);r.end()
 }).listen(0,'127.0.0.1');await new Promise(r=>server.on('listening',r))
-const browser=await chromium.launch({executablePath:process.env.BROWSER_BIN||undefined,args:['--enable-unsafe-swiftshader','--mute-audio']})
+const browsers=[],start=async()=>{const b=await chromium.launch({executablePath:process.env.BROWSER_BIN||undefined,args:['--enable-unsafe-swiftshader','--mute-audio']});browsers.push(b);return b}
+// A browser draws on one thread, so every page gets a browser of its own.
 const open=async(w,h)=>{
- const p=await browser.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.error(e.message));p.on('console',m=>{if(m.type()==='error')console.error(m.text())})
+ const browser=await start(),p=await browser.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.error(e.message));p.on('console',m=>{if(m.type()==='error')console.error(m.text())})
  await p.goto('http://127.0.0.1:'+server.address().port+'/');await p.waitForFunction(()=>window.ready);await p.evaluate(([w,h])=>open_(w,h),[w,h]);return p
 }
 const bytes=s=>Buffer.from(s.split(',')[1],'base64')
@@ -48,4 +49,4 @@ try{
   const r=spawnSync('ffmpeg',['-y','-v','error','-framerate',String(fps),'-i',dir+'/%05d.jpg','-f','s16le','-ar','44100','-ac','2','-i',dir+'/a.pcm','-c:v','libx264','-preset','medium','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','-shortest',out],{stdio:'inherit'})
   fs.rmSync(dir,{recursive:true});if(r.status)process.exitCode=1
  }
-}finally{await browser.close();server.close()}
+}finally{for(const b of browsers)await b.close();server.close()}
