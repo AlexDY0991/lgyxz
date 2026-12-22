@@ -1,7 +1,7 @@
 /** The armory: names for every level to 60, weapon families, legendary powers,
  * six sets, and the whole game with the cap raised. No browser. */
 import {strict as assert} from 'node:assert'
-import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -88,6 +88,15 @@ for(const key of [...SETS.map(s=>s.key),...Object.keys(POWERS)]){
 }
 assert.deepEqual(Object.entries(seen).filter(([,n])=>!n).map(([k])=>k),[],'effects that never fired')
 
+// Every piece has a picture that ships, and the families never share one.
+{
+ const at=(o,lv,alt)=>{const n=itemIcon({rank:2,set:-1,lv,alt,...o});assert.ok(existsSync(new URL('../public/'+n+'.webp',import.meta.url)),n);return n}
+ const groups=[...KINDS.map(kind=>({slot:0,kind})),...ARMOR.flatMap(armor=>[1,2,3,4].map(slot=>({slot,armor}))),{slot:5},{slot:6}]
+ const owner=new Map()
+ for(const [i,o] of groups.entries())for(const lv of TIERS)for(const alt of [0,1]){const n=at(o,lv,alt);assert.equal(owner.get(n)??i,i,n+' is shared');owner.set(n,i)}
+ for(const [set,s] of SETS.entries())for(const slot of [0,2,3,4])for(const kind of slot?[null]:KINDS)at({slot,set,...(kind?{kind}:{})},20,s.alt)
+ for(const [power,p] of Object.entries(POWERS))at({slot:p.slot,power},20,0)
+}
 // Forging everything lights the hero up for others too, bots and gaps never.
 {
  const w=new Game({rng:seedRng(3),online:true}),p=w.join(geared(1,20,2,9)),q=w.join(geared(2,20,2)),glow=()=>w.snapshot(q).units.find(u=>u.id===p.id).glow

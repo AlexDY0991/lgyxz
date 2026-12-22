@@ -150,7 +150,7 @@ const patterns={
 }
 const blades=[w('青铜 新兵 风铃 碧涛 坠星 破晓 寒芒 沧澜 赤焰 惊鸿 雷鸣 龙吟 星陨 开天'),
              w('生铁 旅人 潮生 霜语 月蚀 裂空 流火 深渊 幽冥 苍穹 御风 斩月 灭世 混元')]
-const forms={战盾:w('木盾 战盾 圣盾'),长弓:w('短弓 长弓 神弓'),利刃:w('短刃 战刃 狂刃'),法杖:w('木杖 法杖 圣杖'),乐器:w('短笛 竖琴 天琴')}
+const forms={战盾:w('轻盾 战盾 圣盾'),长弓:w('短弓 长弓 神弓'),利刃:w('短刃 战刃 狂刃'),法杖:w('木杖 法杖 圣杖'),乐器:w('短琴 竖琴 天琴')}
 const jewels={
  5:[w('旅人坠 珊瑚坠 银湾项链 听潮坠 潮汐之心 曙光圣链 霜泪坠 沧海明珠 赤霞链 千山佩 雷音坠 龙魂链 星穹之心 永恒之心'),
     w('麻绳符 猎牙坠 荆棘链 鹰眼坠 狼王牙 暗月链 风暴之眼 深渊之瞳 血玉坠 破军链 裂空坠 屠龙坠 天罚之证 终焉之瞳')],
@@ -235,9 +235,25 @@ export function itemName(t){
  if(t.set>=0)return t.kind?SETS[t.set].name+forms[t.kind][1]:SETS[t.set].pieces[t.slot][0]
  return (t.power?POWERS[t.power].name+'·':'')+patternName(t.slot,t.lv,t.armor||t.kind,t.alt)
 }
-/** Weapon families without a picture of their own borrow the sword. */
-const KIND_ICONS={战盾:'g06',法杖:'g21'},POWER_ICONS={GB01:'g11',GB06:'g07',GA01:'g01',GB02:'g08',GA05:'g05',GA03:'g03',GA04:'g04',GB04:'g10'}
-export const itemIcon=t=>!t?ICONS[0]:t.set>=0?t.kind&&KIND_ICONS[t.kind]||SETS[t.set].pieces[t.slot][1]:POWER_ICONS[t.power]||KIND_ICONS[t.kind]||(t.slot===5&&t.alt?'g07':t.slot===6&&t.alt?'g11':ICONS[t.slot])
+/** Pictures by family. Weapons and jewels change theirs at level 15, where a
+ * weapon's word changes too; armour has one per build. */
+const ART={
+ 长弓:['g25','g43'],乐器:['g26','g44'],战盾:['g27','g45'],利刃:['g28','g46'],法杖:['g29','g47'],
+ 重甲:[['g30','g31','g32','g33'],['g18','g31','g32','g33']],
+ 皮甲:[['g34','g35','g36','g37'],['g34','g22','g23','g24']],
+ 布甲:[['g38','g39','g40','g41'],['g38','g39','g40','g41']],
+ 5:[['g42','g49'],['g48','g07']],6:[['g50','g05'],['g51','g11']]
+}
+// Set weapons and legendary powers with a picture of their own.
+const SET_ART={战盾:'g06',利刃:'g20',法杖:'g21'},POWER_ICONS={GB01:'g11',GB06:'g07',GA01:'g01',GB02:'g08',GA05:'g05',GA03:'g03',GA04:'g04',GB04:'g10'}
+export function itemIcon(t){
+ if(!t)return ICONS[0]
+ const high=t.lv>=15?1:0,alt=t.alt?1:0
+ if(t.set>=0)return t.kind?SET_ART[t.kind]||ART[t.kind][1]:SETS[t.set].pieces[t.slot][1]
+ if(POWER_ICONS[t.power])return POWER_ICONS[t.power]
+ if(t.slot===0)return ART[t.kind]?.[high]||ICONS[0]
+ return ART[t.slot]?.[alt][high]||ART[t.armor]?.[alt][t.slot-1]||ICONS[t.slot]
+}
 /** What a legendary piece does beyond its numbers, or how to wake it. */
 export const powerText=t=>t?.power?'特效「'+POWERS[t.power].name+'」'+POWERS[t.power].text:awaits(t)?'旧版传说装备：洗炼一次可获得传说特效。':''
 export const statText=(k,v,keys=null)=>{
