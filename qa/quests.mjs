@@ -72,6 +72,13 @@ const said=(p,t)=>p.mail.some(m=>m.text?.includes(t))
  const back=readProfile(old);assert.equal(back.daily,null);assert.equal(back.bounty,0)
 }
 {
+ // The refund for a retired cape colour is announced once, on entering.
+ const {w,p,g}=field(6),d=p.data,seen=[],note=g.note.bind(g)
+ g.note=(q,text,...rest)=>{seen.push(text);return note(q,text,...rest)}
+ d.refund=[500,20];g.leave(p);g.enter(p);assert.ok(seen.some(t=>t.includes('退回 500 金、20 星尘')))
+ assert.ok(!('refund' in d));seen.length=0;g.leave(p);g.enter(p);assert.ok(!seen.some(t=>t.includes('披风')))
+}
+{
  // The whole chain of bounties, in order, each waiting for its level.
  const {w,p,g}=field(6),d=p.data;run(w,1)
  assert.equal(bountyOpen(d),null)

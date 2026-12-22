@@ -5,9 +5,9 @@
  */
 import * as T from 'three'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
-import { makeActor,setFabric } from './models.js'
+import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
-import { loadBodies } from './bodies.js'
+import { askBody } from './bodies.js'
 import { Details } from './weather.js'
 import { Fixtures,prepareTownsfolk } from './props.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
@@ -208,7 +208,7 @@ export class Theatre{
   }))
   guide.frustumCulled=false;guide.renderOrder=-10;this.scene.add(guide)
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
-  this.ready=Promise.all([Promise.all(tags.map(loadT)).then(arr=>setFabric(arr)),loadBodies().catch(()=>{})])
+  this.ready=Promise.all(tags.map(loadT)).then(arr=>setFabric(arr))
   this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.shakeAt=0
   this.tiles=new Map();this.loading=0
  }
@@ -227,8 +227,11 @@ export class Theatre{
   const ground=loadGround(big?'map'+art:'land'+art,report&&((fraction)=>{map=.65*fraction;update()}))
    .then(tex=>{map=.75;update();return tex})
   const folk=prepareTownsfolk(z,focus)
+  // Your own hero should not change looks in view: wait a little for the body.
+  const own=askBody(focus.model)
   const [tex]=await Promise.all([ground,this.ready.then(()=>{base=.2;update()})])
   if(folk&&code0===this.revision)await Promise.race([folk,new Promise(done=>setTimeout(done,150))])
+  if(own)await Promise.race([own,new Promise(done=>setTimeout(done,2500))])
   if(code0!==this.revision){tex.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
   this.dropTiles()
@@ -366,7 +369,8 @@ export class Theatre{
    living.add(e.id)
    let visible=e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120
    if(!visible){if(a)a.group.visible=false;continue}
-   if(!a||a.type!==e.model){
+   if(!a||a.type!==e.model||!current(a)){
+    askBody(e.model)
     if(a){a.dispose();a.group.removeFromParent()}
     a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model);a.type=e.model;a.group=new T.Group()
     a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
@@ -389,7 +393,7 @@ export class Theatre{
    }
    a.group.scale.setScalar(e.scale||1)
    a.space.position.y=e.lift||0
-   a.pose(e.a||0,e.speed||0,this.clock+e.id*.07,dt,e.pose||'',e.phase||0,e.dead,e.dye||0,e)
+   a.pose(e.a||0,e.speed||0,this.clock+e.id*.07,dt,e.pose||'',e.phase||0,e.dead,e)
    a.contact.visible=!e.dead
    a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)

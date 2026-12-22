@@ -75,6 +75,11 @@ export class Journey extends Encounters {
    if(this.z.region==='M1')p.insulated=true
   }
   if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往钟鸣原野。')
+  if(p.data.refund&&!p.bot){
+   const [gold,dust]=p.data.refund
+   delete p.data.refund;touch(p.data)
+   this.note(p,'披风换色已取消 · 退回 '+gold+' 金、'+dust+' 星尘','','loot')
+  }
   if(this.z.dungeon&&!this.z.arena&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
   if(!this.z.dungeon){
    p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)

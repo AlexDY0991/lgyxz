@@ -29,15 +29,20 @@ export function readProfile(data){
  const p=createProfile(data.hero,data.trial,data.name||'')
  if(data.potions!==undefined){check(valid(data.potions,0,MAX_POTIONS));p.potions=data.potions}
  if(data.forgeStone===undefined)data={...data,forgeStone:0}
- for(let k of ['v','xp','gold','dust','stone','forgeStone','hero','trial','quest','duration','serial','dye','lastWhale']){
+ for(let k of ['v','xp','gold','dust','stone','forgeStone','hero','trial','quest','duration','serial','lastWhale']){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))
   p[k]=data[k]
  }
  // Saves from before the hunting curve keep their level.
  if(data.curve!==2)p.xp=p.trial?cap:migrateXp(p.xp)
- check(p.xp<=cap&&p.quest<=127&&p.dye<=3)
+ check(p.xp<=cap&&p.quest<=127)
  p.learn=copyArray(data.learn,8,v=>learned.some(s=>s.id===v))
- p.dyes=copyArray(data.dyes,4,v=>valid(v,0,3))
+ // Cape colours are retired: each one bought is paid back in full. dye and
+ // dyes stay in the save at their first value for clients not yet updated.
+ const cloth=new Set(Array.isArray(data.dyes)?data.dyes.filter(v=>valid(v,1,3)):[]).size
+ const owed=Array.isArray(data.refund)&&all(data.refund,2,v=>valid(v,0,1e6))?data.refund:[0,0]
+ if(cloth){p.gold+=500*cloth;p.dust+=20*cloth}
+ if(cloth||owed[0])p.refund=[owed[0]+500*cloth,owed[1]+20*cloth]
  for(let k of ['tasks','chests','seen'])p[k]=copyArray(data[k],1024,v=>small(v)||valid(v))
  for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['up',7,MAX_UP]]){
   check(vector(data[key],n,m));p[key]=data[key]

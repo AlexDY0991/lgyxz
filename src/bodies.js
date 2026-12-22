@@ -24,30 +24,37 @@ export const rigs={
   hips:.60,chest:.70,neck:.985,crown:1.155,
   shoulder:[.112,.93],elbow:[.166,.79],wrist:[.252,.658],fingers:[.29,.57],
   hip:[.058,.60],knee:.335,ankle:.10,toe:.05,
-  tint:.62,handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]}
+  tint:.62,grips:'R',handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]}
 }
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
 
 // Keep the plate-armour pilot opt-in until phone GPU testing is complete.
 export const wantBodies=()=>/[?&]hd\b/.test(globalThis.location?.search||'')
-export async function loadBodies(preview=false){
- if(typeof document==='undefined'||(!preview&&!wantBodies()))return
- const loader=new GLTFLoader()
- await Promise.all(Object.entries(rigs).map(async([type,r])=>{
-  try{
-   const g=await loader.loadAsync(linkModel(r.file))
-   let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o})
-   if(!mesh)return
-   const k=r.stand/r.height,geometry=mesh.geometry.clone()
-   geometry.applyMatrix4(new T.Matrix4().makeScale(k,k,k))
-   const material=mesh.material
-   // Without an environment map fully metallic armour renders near black.
-   const tune=globalThis.BODY_TUNE||{metal:.85,tint:r.tint||.78}
-   material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint)
-   bodies.set(Number(type),{geometry,material,rig:r,k})
-  }catch(e){console.warn('body',r.file,e)}
+const asked=new Map()
+/** Fetches one hero's body the first time that hero is seen. Until it arrives,
+ * and whenever it cannot, the hero is drawn with the simple model. */
+export function askBody(type,preview=false){
+ const r=rigs[type]
+ if(!r||typeof document==='undefined'||(!preview&&!wantBodies()))return null
+ if(!asked.has(type))asked.set(type,fetchBody(type,r).catch(e=>{
+  console.warn('body',r.file,e)
+  setTimeout(()=>asked.delete(type),20000)
  }))
+ return asked.get(type)
+}
+export const loadBodies=preview=>Promise.all(Object.keys(rigs).map(type=>askBody(Number(type),preview)))
+async function fetchBody(type,r){
+ const g=await new GLTFLoader().loadAsync(linkModel(r.file))
+ let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o})
+ if(!mesh)throw Error('no mesh')
+ const k=r.stand/r.height,geometry=mesh.geometry.clone()
+ geometry.applyMatrix4(new T.Matrix4().makeScale(k,k,k))
+ const material=mesh.material
+ // Without an environment map fully metallic armour renders near black.
+ const tune=globalThis.BODY_TUNE||{metal:.85,tint:r.tint||.78}
+ material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint)
+ bodies.set(type,{geometry,material,rig:r,k,palms:r.robe?clench(geometry,r,k):null})
 }
 
 /** Bone placement for makeHuman, in game units, from a rig. */
@@ -178,6 +185,54 @@ function plateSkin(geometry,bones,k){
  smooth(geometry,idx,wt,bones.length)
  geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))
  geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(wt,4))
+}
+
+/** The generated hands are flat and open. Rolls the four fingers around an
+ * upright bar in the palm, so a held weapon sits inside a fist, and returns
+ * where that bar is: {L:[x,y,z],R:[x,y,z]} in game units. Everything is measured
+ * on the mesh, so each new body closes its own hands. Source models stand with
+ * their palms towards the thighs and their thumbs in front. */
+export function clench(geometry,r,k){
+ const pos=geometry.attributes.position,nor=geometry.attributes.normal,tag=geometry.attributes._part,n=pos.count,out={}
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length
+ for(const [side,s] of [['L',-1],['R',1]]){
+  const wx=r.wrist[0],wy=r.wrist[1],fx=r.fingers[0]-wx,fy=r.fingers[1]-wy,far=Math.hypot(fx,fy)
+  // d runs from wrist to fingertips, h from the back of the hand into the palm.
+  const f=[fx/far,fy/far],p=[f[1],-f[0]],hand=[]
+  for(let i=0;i<n;i++){
+   if(Math.round(tag.getX(i))!==4||pos.getX(i)*s<=0)continue
+   const x=pos.getX(i)*s/k-wx,y=pos.getY(i)/k-wy,d=x*f[0]+y*f[1]
+   if(d>0)hand.push({i,d,h:x*p[0]+y*p[1],z:pos.getZ(i)/k})
+  }
+  if(hand.length<20)continue
+  const long=Math.max(...hand.map(v=>v.d)),knuckle=.42*long
+  // Past the end of the thumb only fingers are left: they tell its height apart.
+  const tips=hand.filter(v=>v.d>.72*long),edge=Math.max(...tips.map(v=>v.h))+.09*long
+  const finger=hand.filter(v=>v.d>knuckle&&v.h<edge),level=mean(finger.map(v=>v.h)),middle=mean(finger.map(v=>v.z))
+  // The bow or staff hand closes fully; a free hand only relaxes.
+  const tight=(r.grips||'LR').includes(side),radius=long*(tight?.17:.42),most=tight?2.9:1.5
+  // Fingers held apart (usually the index) come back in line as they close.
+  const row=z=>{let a=0,b=0;for(const v of finger){const w=Math.exp(-(((v.z-z)/(.06*long))**2));a+=w*v.h;b+=w}return b?a/b:level}
+  for(const v of hand){
+   let {i,d,h,z}=v,turn=0
+   if(d>knuckle&&h<edge){
+    h-=(row(z)-level)*T.MathUtils.smoothstep(d,knuckle,knuckle+.2*long)
+    turn=Math.min(most,(d-knuckle)/radius)
+    const arm=radius-(h-level),rest=d-knuckle-turn*radius
+    d=knuckle+arm*Math.sin(turn)+rest*Math.cos(turn);h=level+radius-arm*Math.cos(turn)+rest*Math.sin(turn)
+   }else if(tight&&h>=edge){
+    // The thumb folds over the bar from the other side.
+    const w=T.MathUtils.smoothstep(d,.12*long,.5*long);h+=.1*long*w;z+=(middle-z)*.45*w
+   }else continue
+   pos.setXYZ(i,s*(wx+d*f[0]+h*p[0])*k,(wy+d*f[1]+h*p[1])*k,z*k)
+   if(turn){
+    const nx=nor.getX(i)*s,ny=nor.getY(i),a=nx*f[0]+ny*f[1],b=nx*p[0]+ny*p[1],c=C(turn),q=S(turn),a2=a*c-b*q,b2=a*q+b*c
+    nor.setXYZ(i,s*(a2*f[0]+b2*p[0]),a2*f[1]+b2*p[1],nor.getZ(i))
+   }
+  }
+  out[side]=[s*(wx+knuckle*f[0]+(level+radius)*p[0])*k,(wy+knuckle*f[1]+(level+radius)*p[1])*k,middle*k]
+ }
+ return out
 }
 
 /** Bodies tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4.

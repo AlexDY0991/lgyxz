@@ -60,7 +60,9 @@ const one=async(name,width,height,safe)=>{
  // Vendors and the forge.
  await open('merchant');await check('medicine');await tap('equipmentShop');await check('shop');await tap('tier1');await check('shop2')
  await open('shop');await check('cloth')
- await tap('cloth1');assert.equal(await page.evaluate(()=>qaGame.ui.profile.dye),1)
+ // Cape colours are retired: the stall sells fireworks and nothing else.
+ assert.deepEqual(await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^cloth/.test(a.id)).map(a=>a.id)),[])
+ assert.ok(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='sparks')))
  await open('skills');for(let i=0;i<3;i++){await tap('skillTab'+i);await check('skills'+i)}
  await open('bag');await tap('armory3');await check('forge');await tap('forgeTab1');await check('wash')
  // Dungeon spoils and sharing them out, laid over the live frame.

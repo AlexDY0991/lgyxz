@@ -7,7 +7,7 @@ export const NPCS={
  vault:{art:'npc4',name:'钱掌柜',role:'仓库管理员'},
  library:{art:'npc5',name:'书蕴',role:'记忆馆 · 技能与洗点'},
  pier:{art:'npc6',name:'云帆船长',role:'飞艇码头 · 副本'},
- fair:{art:'npc7',name:'小焰',role:'帆布摊 · 烟花与染料'},
+ fair:{art:'npc7',name:'小焰',role:'帆布摊 · 庆典烟花'},
  journey:{art:'npc8',name:'钟楼巡守',role:'地图与去处'}
 }
 /** How tall a figure stands, in world units (heroes are about 2). */

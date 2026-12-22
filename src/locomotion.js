@@ -13,11 +13,23 @@ export function strike(phase,heavy){
 // Authored upper-body poses for the game's own grips. Keep long props
 // upright in chest space independently of elbow flexion.
 const rotation=new Euler(),target=new Quaternion()
+const thumb=new Vector3(0,0,1),shaft=new Vector3(),limb=new Quaternion(),spare=new Vector3()
+/** Painted bodies have real fists: turn the wrist until the fist runs along
+ * the shaft, then put the shaft inside it. */
+function wrap(b,k,want){
+ const hand=b['hand'+k],held=b['held'+k],palm=hand.userData.palm
+ if(!palm)return
+ limb.copy(b['arm'+k].quaternion).multiply(b['fore'+k].quaternion).invert()
+ shaft.set(0,1,0).applyQuaternion(want).applyQuaternion(limb)
+ hand.quaternion.setFromUnitVectors(thumb,shaft)
+ return ()=>held.position.fromArray(palm).sub(spare.set(0,0,b.upperString?.02*held.scale.z:0).applyQuaternion(held.quaternion))
+}
 function grip(b,k,x,y,z){
- const held=b['held'+k]
+ const held=b['held'+k],seat=wrap(b,k,target.setFromEuler(rotation.set(x,y,z,'YXZ')))
  held.quaternion.copy(b['arm'+k].quaternion).multiply(b['fore'+k].quaternion)
   .multiply(b['hand'+k].quaternion).invert()
-  .multiply(target.setFromEuler(rotation.set(x,y,z,'YXZ')))
+  .multiply(target)
+ seat?.()
 }
 export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec){
  const {armL:l,armR:r,foreL:el,foreR:er,chest,neck}=b
@@ -72,7 +84,7 @@ export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec){
 }
 
 const down=new Vector3(0,-1,0),nock=new Vector3(),pole=new Vector3(),fore=new Vector3()
-const upperQ=new Quaternion(),lowerQ=new Quaternion()
+const upperQ=new Quaternion(),lowerQ=new Quaternion(),reach=new Vector3()
 // The bowstring runs from the two limb tips to a shared nock. During the
 // draw, solve shoulder and elbow against that point in the chest frame.
 function drawBow(b,draw,aim){
@@ -82,18 +94,22 @@ function drawBow(b,draw,aim){
  b.upperString.scale.y=b.lowerString.scale.y=Math.hypot(.68,pull)/.68
  if(aim<=0)return
  const a=b.armL,f=b.foreL
- nock.set(0,0,-.307-pull)
+ nock.set(0,0,-.307-pull).multiply(b.heldR.scale)
  for(const bone of [b.heldR,b.handR,b.foreR,b.armR])nock.applyQuaternion(bone.quaternion).add(bone.position)
  nock.sub(a.position)
- const u=-f.position.y,l=-b.handL.position.y,d=Math.min(u+l-.001,Math.max(.02,nock.length()))
+ // The string is pulled by the fingers, not by the wrist.
+ const palm=b.handL.userData.palm
+ reach.copy(b.handL.position);if(palm)reach.add(spare.fromArray(palm))
+ const u=-f.position.y,l=reach.length(),d=Math.min(u+l-.001,Math.max(.02,nock.length()))
  const along=(u*u+d*d-l*l)/(2*d)
  nock.normalize()
  pole.set(-1,.2,-.7);pole.addScaledVector(nock,-pole.dot(nock)).normalize()
  pole.multiplyScalar(Math.sqrt(Math.max(0,u*u-along*along))).addScaledVector(nock,along)
  fore.copy(nock).multiplyScalar(d).sub(pole)
  upperQ.setFromUnitVectors(down,pole.normalize())
- lowerQ.setFromUnitVectors(down,fore.normalize()).premultiply(target.copy(upperQ).invert())
+ lowerQ.setFromUnitVectors(reach.normalize(),fore.normalize()).premultiply(target.copy(upperQ).invert())
  const blend=smooth(aim/.83)
  a.quaternion.slerp(upperQ,blend)
  f.quaternion.slerp(lowerQ,blend)
+ if(palm)b.handL.quaternion.slerp(upperQ.identity(),blend)
 }

@@ -354,13 +354,8 @@ export function gearAction(p,c,rng=Math.random){
   if(!spend(p,g,0))return '需要 '+g+' 金'
   p.stone-=n;{const fresh=awaits(t);rerollExtras(t,rng,p.hero);result='洗炼完成 · '+gearName(t)+(fresh?' · 获得传说特效':'')}break
  }
- case 'dye':
-  if(!valid||i<0||i>3)return
-  if(!p.dyes.includes(i)){
-   if(!spend(p,500,20))return '需要 500 金与 20 星尘'
-   p.dyes.push(i)
-  }
-  p.dye=i;result='披风已换色';break
+ // Retired. A page opened before the update may still ask for it.
+ case 'dye':return '披风换色已取消，花费已退回'
  case 'buy':{
   // The port vendor sells a fresh piece at your level for any slot.
   const tier=c.tier===1?1:0,lv=level(p),[g,d]=price(tier,lv)

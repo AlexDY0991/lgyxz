@@ -1,7 +1,7 @@
 import {questPage} from './quests.js'
 import {arenaPage} from './versus.js'
 import {answers} from './answers.js'
-import {campMenu,handbook,clothStall,vendorPage,spoilsPage} from './pocket.js'
+import {campMenu,handbook,clothStall,fireworkCard,vendorPage,spoilsPage} from './pocket.js'
 import {travelMap} from './chart.js'
 import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
@@ -302,24 +302,12 @@ export class Panels extends RankBoard(Sheets) {
  }
  shop(){
   if(this.app.pad)return clothStall(this)
-  const p=this.profile,{x,y,w}=this.shell('帆布摊','云冠港的暮市',742,528),g=this.g
+  const p=this.profile,{x,y,w}=this.shell('帆布摊','云冠港的暮市',742,528)
   this.currency(p,x+w-261,y+41)
-  this.heading('披风染色',x+38,y+121,w-76,'购入后可以随时换回')
-  const colors=[heroes[p.hero-1].color,'#b2493a','#348274','#5369ac']
-  for(let j=0;j<4;j++){
-   let a=x+35+j*170
-   const c=colors[j]
-   g.save();g.translate(a+77,y+214)
-   glowAt(g,c,0,0,66,.35)
-   poly(g,[-30,-45,30,-45,30,16,0,39,-30,16],vert(g,-45,85,c,shade(c,.43)))
-   line(g,[-30,-45,-30,16,0,39,30,16,30,-45],antique,1)
-   emblem(g,0,-8,.37);g.restore()
-   this.center(['原色','赤枫','松石','薄暮'][j],a+77,y+277,17,ivory,1.2)
-   this.button('cloth'+j,p.dye===j?'使用中':p.dyes.includes(j)?'换色':'500 金 / 20 星尘',a,y+306,151,39,()=>this.gear({op:'dye',i:j}),false,p.dye===j)
-  }
-  this.heading('港湾烟花',x+38,y+393,w-76)
-  this.para('五束烟花在港口上空绽开，同一场景的伙伴都能看见。',x+38,y+454,441,15.3,pale,23)
-  this.button('sparks','燃放  ·  75 金',x+w-213,y+434,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
+  fireworkCard(this,x+38,y+108,w-76,270)
+  this.heading('港湾烟花',x+38,y+407,w-76)
+  this.para('五束烟花在港口上空绽开，同一场景的伙伴都能看见。',x+38,y+462,441,15.3,pale,23)
+  this.button('sparks','燃放  ·  75 金',x+w-213,y+442,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
  }
  merchant(){
   if(this.app.pad)return vendorPage(this)

@@ -18,7 +18,7 @@ const packUnit=(u,t)=>{
  const v={id:u.id,x:brief(u.x),y:brief(u.y),model:u.model,a:brief(u.a||0),speed:Math.round(u.speed||0),
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
  if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
- if(u.player){v.player=true;v.dye=u.data.dye;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data);if(n)v.glow=n}
+ if(u.player){v.player=true;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data);if(n)v.glow=n}
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
  if(u.bot)v.bot=true
  if(u.duel&&u.duel.phase!=='over')v.duel=u.duel.id

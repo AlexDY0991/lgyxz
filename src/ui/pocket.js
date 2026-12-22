@@ -8,7 +8,7 @@ import {routes,levels,zones} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
 import {answers} from './answers.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
-import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,emblem,timer} from './base.js'
+import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
 
 const ink='#0a0d1299',star='#a9c8ff'
 /** Amounts with their marks, laid out from the right edge. */
@@ -183,27 +183,36 @@ export function handbook(v){
  }
 }
 
+/** The stall's one ware, painted as the harbour at night. Shared by both layouts. */
+export function fireworkCard(v,x,y,w,h){
+ const g=v.g
+ g.save();cutPath(g,x,y,w,h,8);g.clip()
+ v.rect(x,y,w,h,vert(g,y,h,'#0b1024','#1d2146','#4a2f45'))
+ for(let i=0;i<46;i++){g.globalAlpha=.25+.5*((i*37)%10)/10;dot(g,x+w*(i*.7549%1),y+h*.62*(i*.5698%1),i%5?1:1.7,'#dfe6ff')}
+ g.globalAlpha=1
+ for(const [px,py,r,c] of [[.5,.34,.33,'#ffd98a'],[.21,.43,.22,'#7fe6dc'],[.79,.4,.24,'#ff9a8c'],[.36,.2,.13,'#c9a8ff'],[.67,.17,.12,'#9fd0ff']]){
+  const X=x+w*px,Y=y+h*py,R=h*r
+  glowAt(g,c,X,Y,R*1.5,.38)
+  for(let k=0;k<22;k++){
+   const a=k*Math.PI/11+px*7,q=k%2?1:.66,dx=Math.cos(a),dy=Math.sin(a)
+   g.globalAlpha=.8;line(g,[X+dx*R*q*.3,Y+dy*R*q*.3,X+dx*R*q,Y+dy*R*q+R*.07],c,k%2?1.8:1.2)
+   g.globalAlpha=1;dot(g,X+dx*R*q,Y+dy*R*q+R*.07,k%2?2.4:1.7,'#fff4d6')
+  }
+ }
+ // Hills across the bay, lamps along the quay.
+ const roof=[x,y+h]
+ for(let k=0;k<=24;k++)roof.push(x+w*k/24,y+h*(.86-.1*Math.abs(Math.sin(k*2.3))-(k%6===2?.09:0)))
+ roof.push(x+w,y+h);poly(g,roof,'#0a0b14')
+ for(let k=0;k<17;k++)v.rect(x+w*(k+.5)/17,y+h*(.92+.02*(k%3)),3,5,'#ffce7c')
+ g.restore();trim(g,x,y,w,h,'#766041',null,8,1.4)
+}
 export function clothStall(v){
- const p=v.profile,g=v.g,{x,y,w}=v.shell('帆布摊','',1180,664),a=x+34,W=w-68
+ const p=v.profile,{x,y,w}=v.shell('帆布摊','',900,626),a=x+34,W=w-68
  purse(v,coins(p),x+w-84,y+41)
- const each=(W+14)/4,colors=[heroes[p.hero-1].color,'#b2493a','#348274','#5369ac']
- ;['原色','赤枫','松石','薄暮'].forEach((name,j)=>{
-  const X=a+j*each,cw=each-14,mid=X+cw/2,c=colors[j],use=p.dye===j,own=p.dyes.includes(j)
-  trim(g,X,y+98,cw,372,use?gold:'#4d4233',vert(g,y+98,372,'#1c1b1b','#0e1014'),6,use?2:1.2)
-  glowAt(g,c,mid,y+212,130,.3)
-  g.save();g.translate(mid,y+214);g.scale(1.9,1.9)
-  poly(g,[-30,-45,30,-45,30,16,0,39,-30,16],vert(g,-45,85,c,shade(c,.43)))
-  line(g,[-30,-45,-30,16,0,39,30,16,30,-45,-30,-45],antique,1);emblem(g,0,-8,.42);g.restore()
-  v.center(name,mid,y+338,28,use?gold:ivory,2)
-  if(!own)v.center('500 金  +  20 星尘',mid,y+375,21,p.gold>=500&&p.dust>=20?antique:danger,0,ui,500)
-  else v.center(use?'正在使用':'已拥有',mid,y+375,21,jade,0,ui,500)
-  v.button('cloth'+j,use?'使用中':own?'换上':'购买',X+16,y+398,cw-32,60,()=>v.gear({op:'dye',i:j}),!own,use,!use&&(own||p.gold>=500&&p.dust>=20))
- })
- trim(g,a,y+490,W,140,'#4d4233',horiz(g,a,W,'#3a261f','#12131a'),6,1.2)
- for(const [i,c] of ['#ffe493','#73f3dd','#fd9385'].entries())glowAt(g,c,a+60+i*32,y+555-i%2*26,38,.6)
- v.text('港湾烟花',a+180,y+538,29,gold,'left',serif,600,2)
- v.text('五束烟花在港口上空绽开，同一场景的人都能看见。',a+180,y+582,22,pale,'left',ui,500,0,W-460)
- v.button('sparks','燃放   75 金',a+W-250,y+520,230,80,()=>{v.close();v.gear({op:'firework'})},true,false,p.gold>=75)
+ fireworkCard(v,a,y+92,W,370)
+ v.text('港湾烟花',a,y+512,31,gold,'left',serif,600,2)
+ v.para('五束烟花在港口上空绽开，同一场景的人都能看见。',a,y+556,W-280,23,pale,32,ui,2)
+ v.button('sparks','燃放   75 金',a+W-250,y+500,250,84,()=>{v.close();v.gear({op:'firework'})},true,false,p.gold>=75)
 }
 
 export function vendorPage(v){

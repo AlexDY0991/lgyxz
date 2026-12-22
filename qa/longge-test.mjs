@@ -58,6 +58,8 @@ try{
  await enterOnline(c,'试装账号','试装龙哥',1)
  await c.page.waitForFunction(()=>[...qaGame.engine.actors.values()].some(a=>a.type===1&&a.space.getObjectByName('mantle')))
  assert.equal(c.requests.filter(r=>r.includes('/models/longge.glb?v=')).length,1)
+ // Heroes nobody on the map is playing are not downloaded.
+ assert.deepEqual(c.requests.filter(r=>r.includes('/models/')&&!r.includes('longge')),[])
  await c.test(null)
  await c.page.screenshot({path:'build/longge-game.jpg',quality:95})
  console.log('PASS Longge weights, motion, equipment, model comparison and in-game HD load')

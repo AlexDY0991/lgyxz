@@ -358,12 +358,13 @@ function trinket(b,h,t,g,fine=false){
    const path=[[0,.01*s,.02],[0,.28*s,.03],[0,.55*s,-.119],[0,.68*s,-.307],[0,.80*s,-.268]]
    if(fine){
     // Ivory limbs, gold spine and nocks: slim enough for a painted body.
-    curve(b,0xece2cf,path,.017,'cloth');curve(b,gilt,path.map(([x,y,z])=>[x,y,z+.014]),.008)
-    link(b,gilt,[0,.07*s,.022],[0,.12*s,.026],.026,.02)
-    tip(b,gilt,[0,.66*s,-.27],[0,.78*s,-.3],[0,.88*s,-.23],.018)
+    curve(b,0xece2cf,path,.017,'cloth');curve(b,t,path.map(([x,y,z])=>[x,y,z+.014]),.008)
+    link(b,0x7a4b33,[0,0,.02],[0,.085*s,.021],.021,.02,'leather')
+    link(b,t,[0,.08*s,.021],[0,.115*s,.024],.026,.02)
+    tip(b,t,[0,.66*s,-.27],[0,.78*s,-.3],[0,.88*s,-.23],.018)
    }else curve(b,steel,path,.026)
    if(!fine)curve(b,t,path.map(([x,y,z])=>[x+.018,y,z]),.011)
-   for(let j=0;j<(fine?1:3);j++)tip(b,t,[0,.22*s,.028],[s*.066,.28*s,-.02*j],[.003,(.4+j*.06)*s,.14-.069*j],.011)
+   if(!fine)for(let j=0;j<3;j++)tip(b,t,[0,.22*s,.028],[s*.066,.28*s,-.02*j],[.003,(.4+j*.06)*s,.14-.069*j],.011)
    const string=bone(b,s>0?'upperString':'lowerString',0,.68*s,-.307)
    link(string,g,z,[0,-.68*s,0],.003,.003,'glow')
   }
@@ -426,8 +427,13 @@ function fitSkeleton(base,body){
   }
   const hair=bone(b('chest'),'hair',0,(r.neck-.03-r.chest)*k,-.05*k)
   bone(hair,'hairEnd',0,-.15*k,-.03*k)
-  b('heldR')?.position.set(.01,-.085*k,.02)
-  b('heldL')?.position.set(-.01,-.085*k,.02)
+  // Weapons sit in the closed fists measured on the mesh (see clench).
+  base.updateMatrixWorld(true)
+  for(const s of ['L','R']){
+   const palm=body.palms[s],hand=b('hand'+s);if(!palm)continue
+   hand.userData.palm=hand.worldToLocal(v(...palm)).toArray()
+   b('held'+s)?.position.fromArray(hand.userData.palm)
+  }
  }
  b('heldR')?.scale.setScalar(.85)
  return freezeParts(base,held)
@@ -519,22 +525,17 @@ function cape(h,body){
  const [c,,trim]=palettes[h]
  const cx=24,cy=24,g=new T.PlaneGeometry(1,1,cx,cy),attr=g.attributes.position
  const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25,1.2,1.3,1.15,1.04,.79][h]
- let red=col(c),gold=col(trim),black=col(0x261d21)
- let dye=0
+ const red=col(c),gold=col(trim),black=col(0x261d21)
  const fringe=Array.from({length:cx+1},(_,i)=>Math.pow(.5+Math.cos(i*2.35)*.5,2)*.07+Math.abs(i-cx/2)*.003)
- const tintCape=()=>{
  for(let y=0;y<=cy;y++)for(let x=0;x<=cx;x++){
   let u=x/cx,v=y/cy,j=y*(cx+1)+x
   const crown=Math.abs(x-cx/2),mark=y>4&&y<14&&(Math.abs(crown-Math.abs(9-y)*.87)<.72||crown===0||Math.abs(crown-(13-y))<.44&&y>8)
-  let tint=(mark||x===1||x===cx-1||y===cy-2?gold:red).clone().multiplyScalar((1-v*.38)*(.85+Math.cos(u*PI*12)*.15)).lerp(black,Math.pow(v,6)*.65)
+  const tint=(mark||x===1||x===cx-1||y===cy-2?gold:red).clone().multiplyScalar((1-v*.38)*(.85+Math.cos(u*PI*12)*.15)).lerp(black,Math.pow(v,6)*.65)
   tint.toArray(color,j*3)
  }
- }
- tintCape()
  g.setAttribute('color',new T.BufferAttribute(color,3))
  const m=new T.Mesh(g,cloakBase);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;body.add(m)
- return (time,amount,rate,turn,dead,newDye=0)=>{
-  if(dye!==newDye){dye=newDye;red=col([c,0x9f2e22,0x0c5c58,0x334385][dye]||c);tintCape();g.attributes.color.needsUpdate=true}
+ return (time,amount,rate,turn,dead)=>{
   for(let y=0;y<=cy;y++){
    let t=y/cy,f=t*t,freq=time*4+rate*1.7-t*4.9
    for(let x=0;x<=cx;x++){
@@ -946,15 +947,18 @@ const TAU=2*Math.PI
 const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
- * climbs the body. xyz is the colour, w the strength (0 costs nothing). */
-function lit(shader,light){
+ * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
+ * armour gains light; white cloth has no room for more, so it takes the hue. */
+function lit(shader,light,edge=3.1){
  shader.uniforms.aura=light.aura;shader.uniforms.auraTime=light.time
  shader.fragmentShader='uniform vec4 aura;uniform float auraTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
   if(aura.w>0.){
    vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
-   float rim=pow(1.-abs(dot(normal,eye)),3.1);
+   float rim=pow(1.-abs(dot(normal,eye)),${edge.toFixed(1)});
    float band=pow(.5+.5*sin(vViewPosition.y*3.6+auraTime*2.1),14.);
-   gl_FragColor.rgb+=aura.rgb*aura.w*(rim*(1.05+.25*sin(auraTime*2.6))+band*.3);
+   float glow=aura.w*(rim*(1.05+.25*sin(auraTime*2.6))+band*.3);
+   float pale=smoothstep(.12,.6,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)));
+   gl_FragColor.rgb=mix(gl_FragColor.rgb+aura.rgb*glow,mix(gl_FragColor.rgb,pow(aura.rgb,vec3(1.35))*1.25,min(.85,glow*1.15)),pale);
   }`)
 }
 const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
@@ -973,6 +977,8 @@ function drape(b,sec,move,stride,turn,loss){
  b.hair.rotation.set((Math.max(-.1,.06*move-.35*lean)+.012*air)*alive,0,(-.09*turn-.03*stride)*alive)
  b.hairEnd.rotation.set((.12*move+.03*Math.sin(sec*2.1-.9))*alive,0,(-.09*turn-.05*stride)*alive)
 }
+/** False once a painted body has arrived for an actor still wearing the old one. */
+export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
 export function makeActor(type){
  const isHuman=typeof type==='number',quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
@@ -1004,7 +1010,7 @@ export function makeActor(type){
   skinMat.onBeforeCompile=shader=>{
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
     '#include <skinning_vertex>\ntransformed.y=max(.002,transformed.y);')
-   if(light)lit(shader,light)
+   if(light)lit(shader,light,2.3)
   }
   mesh=new T.SkinnedMesh(body,skinMat)
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
@@ -1020,7 +1026,7 @@ export function makeActor(type){
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,alt=0,unit)=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1095,7 +1101,7 @@ export function makeActor(type){
    }
    if(clips)clips.play(sec,dt,action,phase,dying,unit,spin)
    if(all.hairEnd)drape(all,sec,move,stride,turn,loss)
-   if(cloth)cloth(sec,move,gait*.4,turn,loss,alt)
+   if(cloth)cloth(sec,move,gait*.4,turn,loss)
   }else {
    hd.rotation.set(.081+Math.sin(sec*2.1)*.078-.42*windup+.46*swing,.052*Math.sin(sec*1.71),-.018)
    all.tail.rotation.y=.212*Math.sin(gait)+.117*Math.cos(sec*2.8)
@@ -1114,7 +1120,7 @@ export function makeActor(type){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

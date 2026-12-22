@@ -49,7 +49,7 @@ export function makeSprite(type,height=Number(globalThis.SPRITE_HEIGHT)||2.15){
  // The engine sets the emissive colour on hits; here it tints the sprite.
  const mesh={material:{emissive:new T.Color()}}
  let gait=0,move=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,alt=0,state={})=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,state={})=>{
   const i=((Math.round(yaw/(Math.PI/4))%8)+8)%8
   move+=(Math.min(1,speed/50)-move)*(1-Math.exp(-dt*12))
   gait+=dt*9*move

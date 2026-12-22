@@ -14,6 +14,7 @@ try{
   assert.ok(!r.missing,r.file+' did not load')
   assert.ok(r.bones&&r.weight<1e-4,r.file+' weights')
   assert.ok(r.stretch<.3,r.file+' tears: '+r.where)
+  for(const [k,v] of Object.entries(r.fist))assert.ok(k==='nock'?v<.03:v>=9,r.file+' hand is off the weapon: '+k+' '+v)
   assert.ok(r.triangles<15000&&statSync('public/models/'+r.file+'.glb').size<900e3,r.file+' is too heavy for a phone')
   for(const [k,y] of Object.entries(r.soles))assert.ok(y>-.06&&y<.09,r.file+' '+k+' sole at '+y)
  }

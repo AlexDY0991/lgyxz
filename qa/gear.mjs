@@ -122,6 +122,22 @@ assert.equal(migrateGear(m),m)
 // And reads back unchanged.
 assert.deepEqual(readProfile(JSON.parse(JSON.stringify(m))).bag,m.bag)
 
+// Cape colours are retired: every colour bought is paid back once, in full.
+{
+ const cloth=(v={})=>({...JSON.parse(JSON.stringify(createProfile(9,false,'换色'))),gold:300,dust:7,...v})
+ const back=readProfile(cloth({dye:2,dyes:[0,2,3]}))
+ assert.deepEqual([back.gold,back.dust,back.dye,back.dyes,back.refund],[1300,47,0,[0],[1000,40]])
+ const again=readProfile(JSON.parse(JSON.stringify(back)))
+ assert.deepEqual([again.gold,again.dust,again.refund],[1300,47,[1000,40]],'paid once, still to be announced')
+ // Repeats and damaged lists neither pay twice nor lock anybody out.
+ assert.equal(readProfile(cloth({dyes:[0,1,1,1]})).gold,800)
+ for(const v of [{dye:0,dyes:[0]},{dye:9,dyes:'x'},{dye:undefined,dyes:undefined}]){
+  const p=readProfile(cloth(v));assert.equal(p.gold,300);assert.ok(!('refund' in p))
+ }
+ // An old page may still ask to buy one: nothing is charged.
+ assert.match(gearAction(back,{op:'dye',i:1}),/已取消/);assert.deepEqual([back.gold,back.dye],[1300,0])
+}
+
 // Skill points: one per level, caps of 10 and 5, reset refunds all.
 const sk=createProfile(2,false,'技能')
 assert.equal(pointsLeft(sk),0);assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('没有剩余'))
