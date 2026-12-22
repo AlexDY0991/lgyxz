@@ -14,6 +14,30 @@ import { Covers,coverShader,maskCanvas } from './covers.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
+// Stream only the required map. Optional high-resolution tiles arrive
+// after entry and must never block the player or reset the percentage.
+async function loadGround(name,report){
+ const url=link(name)
+ if(!report||!url.startsWith('/public/')||!globalThis.ReadableStream)return loadT(name)
+ const response=await fetch(url)
+ if(!response.ok)throw Error('Map HTTP '+response.status)
+ const total=Number(response.headers.get('content-length'))
+ let blob
+ if(total>0&&response.body&&!response.headers.get('content-encoding')){
+  const reader=response.body.getReader(),parts=[]
+  let bytes=0
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   parts.push(value);bytes+=value.byteLength
+   report(Math.min(1,bytes/total))
+  }
+  blob=new Blob(parts,{type:'image/webp'})
+ }else blob=await response.blob()
+ const src=URL.createObjectURL(blob)
+ try{return await texLoader.loadAsync(src)}
+ finally{URL.revokeObjectURL(src)}
+}
 const paint=`
 varying vec2 screen;
 uniform sampler2D image;
@@ -195,12 +219,15 @@ export class Theatre{
   this.detail.resize(W,H,ratio)
   const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
- async setZone(z,focus){
+ async setZone(z,focus,report){
   const code0=++this.revision||1;this.revision=code0
   const art=code(z.art||z.id),[w,h]=sizeOf(z),big=w>MW||h>MH
-  const ground=loadT(big?'map'+art:'land'+art)
+  let base=0,map=0
+  const update=()=>report?.(base+map)
+  const ground=loadGround(big?'map'+art:'land'+art,report&&((fraction)=>{map=.65*fraction;update()}))
+   .then(tex=>{map=.75;update();return tex})
   const folk=prepareTownsfolk(z,focus)
-  const [tex]=await Promise.all([ground,this.ready])
+  const [tex]=await Promise.all([ground,this.ready.then(()=>{base=.2;update()})])
   if(folk&&code0===this.revision)await Promise.race([folk,new Promise(done=>setTimeout(done,150))])
   if(code0!==this.revision){tex.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
@@ -221,6 +248,7 @@ export class Theatre{
   this.fires=(z.fire||[]).slice(0,8);this.lightsAt=-1e9
   addLight(z,this.fires,null,this.u.light.value)
   this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0
+  report?.(1)
  }
  /** Large maps: at most KEEP tiles stay in memory; the ones the camera sees
   * are bound to the shader, the rest are near enough to be needed soon. */

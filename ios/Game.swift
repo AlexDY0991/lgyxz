@@ -49,6 +49,15 @@ final class World: UIViewController, WKNavigationDelegate {
     private var watchdog: Timer?
     private let status = UILabel()
     private let retry = UIButton(type: .system)
+    private let progress = UIProgressView(progressViewStyle: .default)
+    private let percentage = UILabel()
+    private var progressObservation: NSKeyValueObservation?
+
+    private func showProgress(_ value: Int) {
+        let percent = max(0, min(100, value))
+        percentage.text = "\(percent)%"
+        progress.progress = Float(percent) / 100
+    }
     var sleepAt: Date?
 
     override func viewDidLoad() {
@@ -64,7 +73,11 @@ final class World: UIViewController, WKNavigationDelegate {
         retry.setTitle("重新连接", for: .normal)
         retry.tintColor = status.textColor
         retry.addTarget(self, action: #selector(reconnect), for: .touchUpInside)
-        let stack = UIStackView(arrangedSubviews: [status, retry])
+        progress.progressTintColor = UIColor(red: 0.94, green: 0.73, blue: 0.39, alpha: 1)
+        progress.trackTintColor = UIColor(red: 0.22, green: 0.18, blue: 0.13, alpha: 1)
+        percentage.textColor = status.textColor
+        percentage.font = .monospacedDigitSystemFont(ofSize: 15, weight: .medium)
+        let stack = UIStackView(arrangedSubviews: [status, progress, percentage, retry])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 14
@@ -73,6 +86,8 @@ final class World: UIViewController, WKNavigationDelegate {
         NSLayoutConstraint.activate([
             stack.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            progress.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor, multiplier: 0.42),
+            progress.heightAnchor.constraint(equalToConstant: 5),
             retry.heightAnchor.constraint(equalToConstant: 46)
         ])
         boot(.server)
@@ -85,6 +100,10 @@ final class World: UIViewController, WKNavigationDelegate {
 
     private func boot(_ next: Source) {
         watchdog?.invalidate()
+        progressObservation = nil
+        progress.isHidden = false
+        percentage.isHidden = false
+        showProgress(0)
         game?.navigationDelegate = nil
         game?.stopLoading()
         game?.removeFromSuperview()
@@ -104,6 +123,12 @@ final class World: UIViewController, WKNavigationDelegate {
         game = WKWebView(frame: view.bounds, configuration: config)
         game.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         game.navigationDelegate = self
+        // WebKit estimates navigation. Reserve the last 10% for the game's
+        // version check and first rendered frame.
+        progressObservation = game.observe(\.estimatedProgress, options: [.new]) { [weak self] web, _ in
+            guard let self, web === self.game, self.starting else { return }
+            self.showProgress(Int(web.estimatedProgress * 90))
+        }
         game.scrollView.contentInsetAdjustmentBehavior = .never
         game.scrollView.bounces = false
         game.allowsLinkPreview = false
@@ -136,6 +161,9 @@ final class World: UIViewController, WKNavigationDelegate {
         game?.alpha = 0
         status.isHidden = false
         status.text = "游戏启动失败"
+        progressObservation = nil
+        progress.isHidden = true
+        percentage.isHidden = true
         retry.isHidden = false
     }
 
@@ -207,6 +235,10 @@ final class World: UIViewController, WKNavigationDelegate {
             case "ready":
                 self.starting = false
                 self.watchdog?.invalidate()
+                self.progressObservation = nil
+                self.showProgress(100)
+                self.progress.isHidden = true
+                self.percentage.isHidden = true
                 self.status.isHidden = true
                 webView.alpha = 1
             case "legacy":
