@@ -5,6 +5,7 @@
  */
 import { decal, painted, preloadDecals } from './decals.js'
 import {plume} from './spindrift.js'
+import {ultimate,calm,butterfly} from './ultimates.js'
 import {S,U,clamp,lerp,seedRng} from './core.js'
 import {tau,PI,sin,cos,px,out,wrap,makeCanvas,glowAt as light,shade as col,line,path,arc,star,poly,dot} from './ink.js'
 const white='#fff6d8'
@@ -28,9 +29,9 @@ const lengths={
  H01Q:.6,H01W:2,H01E:.64,H01R:5,H02Q:.58,H02W:1.3,H02E:.47,H02R:.93,
  H03Q:.65,H03W:.8,H03E:.53,H03R:.5,H04Q:.33,H04W:.78,H04E:3,H04R:1.55,
  H05Q:.62,H05W:.94,H05E:1.2,H05R:5,H06Q:.5,H06W:3,H06E:.93,H06R:6,
- H07Q:.56,H07W:3,H07E:.89,H07R:2.7,H08Q:.5,H08W:.9,H08E:1.2,H08R:4,H09Q:.5,H09W:.6,H09E:.47,H09R:1.2,
+ H07Q:.56,H07W:3,H07E:.89,H07R:2.7,H08Q:.5,H08W:.9,H08E:1.2,H08R:4,H09Q:.5,H09W:.6,H09E:.47,H09R:6,
  H10Q:.56,H10W:.94,H10E:4,H10R:2.7,H11Q:.6,H11W:1.2,H11E:.64,H11R:5,
- H12Q:.6,H12W:.85,H12E:.5,H12R:1,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
+ H12Q:.6,H12W:.85,H12E:.5,H12R:2.3,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
 }
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
@@ -176,9 +177,11 @@ function erupt(g,e,P,k,low){
  }
  function turbulence(i,k){return .41*sin(i+k*2.5)}
  const rock=['H01R','H01W','B01','B04','H03R','F01'].includes(e.key)
- flash(g,P,R*.81,k)
- fade(g,f)
- glint(g,0,-4,R*.55,h*.39,P,-.021)
+ // Repeated ticks stay low so the foes inside remain readable.
+ const quiet=calm.has(e.key)&&!strong?.4:1
+ flash(g,P,R*.81*quiet,k)
+ fade(g,f*(quiet<1?.6:1))
+ glint(g,0,-4,R*(quiet<1?.16:.4),h*(quiet<1?.2:.39),P,-.021)
  for(let i=0;i<(low?12:26);i++){
   const w=z+17*i,a=w*2.39,l=R*(.12+r(w)*.6),x=cos(a)*l,y=sin(a)*l*S
   const v=h*(.19+r(w+1)*1.15)*out(px(k*7))*(1-k)
@@ -608,7 +611,8 @@ function bell(g,t,P,lantern=false){
 }
 
 const targeted=new Set(['H13W','H13R','H02R','H04W','H05R','H06W','H06R','H08W','H08R','H09W','H10E','F03','B04'])
-const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H09R','H10W','H11W','H11R','F01'])
+const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H09R','H10W','H11W','F01'])
+const kit={r,plume}
 function summon(g,e,P,t,k,x,y,floor,low){
  const a=PI/2-e.a,z=e.salt,id=e.key
  const atTarget=targeted.has(id)||moving.has(id),pulse=out(px(t*4))
@@ -616,6 +620,7 @@ function summon(g,e,P,t,k,x,y,floor,low){
  const life=peak(k,.073,.87)
  if(floor){
   if(atTarget)g.translate(x,y)
+  if(ultimate(g,e,t,k,P,true,low,kit))return
   switch(id){
   case 'H01R':case 'H01W':case 'F01':case 'H03W':case 'H08E':case 'H11W':{
    const big=id==='H01R',size=(big?U*4.5:U*3)*pulse
@@ -661,13 +666,14 @@ function summon(g,e,P,t,k,x,y,floor,low){
   }
  }
  if(atTarget)g.translate(x,y)
+ if(ultimate(g,e,t,k,P,false,low,kit))return
  switch(id){
  case 'H13R':case 'H13W':{
   fade(g,life)
   for(let j=0;j<(low?5:12);j++){
    const u=t*2+j*2.4,r=R*(.4+.6*(j%5)/4)
-   const x=r*cos(u),y=S*r*sin(u)-17+8*sin(t*5+j),w=2+2*sin(t*17+j)
-   for(const s of [-1,1])poly(g,[x,y,x+w*s,y-5,x+w*s*.9,y,x+2*s,y+2],P[j%2+1])
+   const x=r*cos(u),y=S*r*sin(u)-17+8*sin(t*5+j),w=.35+.65*Math.abs(sin(t*9+j))
+   butterfly(g,x,y,w,P,j)
   }
   g.restore();break
  }
@@ -888,7 +894,14 @@ function paint(g,e,vis,floor,low){
  switch(e.type){
  case 'cast':summon(g,e,P,t,k,x,y,floor,low);break
  case 'hit':
-  if(!floor){
+  if(floor){
+   const f=1-k,R=(e.r||13)*(e.heavy?2.1:1.6)*out(px(k*2.2)),a=PI*.5-(e.a||0)
+   shift(g,0,0,1,S)
+   light(g,P[0],0,0,R*1.1,.4*f);arc(g,R,col(P[1],.8*f),1.3*f+.2)
+   // A scuff thrown the way the blow went.
+   for(let i=0;i<5;i++)spur(g,cos(a+(i-2)*.24)*R*.5,sin(a+(i-2)*.24)*R*.5,a+(i-2)*.24,R*(.55+.5*r(e.salt+i)),1.1*f,P[1],.7*f)
+   g.restore()
+  }else{
    const radius=(e.r||13)*(e.crit?1.62:1)
    g.translate(0,-12);fade(g,1-k)
    if(!low&&(e.crit||e.heavy)){
@@ -932,11 +945,12 @@ export class SpellLayer{
  }
  draw(vis,g,floor,dt=0){
   if(!this.fx.length)return
-  const low=vis.reduced||vis.view.quality==='low'||this.fx.length>25
+  const low=vis.reduced||vis.view.quality==='low'||vis.view.strained||this.fx.length>25
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
   let hits=0
   for(const e of this.fx){
-   if(e.type!=='hit'||!floor&&hits++<(low?7:19))paint(g,e,vis,floor,low)
+   // Heavy blows also mark the ground; light ones never do.
+   if(e.type!=='hit'||(floor?!low&&(e.heavy||e.crit):hits++<(low?7:19)))paint(g,e,vis,floor,low)
    if(!floor)e.age+=dt
   }
   g.restore()

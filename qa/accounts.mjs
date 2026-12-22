@@ -1,5 +1,7 @@
 /** Account endpoint against a real local room server and a temporary database. */
 import {startHost} from '../server.mjs'
+import {Records} from '../src/records.js'
+import {Accounts} from '../src/accounts.js'
 import {createSecret} from '../src/saves.js'
 import {strict as assert} from 'node:assert'
 import {tmpdir} from 'node:os'
@@ -63,6 +65,14 @@ try{
  assert.ok(r.ok&&r.name==='龙哥'&&r.key===key)
  assert.ok((await call({op:'login',name:'龙哥',pass:'newpass1'})).ok,'login after recovery')
  assert.ok(!(await call({op:'recover',key:createSecret(),next:'newpass1'})).ok,'unbound key')
+
+ // One address may open ten accounts an hour, even all at once; others go on.
+ const small=new Records(':memory:');let clock=1e12;const desk=new Accounts(small.db,()=>clock)
+ const born=(i,addr='7.7.7.7')=>desk.handle({op:'register',name:'新人'+i,pass:'secret1',key:createSecret()},addr)
+ const burst=await Promise.all(Array.from({length:14},(_,i)=>born(i)))
+ assert.equal(burst.filter(r=>r.ok).length,10);assert.match(burst.find(r=>!r.ok).error,/注册的账号太多/)
+ assert.ok((await born(20,'8.8.8.8')).ok);clock+=3600001;assert.ok((await born(21)).ok,'an hour later')
+ small.db.close()
 
  // The secret is never stored in clear text.
  await host.close()

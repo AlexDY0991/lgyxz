@@ -1,3 +1,4 @@
+import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,code,dungeons} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
@@ -93,10 +94,12 @@ export function settingsPage(v){
  const options=[
   ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
   ['zoom','视野距离',['近景','标准','开阔','远景'],[277,352,440,535]],
-  ['motion','天气与震动'],['map','小地图'],['numbers','战斗数值'],['ring','脚下光圈'],['names','头顶名字'],['sound','音乐与音效']
+  ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['ring','脚下光圈'],['names','头顶名字'],['sound','音乐与音效'],
+  // Safari on iPhone cannot vibrate; the switch only shows where it works.
+  ...(canBuzz()?[['haptic','手机震动']]:[])
  ]
  options.forEach(([id,label,names=['关闭','开启'],values=[false,true]],i)=>{
-  const wide=i<2,X=x+37+(wide?0:i%2*535),Y=y+104+(wide?i:1+(i>>1))*98
+  const wide=i<2,X=x+37+(wide?0:i%2*535),Y=y+104+(wide?i:1+(i>>1))*84
   const width=(wide?812:289)/names.length
   v.text(label,X,Y+34,25,ivory,'left',serif,600)
   const val=id==='zoom'?values.reduce((a,b)=>Math.abs(a-s.zoom)<=Math.abs(b-s.zoom)?a:b):s[id]

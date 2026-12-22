@@ -1,5 +1,5 @@
 import {gearName,gearIcon,ranks,rarity} from '../loot.js'
-import {typeOf,powerText,POWERS,materials,affixLines,wearError,gearScore} from '../gear.js'
+import {fitsText,typeOf,powerText,POWERS,materials,affixLines,wearError,gearScore} from '../gear.js'
 import {clamp} from '../core.js'
 import {trim,vert,horiz,ivory,antique,gold,jade,dim,pale,danger,serif,ui,number} from './base.js'
 import {glowAt,line,star,shade,lozenge} from '../ink.js'
@@ -11,7 +11,7 @@ function tip(view,t,note){
  }
  const {fixed,extra}=affixLines(t)
  return {title:gearName(t),icon:gearIcon(t),line:[ranks[t.rank],typeOf(t),t.lv+' 级','评分 '+gearScore(t)].join(' · '),
-  detail:fixed.concat(extra.map(s=>'◇ '+s),powerText(t)||[]).join('\n'),note}
+  detail:fixed.concat(extra.map(s=>'◇ '+s),powerText(t)||[],fitsText(t)||[]).join('\n'),note}
 }
 export function ground(view,f){
  const engine=view.app.engine,g=view.g
@@ -86,7 +86,7 @@ function shareOut(v,r,result,pending){
   v.artIcon(gearIcon(t),x+18,y+20,94,c)
   v.text(gearName(t),x+130,y+40,29,c,'left',serif,600,.7,300)
   v.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级',x+130,y+74,22,ivory,'left',ui,500,0,300)
-  v.text(why||'评分 '+gearScore(t)+(t.power?'   特效「'+POWERS[t.power].name+'」':''),x+130,y+104,21,why?danger:antique,'left',ui,500,0,300)
+  v.text(why?fitsText(t)||why:'评分 '+gearScore(t)+(t.power?'   特效「'+POWERS[t.power].name+'」':''),x+130,y+104,21,why?danger:antique,'left',ui,500,0,300)
   v.text(left+' 秒',x+w-20,y+40,26,left<=6?danger:gold,'right',number,600)
   if(need>1)v.text('还有 '+(need-1)+' 件',x+w-20,y+104,20,antique,'right')
   const choose=choice=>()=>{
@@ -125,7 +125,7 @@ export function distribution(view,f){
   view.artIcon(gearIcon(t),x+16,y+54,49,c)
   view.text(gearName(t),x+78,y+65,18,c,'left',serif,600,.7,150)
   view.text('评分 '+gearScore(t),x+w-16,y+65,13,antique,'right',number,500)
-  view.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级'+(reason?' · '+reason:''),x+78,y+91,13,reason?danger:ivory)
+  view.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级'+(reason?' · '+(fitsText(t)||reason):''),x+78,y+91,13,reason?danger:ivory)
   view.action('dropInfo','装备属性',x+12,y+45,w-24,64,null,tip(view,t,'最高点得装备，同点抽签。超时视为放弃。'),false)
   const choose=choice=>{
    if(view.time<(view.nextVote||0))return

@@ -1,5 +1,5 @@
 import {heroes,clamp} from '../core.js'
-import {typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
+import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
 import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
@@ -177,7 +177,7 @@ function compare(v,p,t,x,y,bank){
 /** Green and red numbers: what the character gains and loses. */
 function difference(v,p,t,x,y,step,most,cols){
  const why=wearError(p.hero,level(p),t),list=why?[]:changes(p,t)
- v.text(why||(list.length?'换上后':'属性没有变化'),x,y,22,why?danger:antique)
+ v.text(why?[why,fitsText(t)].filter(Boolean).join('  ·  '):list.length?'换上后':'属性没有变化',x,y,22,why?danger:antique,'left',ui,500,0,why?640:200)
  list.slice(0,most).forEach(([name,d,good],i)=>v.text(name+' '+(good?'+':'')+d,x+(i+1)%cols*step,y+Math.floor((i+1)/cols)*35,21,good?'#8fdc7c':danger,'left',ui,600,0,step-6))
 }
 

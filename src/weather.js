@@ -41,6 +41,14 @@ export class Details {
    this.particles.push({x:where.x,y:where.y,z:height,dx:sin(a)*d*wide,dy:cos(a)*d*S*wide,dz:d*(.13+rnd()),t:0,life:.23+rnd()*.48+.002*speed,radius:(.23+.54*rnd())*size,c:i%4===0?'#ffedbe':c,seed:rnd()})
   }
  }
+ /** Pieces thrown the way a blow went, instead of evenly all round. */
+ spray(o,n,c,speed){
+  n=Math.min(this.reduced||this.view?.strained?n>>1:n,410-this.particles.length)
+  for(let i=0;i<n;i++){
+   const a=o.a+(rnd()+rnd()-1)*.8,d=(.35+rnd()*.65)*speed
+   this.particles.push({x:o.x,y:o.y,z:9+rnd()*8,dx:sin(a)*d,dy:cos(a)*d*S,dz:d*(.1+rnd()*.5),t:0,life:.35+rnd()*.4,radius:.45+.7*rnd(),c:i%3===0?'#ffedbe':c,seed:rnd()})
+  }
+ }
  event(o){
   if(!o.type||!Number.isFinite(o.x)||!Number.isFinite(o.y))return
   if(this.spells.add(o))return
@@ -62,10 +70,14 @@ export class Details {
   switch(o.type){
   case 'nova':case 'meteor':this.burst(o,38,c,85,1.35,5,1.16);break
   case 'shatter':case 'break':this.burst(o,21,c,59,1.14,15);break
-  case 'hit':this.burst(o,7,c,27,.734,14);break
+  case 'hit':this.burst(o,7,c,27,.734,14)
+   if((o.heavy||o.crit)&&o.a!=null&&o.source===this.me?.id)this.spray(o,o.heavy?13:9,c,o.heavy?120:92)
+   break
   case 'burst':this.burst(o,14,c,46,.79,5);break
   case 'rise':case 'heal':this.burst(o,13,c,52,.8,0,.26);break
-  case 'death':case 'fall':this.burst(o,24,c,45,1,8);break
+  case 'death':case 'fall':this.burst(o,24,c,45,1,8)
+   if(o.a!=null)this.spray(o,o.big?34:15,c,o.big?150:105)
+   break
   case 'firework':this.burst(o,78,c,124,1.31,54,.8);break
   }
  }

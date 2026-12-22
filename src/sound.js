@@ -75,6 +75,8 @@ export class Bells {
   if(hit){
    // Contact, then a small material detail. No ascending whistle on crits.
    air(fist?690:1120,260,.124,.19,.003)
+   // Weighty blows land in the chest: a short drop under the contact.
+   if(weight)this.voice(e.heavy?118:96,e.heavy?.26:.19,(e.heavy?.17:.1)*level,.004,'sine',41,.004)
    this.voice((fist?169:207)*pitch,weight?.185:.135,((blade||fist)?.094:.063)*level,.005,'sine',76*pitch,.004)
    if(ice){
     air(2680,1140,.067,.076,.002)
@@ -149,7 +151,14 @@ export class Bells {
      if(e.crit)v(1780,.59,.058,.022,'sine',1237)
     }
     v(137+Math.random()*44,.171,.13,0,'sine',53);v(2403,.135,.16,0,'wind',341);break
-   case 'shatter':case 'break':case 'death':case 'burst':case 'meteor':case 'nova':case 'firework':
+   case 'death':
+    if(self){
+     // Your own kill: a dull thud, then the shell falling apart.
+     v(e.big?92:128,e.big?.95:.3,e.big?.34:.2,0,'sine',e.big?27:44,.004)
+     v(e.big?900:1500,e.big?.8:.34,e.big?.3:.17,.02,'wind',e.big?50:190,.008)
+     v(e.big?392:740,.42,.03,.05,'triangle',e.big?196:370);break
+    }
+   case 'shatter':case 'break':case 'burst':case 'meteor':case 'nova':case 'firework':
     v(173,.48,.19,0,'sine',40);v(1340,.54,.31,0,'wind',53);v(2700,.27,.087,.031,'wind',110);break
    case 'walk':v(495,.151,.072,0,'wind',190);v(103,.113,.033,0,'triangle',81);break
   }

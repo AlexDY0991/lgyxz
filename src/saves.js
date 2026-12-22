@@ -4,7 +4,7 @@ import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateG
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
 const root='longge.chimes.v3.'
-export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true})
+export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true,haptic:true})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
 const all=(list,len,ok)=>Array.isArray(list)&&list.length===len&&list.every(ok)
 const copyArray=(a,n,check)=>{if(!Array.isArray(a)||a.length>n||!a.every(check))throw Error('存档格式损坏');return a}

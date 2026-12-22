@@ -7,7 +7,7 @@ import {zones,regions,routes,bands,packLevels,levels,layers,explored} from './wo
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
 import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
-import {DROPS,rollRank,makeItem} from './gear.js'
+import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites} from './quests.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
@@ -309,7 +309,7 @@ export class Journey extends Encounters {
   this.cancel(e);e.dead=true;e.hp=0;e.deadAt=this.t;e.speed=0
   // The killing blow throws ordinary foes back before they fall.
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
-  this.fx('death',e,{who:e.id,big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
+  this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(e===this.boss){this.victory();return}
   const z=this.z
   if(e.affix)this.lastWord(e)
@@ -415,7 +415,7 @@ export class Journey extends Encounters {
   tally(p,'kills')
  }
  gearDrop(q,e,crew,rank,lv){
-  const item=makeItem(rank,Math.floor(this.rng()*7),Math.min(MAX_LEVEL,lv),this.rng,-1,q.hero)
+  const item=makeItem(rank,Math.floor(this.rng()*7),Math.min(MAX_LEVEL,lv),this.rng,-1,finder(q.hero,this.rng))
   this.world.distribution.place(this,e,item,q,crew)
   return item
  }

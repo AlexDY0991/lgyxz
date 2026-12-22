@@ -1,0 +1,26 @@
+/** The prologue: ?film opens it over the home screen, a tap plays it, skip and
+ * the end both give the game back; without ?film nothing of it is fetched. */
+import {strict as assert} from 'node:assert'
+import {startHost} from '../server.mjs'
+import {launch} from './browser.mjs'
+import {prologue} from '../src/films/prologue.js'
+let end=0;for(const s of prologue.shots){assert.ok(s.at<=end+.02||prologue.captions.some(c=>c.at<end+.4&&c.at+c.len>s.at-.4),'a black screen without words before '+s.at);end=Math.max(end,s.at+s.len)}
+assert.ok(Math.abs(end-prologue.length)<.05&&prologue.length<50)
+const host=await startHost({file:':memory:',host:'127.0.0.1',port:0}),browser=await launch()
+try{
+ const errors=[],fetched=[],open=async q=>{
+  const ctx=await browser.newContext({viewport:{width:852,height:393},isMobile:true,hasTouch:true}),page=await ctx.newPage()
+  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>fetched.push(new URL(r.url()).pathname))
+  await page.goto(host.url+'/?qa'+q);await page.waitForFunction(()=>window.qaGame?.ui.areas.some(a=>a.id==='venture'),null,{timeout:20000});return page
+ }
+ let page=await open('');assert.equal(await page.locator('.cinema').count(),0);assert.ok(!fetched.some(f=>f.includes('/deep')));await page.context().close()
+ page=await open('&film');await page.locator('.cinema .begin').waitFor({timeout:30000});await page.locator('.cinema .begin').tap()
+ await page.waitForTimeout(3500)
+ const lit=await page.evaluate(()=>{const c=document.querySelectorAll('.film-layer')[0],g=c.getContext('webgl2');return [c.width,g.getError()]})
+ assert.ok(lit[0]>300&&lit[1]===0);if(process.argv[2])await page.screenshot({path:process.argv[2]})
+ await page.locator('.cinema').tap({position:{x:200,y:200}});await page.locator('.cinema .skip').tap()
+ await page.waitForFunction(()=>qaGame.film==='skipped');assert.equal(await page.locator('.cinema').count(),0)
+ const [x,y]=await page.evaluate(()=>{const v=qaGame.ui,a=v.areas.find(a=>a.id==='venture');return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]})
+ await page.touchscreen.tap(x,y);await page.waitForFunction(()=>!document.querySelector('#veil').hidden,null,{timeout:8000})
+ assert.deepEqual(errors,[]);console.log('PASS prologue: opens, plays, skips, and stays out of the way')
+}finally{await browser.close();await host.close()}

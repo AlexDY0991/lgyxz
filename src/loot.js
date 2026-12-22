@@ -4,7 +4,7 @@
  * server's own copy of a profile. All instance IDs are allocated there.
  */
 import {heroes,learned,clamp,dungeons,LEVEL_CAP} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor} from './gear.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -396,8 +396,9 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const best=p.best[d.id]
  if(seconds&&(!best||seconds<best))p.best[d.id]=Math.ceil(seconds)
  const ilv=Math.max(lv,floor)
- const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,p.hero)
- const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,pick(setsFor(p.hero),rng),p.hero):null
+ const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
+ const owner=finder(p.hero,rng)
+ const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,pick(setsFor(owner),rng),owner):null
  const forgeStone=rng()<table.forge?table.amount:0
  const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,seconds:Math.round(seconds),high:true}
  record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))

@@ -2,7 +2,8 @@
  * Equipment: five qualities, seven slots, two builds of every pattern, five
  * weapon families, legendary powers and six four-piece sets. Pure data and arithmetic, shared by server and client.
  */
-import {heroes,clamp,LEVEL_CAP,LEVEL_MAX} from './core.js'
+import {heroes,playable,clamp,LEVEL_CAP,LEVEL_MAX} from './core.js'
+import {TUNE} from './tune.js'
 
 export const SLOTS=['武器','头盔','胸甲','护手','鞋子','项链','戒指']
 export const QUALITY=['普通','优秀','精良','史诗','传说']
@@ -177,6 +178,15 @@ export function wearError(hero,lv,t){
  if(lv<(t.required||1))return '需 '+t.required+' 级'
  return ''
 }
+
+/** Who a find is made for. Monsters and bosses drop gear for every hero, so
+ * there is something to trade; TUNE.ownDrop of it is kept for the finder. The
+ * piece is always whole: its family, armor and main stat suit one real hero.
+ * Shops, quests and bounties still pay in the hero's own gear. */
+export const finder=(hero,rng=Math.random)=>rng()<TUNE.ownDrop?hero:playable[Math.min(playable.length-1,Math.floor(rng()*playable.length))]
+/** Heroes who can use a piece to the full, for the line on its card. */
+export const fits=t=>playable.filter(h=>!wearError(h,LEVEL_MAX,t)&&!t.fx.some(([k])=>(k==='str'||k==='int')&&k!==mainStat(h)))
+export const fitsText=t=>{const l=fits(t);return !l.length||l.length===playable.length?'':l.length>4?(mainStat(l[0])==='str'?'力量':'智力')+'职业适用':'适合 '+l.map(h=>heroes[h-1].name).join('、')}
 
 /** Size of a line against level 20, and straight on beyond it: a level 60
  * piece has 2.3 times the strength of a level 20 one. Percentages have caps,
@@ -373,7 +383,7 @@ export function dropInfo(i,party){
  const t=party?DROPS.raid:DROPS.solo,s=SET_SLOT[i]
  return [
   '尾王主掉落：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4])+'（必带特效）',
-  '套装'+SLOTS[s]+'：'+pct(SET_CHANCE[i])+'，从适合本职业的两套里出一件',
+  '套装'+SLOTS[s]+'：'+pct(SET_CHANCE[i])+'，六套都有机会，适合本职业的更常见',
   '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
   '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
   '强化石：精英 '+pct(DROPS.elite.forge)+'，小首领 '+pct(DROPS.chief.forge)+'，尾王 '+pct(t.forge)+' 掉 '+t.amount+' 颗',

@@ -34,6 +34,28 @@ final class Scene: UIResponder, UIWindowSceneDelegate {
     }
 }
 
+/// Plays the short beats the page asks for (src/impact.js). Unknown names are
+/// ignored, and the system switch for haptics still applies.
+final class Haptics: NSObject, WKScriptMessageHandler {
+    private let light = UIImpactFeedbackGenerator(style: .light)
+    private let medium = UIImpactFeedbackGenerator(style: .medium)
+    private let heavy = UIImpactFeedbackGenerator(style: .heavy)
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, let kind = message.body as? String else { return }
+        switch kind {
+        case "light": light.impactOccurred()
+        case "medium": medium.impactOccurred()
+        case "kill": medium.impactOccurred(intensity: 0.8)
+        case "hurt", "heavy": heavy.impactOccurred()
+        case "big":
+            heavy.impactOccurred()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in self?.heavy.impactOccurred() }
+        default: break
+        }
+    }
+}
+
 final class World: UIViewController, WKNavigationDelegate {
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
     override var prefersStatusBarHidden: Bool { true }
@@ -119,6 +141,7 @@ final class World: UIViewController, WKNavigationDelegate {
         config.allowsInlineMediaPlayback = true
         config.defaultWebpagePreferences.preferredContentMode = .mobile
         let flags = "window.LONGGE_MOBILE=true;window.LONGGE_OFFLINE=\(next == .offline);"
+        config.userContentController.add(Haptics(), name: "haptic")
         config.userContentController.addUserScript(WKUserScript(source: flags, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         game = WKWebView(frame: view.bounds, configuration: config)
         game.autoresizingMask = [.flexibleWidth, .flexibleHeight]

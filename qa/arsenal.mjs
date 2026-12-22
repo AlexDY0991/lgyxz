@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Game,frameDt} from '../src/game.js'
-import {TIERS,KINDS,ARMOR,SETS,POWERS,SLOTS,setsFor,kindOf,patternName,makeItem,itemName,itemIcon,grade,gearScore,wearError,mainStat,sumGear,powerText,pickPower} from '../src/gear.js'
+import {finder,fits,fitsText,TIERS,KINDS,ARMOR,SETS,POWERS,SLOTS,setsFor,kindOf,patternName,makeItem,itemName,itemIcon,grade,gearScore,wearError,mainStat,sumGear,powerText,pickPower} from '../src/gear.js'
 import {createProfile,addItem,gearAction,settle,price,stats} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {setHero} from '../src/combat.js'
@@ -36,8 +36,20 @@ for(const h of playable){
   const t=makeItem(4,i%7,20,rng,-1,h);assert.equal(wearError(h,20,t),'')
   const p=POWERS[t.power];assert.equal(p.slot,t.slot);assert.ok(!p.heroes||p.heroes.includes(h));assert.ok(itemName(t).startsWith(p.name));assert.ok(itemIcon(t))
  }
- for(let i=0;i<4;i++){const d=createProfile(h);let n=0;for(let k=0;k<200;k++){const r=settle(d,i,rng).rel;if(r){n++;assert.ok(mine.includes(r.set)&&!r.power)}d.bag.length=0}assert.ok(n>3)}
+ for(let i=0;i<4;i++){const d=createProfile(h);let n=0,own=0;for(let k=0;k<400;k++){const r=settle(d,i,rng).rel;if(r){n++;own+=mine.includes(r.set);assert.ok(!r.power);assert.ok(fits(r).length&&fits(r).some(q=>SETS[r.set].heroes.includes(q)),'a set piece suits somebody')}d.bag.length=0}assert.ok(n>8);assert.ok(own>=n*.3,'own sets stay common '+own+'/'+n)}
 }
+// Monsters drop gear for every class, always whole for some hero, and at
+// least a third for the finder's own.
+for(const h of playable){
+ const seen=new Set();let own=0
+ for(let i=0;i<1400;i++){
+  const t=makeItem(3,i%7,20,rng,-1,finder(h,rng));assert.ok(fits(t).length,'no hero can use '+itemName(t))
+  seen.add(t.armor||t.kind);if(fits(t).includes(h))own++
+ }
+ for(const k of [...KINDS,...ARMOR])assert.ok(seen.has(k),h+' never finds '+k)
+ assert.ok(own>1400*.4&&own<1400*.9,h+' own share '+own/1400)
+}
+assert.equal(fitsText(makeItem(3,0,20,rng,-1,9)),'适合 卓行、茉莉')
 const bow=makeItem(2,0,20,rng,-1,2);assert.match(wearError(1,20,bow),/仅可用战盾/)
 const relic={...bow};delete relic.kind;delete relic.alt;assert.equal(wearError(1,20,relic),'');assert.equal(itemName(relic),'破晓圣锋')
 

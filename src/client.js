@@ -4,6 +4,7 @@ import {Playbill,reels} from './playbill.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media} from './ui/base.js'
+import {Buzz,strained} from './impact.js'
 // Keep WebGL and models off the path to the first interactive title frame.
 const theatre=()=>import('./terrain.js')
 import {Game,frameDt} from './game.js'
@@ -39,7 +40,7 @@ export class Client extends Wire {
   }
   this.assets=new Media()
   this.ui=new UI(this,$('ui'),this.assets)
-  this.ec=0;this.revision=0;this.dirty=false;this.queue=[]
+  this.ec=0;this.revision=0;this.dirty=false;this.queue=[];this.buzz=new Buzz()
   this.frame=null;this.previous=null;this.ui.trail=[];this.drawing=false
  }
  resize(){
@@ -253,7 +254,7 @@ export class Client extends Wire {
   const detail=e.detail,opts=this.settings
   detail.mobile=this.mobile
   detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.hideNames=!opts.names;detail.focusRing=opts.ring
-  e.shake=opts.motion
+  e.shake=opts.motion;e.strained=strained(e.strained,this.fps)
   if(u.inGame)this.locate()
   detail.hover=u.inGame&&this.hover?.id;detail.hotPoint=u.inGame&&this.hotPoint?.id
   detail.preview=this.preview()
@@ -270,6 +271,7 @@ export class Client extends Wire {
    if(!u.paused&&!document.hidden){
     const factor=clamp(1-dst(event,p)/240,0,1)
     if(factor>.02)this.bells.cue(event.type,factor,event,event.source===p.id)
+    if(this.mobile&&opts.haptic&&!this.demo)this.buzz.feel(event,p.id)
    }
   }
   this.queue=[]
@@ -319,5 +321,11 @@ export async function boot(){
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
+ // ?film shows the prologue, a trial piece until it is adopted.
+ if(/[?&]film\b/.test(location.search)){
+  const [{screen},{prologue}]=await Promise.all([import('./cinema.js'),import('./films/prologue.js')])
+  const loud=game.settings.sound;game.bells.enable(false)
+  screen(prologue,{sound:loud}).then(how=>{game.film=how;game.bells.enable(game.settings.sound)})
+ }
  return game
 }

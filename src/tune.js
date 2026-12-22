@@ -12,5 +12,7 @@
  * champ / hoard: chance that a refilled field pack brings a champion or a
  * treasure carrier, from foe level champFrom. surge*: seconds from the first
  * hero's arrival to the first beast tide, between tides, of warning, to win.
+ * ownDrop: share of dropped gear made for the finder's own class; the rest
+ * is made for a random hero, to trade.
  * fieldBoss: seconds before a field boss (a chief out in the open) returns. */
-export const TUNE={soloTrash:1.9,soloBoss:2.4,raidTrash:3.5,raidChief:2.4,raidBoss:5.5,raidMin:3,perHero:.6,hitField:1.1,fieldHp:1.25,hitSolo:1.5,hitRaid:1.35,hitRaidTrash:1.15,waves:true,waveDelay:5,fieldBoss:150,champ:.12,hoard:.02,champFrom:4,surgeFirst:300,surgeEvery:900,surgeWarn:40,surgeLast:240,gapOut:.08,gapFloor:.4,gapIn:.09,pvp:.42,pvpHeal:.4,pvpStun:1.2,pvpSteady:5}
+export const TUNE={soloTrash:1.9,soloBoss:2.4,raidTrash:3.5,raidChief:2.4,raidBoss:5.5,raidMin:3,perHero:.6,hitField:1.1,fieldHp:1.25,hitSolo:1.5,hitRaid:1.35,hitRaidTrash:1.15,waves:true,waveDelay:5,fieldBoss:150,ownDrop:.35,champ:.12,hoard:.02,champFrom:4,surgeFirst:300,surgeEvery:900,surgeWarn:40,surgeLast:240,gapOut:.08,gapFloor:.4,gapIn:.09,pvp:.42,pvpHeal:.4,pvpStun:1.2,pvpSteady:5}

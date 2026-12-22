@@ -3,6 +3,7 @@
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
+import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric,current } from './models.js'
@@ -209,7 +210,7 @@ export class Theatre{
   guide.frustumCulled=false;guide.renderOrder=-10;this.scene.add(guide)
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
   this.ready=Promise.all(tags.map(loadT)).then(arr=>setFabric(arr))
-  this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.shakeAt=0
+  this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.shakeAt=0;this.push={x:0,y:0};this.strained=false
   this.tiles=new Map();this.loading=0
  }
  resize(W,H,dpr=1,q='high'){
@@ -250,7 +251,7 @@ export class Theatre{
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth);this.rim.color.setHex(z.mood==='fire'?0xff7840:0xc7dafe)
   this.fires=(z.fire||[]).slice(0,8);this.lightsAt=-1e9
   addLight(z,this.fires,null,this.u.light.value)
-  this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0
+  this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0;this.push.x=this.push.y=0;this.kicks.clear()
   report?.(1)
  }
  /** Large maps: at most KEEP tiles stay in memory; the ones the camera sees
@@ -315,9 +316,10 @@ export class Theatre{
   const vh=vw*ratio
   this.cx=lerp(this.cx,x+dx,snap?1:1-Math.exp(-dt*8.1));this.cy=lerp(this.cy,y-9+dy,snap?1:1-Math.exp(-dt*8.1))
   this.tremor*=Math.exp(-dt*14)
+  const ease=Math.exp(-dt*11);this.push.x*=ease;this.push.y*=ease
   this.scale=this.W/vw
-  const X=this.x=clamp(this.cx-vw/2+Math.sin(this.clock*137)*this.tremor,0,w-vw)
-  const Y=this.y=clamp(this.cy-vh/2+Math.sin(this.clock*177)*this.tremor*.67,0,h-vh)
+  const X=this.x=clamp(this.cx-vw/2+Math.sin(this.clock*137)*this.tremor+this.push.x,0,w-vw)
+  const Y=this.y=clamp(this.cy-vh/2+Math.sin(this.clock*177)*this.tremor*.67+this.push.y,0,h-vh)
   const a=(X+vw/2)/U,b=(Y+vh/2)/(S*U)
   this.u.box.value.set(X/w,Y/h,vw/w,vh/h)
   if(this.big)this.stream(X,Y,vw,vh)
@@ -343,13 +345,24 @@ export class Theatre{
    this.spark.color.set(e.c||'#ffd39c');this.spark.position.set(e.x/U,.9,e.y/(S*U))
   }
   if(e.shake&&this.shake!==false)this.tremor=Math.max(this.tremor,e.shake)
-  if(e.type==='hit'&&e.who!=null&&e.a!=null)this.kicks.set(e.who,{t:this.clock,a:e.a,m:e.heavy?1.6:e.crit?1.3:1})
+  if(e.type==='hit'&&e.who!=null&&e.a!=null){
+   const w=weigh(e,this.me),old=this.kicks.get(e.who)
+   // A flurry must not pin a body in place: one hold per .22 s.
+   const held=old?.held>this.clock-.22?old.held:0
+   this.kicks.set(e.who,{t:this.clock,a:e.a,m:e.heavy?1.6:e.crit?1.3:1,w,held:held||(HOLD[w]?this.clock:0),stop:held?0:this.clock+HOLD[w]})
+  }
   // The target recoils independently. Never freeze a previous world frame:
   // the camera, other actors and floor warnings must follow the live state.
   if(this.shake!==false&&this.me!=null&&e.type==='hit'&&e.source===this.me&&
      (e.heavy||e.crit)&&this.clock>=this.shakeAt){
    this.shakeAt=this.clock+.16
    this.tremor=Math.max(this.tremor,e.heavy?.55:.32)
+  }
+  const w=weigh(e,this.me)
+  if(PUSH[w]&&this.shake!==false&&e.a!=null&&this.clock>=(this.pushAt||0)){
+   // The camera leans the way the blow went, then settles.
+   this.pushAt=this.clock+.12
+   this.push.x=Math.sin(e.a)*PUSH[w];this.push.y=Math.cos(e.a)*PUSH[w]*S
   }
   this.detail.event(e)
  }
@@ -380,23 +393,34 @@ export class Theatre{
    }
    a.group.visible=true
    a.group.position.set(e.x/U,.005,e.y/(U*S))
-   const kick=this.kicks.get(e.id)
+   a.group.scale.setScalar(e.scale||1)
+   const kick=this.kicks.get(e.id);let still=false,hot=0
    if(kick){
-    const age=this.clock-kick.t,span=.2
+    const age=this.clock-kick.t,span=kick.w>1?.3:.2
     if(age>span||e.dead)this.kicks.delete(e.id)
     else{
      // Recoil away from the blow: big for ordinary foes, slight for elites,
      // none for bosses (they only flash).
-     const m=kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*(1-age/span)**2*.34
+     const m=kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*recoil(age,span)*(kick.w>1?.42:.34)
      a.group.position.x+=Math.sin(kick.a)*m;a.group.position.z+=Math.cos(kick.a)*m
+     // Squashed by the blow, then springing back up.
+     if(kick.w&&!e.boss){
+      const q=Math.sin(Math.min(1,age/span)*Math.PI*1.5)*recoil(age,span)*(kick.w>1?.17:.08)*(e.elite?.5:1)
+      a.group.scale.set((e.scale||1)*(1+q*.6),(e.scale||1)*(1-q),(e.scale||1)*(1+q*.6))
+     }
+     still=this.clock<kick.stop;hot=GLOW[kick.w]*(1-Math.min(1,age/.11))
     }
    }
-   a.group.scale.setScalar(e.scale||1)
    a.space.position.y=e.lift||0
-   a.pose(e.a||0,e.speed||0,this.clock+e.id*.07,dt,e.pose||'',e.phase||0,e.dead,e)
+   // A solid blow holds the struck body for a few hundredths of a second. It
+   // still moves with the live world; only its own animation waits.
+   if(!still||!a.last)a.last=[e.a||0,e.speed||0,this.clock+e.id*.07,e.pose||'',e.phase||0]
+   const [face,speed,clock,pose,phase]=a.last
+   a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e)
    a.contact.visible=!e.dead
    a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
+   if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
   }
   for(const [id,a] of this.actors)if(!living.has(id)){a.dispose();a.group.removeFromParent();this.actors.delete(id)}
   this.detail.prepare(this,frame,dt)

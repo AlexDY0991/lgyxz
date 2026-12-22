@@ -56,6 +56,9 @@ export class Accounts{
   this.reseal=q('UPDATE account SET salt=?,iv=?,tag=?,box=?,seen=? WHERE name=?')
   this.touch=q('UPDATE account SET seen=? WHERE name=?')
   this.names=new Limiter(8,600000,now);this.addrs=new Limiter(40,600000,now)
+  // Successful sign-ups, per address. Roomy: a whole household or a phone
+  // carrier can share one address.
+  this.births=new Limiter(10,3600000,now)
   // Friendships are stored as directed rows: (a,b,0) is a request from a to
   // b; an accepted pair has (a,b,1) and (b,a,1).
   db.exec(`CREATE TABLE IF NOT EXISTS friend(
@@ -149,6 +152,9 @@ export class Accounts{
    if(this.find.get(k))return no('这个用户名已被使用。')
    const bound=this.byOwner.get(digest(c.key))
    if(bound)return no('这份进度已绑定账号「'+bound.display+'」，请直接登录。')
+   if(this.births.blocked(addr))return no('这个网络一小时内注册的账号太多，请晚些再试。')
+   // Counted before the slow part, so a burst cannot slip through together.
+   this.births.fail(addr)
    const s=await seal(c.key,c.pass)
    if(this.find.get(k))return no('这个用户名已被使用。')
    const t=this.now()
