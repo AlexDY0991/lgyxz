@@ -103,7 +103,7 @@ export class Controls extends Social {
    if(!this.ui.inGame)return
    if(this.ui.card&&!this.over()){this.ui.card=null;if(!this.hover)return}
    if(e.button===2&&this.manual){this.manual=null;return}
-   if(e.button===2&&this.hover?.player&&this.hover.id!==this.frame.id){this.send({op:'inspect',id:this.hover.id});return}
+   if(e.button===2&&this.hover?.player&&!this.hover.foe&&this.hover.id!==this.frame.id){this.send({op:'inspect',id:this.hover.id});return}
    if(this.over())return
    c.setPointerCapture?.(e.pointerId)
    const aim=this.aim()
@@ -206,7 +206,7 @@ export class Controls extends Social {
   const f=this.frame,near=(u,r,up)=>Math.hypot((at.x-u.x)/Math.max(r,reach),(at.y-u.y+up)/Math.max(up*1.5,reach))
   let best=null,score=1
   for(const u of f.units){
-   if(!u.player||u.id===f.id)continue
+   if(!u.player||u.foe||u.id===f.id)continue
    const s=near(u,13,u.dead?6:17)
    if(s<score){best=u;score=s}
   }

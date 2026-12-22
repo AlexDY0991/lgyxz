@@ -1,3 +1,4 @@
+import {arenaPage} from './versus.js'
 import {travelMap} from './chart.js'
 import {campMenu,equipmentShop,settingsPage,partyPage} from './handheld.js'
 import {mobileVendor} from './mobile.js'
@@ -482,6 +483,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('reset','恢复默认设置',a+182,y+610,196,45,()=>this.app.defaults())
   this.button('done','完成',x+w-209,y+610,171,45,()=>this.back(),true)
  }
+ arena(){arenaPage(this)}
  camp(){
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
@@ -490,8 +492,9 @@ export class Panels extends RankBoard(Sheets) {
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
   this.rect(a,y+102,w-80,161,horiz(g,a,w-80,'#080a0cdb','#0b0d1062','#0d0a093d'))
-  this.text(zones[f.zone].name,a+21,y+153,24.8,ivory,'left',serif,600,2,433,true)
-  this.text(f.me.name+'  ·  '+level(p)+' 级    /    '+f.objective.title,a+21,y+194,14.8,antique,'left',ui,400,0,525,true)
+  this.text(zones[f.zone].name,a+21,y+153,24.8,ivory,'left',serif,600,2,380,true)
+  this.text(f.me.name+'  ·  '+level(p)+' 级    /    '+f.objective.title,a+21,y+194,14.8,antique,'left',ui,400,0,380,true)
+  this.button('arena','竞技场',x+w-40-176,y+140,150,46,()=>this.open('arena'),true)
   const entries=[
    ['unpause','继续旅程',()=>this.close()],['switch','返回角色选择',()=>this.app.toRoster()],
    ['map','前往别处',()=>this.open('map')],['group',net?'队伍与副本':'副本',()=>this.open('party')],

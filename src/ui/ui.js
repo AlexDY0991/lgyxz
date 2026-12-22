@@ -2,12 +2,13 @@ import {openArmory} from './armory.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
 import {drawCard} from './people.js'
+import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,playable} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel'}
+const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -159,7 +160,8 @@ export class UI extends Panels {
    if(!this.app.pad&&!this.panel&&!this.hidden&&this.frame)drawCard(this,this.frame)
    if(!this.hidden&&!this.panel){
     const dt=this.time-this.startTime
-    if(dt<3.4&&!this.frame.boss){
+    verdict(this)
+    if(dt<3.4&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){
      g.save();g.globalAlpha=clamp(Math.min(dt*2,(3.4-dt)*1.5),0,1)
      const n=zones[this.frame.zone],x=this.W/2,y=this.H*.214
      this.text(n.name,x,y,31.4,ivory,'center',serif,600,6,511,true)

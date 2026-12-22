@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "build": "node build.mjs",
-    "test": "node qa/gear.mjs && node qa/potions.mjs && node qa/heroes.mjs && node qa/drops.mjs && node qa/bonds.mjs && node qa/ranks.mjs && node qa/floors.mjs && node qa/path.mjs && node qa/bigmap.mjs && node qa/regress.mjs && node qa/rooms.mjs && node qa/accounts.mjs && node qa/social.mjs",
+    "test": "node qa/gear.mjs && node qa/potions.mjs && node qa/heroes.mjs && node qa/drops.mjs && node qa/bonds.mjs && node qa/ranks.mjs && node qa/floors.mjs && node qa/path.mjs && node qa/bigmap.mjs && node qa/regress.mjs && node qa/pvp.mjs && node qa/rooms.mjs && node qa/accounts.mjs && node qa/social.mjs",
     "preview": "node build/room.mjs",
     "pack": "node tools/pack.mjs ./art",
     "review": "node tools/catalog.mjs && node tools/sync-review.mjs",
@@ -20,7 +20,8 @@
     "ios:package": "bash ios/package.sh",
     "test:handheld": "node qa/handheld.mjs",
     "test:people": "node qa/people.mjs",
-    "test:panels": "node qa/panels.mjs"
+    "test:panels": "node qa/panels.mjs",
+    "test:arena": "node qa/arena.mjs"
   },
   "dependencies": {
     "esbuild": "^0.28.2",

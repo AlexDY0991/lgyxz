@@ -155,6 +155,7 @@ export class Client extends Wire {
   if(this.online)this.remember(f,scene)
   this.frame=u.frame=f
   if(f.data){u.profile=f.data;u.bank=f.bank}
+  if(f.duel&&f.duel.start!==last?.duel?.start){u.duelEnd=null;u.card=null;if(u.panel)u.close()}
   if(f.trade&&!last?.trade)u.open('trade')
   else if(!f.trade&&u.panel==='trade')u.close()
   if(scene){
@@ -174,6 +175,7 @@ export class Client extends Wire {
    else if(m.kind==='open'&&m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
    else if(m.kind==='open')u.open(m.which)
    else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet');else if(this.pad)openArmory(u,0)}
+   else if(m.kind==='duel'){u.duelEnd={...m,at:u.time};if(u.panel)u.close();this.cue(m.win?'victory':'shatter')}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}
   }
   if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()

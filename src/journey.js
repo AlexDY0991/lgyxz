@@ -74,7 +74,7 @@ export class Journey extends Encounters {
    if(this.z.region==='M1')p.insulated=true
   }
   if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往钟鸣原野。')
-  if(this.z.dungeon&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
+  if(this.z.dungeon&&!this.z.arena&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
   if(!this.z.dungeon){
    p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
@@ -308,6 +308,7 @@ export class Journey extends Encounters {
  }
  down(p){
   if(p.dead||this.clear)return
+  if(p.duel)return this.world.duels.fell(p)
   p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
   this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
   for(const v of this.pets)if(v.owner===p)this.removePet(v)
@@ -718,6 +719,7 @@ export class Journey extends Encounters {
   return i<0?'主线已完成  ·  可自由历练、组队挑战团队副本':'主线 '+(i+1)+' / 7  ·  '+questLines[i]
  }
  task(p){
+  if(p.duel)return {title:p.duel.kind==='arena'?'竞技场':'切磋',hint:'先把对方的生命打空的人获胜',step:' '}
   const z=this.z.id
   const g=(title,hint,obj=null,zone=z)=>{
    const a=typeof obj==='string'?this.point(obj):obj
@@ -936,7 +938,7 @@ export class Journey extends Encounters {
  tick(dt){
   if(this.run&&this.z.party&&!this.clear&&this.players.filter(p=>!p.disconnected).length<2)return
   this.t+=dt
-  if(this.run&&!this.clear)this.run.elapsed+=dt
+  if(this.run&&!this.clear&&!this.z.arena)this.run.elapsed+=dt
   if(this.reviveAt){if(this.t>=this.reviveAt)this.resetBoss();return}
   this.drainActions()
   this.tickFields(dt)

@@ -102,11 +102,12 @@ export class Details {
     }
    }
    const hover=this.hover===u.id||this.me?.lock===u.id
-   if(u.boss||u.elite||me||hover){
+   const rival=u.player&&u.foe
+   if(u.boss||u.elite||me||hover||rival){
     const c=u.foe?u.stagger?ICE:'#ff7750':u.pet?LILAC:GOLD
     g.save();g.translate(x,y);g.scale(1,S)
     const r=sc*(u.radius||7)*(u.elite?1.44:1.17)
-    if(hover&&!me){
+    if((hover||rival)&&!me){
      g.globalCompositeOperation='lighter'
      arc(g,r,shade(c,.98),1.3);arc(g,r+4,shade(c,.47),.67)
      glowAt(g,c,0,0,r*1.21,.27)
@@ -589,8 +590,8 @@ export class Details {
    if(!idle){
    g.save();g.shadowColor='#020203';g.shadowBlur=4;g.shadowOffsetY=1
    g.fillStyle='#131111';g.fillRect(X-1,Y-2,barW+2,5)
-   g.fillStyle=u.player?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
-   g.fillStyle=u.player?'#73c8bb':u.elite?'#ec8d54':'#d05a44';g.fillRect(X,Y-1,barW*health,3)
+   g.fillStyle=u.player&&!u.foe?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
+   g.fillStyle=u.player&&!u.foe?'#73c8bb':u.elite?'#ec8d54':'#d05a44';g.fillRect(X,Y-1,barW*health,3)
    if(u.cast){
     const k=px((f.t-u.cast.start)/(u.cast.end-u.cast.start))
     g.fillStyle=u.cast.blue?ICE:'#ebba7e';g.fillRect(X,Y+4,k*barW,1.5)
@@ -598,7 +599,7 @@ export class Details {
    g.restore()
    }
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.elite?GOLD:'#eee5d6'
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot?' · 随行':''),x,Y-11,u.player?'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel?' · 随行':u.duel&&!u.foe?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
   }
  }
 }

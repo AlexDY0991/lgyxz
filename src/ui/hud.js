@@ -1,4 +1,5 @@
 import {mobileHUD} from './mobile.js'
+import {versusBar,waitingPill} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -296,6 +297,11 @@ export class HUD extends Atlas {
    this.button('tradeYes'+a.from,a.name+' 请求交易  ·  接受  '+a.left+'s',w-320,yy,212,32,()=>this.app.send({op:'trade',act:'accept',id:a.from}),true)
    this.button('tradeNo'+a.from,'拒绝',w-102,yy,64,32,()=>this.app.send({op:'trade',act:'decline',id:a.from}))
   }
+  for(const [j,d] of (f.duelAsks||[]).slice(0,2).entries()){
+   const yy=h-(f.prep?160:122)-(j+Math.min(2,f.asks?.length||0))*40,send=act=>()=>this.app.send({op:'duel',act,id:d.from})
+   this.button('duelYes'+d.from,d.name+(d.kind==='arena'?' 邀你进竞技场':' 想和你切磋')+'  ·  应战  '+d.left+'s',w-320,yy,212,32,send('accept'),true)
+   this.button('duelNo'+d.from,'拒绝',w-102,yy,64,32,send('decline'))
+  }
   if(f.prep){
    const y=h-122,c=f.prep
    const text=zones[c.id].place+'  ·  '+c.ready.length+' 人就绪   '+c.left+'s     P'
@@ -306,7 +312,12 @@ export class HUD extends Atlas {
   const f=this.frame,p=this.profile
   if(!f||!p||this.hidden)return
   if(this.app.pad)return mobileHUD(this,f)
-  this.compass(f);this.bar(f,p);this.tools(f)
+  if(f.duel){
+   versusBar(this,f);this.bar(f,p)
+   if(this.app.settings.map)this.minimap(f,this.W-108,111,73)
+   return
+  }
+  this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20)
   const w=this.W,h=this.H,g=this.g
   if(f.me.dead||f.locked){
    const offline=f.locked,solo=!zones[f.zone].party

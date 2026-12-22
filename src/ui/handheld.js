@@ -108,6 +108,7 @@ export function campMenu(v){
  v.rect(a,y+100,924,140,horiz(v.g,a,924,'#080a0cf5','#0d121747'))
  v.text(zones[v.frame.zone].name,a+26,y+144,31,gold,'left',serif,600,2)
  v.text(net?'联机世界  ·  战斗继续':'本地冒险  ·  已暂停',a+26,y+201,23,ivory)
+ v.button('arena','竞技场',a+640,y+124,260,92,()=>v.open('arena'),true)
  const open=id=>()=>v.open(id)
  const entries=[['map','旅图',open('map')],['group','队伍与副本',open('party')],['help','旅人手册',open('codex')],
  ['pref','游戏设置',open('settings')],...(net?[['ranks','排行榜',open('ranks')],['friends','好友',()=>{v.close();v.app.friends()}]]:[]),

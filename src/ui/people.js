@@ -2,6 +2,7 @@
  * chat to see who they are and trade, inspect, invite, befriend or message. */
 import {heroes,clamp} from '../core.js'
 import {zones} from '../world.js'
+import {duelDeeds} from './versus.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,danger,pale,serif,ui,number} from './base.js'
 
 const W=476,HEAD=122,ROW=84,GAP=10
@@ -13,6 +14,7 @@ export function deeds(v,who){
  list.push(['inspect','查看装备',()=>a.send({op:'inspect',id:who.id}),!!here||!!mate])
  if(net&&!bot){
   list.push(['askTrade',here?'交易':'交易 · 需同图',()=>a.send({op:'trade',act:'ask',id:who.id}),!!here&&!f.boss])
+  list.push(...duelDeeds(v,who,here))
   const state=info?.friend
   if(state==='friend')list.push(['whoChat','私信',()=>a.friends('list',info.account),true])
   else if(state==='sent')list.push(['whoAdd','已申请好友',()=>{},false])
@@ -58,6 +60,7 @@ export function drawCard(v,f){
 export function requests(v,f){
  const a=v.app,list=[]
  for(const t of f.asks||[])list.push({key:'trade',id:t.from,text:t.name+' 想和你交易',yes:()=>a.send({op:'trade',act:'accept',id:t.from}),no:()=>a.send({op:'trade',act:'decline',id:t.from})})
+ for(const d of f.duelAsks||[])list.push({key:'duel',id:d.from,text:d.name+(d.kind==='arena'?' 邀请你进竞技场':' 想和你切磋'),yes:()=>a.send({op:'duel',act:'accept',id:d.from}),no:()=>a.send({op:'duel',act:'decline',id:d.from})})
  for(const i of f.party?[]:f.invites||[])list.push({key:'invite',id:i.party,text:i.from+' 邀请你组队',yes:()=>a.send({op:'party',act:'accept',party:i.party}),no:()=>a.send({op:'party',act:'decline',party:i.party})})
  for(const p of f.applies||[])list.push({key:'apply',id:p.id,text:p.name+' · '+p.lv+' 级  申请入队',yes:()=>a.send({op:'party',act:'admit',id:p.id}),no:()=>a.send({op:'party',act:'refuse',id:p.id})})
  return list
@@ -71,5 +74,5 @@ export function banner(v,f,y){
  v.text(r.text,x+26,y+h/2,25,ivory,'left',ui,600,0,300)
  if(list.length>1)v.text('还有 '+(list.length-1)+' 条',x+26,y+h-13,17,pale)
  v.button(r.key+'No','拒绝',x+w-258,y+10,112,h-20,r.no)
- v.button(r.key+'Yes',r.key==='trade'?'接受':'同意',x+w-138,y+10,126,h-20,r.yes,true)
+ v.button(r.key+'Yes',r.key==='trade'?'接受':r.key==='duel'?'应战':'同意',x+w-138,y+10,126,h-20,r.yes,true)
 }

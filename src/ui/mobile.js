@@ -5,6 +5,7 @@ import {clamp,skills,dst} from '../core.js'
 import {zones} from '../world.js'
 import {arc,dot,line,glowAt,shade} from '../ink.js'
 import {drawCard,banner} from './people.js'
+import {versusBar,waitingPill} from './versus.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,trim,horiz,vert,coin} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
@@ -45,6 +46,8 @@ export function mobileHUD(v,f){
   v.rect(x+1,y+1,(len-2)*clamp(q.hp/q.mhp,0,1),11,horiz(g,x,len,'#a22d31','#f07555'))
   if(q.shield)v.rect(x,y+14,len*Math.min(1,q.shield/q.mhp),4,'#8cdafa')
  }
+ const duel=versusBar(v,f)
+ if(!duel){
  v.rect(l,20,380,89,horiz(g,l,380,'#0b0e11ef','#0b0e11b0','#0b0e1100'))
  roundIcon(v,'face'+p.model,l+42,65,41,gold)
  v.action('sheet','角色',l,14,315,92,show('sheet'))
@@ -61,16 +64,17 @@ export function mobileHUD(v,f){
   v.text(label,x,y+34,19,ivory,'center',serif,600,1,72,true)
   if(key==='friends'&&a.friendAlerts||key==='party'&&(f.invites.length||f.applies?.length||f.prep))dot(g,x+25,y-31,8,'#ff7f49')
  }
+ }
  if(a.settings.map)v.minimap(f,r-83,108,80)
  v.text(zones[f.zone].name,r-83,217,21,gold,'center',serif,600,1,220,true)
  if(f.boss)v.bossBar(f,f.units.find(q=>q.id===f.boss))
- else if(f.objective){
+ else if(f.objective&&!duel){
   v.rect(l,119,370,65,horiz(g,l,370,'#151214df','#15121413'))
   v.rect(l,119,4,65,gold)
   v.text(f.objective.title,l+19,151,23,gold,'left',serif,600,.5,312,true)
   v.action('objective','前往目标',l,112,360,78,()=>a.track())
  }
- const peers=f.peers.filter(m=>m.id!==p.id)
+ const peers=duel?[]:f.peers.filter(m=>m.id!==p.id)
  peers.forEach((q,i)=>{
   const x=l+(i%3)*102+42,y=251+Math.floor(i/3)*114
   const on=q.id===a.allyId
@@ -80,7 +84,8 @@ export function mobileHUD(v,f){
   if(q.same)v.action('ally'+q.id,q.name,x-47,y-45,94,108,()=>a.ally(q.id))
  })
  if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show('party'),true)
- banner(v,f,f.boss||f.prep?214:128)
+ if(!duel)banner(v,f,f.boss||f.prep?214:128)
+ waitingPill(v,f,w/2,f.boss?300:f.prep?214:28)
  if(a.online)button('touch-chat','聊天',l+321,h-194,126,80,()=>a.openChat())
  if(p.dead||f.locked){
   v.rect(0,0,w,h,'#0a08096a')
@@ -98,7 +103,7 @@ export function mobileHUD(v,f){
  arc(g,47,pad.run?jade:antique,3);arc(g,38,'#d0b78988',1)
  g.restore()
  buttons.forEach(([x,y,radius],i)=>{
-  if(i===6&&!p.extra)return
+  if(i===6&&!p.extra||i===5&&f.duel?.kind==='arena')return
   const skill=skills[p.book[i]],icon=skill?.icon||['dodge','potion',f.zone===4?'sap':f.zone===6?'ink':'seed'][i-4]
   const cd=(i===4?(p.roll?0:p.rollAt):p.cd[skill?.id|| (i===5?'potion':'')])||0
   const count=i===4?p.roll:i===5?p.potion:i===6?p.extra:null
@@ -113,7 +118,7 @@ export function mobileHUD(v,f){
  }
  const nearest=f.drops.filter(d=>!d.rolling&&dst(p,d)<110).sort((a,b)=>dst(p,a)-dst(p,b))[0]
  const id=f.interact??nearest?.id
- if(id!==undefined&&!pad.cast){
+ if(id!==undefined&&!pad.cast&&!duel){
   const label=String(id).startsWith('loot:')?'拾取':typeof id==='number'?'救援':'互动'
   button('touch-use',label,r-463,h-306,142,64,()=>a.send({op:'use',id}),true)
  }

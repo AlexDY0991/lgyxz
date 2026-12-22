@@ -303,4 +303,8 @@ for(const b of [1,5])addLayers(b)
 
 /** Exploration of a big map: named places walked into and hidden caches searched. */
 export const exploreIds=z=>[...(z.sites||[]).map(s=>'site:'+s.id),...(z.points||[]).filter(b=>b.kind==='cache').map(b=>b.id)]
+/** The duelling ground: the hall of the black sun, with only the middle terrace
+ * open. No road leads here; src/duel.js brings the two heroes in and out. */
+zones[30]={...zones[7],id:30,art:7,name:'黑日斗场',place:'竞技场',subtitle:'一对一  ·  属性平衡  ·  不能喝药',arena:true,party:false,index:0,next:undefined,
+ spawn:[318,318],floors:[[240,305,327,212,436,234,528,254,588,276,636,306,584,430,470,412,292,350]],ways:[],holes:[],points:[],packs:[],center:undefined}
 export const explored=(z,d)=>{const ids=exploreIds(z);return {got:ids.filter(i=>d.seen?.includes(i)).length,all:ids.length}}

@@ -6,6 +6,7 @@ import { zones,regions,routes,levels,layers,bands } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
+import { Duels } from './duel.js'
 
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19],layers)
 const finite=Number.isFinite
@@ -20,6 +21,7 @@ const packUnit=(u,t)=>{
  if(u.player){v.player=true;v.dye=u.data.dye;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party}
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
  if(u.bot)v.bot=true
+ if(u.duel&&u.duel.phase!=='over')v.duel=u.duel.id
  if(u.scale)v.scale=u.scale
  if(u.boss)v.boss=true
  if(u.elite)v.elite=true
@@ -56,6 +58,7 @@ export class Game {
   this.scenes=new Set();this.time=0
   // One shared world online: many heroes, grouped into parties of up to 7.
   this.capacity=online?80:7;this.parties=new Map();this.trades=new Map()
+  this.duels=new Duels(this)
  }
  alloc(){return ++this.next}
  scene(id,run){
@@ -257,7 +260,7 @@ export class Game {
   const party=p&&this.partyOf(p),prep=party?.prep
   if(!prep||prep.host!==p.id)return
   const z=zones[prep.id],need=levels[z.region],least=z.party?TUNE.raidMin:1
-  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&level(q.data)>=need)
+  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&level(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   party.prep=null
   this.begin(team,prep.id,false)
@@ -318,6 +321,7 @@ export class Game {
    const q=this.people.get(id)
    if(!q||q===p||q.bot||q.disconnected)return say(p,'找不到这位玩家')
    if(p.data.trial||q.data.trial)return say(p,'体验角色不能交易')
+   if(p.duel||q.duel)return say(p,'比试中不能交易')
    if(q.scene!==p.scene)return say(p,'要在同一张地图才能交易')
    if(tr)return say(p,'你正在交易中')
    if(q.trade)return say(p,name(q)+' 正在和别人交易')
@@ -331,6 +335,7 @@ export class Game {
    p.tradeAsks=(p.tradeAsks||[]).filter(v=>v.from!==id)
    if(!q||q.disconnected||q.scene!==p.scene)return say(p,'交易请求已失效')
    if(tr||q.trade)return say(p,'对方或你正在交易中')
+   if(p.duel||q.duel)return say(p,'比试中不能交易')
    const t={id:this.alloc(),a:q.id,b:p.id,offer:{[q.id]:{items:[],gold:0},[p.id]:{items:[],gold:0}},lock:[],ok:[],at:now}
    this.trades.set(t.id,t);p.trade=q.trade=t.id
    say(q,name(p)+' 接受了交易');return
@@ -412,6 +417,12 @@ export class Game {
    if(drive)g.steer(p,c.x,c.y,mx,my)
    return
   }
+  if(c.op==='duel'){this.duels.op(p,c);return}
+  // Once a duel has begun only fighting is possible, until it ends or one yields.
+  if(p.duel&&!['go','stop','attack','cast','roll','potion','party','inspect','ping'].includes(c.op)){
+   if(c.op!=='use')g.note(p,'比试中不能这样做，可以先认输')
+   return
+  }
   if(c.op==='travel'){
    if(this.online&&this.time<(p.canTravel??0))return
    this.travel(p,c.zone,c.training,c.bots);p.canTravel=this.time+.3;return
@@ -431,17 +442,17 @@ export class Game {
   if(p.dead||g.reviveAt)return
   switch(c.op){
   case 'go':{
-   let target=Number.isInteger(c.id)?g.mobs.find(v=>v.id===c.id&&live(v)):null
+   let target=Number.isInteger(c.id)?g.foes(p).find(v=>v.id===c.id&&live(v)):null
    if(target){
     p.route=null;p.lock=target.id;p.target=target.id;p.autoUse=null;p.engaged=t+5
     if(target.dummy){g.rewardStep(p,0);target.aggro=p.id}
-   }else g.directions(p,where.x,where.y,c.point!==undefined?c.point:null)
+   }else g.directions(p,where.x,where.y,c.point!==undefined&&!p.duel?c.point:null)
    break
   }
   case 'stop':
    p.lock=0;p.autoUse=null;p.hold=null;p.target=0;p.engaged=0;p.input={};p.route=null;break
   case 'attack':{
-   const v=closest(g.mobs,p,241)
+   const v=closest(g.foes(p),p,241)
    if(v)p.lock=v.id
    break
   }
@@ -463,7 +474,7 @@ export class Game {
  }
  tick(dt=frameDt){
   this.frame++;this.time+=dt
-  this.distribution.tick()
+  this.distribution.tick();this.duels.tick()
   for(const party of this.parties.values()){
    const prep=party.prep
    if(!prep||this.time<=prep.until)continue
@@ -514,6 +525,11 @@ export class Game {
   const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
+  // Only the rival is drawn and aimed at as a foe; to everyone else both stay heroes.
+  if(p.duel&&p.duel.phase!=='over'){
+   const v=roster.find(u=>u.id===(p.duel.a===p?p.duel.b:p.duel.a).id)
+   if(v){v.foe=true;v.aggressive=true}
+  }
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
    lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
@@ -530,13 +546,13 @@ export class Game {
   p.applies=(p.applies||[]).filter(v=>this.time-v.at<60&&this.people.has(v.id)&&!this.people.get(v.id).party&&(!party||party.leader===p.id))
   const events=g.fxQueue.filter(f=>(!f.personal||f.source===p.id)&&near(f))
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
-   ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:g.closestPoint(p)?.id,
+   ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:p.duel?undefined:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:big?g.fields.filter(near):g.fields,threats:big?g.threats.filter(near):g.threats,rescues:g.rescues,
    clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
-   trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
+   ...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }

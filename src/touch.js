@@ -71,7 +71,7 @@ export class TouchPad{
   const {stick,buttons}=layout(u)
   // The open player card lies over the controls; a touch elsewhere puts it away.
   if(u.card&&/^(who|inspect|askTrade)/.test(u.hit(x,y)?.id||'')){u.click(x,y);return}
-  const i=buttons.findIndex(([cx,cy,r],j)=>(j!==6||a.frame.me.extra>0)&&Math.hypot(cx-x,cy-y)<r+6)
+  const i=buttons.findIndex(([cx,cy,r],j)=>(j!==6||a.frame.me.extra>0)&&(j!==5||a.frame.duel?.kind!=='arena')&&Math.hypot(cx-x,cy-y)<r+6)
   if(i===7){
    if(this.attackId!==null)return
    this.attackId=id;a.holdAttack=true
@@ -88,9 +88,9 @@ export class TouchPad{
   }else if(!u.click(x,y)){
    const at=a.engine.toMap(x*u.scale,y*u.scale),open=u.card
    u.card=null
-   const person=a.playerAt(at,20/a.engine.scale)
+   const person=!a.frame.duel&&a.playerAt(at,20/a.engine.scale)
    if(person){a.tapPlayer(person,x,y);return}
-   const unit=a.frame.units.find(q=>!q.pet&&!q.player&&dst(at,{x:q.x,y:q.y-7})<Math.max(14,q.radius))
+   const unit=a.frame.units.find(q=>!q.pet&&(!q.player||q.foe)&&dst(at,{x:q.x,y:q.y-7})<Math.max(14,q.radius))
    if(unit?.foe&&!unit.dead)a.send({op:'go',id:unit.id,...at})
    else{
     const point=a.frame.points.find(q=>dst(q,at)<24)
