@@ -1,4 +1,5 @@
 import {mobileHUD} from './mobile.js'
+import {surgePill} from './quests.js'
 import {versusBar,waitingPill} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
@@ -191,6 +192,7 @@ export class HUD extends Atlas {
     dot(g,vx,vy,r,q.boss?'#ffc084':q.elite?'#ff8752':'#e87057')
    }
   }
+  if(f.surge)star(g,(f.surge.x-p.x)*k,(f.surge.y-p.y)*k,5.4,'#ff9a5c')
   if(f.star)star(g,(f.star.x-p.x)*k,(f.star.y-p.y)*k,4,ICE)
   g.save();g.rotate(PI-p.a)
   poly(g,[0,-6,4.7,5,0,3,-4.7,5],ivory)
@@ -281,12 +283,13 @@ export class HUD extends Atlas {
  }
  tools(f){
   const g=this.g,w=this.W,h=this.H
-  const list=[['sheet','hero','角色','C'],['bag','bag','背包','B'],['skills','skill','招式','K'],['map','map','地图','M'],['party','party','队伍','P'],['ranks','trophy','排行榜','L'],['codex','book','手册','J'],['camp','gear','选项','Esc']].filter(r=>r[0]!=='ranks'||this.app.online)
-  if(this.app.online)list.splice(5,0,['friends','mail','好友与私信','O'])
-  let x=w-379+(8-list.length)*48,y=h-56
+  const list=[['sheet','hero','角色','C'],['bag','bag','背包','B'],['skills','skill','招式','K'],['map','map','地图','M'],['party','party','队伍','P'],['quests','scroll','委托','N'],['ranks','trophy','排行榜','L'],['codex','book','手册','J'],['camp','gear','选项','Esc']].filter(r=>r[0]!=='ranks'||this.app.online)
+  if(this.app.online)list.splice(6,0,['friends','mail','好友与私信','O'])
+  const gap=list.length>9?43:48,y=h-56
+  let x=w-43-(list.length-1)*gap
   glowAt(g,'#040507',w-78,h,443,.98,115)
   for(let [i,[id,key,label,tag]] of list.entries()){
-   let tx=x+48*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>{if(id==='friends')return this.app.friends();if(id==='sheet')this.peek=null;this.open(id)},{title:label+' · '+tag})
+   let tx=x+gap*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>{if(id==='friends')return this.app.friends();if(id==='sheet')this.peek=null;this.open(id)},{title:label+' · '+tag})
    if(on)glowAt(g,'#f9bf64',tx,y,29,.31)
    g.save();g.shadowColor='#090908';g.shadowBlur=4;mark(g,key,tx,y,22.5,on?ivory:'#e1c69a',1.45);g.restore()
    if(id==='friends'&&this.app.friendAlerts)dot(g,tx+12,y-10,4.5,'#fb8158')
@@ -317,7 +320,7 @@ export class HUD extends Atlas {
    if(this.app.settings.map)this.minimap(f,this.W-108,111,73)
    return
   }
-  this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20)
+  this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,f.queue===undefined?20:62)
   const w=this.W,h=this.H,g=this.g
   if(f.me.dead||f.locked){
    const offline=f.locked,solo=!zones[f.zone].party

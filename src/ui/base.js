@@ -120,6 +120,7 @@ export function emblem(g,x,y,scale=1,alpha=1){
  g.restore()
 }
 const shapes={
+ scroll:['M6 3h12a2 2 0 0 1 2 2v2h-4V5a2 2 0 0 0-2-2M16 7v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2h10v2a2 2 0 0 0 2 2','M6 3a2 2 0 0 0-2 2v12M7.500 8h5M7.500 12h5'],
  duel:['M4 3l13 13M20 3 7 16','M14 19l6-6M19 18l2 3M4 13l6 6M5 18l-2 3'],
  trophy:['M7 3h10v5a5 5 0 0 1-10 0z M7 5H4q0 5 4.5 5.5 M17 5h3q0 5-4.5 5.5','M12 13v3 M9 16h6l1 5H8z'],
  map:['M3 5 9 2l7 3 5-3v17l-5 3-7-3-6 3z M9 2v17m7-14v17','M5 12l2-2m4-1 2 3 1 0m4 0 1-2'],

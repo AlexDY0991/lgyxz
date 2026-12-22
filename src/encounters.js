@@ -28,6 +28,19 @@ const bar=(o,to,r,extra={})=>({shape:'line',...at(o),to:at(to),r,...extra})
 const fan=(o,to,r,angle,extra={})=>({shape:'cone',...at(o),a:dir(o,to),r,angle,...extra})
 const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
 const act=(m,sec)=>m.attackAt=sec
+/** Champions of the open field: now and then one ordinary foe of a pack comes
+ * back stronger, with one trait of its own. hp is its toughness on the scale
+ * of beasts above. 携宝 never fights: it runs, and carries the best loot. */
+export const affixes={
+ rage:{name:'狂暴',c:'#ff6a4a',hp:13,hint:'生命低于一半后出手更快'},
+ ward:{name:'护盾',c:'#8cdafa',hp:11,hint:'每隔一阵张开护壳，破韧或等它收起'},
+ split:{name:'分裂',c:'#b7e07a',hp:10.5,hint:'倒下后分成两只小的'},
+ swift:{name:'迅捷',c:'#ffe07a',hp:11,hint:'跑得快，出手也快'},
+ burst:{name:'爆裂',c:'#ff9a4a',hp:12,hint:'倒下后原地爆炸，看见红圈就走开'},
+ leech:{name:'吸血',c:'#e0507a',hp:12,hint:'打中人会回血，躲开它的攻击'},
+ hoard:{name:'携宝',c:'#ffd96a',hp:8,hint:'见人就跑，追上它有好东西'}
+}
+const traits=['rage','ward','split','swift','burst','leech']
 const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale'}
 
 /** Field bosses: a signature skill on its own clock, help called at health
@@ -65,6 +78,7 @@ export class Encounters extends Combat {
  seedCap(){return this.z.party?Math.max(1,Math.ceil(4/Math.max(1,this.players.length))):1}
  /** A pack has its own level; event waves match the strongest hero there. */
  mobLevel(group){
+  if(group==='surge'&&this.surge)return this.surge.lv
   const z=this.z,top=Math.max(1,...this.players.filter(p=>!p.bot).map(p=>p.stat?.lv||1))
   if(bands[z.id])return packLevels(z)[group]??clamp(top,...bands[z.id])
   if(z.dungeon)return clamp(top,levels[z.region],MAX_LEVEL)
@@ -79,12 +93,58 @@ export class Encounters extends Combat {
    const e=this.spawn(g.enemies[i],spot,g.id,chief)
    // A floor's lieutenant: a named, much tougher elite that guards the way on.
    if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70})
+   if(!i)this.rollChampion(g,e)
    // Out in the open a chief is a field boss with a signature skill.
    if(!i&&g.chief?.skill&&!this.z.dungeon&&fieldBoss[g.chief.skill]){
     e.sig=g.chief.skill;e.sigAt=this.t+fieldBoss[e.sig].first;e.calls=fieldBoss[e.sig].calls.map(c=>[...c])
     e.base=e.mhp;e.crowd=1
     this.announce(e.name+' 出现了','','info')
    }
+  }
+ }
+ /** Turns an ordinary foe into a champion with the given trait. */
+ crown(e,affix,more=1){
+  const a=affixes[affix]
+  e.affix=affix;e.name=a.name+'·'+e.name;e.elite=true;e.scale*=1.28;e.radius=11
+  e.mhp=e.hp=Math.round(e.mhp*a.hp/beasts[e.kind][3]*more);e.mtough=e.tough=35
+  e.wardAt=this.t+3
+  return e
+ }
+ /** Rolled each time a pack of the open field fills up again. */
+ rollChampion(g,e){
+  if(this.z.dungeon||!bands[this.z.id]||g.chief||(e.lv||1)<TUNE.champFrom||g.enemies.some(k=>beasts[k][5]))return
+  const r=this.rng()
+  if(r<TUNE.hoard)this.crown(e,'hoard')
+  else if(r<TUNE.hoard+TUNE.champ)this.crown(e,traits[Math.floor(this.rng()*traits.length)])
+ }
+ /** What a champion's trait does while it fights; true when it took the turn. */
+ trait(e,target,dt){
+  const t=this.t
+  if(e.affix==='ward'&&t>=e.wardAt){
+   e.wardAt=t+9;e.shell=t+3;this.fx('number',e,{text:'护盾',style:'word',c:affixes.ward.c})
+  }
+  if(e.affix==='rage'&&!e.mad&&e.hp<e.mhp*.5){
+   e.mad=true;this.fx('nova',e,{c:red,r:28,flash:.2});this.fx('number',e,{text:'狂暴',style:'word',c:affixes.rage.c})
+  }
+  if(e.affix!=='hoard')return false
+  // Straight away from the hunter, or along whatever is in the way.
+  const from=dir(target,e)
+  for(const turn of [0,.6,-.6,1.2,-1.2,1.9,-1.9]){
+   const to=step(e,from+turn,46)
+   if(this.grid.clear(e,to)&&dst(to,e.home)<225){this.chase(e,to,45*(e.slowUntil>t?1-e.slow:1),dt);return true}
+  }
+  e.speed=0;return true
+ }
+ /** A champion's last word, before its pack is counted as beaten. */
+ lastWord(e){
+  if(e.affix==='split')for(const s of [-1,1]){
+   const v=this.spawn(e.kind,step(e,e.a+s*1.57,14),e.group,.45)
+   v.lv=e.lv;v.scale*=.8;v.aggro=e.aggro;this.fx('smoke',v,{c:affixes.split.c,r:16})
+  }
+  if(e.affix==='burst'){
+   const h={id:this.id(),source:e.id,start:this.t,end:this.t+1.2,c:red,...disk(e,36)}
+   this.threats.push(h)
+   this.after(1.2,()=>this.harmful(e,[h],.16))
   }
  }
  addWave(spot,kinds,group='adds'){
@@ -103,6 +163,8 @@ export class Encounters extends Combat {
  wind(e,duration,name,interrupt,marks,resolve,wait=1.35){
   if(!live(e)||e.stagger>this.t)return
   e.speed=0
+  if(e.affix==='swift')wait*=.65
+  if(e.mad){duration*=.82;wait*=.55}
   const t=this.t,until=t+duration
   const refs=marks.map(h=>({
     id:this.id(),source:e.id,start:t,end:until,c:interrupt?blue:red,...h
@@ -137,7 +199,13 @@ export class Encounters extends Combat {
    const mob=!e.boss&&!e.dummy&&e.style?(e.style==='heal'?'line':e.style):undefined
    this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.a,angle:h.angle,to:h.to,mob,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
   }
-  for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h)))this.hurt(p,e,n,props)
+  for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h))){
+   const had=p.hp
+   this.hurt(p,e,n,props)
+   if(e.affix==='leech'&&live(e)&&p.hp<had&&e.hp<e.mhp){
+    e.hp=Math.min(e.mhp,e.hp+e.mhp*.05);this.fx('beam',p,{c:affixes.leech.c,to:at(e)});this.fx('number',e,{text:'吸血',style:'word',c:affixes.leech.c})
+   }
+  }
  }
  tickMob(e,dt){
   if(!live(e))return
@@ -185,10 +253,11 @@ export class Encounters extends Combat {
   if(!e.boss&&target.player)e.tags.set(target.id,this.t)
   if(e.boss){this.bossTurn(e,target,dt);return}
   if(e.sig&&this.signature(e,target))return
+  if(e.affix&&this.trait(e,target,dt))return
   const isRanged=['arc','heal','line'].includes(e.style)
   const harm=e.elite?.114:this.z.id===1?.038:this.z.party?.066:.054
   const distance=dst(e,target),reach=isRanged?119:e.style==='rush'?89:e.style==='fan'?58:e.style==='leap'?44:28
-  const slow=e.slowUntil>this.t?1-e.slow:1
+  const slow=(e.slowUntil>this.t?1-e.slow:1)*(e.affix==='swift'?1.45:1)
   if(!this.z.dungeon&&this.habit(e,target,distance,harm,dt))return
   if((distance>reach||!this.grid.clear(e,target))&&(!isRanged||distance>reach+5||!this.grid.clear(e,target))){
    this.chase(e,target,(e.style==='leap'?42:e.elite?36:31)*slow,dt,11)

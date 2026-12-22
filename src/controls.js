@@ -232,11 +232,17 @@ export class Controls extends Social {
   this.allyId=this.allyId===id?0:id
   this.ui.notice(this.allyId?'辅助目标  ·  '+q.name:'取消辅助目标')
  }
+ /** Take up a commission or bounty: the server makes it the objective, and
+  * the frame that shows it starts the walk (client.js receive). */
+ follow(id){
+  this.send({op:'quest',id});this.following={id,until:performance.now()+2500};this.ui.close()
+ }
  track(){
   const f=this.frame,g=f.objective
   if(f.me.dead){this.send({op:'use'});return}
   if(f.clear){this.ui.open('victory');return}
   if(g.x==null){
+   if(g.open){this.ui.open(g.open);return}
    if(g.zone!==f.zone){this.ui.open('map');this.ui.mapAt=g.zone}
    else this.ui.notice(g.hint)
    return

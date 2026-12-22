@@ -26,6 +26,7 @@ const packUnit=(u,t)=>{
  if(u.boss)v.boss=true
  if(u.elite)v.elite=true
  if(u.chief)v.chief=true
+ if(u.affix)v.affix=u.affix
  if(u.aggro)v.aggressive=true
  if(u.dummy)v.dummy=true
  if(u.dead)v.dead=true
@@ -435,6 +436,7 @@ export class Game {
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
   if(c.op==='lootVote'){this.distribution.vote(p,c.id,c.choice);return}
+  if(c.op==='quest'){p.focus=typeof c.id==='string'?c.id.slice(0,8):'';return}
   if(c.op==='use'){g.interact(p,c.id);return}
   if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}
   if(c.op==='inspect'){this.inspect(p,c.id);return}
@@ -552,7 +554,7 @@ export class Game {
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
-   ...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
+   surge:g.surgeView(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }

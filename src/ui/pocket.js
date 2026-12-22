@@ -69,13 +69,13 @@ export function campMenu(v){
  // Where to go.
  const open=id=>()=>v.open(id)
  const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],
-  ['map','map','旅图',open('map')],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],
+  ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],
   ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
   ['help','book','手册',open('codex')],['pref','gear','设置',open('settings')],
   net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
- const tw=198,th=152
+ const cols=5,tw=(4*198+33-44)/cols,half=407,th=152
  tiles.forEach(([id,icon,label,cb,n],i)=>{
-  const X=r+(i%4)*(tw+11),Y=y+98+(i>>2)*(th+11),star=id==='arena'||id==='group'
+  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'
   const on=v.action(id,label,X,Y,tw,th,cb)
   trim(g,X,Y,tw,th,on?gold:star?'#a27a49':'#4d4233',vert(g,Y,th,star?'#4a3322':'#22211f','#121317'),6,star?1.6:1.2)
   glowAt(g,star?'#d28a45':'#8f6b42',X+tw/2,Y+62,66,.2,52)
@@ -83,10 +83,10 @@ export function campMenu(v){
   v.center(label,X+tw/2,Y+121,25,ivory,1,serif,600,tw-16)
   badge(v,X+tw-20,Y+20,n)
  })
- const Y=y+608,bw=(tw*2+11-12)/2
+ const Y=y+608,bw=(half-12)/2
  v.button('switch','切换角色',r,Y,bw,84,()=>a.toRoster())
  v.button('home','返回标题',r+bw+12,Y,bw,84,()=>a.homeAsk())
- v.button('unpause','继续旅程',r+2*tw+22,Y,tw*2+11,84,()=>v.close(),true)
+ v.button('unpause','继续旅程',r+half+11,Y,half,84,()=>v.close(),true)
 }
 
 export function handbook(v){
@@ -164,8 +164,9 @@ export function handbook(v){
  }else if(t===5){
   chips('rule',answers.map(q=>q[0]),4,y+98)
   const [k,s]=answers[v.entry]
-  v.text(k,a,y+286,33,gold,'left',serif,600,2);score(g,a,y+318,w)
-  v.para(s,a,y+362,w,26,ivory,44,ui,7)
+  const Y=y+98+Math.ceil(answers.length/4)*72
+  v.text(k,a,Y+44,33,gold,'left',serif,600,2);score(g,a,Y+76,w)
+  v.para(s,a,Y+118,w,26,ivory,42,ui,7)
  }else{
   const list=p?.journal||[],per=7,pages=Math.max(1,Math.ceil(list.length/per))
   if(!list.length){emblem(g,a+w/2,y+350,1.7,.8);v.center('在路上听见的第一声钟鸣，将被记在这里。',a+w/2,y+468,25,antique,1)}

@@ -2,6 +2,7 @@ import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL
 import {successor,heroes,learned,skills,clamp,sizeOf} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {layers,zones} from './world.js'
+import {readDaily,readBounty} from './quests.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -44,6 +45,7 @@ export function readProfile(data){
  // Skill points from older saves, or any that do not add up, are refunded.
  if(all(data.pts,4,(v,i)=>valid(v,0,SKILL_CAP[i]))&&data.pts.reduce((a,b)=>a+b,0)<=level(p)-1)p.pts=data.pts.slice()
  else p.pts=[0,0,0,0]
+ p.daily=readDaily(data.daily);p.bounty=readBounty(data.bounty)
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
  let uids=new Set()
  p.bag=copyArray(data.bag,50000,t=>{

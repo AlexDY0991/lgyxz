@@ -1,0 +1,106 @@
+/** Things to do besides hunting: three daily commissions and a chain of
+ * bounties from level 7 to 20. Both are made of the same small goals, and a
+ * goal is finished by deeds the scene reports (journey.js deed()).
+ *   site     beat n foes round a named place of 钟鸣原野
+ *   elite    beat n elites, wherever they are
+ *   boss     beat one field boss
+ *   dungeon  clear any dungeon
+ *   duel     one match: spar, arena or coach
+ *   forge    one upgrade at the smith */
+import {zones,packLevels} from './world.js'
+import {killXp,level,guideStep} from './loot.js'
+import {SLOTS} from './gear.js'
+
+const field=zones[1]
+const lvOf=packLevels(field)
+/** How far past a place's own edge a foe's den still counts as "there". */
+export const NEAR=210
+export const siteOf=id=>field.sites.find(s=>s.id===id)
+export const atSite=(id,o)=>{const s=siteOf(id);return !!s&&Math.hypot(o.x-s.x,o.y-s.y)<=s.r+NEAR}
+/** Places with enough foes to hunt, and the level of the foes there. */
+export const huntSites=field.sites.map(s=>{
+ const near=field.packs.filter(g=>!g.chief&&atSite(s.id,g))
+ const lvs=near.map(g=>lvOf[g.id])
+ return {id:s.id,name:s.name,lv:near.length?Math.round(lvs.reduce((a,b)=>a+b,0)/near.length):0,gap:Math.max(...lvs)-Math.min(...lvs),foes:near.reduce((n,g)=>n+g.enemies.length,0)}
+}).filter(s=>s.foes>=5&&s.gap<=4)
+export const fieldBosses=field.packs.filter(g=>g.chief?.skill).map(g=>({id:g.id,name:g.chief.name,lv:lvOf[g.id]}))
+
+export const DAILY_FROM=5,DAILY=3
+/** The day turns at midnight in Beijing, whatever clock the player uses. */
+export const dayOf=ms=>Math.floor((ms+8*3600e3)/864e5)
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
+/** Three commissions for one hero and one day: a hunt near their level, a
+ * strong foe, and something other than hunting. The same day always gives
+ * the same three, so logging out does not reroll them. */
+export function rollDaily(day,name,lv){
+ let seed=hash(day+'/'+name)
+ const next=n=>{seed=Math.imul(seed^seed>>>15,2246822519)+0x9e3779b9>>>0;return ((seed^seed>>>13)>>>0)%n}
+ const pick=list=>list[next(list.length)]
+ const fit=(list,room)=>{const l=list.filter(v=>v.lv<=lv+1&&v.lv>=lv-room);return l.length?l:[list.reduce((a,b)=>Math.abs(b.lv-lv)<Math.abs(a.lv-lv)?b:a)]}
+ const place=pick(fit(huntSites,4)),hunt={k:'site',ref:place.id,n:place.foes>=11?15:10}
+ const bosses=fieldBosses.filter(b=>b.lv<=lv+1&&b.lv>=lv-5)
+ const strong=bosses.length&&next(2)?{k:'boss',ref:pick(bosses).id,n:1}:{k:'elite',n:3}
+ const other={k:pick(lv>=8?['dungeon','duel','forge']:['duel','forge']),n:1}
+ return {day,lv,list:[hunt,strong,other].map(g=>({...g,got:0})),all:false}
+}
+export const dailyDone=d=>d?d.list.filter(g=>g.got>=g.n).length:0
+export const dailyPay=lv=>({xp:Math.round(killXp(lv)*4)*10,gold:30+8*lv,dust:2,stone:1})
+export const dailyChest=lv=>({xp:0,gold:60+10*lv,dust:5,stone:2,forge:1,rank:2})
+
+/** Bounties open one after another; each waits for its level. rank: quality
+ * of the gear it always gives (2 blue, 3 purple), slot: which piece. */
+export const bounties=[
+ {id:'b1',lv:7,title:'雪线上的脚印',goal:{k:'site',ref:'north',n:15},gear:[2,4],
+  text:'木屋的猎人说，北坡的狼群这几天一直往南看，像是在等什么人下山。先把它们赶回林子里。'},
+ {id:'b2',lv:8,title:'停转的风车',goal:{k:'site',ref:'windmill',n:12},
+  text:'风车三天没转了，磨坊主听见叶片里有铃声。把盘踞在农庄的怪物清掉，让他敢去看一眼。'},
+ {id:'b3',lv:9,title:'工头还在上工',goal:{k:'boss',ref:'foreman',n:1},gear:[2,0],
+  text:'伐木场早就停工了，可每到傍晚，旋锯还会响。那位工头不知道钟已经敲过，还在催大家干活。'},
+ {id:'b4',lv:10,title:'挑硬的打',goal:{k:'elite',n:4},gear:[2,1],
+  text:'守夜人在悬赏板上钉了张新纸条：最近有些怪物身上带着异样的力量，见到就别放过。'},
+ {id:'b5',lv:11,title:'断钟不该再响',goal:{k:'boss',ref:'bellguard',n:1},gear:[2,5],
+  text:'断成两半的钟，昨夜又响了一声。守在那里的东西把回声当成了命令。等它一圈圈的回响过去，再靠近。'},
+ {id:'b6',lv:12,title:'第七班的矿灯',goal:{k:'site',ref:'mine',n:18},
+  text:'废弃矿场里还有一盏灯亮着。第七班的家属托人来问，能不能把路清出来，让他们进去看看。'},
+ {id:'b7',lv:13,title:'熔渣坡的火种',goal:{k:'site',ref:'slag',n:18},gear:[2,2],
+  text:'熔渣坡的地面还是烫的。有人看见书吏在那里抄写火焰的形状，抄完一页，就多一只怪物。'},
+ {id:'b8',lv:14,title:'骨头记得路',goal:{k:'boss',ref:'bone',n:1},gear:[3,3],
+  text:'沙骨巨兽死过一次，又自己走了回来。它一抬脚，脚下的沙就往下陷，看见红圈就赶紧挪开。'},
+ {id:'b9',lv:15,title:'峡谷里的风铃',goal:{k:'site',ref:'canyon',n:20},gear:[2,6],
+  text:'枯树上那串小铃，风停了也在响。峡谷里的怪物都在往铃声那边聚，得有人先走进去。'},
+ {id:'b10',lv:17,title:'尖石林的抄写员',goal:{k:'site',ref:'spires',n:20},gear:[2,4],
+  text:'尖石上刻满了名字，全是当年跟着军团开拔的人。抄写员每天擦掉一个，去拦住他们。'},
+ {id:'b11',lv:19,title:'第十三响之后',goal:{k:'boss',ref:'warden',n:1},gear:[3,0],
+  text:'铜牌上写着：“第十三响之后，换我守。”钟楼守望者守得太久，已经不记得要等谁来换班了。'}
+]
+export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,dust:3,stone:2,...b.goal.k==='boss'?{forge:1}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
+/** The first bounty not finished, whatever level it asks for. */
+export const bountyOf=p=>bounties.find(b=>!p.tasks.includes(b.id))||null
+export const bountyOpen=p=>{const b=bountyOf(p);return b&&level(p)>=b.lv&&!guideStep(p)?b:null}
+
+/** Words for a goal: what to do, and what to know about it. */
+export function goalText(g){
+ const boss=g.k==='boss'&&fieldBosses.find(b=>b.id===g.ref),site=g.k==='site'&&siteOf(g.ref)
+ return site?['清剿'+site.name,'在'+site.name+'一带打倒 '+g.n+' 只怪物']
+  :boss?['讨伐'+boss.name,boss.lv+' 级野外首领，建议组队']
+  :g.k==='elite'?['猎杀精英','打倒 '+g.n+' 只精英，带词缀的也算']
+  :g.k==='dungeon'?['通关副本','任意单人或团队副本一次']
+  :g.k==='duel'?['比试一场','切磋、竞技场或和陪练打都算，不论输赢']
+  :['强化一次','到云冠港找老铁，成败都算']
+}
+export function payText(r){
+ return [r.xp?r.xp+' 经验':'',r.gold+' 金',r.dust?r.dust+' 星尘':'',r.stone?'洗炼石 ×'+r.stone:'',r.forge?'强化石 ×'+r.forge:'',
+  r.rank?(r.rank===3?'史诗':'精良')+(r.slot===undefined?'装备':SLOTS[r.slot]):''].filter(Boolean)
+}
+/** Does this deed count toward goal g? */
+export const counts=(g,d)=>g.k===d.k&&(g.k==='site'?atSite(g.ref,d):g.ref===undefined||g.ref===d.ref)
+
+const whole=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b
+const kinds=['site','elite','boss','dungeon','duel','forge']
+const goalOk=g=>g&&kinds.includes(g.k)&&whole(g.n,1,99)&&whole(g.got,0,99)&&(g.k==='site'?!!siteOf(g.ref):g.k==='boss'?fieldBosses.some(b=>b.id===g.ref):g.ref===undefined)
+/** Saved commissions, or null to roll the day again; never an error. */
+export function readDaily(d){
+ if(!d||!whole(d.day,1,1e6)||!whole(d.lv,1,99)||!Array.isArray(d.list)||d.list.length!==DAILY||!d.list.every(goalOk))return null
+ return {day:d.day,lv:d.lv,list:d.list.map(({k,ref,n,got})=>({k,...ref===undefined?{}:{ref},n,got:Math.min(n,got)})),all:d.all===true}
+}
+export const readBounty=v=>whole(v,0,99)?v:0

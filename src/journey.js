@@ -5,10 +5,11 @@
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
-import {Encounters} from './encounters.js'
-import {MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
+import {Encounters,affixes} from './encounters.js'
+import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank,makeItem} from './gear.js'
 import {TUNE} from './tune.js'
+import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites} from './quests.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -120,6 +121,171 @@ export class Journey extends Encounters {
   this.updateLevel(q,before)
   if(i===guide.length)this.note(q,'新手指引完成 · 接下来刷怪升级，按 M 看各地推荐等级','g13','learn')
  }
+ /** Every half second or so: a new day's commissions, and deeds done outside
+  * the hunt (a match, a dungeon, the forge) that wait here to be counted. */
+ checkQuests(q){
+  const p=q.data
+  if(q.bot||p.trial||q.duel)return
+  const ups=p.counts.ups||0
+  if(q.upsSeen!==undefined&&ups>q.upsSeen)(q.deeds??=[]).push({k:'forge'})
+  q.upsSeen=ups
+  if(level(p)>=DAILY_FROM&&!guideStep(p)){
+   const day=dayOf(this.world.now())
+   if(p.daily?.day!==day){
+    p.daily=rollDaily(day,p.name,level(p));touch(p)
+    this.note(q,'今日委托已更新 · 打开菜单 → 委托','g13','learn')
+   }
+  }
+  const b=bountyOpen(p)
+  if(b&&q.bountySeen!==b.id){
+   q.bountySeen=b.id
+   if(!p.bounty)this.note(q,'新的悬赏 · '+b.title+' · 打开菜单 → 委托','g13','learn')
+  }
+  for(const d of q.deeds?.splice(0)||[])this.deed(q,d)
+ }
+ /** One deed counts toward the open bounty and every commission it fits. */
+ deed(q,d){
+  const p=q.data
+  if(q.bot||p.trial)return
+  const b=bountyOpen(p)
+  if(b&&counts(b.goal,d)){
+   p.bounty=Math.min(b.goal.n,p.bounty+1);touch(p)
+   if(p.bounty>=b.goal.n){
+    p.bounty=0;finish(p,b.id)
+    if(q.focus==='b')q.focus=''
+    this.pay(q,'悬赏完成 · '+b.title,bountyPay(b),b.lv)
+   }
+  }
+  const day=p.daily
+  if(!day)return
+  for(const [i,g] of day.list.entries())if(g.got<g.n&&counts(g,d)){
+   g.got++;touch(p)
+   if(g.got<g.n)continue
+   if(q.focus==='d'+i)q.focus=''
+   this.pay(q,'委托完成 '+dailyDone(day)+' / '+DAILY+' · '+goalText(g)[0],dailyPay(day.lv),day.lv)
+  }
+  if(!day.all&&dailyDone(day)>=DAILY){
+   day.all=true;this.pay(q,'今日委托全部完成',dailyChest(day.lv),day.lv)
+  }
+ }
+ pay(q,title,r,lv){
+  const p=q.data,before=level(p)
+  grant(p,r.xp||0,r.gold||0,r.dust||0)
+  p.stone+=r.stone||0;p.forgeStone+=r.forge||0
+  let icon='g15',line=payText(r).join(' · ')
+  if(r.rank){
+   const t=receiveItem(p,makeItem(r.rank,r.slot??Math.floor(this.rng()*7),Math.min(MAX_LEVEL,Math.max(lv,before)),this.rng,-1,q.hero))
+   icon=gearIcon(t);line=payText({...r,rank:0}).join(' · ')+' · '+gearName(t)
+  }
+  record(p,title,line,icon)
+  this.fx('rise',q,{who:q.id,r:22,c:GOLD,flash:.3})
+  this.note(q,title,'g15','loot');this.note(q,line,icon,'loot')
+  this.updateLevel(q,before)
+ }
+ /** The commission or bounty the player follows, as an objective. */
+ quest(p,key){
+  const z=this.z.id,d=p.data,go=(title,hint,obj=null,zone=z,step='')=>({title,hint,zone,step,src:key,...obj?{x:obj.x,y:obj.y,...obj.id!==undefined?{id:obj.id}:{}}:{}})
+  if(key==='surge'){
+   const s=this.surge
+   return s?go('支援兽潮 · '+s.name,s.wave?'第 '+s.wave+' / 3 波  ·  打倒全部怪物':'兽潮还有 '+seconds(s.next-this.t)+'到达',closest(this.mobs.filter(v=>live(v)&&v.group==='surge'),p,300)||{x:s.x,y:s.y},z,'世界事件'):null
+  }
+  let goal,got,step
+  if(key==='b'){
+   const b=bountyOpen(d)
+   if(!b)return null
+   goal=b.goal;got=d.bounty;step='悬赏「'+b.title+'」'
+  }else{
+   const g=d.daily?.list[+key.slice(1)]
+   if(key[0]!=='d'||!g||g.got>=g.n)return null
+   goal=g;got=g.got;step='每日委托 '+dailyDone(d.daily)+' / '+DAILY
+  }
+  const [name,hint]=goalText(goal),title=name+(goal.n>1?'  '+got+' / '+goal.n:''),lv=level(d)
+  const travel=(zone,text=hint)=>{
+   const gate=gateTo(z,zone),a=gate&&this.point(gate)
+   return go(title,(gate?'走到金色标记的路口，按 F 通过':'按 M 打开地图，前往'+placeText(zone))+'  ·  '+text,a,zone,step)
+  }
+  if(goal.k==='site'||goal.k==='boss'){
+   if(z!==1)return travel(1)
+   if(goal.k==='site')return go(title,hint,closest(this.mobs.filter(v=>live(v)&&!v.chief&&v.group!=='surge'&&atSite(goal.ref,v.home)),p,Infinity)||siteOf(goal.ref),z,step)
+   const den=this.z.packs.find(g=>g.id===goal.ref),foe=this.mobs.find(v=>live(v)&&v.chief&&v.group===goal.ref)
+   return go(title,foe?hint:'它刚被打倒，过一会儿会再出现',foe||{x:den.x,y:den.y},z,step)
+  }
+  if(goal.k==='elite'){
+   const best=huntingGround(lv,z)
+   if(!bands[z])return travel(best)
+   const near=this.mobs.filter(v=>live(v)&&v.elite&&!v.chief&&v.lv<=lv+2&&v.lv>=lv-6).sort((a,b)=>dst(a,p)-dst(b,p))[0]
+   return go(title,near?near.name+(near.affix?'  ·  '+affixes[near.affix].hint:'  ·  体型更大，名字是金色'):'附近没有精英，边刷怪边等它出现',near||this.huntSpot(p),z,step)
+  }
+  if(goal.k==='dungeon')return {...travel(lv>=levels.S2?22:20),title,open:'party'}
+  if(goal.k==='duel')return {...go(title,hint,null,z,step),open:'arena'}
+  if(z!==8)return travel(8)
+  return go(title,hint,this.point('smith'),z,step)
+ }
+ /** What to suggest while the story waits for a level: the bounty first, then
+  * today's hunts. Field bosses only once the hero can face one alone. */
+ suggest(p){
+  const d=p.data,b=bountyOpen(d),lv=level(d)
+  if(b&&(b.goal.k!=='boss'||p.party||lv>b.lv))return this.quest(p,'b')
+  const i=d.daily?d.daily.list.findIndex(g=>g.got<g.n&&['site','elite'].includes(g.k)):-1
+  return i<0?null:this.quest(p,'d'+i)
+ }
+ /** Beast tides: every quarter hour or so foes gather at a named place whose
+  * level suits a hero on the map. Three waves, a champion leading the last;
+  * everyone who fought is paid. */
+ tickSurge(){
+  if(this.z.id!==1)return
+  const t=this.t,crowd=this.players.filter(p=>!p.bot&&!p.disconnected)
+  let s=this.surge
+  if(!s){
+   if(!crowd.length)return
+   this.surgeAt??=t+TUNE.surgeFirst
+   if(t<this.surgeAt)return
+   const fit=crowd.filter(p=>p.stat.lv>=5&&!guideStep(p.data))
+   if(!fit.length){this.surgeAt=t+60;return}
+   const lv=fit[Math.floor(this.rng()*fit.length)].stat.lv
+   const spots=huntSites.filter(v=>v.lv>=4&&v.id!==this.lastSurge).sort((a,b)=>Math.abs(a.lv-lv)-Math.abs(b.lv-lv)).slice(0,3)
+   const at=spots[Math.floor(this.rng()*spots.length)],o=siteOf(at.id),c=this.grid.nearest(o.x,o.y)
+   this.lastSurge=at.id
+   s=this.surge={id:at.id,name:at.name,lv:Math.max(4,Math.min(MAX_LEVEL,at.lv)),x:c.x,y:c.y,wave:0,next:t+TUNE.surgeWarn,until:0,people:new Set()}
+   for(const p of crowd)this.note(p,'兽潮 · '+s.lv+' 级怪物正涌向'+s.name,'g16','title')
+   return
+  }
+  if(!s.wave){if(t>=s.next){s.until=t+TUNE.surgeLast;this.surgeWave()}return}
+  const left=this.mobs.filter(v=>v.group==='surge'&&live(v))
+  if(t>=s.until){
+   for(const v of left){this.fx('smoke',v,{c:'#e0a060',r:20});this.cancel(v);v.gone=true}
+   this.announce(s.name+'的兽潮散去了 · 没能拦住','','info');this.endSurge();return
+  }
+  if(left.length)return
+  if(s.wave<3){if(!s.rest)s.rest=t+3;else if(t>=s.rest){s.rest=0;this.surgeWave()}return}
+  for(const p of crowd)if(s.people.has(p.id)&&!p.data.trial){
+   const lv=Math.min(s.lv+2,p.stat.lv)
+   this.pay(p,'击退兽潮 · '+s.name,{xp:Math.round(killXp(lv)*3)*10,gold:40+8*lv,dust:3,stone:1,rank:this.rng()<.25?3:2},s.lv)
+  }
+  this.announce(s.name+'守住了 · 参战 '+s.people.size+' 人','','info');this.endSurge()
+ }
+ endSurge(){this.surge=null;this.surgeAt=this.t+TUNE.surgeEvery;for(const p of this.players)if(p.focus==='surge')p.focus=''}
+ surgeWave(){
+  const s=this.surge,n=++s.wave,lv=s.lv
+  const near=Math.max(1,this.players.filter(p=>!p.bot&&live(p)&&dst(p,s)<330).length)
+  const pool=lv<8?['hound','moss','bee']:lv<13?['hound','soldier','bee']:lv<17?['soldier','mirror','scribe']:['acolyte','drake','mirror']
+  const many=Math.min(12,3+Math.ceil(near*1.5))
+  for(let i=0;i<many;i++){
+   const e=this.spawn(pool[i%pool.length],step(s,i*6.28/many+n,52+18*(i%2)),'surge',.8)
+   e.home=this.grid.nearest(s.x,s.y);e.aggro=closest(this.players,e,240)?.id||0
+   this.fx('smoke',e,{c:'#e0a060',r:22})
+  }
+  if(n===3){
+   const e=this.crown(this.spawn(pool[0],s,'surge'),['rage','ward','swift','leech'][Math.floor(this.rng()*4)],1.5+.7*(near-1))
+   e.name='兽潮头领 · '+e.name.split('·')[0];e.scale*=1.25;e.radius=14;e.mtough=e.tough=60;e.aggro=closest(this.players,e,240)?.id||0
+   this.fx('nova',e,{c:GOLD,r:50,flash:.3,shake:.6})
+  }
+  for(const p of this.players)if(!p.bot&&dst(p,s)<420)this.note(p,n===3?'最后一波 · 兽潮头领现身':'兽潮第 '+n+' / 3 波','','title')
+ }
+ surgeView(p){
+  const s=this.surge
+  return s&&!p.duel?{name:s.name,x:s.x,y:s.y,lv:s.lv,wave:s.wave,left:Math.max(0,Math.ceil((s.wave?s.until:s.next)-this.t))}:undefined
+ }
  progress(p){
   if(p.bot)return
   if(!oneOf(p,['bell1','bell2','bell3','iron','wind']))this.rewardStep(p,1)
@@ -141,6 +307,7 @@ export class Journey extends Encounters {
   this.fx('death',e,{who:e.id,big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(e===this.boss){this.victory();return}
   const z=this.z
+  if(e.affix)this.lastWord(e)
   if(e.kind==='thorn')this.openRoot()
   if(e.kind==='librarian')for(const q of this.players)if(!q.extra){q.extra=1;this.note(q,'显影墨水 · 按 2 辨认真镜','ink','loot')}
   if(e.kind==='acolyte'&&z.id===7){
@@ -185,7 +352,13 @@ export class Journey extends Encounters {
    if(z.id===1&&e.group==='first'&&!this.groupAlive('first'))this.rewardStep(q,0)
    if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
    this.bounty(q,e,party)
-   if(crew.includes(q))this.loot(q,e,crew,(z.depth||1)-1)
+   if(crew.includes(q)){
+    this.loot(q,e,crew,(z.depth||1)-1)
+    if(e.group==='surge')this.surge?.people.add(q.id)
+    else if(z.id===1)this.deed(q,{k:'site',x:e.home.x,y:e.home.y})
+    if(e.elite&&(e.lv||1)>=level(p)-6)this.deed(q,{k:'elite'})
+    if(e.sig)this.deed(q,{k:'boss',ref:e.group})
+   }
    if(typeof e.kind==='string'&&['iron','wind','wing','ray'].includes(e.kind)){
     finish(p,e.kind)
    }
@@ -233,7 +406,7 @@ export class Journey extends Encounters {
    grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
    this.updateLevel(q,before)
   }
-  grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*rich*field))
+  grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*(e.affix==='hoard'?4:1)*rich*field))
   tally(p,'kills')
  }
  gearDrop(q,e,crew,rank,lv){
@@ -244,10 +417,10 @@ export class Journey extends Encounters {
  /** The odd stone or piece of gear from one kill. */
  loot(q,e,crew,deep=0){
   const p=q.data,lv=e.lv||level(p)
-  const table=e.elite?DROPS.elite:DROPS.mob
-  if(this.rng()<table.stone*(1+.3*deep))this.world.distribution.material(this,e,q,'stone')
+  const table=e.elite?DROPS.elite:DROPS.mob,more=e.affix==='hoard'?3:e.affix?1.6:1
+  if(this.rng()<table.stone*more*(1+.3*deep))this.world.distribution.material(this,e,q,'stone')
   if(table.forge&&this.rng()<table.forge)this.world.distribution.material(this,e,q,'forgeStone')
-  if(this.rng()>=table.chance*(1+.3*deep))return
+  if(this.rng()>=table.chance*more*(1+.3*deep))return
   this.gearDrop(q,e,crew,rollRank(table,this.rng),lv)
  }
  victory(){
@@ -297,7 +470,7 @@ export class Journey extends Encounters {
      for(const rank of [1,2])this.gearDrop(p,boss,crew,rank,result.prize.lv)
     }
     for(const key of ['stone','forgeStone'])this.world.distribution.material(this,boss,p,key,result[key])
-    this.updateLevel(p,before)
+    this.updateLevel(p,before);(p.deeds??=[]).push({k:'dungeon'})
     this.world.paid?.(p,run,result)
    }
    p.rewards=result
@@ -790,8 +963,15 @@ export class Journey extends Encounters {
    if(gs.hunt&&!bands[z])return travel(gateTo(z,best),best,gs.title+tag)
    return g(gs.title+tag,gs.hint,bands[z]?this.huntSpot(p):null)
   }
+  if(p.focus){
+   const q=this.quest(p,p.focus)
+   if(q)return q
+   p.focus=''
+  }
   // Hunting is the main road; the story only waits for the level it needs.
   const hunt=n=>{
+   const todo=this.suggest(p)
+   if(todo)return todo
    const best=huntingGround(lv,z)
    if(best!==z)return travel(gateTo(z,best),best,'前往'+placeText(best)+'刷怪')
    return g('刷怪升到 '+n+' 级','同级怪经验最多，精英给五倍；组队有经验加成',this.huntSpot(p))
@@ -832,6 +1012,8 @@ export class Journey extends Encounters {
    return g('交付最后一块钟片','到演武场按 F 完成交付','spar')
   }
   if(lv<MAX_LEVEL)return hunt(MAX_LEVEL)
+  const todo=this.suggest(p)
+  if(todo)return todo
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))
   if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
   if(z===1)return g('原野巡游','可以刷怪、重复守铃、找遗箱，或按 M 去别处','bell2')
@@ -946,7 +1128,7 @@ export class Journey extends Encounters {
   for(const q of [...this.players]){
    if(q.scene!==this)continue
    if(q.dead&&this.t-q.down>7&&!this.z.dungeon)this.interact(q)
-   if(!q.bot&&(this.world.frame+q.id)%15===0)this.checkGuide(q)
+   if(!q.bot&&(this.world.frame+q.id)%15===0){this.checkGuide(q);this.checkQuests(q)}
    if(this.z.sites&&!q.bot&&!q.dead&&(this.world.frame+q.id)%10===0)this.explore(q)
    this.tickPlayer(q,dt)
   }
@@ -958,7 +1140,7 @@ export class Journey extends Encounters {
    else this.tickMob(v,dt)
   }
   this.mobs=this.mobs.filter(v=>!v.gone)
-  this.separate();this.tickScript(dt)
+  this.separate();this.tickScript(dt);this.tickSurge()
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }

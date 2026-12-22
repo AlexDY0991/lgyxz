@@ -6,6 +6,7 @@ import {zones} from '../world.js'
 import {arc,dot,line,glowAt,shade} from '../ink.js'
 import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill} from './versus.js'
+import {surgePill} from './quests.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
@@ -91,6 +92,7 @@ export function mobileHUD(v,f){
  if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show('party'),true)
  if(!duel)banner(v,f,f.boss||f.prep?214:128)
  waitingPill(v,f,w/2,f.boss?300:f.prep?214:28)
+ {const from=l+400,to=r-216-(a.online?4:3)*82-46;surgePill(v,f,(from+to)/2,(f.prep?214:28)+(f.queue===undefined?0:66),Math.min(350,to-from))}
  if(a.online){
   const cx=l+356,cy=h-150
   v.action('touch-chat','聊天',cx-46,cy-46,92,92,()=>a.openChat())

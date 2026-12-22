@@ -6,6 +6,7 @@
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
+import {affixes} from './encounters.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random
@@ -103,6 +104,12 @@ export class Details {
     }
    }
    if(u.glow)this.halo(g,u,x,y)
+   // A champion stands in a ring of its trait's colour.
+   if(u.affix){
+    const c=affixes[u.affix]?.c||GOLD,r=sc*(u.radius||9)*1.25
+    g.save();g.translate(x,y);g.scale(1,S);g.globalCompositeOperation='lighter'
+    glowAt(g,c,0,0,r*1.7,.3);arc(g,r,shade(c,.85),1.6);arc(g,r*1.22,shade(c,.45),1,t*1.6,t*1.6+4.2);g.restore()
+   }
    const hover=this.hover===u.id||this.me?.lock===u.id
    const rival=u.player&&u.foe
    if(u.boss||u.elite||me||hover||rival){
@@ -637,7 +644,7 @@ export class Details {
    }
    g.restore()
    }
-   const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.elite?GOLD:'#eee5d6'
+   const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
    if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel?' · 随行':u.duel&&!u.foe?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
   }
  }

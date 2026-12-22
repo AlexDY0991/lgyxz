@@ -44,7 +44,7 @@ const one=async(name,width,height,safe)=>{
  // Only the pages are looked at: the scene behind them need not be drawn.
  await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
  // The menu and where its tiles lead.
- for(const [id,to] of [['sheet','sheet'],['bag','bag'],['skills','skills'],['smith','bag'],['map','map'],['group','party'],['arena','arena'],['help','codex'],['pref','settings']]){
+ for(const [id,to] of [['sheet','sheet'],['bag','bag'],['skills','skills'],['smith','bag'],['map','map'],['group','party'],['arena','arena'],['quests','quests'],['help','codex'],['pref','settings']]){
   await open('camp');if(id==='sheet')await check('menu')
   await tap(id);assert.equal(await panel(),to,id)
   if(id==='smith')assert.equal(await page.evaluate(()=>qaGame.ui.armory.tab),3)
@@ -56,7 +56,7 @@ const one=async(name,width,height,safe)=>{
  await open('codex')
  for(let i=0;i<7;i++){await tap('codex'+i);await check('codex'+i)}
  await tap('codex3');for(let i=0;i<4;i++){await tap('boss'+i);await check('boss'+i)}
- await tap('codex5');for(let i=0;i<6;i++)await tap('rule'+i)
+ await tap('codex5');for(let i=0;i<11;i++)await tap('rule'+i)
  // Vendors and the forge.
  await open('merchant');await check('medicine');await tap('equipmentShop');await check('shop');await tap('tier1');await check('shop2')
  await open('shop');await check('cloth')

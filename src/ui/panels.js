@@ -1,3 +1,4 @@
+import {questPage} from './quests.js'
 import {arenaPage} from './versus.js'
 import {answers} from './answers.js'
 import {campMenu,handbook,clothStall,vendorPage,spoilsPage} from './pocket.js'
@@ -433,7 +434,9 @@ export class Panels extends RankBoard(Sheets) {
    }
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
-   for(const [j,[k,s]] of answers.entries()){
+   const per=8,more=answers.length>per,from=more&&this.entry?per:0
+   if(more)this.button('ruleMore',from?'上一页':'下一页',a,y+584,120,36,()=>this.entry=from?0:1)
+   for(const [j,[k,s]] of answers.slice(from,from+per).entries()){
     const xx=a+j%2*486,yy=y+172+(j>>1)*115
     this.text(k,xx,yy,17.6,gold,'left',serif,600,1.24)
     this.para(s,xx,yy+25,458,13.8,pale,19.5,ui,4)
@@ -480,6 +483,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('done','完成',x+w-209,y+610,171,45,()=>this.back(),true)
  }
  arena(){arenaPage(this)}
+ questPanel(){questPage(this)}
  camp(){
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
@@ -491,6 +495,7 @@ export class Panels extends RankBoard(Sheets) {
   this.text(zones[f.zone].name,a+21,y+153,24.8,ivory,'left',serif,600,2,380,true)
   this.text(f.me.name+'  ·  '+level(p)+' 级    /    '+f.objective.title,a+21,y+194,14.8,antique,'left',ui,400,0,380,true)
   this.button('arena','竞技场',x+w-40-176,y+140,150,46,()=>this.open('arena'),true)
+  this.button('quests','委托  ·  N',x+w-40-176,y+194,150,46,()=>this.open('quests'),true)
   const entries=[
    ['unpause','继续旅程',()=>this.close()],['switch','返回角色选择',()=>this.app.toRoster()],
    ['map','前往别处',()=>this.open('map')],['group',net?'队伍与副本':'副本',()=>this.open('party')],

@@ -178,6 +178,11 @@ export class Client extends Wire {
    else if(m.kind==='duel'){u.duelEnd={...m,at:u.time};if(u.panel)u.close();this.cue(m.win?'victory':'shatter')}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}
   }
+  if(this.following){
+   const w=this.following
+   if(f.objective?.src===w.id){this.following=null;this.track()}
+   else if(performance.now()>w.until)this.following=null
+  }
   if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()
   if(f.prep&&!last?.prep)this.cue('ping')
  }

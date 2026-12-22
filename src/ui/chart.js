@@ -56,6 +56,7 @@ function pins(v,z,here){
   const known=p.seen?.includes('site:'+s.id)
   out.push({x:s.x,y:s.y,name:known?s.name:'未探索',kind:'site',known,go:{},key:'s'+s.id})
  }
+ if(here&&f.surge)out.push({x:f.surge.x,y:f.surge.y,name:'兽潮 · '+f.surge.name,kind:'boss',go:{},key:'surge'})
  if(here)for(const m of f.units)if(m.foe&&!m.dead&&!m.dummy&&(m.boss||m.elite))out.push({x:m.x,y:m.y,name:m.name||'精英',kind:'foe',go:{id:m.id},key:'m'+m.id})
  return out
 }
@@ -160,7 +161,7 @@ export function travelMap(v,groups){
  v.text((bands[z.id]?'怪物 '+bands[z.id].join('–')+' 级':z.dungeon?'副本':'公共区域')+(seen?'    探索 '+seen.got+'/'+seen.all:''),a,88,22,jade,'left',ui,500,0,w)
  score(g,a,114,w)
  const quick=list.filter(q=>['gate','exit','service','practice','boss'].includes(q.kind)||q.kind==='foe')
-  .sort((s,t)=>here?dst(f.me,s)-dst(f.me,t):0).slice(0,c.pick?3:5)
+  .sort((s,t)=>(t.key==='surge')-(s.key==='surge')||(here?dst(f.me,s)-dst(f.me,t):0)).slice(0,c.pick?3:5)
  v.text(quick.length?'快捷地点':z.subtitle||'',a,146,22,antique,'left',ui,500,0,w)
  quick.forEach((q,i)=>{
   const Y=168+i*76
