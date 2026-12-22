@@ -6,7 +6,8 @@
 import {fileURLToPath} from 'node:url'
 import {createServer} from 'node:http'
 import {basename,dirname,resolve} from 'node:path'
-import {createReadStream,existsSync,statSync} from 'node:fs'
+import {createReadStream,existsSync,statSync,readFileSync} from 'node:fs'
+import {brotliCompress,gzip,constants as Z} from 'node:zlib'
 import {randomUUID} from 'node:crypto'
 import {networkInterfaces} from 'node:os'
 import {WebSocketServer,WebSocket} from 'ws'
@@ -39,6 +40,23 @@ const checkOrigin=(req,origin)=>{
   return ['http:','https:'].includes(url.protocol)&&url.host.toLowerCase()===req.headers.host.toLowerCase()
  }catch{return false}
 }
+// Scripts and pages shrink to about a third. Each is compressed once per
+// build and kept; a reverse proxy leaves an already encoded reply alone.
+const packed=new Map()
+function pack(file,etag,kind){
+ const key=file+kind,old=packed.get(key)
+ if(old?.etag===etag)return old.data
+ const data=new Promise((yes,no)=>{
+  const raw=readFileSync(file),done=(e,b)=>e?no(e):yes(b)
+  if(kind==='br')brotliCompress(raw,{params:{[Z.BROTLI_PARAM_QUALITY]:9}},done)
+  else gzip(raw,{level:9},done)
+ })
+ // Forget parts of earlier builds.
+ for(const [k,v] of packed)if(v.file!==file&&!existsSync(v.file))packed.delete(k)
+ packed.set(key,{etag,data,file})
+ data.catch(()=>packed.delete(key))
+ return data
+}
 function publicFile(req,res){
  const reply=(code,message='')=>{res.statusCode=code;res.end(message)}
  res.setHeader('X-Content-Type-Options','nosniff')
@@ -62,10 +80,23 @@ function publicFile(req,res){
  else if(/^\/public\/models\/[a-zA-Z0-9_]+\.glb$/.test(key)){file=resolve(assets,key.slice(8));mime='model/gltf-binary'}
  else return reply(404)
  if(!existsSync(file))return reply(404)
- const st=statSync(file),etag='"'+st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)+'"'
+ const st=statSync(file),version=st.size.toString(16)+'-'+Math.floor(st.mtimeMs).toString(16)
+ const accept=String(req.headers['accept-encoding']||'')
+ const kind=/^(text|application)\//.test(mime)?/\bbr\b/.test(accept)?'br':/\bgzip\b/.test(accept)?'gzip':'':''
+ const etag='"'+version+(kind&&'-'+kind)+'"'
+ // Addresses with ?v= carry a content hash (build.mjs), so they never change.
+ const fixed=key.startsWith('/part-')||key.startsWith('/public/')&&/[?&]v=[0-9a-f]{16}$/.test(req.url)
  res.setHeader('Content-Type',mime);res.setHeader('ETag',etag)
- res.setHeader('Cache-Control',key.startsWith('/part-')?'private, max-age=31536000, immutable':mime==='image/webp'||mime==='audio/mpeg'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
+ res.setHeader('Cache-Control',fixed?'private, max-age=31536000, immutable':mime==='image/webp'||mime==='audio/mpeg'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
+ if(/^(text|application)\//.test(mime))res.setHeader('Vary','Accept-Encoding')
  if(req.headers['if-none-match']===etag)return reply(304)
+ if(kind){
+  pack(file,version,kind).then(data=>{
+   res.setHeader('Content-Encoding',kind);res.setHeader('Content-Length',data.length)
+   res.end(req.method==='HEAD'?undefined:data)
+  }).catch(()=>res.destroy())
+  return
+ }
  res.setHeader('Content-Length',st.size)
  if(req.method==='HEAD')return res.end()
  createReadStream(file).on('error',()=>res.destroy()).pipe(res)
@@ -191,7 +222,7 @@ export async function startHost(opts={}){
  // One shared world. Characters belong to an account (owner = digest of its
  // key); each account plays one character at a time.
  const clears=new Map() // run id -> clear waiting to be written
- const world=new Game({online:true,tag:randomUUID(),paid:(p,run,result)=>{
+ const world=new Game({online:true,tag:randomUUID(),onError:(e,z)=>reportError(e,'地图 '+z.z.id),paid:(p,run,result)=>{
   const m=members.get(p.tag)
   if(m)m.receipts.push({run:run.id,result})
   if(result.seconds>0){
@@ -258,8 +289,14 @@ export async function startHost(opts={}){
   hall.people.delete(m)
   members.delete(m.tag);m.ws=null
  }
- const reportError=err=>{
-  console.error('World step failed.',err.message)
+ // The same fault can repeat 30 times a second: log it once in ten seconds.
+ const faults=new Map()
+ const reportError=(err,where='')=>{
+  const key=where+err.message,now=Date.now()
+  if(now-(faults.get(key)||0)<10000)return
+  if(faults.size>200)faults.clear()
+  faults.set(key,now)
+  console.error('World step failed.',where,err.stack||err.message)
  }
  let bound,baseUrl,share=''
  const rosterOf=s=>({type:'roster',list:db.roster(s.owner),max:5,account:s.display})
@@ -378,7 +415,7 @@ export async function startHost(opts={}){
   ws.on('pong',()=>{ws.alive=true})
   ws.on('message',(buf,bin)=>{
    try{message(ws,buf,bin)}
-   catch(e){console.error('Invalid request',e.message);reject(ws,'登录或处理请求失败，请稍后重新连接。')}
+   catch(e){console.error('Invalid request',e.stack||e.message);reject(ws,'登录或处理请求失败，请稍后重新连接。')}
   })
   ws.on('close',()=>{
    clearTimeout(ws.authTimer)
@@ -390,14 +427,18 @@ export async function startHost(opts={}){
  })
  const tick=()=>{
   if(!members.size)return
+  hall.frame++
+  // Progress is saved and frames go out even if the simulation step failed.
+  try{world.tick(frameDt)}catch(err){reportError(err,'世界')}
   try{
-   world.tick(frameDt);hall.frame++
    if(clears.size){
     for(const [run,c] of clears)db.addClear(run,c.dungeon,c.seconds,c.team)
     clears.clear()
    }
    for(const m of [...members.values()])if(!world.people.has(m.p.id))retire(m,false)
    save(members.values())
+  }catch(err){reportError(err,'存档')}
+  try{
    if(hall.frame%2===0){
     for(const m of members.values())deliver(m)
     world.flush()

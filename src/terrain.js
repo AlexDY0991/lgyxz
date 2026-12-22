@@ -234,6 +234,8 @@ export class Theatre{
   if(col<0||row<0||col>=w/MW||row>=h/MH)return
   const key='land'+code(this.zone.art||this.zone.id)+'_'+col+'_'+row
   let t=this.tiles.get(key)
+  // A tile lost to a bad connection is asked for again, not left blurred.
+  if(t?.retry<this.clock){this.tiles.delete(key);t=null}
   if(t){t.d=d;return}
   // The offline page carries no tiles: it keeps the whole-map picture.
   if(globalThis.CHIME_FILES&&!globalThis.CHIME_FILES[key]){this.tiles.set(key,{key,col,row,d,tex:null,failed:true});return}
@@ -245,7 +247,7 @@ export class Theatre{
    // Tiles are picked per pixel in the shader, so they go without mipmaps.
    tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.needsUpdate=true
    if(rev!==this.revision||this.tiles.get(key)!==t)tex.dispose();else t.tex=tex
-  },()=>{t.failed=true}).finally(()=>{if(rev===this.revision)this.loading--})
+  },()=>{t.failed=true;t.retry=this.clock+4}).finally(()=>{if(rev===this.revision)this.loading--})
  }
  stream(X,Y,vw,vh){
   const [w,h]=sizeOf(this.zone),cols=w/MW,rows=h/MH,u=this.u
