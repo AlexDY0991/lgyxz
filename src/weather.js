@@ -94,7 +94,7 @@ export class Details {
    if(x<-150||y<-200||x>w+150||y>h+200||b.spent&&!b.marked)continue
    const chosen=b.marked||frame.objective?.id===b.id
    if(!b.lit&&!chosen&&b.kind!=='gate'&&b.kind!=='exit')continue
-   const c=b.clear===false?'#846247':b.kind==='gate'?ICE:GOLD
+   const c=b.clear===false?'#846247':b.kind==='gate'||b.cold?ICE:GOLD
    g.save();g.translate(x,y);g.scale(1,S);g.globalCompositeOperation='lighter'
    glowAt(g,c,0,0,sc*(chosen?26:17),chosen?.26:.17)
    if(b.marked||b.kind==='boss'||b.kind==='exit'&&b.clear||b.kind==='gate'&&chosen)rune(g,sc*(b.marked?18:13.6),c,t*.32)
@@ -302,7 +302,7 @@ export class Details {
   for(const b of frame.points||[]){
    if(b.spent&&!b.marked||b.lit===false&&!b.marked||!['task','mechanism','boss','exit'].includes(b.kind))continue
    const y=b.id.startsWith('pole')?23:b.id.startsWith('altar')||b.id.startsWith('sun')?10:14
-   const [u,v]=this.screen(b,y),c=b.marked?GOLD:b.kind==='boss'?FIRE:b.id.startsWith('light')?ICE:GOLD
+   const [u,v]=this.screen(b,y),c=b.cold?ICE:b.marked?GOLD:b.kind==='boss'?FIRE:b.id.startsWith('light')?ICE:GOLD
    if(b.kind!=='exit'||b.clear)glowAt(g,c,u,v,s*(b.marked?16:7),.45+.17*sin(t*4+b.x))
    if(b.marked){
     const grd=g.createLinearGradient(u,v,u,v-35*s)
@@ -559,7 +559,7 @@ export class Details {
    if(b.kind==='exit'&&!b.clear&&!near)continue
    const u=b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='service',folk=b.kind==='service'&&NPCS[b.id]
    const Y=folk?this.screen(b,52)[1]:y-(u?6:b.kind==='chest'?13:21)*s
-   const c=b.clear===false?'#b8aca0':b.marked?GOLD:b.kind==='gate'?ICE:hot?GOLD:'#e6d5b7'
+   const c=b.clear===false?'#b8aca0':b.cold?ICE:b.marked?GOLD:b.kind==='gate'?ICE:hot?GOLD:'#e6d5b7'
    const pos=Y-4+sin(t*2+b.x)*1.3
    g.save()
    if(!near){

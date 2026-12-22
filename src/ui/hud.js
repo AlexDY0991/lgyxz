@@ -180,7 +180,7 @@ export class HUD extends Atlas {
    if(b.spent||b.kind==='mechanism'&&!b.marked)continue
    const x=(b.x-p.x)*k,y=(b.y-p.y)*k
    if(b.kind==='gate')lozenge(g,x,y,3.2,'#dcecee','#427e7b')
-   else if(b.id===f.objective?.id||b.marked){star(g,x,y,5.4,GOLD)}
+   else if(b.id===f.objective?.id||b.marked){star(g,x,y,5.4,b.cold?ICE:GOLD)}
    else dot(g,x,y,1.66,'#d7ba8a')
   }
   for(const q of f.units)if(!q.dead&&q.id!==p.id){

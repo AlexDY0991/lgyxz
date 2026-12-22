@@ -532,8 +532,12 @@ export class Journey extends Encounters {
   if(this.z.region==='S1'){this.guard(p,p,p.mhp*.25,4,GOLD);p.extra=0}
   else if(this.z.region==='S2'){
    if(this.z.id===10&&!this.correct){this.note(p,'先找齐东西两页');return}
+   if(this.z.id===10){
+    if(this.truth){this.note(p,'真镜已经亮了 · 墨水留着打馆长');return}
+    p.extra=0;this.truth=true;this.fx('nova',this.point(this.correct),{r:34,c:GOLD,flash:.3})
+    this.announce('墨水显影 · 发金光的就是真镜');return
+   }
    this.reveal=this.t+4;p.extra=0
-   if(this.z.id===10)this.point(this.correct).mark=this.t+4
    if(this.bossActive)this.field('ink',this.boss,36,4,SKY,{who:this.boss.id})
    this.note(p,'显影 · 4 秒内看见真迹','ink')
   }else if(this.z.id===7){
@@ -671,7 +675,7 @@ export class Journey extends Encounters {
    // A hidden cache shows only up close, and stays gone once searched.
    if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
-   if(b.kind==='mechanism'&&!this.bossActive&&this.z.id!==9&&this.z.id!==12)return false
+   if(b.kind==='mechanism'&&!this.bossActive&&![9,10,12].includes(this.z.id))return false
    if(b.id==='whale'&&this.bossActive)return false
    if(b.id.startsWith('mirror')&&this.z.id===10&&(!this.correct||this.flags.mirror))return false
    return true
@@ -679,9 +683,14 @@ export class Journey extends Encounters {
    let spent=b.kind==='chest'?this.looters.has(p.id):b.kind==='story'?p.data.seen.includes(b.id):
     b.kind==='task'&&(!this.z.dungeon?flag(p,b.id):this.flags[b.id])
    const clear=b.kind==='exit'?this.ready():b.kind!=='boss'||!this.mobs.some(v=>live(v)&&['foyer','curtain','lair'].includes(v.group))
-   const marked=b.mark>this.t||b.id===this.correct&&this.reveal>this.t
+   let marked=b.mark>this.t,cold=false,name=b.name
+   if(this.z.id===10&&b.id.startsWith('mirror')){
+    // Blue asks for a look, gold is the answer, dark is done with.
+    const real=this.truth&&b.id===this.correct
+    spent=b.lit===false||this.truth&&!real;marked=!spent;cold=marked&&!real;name=real?'真镜':'银镜'
+   }
    const allow=!!(b.id.startsWith('bell')||b.id.startsWith('rift')||b.id==='light1'||b.kind==='story')
-   return {...b,spent:!!spent,clear,marked,repeat:allow}
+   return {...b,name,spent:!!spent,clear,marked,cold,repeat:allow}
   })
  }
  completion(id){
@@ -717,16 +726,13 @@ export class Journey extends Encounters {
     this.completion(id)
     if(this.flags.folioW&&this.flags.folioE){
      this.correct='mirror'+(1+Math.floor(this.rng()*3))
-     this.announce('三面镜子即将依次翻页 · 记住第一面')
-     this.showMirrors()
+     this.announce('三面银镜亮了 · 走近照一照，发金光的是真镜')
+     for(const q of this.points)if(q.id.startsWith('mirror'))this.fx('shine',q,{r:29,c:SKY})
     }
    }else if(this.correct&&id.startsWith('mirror')&&!this.flags.mirror){
     if(id===this.correct)this.completion('mirror')
-    else{
-     if(this.groupAlive('error'))return this.note(p,'先消灭镜像')
-     this.addWave(b,['mirror'],'error');this.note(p,'书页是空的 · 注意第一面亮起的镜子')
-     this.showMirrors()
-    }
+    else if(b.looked)this.note(p,'这面是假的 · 去找发金光的那面')
+    else this.look(b)
    }
   }else if(z===11){
    if(id==='seat'&&(!this.flags.soundW||!this.flags.soundE))return this.note(p,'先清除两处发声源')
@@ -797,14 +803,19 @@ export class Journey extends Encounters {
    }
   }
  }
- showMirrors(){
-  const start=Number(this.correct.slice(-1))-1
-  this.mirrorTick=this.t+7
-  for(let i=0;i<3;i++)this.after(.25+i*.85,()=>{
-   if(this.flags.mirror)return
-   const q=this.point('mirror'+(1+(start+i)%3))
-   q.mark=Math.max(q.mark||0,this.t+.54);this.fx('shine',q,{r:29,c:SKY})
-  })
+ /** The three silver mirrors: walking up to one is enough to look into it. A
+  * false one goes dark and lets a servant out; the true one stays golden. */
+ look(b){
+  if(b.looked||this.flags.mirror)return
+  b.looked=true
+  if(b.id===this.correct){
+   this.truth=true;this.fx('nova',b,{r:34,c:GOLD,flash:.3});this.announce('照出来了 · 金光这面就是真镜');return
+  }
+  b.lit=false;this.fx('nova',b,{r:26,c:SKY});this.addWave(b,['mirror'],'error')
+  const left=this.points.filter(q=>q.id.startsWith('mirror')&&!q.looked)
+  // Two dark mirrors leave no question.
+  if(left.length===1){this.truth=true;this.announce('假的 · 剩下那面就是真镜')}
+  else this.announce('假的 · 镜仆跳出来了，再照下一面')
  }
  beginBell(p,b){
   if(this.event){this.note(p,'先守住正在修复的风铃');return}
@@ -842,7 +853,8 @@ export class Journey extends Encounters {
   this.announce('封住星隙 · 阻挡镜仆 18 秒')
  }
  tickScript(dt){
-  if(this.z.id===10&&this.correct&&!this.flags.mirror&&this.t>this.mirrorTick)this.showMirrors()
+  if(this.z.id===10&&this.correct&&!this.truth)for(const b of this.points)
+   if(b.id.startsWith('mirror')&&!b.looked&&!this.truth&&this.players.some(p=>live(p)&&dst(p,b)<30))this.look(b)
   if(this.event){
    const v=this.event,b=this.point(v.id),bell=v.id.startsWith('bell')
    const present=unitsIn(this.players,b,135)
@@ -946,7 +958,11 @@ export class Journey extends Encounters {
    if(!next){const v=closest(this.mobs.filter(live),p,Infinity);return g('击退增援','增援还在赶来，全部打倒后出口开启',v||null)}
    if(this.sync&&this.sync.end>this.t&&this.sync.who!==p.id)next=this.sync.id==='altarN'?'altarE':'altarN'
    const count=order.filter(k=>this.flags[k]).length,tally='  '+count+' / '+order.length
-   if(next==='mirror')return g('找出真镜'+tally,'记住最先闪光的镜子，靠近按 F  ·  按 2 用墨水',this.reveal>this.t?this.correct:'mirror2')
+   if(next==='mirror'){
+    if(this.truth)return g('翻开发金光的真镜','走到发金光的镜子前按 F',this.correct)
+    const rest=this.points.filter(b=>b.id.startsWith('mirror')&&!b.looked)
+    return g('走近银镜照一照  '+(3-rest.length)+' / 3',(p.extra?'按 2 用墨水直接照亮真镜  ·  ':'')+'蓝光的还没照过，发金光的就是真镜',closest(rest,p,Infinity).id)
+   }
    if(next==='root'&&this.groupAlive('guard'))return target('guard','破开树根'+tally,'引领主冲锋撞树根，或直接击败它')
    const verb={knotL:'解开',knotR:'解开',folioW:'取回',folioE:'取回',soundW:'敲响',soundE:'敲响',seat:'唤醒',gear:'启动',sunW:'收集',sunE:'收集',altarW:'点燃',altarN:'点燃',altarE:'点燃'}[next]||''
    const name=next==='root'?'破除树根封印':verb+this.point(next).name

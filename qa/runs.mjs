@@ -139,10 +139,6 @@ export function play(hero,area,count=1,training=false,gear=kit){
    if(goal.zone!==z){start(goal.zone);return}
    if(!goal.x)return
    let key=goal.id
-   if(z===10&&key==='mirror2'){
-    if(p.extra)go(p,{op:'extra'})
-    key=g.correct||key
-   }
    if(z===14&&g.sync&&g.sync.end>g.t&&g.sync.who===p.id)return
    const point=g.point(key)
    let spot=point||goal

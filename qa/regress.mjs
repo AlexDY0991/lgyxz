@@ -61,6 +61,27 @@ const run=(w,sec)=>{for(let i=0;i<sec*30;i++){w.tick();w.flush()}}
  for(let i=0;i<30*40&&dst(p,to)>21;i++){if(i%5===0)w.send(p,{op:'go',x:to.x,y:to.y});w.tick();w.flush()}
  assert(dst(p,to)<=21,'walked in circles at '+[p.x|0,p.y|0])
 }
+{// The three mirrors: visible from afar, answered by walking up, never a guess.
+ for(let real=1;real<=3;real++)for(const ink of [false,true]){
+  const w=new Game(),p=join(w,1,'甲');w.begin([p],10,false);w.flush()
+  const g=p.scene,seen=id=>g.visiblePoints(p).find(b=>b.id===id);g.mobs=[];p.hp=p.mhp=1e7
+  assert.equal(g.z.id,10);assert(!seen('mirror1'))
+  g.rng=()=>(real-.5)/3
+  for(const id of ['folioW','folioE'])g.mechanism(p,g.point(id))
+  assert.equal(g.correct,'mirror'+real);g.mobs=[]
+  for(let i=1;i<=3;i++){const b=seen('mirror'+i);assert(b.marked&&b.cold&&!b.spent,'a mirror hides')}
+  let steps=0,fakes=0
+  if(ink){p.extra=1;g.useExtra(p);assert.equal(p.extra,0)}
+  while(!g.truth&&steps++<4){
+   const o=g.goal(p);assert(o.id?.startsWith('mirror')&&!g.point(o.id).looked,'the arrow points at a finished mirror')
+   Object.assign(p,{x:o.x,y:o.y+20});run(w,.2)
+   if(o.id!==g.correct){fakes++;const b=seen(o.id);assert(b.spent&&!b.marked);assert.equal(g.mobs.filter(v=>v.group==='error').length,fakes)}
+  }
+  assert(g.truth&&steps<=3);if(ink)assert.equal(fakes,0)
+  const b=seen(g.correct);assert(b.marked&&!b.cold&&b.name==='真镜');assert.equal(g.goal(p).id,g.correct)
+  Object.assign(p,{x:b.x,y:b.y+15});g.mobs=[];g.interact(p);assert(g.flags.mirror&&g.ready())
+ }
+}
 {// Scripts and pages travel compressed; hashed addresses are kept for good.
  const host=await startHost({port:0,file:':memory:',host:'127.0.0.1'})
  const get=(path,headers={},method='GET')=>new Promise((yes,no)=>http.request(host.url+path,{headers,method},r=>{
@@ -82,4 +103,4 @@ const run=(w,sec)=>{for(let i=0;i<sec*30;i++){w.tick();w.flush()}}
   assert(!(await art(''))['cache-control'].includes('immutable'));assert(!(await art(''))['content-encoding'])
  }finally{await host.close()}
 }
-console.log('PASS party room, ping, field boss reset, broken map, pace, repeated route, compressed files')
+console.log('PASS party room, ping, field boss reset, broken map, pace, repeated route, three mirrors, compressed files')
