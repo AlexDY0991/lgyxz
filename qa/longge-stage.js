@@ -125,7 +125,7 @@ async function start(){
  }
  if(location.hash==='#qa')window.stage={hero,original,
   // Extra ankle height of a body that wears heels.
-  get heel(){const r=rigs[id];return r?.robe&&actor!==plain.get(id)?r.ankle*r.stand/r.height-.087:0},choose,bells,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
+  get heel(){const r=rigs[id];return r&&actor!==plain.get(id)?r.ankle*r.stand/r.height-.087:0},choose,bells,get actor(){return actor},set:(a,v,p,sec)=>{buttons[action].classList.remove('on');action=a;buttons[a].classList.add('on');yaw=v;pitch=p;t=sec;paused=true;settle=true;resize()}}
  draw(last)
 }
 start().catch(e=>{document.querySelector('p').textContent=e.message;console.error(e)})

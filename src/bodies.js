@@ -13,19 +13,33 @@ export const linkModel=n=>globalThis.CHIME_FILES?.['model:'+n]||'public/models/'
 
 /** Joints of each body in its source units; x is the +X (shield) side. */
 export const rigs={
- 1:{plate:true,file:'longge',height:1.093,stand:1.86,
-  hips:.44,chest:.56,neck:.93,crown:1.09,
-  shoulder:[.166,.822],elbow:[.218,.708],wrist:[.282,.555],fingers:[.30,.47],
-  hip:[.097,.40],knee:.215,ankle:.06,toe:.07,
-  // Behind this depth, below this height, a vertex belongs to the cape.
-  cape:{z:-.085,below:.66}},
- // `robe` bodies carry the part tags written by tools/body.py.
- 9:{robe:true,live:true,file:'moli',height:1.156,stand:1.86,
+ // The part tags written by tools/body.py keep cloth, hair and limbs apart.
+ // A `cape` hangs on two bones of its own: where each pivots, and how far back.
+ 1:{live:true,file:'longge',height:1.108,stand:1.88,
+  hips:.58,chest:.68,neck:.945,crown:1.108,
+  shoulder:[.135,.89],elbow:[.195,.735],wrist:[.235,.60],fingers:[.252,.488],
+  hip:[.085,.53],knee:.33,ankle:.085,toe:.06,
+  tint:.6,metal:.3,grips:'LR',handZ:.01,legZ:-.02,waist:.70,armpit:[.108,.15],
+  // Dark armour shows added light most.
+  aura:.5,cape:{top:[.74,-.085],fold:[.42,-.115]}},
+ 11:{live:true,file:'qiaoqiao',height:1.137,stand:1.86,
+  hips:.64,chest:.74,neck:.975,crown:1.137,
+  shoulder:[.113,.92],elbow:[.186,.755],wrist:[.255,.625],fingers:[.28,.528],
+  hip:[.075,.61],knee:.36,ankle:.095,toe:.05,
+  tint:.85,metal:.25,grips:'LR',handZ:.033,legZ:-.015,waist:.76,armpit:[.085,.135],seam:[-.07,.15],
+  // A closed skirt: a heel kicked up behind carries it further.
+  kick:.5},
+ 10:{live:true,file:'xuaner',height:1.159,stand:1.92,
+  hips:.625,chest:.73,neck:.955,crown:1.159,
+  shoulder:[.095,.905],elbow:[.145,.775],wrist:[.224,.642],fingers:[.262,.55],
+  hip:[.055,.60],knee:.345,ankle:.10,toe:.05,
+  tint:.6,grips:'L',handZ:.012,legZ:-.028,waist:.745,armpit:[.085,.125]},
+ 9:{live:true,file:'moli',height:1.156,stand:1.86,
   hips:.60,chest:.70,neck:.985,crown:1.155,
   shoulder:[.112,.93],elbow:[.166,.79],wrist:[.252,.658],fingers:[.29,.57],
   hip:[.058,.60],knee:.335,ankle:.10,toe:.05,
   tint:.62,grips:'R',handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]},
- 8:{robe:true,live:true,file:'daqi',height:1.137,stand:1.86,
+ 8:{live:true,file:'daqi',height:1.137,stand:1.86,
   hips:.63,chest:.72,neck:.965,crown:1.137,
   shoulder:[.105,.905],elbow:[.166,.779],wrist:[.246,.641],fingers:[.286,.545],
   hip:[.06,.63],knee:.35,ankle:.09,toe:.05,
@@ -59,9 +73,9 @@ async function fetchBody(type,r){
  geometry.applyMatrix4(new T.Matrix4().makeScale(k,k,k))
  const material=mesh.material
  // Without an environment map fully metallic armour renders near black.
- const tune=globalThis.BODY_TUNE||{metal:.85,tint:r.tint||.78}
+ const tune=globalThis.BODY_TUNE||{metal:r.metal??.85,tint:r.tint||.78}
  material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint)
- bodies.set(type,{geometry,material,rig:r,k,palms:r.robe?clench(geometry,r,k):null})
+ bodies.set(type,{geometry,material,rig:r,k,palms:clench(geometry,r,k)})
 }
 
 /** Bone placement for makeHuman, in game units, from a rig. */
@@ -73,54 +87,6 @@ export function joints(r,k){
   arm:[r.shoulder[0]*k,y(r.shoulder[1]-r.chest)],armTurn:up,upper:Math.hypot(dx(r.shoulder,r.elbow),dy(r.shoulder,r.elbow)),
   foreTurn:low-up,lower:Math.hypot(dx(r.elbow,r.wrist),dy(r.elbow,r.wrist)),
   thigh:[r.hip[0]*k,y(r.hip[1]-r.hips)],calf:y(r.knee-r.hip[1]),foot:y(r.ankle-r.knee)}
-}
-
-// Rough limb thickness, so distance is measured in "how far outside the limb".
-const reach={hips:.2,chest:.24,neck:.12,arm:.1,fore:.085,hand:.075,thigh:.11,calf:.1,foot:.09}
-const kind=n=>n.replace(/[LR]$/,'')
-
-/** Adds skinIndex / skinWeight to a body geometry for the given bones (in
- * skeleton order, posed at bind and with world matrices updated). */
-export function skin(geometry,bones,r,k){
- if(r.robe)return robeSkin(geometry,bones,r,k)
- if(r.plate)return plateSkin(geometry,bones,k)
- const at=b=>new T.Vector3().setFromMatrixPosition(b.matrixWorld)
- const named=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
- const segs=[]
- const seg=(name,a,b)=>{if(named[name]!==undefined)segs.push({i:named[name],name,a,b,r:reach[kind(name)]||.1})}
- const P=n=>at(bones[named[n]])
- seg('hips',P('hips'),P('chest'))
- seg('chest',P('chest'),P('neck'))
- seg('neck',P('neck'),new T.Vector3(0,r.crown*k,0))
- for(const s of ['L','R']){
-  const hand=P('hand'+s),f=new T.Vector3(Math.sign(hand.x)*r.fingers[0]*k,r.fingers[1]*k,0)
-  seg('arm'+s,P('arm'+s),P('fore'+s));seg('fore'+s,P('fore'+s),hand);seg('hand'+s,hand,f)
-  const foot=P('foot'+s)
-  seg('thigh'+s,P('thigh'+s),P('calf'+s));seg('calf'+s,P('calf'+s),foot);seg('foot'+s,foot,new T.Vector3(foot.x,0,r.toe*k))
- }
- const parent=new Map(bones.map((b,i)=>[i,bones.indexOf(b.parent)]))
- const near=(i,j)=>parent.get(i)===j||parent.get(j)===i
- const pos=geometry.attributes.position,n=pos.count
- const idx=new Uint16Array(n*4),wt=new Float32Array(n*4),v=new T.Vector3(),q=new T.Vector3(),ab=new T.Vector3()
- const hips=named.hips,chest=named.chest,capeZ=r.cape.z*k,capeY=r.cape.below*k
- const dist=(s)=>{ab.subVectors(s.b,s.a);const t=Math.max(0,Math.min(1,q.subVectors(v,s.a).dot(ab)/ab.lengthSq()));return q.copy(s.a).addScaledVector(ab,t).distanceTo(v)/s.r}
- for(let i=0;i<n;i++){
-  v.fromBufferAttribute(pos,i)
-  if(v.z<capeZ&&v.y<capeY){
-   // Cape: hangs from the back, never follows legs or arms.
-   const w=Math.max(0,Math.min(1,(v.y-capeY*.55)/(capeY*.45)))
-   idx[i*4]=chest;wt[i*4]=w;idx[i*4+1]=hips;wt[i*4+1]=1-w;continue
-  }
-  let best=null,next=null,bd=1e9,nd=1e9
-  for(const s of segs){const d=dist(s);if(d<bd){next=best;nd=bd;best=s;bd=d}else if(d<nd){next=s;nd=d}}
-  if(next&&near(best.i,next.i)&&nd<bd*1.8){
-   const a=1/Math.pow(bd+.05,4),b=1/Math.pow(nd+.05,4)
-   idx[i*4]=best.i;wt[i*4]=a/(a+b);idx[i*4+1]=next.i;wt[i*4+1]=b/(a+b)
-  }else{idx[i*4]=best.i;wt[i*4]=1}
- }
- smooth(geometry,idx,wt,bones.length)
- geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))
- geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(wt,4))
 }
 
 /** Averages weights over mesh neighbours a few times, keeping four per vertex. */
@@ -153,45 +119,6 @@ function smooth(geometry,idx,wt,nb){
   const s=top.reduce((a,x)=>a+x[0],0)||1
   for(let j=0;j<4;j++){idx[i*4+j]=top[j]?.[1]||0;wt[i*4+j]=top[j]?top[j][0]/s:0}
  }
-}
-
-// Longge only. Source coordinates measured on the A-pose in longge.glb.
-// Avoid distance-to-bone assignments across the gap between cape and hands.
-function plateSkin(geometry,bones,k){
- const id=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
- const pos=geometry.attributes.position,n=pos.count
- const idx=new Uint16Array(n*4),wt=new Float32Array(n*4)
- const blend=(v,a,b)=>T.MathUtils.smoothstep(v,a,b)
- for(let i=0;i<n;i++){
-  const x=pos.getX(i)/k,y=pos.getY(i)/k,z=pos.getZ(i)/k
-  const u=Math.abs(x),s=x<0?'L':'R',j=4*i
-  const pair=(a,b=a,w=0)=>{
-   idx[j]=id[a];idx[j+1]=id[b];wt[j]=1-w;wt[j+1]=w
-  }
-  if((z<-.079||z<-.041&&u>.18)&&y<.79){
-   if(y<.57)pair('hem','mantle',blend(y,.26,.57))
-   else pair('mantle','chest',blend(y,.57,.775))
-  }else if(y>.897&&u<.092){
-   pair('chest','neck',blend(y,.9,.954))
-  }else if(y>.427&&y<.79&&u>T.MathUtils.clamp(.50-.48*y,.14,.203)){
-   if(y<.621){
-    // Fold the long, relaxed fingers inside a closed armoured grip.
-    const w=blend(.552-y,0,.08)
-    pos.setXYZ(i,(x*(1-w)+Math.sign(x)*.299*w)*k,(y+(.509-y)*w)*k,(z*(1-w)+.051*w)*k)
-    pair('hand'+s,'fore'+s,blend(y,.54,.589))
-   }else if(y<.747)pair('fore'+s,'arm'+s,blend(y,.675,.732))
-   else pair('arm'+s,'pauldron'+s,blend(y,.747,.79))
-  }else if(y>.745&&u>.102){
-   pair('chest','pauldron'+s,blend(u,.104,.162))
-  }else if(y<.536){
-   if(y<.132)pair('foot'+s,'calf'+s,blend(y,.047,.108))
-   else if(y<.308)pair('calf'+s,'thigh'+s,blend(y,.183,.255))
-   else pair('thigh'+s,'hips',Math.max(blend(y,.324,.51),1-blend(u,.019,.065)))
-  }else pair('hips','chest',blend(y,.541,.689))
- }
- smooth(geometry,idx,wt,bones.length)
- geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(idx,4))
- geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(wt,4))
 }
 
 /** The generated hands are flat and open. Rolls the four fingers around an
@@ -242,10 +169,12 @@ export function clench(geometry,r,k){
  return out
 }
 
-/** Bodies tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4,
- * locks over the chest 5, wide cuffs 6.
+/** Adds skinIndex / skinWeight to a body geometry for the given bones (in
+ * skeleton order, posed at bind and with world matrices updated).
+ * Parts tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4,
+ * head and locks over the chest 5, wide cuffs 6, shoulder plates 7, cape 8.
  * The tags keep a skirt off the legs inside it and long hair off the back. */
-function robeSkin(geometry,bones,r,k){
+export function skin(geometry,bones,r,k){
  const id=Object.fromEntries(bones.map((b,i)=>[b.name,i]))
  const pos=geometry.attributes.position,tag=geometry.attributes._part,n=pos.count
  const idx=new Uint16Array(n*4),wt=new Float32Array(n*4)
@@ -266,7 +195,8 @@ function robeSkin(geometry,bones,r,k){
   }
   if(part===1){
    const a=ramp(y,r.ankle-.02,r.ankle+.03),b=ramp(y,r.knee-.045,r.knee+.045),c=ramp(y,r.hip[1]-.05,r.hip[1]+.05)
-   put('foot'+s,1-a);put('calf'+s,a*(1-b));put('thigh'+s,b*(1-c));put('hips',c)
+   const e=Math.max(c,r.cape?1-ramp(u,.01,.05):0)
+   put('foot'+s,1-a);put('calf'+s,a*(1-b));put('thigh'+s,b*(1-e));put('hips',b*e)
   }else if(part===2){
    const a=ramp(y,r.neck-.05,r.neck+.02),b=ramp(y,r.waist-.02,r.neck-.08)
    put('neck',a);put('hair',(1-a)*b);put('hairEnd',(1-a)*(1-b))
@@ -279,6 +209,12 @@ function robeSkin(geometry,bones,r,k){
   }else if(part===5){
    const a=ramp(y,r.neck-.06,r.neck+.03);put('neck',a);put('chest',1-a)
   }else if(part===4||part===6)limb(1,part===6)
+  // Plates ride between the chest and the arm in one piece, never bending.
+  else if(part===7){put('chest',.55);put('arm'+s,.45)}
+  else if(part===8){
+   const [t]=r.cape.top,[f]=r.cape.fold,a=ramp(y,t-.02,t+.1),b=ramp(y,f-.16,f+.14)
+   put('chest',a);put('mantle',(1-a)*b);put('hem',(1-a)*(1-b))
+  }
   else{
    const a=ramp(u,...r.armpit)*ramp(y,.77,.80)*(1-ramp(y,.985,1.0)),c=ramp(y,r.neck-.03,r.neck+.015)*(1-ramp(u,.06,.09)),h=ramp(y,r.hips+.03,r.chest+.08)
    if(c>.01){put('neck',c);put('chest',1-c)}

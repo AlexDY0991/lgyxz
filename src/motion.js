@@ -40,8 +40,8 @@ const X=new V(1,0,0)
 export function motion(b,id,h0){
  const pole=id===1||id===11||id===12,shield=id===1||id===11
  const leg=-b.calfL.position.y-b.footL.position.y
- // Robed bodies stand on their own heels: ankle height above the sole.
- const heel=b.hairEnd?h0+b.thighL.position.y-leg:0,sole=heel||.097
+ // Painted bodies stand on their own heels: ankle height above the sole.
+ const heel=b.skirtFL?h0+b.thighL.position.y-leg:0,sole=heel||.097
  const root=new T.Object3D(),rig={}
  for(const name of bones){const bone=new T.Object3D();bone.name=name;root.add(bone);rig[name]=bone}
  const mixer=new T.AnimationMixer(root),actions=new Map()
@@ -72,7 +72,7 @@ export function motion(b,id,h0){
     .applyQuaternion(thigh.quaternion).applyQuaternion(b.hips.quaternion)
    min=Math.min(min,ankle.y+b.hips.position.y+Math.min(0,toe.y+sole))
   }
-  b.hips.position.y+=Math.max(heel?-.3:-.045,Math.min(heel?.3:.16,(heel||(b.mantle?.103:.087))-min))
+  b.hips.position.y+=Math.max(heel?-.3:-.045,Math.min(heel?.3:.16,(heel||.087)-min))
  }
  function step(speed,dt,scale){
   const v=Math.min(105,Math.max(0,speed))
@@ -139,10 +139,6 @@ export function motion(b,id,h0){
     b.foreR.quaternion.slerp(tmp.setFromEuler(rot.set(-.83,0,-.06)),ready*.72)
    }
    if(id===12&&!strike&&!dying)b.armR.rotation.x+=.38*move*Math.cos(cycle*2*Math.PI)
-   if(b.mantle){
-    b.pauldronL.rotation.set(-.14*Math.sin(Math.PI*p),0,-.08-.13*Math.sin(Math.PI*p))
-    b.pauldronR.rotation.set(-.1*guard,0,.08+.11*guard)
-   }
   }
   if(b.mantle){
    // The cloth is long enough to drag. Keep the lower panel clear of

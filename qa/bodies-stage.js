@@ -4,7 +4,7 @@ import {loadBodies,rigs,bodyFor} from '../src/bodies.js'
 const flat=()=>{const t=new T.DataTexture(new Uint8Array([200,200,200,255]),1,1);t.needsUpdate=true;return t}
 globalThis.check=async()=>{
  setFabric([0,1,2,3].map(flat));await loadBodies(true)
- return Object.entries(rigs).filter(([,r])=>r.robe).map(([id,r])=>{
+ return Object.entries(rigs).map(([id,r])=>{
   if(!bodyFor(+id))return {file:r.file,missing:true}
   const t0=performance.now()
   const actor=makeActor(+id),ready=performance.now()-t0,mesh=actor.mesh,g=mesh.geometry,w=g.attributes.skinWeight,ix=g.attributes.skinIndex,at=g.attributes.position,tag=g.attributes._part

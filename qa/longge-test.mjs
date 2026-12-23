@@ -8,6 +8,7 @@ import {launch,enterOnline,execGame} from './browser.mjs'
 import {startHost} from '../server.mjs'
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
 const browser=await launch()
+let after=null
 try{
  const page=await browser.newPage({viewport:{width:1366,height:900}})
  const errors=[]
@@ -39,7 +40,7 @@ try{
   return {maxError,stretch,indices:ix.array.every(i=>i<mesh.skeleton.bones.length),triangles:g.index.count/3}
  })
  console.log(check)
- assert.ok(check.indices&&check.maxError<.0001&&check.stretch<.18&&check.triangles>20000)
+ assert.ok(check.indices&&check.maxError<.0001&&check.stretch<.18&&check.triangles>10000)
  await page.evaluate(()=>stage.set(0,-.22,.125,0))
  const shot=async name=>{await page.waitForTimeout(380);await page.screenshot({path:'build/longge-'+name+'.jpg',quality:95})}
  await page.click('nav button:nth-child(1)')
@@ -55,7 +56,7 @@ try{
  await page.click('#view');await page.evaluate(()=>stage.set(0,.11,.06,0));await shot('close')
  assert.deepEqual(errors,[])
  await page.close()
- const c=await execGame(browser,host.url+'/?qa&hd')
+ const c=await execGame(browser,host.url+'/?qa')
  await enterOnline(c,'试装账号','试装龙哥',1)
  await c.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===1&&a.space.getObjectByName('mantle')))
  assert.equal(c.requests.filter(r=>r.includes('/models/longge.glb?v=')).length,1)
@@ -63,11 +64,14 @@ try{
  assert.deepEqual(c.requests.filter(r=>r.includes('/models/')&&!r.includes('longge')),[])
  await c.test(null)
  await c.page.screenshot({path:'build/longge-game.jpg',quality:95})
- // Without ?hd: finished heroes wear their new body, 龙哥 still his old one.
- const plain=await execGame(browser,host.url+'/?qa')
+ // Another finished hero brings only their own file. A world of their own: a
+ // hero who has just disconnected stays on the map for a while.
+ const other=await startHost({file:':memory:',host:'127.0.0.1',port:0})
+ after=()=>other.close()
+ const plain=await execGame(browser,other.url+'/?qa')
  await enterOnline(plain,'新模型账号','新模型大柒',billing.indexOf(8)+1)
  await plain.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===8&&a.painted&&a.space.getObjectByName('hairEnd')))
  await plain.test(null)
  assert.deepEqual(plain.requests.filter(r=>r.includes('/models/')).map(r=>r.match(/models\/(\w+)/)[1]),['daqi'])
  console.log('PASS Longge weights, motion, equipment, model comparison and in-game HD load')
-}finally{await browser.close();await host.close()}
+}finally{await browser.close();await host.close();await after?.()}

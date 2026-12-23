@@ -284,11 +284,34 @@ function head(b,h){
  lozenge(b,face,[0,.083,.142],[.018,.033,.022],z,'skin',1)
  link(b,0x863f39,[-.021,.047,.128],[.021,.047,.128],.005,.004,'skin')
 }
-function shield(b,trim,ember,rose=false){
+function shield(b,trim,ember,rose=false,fine=false){
  const pos=(b,x,y,z0)=>[x,y,z0]
  const pts=[[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
  extrude(b,rose?0xd69a86:0x574638,pts,.047,[0,0,-.045])
- for(const [s,c,k] of (rose?[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
+ for(const [s,c,k] of (rose?fine?[[.97,0xd69a86,.009],[.88,0xf3ebe2,.033]]:[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
+ if(rose&&fine){
+  // A pink rose on crimson leaves, as on her portrait.
+  const gold=0xc98a6c,at=(a,r)=>[r*Math.sin(a),.05+r*Math.cos(a)]
+  for(const [a,l] of [[0,.2],[PI,.27],[1.15,.17],[-1.15,.17],[2.1,.16],[-2.1,.16]]){
+   const [x,y]=at(a,l*.62);oval(b,0x9c2036,[x,y,.052],[l*.3,l*.62,.016],[0,0,-a],'cloth',10)
+   const [u,v]=at(a,l*1.18);link(b,gold,[x,y,.066],[u,v,.05],.008,.003)
+  }
+  // Broad flat petals, darker outside, each turn tucked inside the last.
+  for(let ring=0;ring<4;ring++){
+   const n=[6,5,4,3][ring],r=[.088,.056,.03,.012][ring],wide=[.062,.049,.034,.022][ring]
+   for(let i=0;i<n;i++){
+    const a=i*TAU/n+ring*.7,[x,y]=at(a,r)
+    oval(b,[0xcf6377,0xe48797,0xf0a9b1,0xf8c9c9][ring],[x,y,.068+ring*.009],[wide,wide*.72,.011],[.16*Math.cos(a),.16*Math.sin(a),-a],'cloth',12)
+   }
+  }
+  oval(b,ember,[0,.05,.108],[.011,.011,.008],z,'glow',8)
+  for(const s of [-1,1]){
+   curve(b,gold,[[0,-.44,.045],[s*.08,-.27,.055],[s*.19,-.05,.05],[s*.225,.2,.045],[s*.16,.33,.045]],.008)
+   curve(b,gold,[[s*.225,.2,.045],[s*.14,.22,.05],[s*.12,.28,.05],[s*.17,.3,.05]],.006)
+   for(let j=0;j<5;j++)oval(b,gold,[s*(.235-.02*j),.29-j*.105,.045],[.011,.013,.013],z,'metal',6)
+  }
+  return
+ }
  for(const s of [-1,1]){
   for(let i=0;i<4;i++)tip(b,trim,[0,-.1+.04*i,.10],[s*(.12+i*.014),-.033+.085*i,.13],[s*(.143+.025*i),.104+.103*i,.11],.023)
   for(let j=0;j<7;j++)oval(b,whiteGold,[s*(.228-.012*j),.317-j*.076,.045],[.010,.012,.013],z,'metal',6)
@@ -349,6 +372,28 @@ function trinket(b,h,t,g,fine=false){
   for(const s of [-1,1])lozenge(b,0x9fdcff,[0,.66,s*.03],[.045,.07,.04],z,'glow')
   return
  }
+ if(h===10&&fine){
+  // 璇儿: a silver rod held in coral, with a pearl conch lying across the top.
+  const pearl=0xf3e8ee,rose=0xe9b4cf,sea=0x7fd6d2
+  link(b,0xd5dcea,[0,-.80,0],[0,.46,0],.013,.018);tip(b,0xd5dcea,[0,-.78,0],[0,-.86,0],[0,-.93,0],.018)
+  for(const y of [-.72,-.15,.13,.4])pipe(b,t,.024,.024,.02,[0,y,0],[1,1,1],z,'metal',10)
+  curve(b,sea,Array.from({length:11},(_,i)=>[.026*Math.cos(i*1.1),.12+i*.03,.026*Math.sin(i*1.1)]),.007,'cloth',20)
+  // Coral branches cup the shell.
+  for(const [x,y,q] of [[-.13,.68,.03],[-.075,.62,-.05],[.12,.6,.04],[.07,.57,-.05]]){
+   curve(b,t,[[0,.42,0],[x*.7,.47,q*.6],[x,y,q]],.012)
+   for(const e of [.35,-.5])link(b,t,[x*.82,.44+(y-.42)*.55,q*.8],[x*(1.25+e*.3),.5+(y-.42)*.62+e*.05,q],.007,.004)
+  }
+  // Whorls grow from the tip to the mouth, each ring a little wider.
+  for(let i=0;i<9;i++){
+   const e=i/8,x=-.19+.31*e,y=.56+.15*e+.02*Math.sin(e*3),r=.018+.088*Math.pow(e,1.25)
+   oval(b,i%2?rose:pearl,[x,y,0],[.034+.02*e,r,r*.92],[0,0,.42],'cloth',14)
+   if(i>3)for(const a of [0,.8,-.8])tip(b,pearl,[x,y+r*.8*Math.cos(a),r*.8*Math.sin(a)],[x-.01,y+r*1.12*Math.cos(a),r*1.1*Math.sin(a)],[x-.03,y+r*1.4*Math.cos(a),r*1.3*Math.sin(a)],.014,'cloth')
+  }
+  oval(b,g,[.155,.715,0],[.022,.07,.062],[0,0,.42],'glow',14)
+  curve(b,pearl,[[.13,.80,.02],[.19,.76,.045],[.2,.68,.04],[.15,.63,.02]],.013,'cloth',10)
+  for(const [x,y,q] of [[.03,.44,.03],[-.03,.41,.025],[.015,.37,-.03]])oval(b,0xffffff,[x,y,q],[.018,.018,.018],z,'metal',8)
+  return
+ }
  if(h===12){
   link(b,t,[0,-.19,0],[0,.15,0],.024,.026)
   link(b,t,[-.14,.105,0],[.14,.105,0],.026)
@@ -364,7 +409,7 @@ function trinket(b,h,t,g,fine=false){
   return
  }
  if(h===1||h===11){
-  shield(b,t,g,h===11);return
+  shield(b,t,g,h===11,fine);return
  }
  if(h===2||h===9){
   for(const s of [-1,1]){
@@ -396,7 +441,7 @@ function trinket(b,h,t,g,fine=false){
   for(const s of [-1,1])tip(b,t,[0,.374,0],[.104*s,.471,0],[.142*s,.623,0],.019)
  }
 }
-const heldBones=new Set(['heldL','heldR','halberdHead','gauntletL','gauntletR'])
+const heldBones=new Set(['heldL','heldR','halberdHead'])
 const held=o=>{for(let p=o.parent;p;p=p.parent)if(heldBones.has(p.name))return true;return false}
 /** Moves the procedural skeleton onto a painted body's joints, arms raised
  * into its A-pose; only the held props are kept from the procedural model. */
@@ -409,46 +454,27 @@ function fitSkeleton(base,body){
   b('hand'+k).position.set(0,-j.lower,0)
   b('thigh'+k).position.set(s*j.thigh[0],j.thigh[1],0);b('calf'+k).position.set(0,j.calf,0);b('foot'+k).position.set(0,j.foot,0)
  }
- if(body.rig.plate){
-  const mantle=bone(b('hips'),'mantle',0,.166*body.k,-.105*body.k)
-  bone(mantle,'hem',0,-.251*body.k,-.039*body.k)
-  for(const [k,s] of [['L',-1],['R',1]]){
-   bone(b('chest'),'pauldron'+k,s*j.arm[0],j.arm[1],0)
-   const hand=b('hand'+k),grip=b('held'+k)
-   hand.position.z=.045*body.k
-   grip.position.set(s*.006,-.058,.012)
-   const fist=bone(hand,'gauntlet'+k,0,-.05,.009)
-   oval(fist,0x352021,[0,0,0],[.064,.079,.066],z,'leather')
-   for(let i=0;i<4;i++){
-    oval(fist,0x4e3831,[0,.037-i*.028,.042],[.057,.021,.036],[0,.13*s,0])
-    oval(fist,0xb58952,[s*.025,.037-i*.028,.063],[.018,.016,.016])
-   }
-   oval(fist,0x563630,[-s*.048,.025,.022],[.028,.05,.033],[.4,0,.32*s])
-  }
-  b('heldR').position.set(.076,-.038,.102)
-  b('heldL').scale.setScalar(.84)
-  b('halberdHead').scale.setScalar(1.16)
+ const r=body.rig,k=body.k
+ for(const s of ['L','R']){
+  b('hand'+s).position.z=r.handZ*k
+  b('calf'+s).position.z=r.legZ*k*.6;b('foot'+s).position.z=r.legZ*k*.4
+  const side=s==='L'?-1:1
+  bone(b('hips'),'skirtF'+s,side*r.hip[0]*k,(r.hip[1]+.03-r.hips)*k,.02*k)
+  bone(b('hips'),'skirtB'+s,side*r.hip[0]*k,(r.hip[1]+.03-r.hips)*k,-.05*k).userData.kick=r.kick||.2
  }
- if(body.rig.robe){
-  const r=body.rig,k=body.k
-  for(const s of ['L','R']){
-   b('hand'+s).position.z=r.handZ*k
-   b('calf'+s).position.z=r.legZ*k*.6;b('foot'+s).position.z=r.legZ*k*.4
-   const side=s==='L'?-1:1
-   bone(b('hips'),'skirtF'+s,side*r.hip[0]*k,(r.hip[1]+.03-r.hips)*k,.02*k)
-   bone(b('hips'),'skirtB'+s,side*r.hip[0]*k,(r.hip[1]+.03-r.hips)*k,-.05*k)
-  }
-  const hair=bone(b('chest'),'hair',0,(r.neck-.03-r.chest)*k,-.05*k)
-  bone(hair,'hairEnd',0,-.15*k,-.03*k)
-  // Weapons sit in the closed fists measured on the mesh (see clench).
-  base.updateMatrixWorld(true)
-  for(const s of ['L','R']){
-   const palm=body.palms[s],hand=b('hand'+s);if(!palm)continue
-   hand.userData.palm=hand.worldToLocal(v(...palm)).toArray()
-   b('held'+s)?.position.fromArray(hand.userData.palm)
-  }
+ if(r.cape){
+  const [ty,tz]=r.cape.top,[fy,fz]=r.cape.fold,mantle=bone(b('hips'),'mantle',0,(ty-r.hips)*k,tz*k)
+  bone(mantle,'hem',0,(fy-ty)*k,(fz-tz)*k)
+ }else bone(bone(b('chest'),'hair',0,(r.neck-.03-r.chest)*k,-.05*k),'hairEnd',0,-.15*k,-.03*k)
+ // Weapons sit in the closed fists measured on the mesh (see clench).
+ base.updateMatrixWorld(true)
+ for(const s of ['L','R']){
+  const palm=body.palms[s],hand=b('hand'+s);if(!palm)continue
+  hand.userData.palm=hand.worldToLocal(v(...palm)).toArray()
+  b('held'+s)?.position.fromArray(hand.userData.palm)
  }
  b('heldR')?.scale.setScalar(.85)
+ if(b('halberdHead')){b('heldL').scale.setScalar(.84);b('halberdHead').scale.setScalar(1.16)}
  return freezeParts(base,held)
 }
 function makeHuman(h,painted=null){
@@ -514,7 +540,7 @@ function makeHuman(h,painted=null){
    if(guard)held.rotation.set(.09,.96,.07)
    else if(archer)held.rotation.set(.14,-.56,-.36)
    if(h===11)held.scale.setScalar(.92)
-   trinket(held,h,trim,fire,!!painted?.rig.robe)
+   trinket(held,h,trim,fire,!!painted)
   }
   if(h===11&&s<0){
    const grip=bone(hand,'held'+idx,0,-.06,.03)
@@ -984,8 +1010,9 @@ function drape(b,sec,move,stride,turn,loss){
  for(const s of ['L','R']){
   const g=s==='L'?-1:1,leg=shortest(bend(b['thigh'+s].quaternion)),knee=Math.max(0,shortest(bend(b['calf'+s].quaternion)))
   b['skirtF'+s].rotation.set(Math.min(.12*move,leg*.96)+.012*air,0,(.02+.05*move)*g*alive)
-  b['skirtB'+s].rotation.set(Math.max(0,leg)*.92+Math.max(0,knee-.35)*.2+(.1*move+.02*air)*alive,0,(-.05*turn+.03*g*move)*alive)
+  b['skirtB'+s].rotation.set(Math.max(0,leg)*.92+Math.max(0,knee-.35)*b['skirtB'+s].userData.kick+(.1*move+.02*air)*alive,0,(-.05*turn+.03*g*move)*alive)
  }
+ if(!b.hairEnd)return
  const lean=b.hips.rotation.x+b.chest.rotation.x
  b.hair.rotation.set((Math.max(-.1,.06*move-.35*lean)+.012*air)*alive,0,(-.09*turn-.03*stride)*alive)
  b.hairEnd.rotation.set((.12*move+.03*Math.sin(sec*2.1-.9))*alive,0,(-.09*turn-.05*stride)*alive)
@@ -1106,14 +1133,14 @@ export function makeActor(type){
     // Keep the armoured shoulders above the raised arms. The two cape
     // segments trail the torso and lift progressively as speed increases.
     const force=Math.max(0,swing)
-    all.mantle.rotation.set(.33+.15*move+.08*dash+.06*force+.022*Math.sin(sec*2.1),.13*ch.rotation.y,-.1*turn)
-    all.hem.rotation.set(.15+.14*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
+    all.mantle.rotation.set(.12+.26*move+.08*dash+.06*force+.022*Math.sin(sec*2.1),.13*ch.rotation.y,-.1*turn)
+    all.hem.rotation.set(.04+.2*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
    }
    if(clips&&!all.mantle&&type!==1&&type!==11&&type!==12){
     weaponPose(all,type,action,phase,move,clips.arm,swing,block,skill,sec)
    }
    if(clips)clips.play(sec,dt,action,phase,dying,unit,spin)
-   if(all.hairEnd)drape(all,sec,move,stride,turn,loss)
+   if(all.skirtFL)drape(all,sec,move,stride,turn,loss)
    if(cloth)cloth(sec,move,gait*.4,turn,loss)
   }else {
    hd.rotation.set(.081+Math.sin(sec*2.1)*.078-.42*windup+.46*swing,.052*Math.sin(sec*1.71),-.018)
@@ -1133,7 +1160,7 @@ export function makeActor(type){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}
