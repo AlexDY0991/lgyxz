@@ -54,7 +54,7 @@ const packUnit=(u,t)=>{
 export const frameDt=1/30
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio}={}){
   // preview: regions not open yet (world.js closed) can be visited, offline.
   this.preview=preview&&!online;this.gems=GEMS_OPEN||this.preview
   // With onError set (the server), a map that throws is contained; see tick.
@@ -65,7 +65,7 @@ export class Game {
   this.scenes=new Set();this.time=0
   // One shared world online: many heroes, grouped into parties of up to 7.
   this.capacity=online?80:7;this.parties=new Map();this.trades=new Map()
-  this.duels=new Duels(this)
+  this.duels=new Duels(this,trio)
   // Who owns a name is known outside the world: {taken(name), change(p,was)}.
   this.names={}
  }
@@ -554,9 +554,9 @@ export class Game {
   const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
-  // Only the rival is drawn and aimed at as a foe; to everyone else both stay heroes.
-  if(p.duel&&p.duel.phase!=='over'){
-   const v=roster.find(u=>u.id===(p.duel.a===p?p.duel.b:p.duel.a).id)
+  // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.
+  if(p.duel&&p.duel.phase!=='over')for(const q of p.duel.sides[1-p.side]){
+   const v=roster.find(u=>u.id===q.id)
    if(v){v.foe=true;v.aggressive=true}
   }
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,

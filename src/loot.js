@@ -113,7 +113,7 @@ export const guide=[
 ]
 export const guideStep=p=>guide.find(s=>!p.tasks.includes(s.id))
 /** Running counts the tutorial reads (kills, rolls, purchases...). */
-export const tallies=['kills','rolls','casts','buys','ups','equips','arena','arenaWin']
+export const tallies=['kills','rolls','casts','buys','ups','equips','arena','arenaWin','trio','trioWin']
 // No touch(): counting alone should not resend the profile.
 export function tally(p,k,n=1){p.counts[k]=Math.min(1e9,(p.counts[k]||0)+n)}
 export function record(p,title,line,icon='g15'){

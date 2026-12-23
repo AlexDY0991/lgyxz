@@ -266,7 +266,7 @@ export class Client extends Wire {
    focus.dx=clamp((b.x-p.x)*.25,-32,32)
    focus.dy=clamp((b.y-p.y)*.26,-25,25)
   }else if(p.dead){
-   const mate=f.units.find(u=>u.player&&!u.dead)
+   const up=f.units.filter(u=>u.player&&!u.dead&&!u.foe),mate=up.find(u=>u.id===this.allyId)||up[0]
    if(mate){focus.x=mate.x;focus.y=mate.y}
   }
   for(let event of this.queue){

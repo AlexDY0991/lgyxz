@@ -109,7 +109,7 @@ export function goalText(g){
   :boss?['讨伐'+boss.name,boss.lv+' 级野外首领，建议组队']
   :g.k==='elite'?['猎杀精英','打倒 '+g.n+' 只精英，带词缀的也算']
   :g.k==='dungeon'?['通关副本','任意单人或团队副本一次']
-  :g.k==='duel'?['比试一场','切磋、竞技场或和陪练打都算，不论输赢']
+  :g.k==='duel'?['比试一场','切磋、竞技场、和机器人打都算，不论输赢']
   :['强化一次','到云冠港找老铁，成败都算']
 }
 export function payText(r){

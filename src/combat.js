@@ -15,7 +15,8 @@ const CHASE_CELLS=24000
 export const at=v=>({x:v.x,y:v.y})
 export const playerColor=p=>heroes[p.hero-1]?.color||'#ffdd9b'
 export const has=(p,key)=>p?.stat?.gear.includes(key)
-export const live=p=>!!p&&!p.dead&&!p.gone&&!p.disconnected
+// In three against three a hero whose player dropped out plays on by itself.
+export const live=p=>!!p&&!p.dead&&!p.gone&&(!p.disconnected||!!p.duel?.trio)
 export const inside=(p,o,r)=>dst(p,o)<=r+(p.radius||0)
 export const unitsIn=(list,o,r)=>list.filter(t=>live(t)&&inside(t,o,r))
 export const within=(v,d)=>d>=0&&v<=d
@@ -49,7 +50,7 @@ export function animate(u,pose,time,duration){
 }
 export function setHero(p,refill=false){
  const old=p.mhp?p.hp/p.mhp:1
- p.hero=p.model=p.data.hero;p.stat=p.even?levelled(p.hero):applyBonds(stats(p.data),p.bondList)
+ p.hero=p.model=p.data.hero;p.stat=p.even?levelled(p.hero,p.even==='trio'):applyBonds(stats(p.data),p.bondList)
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
  p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data))]
@@ -98,21 +99,20 @@ export class Combat {
   const f={id:this.id(),type,...at(pos),r,c,start:this.t,end:this.t+duration,...(this.actor?{by:this.actor.id}:{}),...props}
   this.fields.push(f);return f
  }
- /** Who this hero can hurt: the map's foes, or in a duel only the rival. */
+ /** Who this hero can hurt: the map's foes, or in a duel only the other side. */
  foes(p){
   const d=p?.duel
   if(!d)return this.mobs
-  const q=d.a===p?d.b:d.a
-  return d.phase==='fight'&&q.scene===this?[q]:[]
+  return d.phase==='fight'?d.sides[1-p.side].filter(q=>q.scene===this):[]
  }
  /** Who this hero can help: duellists stand apart from everybody else. */
  friends(p){
-  if(p?.duel)return [p]
+  if(p?.duel)return p.duel.sides[p.side]
   return this.players.some(q=>q.duel)?this.players.filter(q=>!q.duel):this.players
  }
- rivals(p,v){return !!p.duel&&p.duel===v.duel&&p!==v&&p.duel.phase==='fight'}
+ rivals(p,v){return !!p.duel&&p.duel===v.duel&&p.side!==v.side&&p.duel.phase==='fight'}
  /** Healing or shielding across a duel's border is never allowed. */
- parted(p,q){return p&&q&&p!==q&&!!(p.duel||q.duel)}
+ parted(p,q){return p&&q&&p!==q&&!!(p.duel||q.duel)&&(p.duel!==q.duel||p.side!==q.side)}
  allies(p){return this.friends(p).concat(this.pets)}
  target(p,aim,range=175){
   return closest(this.foes(p),aim,33,v=>dst(v,p)<=range+v.radius)||
@@ -177,7 +177,7 @@ export class Combat {
   if(!live(p)||this.parted(owner,p))return 0
   const weak=p.hp<p.mhp*.6
   const total=n*(1+(owner?.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1),amount=Math.min(total,p.mhp-p.hp)
-  p.hp+=amount
+  p.hp+=amount;if(owner?.sum)owner.sum.healed+=amount
   // 合唱: half of what one singer is healed for reaches the other as well.
   const twin=!quiet&&!this.sung&&this.singer(p)
   if(twin){this.sung=true;try{this.heal(null,twin,total*.5)}finally{this.sung=false}}
@@ -283,6 +283,7 @@ export class Combat {
   if(v.player){
    amount=this.hurt(v,p,0,{blow:amount*TUNE.pvp*this.world.duels.edge(p),physical:p.stat.main==='str'})
    if(!amount)return
+   if(p.sum)p.sum.dealt+=amount
    p.lastHit=this.t;p.engaged=this.t+4.5
   }else v.hp-=amount
   v.flash=this.t+.095;v.lastHit=this.t
@@ -401,6 +402,7 @@ export class Combat {
    if(p.shield>0){
     const take=Math.min(damage,p.shield)
     p.shield-=take;damage-=take
+    if(p.ward?.owner?.sum)p.ward.owner.sum.healed+=take
     if(p.shield<.01)this.endWard(p)
    }
   }
@@ -1155,7 +1157,7 @@ export class Combat {
    if(action)action()
    return
   }
-  if(p.bot)p.duel?this.world.duels.think(p):this.botInput(p,dt)
+  if(p.bot||p.disconnected)p.duel?this.world.duels.think(p):this.botInput(p,dt)
   if(p.dash){this.slide(p,dt);return}
   const aura=this.friends(p).some(g=>g.hero===10&&g!==p&&live(g)&&inside(p,g,8*U))?.1:0
   const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0)+aura)*(p.state.charge?.6:1)

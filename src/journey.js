@@ -1055,7 +1055,7 @@ export class Journey extends Encounters {
   return i<0?'主线已完成  ·  可自由历练、组队挑战团队副本':'主线 '+(i+1)+' / 7  ·  '+questLines[i]
  }
  task(p){
-  if(p.duel)return {title:p.duel.kind==='arena'?'竞技场':'切磋',hint:'先把对方的生命打空的人获胜',step:' '}
+  if(p.duel)return {title:p.duel.kind==='arena'?'竞技场':'切磋',hint:p.duel.trio?'先打倒对方三人，赢两局获胜':'先把对方的生命打空的人获胜',step:' '}
   const z=this.z.id
   const g=(title,hint,obj=null,zone=z)=>{
    const a=typeof obj==='string'?this.point(obj):obj

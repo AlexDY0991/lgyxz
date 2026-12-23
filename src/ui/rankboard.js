@@ -35,7 +35,7 @@ export const RankBoard=Base=>class extends Base {
   this.askRanks()
   // Categories on the left.
   const ax=x+33,lw=196
-  let yy=y+104,group=''
+  let yy=y+104,group='';const step=Math.min(28,(h-209)/BOARDS.length)
   for(const b of BOARDS){
    if(b.group!==group){
     group=b.group
@@ -49,7 +49,7 @@ export const RankBoard=Base=>class extends Base {
    this.text(b.label,ax+16,yy+11.5,15.2,at?gold:on?ivory:pale,'left',serif,600,.5,lw-60)
    const mine=r?.mine?.[b.id]
    if(mine&&mine.rank<=TOP)this.text('第 '+mine.rank,ax+lw-6,yy+11.5,12.2,at?gold:dim,'right',number,500)
-   yy+=28
+   yy+=step
   }
   this.divider(ax+lw+22,y+103,560)
   // The table.
@@ -58,7 +58,7 @@ export const RankBoard=Base=>class extends Base {
   const pages=Math.max(1,Math.ceil(rows.length/PER))
   this.rankPage=Math.min(this.rankPage||0,pages-1)
   this.text(b.label+(b.dungeon!==undefined?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
-  this.text(b.dungeon!==undefined?'按通关用时，从进入到击败尾王；同一队伍只记最好成绩':b.id==='score'?'已穿戴装备的评分之和（含强化）· 只看数值大小':b.id==='lv'?'同级按经验':'角色面板上的数值，同值按装备评分',bx+tw,y+120,13,dim,'right',ui,400,0,tw-260)
+  this.text(b.dungeon!==undefined?'按通关用时，从进入到击败尾王；同一队伍只记最好成绩':b.least?'竞技场三对三的胜场，对面三人都是真人时计入':b.id==='score'?'已穿戴装备的评分之和（含强化）· 只看数值大小':b.id==='lv'?'同级按经验':'角色面板上的数值，同值按装备评分',bx+tw,y+120,13,dim,'right',ui,400,0,tw-260)
   const hy=y+160,party=b.dungeon!==undefined
   const cols=party?[['名次',0],['队伍',70],['用时',tw-200],['日期',tw-90]]:[['名次',0],['角色',70],['职业',330],['等级',480],[b.id==='lv'?'装备评分':b.label,tw-10,'right']]
   for(const [t,cx,al] of cols)this.text(t,bx+cx,hy,13.2,dim,al||'left',ui,500,1)
@@ -105,7 +105,7 @@ export const RankBoard=Base=>class extends Base {
    const m=r.mine?.[b.id]
    this.text('我的排名',bx,fy,14.2,dim)
    const val=m?(party?b.show({v:m.v}):b.id==='lv'?Math.floor(m.v/1e9)+' 级':b.show({v:m.v})):''
-   this.text((party?'':'「'+(me||'')+'」  ')+(m?'第 '+m.rank+' 名   ·   '+val+(m.rank>TOP?'   ·   未进前 '+TOP:''):party?'还没有通关记录':'下次刷新后上榜'),bx+74,fy,15,m&&m.rank<=TOP?gold:pale,'left',ui,500,0,tw-300)
+   this.text((party?'':'「'+(me||'')+'」  ')+(m?'第 '+m.rank+' 名   ·   '+val+(m.rank>TOP?'   ·   未进前 '+TOP:''):party?'还没有通关记录':b.least?'还没有胜场':'下次刷新后上榜'),bx+74,fy,15,m&&m.rank<=TOP?gold:pale,'left',ui,500,0,tw-300)
   }
   if(pages>1){
    const px=bx+tw-196

@@ -118,9 +118,9 @@ export function settingsPage(v){
  v.button('done','完成',x+765,y+597,280,72,()=>v.back(),true)
 }
 
-/** One of the seven places in the party. */
-function seat(v,m,x,y,group,open){
- const g=v.g,w=134,h=186
+/** One of the places in the party. */
+function seat(v,m,x,y,w,group,open){
+ const g=v.g,h=186
  if(!m){
   trim(g,x,y,w,h,'#4b4132','#0a0d1299',5)
   if(open){v.action('seat'+x+'.'+y,'邀请',x,y,w,h,()=>v.app.invitePlayer());mark(g,'plus',x+w/2,y+74,40,'#a98f66',1.6)}
@@ -143,9 +143,9 @@ function seat(v,m,x,y,group,open){
  v.center(m.lv+' 级 · '+(heroes[m.hero-1]?.name||''),x+w/2,y+149,19,antique,0,ui,500,w-10)
  v.rect(x+10,y+168,w-20,8,'#1b1210');v.rect(x+10,y+168,(w-20)*Math.max(0,Math.min(1,m.hp/m.mhp)),8,horiz(g,x+10,w-20,'#a22d31','#f07555'))
 }
-/** The eighth cell calls for company in the world chat. */
-function recruit(v,x,y,open){
- const g=v.g,w=134,h=186,a=v.app,left=Math.ceil(30-(v.time-(v.calledAt??-99))),ok=open&&left<=0
+/** The last cell calls for company in the world chat. */
+function recruit(v,x,y,w,open){
+ const g=v.g,h=186,a=v.app,left=Math.ceil(30-(v.time-(v.calledAt??-99))),ok=open&&left<=0
  trim(g,x,y,w,h,ok?'#a27a49':'#4b4132',vert(g,y,h,ok?'#4a3322':'#14161b','#14110f'),5,1.4)
  mark(g,'audio',x+w/2,y+70,44,ok?gold:'#665d50',1.6)
  v.center('世界招募',x+w/2,y+124,22,ok?ivory:'#7d7466',0,ui,600,w-10)
@@ -163,14 +163,14 @@ export function partyPage(v,captions){
  const l=x+34,r=x+636,w=608
  const send=(act,data={})=>a.send({op:'party',act,...data})
  v.divider(r-24,y+105,606)
- const peers=f.peers.filter(m=>!m.bot),crowd=net?peers:f.peers,mayInvite=net&&(!f.party||leader)&&peers.length<7
- v.text(net?'我的队伍   '+Math.max(1,peers.length)+' / 7':'本地冒险',l,y+127,27,gold,'left',serif,600)
+ const peers=f.peers.filter(m=>!m.bot),crowd=net?peers:f.peers,mayInvite=net&&(!f.party||leader)&&peers.length<PARTY_MAX
+ v.text(net?'我的队伍   '+Math.max(1,peers.length)+' / '+PARTY_MAX:'本地冒险',l,y+127,27,gold,'left',serif,600)
  if(net)v.text(a.latency?a.latency+' ms':'测速中',l+566,y+127,21,a.latency>300?danger:a.latency>150?gold:jade,'right')
- // Seven seats. Tap a teammate to act on them, an empty seat to fill it.
+ // Two rows of seats. Tap a teammate to act on them, an empty seat to fill it.
  const self={id:f.id,name:f.me.name,nick:p.name,hero:p.hero,lv:f.me.stat.lv,hp:f.me.hp,mhp:f.me.mhp,same:true,lead:!!f.party&&leader}
- const seats=(f.party||!net?crowd:[self]).slice(0,7)
- for(let i=0;i<(net?7:seats.length);i++)seat(v,seats[i],l+i%4*143,y+156+(i>>2)*196,group,mayInvite)
- if(net)recruit(v,l+3*143,y+352,mayInvite)
+ const seats=(f.party||!net?crowd:[self]).slice(0,PARTY_MAX),cols=(PARTY_MAX+1)/2,cell=(563+9)/cols,at=i=>[l+i%cols*cell,y+156+Math.floor(i/cols)*196,cell-9]
+ for(let i=0;i<(net?PARTY_MAX:seats.length);i++)seat(v,seats[i],...at(i),group,mayInvite)
+ if(net)recruit(v,...at(PARTY_MAX),mayInvite)
  const who=seats.find(m=>m.id===v.partyPick&&m.id!==f.id)
  if(who){
   const acts=deeds(v,{...who,info:v.partyInfo?.id===who.id?v.partyInfo:null}).filter(d=>['inspect','askTrade','whoChat','whoAdd'].includes(d[0]))

@@ -67,7 +67,7 @@ export class TouchPad{
   if(u.hit(x,y)?.id==='touch-chat'){this.chatId=id;return}
   // The open map waits for the finger to lift, to tell a tap from a drag.
   if(u.panel==='map'&&(this.fingers.at.size||u.hit(x,y)?.id==='pickSpot')){this.fingers.down(id,x,y);return}
-  if(!u.inGame||a.frame?.me.dead||a.frame?.locked){u.click(x,y);return}
+  if(!u.inGame||a.frame?.me.dead||a.frame?.locked||a.frame?.duel?.phase==='over'){u.click(x,y);return}
   const {stick,buttons}=layout(u)
   // The open player card lies over the controls; a touch elsewhere puts it away.
   if(u.card&&/^(who|inspect|askTrade)/.test(u.hit(x,y)?.id||'')){u.click(x,y);return}

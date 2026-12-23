@@ -6,6 +6,7 @@ import {heroes,dungeons,isRaid} from './core.js'
 import {openDungeons} from './world.js'
 import {level,stats,slots} from './loot.js'
 import {scoreOf} from './gear.js'
+import {TRIO_OPEN} from './arena.js'
 
 export const TOP=50
 const pct=v=>Math.round(v*1000)/10+'%'
@@ -14,6 +15,7 @@ const int=v=>String(Math.round(v))
 export const BOARDS=[
  {id:'lv',label:'等级',group:'综合',get:c=>c.lv*1e9+c.xp,show:r=>r.lv+' 级'},
  {id:'score',label:'装备评分',group:'综合',get:c=>c.score,show:r=>int(r.v)},
+ ...TRIO_OPEN?[{id:'trio',label:'3v3 胜场',group:'综合',least:1,get:c=>c.trio||0,show:r=>r.v+' 胜'}]:[],
  {id:'atk',label:'攻击力',group:'属性',get:c=>c.st.atk,show:r=>int(r.v)},
  {id:'mag',label:'法术强度',group:'属性',get:c=>c.st.mag,show:r=>int(r.v)},
  {id:'hp',label:'生命',group:'属性',get:c=>c.st.hp,show:r=>int(r.v)},
@@ -33,7 +35,7 @@ export const boardOf=id=>BOARDS.find(b=>b.id===id)
 /** One ranked character from a saved profile. */
 export function entry(p){
  const st=stats(p)
- return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best}}
+ return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best},trio:p.counts?.trioWin||0}
 }
 const teamKey=team=>team.map(m=>m.name).sort().join('|')
 /** Every board from the characters and the clear records.
@@ -58,7 +60,7 @@ export function build(chars,clears){
    rows=[...best.values()].sort((u,v)=>u.seconds-v.seconds||u.at-v.at)
     .map(c=>({v:c.seconds,team:c.team,at:c.at}))
   }else{
-   rows=chars.map(c=>({v:b.get(c),name:c.name,hero:c.hero,lv:c.lv,score:c.score}))
+   rows=chars.map(c=>({v:b.get(c),name:c.name,hero:c.hero,lv:c.lv,score:c.score})).filter(r=>!b.least||r.v>=b.least)
     .sort((u,v)=>v.v-u.v||v.score-u.score||(u.name<v.name?-1:1))
   }
   const map=new Map()

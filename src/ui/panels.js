@@ -1,5 +1,5 @@
 import {questPage} from './quests.js'
-import {arenaPage} from './versus.js'
+import {arenaDoor} from './versus.js'
 import {rulesFor} from './jewelcase.js'
 import {toldPage,annalsTab} from './annals.js'
 import {campMenu,handbook,clothStall,fireworkCard,nameCard,vendorPage,spoilsPage} from './pocket.js'
@@ -486,7 +486,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('reset','恢复默认设置',a+182,y+610,196,45,()=>this.app.defaults())
   this.button('done','完成',x+w-209,y+610,171,45,()=>this.back(),true)
  }
- arena(){arenaPage(this)}
+ arena(){arenaDoor(this)}
  questPanel(){questPage(this)}
  camp(){
   if(this.app.pad)return campMenu(this)

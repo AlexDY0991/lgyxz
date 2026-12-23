@@ -9,8 +9,10 @@ import {TUNE} from '../src/tune.js'
 import {playable,seedRng,dst} from '../src/core.js'
 import {readProfile} from '../src/saves.js'
 
+// A fixed day: on some days the daily commission is a match, and pays gold.
+const now=()=>Date.UTC(2026,11,22,4)
 const world=(...heroes)=>{
- const w=new Game({rng:seedRng(41),online:true}),people=heroes.map((h,i)=>{
+ const w=new Game({rng:seedRng(41),online:true,now}),people=heroes.map((h,i)=>{
   const d=createProfile(h,true);d.trial=false;d.name='甲乙丙丁'[i]+'号'
   const p=w.join(d);w.returnHome(p);return p
  })

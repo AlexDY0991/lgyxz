@@ -239,6 +239,11 @@ export class Fixtures {
  }
  reset(z){
   this.system.clear();this.objects.clear();this.folk.clear()
+  // Old pillars that only stand there (the 3v3 yard); 'slab' keeps them drawn.
+  for(const [n,[x,y]] of (z.pillars||[]).entries()){
+   const q=this.get('slab-post'+n,'column:off')
+   q.position.set(x/U,0,y/(S*U));q.scale.set(2,2.3,2);q.rotation.y=n*1.3
+  }
   for(let [n,[x,y,ex,ey,width]] of (z.bridges||[]).entries()){
    const dx=(ex-x)/U,dz=(ey-y)/(U*S),len=Math.hypot(dx,dz)
    const steps=Math.max(2,Math.ceil(len/.65)),angle=-Math.atan2(dz,dx)

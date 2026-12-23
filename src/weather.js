@@ -732,7 +732,7 @@ export class Details {
    g.restore()
    }
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel?' · 随行':u.duel&&!u.foe?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
   }
  }
 }

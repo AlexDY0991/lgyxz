@@ -12,6 +12,7 @@ import {randomUUID} from 'node:crypto'
 import {networkInterfaces} from 'node:os'
 import {WebSocketServer,WebSocket} from 'ws'
 import {Game,frameDt} from './src/game.js'
+import trio from './src/trio.js'
 import {createProfile} from './src/loot.js'
 import {playable,successor,PROTOCOL} from './src/core.js'
 import {Records,digest} from './src/records.js'
@@ -238,7 +239,7 @@ export async function startHost(opts={}){
  // One shared world. Characters belong to an account (owner = digest of its
  // key); each account plays one character at a time.
  const clears=new Map() // run id -> clear waiting to be written
- const world=new Game({online:true,tag:randomUUID(),onError:(e,z)=>reportError(e,'地图 '+z.z.id),paid:(p,run,result)=>{
+ const world=new Game({online:true,trio,tag:randomUUID(),onError:(e,z)=>reportError(e,'地图 '+z.z.id),paid:(p,run,result)=>{
   const m=members.get(p.tag)
   if(m)m.receipts.push({run:run.id,result})
   if(result.seconds>0){

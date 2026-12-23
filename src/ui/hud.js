@@ -1,6 +1,6 @@
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './quests.js'
-import {versusBar,waitingPill} from './versus.js'
+import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -321,11 +321,13 @@ export class HUD extends Atlas {
   if(!f||!p||this.hidden)return
   if(this.app.pad)return mobileHUD(this,f)
   if(f.duel){
-   versusBar(this,f);this.bar(f,p)
+   versusBar(this,f)
+   if(f.duel.trio&&f.duel.phase==='over')return
+   this.bar(f,p)
    if(this.app.settings.map)this.minimap(f,this.W-108,111,73)
    return
   }
-  this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,f.queue===undefined?20:62)
+  this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20)
   const w=this.W,h=this.H,g=this.g
   if(f.me.dead||f.locked){
    const offline=f.locked,solo=!zones[f.zone].party

@@ -17,7 +17,7 @@ const slimDesign={name:'slim-design',setup(b){
 const browser={...cfg,plugins:[slimDesign],entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
 // WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script
 // so the version check cannot race ES module execution in older shells.
-// The 3D view, the story films and the gem page arrive when first needed.
+// The 3D view, the story films, the gem page and the arena arrive when first needed.
 const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')
 const template=fs.readFileSync('index.html','utf8').replace('</body>',()=>'<template id="font-licenses">'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
 
@@ -52,11 +52,11 @@ const all=Object.entries(manifest),spell=spellOut(all.filter(([k])=>!filmOnly(k)
 const same={CHIME_FILES:null};new Function('globalThis',spell+filmSpell)(same)
 if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CHIME_FILES[k]!==to))throw new Error('资源地址表展开后不一致')
 const parts={}
-for(const name of ['terrain','showreel','ui/jewels'])parts[path.basename(name)]=(await build({...browser,entryPoints:['src/'+name+'.js'],banner:name==='showreel'?{js:filmSpell}:{},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
+for(const name of ['terrain','showreel','ui/jewels','ui/colosseum'])parts[path.basename(name)]=(await build({...browser,entryPoints:['src/'+name+'.js'],banner:name==='showreel'?{js:filmSpell}:{},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
 const client=await build({...browser,format:'iife',plugins:[slimDesign,{
  name:'lazy-parts',
  setup(b){
-  b.onResolve({filter:/^\.\/(terrain|showreel|jewels)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
+  b.onResolve({filter:/^\.\/(terrain|showreel|jewels|colosseum)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
  }
 }]})
 const script=spell+'\n'+client.outputFiles[0].text

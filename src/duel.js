@@ -1,12 +1,15 @@
 /** Heroes against heroes. A spar happens where the two stand in the port,
  * with everything they own; an arena match happens on its own map, on equal
  * terms and without potions. Combat asks foes(p) and friends(p), so nobody
- * outside a duel can hurt, heal or shield the two inside it, nor they them. */
+ * outside a duel can hurt, heal or shield the two inside it, nor they them.
+ * A duel has two sides (d.sides, p.side): one hero each here, three each in
+ * src/trio.js, which joins in where it is needed (the server, the arena page). */
 import {dst,dir,step,U} from './core.js'
 import {rest,player,live} from './combat.js'
 import {createProfile,tally} from './loot.js'
 import {playable,heroes,manner} from './core.js'
 import {TUNE} from './tune.js'
+import {TRIO_OPEN} from './arena.js'
 
 export const PORT=8,ARENA=30
 export const COUNT=3,LIMIT=150,RANGE=300,ASK=30
@@ -15,7 +18,9 @@ const other=(d,p)=>d.a===p?d.b:d.a
 const named=p=>p.alias||p.data.name||p.name
 
 export class Duels{
- constructor(world){this.world=world;this.list=new Set();this.queue=[]}
+ constructor(world,trio){this.world=world;this.list=new Set();this.queue=[];if(trio)this.join(trio)}
+ /** Bring in three against three (src/trio.js). It borrows what this file has. */
+ join(make){this.trio??=make(this,{dst,dir,step,U,live,rest,player,createProfile,tally,playable,heroes,named,habit,COUNT,ASK})}
  say(p,text){this.world.tell(p,text,'g13')}
  /** Why this hero cannot start a duel now, or ''. */
  busy(p,kind){
@@ -30,6 +35,7 @@ export class Duels{
  }
  op(p,c){
   const w=this.world,id=Number(c.id),now=w.time,kind=c.kind==='arena'?'arena':'spar'
+  if(c.kind==='trio'||p.duel?.trio)return TRIO_OPEN||w.preview?this.trio?.op(p,c):undefined
   switch(c.act){
   case 'ask':{
    const q=w.people.get(id)
@@ -59,6 +65,7 @@ export class Duels{
   case 'queue':{
    if(this.queue.some(v=>v.p===p))return
    const mine=this.busy(p,'arena');if(mine)return this.say(p,mine)
+   this.trio?.drop(p)
    this.queue.push({p,at:now});return
   }
   case 'unqueue':this.queue=this.queue.filter(v=>v.p!==p);return
@@ -72,10 +79,10 @@ export class Duels{
   }
  }
  pair(kind,g,a,b){
-  const d={id:this.world.alloc(),kind,scene:g,a,b,from:g.t,start:g.t+COUNT,end:g.t+COUNT+LIMIT,phase:'ready',dealt:new Map([[a,0],[b,0]]),
+  const d={id:this.world.alloc(),kind,scene:g,a,b,sides:[[a],[b]],heat:[60,60],from:g.t,start:g.t+COUNT,end:g.t+COUNT+LIMIT,phase:'ready',
    at:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
   for(const p of [a,b]){
-   p.duel=d;p.duelAsks=[];this.fresh(p,g)
+   p.duel=d;p.side=p===a?0:1;p.duelAsks=[];this.fresh(p,g)
    p.a=dir(p,other(d,p));p.lock=0;p.target=0;p.engaged=0
   }
   this.queue=this.queue.filter(v=>v.p!==a&&v.p!==b)
@@ -92,24 +99,29 @@ export class Duels{
   const d=this.pair('spar',a.scene,a,b)
   a.scene.fx('ward',d.at,{c:'#ffe4a2',r:30})
  }
- enter(a,b){
+ /** Take these heroes from wherever they are to a ground of their own. */
+ ground(id,all){
   const w=this.world
-  for(const p of [a,b]){
+  for(const p of all){
    if(!p.scene)continue
    w.savePosition(p);p.home={zone:p.scene.z.id,x:p.x,y:p.y};w.detach(p)
   }
-  const g=w.scene(ARENA,{id:w.tag+'-duel-'+w.alloc(),origin:ARENA,size:2,arena:true,training:false,high:false,paid:false,elapsed:0})
+  return w.scene(id,{id:w.tag+'-duel-'+w.alloc(),origin:id,size:all.length,arena:true,training:false,high:false,paid:false,elapsed:0})
+ }
+ enter(a,b){
+  const g=this.ground(ARENA,[a,b])
   for(const [i,p] of [a,b].entries()){
    p.even=true;g.enter(p,{x:corners[i][0],y:corners[i][1]})
   }
   this.pair('arena',g,a,b)
  }
  /** Late in a match blows land harder and healing fades: no endless fights. */
- fury(d){return Math.max(0,d.scene.t-d.start-60)/60}
+ fury(d){return Math.max(0,d.scene.t-d.start-d.heat[0])/d.heat[1]}
  edge(p){return p.duel?1+.5*this.fury(p.duel):1}
  fade(p){return p.duel?Math.max(.1,1-.6*this.fury(p.duel)):1}
  fell(p){
   const d=p.duel
+  if(d.trio)return this.trio.fell(p)
   p.hp=1
   if(d.phase!=='over')this.finish(d,other(d,p),'')
  }
@@ -136,9 +148,9 @@ export class Duels{
  close(d){
   this.list.delete(d)
   const w=this.world
-  for(const p of [d.a,d.b]){
+  for(const p of d.sides.flat()){
    if(p.duel!==d)continue
-   p.duel=null;p.even=false
+   p.duel=null;p.even=false;p.sum=null
    if(p.bot)continue
    if(!w.people.has(p.id)||!p.scene)continue
    if(d.kind==='arena'&&p.scene===d.scene){
@@ -148,7 +160,9 @@ export class Duels{
  }
  tick(){
   const w=this.world
+  this.trio?.tick()
   for(const d of [...this.list]){
+   if(d.trio)continue
    const g=d.scene,t=g.t
    const lost=[d.a,d.b].find(p=>p.scene!==g||p.disconnected&&w.time>p.expires-50)
    if(d.phase==='over'){if(t>=d.over||lost)this.close(d);continue}
@@ -179,7 +193,8 @@ export class Duels{
   if(p.duelAsks.length)out.duelAsks=p.duelAsks.map(v=>({from:v.from,name:v.name,kind:v.kind,lv:v.lv,hero:v.hero,left:Math.ceil(ASK-(now-v.at))}))
   const q=this.queue.find(v=>v.p===p)
   if(q)out.queue=Math.floor(now-q.at)
-  if(d){
+  this.trio?.view(p,out)
+  if(d&&!d.trio){
    const o=other(d,p)
    out.duel={kind:d.kind,phase:d.phase,start:d.start,end:d.end,over:d.over||0,winner:d.winner||0,x:d.at.x,y:d.at.y,r:RANGE,
     foe:{id:o.id,name:o.bot?o.name:named(o),hero:o.hero,lv:o.stat.lv,hp:Math.ceil(o.hp),mhp:o.mhp,shield:Math.round(o.shield||0),away:o.disconnected}}
@@ -188,7 +203,9 @@ export class Duels{
  }
  /** The sparring partner: keeps its distance, strafes and uses its skills. */
  think(p){
-  const d=p.duel,g=p.scene,q=other(d,p),t=g.t
+  const d=p.duel
+  if(d.trio)return this.trio.think(p)
+  const g=p.scene,q=other(d,p),t=g.t
   p.input={}
   if(d.phase!=='fight'||!live(q))return
   const gap=dst(p,q),far=p.stat.reach>=6,reach=p.stat.reach*U
@@ -206,7 +223,7 @@ export class Duels{
   if(p.roll>0&&(q.busy>t&&g.rng()<.3||far&&gap<50&&g.rng()<.3)){g.dodge(p,step(p,on+p.swing*1.6,60));return}
   const low=p.hp/p.mhp
   for(const i of [3,0,1,2]){
-   const key=p.book[i],use=habits[key]||habits[key.replace(/^H\d\d/,'H'+String(manner(p.hero)).padStart(2,'0'))]||[8]
+   const key=p.book[i],use=habit(p,key)
    if(p.cool[key]>t||g.rng()<.12)continue
    if(use==='mend'&&low>.75||use==='guard'&&(low>.95||gap>170)||Array.isArray(use)&&gap>use[0]*U)continue
    g.cast(p,i,use==='mend'||use==='guard'?{x:p.x,y:p.y,manual:true}:{x:q.x,y:q.y,manual:true})
@@ -219,3 +236,4 @@ const habits={H01Q:[3.2],H01W:'guard',H01E:[6],H01R:[4],H02Q:[9],H02W:[8],H02E:[
  H04Q:[9],H04W:'mend',H04E:'guard',H04R:[9],H07Q:[9],H07W:'guard',H07E:[4.6],H07R:[5.6],H08Q:[9],H08W:[9],H08E:'guard',H08R:[8],
  H09Q:[10],H09W:[9],H09E:[4],H09R:[9],H10Q:[8],H10W:'guard',H10E:[8],H10R:[5.6],H11Q:[4],H11W:'guard',H11E:[2.8],H11R:[3.3],
  H12Q:[3.4],H12W:[2.8],H12E:[4.5],H12R:[4.7],H13Q:[9],H13W:[9],H13E:'mend',H13R:[9]}
+const habit=(p,key)=>habits[key]||habits[key.replace(/^H\d\d/,'H'+String(manner(p.hero)).padStart(2,'0'))]||[8]

@@ -5,7 +5,7 @@ import {clamp,skills,dst,U} from '../core.js'
 import {zones} from '../world.js'
 import {arc,dot,line,glowAt,shade} from '../ink.js'
 import {drawCard,banner} from './people.js'
-import {versusBar,waitingPill} from './versus.js'
+import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './quests.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
 
@@ -48,6 +48,10 @@ export function mobileHUD(v,f){
   if(q.shield)v.rect(x,y+14,len*Math.min(1,q.shield/q.mhp),4,'#8cdafa')
  }
  const duel=versusBar(v,f),now=reminders(v),shut=[]
+ if(duel&&f.duel.trio){
+  if(f.duel.phase==='over')return
+  shut.push([w/2-400,0,800,130])
+ }
  if(!duel){
  v.rect(l,20,380,89,horiz(g,l,380,'#0b0e11ef','#0b0e11b0','#0b0e1100'))
  roundIcon(v,'face'+p.model,l+42,65,41,gold)
@@ -92,7 +96,7 @@ export function mobileHUD(v,f){
  if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show('party'),true)
  if(!duel)banner(v,f,f.boss||f.prep?214:128)
  waitingPill(v,f,w/2,f.boss?300:f.prep?214:28)
- {const from=l+400,to=r-216-(a.online?4:3)*82-46;surgePill(v,f,(from+to)/2,(f.prep?214:28)+(f.queue===undefined?0:66),Math.min(350,to-from))}
+ {const from=l+400,to=r-216-(a.online?4:3)*82-46;surgePill(v,f,(from+to)/2,(f.prep?214:28)+(waits(f)?66:0),Math.min(350,to-from))}
  if(a.online){
   const cx=l+356,cy=h-150
   v.action('touch-chat','聊天',cx-46,cy-46,92,92,()=>a.openChat())
@@ -103,6 +107,7 @@ export function mobileHUD(v,f){
  shut.push([0,0,l+390,205],[r-600,0,900,112],[r-190,0,400,240])
  if(a.engine)a.engine.detail.shut=shut.map(q=>q.map(n=>n*v.scale))
  if(p.dead||f.locked){
+  if(duel)return
   v.rect(0,0,w,h,'#0a08096a')
   if(p.dead)button('revive','复苏',w/2-130,h/2+50,260,74,()=>a.send({op:'use'}),true)
   else v.center('等待队友重连',w/2,h/2,32,ivory)

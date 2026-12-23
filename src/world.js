@@ -407,4 +407,8 @@ export const exploreIds=z=>[...(z.sites||[]).map(s=>'site:'+s.id),...(z.points||
  * open. No road leads here; src/duel.js brings the two heroes in and out. */
 zones[30]={...zones[7],id:30,art:7,name:'黑日斗场',place:'竞技场',subtitle:'一对一  ·  属性平衡  ·  不能喝药',arena:true,party:false,index:0,next:undefined,
  spawn:[318,318],floors:[[240,305,327,212,436,234,528,254,588,276,636,306,584,430,470,412,292,350]],ways:[],holes:[],points:[],packs:[],center:undefined}
+/** Three against three: the yard of the broken banners, wide enough for six,
+ * with two old pillars to dodge behind. src/trio.js uses it. */
+zones[31]={...zones[30],id:31,art:19,mood:'sun',name:'断旗校场',subtitle:'三对三  ·  三局两胜  ·  属性平衡',water:[],dim:undefined,
+ spawn:[430,300],floors:zones[19].floors,fire:zones[19].fire,pillars:[[430,206],[430,396]],holes:[[430,206,15,11],[430,396,15,11]]}
 export const explored=(z,d)=>{const ids=exploreIds(z);return {got:ids.filter(i=>d.seen?.includes(i)).length,all:ids.length}}
