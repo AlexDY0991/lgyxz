@@ -19,6 +19,7 @@
     "test:demo": "node qa/demo.mjs",
     "test:touch": "node qa/touch.mjs",
     "ios:package": "bash ios/package.sh",
+    "ios:kit": "node build.mjs && python3 ios/kit.py",
     "test:handheld": "node qa/handheld.mjs",
     "test:people": "node qa/people.mjs",
     "test:panels":"node qa/panels.mjs && node qa/pages.mjs",

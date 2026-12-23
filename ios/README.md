@@ -14,6 +14,10 @@
 
 选择 Longge 和目标 iPhone，按 ⌘R 安装启动。共享方案默认直接启动，避免调试器连接时卡在系统加载阶段。需要 Swift 断点时，进入 Product → Scheme → Edit Scheme → Run → Info，勾选 Debug executable。若旧调试停在 dyld，先用 ⌘. 停止，再从手机桌面打开游戏。无需删除 App。
 
+## 发给别人在 Xcode 里打开的工程包
+
+`npm run ios:kit` 生成 `build/Longge-iOS-版本-构建号.zip`。游戏内容已经在包里，打开的人不需要 Node。解压后选好自己的团队，就能装到手机或归档上传 TestFlight，步骤见 `ios/上传步骤.txt`，包里也有一份。这一步在 Linux 上也能运行。
+
 ## 生成测试包
 
 在装有 Xcode 的 Mac 上，使用 Node.js 22.13 或更高版本。先在 Xcode 里登录 Apple 开发者账号，确认目标 iPhone 已登记，签名证书与描述文件可用。
