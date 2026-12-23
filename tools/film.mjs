@@ -2,23 +2,24 @@
  *   node tools/film.mjs stills out.jpg 1,4,8.5     a contact sheet
  *   node tools/film.mjs sound out.pcm             44.1 kHz stereo, 16 bit
  *   node tools/film.mjs video out.mp4 [fps]        the whole film with sound (needs ffmpeg)
+ * A last word names the film: prologue (default), ebb, watch, keeper or dawn.
  */
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os'
 import {spawnSync} from 'node:child_process'
 import {chromium} from 'playwright';import sharp from 'sharp';import {build} from 'esbuild'
-const root=path.resolve(import.meta.dirname,'..'),[,,mode='stills',out='film.jpg',arg='']=process.argv
+const root=path.resolve(import.meta.dirname,'..'),[,,mode='stills',out='film.jpg',arg='',name='prologue']=process.argv
 const code=(await build({stdin:{resolveDir:root+'/src',contents:`
-import {Film} from './film.js';import {prologue} from './films/prologue.js';import {studio} from './films/score.js'
-let film
+import {Film} from './film.js';import * as reels from './showreel.js';import {studio} from './films/score.js'
+let film;const reel=reels['${name}']
 const still=src=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src})
 const frames=async key=>{const n=clips[key];if(!n)return null;const cache=new Map();return {at(t){const i=Math.max(0,Math.min(n-1,Math.floor(t*24)));return cache.get(i)},async ready(t){const i=Math.max(0,Math.min(n-1,Math.floor(t*24)));if(!cache.has(i)){if(cache.size>4)cache.clear();cache.set(i,await still('/clip/'+key+'/'+i+'.jpg'))}}}}
-window.length=prologue.length
-window.open_=async(w,h)=>{film=new Film(document.body,{...prologue,capture:true,sharp:1,frames},w,h,1);await film.load()}
-window.frame=async(t,q=.9)=>{for(const s of prologue.shots)if(s.clip&&t>=s.at&&t<=s.at+s.len)await film.clips.get(s.clip)?.ready((s.from||0)+t-s.at);film.draw(t);const c=document.createElement('canvas');c.width=film.W;c.height=film.H;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,film.W,film.H);g.drawImage(film.over,0,0);return c.toDataURL('image/jpeg',q)}
+window.length=reel.length
+window.open_=async(w,h)=>{film=new Film(document.body,{...reel,capture:true,sharp:1,frames},w,h,1);await film.load()}
+window.frame=async(t,q=.9)=>{for(const s of reel.shots)if(s.clip&&t>=s.at&&t<=s.at+s.len)await film.clips.get(s.clip)?.ready((s.from||0)+t-s.at);film.draw(t);const c=document.createElement('canvas');c.width=film.W;c.height=film.H;const g=c.getContext('2d');g.drawImage(film.canvas,0,0,film.W,film.H);g.drawImage(film.over,0,0);return c.toDataURL('image/jpeg',q)}
 window.sound=async()=>{
- const c=new OfflineAudioContext(2,Math.ceil(prologue.length*44100),44100),music=await c.decodeAudioData(await (await fetch('/public/audio/'+prologue.music+'.mp3')).arrayBuffer())
- const scene=Object.keys(clips).length&&await c.decodeAudioData(await (await fetch('/public/audio/'+prologue.scene+'.mp3')).arrayBuffer())
- prologue.score(studio(c,c.destination),0,{music,scene});const b=await c.startRendering(),n=b.length,a=new Int16Array(n*2);let top=0
+ const c=new OfflineAudioContext(2,Math.ceil(reel.length*44100),44100),load=async k=>k&&c.decodeAudioData(await (await fetch('/public/audio/'+k+'.mp3')).arrayBuffer()),music=await load(reel.music)
+ const scene=reel.shots.some(s=>clips[s.clip])&&await load(reel.scene)
+ reel.score(studio(c,c.destination),0,{music,scene});const b=await c.startRendering(),n=b.length,a=new Int16Array(n*2);let top=0
  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++){top=Math.max(top,Math.abs(d[i]));a[i*2+ch]=Math.max(-1,Math.min(1,d[i]*.9))*32767}}
  const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return [btoa(s),top]}
 window.ready=true`},bundle:true,format:'esm',write:false})).outputFiles[0].text
@@ -44,7 +45,7 @@ const open=async(w,h)=>{
 const bytes=s=>Buffer.from(s.split(',')[1],'base64')
 try{
  if(mode==='stills'){
-  const list=arg.split(',').map(Number),cols=Math.min(3,list.length),w=640,h=295,p=await open(w,h),cells=[]
+  const list=arg.split(',').map(Number),cols=Math.min(list.length>4?3:2,list.length),w=list.length>4?640:960,h=Math.round(w*.461),p=await open(w,h),cells=[]
   for(const t of list)cells.push(bytes(await p.evaluate(t=>frame(t),t)))
   await sharp({create:{width:w*cols,height:h*Math.ceil(cells.length/cols),channels:3,background:'#000'}}).composite(cells.map((input,i)=>({input,left:i%cols*w,top:Math.floor(i/cols)*h}))).jpeg({quality:88}).toFile(out)
  }else if(mode==='sound'){

@@ -3,3 +3,4 @@
 export {screen} from './cinema.js'
 export {fetchAhead} from './film.js'
 export {prologue} from './films/prologue.js'
+export {ebb,watch,keeper,dawn} from './films/isles.js'

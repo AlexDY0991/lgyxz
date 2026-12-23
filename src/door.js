@@ -147,20 +147,23 @@ export class Door {
  fresh(row){return this.net&&!this.shown&&!this.vault.get('prologue')&&row.lv===1&&this.roster?.length===1}
  /** Shows the prologue over the current screen. Call it straight from a tap,
   * or the phone will not let it sound. */
- async prologue(){
+ async prologue(name='prologue'){
   if(this.watching)return
   this.watching=true;let ctx=null
-  const sound=this.settings.sound
-  if(sound)try{ctx=new AudioContext();ctx.resume().catch(()=>{})}catch{}
-  this.bells.enable(false)
+  const sound=this.settings.sound,first=name==='prologue',lent=!first&&this.bells.ctx
+  if(sound)try{ctx=lent||new AudioContext()}catch{}
+  this.bells.enable(false);ctx?.resume().catch(()=>{})
   try{
-   const {screen,prologue}=await import('./showreel.js')
-   this.film=await screen(prologue,{sound,ctx,auto:true})
+   const reels=await import('./showreel.js')
+   this.film=await reels.screen(reels[name],{sound,ctx,lent,auto:true})
   }catch(e){console.warn('film',e);this.film='failed'}
   // Shown is shown, skipped or not; a film that never loaded gets another go.
-  if(this.film!=='failed'){this.shown=true;this.vault.put('prologue',1)}
+  if(this.film!=='failed'){if(first)this.shown=true;(this.told||={})[name]=1;if(!this.scout)this.vault.put(name,1)}
   this.watching=false;this.bells.enable(this.settings.sound)
  }
+ /** A film of the islands, once on this phone. No tap leads to it, so it plays
+  * through the sound the game already has. */
+ async tale(name){if(name&&!this.demo&&!this.told?.[name]&&!this.vault.get(name))await this.prologue(name)}
  removeHero(row){
   if(!row)return
   this.dialog('删除角色','<p>删除后「'+row.name+'」的等级、背包与装备都会消失，无法恢复。仓库里的东西会保留。</p><label>输入角色名确认<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false"></label>',()=>{

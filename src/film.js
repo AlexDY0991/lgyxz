@@ -18,7 +18,7 @@ uniform vec4 patch_;            // where the bare wall lies in the painting
 uniform vec2 res,cen,mid,off,shockAt,light,face;
 uniform vec4 box,fog;            // box: left, right, slant, feather (screen widths)
 uniform vec3 lift,gain;
-uniform float wide,ratio,dolly,t,fire,water,sway,swing,bloom,rays,shock,force,expo,sat,alpha,roll,blur,eye;
+uniform float wide,ratio,dolly,t,fire,water,sway,swing,bloom,rays,shock,force,expo,sat,alpha,roll,blur,eye,tide,shore;
 uniform vec2 sun,eyeAt;
 out vec4 o;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -66,7 +66,7 @@ void main(){
  if(swing!=0.)for(int i=0;i<3;i++){vec4 b=bell(i,base);c=mix(c,b.rgb,b.a);z=mix(z,1.,b.a);front=max(front,b.a);}
  float lum=dot(c,vec3(.3,.59,.11));
  if(water>0.){
-  float m=water*smoothstep(.0,.13,c.b-c.r)*smoothstep(.16,.4,lum);
+  float m=water*smoothstep(.0,.13,c.b-c.r)*smoothstep(.16,.4,lum)*(1.-smoothstep(shore,shore+.1,z));
   vec2 w=vec2(n(v*vec2(70.,150.)+vec2(t*.9,t*.4)),n(v*vec2(80.,160.)-vec2(t*.7,-t*.5)))-.5;
   c=mix(c,textureLod(art,v+w*.0055,blur).rgb*(1.+.55*w.x),m);
   c+=m*pow(n(v*vec2(190.,420.)+t*vec2(1.2,.6)),9.)*1.6;
@@ -77,6 +77,15 @@ void main(){
   vec2 w=vec2(n(v*46.+vec2(0.,t*1.3)),n(v*52.+vec2(4.,t*1.7)))-.5;
   c=mix(c,textureLod(art,v+w*.006,blur).rgb,hot*.8);
   c*=1.+fire*hot*(.25+1.1*n(v*9.+vec2(t*.7,-t*2.1)));
+ }
+ if(tide>0.){
+  // A flood comes down the slope from the far corner. It takes whatever the
+  // lamps have warmed: the street turns to water and the windows go out.
+  float e=tide-(v.x+v.y)*.5-(n(v*vec2(11.,15.))-.5)*.16,m=smoothstep(0.,.035,e),warm=smoothstep(.015,.10,c.r-c.b);
+  vec2 w=vec2(n(v*vec2(60.,120.)+vec2(t*.8,t*.3)),n(v*vec2(70.,140.)-vec2(t*.5,t*.6)))-.5;
+  vec3 sea=vec3(.025,.085,.13)+vec3(.35,.62,.78)*lum*.42+vec3(.5,.75,.9)*pow(n(v*vec2(150.,340.)+w*3.+t*.7),7.)*.8;
+  c=mix(c,sea,m*warm);c*=mix(1.,.8,m);
+  c+=vec3(.55,.75,.9)*smoothstep(.035,0.,abs(e-.012))*(.25+.75*warm)*smoothstep(.35,.75,n(v*vec2(120.,190.)+t*.6))*.8;
  }
  vec3 b=hole?max(textureLod(wall,w0,3.5).rgb-.42,0.)+max(textureLod(wall,w0,5.2).rgb-.38,0.)*1.3:max(textureLod(art,v,3.5).rgb-.42,0.)+max(textureLod(art,v,5.2).rgb-.38,0.)*1.3;
  b*=1.-front*.75;
@@ -112,7 +121,7 @@ const ZERO=[0,0],smooth=k=>k*k*(3-2*k),mix=(a,b,k)=>Array.isArray(a)?a.map((v,i)
 export const sweep=(from,to)=>({from,to})
 const at=(v,k,t)=>typeof v==='function'?v(t):v&&v.from!==undefined?mix(v.from,v.to,k):v
 const DEFAULT={cam:[.5,.5,1],off:ZERO,mid:[.5,.5],dolly:0,fire:0,water:0,sway:0,swing:0,bloom:.5,rays:0,light:[.5,0],
- fog:[0,0,0,0],lift:[0,0,0],gain:[1,1,1],expo:1,sat:1,roll:0,blur:0,eye:0,eyeAt:ZERO,sun:ZERO,face:[.5,.25],box:[0,0,0,.001]}
+ fog:[0,0,0,0],lift:[0,0,0],gain:[1,1,1],expo:1,sat:1,roll:0,blur:0,eye:0,tide:0,shore:1,eyeAt:ZERO,sun:ZERO,face:[.5,.25],box:[0,0,0,.001]}
 
 const picture=src=>new Promise((yes,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>yes(i);i.onerror=()=>no(Error(src));i.src=src})
 
@@ -167,6 +176,7 @@ export class Film{
   const all=[...new Set(this.reel.shots.flatMap(s=>(s.panels||[s]).map(p=>p.art).filter(Boolean)))];let done=0
   const moving=this.reel.shots.filter(s=>s.clip),step=()=>progress?.(++done/(all.length+moving.length))
   const plate=this.reel.shots.find(s=>s.wall)?.wall;if(plate)this.wall=this.upload(await picture(link(plate)),true)
+  this.cast=new Map(await Promise.all((this.reel.cast||[]).map(async k=>[k,await picture(link(k))])))
   await document.fonts?.load('600 40px LonggeSerif','第').catch(()=>{})
   // Moving shots are short videos; if one will not load, its painting plays.
   this.clips=new Map()
@@ -190,13 +200,16 @@ export class Film{
  }
  /** One painting, at k of its shot. */
  paint(p,k,t,alpha,shake){
-  const gl=this.gl,tex=this.tex.get(p.art);if(!tex||alpha<=0)return
+  const gl=this.gl,tex=this.tex.get(p.art);if(!tex)return
   const get=n=>at(p[n]??DEFAULT[n],k,t),[x,y,w]=get('cam'),W=this.canvas.width,H=this.canvas.height
   // Never look past the edge of a painting.
   const mid=get('mid'),hw=w/2,hh=w*tex.ratio*H/W/2,full=mid[0]===.5&&!p.free
-  this.set('cen',[(full?clamp(x,hw,1-hw):x)+shake[0]*w,(full?clamp(y,Math.min(.5,hh),Math.max(.5,1-hh)):p.crown?Math.max(y,hh*.93):y)+shake[1]*w])
+  const cen=[(full?clamp(x,hw,1-hw):x)+shake[0]*w,(full?clamp(y,Math.min(.5,hh),Math.max(.5,1-hh)):p.crown?Math.max(y,hh*.93):y)+shake[1]*w]
+  // Kept even while still black: whatever is drawn on top asks for it.
+  this.lens={cen,w,mid,ratio:tex.ratio,off:get('off'),dolly:get('dolly')};if(alpha<=0)return
+  this.set('cen',cen)
   this.set('wide',w);this.set('ratio',tex.ratio);this.set('mid',mid);this.set('res',[W,H]);this.set('t',t+(p.phase||0));this.set('alpha',alpha)
-  for(const n of ['off','dolly','fire','water','sway','swing','bloom','rays','light','fog','lift','gain','expo','sat','roll','blur','eye','eyeAt','sun','face','box'])this.set(n,get(n))
+  for(const n of ['off','dolly','fire','water','sway','swing','bloom','rays','light','fog','lift','gain','expo','sat','roll','blur','eye','tide','shore','eyeAt','sun','face','box'])this.set(n,get(n))
   const s=p.shock&&t-p.shock.at
   this.set('force',s>0&&s<1.8?p.shock.power*(1-s/1.8):0);this.set('shock',s>0?out(s/1.8)*.95:0);this.set('shockAt',p.shock?.from||[.5,.5])
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex.art);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex.deep)
@@ -205,6 +218,12 @@ export class Film{
   const b=get('box'),cut=b[1]>b[0],lean=Math.abs(b[2])/2+.002
   if(cut){const l=Math.max(0,Math.floor((b[0]-lean)*W)),r=Math.min(W,Math.ceil((b[1]+lean)*W));if(r<=l)return;gl.enable(gl.SCISSOR_TEST);gl.scissor(l,0,r-l,H)}
   gl.drawArrays(gl.TRIANGLES,0,3);if(cut)gl.disable(gl.SCISSOR_TEST)
+ }
+ /** Where a point of the painting just drawn is on the screen, and how many
+  * pixels one painting is wide there; d is how near it stands, 0 to 1. */
+ place(u,v,d=.5){
+  const {cen,w,mid,ratio,off,dolly}=this.lens,m=1+dolly*(d-.45),{W,H}=this
+  return [(((u+off[0]*(d-.45)-cen[0])*m)/w+mid[0])*W,(((v+off[1]*(d-.45)-cen[1])*m)/(w*ratio)*W/H+mid[1])*H,W/w*m]
  }
  /** Draws second t of the film. Any t, in any order. */
  draw(t){
@@ -269,6 +288,8 @@ export function caption(g,c,u,W,H){
   }
   x+=w[i]+gap
  }
+ // Who says it, small, over the line.
+ if(c.by){g.globalAlpha=smooth(px(u/.5))*end*.9;g.font='600 '+size*.56+'px '+textFace;g.textAlign='center';g.fillStyle='#e6c88e';g.shadowColor='#000';g.shadowBlur=size*.3;g.fillText(c.by,W*(c.x??.5),y-size*1.12)}
  g.restore()
 }
 

@@ -184,11 +184,16 @@ export class Client extends Wire {
   }
   if(f.me.dead&&u.panel&&!this.online&&u.panel!=='confirm')u.close()
   if(f.prep&&!last?.prep)this.cue('ping')
+  // The last film waits for the dice, or for whoever leaves before them.
+  if(f.clear&&f.zone===47&&!scene&&!last.clear)this.coda=performance.now()+2400
+  if(this.coda&&performance.now()>this.coda&&!f.rolls?.length&&!this.loading){this.coda=0;this.tale('dawn')}
  }
  async swap(f){
   const key=++this.revision
   this.loading=true;this.winAt=0;this.ec=0;this.queue=[];this.wantedZone=zones[f.zone]
   this.ui.present('loading');this.ui.notes=[]
+  const film=this.coda?'dawn':{40:'ebb',43:'watch',47:'keeper'}[f.zone];this.coda=0
+  await this.tale(film);if(key!==this.revision)return
   // These are stage weights, not a timer. Ignore callbacks from a zone
   // that was replaced by a teleport or disconnect.
   const progress=value=>{
@@ -325,11 +330,12 @@ if(xmas)forceWinter(!xmas[1])
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
- // ?film opens the prologue at once, for a look without a new account.
- if(/[?&]film\b/.test(location.search)){
-  const {screen,prologue}=await import('./showreel.js')
+ // ?film (or ?film=ebb and so on) opens a film at once, for a look.
+ const film=location.search.match(/[?&]film\b=?(\w*)/)
+ if(film){
+  const reels=await import('./showreel.js')
   const loud=game.settings.sound;game.bells.enable(false)
-  screen(prologue,{sound:loud}).then(how=>{game.film=how;game.bells.enable(game.settings.sound)})
+  reels.screen(reels[film[1]||'prologue'],{sound:loud}).then(how=>{game.film=how;game.bells.enable(game.settings.sound)})
  }
  return game
 }

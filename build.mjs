@@ -18,14 +18,6 @@ const browser={...cfg,plugins:[slimDesign],entryPoints:['src/main.js'],platform:
 // WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script
 // so the version check cannot race ES module execution in older shells.
 // The 3D view and the story films arrive when first needed.
-const parts={}
-for(const name of ['terrain','showreel'])parts[name]=(await build({...browser,entryPoints:['src/'+name+'.js'],format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
-const client=await build({...browser,format:'iife',plugins:[slimDesign,{
- name:'lazy-parts',
- setup(b){
-  b.onResolve({filter:/^\.\/(terrain|showreel)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
- }
-}]})
 const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')
 const template=fs.readFileSync('index.html','utf8').replace('</body>',()=>'<template id="font-licenses">'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
 
@@ -43,16 +35,30 @@ for(const prefix of ['','sprites/']){
 for(const file of list('film','.mp4'))manifest['video:'+path.parse(file).name]=url('film/'+file)
 for(const file of models)manifest['model:'+path.parse(file).name]=url('models/'+file)
 const web=template.replace(/\/public\/(fonts\/(?:cinzel|serif)\.woff2)/g,(_,file)=>url(file))
+// What only the films need travels with the films (part showreel), not with
+// the first screen.
+const filmOnly=k=>/^(deep|film|video:|audio:film)/.test(k)
 // Written once per file as "name hash", by folder, and spelled out again when
 // the page starts: the full table costs a slow phone two kilobytes more.
-const table={}
-for(const [key,to] of Object.entries(manifest)){
- const [,dir,name,ext,hash]=to.match(/^\/public\/(.*?)([^/]+)(\.\w+)\?v=(\w+)$/),kind=[key.slice(0,key.length-name.length),dir,ext].join()
- table[kind]=(table[kind]?table[kind]+' ':'')+name+' '+hash
+const spellOut=(entries,start)=>{
+ const table={}
+ for(const [key,to] of entries){
+  const [,dir,name,ext,hash]=to.match(/^\/public\/(.*?)([^/]+)(\.\w+)\?v=(\w+)$/),kind=[key.slice(0,key.length-name.length),dir,ext].join()
+  table[kind]=(table[kind]?table[kind]+' ':'')+name+' '+hash
+ }
+ return '((t,f)=>{for(const k in t){const [p,d,e]=k.split(","),a=t[k].split(" ");for(let i=0;i<a.length;i+=2)f[p+a[i]]="/public/"+d+a[i]+e+"?v="+a[i+1]}})('+JSON.stringify(table)+','+start+');'
 }
-const spell='((t,f)=>{for(const k in t){const [p,d,e]=k.split(","),a=t[k].split(" ");for(let i=0;i<a.length;i+=2)f[p+a[i]]="/public/"+d+a[i]+e+"?v="+a[i+1]}})('+JSON.stringify(table)+',globalThis.CHIME_FILES={});'
-const same={CHIME_FILES:null};new Function('globalThis',spell)(same)
-if(JSON.stringify(same.CHIME_FILES)!==JSON.stringify(manifest))throw new Error('资源地址表展开后不一致')
+const all=Object.entries(manifest),spell=spellOut(all.filter(([k])=>!filmOnly(k)),'globalThis.CHIME_FILES={}'),filmSpell=spellOut(all.filter(([k])=>filmOnly(k)),'globalThis.CHIME_FILES')
+const same={CHIME_FILES:null};new Function('globalThis',spell+filmSpell)(same)
+if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CHIME_FILES[k]!==to))throw new Error('资源地址表展开后不一致')
+const parts={}
+for(const name of ['terrain','showreel'])parts[name]=(await build({...browser,entryPoints:['src/'+name+'.js'],banner:name==='showreel'?{js:filmSpell}:{},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
+const client=await build({...browser,format:'iife',plugins:[slimDesign,{
+ name:'lazy-parts',
+ setup(b){
+  b.onResolve({filter:/^\.\/(terrain|showreel)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
+ }
+}]})
 const script=spell+'\n'+client.outputFiles[0].text
 const revision=stamp(web+script)
 const publish=(file,data)=>{
@@ -76,7 +82,7 @@ if(!process.argv.includes('--fast')){
  // tiles use underscore-delimited keys (e.g. land20_0_1) and stay on the server.
  const files={}
  for(const n of audio.filter(f=>!f.startsWith('film')))files['audio:'+path.parse(n).name]='data:audio/mpeg;base64,'+fs.readFileSync('public/audio/'+n).toString('base64')
- for(const n of names.filter(f=>!/^land\d+_/.test(f)))files[n.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('public/'+n).toString('base64')
+ for(const n of names.filter(f=>!/^(deep)?land\d+_/.test(f)))files[n.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('public/'+n).toString('base64')
  for(const n of models)files['model:'+n.slice(0,-4)]='data:model/gltf-binary;base64,'+fs.readFileSync('public/models/'+n).toString('base64')
  const body='<script>globalThis.CHIME_NEWS='+fs.readFileSync('public/news.json','utf8').replaceAll('<','\\u003c')+';globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>'
  const bundled=template.replace(/\/public\/fonts\/(cinzel|serif)\.woff2/g,(_,name)=>'data:font/woff2;base64,'+fs.readFileSync('public/fonts/'+name+'.woff2').toString('base64'))
