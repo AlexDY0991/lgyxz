@@ -1,7 +1,7 @@
 import {forceWinter} from './season.js'
 import {openArmory} from './ui/armory.js'
 import {touchHint} from './touch.js'
-import {Playbill,reels} from './playbill.js'
+import {Playbill,staged} from './playbill.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media} from './ui/base.js'
@@ -73,7 +73,7 @@ export class Client extends Wire {
   })
  }
  rehearse(key='H01R'){
-  if(!reels.includes(key))return
+  if(!staged(key))return
   if(!this.demo&&(this.online||this.actor))return
   if(this.demo){this.demo.reset(key);this.resetReel();return}
   this.demo=new Playbill(key)

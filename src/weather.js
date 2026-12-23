@@ -406,6 +406,16 @@ export class Details {
    g.restore()
   }
   if(u.chorus)glowAt(g,GOLD,x,y-4*s,11*s,.21)
+  if(u.charge!==undefined){ // 晨星箭 being drawn: a star that swells, then steadies
+   const f=u.charge,a=PI/2-(u.a||0),X=x+cos(a)*13*s,Y=y+sin(a)*9*s-4*s,r=s*(4+9*f)
+   for(let i=0;i<6;i++){const q=1-wrap(h*1.7+i/6,1),b=i*1.05+h;line(g,[X+cos(b)*30*s*q,Y+sin(b)*22*s*q,X+cos(b)*24*s*q,Y+sin(b)*17*s*q],shade(GOLD,.8*(1-q)),1.3)}
+   glowAt(g,GOLD,X,Y,r*2.2,.4+.5*f);star(g,X,Y,r*(f>=1?1.1+.12*sin(h*25):1),shade('#fffbe6',.95),h*.8)
+  }
+  if(u.vow)for(let i=0;i<3;i++){const b=h*2+i*2.09;glowAt(g,'#ff8f9c',x+cos(b)*15*s,y+sin(b)*8*s,5*s,.8)}
+  if(u.tune)for(let i=0;i<2;i++){ // 换个调: quick gold sparks, or a slow blue drift
+   const b=h*(u.tune===1?3.4:1.1)+i*PI,c=u.tune===1?GOLD:LILAC
+   glowAt(g,c,x+cos(b)*17*s,y+4*s+sin(b)*9*s,5*s,.7);star(g,x+cos(b)*17*s,y+4*s+sin(b)*9*s,2.4*s,shade(c,.95),b)
+  }
   if(u.boss){
    const c=({warden:ICE,whale:ICE,curator:LILAC,wyrm:FIRE})[u.model]||GOLD
    glowAt(g,c,x,y-s*9,s*21,.103)

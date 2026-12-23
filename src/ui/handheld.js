@@ -1,5 +1,5 @@
 import {canBuzz} from '../impact.js'
-import {heroes,skills,learned,code,dungeons,dungeonIds,isRaid} from '../core.js'
+import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
@@ -26,15 +26,17 @@ export function skillPage(v){
  const labels=training?['招式选择','推荐搭配']:['招式选择','推荐搭配','我的预设']
  tabs(v,'skillTab',labels,tab,a,y+266,664,i=>q.tab=i,64)
  if(tab===0){
-  const available=h.skills.concat(learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id)))
+  const available=[...h.skills,...mastery(h,v.app.scout),...learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id))]
+  // Practice lists everything: a fourth row fits by drawing the rows closer.
+  const tight=available.length>12,row=tight?65:86,pic=tight?52:61
   available.forEach((s,j)=>{
-   const X=a+j%4*168,Y=y+361+(j>>2)*86,ok=known(s.id),inUse=book.indexOf(s.id)
-   v.action('learn'+s.id,s.name,X,Y,164,80,()=>q.view=s.id)
-   if(q.view===s.id)v.rect(X-2,Y-2,164,81,horiz(v.g,X,164,'#9a714450','#805d361a'))
-   v.artIcon(s.icon,X,Y+7,61,inUse>=0?gold:dim,q.view===s.id)
-   if(!ok){v.rect(X,Y+7,61,61,'#090b1399');mark(v.g,'lock',X+30,Y+37,27,ivory)}
-   v.text(s.name,X+67,Y+24,21,ok?ivory:dim,'left',ui,500,0,92)
-   v.text(inUse>=0?'已装 '+(inUse+1):ok?(s.slot==='终极'?'终极':'可装配'):studyHint(p,s.id),X+67,Y+55,19,inUse>=0?jade:antique,'left',ui,500,0,90)
+   const X=a+j%4*168,Y=y+361+(j>>2)*row,ok=known(s.id),inUse=book.indexOf(s.id)
+   v.action('learn'+s.id,s.name,X,Y,164,row-6,()=>q.view=s.id)
+   if(q.view===s.id)v.rect(X-2,Y-2,164,row-5,horiz(v.g,X,164,'#9a714450','#805d361a'))
+   v.artIcon(s.icon,X,Y+(tight?2:7),pic,inUse>=0?gold:dim,q.view===s.id)
+   if(!ok){v.rect(X,Y+(tight?2:7),pic,pic,'#090b1399');mark(v.g,'lock',X+pic/2,Y+(tight?28:37),27,ivory)}
+   v.text(s.name,X+67,Y+(tight?15:24),21,ok?ivory:dim,'left',ui,500,0,92)
+   v.text(inUse>=0?'已装 '+(inUse+1):ok?(s.slot==='终极'?'终极':'可装配'):studyHint(p,s.id),X+67,Y+(tight?43:55),19,inUse>=0?jade:antique,'left',ui,500,0,90)
   })
  }else if(tab===1){
   h.builds.forEach((build,i)=>{
@@ -61,7 +63,8 @@ export function skillPage(v){
  v.artIcon(s.icon,b,y+106,92,gold)
  v.text(s.name,b+113,y+133,30,gold,'left',serif,600)
  v.text(passive?'英雄被动':(ult?'终极技能':'普通技能')+'     冷却 '+s.cd+' 秒',b+113,y+178,22,jade)
- v.para(s.detail,b,y+246,wide-16,24,ivory,37,ui,5)
+ const deep=v.para(s.detail,b,y+246,wide-16,24,ivory,37,ui,5)
+ if(s.id===h.mastery?.id)v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,1)
  const swap=!training&&at>=0&&at!==slot&&at!==3
  if(at>=0&&!training){
   const cap=SKILL_CAP[at]+1

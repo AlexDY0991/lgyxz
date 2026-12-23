@@ -1,7 +1,7 @@
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
 import { level,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
-import { at,setHero,live,player,closest,inside,rest } from './combat.js'
+import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
@@ -38,7 +38,10 @@ const packUnit=(u,t)=>{
  if(u.flash>t)v.flash=brief(Math.min(.25,u.flash-t))
  if(u.slowUntil>t)v.slow=true
  if(u.shield){v.shield=Math.round(u.shield);v.ward=u.ward?.c}
- if(u.state?.block>t||u.state?.parry>t||u.shell>t||u.state?.shell>t)v.block=true
+ if(u.state?.block>t||u.state?.parry>t||u.shell>t||u.state?.shell>t||u.state?.sheath>t)v.block=true
+ if(u.state?.charge)v.charge=brief(clamp((t-u.state.charge.from)/CHARGE,0,1))
+ if(u.state?.vow?.end>t)v.vow=true
+ if(u.state?.tune&&u.book?.includes('H07X'))v.tune=u.state.tune
  if(u.state?.wings>t)v.wings=true
  if(u.state?.chorus>t)v.chorus=true
  if(u.state?.song>t||u.data?.tasks.includes('whale')&&u.speed>42)v.trail=true
@@ -554,7 +557,7 @@ export class Game {
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
    lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
-   hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:null})
+   hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
   const party=this.partyOf(p)
   const peers=this.mates(p).concat(g.players.filter(q=>q.bot)).map(q=>({
    id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,

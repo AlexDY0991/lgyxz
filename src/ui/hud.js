@@ -34,9 +34,12 @@ function readout(frame){
  if(a.roots)return '树甲生效'
  if(a.parry>t)return '招架'
  if(a.block>t)return '格挡'
+ if(a.wall?.end>t)return '立盾'
+ if(a.duet?.end>t)return '合唱'
  if(a.chorus>t)return '合奏'
  if(a.song>t)return '旅歌'
  if(a.shell>t)return '回壳'
+ if(a.tune)return a.tune===1?'快板':'慢板'
  if(frame.me.echo?.length)return '重演就绪'
  return ''
 }

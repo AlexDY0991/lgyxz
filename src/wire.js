@@ -7,7 +7,7 @@ const BUFFER=.1
 // Pauses before the second, third and fourth try to get in.
 const KNOCKS=[900,2500,5000]
 // Skills that carry the caster somewhere (combat.js impel/rush): treated like a roll.
-const movers=new Set(['H01E','H02E','H03E','H03R','H06E','H11Q','H12E','F02','B01'])
+const movers=new Set(['H01E','H02E','H03E','H03R','H06E','H11Q','H12E','H03X','H11X','F02','B01'])
 const ramp=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 export class Wire extends Controls {
  /** Open the world connection: log in, receive the account's characters,
@@ -182,7 +182,7 @@ export class Wire extends Controls {
   const held=this.ui.inGame&&!this.typing&&!this.rejoining
   const k=c=>held&&this.keys?.has('Key'+c)?1:0
   const mx=held&&this.pad?this.pad.mx:k('D')-k('A'),my=held&&this.pad?this.pad.my:k('S')-k('W')
-  const forced=me.dead||me.stun||me.lift||me.dash||me.pose==='dodge'||me.hold
+  const forced=me.dead||me.stun||me.lift||me.dash||me.pose==='dodge'||me.hold&&!me.status?.charge
   let p=this.pred
   const decay=Math.exp(-dt*11)
   if(forced||!p||p.zone!==f.zone||p.scene!==f.scene||p.fix!==me.fix||dst(p,me)>150){

@@ -3,30 +3,36 @@
  * No browser storage, no room connection and no permanent rewards.
  */
 import {Game,frameDt} from './game.js'
-import {playable,heroes,learned,skills,dir,step,seedRng} from './core.js'
+import {playable,heroes,learned,mastery,skills,dir,step,seedRng} from './core.js'
 import {createProfile} from './loot.js'
 
-export const decks=playable.map(n=>[heroes[n-1].passiveSkill,...heroes[n-1].skills].map(sk=>sk.id))
+export const decks=playable.map(n=>[heroes[n-1].passiveSkill,...heroes[n-1].skills,...mastery(heroes[n-1])].map(sk=>sk.id))
 decks.push(learned.map(s=>s.id))
 export const reels=decks.flat()
+/** Own skills can be rehearsed by link before their level opens. */
+export const staged=key=>reels.includes(key)||key?.[3]==='X'&&!!skills[key]
 const hold={H12P:4,H13P:4,H13W:3.6,H13R:5.4,H09P:4.6,H09R:3.6,H10P:3.6,H10E:4.6,H10R:3,H11P:3.4,H11R:5.6,H08P:6,H08W:3,H08R:5.2,H01P:3,H01W:3.3,H01R:6.56,H02P:5.42,H02R:3.25,H02E:4,H04R:5.1,H04E:4,H05P:4.6,H05R:6.24,
- H05W:5.61,H06W:4.56,H06P:4.2,H06R:7.21,H07P:4.5,H07W:4.3,H07R:7.05,F01:3.44,F02:2.89,F03:5.68,B04:3.36}
+ H05W:5.61,H06W:4.56,H06P:4.2,H06R:7.21,H07P:4.5,H07W:4.3,H07R:7.05,F01:3.44,F02:2.89,F03:5.68,B04:3.36,
+ H01X:3.6,H02X:4,H04X:2.8,H07X:5,H08X:4.4,H09X:3.2,H10X:4.6,H11X:3.4,H13X:5}
 const ages={H12P:2.45,H12Q:.2,H12W:.45,H12E:.22,H12R:.32,H13P:1,H13Q:.38,H13W:.42,H13E:.35,H13R:1.3,H09P:3.2,H09Q:.2,H09W:.5,H09E:.2,H09R:.4,H10P:1.2,H10Q:.3,H10W:.4,H10E:.5,H10R:.5,H11P:2,H11Q:.3,H11W:.4,H11E:.3,H11R:.5,H08P:.5,H08Q:.3,H08W:.9,H08E:.4,H08R:.6,H01P:.96,H01Q:.32,H01W:.55,H01E:.19,H01R:.49,H02P:3.76,H02Q:.2,H02W:1,H02E:.17,H02R:.47,
  H03P:.76,H03Q:.39,H03W:.27,H03E:.2,H03R:.65,H04P:.39,H04Q:.43,H04W:.32,H04E:.62,H04R:.31,H05P:2.55,H05Q:.14,H05W:.4,H05E:.46,H05R:.94,
  H06P:.82,H06Q:.32,H06W:.51,H06E:.15,H06R:.57,H07P:2.87,H07Q:.29,H07W:.43,H07E:.36,H07R:.57,F01:.47,F02:.36,F03:.48,F04:.39,
- B01:.49,B02:.95,B03:.28,B04:.86}
+ B01:.49,B02:.95,B03:.28,B04:.86,
+ H01X:.7,H02X:.6,H03X:.24,H04X:.2,H07X:.35,H08X:.8,H09X:1.35,H10X:1.1,H11X:.75,H12X:.5,H13X:1.7}
 const temp={F01:1,F02:7,F03:4,F04:4,B01:3,B02:2,B03:4,B04:4}
 const close=['H08P','H12P','H12Q','H12W','H12R','H01P','H01W','H03P','H03W','H03Q','H01Q','F01','F02','H01R','H07R','H04E','H05W','H11P','H11Q','H11W','H11E','H11R']
+/** Rehearsals with a friend on stage: who, and where from the hero (turn, distance). */
+const guest={H01X:[9,3,52],H02X:[9,2.2,48],H04X:[9,-1.2,120],H08X:[9,2.6,34],H10X:[1,1.5,62],H11X:[9,.5,70],H13X:[1,2.4,52]}
 export class Playbill{
  constructor(key){
   this.paused=false;this.slow=1;this.clean=false;this.reset(key)
  }
  reset(key=this.key){
-  this.key=reels.includes(key)?key:'H01R'
+  this.key=staged(key)?key:'H01R'
   key=this.key
-  const group=this.group=decks.findIndex(l=>l.includes(key))
+  const group=this.group=decks.findIndex(l=>l.includes(key)||l[0].slice(0,3)===key.slice(0,3))
   const hero=group===playable.length?temp[key]:playable[group]
-  this.page=decks[group];this.index=this.page.indexOf(key)
+  this.page=decks[group].includes(key)?decks[group]:decks[group].concat(key);this.index=this.page.indexOf(key)
   this.info=skills[key];this.hero=hero
   this.duration=hold[key]||2.68
   this.highlight=.39+ages[key];this.elapsed=0;this.bank=0;this.paused=false
@@ -56,14 +62,21 @@ export class Playbill{
   this.focus={x:key==='H07R'?426:441,y:292,dx:0,dy:
    key==='B04'?-28:['H02R','H02P','H05R'].includes(key)?-15:key==='H07R'?14:2}
   this.width=['B04','H07R','H04R'].includes(key)?393:349
-  const slot=['Q','W','E','R'].indexOf(key[3])
+  // A friend stands in where a skill needs one, hurt enough to be worth it.
+  let pal=null
+  if(guest[key]){
+   const [n,turn,far]=guest[key]
+   pal=world.join(createProfile(n,true));pal.scene.leave(pal);b.enter(pal,step(p,origin+turn,far))
+   pal.a=dir(pal,v);pal.hp=pal.mhp*.42;pal.attackAt=Number.MAX_VALUE;pal.invuln=0
+  }
+  const slot=['Q','W','X','R'].indexOf(key[3]==='E'?'X':key[3])
   const i=slot>=0?slot:(key==='B04'?3:1)
   if(!key.endsWith('P'))p.book[i]=key
   const cast=n=>world.send(p,{op:'cast',i:n,x:v.x,y:v.y,manual:true})
-  const strike=()=>{p.attackAt=0;b.basic(p,v);p.attackAt=Number.MAX_VALUE}
-  const incoming=()=>{
-   b.fx('slash',v,{a:dir(v,p),r:42,angle:.78,c:'#ff7639'})
-   v.dummy=false;b.hurt(p,v,.12);v.dummy=true
+  const strike=(u=p)=>{u.attackAt=0;b.basic(u,v);u.attackAt=Number.MAX_VALUE}
+  const incoming=(u=p)=>{
+   b.fx('slash',v,{a:dir(v,u?.id?u:p),r:42,angle:.78,c:'#ff7639'})
+   v.dummy=false;b.hurt(u?.id?u:p,v,.12);v.dummy=true
   }
   const after=(sec,fn)=>b.after(.39+sec,fn,p)
   const show=()=>{this.raised=true}
@@ -94,6 +107,14 @@ export class Playbill{
   case 'H10P':after(0,strike);break
   case 'H11P':for(let j=0;j<5;j++)after(j*.3,incoming);after(1.75,strike);break
   case 'H11W':case 'H11E':after(.5,incoming);break
+  case 'H01X':for(let j=0;j<3;j++)after(.6+j*.7,()=>incoming(pal));break
+  case 'H02X':for(let j=0;j<4;j++)after(.5+j*.8,()=>{strike();strike(pal)});break
+  case 'H03X':v.stagger=9;break
+  case 'H04X':case 'H10X':case 'H13X':if(key==='H10X')for(let j=1;j<3;j++)after(j*1.3,()=>b.heal(p,pal,p.stat.power));break
+  case 'H07X':after(2.3,()=>{p.cool={};cast(i)});break
+  case 'H08X':after(.5,()=>{for(const u of [p,pal])u.route=b.grid.path(u,step(p,origin,130))});break
+  case 'H11X':after(1.1,()=>{pal.hp=pal.mhp;v.dummy=false;b.hurt(pal,v,.5);v.dummy=true});break
+  case 'H12X':after(.4,incoming);break
   }
   world.flush()
  }

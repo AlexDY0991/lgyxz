@@ -7,6 +7,8 @@ import { nav } from './world.js'
 import { follow } from './nav.js'
 import { bondsFor,applyBonds } from './bonds.js'
 
+/** 晨星箭 draws this long, in seconds. */
+export const CHARGE=1.5
 /** Cells a chasing foe may search for a way round on a large map (about a
  * 450-unit square); a target further round than that is given up on. */
 const CHASE_CELLS=24000
@@ -63,7 +65,7 @@ export function rest(p,t,clear=false){
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
-  nextPing:0,flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,budget:0,drove:0,fix:(p.fix|0)+1})
+  nextPing:0,flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,opening:0,budget:0,drove:0,fix:(p.fix|0)+1})
  if(clear)p.cool={}
 }
 const shift=(unit,target,d)=>dst(unit,target)<=d?at(target):step(unit,dir(unit,target),d)
@@ -176,6 +178,9 @@ export class Combat {
   const weak=p.hp<p.mhp*.6
   const total=n*(1+(owner?.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount
+  // 合唱: half of what one singer is healed for reaches the other as well.
+  const twin=!quiet&&!this.sung&&this.singer(p)
+  if(twin){this.sung=true;try{this.heal(null,twin,total*.5)}finally{this.sung=false}}
   if(amount>=1&&!quiet){
    this.fx('number',p,{text:'+'+Math.round(amount),c:mint,who:p.id,style:'life'})
    this.fx('heal',p,{who:p.id,c:mint});if(owner)this.vigil(owner,p)
@@ -186,6 +191,22 @@ export class Combat {
    }
   }
   return total-amount
+ }
+ /** Who shares 合唱 with this hero right now. */
+ singer(p){
+  for(const g of this.players){
+   const d=g.state?.duet
+   if(!(d?.end>this.t))continue
+   const q=g===p?this.players.find(v=>v.id===d.id):d.id===p.id?g:null
+   if(q&&live(q)&&live(g)&&!this.parted(p,q))return q
+  }
+  return null
+ }
+ /** Somebody a skill may pull, bind or stand in for: the party, companions,
+  * or anyone in the same dungeon. Strangers on the road are left alone. */
+ comrade(p,aim,r){
+  const list=this.friends(p).filter(q=>q!==p&&live(q)&&inside(q,p,r)&&(this.z.dungeon||q.bot||p.bot||p.party&&q.party===p.party))
+  return closest(list,aim,25)||list.sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]||null
  }
  slowMob(e,value,seconds){
   if(e.boss)return
@@ -256,7 +277,7 @@ export class Combat {
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)
+  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   if(v.player){
@@ -348,6 +369,7 @@ export class Combat {
    if(live(e)){this.stagger(p,e,25,true);this.hit(p,e,1.4)}
    return
   }
+  if(p.state.sheath>time&&!props.dot&&!props.must){p.draw(true,e);return}
   const block=p.state.block>time&&e&&angleDist(dir(p,e),p.state.guardAngle)<1.78
   // Physical blows can be dodged outright.
   if(props.physical&&!props.must&&p.stat?.dodge&&this.rng()<p.stat.dodge){
@@ -361,6 +383,17 @@ export class Combat {
   if(!props.must&&!props.dot&&!blow)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?(e?.boss?TUNE.hitRaid:TUNE.hitRaidTrash):TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv){const d=e.lv-p.stat.lv;damage*=clamp(1+(d>0?TUNE.gapIn:.07)*d,.6,2.2)}
+  // 替你挡: a heavy blow on a guarded friend lands on 乔乔 instead, halved.
+  const vow=p.state.vow
+  if(vow?.end>time&&!props.dot&&!props.must&&damage>=p.mhp*.08){
+   p.state.vow=null
+   const g=this.players.find(q=>q.id===vow.id)
+   if(g===p)damage*=.5
+   else if(live(g)&&g.scene===this){
+    this.fx('beam',p,{to:at(g),c:rose,key:'H11X',source:g.id});this.fx('number',p,{text:'替你挡',style:'word',c:rose,who:p.id})
+    this.hurt(g,e,ratio*.5,{...props,...blow?{blow:blow*.5}:{}});return
+   }
+  }
   const whole=damage
   if((block||p.shield>0)&&!props.must){
    if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
@@ -399,14 +432,20 @@ export class Combat {
  /** 乔乔 shields the people near her: 10% less damage within 6 yards, and
   * 30% less inside her 不落花城. */
  cover(p){
-  let k=1
+  let k=1,wall=1,slow=1
   for(const g of this.friends(p)){
-   if(g.hero!==11||!live(g))continue
+   if(!live(g))continue
+   const w=g.state.wall
+   if(w?.end>this.t&&inside(p,w,6*U)&&(dst(p,w)<14||angleDist(dir(w,p),w.a)>1.45))wall=.55
+   if(this.playing(g,p,2))slow=.88
+   if(g.hero!==11)continue
    if(g!==p&&inside(p,g,6*U))k=Math.min(k,.9)
    if(g.state.bastion>this.t&&inside(p,g.state.bastionAt,3.5*U))k=Math.min(k,k*.7)
   }
-  return k
+  return k*wall*slow
  }
+ /** 换个调: is this tune (1 fast, 2 slow) of g's reaching p? */
+ playing(g,p,tune){return g.state.tune===tune&&live(g)&&g.book.includes('H07X')&&inside(p,g,10*U)}
  /** 羁绊: party mates standing on this map wake their shared bonds. */
  checkBonds(){
   if(this.z.arena)return
@@ -440,7 +479,7 @@ export class Combat {
   const heavy=swing===3
   p.combo=swing;p.comboAt=this.t
   animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,ranged?.42:heavy?.5:.38)
-  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)
+  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)
   p.target=v.id
   const span=dst(p,v)
   // 茉莉: the farther the shot, the harder it lands (up to 40% at 8 yards).
@@ -525,11 +564,12 @@ export class Combat {
  /** Skill-specific behavior. All durations are seconds, positions are projected. */
  cast(p,index,aim){this.actor=p;try{this.perform(p,index,aim)}finally{this.actor=null}}
  perform(p,index,aim){
+  if(p.state.charge){if(p.book[index]==='H09X')this.loose(p,aim);return}
   if(!live(p)||p.busy>this.t||p.stun>this.t||p.dash||!Number.isInteger(index)||index<0||index>3)return
   if(p.duel&&p.duel.phase!=='fight')return
   const key=p.book[index],data=skills[key]
   if(!data||!ready(p,key,this.t))return
-  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','H13E','B02'].includes(key)
+  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','H13E','B02','H04X','H07X','H10X','H11X'].includes(key)
   const here=at(p),target=this.target(p,aim,9*U),cursorTarget=closest(this.foes(p),aim,27)
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
   const a=dir(p,aimAt),spot=shift(p,aimAt,8*U)
@@ -552,14 +592,18 @@ export class Combat {
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
   const duration=data.cd*(1-stat.haste)*(1-SKILL_CD*rank)
+  // Skills that need somebody: a foe to mark, or a friend to go to.
+  const foe=['H02X','H03X','H13X'].includes(key)?cursorTarget&&inside(cursorTarget,p,10*U)?cursorTarget:this.target(p,aim,10*U):null
+  if(!foe&&['H02X','H03X','H13X'].includes(key)){cd(p,key,t,.6);this.note(p,'附近没有敌人',data.icon);return}
+  const pal={H04X:10,H10X:9,H11X:10}[key],mate=pal?this.comrade(p,aim,pal*U):null
   cd(p,key,t,duration)
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(ult&&has(p,'SB01'))p.state.zenith=t+8
   if(isDamaging&&target)p.target=target.id
-  animate(p,ult?'R':isDamaging?'Q':'guard',t,ult?.7:.45)
+  animate(p,ult?'R':isDamaging&&key!=='H12X'?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
    ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
-  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:spotFx,ally:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
+  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
@@ -581,9 +625,9 @@ export class Combat {
     hit(v,ratio)
    }
   }
-  const fan=(r,angle,value,c=tint,fn=null)=>{
-   this.fx('slash',p,{c,r,angle,a,flash:.22,source:p.id,key,shake:.22})
-   for(const v of unitsIn(this.foes(p),p,r))if(dst(p,v)<17||angleDist(a,dir(p,v))<angle){
+  const fan=(r,angle,value,c=tint,fn=null,face=a)=>{
+   this.fx('slash',p,{c,r,angle,a:face,flash:.22,source:p.id,key,shake:.22})
+   for(const v of unitsIn(this.foes(p),p,r))if(dst(p,v)<17||angleDist(face,dir(p,v))<angle){
     if(fn)fn(v)
     hit(v,typeof value==='function'?value(v):value)
    }
@@ -897,6 +941,86 @@ export class Combat {
     for(const v of unitsIn(this.foes(p),spot,4*U))hit(v,.9)
    })
    break
+  case 'H01X':
+   p.state.wall={x:here.x,y:here.y,a,end:t+3}
+   for(const v of unitsIn(this.foes(p),p,5*U))if(angleDist(a,dir(p,v))<1.5){
+    hit(v,1.2)
+    if(!v.boss&&!v.player){v.taunt=p.id;v.tauntEnd=t+3}
+   }
+   break
+  case 'H02X':
+   this.fx('beam',p,{to:at(foe),c:moon,key,source:p.id})
+   foe.opening=t+6;hit(foe,1)
+   this.fx('number',foe,{text:'空位',c:moon,style:'word',who:foe.id});break
+  case 'H03X':{
+   const back=step(foe,dir(p,foe),(foe.radius||8)+13)
+   this.fx('rush',here,{to:back,c:mint,r:15,key,source:p.id})
+   this.impel(p,back,14*U,.15,.2)
+   later(.17,()=>{
+    if(!live(foe))return
+    const broken=foe.stagger>this.t
+    p.a=dir(p,foe);animate(p,'attack3',this.t,.4)
+    this.fx('slash',p,{c:mint,r:44,angle:1.3,a:p.a,flash:.3,shake:broken?.8:.4,heavy:true,source:p.id,key})
+    hit(foe,broken?2.6:1.7)
+    if(broken)p.cool[key]-=duration/2
+   });break
+  }
+  case 'H04X':
+   if(mate&&dst(p,mate)>26){
+    this.fx('beam',p,{to:at(mate),c:sky,key,source:p.id})
+    this.impel(mate,step(p,dir(p,mate),18),11*U,.32,.3)
+    mate.invuln=Math.max(mate.invuln||0,t+.4)
+   }
+   this.heal(p,mate||p,stat.power*1.9);break
+  case 'H07X':
+   p.state.tune=p.state.tune===1?2:1
+   this.fx('number',p,{text:p.state.tune===1?'快板':'慢板',c:moon,style:'word',who:p.id})
+   if(p.state.tune===1)ring(p,4*U,1.1,moon)
+   else for(const q of unitsIn(this.friends(p),p,10*U))this.guard(p,q,stat.power*.7,4,moon)
+   break
+  case 'H08X':{
+   const to=step(here,a,9*U)
+   sweep(here,to,16,v=>hit(v,.9),sky)
+   this.field('frost',here,16,5,sky,{to,bridge:true});break
+  }
+  case 'H09X':
+   // The wait for the next arrow starts when this one leaves the string.
+   p.cool[key]=t;p.state.charge={from:t};p.busy=t+.1
+   p.shoot=(k,face)=>{
+    cd(p,key,this.t,duration);p.a=face;animate(p,'shot',this.t,.42)
+    if(k>=1)this.fx('burst',p,{c:dawn,r:26,flash:.3,shake:.5,source:p.id,key})
+    sweep(at(p),step(p,face,12*U),10+4*k,v=>{if(k>=1)this.stagger(p,v,30,true);hit(v,1.2+2.2*k)},dawn,'bolt')
+   };break
+  case 'H10X':
+   for(const q of mate?[p,mate]:[p])this.heal(p,q,stat.power*(mate?.9:1.4))
+   if(mate)p.state.duet={id:mate.id,end:t+8}
+   break
+  case 'H11X':{
+   const q=mate||p
+   if(mate&&dst(p,mate)>30){
+    const to=step(mate,dir(mate,p),17)
+    this.fx('rush',here,{to,c:rose,r:15,key,source:p.id});this.impel(p,to,11*U,.28,.12)
+   }
+   q.state.vow={id:p.id,end:t+5};this.fx('ward',q,{c:rose,who:q.id,r:22});break
+  }
+  case 'H12X':
+   p.state.sheath=t+.9;p.busy=t+.35
+   p.draw=(met,e)=>{
+    p.state.sheath=0
+    if(met){p.cool[key]-=4;this.fx('break',p,{c:fire,flash:.3,r:24});this.fx('number',p,{text:'收刀',c:fire,style:'word',who:p.id})}
+    const face=live(e)?dir(p,e):p.a
+    p.a=face;p.busy=this.t+.2;animate(p,'Q',this.t,.45)
+    fan(4.2*U,1.3,met?3:1.4,fire,null,face)
+   }
+   later(.9,()=>{if(p.state.sheath===t+.9)p.draw(false)});break
+  case 'H13X':
+   for(let i=0;i<6;i++)later(.4+i,()=>{
+    if(!live(foe))return
+    foe.butterflyMarks??=new Map();foe.butterflyMarks.set(p.id,this.t+1.5)
+    hit(foe,.5)
+    const q=unitsIn(this.friends(p),foe,9*U).concat(p).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
+    if(q){this.fx('bolt',foe,{to:at(q),c:mint,duration:.3,silent:true,key:'H13P',source:p.id});this.heal(p,q,stat.power*.3)}
+   });break
   case 'F01':
    p.state.shell=t+2;this.fx('ward',p,{who:p.id,c:sky,r:20});later(2,()=>ring(p,3*U,1,sky));break
   case 'F02':
@@ -922,6 +1046,14 @@ export class Combat {
   }
  }
 
+ /** Let 晨星箭 fly: early by pressing again (aim), or by itself when full. */
+ loose(p,aim=null){
+  const k=clamp((this.t-p.state.charge.from)/CHARGE,0,1)
+  if(aim&&k<.12)return // the same tap arriving twice
+  const front=step(p,p.a,60),v=aim&&closest(this.foes(p),aim,27)||!aim?.manual&&this.target(p,aim||front,12*U)
+  p.state.charge=null;p.busy=this.t+.2
+  p.shoot(k,dir(p,v||aim||front))
+ }
  pet(p,family,position){
   const companion=family!=='double',q={id:this.id(),pet:true,family,owner:p,model:companion?family:p.model,name:family==='moon'?'月蝶':companion?'影狼':'替身',
    a:p.a,scale:companion?.94:.96,speed:0,radius:7,hp:companion?p.mhp*.39:99999,attackAt:this.t,scene:this,...this.grid.nearest(position.x,position.y)}
@@ -999,6 +1131,11 @@ export class Combat {
   if(!live(p))return
   const t=this.t
   if(p.ward?.end<=t)this.endWard(p)
+  if(p.state.charge){
+   if(p.stun>t){p.state.charge=null;cd(p,'H09X',t,4)}
+   else if(t-p.state.charge.from>=CHARGE)this.loose(p)
+   else p.busy=Math.max(p.busy,t+.06)
+  }
   if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6*(1-(p.stat?.roll||0))}
   if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
   if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
@@ -1021,7 +1158,7 @@ export class Combat {
   if(p.bot)p.duel?this.world.duels.think(p):this.botInput(p,dt)
   if(p.dash){this.slide(p,dt);return}
   const aura=this.friends(p).some(g=>g.hero===10&&g!==p&&live(g)&&inside(p,g,8*U))?.1:0
-  const q=p.input, pace=1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0)+aura
+  const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0)+aura)*(p.state.charge?.6:1)
   p.boost=pace // sent to the hero's own client, which walks ahead of us
   const speed=(q.run?84:61)*(1+p.stat.pace)*pace*(p.slow>t?.58:1)
   const manual=q.mx||q.my
@@ -1078,6 +1215,7 @@ export class Combat {
    if(f.type==='frost'||f.type==='mist'){
     for(let v of this.foes(by))if(live(v)&&(f.to?ray(v,f,f.to)<f.r:inside(v,f,f.r)))this.slowMob(v,f.type==='frost'?.45:.35,.27)
    }
+   if(f.bridge)for(const p of this.friends(by))if(live(p)&&ray(p,f,f.to)<f.r+4)p.state.wind=Math.max(p.state.wind||0,this.t+.5)
    if(f.type==='wind')for(let p of this.friends(by))if(live(p)&&ray(p,f,f.to)<f.r)p.state.wind=this.t+2
    if(f.damage&&(!f.next||this.t>=f.next)){
     f.next=this.t+.69

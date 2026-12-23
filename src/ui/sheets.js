@@ -5,7 +5,7 @@ import {HUD} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,code,lerp,dst,dungeons} from '../core.js'
+import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons} from '../core.js'
 import {typeOf,powerText,materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
 import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
@@ -473,18 +473,19 @@ export class Sheets extends HUD {
    if(i!==-1)book[i]=book[j]
    book[j]=s.id
   }
-  const tile=(s,i,xx,yy,number)=>{
+  const kin=[...h.skills,...mastery(h,this.app.scout)],wide=kin.length>4?131:158
+  const tile=(s,i,xx,yy,number,w=158)=>{
    let at=book.indexOf(s.id),inUse=at>=0,open=has(s.id)
-   const point=this.action('learn'+s.id,s.name,xx,yy,147,60,()=>put(s))
-   if(q.view===s.id||point)this.rect(xx-3,yy-3,148,66,horiz(g,xx,148,'#8f653350','#80704413'))
+   const point=this.action('learn'+s.id,s.name,xx,yy,w-11,60,()=>put(s))
+   if(q.view===s.id||point)this.rect(xx-3,yy-3,w-10,66,horiz(g,xx,w-10,'#8f653350','#80704413'))
    this.artIcon(s.icon,xx,yy+1,54,inUse?gold:faint,point||s.id===q.view)
    const locked=!open
    if(locked){this.rect(xx+2,yy+3,50,50,'#0c0d14a1');mark(g,'lock',xx+27,yy+28,20,ivory)}
    const markText=s.slot==='终极'||s.id===h.skills[3].id?'终极':number===1?'本职':'研修'
-   this.text(s.name,xx+64,yy+15,16,locked?dim:ivory,'left',serif,600,.08,85)
+   this.text(s.name,xx+64,yy+15,16,locked?dim:ivory,'left',serif,600,.08,w-73)
    this.text(inUse?'已装  '+keys[at]:locked?studyHint(p,s.id):markText,xx+64,yy+41,13.2,inUse?jade:dim)
   }
-  h.skills.forEach((s,j)=>tile(s,j,a+j*158,y+331,1))
+  kin.forEach((s,j)=>tile(s,j,a+j*wide,y+331,1,wide))
   this.heading('职业研修',a,y+428,617,training?'演武场试用':h.role+'  ·  随等级解锁')
   learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id)).forEach((s,j)=>tile(s,j,a+(j%4)*158,y+468+(j>>2)*75,2))
   const valid=legal(p,p.hero,book,training),current=active(p)
@@ -505,7 +506,7 @@ export class Sheets extends HUD {
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
-  this.text(s.tag?studyHint(p,s.id)+'  ·  '+s.tag:'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
+  this.text(s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
   this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')

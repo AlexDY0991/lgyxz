@@ -120,7 +120,7 @@ export class Journey extends Encounters {
  updateLevel(p,before=p.stat.lv){
   if(level(p.data)>before){
    setHero(p,true);this.fx('rise',p,{who:p.id,r:27,c:GOLD,flash:.6})
-   for(const id of heroes[p.hero-1].electives){
+   for(const id of [...heroes[p.hero-1].electives,...heroes[p.hero-1].mastery?[heroes[p.hero-1].mastery.id]:[]]){
     const n=studyLevel(p.hero,id)
     if(before<n&&p.stat.lv>=n&&!p.data.learn.includes(id))this.note(p,'解锁「'+skills[id].name+'」 · 按 K 装配',skills[id].icon,'learn')
    }

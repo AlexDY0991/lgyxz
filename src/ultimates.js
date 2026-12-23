@@ -220,13 +220,99 @@ export function butterfly(g,x,y,open,P,i){
  }
  line(g,[0,-1.8,0,3.4],P[2],.8);g.restore()
 }
+/** 都到我身后: a planted tower shield, and the ground it shelters lit gold. */
+function bulwark(g,e,t,k,P,floor,low,{shield}){
+ const a=PI/2-e.a,on=out(px(t*5))*px((1-k)*6),R=6*U*on
+ if(floor){
+  g.save();g.scale(1,S);g.rotate(a+PI);g.globalAlpha*=on
+  const h=g.createRadialGradient(0,0,0,0,0,R+1)
+  h.addColorStop(0,col(P[1],.34));h.addColorStop(.8,col(P[0],.16));h.addColorStop(1,col(P[1],.3))
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,R,-1.65,1.65);g.closePath();g.fillStyle=h;g.fill()
+  arc(g,R,col(P[2],.8),.7,-1.65,1.65)
+  for(const s of [-1,1])line(g,[0,0,R*cos(1.65),s*R*sin(1.65)],col(P[1],.6),.5)
+  // Chevrons walk outward: this way, behind me.
+  for(let i=0;i<4;i++){
+   const d=R*wrap(i/4+t*.28,1),w=d*.32
+   line(g,[d-w*.35,-w,d,0,d-w*.35,w],col(P[2],.5*px(d/20)*px((R-d)/16)),.9)
+  }
+  g.restore();return
+ }
+ g.save();g.translate(23*cos(a),23*S*sin(a)-4-50*(1-out(px(t*6))));g.scale(1.3,1.42);g.globalAlpha*=on*(t<.35?1:.72)
+ shield(g,P,t*.2,false);g.restore()
+ if(t<.4)for(let i=0;i<(low?6:14);i++){
+  const b=i*2.4,d=24*out(t/.4)
+  dot(g,23*cos(a)+cos(b)*d,(23*sin(a)+sin(b)*d)*S-5*sin(t/.4*PI),1.3*(1-t/.4),col(P[1],.8))
+ }
+}
+/** 空位: four corners closing on the marked foe, and a hoop over its head. */
+function openShot(g,t,k,P,floor){
+ const on=out(px(t*4))*px((1-k)*9),R=17+22*(1-out(px(t*3)))
+ g.save();g.globalAlpha*=on
+ if(floor){
+  g.scale(1,S);g.rotate(t*.8)
+  arc(g,R*.8,col(P[1],.35),.5)
+  for(let i=0;i<4;i++){g.rotate(PI/2);arc(g,R,col(P[2],.95),1.5,-.42,.42);line(g,[R-5,0,R+3,0],col(P[1],.9),1)}
+ }else{
+  const y=-49-2*Math.abs(sin(t*3.4))
+  light(g,P[0],0,y,13,.6);g.translate(0,y)
+  g.save();g.scale(1,.36);arc(g,7,'#ffb45a',1.6);g.restore()
+  poly(g,[-4,6,4,6,0,11],col(P[2],.95))
+ }
+ g.restore()
+}
+/** 冰桥: a slab of ice racing out along the line, frost rising off its edges. */
+function icebridge(g,t,k,P,x,y,floor,low,{r}){
+ const go=out(px(t*3.2)),on=px((1-k)*7),L=Math.hypot(x,y/S)*go,a=Math.atan2(y/S,x),w=17
+ g.save();g.globalAlpha*=on
+ if(floor){
+  g.scale(1,S);g.rotate(a);const top=[],low2=[]
+  for(let i=0;i<=12;i++){const d=L*i/12;top.push(d,-w-3*r(i));low2.unshift(d,w+3*r(i+20))}
+  const h=g.createLinearGradient(0,-w,0,w);h.addColorStop(0,col(P[2],.62));h.addColorStop(.25,col(P[1],.4));h.addColorStop(.75,col(P[0],.36));h.addColorStop(1,col(P[2],.5))
+  poly(g,top.concat(low2),h)
+  line(g,top,col(P[2],.95),1);line(g,low2,col(P[2],.8),.7)
+  for(let i=0;i<9;i++){const d=L*(i+.4)/9,s=i%2?1:-1;line(g,[d,s*w,d+7*r(i),s*w*.3,d+16*r(i+3),-s*w*(.2+.5*r(i+6))],col(P[2],.6),.45)}
+  const f=wrap(t*.8,1);line(g,[L*f,-w*.8,L*px(f+.12),w*.8],col('#ffffff',.5*sin(f*PI)),2.4)
+ }else{
+  const c=cos(a),s=sin(a)
+  for(let i=0;i<(low?8:18);i++){
+   const d=L*r(i+30),side=(i%2?1:-1)*(w+2),X=c*d-s*side,Y=(s*d+c*side)*S,h=(5+9*r(i+50))*go
+   poly(g,[X-1.7,Y,X-.3,Y-h,X+1.9,Y+.5],col(P[i%3?1:2],.75))
+   if(i%3===0){const f=wrap(t*.6+r(i),1);star(g,X,Y-22*f,1.5,col(P[2],.9*(1-f)),t+i)}
+  }
+ }
+ g.restore()
+}
+/** 合唱: one song strung between two people, notes crossing both ways. */
+function duet(g,t,k,P,x,y,floor,low,{ribbon,curve,note}){
+ const on=px(t*3)*px((1-k)*9),d=Math.hypot(x,y)
+ g.save();g.globalAlpha*=on
+ if(floor)for(const [X,Y] of [[0,0],[x,y]]){g.save();g.translate(X,Y);g.scale(1,S);arc(g,13+sin(t*4),col(P[1],.75),1);arc(g,17,col(P[0],.4),.5,t,t+4.4);g.restore()}
+ else if(d>8){
+  const nx=-y/d,ny=x/d,at=(f,s)=>{const w=s*sin(f*PI*3+t*4)*5*sin(f*PI);return [x*f+nx*w,y*f+ny*w-16-9*sin(f*PI)]}
+  for(const s of [-1,1])ribbon(g,curve(low?12:22,f=>at(f,s)),s>0?2.6:1.8,P,.85,.5,s+2)
+  for(let i=0;i<4;i++){const f=wrap(t*.38+i/4,1),q=at(i%2?f:1-f,i%2?1:-1);note(g,q[0],q[1]-3,2.7,P,t+i)}
+ }
+ g.restore()
+}
+/** 收刀: a ring closing on the sheathed blade; when it shuts, the cut comes. */
+function sheathe(g,t,k,P,floor,{glint}){
+ g.save()
+ if(floor){g.scale(1,S);arc(g,12+30*(1-k),col(P[1],.9),1.6);arc(g,12,col(P[2],.7),.6);light(g,P[0],0,0,30,.5*k)}
+ else{line(g,[-13,-5,12,-17],col(P[2],.5+.4*k),1.1);glint(g,-13+25*k,-5-12*k,9+9*k,6+4*k,P,t*3)}
+ g.restore()
+}
 /** Draws the ultimate's own picture; true when the caller should stop there. */
-export function ultimate(g,e,t,k,P,floor,low,kit){
+export function ultimate(g,e,t,k,P,floor,low,kit,x=0,y=0){
  switch(e.key){
  case 'H08R':storm(g,t,k,P,4*U,floor,low,kit);return true
  case 'H09R':dawnfield(g,t,k,P,3.4*U,floor,low,kit);return true
  case 'H11R':garden(g,t,k,P,3.5*U,floor,low,kit);return true
  case 'H12R':sunder(g,e,t,k,P,floor,low,kit);return true
+ case 'H01X':bulwark(g,e,t,k,P,floor,low,kit);return true
+ case 'H02X':openShot(g,t,k,P,floor);return true
+ case 'H08X':icebridge(g,t,k,P,x,y,floor,low,kit);return true
+ case 'H10X':duet(g,t,k,P,x,y,floor,low,kit);return true
+ case 'H12X':sheathe(g,t,k,P,floor,kit);return true
  case 'H10R':tide(g,t,k,P,5*U,floor,low,kit);return false
  }
  return false

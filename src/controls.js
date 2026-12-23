@@ -16,6 +16,7 @@ const shapes={
  H09Q:['line',11,.6],H09W:['spot',8,3.5],H10Q:['line',9,.75],H10E:['spot',8,3],H11Q:['line',4,1],
  H12Q:['fan',3.6,3.6,1.18],H12E:['line',4.5,1],H12R:['fan',5,5,.95],
  H13Q:['spot',8,2],H13W:['spot',8,3],H13R:['spot',8,4],
+ H01X:['fan',5,5,1.5],H02X:['spot',10,1],H03X:['spot',8,1],H08X:['line',9,.9],H09X:['line',12,.7],H12X:['fan',4.2,4.2,1.3],H13X:['spot',9,1],
  F02:['line',4,1],F03:['spot',8,3],F04:['fan',6,6,.96],B01:['spot',5,3],B03:['line',10,1.4],B04:['spot',8,4]
 }
 export class Controls extends Social {
@@ -267,7 +268,7 @@ export class Controls extends Social {
   if(i<4){
    const key=me.book[i]
    if((me.cd[key]||0)>f.t+.09)return
-   if(['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)&&!manual&&this.allyId&&this.hover?.player!==true){
+   if(['H04W','H04E','H05W','H05E','H10W','H11W','H13E','H04X','H10X','H11X'].includes(key)&&!manual&&this.allyId&&this.hover?.player!==true){
     const q=f.units.find(q=>q.id===this.allyId&&!q.dead)
     if(q)aim={x:q.x,y:q.y}
    }

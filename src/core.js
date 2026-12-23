@@ -9,6 +9,10 @@ export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'
  * up to LEVEL_MAX, so opening more levels starts with raising the first
  * number (docs/等级与装备规划.md lists the rest). */
 export const LEVEL_CAP=20,LEVEL_MAX=60
+/** Each hero's own extra skill (design.json `mastery`) opens at this level.
+ * Until the cap reaches it, books and lists leave it out; ?isles shows it. */
+export const MASTERY_LV=25,masteryOpen=LEVEL_CAP>=MASTERY_LV
+export const mastery=(h,scout=false)=>h.mastery&&(masteryOpen||scout)?[h.mastery]:[]
 export const successor=id=>id===5?4:id===6?13:id
 export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
 /** Whose body, moves and sounds a hero uses. A newcomer names an older friend
@@ -16,7 +20,7 @@ export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
 export const manner=id=>heroes[id-1]?.like||id
 /** The order the friends are shown in: 龙哥, then 茉莉 and 大柒, then the rest. */
 export const billing=[1,9,8,...playable.filter(n=>![1,9,8].includes(n))]
-export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills]).concat(learned).map(s=>[s.id,s]))
+export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills,...h.mastery?[h.mastery]:[]]).concat(learned).map(s=>[s.id,s]))
 export const named=Object.fromEntries(items.map(t=>[t.id,t]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), lerp=(x,y,t)=>x+(y-x)*t

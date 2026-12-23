@@ -31,6 +31,7 @@ export function lacks(id){
  need(h.skills?.length===4&&h.skills.every(s=>s.id.startsWith(no)&&s.name&&s.detail&&s.cd>0)&&h.passiveSkill?.id===no+'P','4 个技能和 1 个被动')
  for(const s of [...h.skills||[],h.passiveSkill].filter(Boolean))need(file('public/'+s.icon+'.webp'),'技能图标 '+s.name)
  for(const s of h.skills||[])need(combat.includes("case '"+s.id+"'"),'技能效果 '+s.id+' '+s.name+'（src/combat.js）')
+ need(h.mastery?.id===no+'X'&&h.mastery.name&&h.mastery.detail&&h.mastery.cd>0&&file('public/'+h.mastery.icon+'.webp')&&combat.includes("case '"+no+"X'"),'25 级专属技能（资料里的 mastery、图标、src/combat.js 的效果）')
  need(h.electives?.length>=2&&h.electives.every(k=>learned.some(s=>s.id===k)),'2–3 个可学的通用招式（electives）')
  need(h.builds?.length&&h.builds.every(b=>b.ids.every(k=>skills[k])),'推荐配招')
  for(const [k,name] of [['hero','立绘'],['face','头像'],['deephero','立绘层次图']])need(file('public/'+k+id+'.webp'),name+' public/'+k+id+'.webp')
@@ -43,6 +44,7 @@ export function lacks(id){
  need(EDGE[id],'论剑平衡数值（src/arena.js 的 EDGE，跑 node qa/pvp.mjs 调）')
  need(BONDS.some(b=>b.heroes.includes(id)),'和某位朋友的羁绊（src/bonds.js）',later)
  need(seen[id],'失钟镇里「最想停住的一刻」（src/moments.js）')
+ need(source('src/playbill.js').includes(no+'X'),'专属技能的演武编排（src/playbill.js）')
  need(billing.includes(id),'选人名单')
  need(prologue.shots.at(-1).panels.some(p=>p.art==='hero'+id),'序章最后一屏的全员合影（src/films/prologue.js）')
  return {must,later}

@@ -31,7 +31,7 @@ const lengths={
  H05Q:.62,H05W:.94,H05E:1.2,H05R:5,H06Q:.5,H06W:3,H06E:.93,H06R:6,
  H07Q:.56,H07W:3,H07E:.89,H07R:2.7,H08Q:.5,H08W:.9,H08E:1.2,H08R:4,H09Q:.5,H09W:.6,H09E:.47,H09R:6,
  H10Q:.56,H10W:.94,H10E:4,H10R:2.7,H11Q:.6,H11W:1.2,H11E:.64,H11R:5,
- H12Q:.6,H12W:.85,H12E:.5,H12R:2.3,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
+ H12Q:.6,H12W:.85,H12E:.5,H12R:2.3,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,H01X:3,H02X:6,H03X:.4,H04X:.7,H07X:1.4,H08X:5,H09X:.5,H10X:8,H11X:1.1,H12X:.9,H13X:6,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
 }
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
@@ -611,18 +611,18 @@ function bell(g,t,P,lantern=false){
 }
 
 const targeted=new Set(['H13W','H13R','H02R','H04W','H05R','H06W','H06R','H08W','H08R','H09W','H10E','F03','B04'])
-const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H09R','H10W','H11W','F01'])
-const kit={r,plume}
+const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H09R','H10W','H11W','F01','H02X','H04X','H07X','H10X','H11X','H12X','H13X'])
+const kit={r,plume,shield,ribbon,curve,glint,note}
 function summon(g,e,P,t,k,x,y,floor,low){
  const a=PI/2-e.a,z=e.salt,id=e.key
- const atTarget=targeted.has(id)||moving.has(id),pulse=out(px(t*4))
+ const atTarget=id!=='H10X'&&(targeted.has(id)||moving.has(id)),pulse=out(px(t*4))
  const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H09W'||id==='H11R'?U*3.5:id==='H04W'||id==='H10E'||id==='H13W'?U*3:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
  const life=peak(k,.073,.87)
  if(floor){
   if(atTarget)g.translate(x,y)
-  if(ultimate(g,e,t,k,P,true,low,kit))return
+  if(ultimate(g,e,t,k,P,true,low,kit,x,y))return
   switch(id){
-  case 'H01R':case 'H01W':case 'F01':case 'H03W':case 'H08E':case 'H11W':{
+  case 'H01R':case 'H01W':case 'F01':case 'H03W':case 'H08E':case 'H11W':case 'H11X':{
    const big=id==='H01R',size=(big?U*4.5:U*3)*pulse
    fade(g,life*(.51+.42*px(1-2*t)+.39*px((k-.75)*4)))
    if(id==='H01W'||id==='H03W'){
@@ -657,7 +657,7 @@ function summon(g,e,P,t,k,x,y,floor,low){
   }
   return
  }
- if(t<.42){
+ if(t<.42&&id!=='H12X'){
   const v=t/.42
   light(g,P[0],0,-13,26,.61*(1-v))
   for(let j=0;j<6;j++){
@@ -666,19 +666,19 @@ function summon(g,e,P,t,k,x,y,floor,low){
   }
  }
  if(atTarget)g.translate(x,y)
- if(ultimate(g,e,t,k,P,false,low,kit))return
+ if(ultimate(g,e,t,k,P,false,low,kit,x,y))return
  switch(id){
- case 'H13R':case 'H13W':{
+ case 'H13R':case 'H13W':case 'H13X':{
   fade(g,life)
   for(let j=0;j<(low?5:12);j++){
-   const u=t*2+j*2.4,r=R*(.4+.6*(j%5)/4)
+   const u=t*2+j*2.4,r=(id==='H13X'?U*1.4:R)*(.4+.6*(j%5)/4)
    const x=r*cos(u),y=S*r*sin(u)-17+8*sin(t*5+j),w=.35+.65*Math.abs(sin(t*9+j))
    butterfly(g,x,y,w,P,j)
   }
   g.restore();break
  }
  case 'H01R':if(!painted('fxwings'))dragon(g,t,k,low);break
- case 'H01W':case 'H03W':case 'F01':case 'H08E':case 'H11W':{
+ case 'H01W':case 'H03W':case 'F01':case 'H08E':case 'H11W':case 'H11X':{
   fade(g,life)
   if(id!=='F01'&&id!=='H08E')g.translate(14*cos(a),14*S*sin(a))
   shield(g,P,t,id==='F01'||id==='H08E')
@@ -713,13 +713,13 @@ function summon(g,e,P,t,k,x,y,floor,low){
   break
  }
  case 'H04W':gale(g,t,k,P,R,low);break
- case 'H04E':case 'H07W':{
+ case 'H04E':case 'H07W':case 'H07X':{
   fade(g,life)
   for(let j=0;j<4;j++){
    const b=j*PI*.5+t*2.8
    const q=curve(14,f=>[R*.79*cos(b+f*2),R*.79*S*sin(b+f*2)-j*5-f*6])
    ribbon(g,q,id==='H04E'?6.3:2.6,P,.69,.35,z+j)
-   if(id==='H07W')note(g,q.at(-2),q.at(-1),2.89,P,t)
+   if(id!=='H04E')note(g,q.at(-2),q.at(-1),2.89,P,t)
    else light(g,P[0],q.at(-2),q.at(-1),18,.36)
   }
   g.restore();break
@@ -876,6 +876,8 @@ function beast(g,e,P,k,t,x,y,floor,low){
  }
 }
 function paint(g,e,vis,floor,low){
+ // 合唱 runs from the singer wherever she walks, not from where she began.
+ if(e.key==='H10X'&&e.type==='cast'){const q=vis.actors.get(e.source);if(q){e.x=q.x;e.y=q.y}}
  const h=vis.scale,[u,v]=vis.screen(e)
  const t=e.age,k=px(t/e.life),P=e.p
  if(u< -226*h||v< -226*h||u>vis.W+226*h||v>vis.H+292*h)return

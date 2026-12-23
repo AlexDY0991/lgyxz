@@ -1,7 +1,7 @@
 /** Phone pages: the main menu, the handbook, the vendors and the spoils of a
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
-import {heroes,skills,learned,code,dungeons,isRaid,clamp} from '../core.js'
+import {heroes,skills,learned,masteryOpen,code,dungeons,isRaid,clamp} from '../core.js'
 import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
@@ -162,7 +162,7 @@ export function handbook(v){
   v.text(got?'已学会':studyHint(p,s.id),a+w,y+444,23,got?jade:antique,'right')
   score(g,a,y+474,w)
   v.para(s.detail,a,y+512,w,25,ivory,38,ui,3)
-  v.text('8、15 级解锁研修，部分职业 20 级另有终极技。',a,y+676,21,dim,'left',ui,500,0,w-350)
+  v.text('8、15 级解锁研修，部分职业 20 级另有终极技。'+(masteryOpen?'25 级领悟专属技。':''),a,y+676,21,dim,'left',ui,500,0,w-350)
   if(p&&f)v.button('toBook','打开招式书',a+w-330,y+640,330,70,()=>{v.open('skills');v.sheet.view=s.id},true)
  }else if(t===5){
   chips('rule',answers.map(q=>q[0]),4,y+98)

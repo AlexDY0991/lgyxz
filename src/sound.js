@@ -130,7 +130,7 @@ export class Bells {
     v(310,.58,.14,0,'wind',hero===8?4050:1460,.09)
     v(hero===8?1318:587,.74,.048,.036,'sine',hero===8?1976:880,.036);return
    }
-   if(id==='cast'&&(hero===1||hero===11)&&/W$/.test(e.key)){
+   if(id==='cast'&&(hero===1||hero===11)&&/[WX]$/.test(e.key)){
     v(175,.36,.17,0,'triangle',75)
     v(1090,.68,.065,.008,'sine',1072);v(2280,.35,.026,.016,'sine',2196);return
    }

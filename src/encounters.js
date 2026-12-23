@@ -546,9 +546,9 @@ export class Encounters extends Combat {
   const near=this.point('page1'),far=this.point('page2')
   const page=dst(near,target)<=dst(far,target)?near:far
   page.mark=this.t+2.01
-  const q=target.lastSkill||'H01Q',line=['H02Q','H05Q','H04R','B03','H03E','H01E','H07E','F04']
+  const q=target.lastSkill||'H01Q',line=['H02Q','H05Q','H04R','B03','H03E','H01E','H07E','F04','H09X','H08X']
   const detail=line.includes(q)?bar(e,step(e,dir(e,target),160),18):
-   ['H01Q','H03Q','F01'].includes(q)?fan(e,target,94,1.29):disk(target,48)
+   ['H01Q','H03Q','H12X','F01'].includes(q)?fan(e,target,94,1.29):disk(target,48)
   this.field('ink',e,31,2,'#ad96e0',{who:e.id})
   this.advice='打断馆长，或到发亮的书页按 F 封印'
   this.wind(e,2,'抄写 · '+(target.lastSkill?this.titleFor(q):'墨刃'),true,[detail],marks=>{

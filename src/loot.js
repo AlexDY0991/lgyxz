@@ -3,7 +3,7 @@
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,nameRE,cleanHeroName} from './core.js'
+import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
@@ -135,7 +135,7 @@ export function finish(p,k){
  p.tasks.push(k);touch(p);return true
 }
 // Existing saves retain all previously learned abilities.
-export const studyLevel=(hero,id)=>[8,15,20][heroes[hero-1]?.electives.indexOf(id)]
+export const studyLevel=(hero,id)=>id===heroes[hero-1]?.mastery?.id?MASTERY_LV:[8,15,20][heroes[hero-1]?.electives.indexOf(id)]
 export function studied(p,id,hero=p.hero){
  const n=studyLevel(hero,id)
  return p.learn.includes(id)||(n!==undefined&&level(p)>=n)
@@ -225,13 +225,13 @@ export function bankAction(p,bank,c){
 }
 export function legal(p,n,ids,training=false){
  if(!Array.isArray(ids)||ids.length!==4||new Set(ids).size!==4)return false
- const home=ownSkills(n)
- if(!ids.slice(0,3).some(k=>home.slice(0,3).includes(k)))return false
+ const home=ownSkills(n),own=heroes[n-1].mastery?.id
+ if(!ids.slice(0,3).some(k=>k===own||home.slice(0,3).includes(k)))return false
  return ids.every((k,j)=>{
   if(typeof k!=='string')return false
   if(home.includes(k))return (home[3]===k)===(j===3)
   if(!training&&!studied(p,k,n))return false
-  return learned.some(s=>s.id===k&&(s.slot==='终极')===(j===3))
+  return k===own?j<3:learned.some(s=>s.id===k&&(s.slot==='终极')===(j===3))
  })
 }
 /** Items named by a list of uids (at most a full warehouse). */

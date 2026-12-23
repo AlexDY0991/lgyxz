@@ -11,7 +11,7 @@ import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
+import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
 import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
@@ -434,7 +434,7 @@ export class Panels extends RankBoard(Sheets) {
     this.para(s.detail,xx,yy+72,453,14.5,pale,21,ui,2)
     this.action('read'+j,s.name,xx,yy,450,104,()=>{if(p){this.open('skills');this.sheet.view=s.id}},{...skillHelp(s),note:studyHint(p,s.id)})
    }
-   this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技。演武场可试用全部招式。',a,y+629,14,dim)
+   this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技'+(masteryOpen?'，25 级领悟专属技':'')+'。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    const per=8,more=answers.length>per,from=more&&this.entry?per:0
    if(more)this.button('ruleMore',from?'上一页':'下一页',a,y+584,120,36,()=>this.entry=from?0:1)

@@ -7,13 +7,18 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const folder=path.resolve('build')
 fs.mkdirSync(folder,{recursive:true})
 const cfg={bundle:true,logLevel:'info',legalComments:'inline',charset:'utf8'}
-const browser={...cfg,entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
+// design.json also records where each idea came from (`ref`). Players never see
+// that, so the page leaves it out.
+const slimDesign={name:'slim-design',setup(b){
+ b.onLoad({filter:/src[\\/]design\.json$/},args=>({loader:'json',contents:JSON.stringify(JSON.parse(fs.readFileSync(args.path,'utf8')),(k,v)=>k==='ref'?undefined:v)}))
+}}
+const browser={...cfg,plugins:[slimDesign],entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
 // WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script
 // so the version check cannot race ES module execution in older shells.
 // The 3D view and the story films arrive when first needed.
 const parts={}
 for(const name of ['terrain','showreel'])parts[name]=(await build({...browser,entryPoints:['src/'+name+'.js'],format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
-const client=await build({...browser,format:'iife',plugins:[{
+const client=await build({...browser,format:'iife',plugins:[slimDesign,{
  name:'lazy-parts',
  setup(b){
   b.onResolve({filter:/^\.\/(terrain|showreel)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)

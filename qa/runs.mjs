@@ -28,8 +28,14 @@ const argOf=(k,v)=>{const i=process.argv.indexOf(k);return i>0?Number(process.ar
 const kit=process.argv.includes('--lv')?{lv:argOf('--lv',20),rank:argOf('--rank',2),up:argOf('--up',0)}:null
 export function play(hero,area,count=1,training=false,gear=kit){
  const normal=area==='story'
- const w=new Game({rng:seedRng(1135+hero),online:!training})
- const make=h=>gear&&!normal?geared(h,gear.lv,gear.rank,gear.up,h):createProfile(h,!normal)
+ const w=new Game({rng:seedRng(1135+hero+argOf('--seed',0)*101),online:!training})
+ // --own puts each hero's 25-level skill in the slot it suits best.
+ const own=process.argv.includes('--own')
+ const make=h=>{
+  const d=gear&&!normal?geared(h,gear.lv,gear.rank,gear.up,h):createProfile(h,!normal)
+  if(own)d.books[h-1][({1:2,3:2,4:2,7:2,12:2})[h]??1]=heroes[h-1].mastery.id
+  return d
+ }
  const p=w.join(make(hero)),all=[p]
  // --team 1,4,3 picks the party (leader first); otherwise the next heroes in order.
  const team=process.argv.includes('--team')?process.argv[process.argv.indexOf('--team')+1].split(',').map(Number):null
@@ -126,6 +132,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
     const skills=p.hero===2?[1,3,0,2]:[3,0,1,2]
     for(let i of skills){
      if(p.cool[p.book[i]]>time||i===3&&!v.elite&&!v.boss&&g.mobs.filter(q=>live(q)&&dst(q,p)<56).length<3)continue
+     if(p.book[i][3]==='X'){go(p,{op:'cast',i,...at(v)});break}
      if((p.hero===2&&i===2&&r>51)||(p.hero===6&&i===2&&p.hp>.7*p.mhp))continue
      if(p.hero===1&&i===2&&r<42&&v.boss)continue
      if(p.hero===3&&i===2&&r<30)continue

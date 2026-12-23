@@ -36,7 +36,7 @@ export function drawDemo(view,d){
   const key=d.page[i],s=skills[key],u=ix+i*dx,v=y-1
   const on=view.action('show-'+key,s.name,u-2,v-6,59,82,()=>jump(key),{title:s.name,detail:s.detail})
   view.artIcon(s.icon,u,v,53,i===d.index||on?gold:'#6a5b49',i===d.index)
-  view.center(d.group===playable.length?key:i===0?'被动':spellButtons(view.app.settings.control)[i-1],u+26,v+69,13.2,i===d.index?gold:dim,.4,ui,500)
+  view.center(d.group===playable.length?key:i===0?'被动':spellButtons(view.app.settings.control)[i-1]||'专属',u+26,v+69,13.2,i===d.index?gold:dim,.4,ui,500)
  }
  const track=y-28
  view.rect(38,track,W-83,1.3,'#846744aa')
