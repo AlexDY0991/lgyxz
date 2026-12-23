@@ -71,7 +71,7 @@ if(!process.argv.includes('--fast')){
  for(const n of audio.filter(f=>!f.startsWith('film')))files['audio:'+path.parse(n).name]='data:audio/mpeg;base64,'+fs.readFileSync('public/audio/'+n).toString('base64')
  for(const n of names.filter(f=>!/^land\d+_/.test(f)))files[n.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('public/'+n).toString('base64')
  for(const n of models)files['model:'+n.slice(0,-4)]='data:model/gltf-binary;base64,'+fs.readFileSync('public/models/'+n).toString('base64')
- const body='<script>globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>'
+ const body='<script>globalThis.CHIME_NEWS='+fs.readFileSync('public/news.json','utf8').replaceAll('<','\\u003c')+';globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>'
  const bundled=template.replace(/\/public\/fonts\/(cinzel|serif)\.woff2/g,(_,name)=>'data:font/woff2;base64,'+fs.readFileSync('public/fonts/'+name+'.woff2').toString('base64'))
  publish('龙哥英雄传-直接游玩.html',bundled.replace('<!-- GAME_SOURCE -->',()=>body))
  console.log('离线版本已嵌入 '+Object.keys(files).length+' 份资源')

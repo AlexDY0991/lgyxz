@@ -3,6 +3,7 @@ import {level,createProfile} from './loot.js'
 import {heroes} from './core.js'
 import {zones} from './world.js'
 import {Bells} from './sound.js'
+import {fetchNews,quiet,today} from './ui/news.js'
 
 const $=id=>document.getElementById(id)
 const isoDate=()=>new Date().toISOString().slice(0,10)
@@ -93,6 +94,24 @@ export class Door {
   this.roster=list
   if(this.modal)this.closeModal()
   this.ui.rosterScreen(list,made)
+  if(this.net)this.greet(list)
+ }
+ /** 公告: once per sign-in, and again when a new day finds the page still open.
+  * Somebody who is only just making a first character is left alone. */
+ greet(list){
+  const day=today()
+  if(this.newsDay===day)return
+  this.newsDay=day
+  if(list?.length)this.showNews(true)
+ }
+ async showNews(self){
+  const u=this.ui,where=u.screen
+  let news=[]
+  try{news=await fetchNews()}catch{if(!self)u.notice('公告暂时打不开，请稍后再试')}
+  // The page may have moved on while the notice was on its way.
+  if(u.screen!==where||u.panel==='news'||self&&(u.panel||this.modal||!news.length||quiet(news)))return
+  u.newsList=news;u.newsAt=0
+  if(news.length||!self)u.open('news')
  }
  /** Pick a class on the choose screen, then name the character here. */
  nameHero(hero){
@@ -169,7 +188,7 @@ export class Door {
   else go()
  }
  setAccount(name,key){
-  this.who=name||null
+  this.who=name||null;this.newsDay=''
   this.vault.put('account',this.who)
   if(key!==undefined)this.vault.put('credential',key)
  }

@@ -123,6 +123,7 @@ export class Atlas extends Base {
   if(app.net){
    const m=app.mobile,X=m?(this.safeL||0)+217:208,Y=m?h-56:h-45
    this.iconButton('prologue','film','重看序章',X,Y,()=>app.prologue(),m?70:38)
+   this.iconButton('news','bell','公告',X+(m?84:46),Y,()=>app.showNews(),m?70:38)
   }
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
   this.text('卷一   ·   不眠之城',w-47-(this.safeR||0),h-44,14,'#c8bea8','right',serif,500,3,320,true)
@@ -188,6 +189,7 @@ export class Atlas extends Base {
    this.button('enter','进入世界',w-left-301,by,301,58,()=>this.app.play(row),true)
    this.button('drop','删除角色',left,by+8,150,42,()=>this.app.removeHero(row))
   }else this.text('暂无角色',left,by+30,16,pale)
+  if(this.app.net)this.iconButton('news','bell','公告',w-left-24,51,()=>this.app.showNews(),this.app.mobile?70:40)
   if(list.length<5&&row)this.button('create2','创建角色',left+164,by+8,150,42,()=>this.choose())
  }
  selectScreen(){

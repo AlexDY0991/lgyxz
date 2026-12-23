@@ -5,11 +5,12 @@ import {drawDemo} from './demo.js'
 import {drawCard} from './people.js'
 import {verdict} from './versus.js'
 import {Panels} from './panels.js'
+import {newsPanel} from './news.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel'}
+const pages={news:'news',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -19,6 +20,7 @@ export class UI extends Panels {
   this.screen=screen;this.panel='';this.card=null;this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
  }
+ news(){newsPanel(this)}
  choose(){
   this.present('choose');super.choose()
  }
@@ -30,7 +32,7 @@ export class UI extends Panels {
  }
  open(which,remember=true){
   if(!pages[which])return
-  if(this.screen!=='play'&&!['codex','confirm','settings'].includes(which))return
+  if(this.screen!=='play'&&!['codex','confirm','settings','news'].includes(which))return
   if(this.panel===which){if(which!=='story')this.back();return}
   if(!this.trail||!remember)this.trail=[]
   if(this.panel&&remember){

@@ -12,7 +12,7 @@ files = sys.argv[1]
 out = 'public/fonts/serif.woff2'
 old = {c for c in TTFont(out).getBestCmap()}
 text = ''.join(open(p, encoding='utf8').read() for p in
-    glob.glob('src/**/*.js', recursive=True) + glob.glob('src/**/*.json', recursive=True) + ['index.html', 'server.mjs'])
+    glob.glob('src/**/*.js', recursive=True) + glob.glob('src/**/*.json', recursive=True) + ['public/news.json', 'index.html', 'server.mjs'])
 want = old | {ord(c) for c in text if 0x2e80 < ord(c) < 0xffff}
 print('new:', ''.join(sorted(chr(c) for c in want - old)))
 tmp = tempfile.mkdtemp()
