@@ -286,7 +286,7 @@ def say(p,t,g=1,room=.16,low=0):
     a=load(p);a=hp(a,75);a=np.tanh(a*1.5)/1.5
     if low:a=a+lp(a,240)*low
     a=a*g;i=int(t*R);a=a[:N-i];dry[i:i+len(a)]+=a;print(os.path.basename(p),'%.2f–%.2f'%(t,t+len(a)/R));z=np.zeros((N,2));z[i:i+len(a)]=a[:,None];voice[:]+=z+rev(z,g*room*1.1)
-for i,t in enumerate([2.05,7.3,16.1,21.25,74.45,80.05,82.45,87.62,91.35]):say(f'{W}/n{i}.mp3',t,1.0,.30,.55)
+for i,t in enumerate([2.05,7.3,16.1,21.25,74.45,79.98,82.45,87.68,91.35]):say(f'{W}/n{i}.mp3',t,{5:1.3,7:1.4}.get(i,1.0) if JM else 1.0,.30,.55)
 A=REPO+'/public/audio/'
 for f,t in [('pick1',28.7),('pick9',37.35),('pick8',45.3)]:say(A+f+'.mp3',t,1.05,.14,.1)
 for f,t in [('ult1',33.7),('ult9',41.2),('ult8',49.2)]:say(A+f+'.mp3',t,.95,.26,.15)
