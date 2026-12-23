@@ -6,7 +6,7 @@ import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
-import {clamp,playable} from '../core.js'
+import {clamp,billing} from '../core.js'
 import {active,level} from '../loot.js'
 const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel'}
 export class UI extends Panels {
@@ -102,11 +102,11 @@ export class UI extends Panels {
   if(code==='Escape'){this.back();return true}
   const home=this.screen==='home',pick=this.screen==='choose',ros=this.screen==='roster',left=code==='ArrowLeft',right=code==='ArrowRight'
   if(pick&&!this.panel&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){
-   const n=playable.length
-   this.select=playable[(playable.indexOf(this.select)+(left||code==='ArrowUp'?n-1:1))%n]
+   const n=billing.length
+   this.select=billing[(billing.indexOf(this.select)+(left||code==='ArrowUp'?n-1:1))%n]
    this.selectedSkill=1;return true
   }
-  if(pick&&!this.panel&&/^Digit[1-9]$/.test(code)&&+code.slice(-1)<=playable.length){this.select=playable[Number(code.slice(-1))-1];return true}
+  if(pick&&!this.panel&&/^Digit[1-9]$/.test(code)&&+code.slice(-1)<=billing.length){this.select=billing[Number(code.slice(-1))-1];return true}
   if(ros&&!this.panel&&['ArrowUp','ArrowDown'].includes(code)){
    const n=(this.rosterList||[]).length
    if(n)this.pickRow=(this.pickRow+(code==='ArrowUp'?n-1:1))%n

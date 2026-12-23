@@ -8,7 +8,8 @@ const BEAT=.4878,CARD=3*BEAT                    // 123 beats a minute, as in m2
 // paintings); each keeps its painted version for when the video cannot load.
 const A=0,B=5.6,C=11.2,TOLL=C+3.9,D=17.1,E=22.1,EYE=E+1.2,F=27.7,ROAR=F+3.5,HUSH=F+5.05,G=HUSH+1.9,SOLO=G+5*CARD,WALL=SOLO+5*BEAT,END=WALL+5.4
 const face={1:[.56,.17],2:[.41,.26],3:[.585,.21],4:[.525,.17],7:[.62,.25],8:[.55,.26],9:[.49,.24],10:[.58,.24],11:[.5,.2],12:[.48,.25],13:[.52,.3]}
-const pairs=[[2,9],[12,3],[10,4],[7,13],[11,8]]
+// 茉莉 and 大柒 come last of the pairs, right before 龙哥.
+const pairs=[[2,13],[12,3],[10,4],[7,11],[9,8]]
 const NIGHT={gain:[.5,.62,.98],lift:[.008,.014,.035]}
 
 /** A portrait in a slanted window that slams in from its own side. */
@@ -31,12 +32,15 @@ const plate=(g,u,film,id,side,wait)=>{
 const pairShot=([l,r],i)=>({at:G+i*CARD,len:CARD+.02,ease:k=>k,panels:[panel(l,-1,0),panel(r,1,BEAT)],
  over(g,u,film){plate(g,u,film,l,-1,0);plate(g,u,film,r,1,BEAT);motes(g,u+i*9,film.W,film.H,{n:26,c:[heroes[l-1].color,heroes[r-1].color],rise:.2,seed:i,a:.8})}})
 
-const order=[2,12,10,7,11,1,8,13,4,3,9],N=order.length
-const wall=order.map((id,i)=>({art:'hero'+id,wait:i%2*.06+Math.abs(i-5)*.05,take:.5,sway:1,bloom:.2,face:face[id],phase:id*3,
- slide:(k,all)=>{
-  const w=1.16/N,x=(i+.5)*w-.08
-  return {mid:[x,.5+(i%2?1:-1)*(1-k)*1.1],box:[x-w/2+.0015,x+w/2-.0015,.13,.0012],cam:[face[id][0],face[id][1]+.13,2.05-.12*all],off:[.02-.04*all,0],dolly:.12,gain:id===1?[1,1,1]:[.8,.8,.86]}
- }}))
+const nudge={9:-.055,3:-.005,12:-.01}
+// Everyone in full: 龙哥 in the middle and widest, 茉莉 and 大柒 at his sides.
+const order=[2,10,7,11,9,1,8,13,4,12,3],MID=5,wide=i=>[.156,.114][Math.abs(i-MID)]??.0752
+const left=order.map((_,i)=>order.slice(0,i).reduce((a,_,j)=>a+wide(j),.007))
+const wall=order.map((id,i)=>{
+ const w=wide(i),x=left[i]+w/2,far=Math.abs(i-MID),zoom=[1.62,1.86][far]??2.12
+ return {art:'hero'+id,crown:true,wait:far*.07,take:.5,sway:1,bloom:.2,face:face[id],phase:id*3,
+  slide:(k,all)=>{const z=zoom-.08*all;return {mid:[x,.5+(i%2?1:-1)*(1-k)*1.1],box:[x-w/2+.0015,x+w/2-.0015,.07,.0012],cam:[face[id][0]+(nudge[id]||0),face[id][1]+.075*z,z],off:[.014-.028*all,0],dolly:.1,gain:far?far>1?[.84,.84,.9]:[.95,.95,.97]:[1.05,1.05,1.05]}}}
+})
 
 export const prologue={
  title:'第十三声',length:END,music:'m2',scene:'film1',
@@ -93,11 +97,12 @@ export const prologue={
   // Everyone, and the name.
   {at:WALL,len:END-WALL,ease:k=>k,panels:wall,over(g,u,f){
     const {W,H}=f,q=smooth(px((u-1.1)/1))
-    g.fillStyle='rgba(6,6,10,'+.56*q+')';g.fillRect(0,0,W,H)
+    // The name sits below the faces, on its own shade.
+    const low=g.createLinearGradient(0,H*.44,0,H*.8);low.addColorStop(0,'rgba(6,6,10,0)');low.addColorStop(1,'rgba(6,6,10,'+.9*q+')');g.fillStyle=low;g.fillRect(0,H*.44,W,H*.56)
     motes(g,u+30,W,H,{n:60,rise:.09,a:.9*q,seed:31})
     if(q<=0)return
-    const s=H*.24*(1.14-.14*out(px((u-1.1)/2.6))),y=H*.47
-    glowAt(g,'#ffb45e',W/2,y,W*.36*q,.42*q,H*.34)
+    const s=H*.2*(1.14-.14*out(px((u-1.1)/2.6))),y=H*.765
+    glowAt(g,'#ffb45e',W/2,y,W*.32*q,.3*q,H*.2)
     g.save();g.globalAlpha=q;g.textAlign='center';g.textBaseline='middle';g.font='800 '+s+'px '+textFace;g.letterSpacing=s*.08+'px'
     g.shadowColor='#0a0806';g.shadowBlur=s*.3;g.shadowOffsetY=5;g.fillStyle='#201811';g.fillText('龙哥传说',W/2+s*.04,y+2)
     g.shadowBlur=0;g.shadowOffsetY=0;g.lineWidth=s*.012;g.strokeStyle='#392a1b';g.strokeText('龙哥传说',W/2+s*.04,y+1)

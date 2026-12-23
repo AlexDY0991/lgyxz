@@ -185,7 +185,7 @@ export class Film{
   const get=n=>at(p[n]??DEFAULT[n],k,t),[x,y,w]=get('cam'),W=this.canvas.width,H=this.canvas.height
   // Never look past the edge of a painting.
   const mid=get('mid'),hw=w/2,hh=w*tex.ratio*H/W/2,full=mid[0]===.5&&!p.free
-  this.set('cen',[(full?clamp(x,hw,1-hw):x)+shake[0]*w,(full?clamp(y,Math.min(.5,hh),Math.max(.5,1-hh)):y)+shake[1]*w])
+  this.set('cen',[(full?clamp(x,hw,1-hw):x)+shake[0]*w,(full?clamp(y,Math.min(.5,hh),Math.max(.5,1-hh)):p.crown?Math.max(y,hh*.93):y)+shake[1]*w])
   this.set('wide',w);this.set('ratio',tex.ratio);this.set('mid',mid);this.set('res',[W,H]);this.set('t',t+(p.phase||0));this.set('alpha',alpha)
   for(const n of ['off','dolly','fire','water','sway','swing','bloom','rays','light','fog','lift','gain','expo','sat','roll','blur','eye','eyeAt','sun','face','box'])this.set(n,get(n))
   const s=p.shock&&t-p.shock.at

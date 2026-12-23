@@ -1,5 +1,5 @@
 /** Build the game first (node build.mjs). Uses a temporary local world. */
-import {playable} from '../src/core.js'
+import {billing} from '../src/core.js'
 import './longge.mjs'
 import {strict as assert} from 'node:assert'
 import {pathToFileURL} from 'node:url'
@@ -65,7 +65,7 @@ try{
  await c.page.screenshot({path:'build/longge-game.jpg',quality:95})
  // Without ?hd: finished heroes wear their new body, 龙哥 still his old one.
  const plain=await execGame(browser,host.url+'/?qa')
- await enterOnline(plain,'新模型账号','新模型大柒',playable.indexOf(8)+1)
+ await enterOnline(plain,'新模型账号','新模型大柒',billing.indexOf(8)+1)
  await plain.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===8&&a.painted&&a.space.getObjectByName('hairEnd')))
  await plain.test(null)
  assert.deepEqual(plain.requests.filter(r=>r.includes('/models/')).map(r=>r.match(/models\/(\w+)/)[1]),['daqi'])

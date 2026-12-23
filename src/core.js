@@ -8,6 +8,8 @@ export const PROTOCOL=8
 export const LEVEL_CAP=20,LEVEL_MAX=60
 export const successor=id=>id===5?4:id===6?13:id
 export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
+/** The order the friends are shown in: 龙哥, then 茉莉 and 大柒, then the rest. */
+export const billing=[1,9,8,...playable.filter(n=>![1,9,8].includes(n))]
 export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills]).concat(learned).map(s=>[s.id,s]))
 export const named=Object.fromEntries(items.map(t=>[t.id,t]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'

@@ -1,6 +1,6 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {playable,heroes,skills,learned,clamp,lerp} from '../core.js'
+import {billing,heroes,skills,learned,clamp,lerp} from '../core.js'
 import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
 import {bondsOf} from '../bonds.js'
@@ -227,11 +227,11 @@ export class Atlas extends Base {
   this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
   // Faces shrink to fit between the left margin and the 选定 button.
   const bonds=bondsOf(this.select)
-  const bx=w-left-301,n=playable.length,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
+  const bx=w-left-301,n=billing.length,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
   this.text('同行旅人',left,bottom-54,13,antique,'left',serif,500,1.12)
   line(g,[left+98,bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
   for(let i=0;i<n;i++){
-   let id=playable[i],a=heroes[id-1],x=left+stepX*i
+   let id=billing[i],a=heroes[id-1],x=left+stepX*i
    const on=this.action('pick'+id,a.name,x,bottom-30,fw+2,fh+32,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
    const active=this.select===id
    if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+fw/2,bottom+14,76,.36);g.restore()}

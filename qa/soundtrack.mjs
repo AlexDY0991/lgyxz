@@ -23,7 +23,7 @@ try{
    await press('Enter');await press('Enter')
    await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick1')
    await press('ArrowRight')
-   await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick2'&&qaGame.bells.tracks.speech)
+   await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick9'&&qaGame.bells.tracks.speech)
   }
   const result=await page.evaluate(async ids=>{
    const b=qaGame.bells,tr=b.tracks,decoded=[]
@@ -37,7 +37,7 @@ try{
   assert.equal(result,29)
   if(url.startsWith('file:')){
    await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight')
-   await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick4'&&qaGame.bells.tracks.speech)
+   await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick2'&&qaGame.bells.tracks.speech)
    await press('Enter');await page.fill('#hero-name','试音');await press('Enter')
    await page.waitForFunction(()=>qaGame.ui.screen==='roster')
    await press('Enter')
@@ -45,7 +45,7 @@ try{
   await page.waitForFunction(()=>qaGame.ui.screen==='play'&&qaGame.bells.tracks.track==='p1'&&qaGame.bells.tracks.song)
   await page.evaluate(()=>qaGame.bells.cue('cast',1,{hero:13,key:'H13R'},false))
   assert.equal(await page.evaluate(()=>qaGame.bells.tracks.line),'')
-  const hero=url.startsWith('file:')?4:1
+  const hero=url.startsWith('file:')?2:1
   await page.evaluate(id=>qaGame.bells.cue('cast',1,{hero:id,key:'H0'+id+'R'},true),hero)
   await page.waitForFunction(id=>qaGame.bells.tracks.line==='ult'+id&&qaGame.bells.tracks.speech,hero)
   await wait(180)

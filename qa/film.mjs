@@ -3,9 +3,14 @@
 import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {launch} from './browser.mjs'
+import {playable,billing} from '../src/core.js'
 import {prologue} from '../src/films/prologue.js'
 let end=0;for(const s of prologue.shots){assert.ok(s.at<=end+.02||prologue.captions.some(c=>c.at<end+.4&&c.at+c.len>s.at-.4),'a black screen without words before '+s.at);end=Math.max(end,s.at+s.len)}
 assert.ok(Math.abs(end-prologue.length)<.05&&prologue.length<50)
+// The last picture holds every friend in full, 龙哥 in the middle, 茉莉 and 大柒 beside him.
+{const w=prologue.shots.at(-1).panels.map(p=>({id:p.art,box:p.slide(1,1).box})),n=w.length,mid=n>>1
+ assert.equal(n,playable.length);assert.equal(w[mid].id,'hero1');assert.deepEqual([w[mid-1].id,w[mid+1].id].sort(),['hero8','hero9']);assert.deepEqual(billing.slice(0,3),[1,9,8]);assert.equal(new Set(billing).size,playable.length)
+ for(const p of w)assert.ok(p.box[0]>=0&&p.box[1]<=1&&p.box[1]-p.box[0]>.07,p.id);assert.ok(Math.abs((w[mid].box[0]+w[mid].box[1])/2-.5)<.01)}
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0}),browser=await launch()
 try{
  const errors=[],fetched=[],open=async q=>{
@@ -18,6 +23,7 @@ try{
  await page.waitForTimeout(3500)
  const lit=await page.evaluate(()=>{const c=document.querySelectorAll('.film-layer')[0],g=c.getContext('webgl2');return [c.width,g.getError()]})
  assert.ok(lit[0]>300&&lit[1]===0);if(process.argv[2])await page.screenshot({path:process.argv[2]})
+ assert.ok(await page.evaluate(()=>+getComputedStyle(document.querySelector('.cinema .skip')).opacity)>=.5,'the way out is always in sight')
  await page.locator('.cinema').tap({position:{x:200,y:200}});await page.locator('.cinema .skip').tap()
  await page.waitForFunction(()=>qaGame.film==='skipped');assert.equal(await page.locator('.cinema').count(),0)
  const [x,y]=await page.evaluate(()=>{const v=qaGame.ui,a=v.areas.find(a=>a.id==='venture');return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]})
