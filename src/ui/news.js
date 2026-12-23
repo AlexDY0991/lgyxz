@@ -38,13 +38,15 @@ export function newsPanel(v){
   v.rect(X,Y+ph-k*92,L,k*92,vert(g,Y+ph-k*92,k*92,'#0a0c1100','#0a0c11e6'));trim(g,X,Y,L,ph,'#8d7651',null,6,1.4)
   v.text(n.title,X+k*22,Y+ph-k*30,k*34,ivory,'left',serif,600,2,L-k*44,true);Y+=ph+k*36
  }else{v.text(n.title,X,Y+k*26,k*34,gold,'left',serif,600,2,L);score(g,X,Y+k*58,L);Y+=k*92}
- // A line that starts "名称：" gets its name in gold.
- const size=k*(n.image?23:22),gap=k*(n.image?32:31)
+ // A line that starts "名称：" gets its name in gold; one that starts "——" signs
+ // the notice, on the right.
+ const size=k*24,gap=k*37
  for(const s of n.text.split('\n')){
   if(Y>foot-k*14)break
-  if(!s){Y+=gap*.4;continue}
+  if(!s){Y+=gap*.45;continue}
+  if(s.startsWith('——')){v.text(s.slice(2),X+L,Y,size,antique,'right',serif,500,1);Y+=gap;continue}
   const m=s.match(/^([^：，。]{2,8})：(.+)$/)
-  if(m){v.text(m[1],X,Y,size,gold,'left',ui,600,0,k*128);Y+=v.para(m[2],X+k*138,Y,L-k*138,size,pale,gap,ui,2)+k*7}
+  if(m){v.text(m[1],X,Y,size,gold,'left',ui,600,0,k*128);Y+=v.para(m[2],X+k*138,Y,L-k*138,size,pale,gap,ui,2)+k*9}
   else Y+=v.para(s,X,Y,L,size,pale,gap,ui,4)
  }
  score(g,x+k*34,foot,w-k*72)

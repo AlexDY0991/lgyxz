@@ -1,5 +1,5 @@
 import design from './design.json' with {type:'json'}
-export const {heroes,learned,areas,dungeons,items,slotstats,qualities,affix,upgrade,otheritems}=design
+export const {heroes,learned,areas,dungeons}=design
 // IDs stay stable across saves, assets and network frames.
 export const PROTOCOL=8
 /** Dungeons are numbered by their place in the list (saves count wins that
@@ -21,7 +21,6 @@ export const manner=id=>heroes[id-1]?.like||id
 /** The order the friends are shown in: 龙哥, then 茉莉 and 大柒, then the rest. */
 export const billing=[1,9,8,...playable.filter(n=>![1,9,8].includes(n))]
 export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills,...h.mastery?[h.mastery]:[]]).concat(learned).map(s=>[s.id,s]))
-export const named=Object.fromEntries(items.map(t=>[t.id,t]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), lerp=(x,y,t)=>x+(y-x)*t
 export const TWO=Math.PI*2, S=.676, U=17.5, MW=900, MH=600

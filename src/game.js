@@ -3,6 +3,7 @@ import { Journey } from './journey.js'
 import { level,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
+import {GEMS_OPEN} from './gems.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
@@ -55,7 +56,7 @@ export const prepLimit=30
 export class Game {
  constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false}={}){
   // preview: regions not open yet (world.js closed) can be visited, offline.
-  this.preview=preview&&!online
+  this.preview=preview&&!online;this.gems=GEMS_OPEN||this.preview
   // With onError set (the server), a map that throws is contained; see tick.
   this.onError=onError
   this.distribution=new Drops(this)
@@ -310,6 +311,7 @@ export class Game {
    if(!g.z.service?.bank&&g.z.id!==8)return g.note(p,'仓库在云冠港')
    const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
   }
+  if(/^gem/.test(c.op)&&!this.gems)return
   let before=p.data.v,prev=p.hero
   const was=p.data.name
   const result=gearAction(p.data,c,this.rng)
@@ -423,7 +425,7 @@ export class Game {
   const q=Number.isInteger(id)?this.people.get(id)||p.scene.players.find(v=>v.id===id):null
   if(!q?.data)return this.tell(p,'找不到这位玩家，对方可能已下线')
   const d=q.data,bag=d.equip.map(u=>d.bag.find(t=>t.uid===u)).filter(Boolean)
-  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,up:d.up.slice(),pts:(d.pts||[0,0,0,0]).slice(),
+  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,up:d.up.slice(),inlay:d.inlay.slice(),pts:(d.pts||[0,0,0,0]).slice(),
    bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:!!q.bot}})
  }
  send(p,c){

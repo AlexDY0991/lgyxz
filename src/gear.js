@@ -4,6 +4,7 @@
  */
 import {heroes,playable,clamp,LEVEL_CAP,LEVEL_MAX} from './core.js'
 import {TUNE} from './tune.js'
+import {GEMS,gemLines,gemName,gemScore,kindAt} from './gems.js'
 
 export const SLOTS=['武器','头盔','胸甲','护手','鞋子','项链','戒指']
 export const QUALITY=['普通','优秀','精良','史诗','传说']
@@ -292,6 +293,8 @@ export const materials={
  stone:{name:'洗炼石',icon:'g19',rank:1,help:'洗炼装备，重新随机生成额外词条'},
  forgeStone:{name:'强化石',icon:'g16',rank:2,help:'强化至 +8 及以上时消耗。精英怪和副本首领掉落。'}
 }
+/** What a drop that is not gear is: a stone by its key, or a gem. */
+export const matter=t=>t.material==='gem'?{name:gemName(t.gem),icon:GEMS[kindAt(t.gem)].icon,help:'镶在装备部位上，提高属性。20 级后在锻造里使用'}:materials[t.material]
 export const salvageDust=t=>t.set>=0?20:[1,2,4,8,15][t.rank]
 /** What 红绫 pays: about half an hour's finds make one good upgrade, and always
  * less than her own price for the same piece. */
@@ -300,7 +303,7 @@ export const REROLL_STONES=[1,1,1,2,3]
 export const rerollGold=t=>20+5*t.lv
 
 /** Everything gear adds up to, with base and bonus kept apart for tooltips. */
-export function sumGear(hero,lv,list,up){
+export function sumGear(hero,lv,list,up,inlay){
  const h=heroes[hero-1],main=mainStat(hero)
  const base={str:0,int:0,power:40+3*lv,atk:40+3*lv,mag:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0}
  const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
@@ -315,6 +318,7 @@ export function sumGear(hero,lv,list,up){
    else add[k]+=v*m
   }
  }
+ for(const [k,v] of gemLines(inlay,list.map(t=>t&&!wearError(hero,lv,t)),main))add[k]+=v
  // Strength makes attack power and armor, intelligence spell power and
  // magic resistance. A class's skills use one of the two powers.
  const pairs=SETS.filter((s,i)=>sets[i]>=2)
@@ -371,7 +375,7 @@ export function gearScore(t,up=0){
  return Math.round(n*(t.set>=0?1.1:1))
 }
 /** A character's score: every worn piece with its slot's enhancement. */
-export const scoreOf=(list,up)=>list.reduce((s,t,i)=>s+gearScore(t,up[i]||0),0)
+export const scoreOf=(list,up,inlay)=>list.reduce((s,t,i)=>s+(t?gearScore(t,up[i]||0)+gemScore(inlay,i):0),0)
 
 /** Drop tables: chance per kill, then white/green/blue/purple/orange. */
 export const DROPS={

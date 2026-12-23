@@ -4,6 +4,7 @@ import {clamp} from '../core.js'
 import {level,guideStep} from '../loot.js'
 import {DAILY,DAILY_FROM,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyPay,goalText,payText} from '../quests.js'
 import {glowAt} from '../ink.js'
+import {gemsOn} from './jewelcase.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui,number,timer} from './base.js'
 
 const icons={site:'map',elite:'skill',boss:'trophy',dungeon:'party',duel:'duel',forge:'anvil'}
@@ -37,7 +38,7 @@ export function questPage(v){
   trim(g,l,Y,w,h,d.all?'#3f6a55':'#a27a49',vert(g,Y,h,d.all?'#12211c':'#3a2a1d','#14110f'),6,1.6)
   glowAt(g,'#d28a45',l+52,Y+h/2,60,.3,50);mark(g,'bag',l+52,Y+h/2,50,d.all?jade:'#ffe1a1',1.5)
   v.text('三个都完成，再得一份宝箱',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-130)
-  v.text(payText(dailyChest(d.lv)).join('  ·  '),l+104,Y+82,21,pale,'left',ui,500,0,w-104-24)
+  v.text(payText(dailyChest(d.lv,gemsOn(v))).join('  ·  '),l+104,Y+82,21,pale,'left',ui,500,0,w-104-24)
   for(let i=0;i<DAILY;i++){const X=l+w-112+i*34;g.beginPath();g.arc(X,Y+30,11,0,7);g.fillStyle=i<done?'#8fdcb4':'#2b2620';g.fill();g.strokeStyle='#a98753';g.lineWidth=1.4;g.stroke()}
  }
  // The bounty: a sheet of paper with one story on it.

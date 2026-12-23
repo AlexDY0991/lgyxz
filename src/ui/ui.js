@@ -6,11 +6,12 @@ import {drawCard} from './people.js'
 import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {newsPanel} from './news.js'
+import {jewelDoor} from './jewelcase.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={news:'news',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel'}
+const pages={news:'news',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -21,6 +22,7 @@ export class UI extends Panels {
   this.startTime=this.time;this.hidden=false
  }
  news(){newsPanel(this)}
+ jewels(){jewelDoor(this)}
  choose(){
   this.present('choose');super.choose()
  }
@@ -51,6 +53,7 @@ export class UI extends Panels {
    if(which==='bag')this.peek=null
    if(this.app.pad)openArmory(this,which==='bag'?1:0)
   }
+  if(which==='gems')this.jewel=null
   if(which==='trade')this.tradeState={page:0}
   if(which==='merchant'){this.showGearShop=false;this.shopTier=0}
   if(which==='bag'){

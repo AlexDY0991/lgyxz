@@ -1,12 +1,12 @@
 import {gearName,gearIcon,ranks,rarity} from '../loot.js'
-import {fitsText,typeOf,powerText,POWERS,materials,affixLines,wearError,gearScore} from '../gear.js'
+import {fitsText,typeOf,powerText,POWERS,matter,affixLines,wearError,gearScore} from '../gear.js'
 import {clamp} from '../core.js'
 import {trim,vert,horiz,ivory,antique,gold,jade,dim,pale,danger,serif,ui,number} from './base.js'
 import {glowAt,line,star,shade,lozenge} from '../ink.js'
 
 function tip(view,t,note){
  if(t.material){
-  const {name,icon,help}=materials[t.material]
+  const {name,icon,help}=matter(t)
   return {title:name+' ×'+t.count,icon,line:'个人掉落 · 不占背包格',detail:help,note}
  }
  const {fixed,extra}=affixLines(t)
@@ -23,7 +23,7 @@ export function ground(view,f){
  // Phones draw at about half size: bigger plates, further apart.
  const big=view.app.pad,row=big?38:26,tall=big?35:23
  for(const d of f.drops){
-  const t=d.item,mat=materials[t.material],c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3
+  const t=d.item,mat=t.material&&matter(t),c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3
   const [x,y]=pos(d.x,d.y)
   if(x<-20||x>view.W+20||y<0||y>view.H+50)continue
   const age=Math.max(0,f.t-d.start),k=view.app.settings.motion?clamp(age/.46,0,1):1

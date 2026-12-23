@@ -5,6 +5,7 @@
  */
 import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder} from './gear.js'
+import {gemAction,noGems,bareInlay} from './gems.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -78,7 +79,7 @@ export const SKILL_CAP=[9,9,9,4],SKILL_STEP=.08,SKILL_CD=.02
 export const pointsLeft=p=>level(p)-1-(p.pts||[]).reduce((a,b)=>a+b,0)
 export const resetCost=p=>30*level(p)
 export function stats(p){
- const s=sumGear(p.hero,level(p),slots(p),p.up)
+ const s=sumGear(p.hero,level(p),slots(p),p.up,p.inlay)
  s.pts=(p.pts||[0,0,0,0]).slice()
  // Combat reads rank: points plus skill-level affixes, which may pass the cap.
  s.rank=s.skill.map((n,i)=>n+s.pts[i])
@@ -88,7 +89,7 @@ export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
   xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
-  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0}
+  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0,gems:noGems(),inlay:bareInlay()}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?MAX_LEVEL:1)
   // Practice heroes wear gear that suits them.
@@ -260,6 +261,11 @@ export function spend(p,g,d){
  return true
 }
 export function gearAction(p,c,rng=Math.random){
+ if(/^gem/.test(c.op)){
+  const [done,text]=gemAction(p,c,level(p))
+  if(done)touch(p)
+  return text
+ }
  const i=c.i,t=findItem(p,c.uid),valid=Number.isInteger(i)
  let result=''
  switch(c.op){

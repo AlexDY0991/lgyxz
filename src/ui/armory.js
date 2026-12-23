@@ -2,6 +2,7 @@ import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
 import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
+import {gemsOn} from './jewelcase.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
 
 const keys=['一','二','三','四']
@@ -73,7 +74,7 @@ function equipped(v,p,x,y,w){
   if(!who)v.button('forge','前往锻造',b+278,y+548,275,71,()=>openArmory(v,3,t.uid),true)
   return
  }
- title(v,'角色属性',b,y+39,553,'装备评分   '+scoreOf(slots(p),p.up))
+ title(v,'角色属性',b,y+39,553,'装备评分   '+scoreOf(slots(p),p.up,p.inlay))
  const rows=v.attributeRows(st)
  tabs(v,'statTab',['基础','进阶'],q.extra?1:0,b,y+76,553,i=>{q.extra=!!i;q.stat=null},62)
  rows.slice(q.extra?10:0,q.extra?20:10).forEach(([label,value,key,source,,main],i)=>{
@@ -135,7 +136,7 @@ export function upgrades(p){
 const shown=[['power','',1],['hp','生命',1],['arm','护甲',1],['res','魔抗',1],['crit','致命',100],['cdmg','致命伤害',100],['haste','急速',100],['dodge','闪避',100],['pace','移速',100],['heal','治疗加成',100],['ten','韧性',100],['leech','吸血',100],['regen','生命回复',1],['boss','首领克制',100],['brk','破韧',100],['roll','翻滚恢复',100]]
 export function changes(p,t){
  const list=slots(p),up=p.up,next=list.slice();next[t.slot]=t
- const a=sumGear(p.hero,level(p),list,up),b=sumGear(p.hero,level(p),next,up),out=[]
+ const a=sumGear(p.hero,level(p),list,up,p.inlay),b=sumGear(p.hero,level(p),next,up,p.inlay),out=[]
  for(const [k,name,scale] of shown){
   const d=Math.round((b[k]-a[k])*scale*10)/10
   if(d)out.push([name||(mainStat(p.hero)==='str'?'攻击力':'法术强度'),scale===100?d+'%':String(Math.round(d)||d),d>0])
@@ -295,7 +296,7 @@ function storage(v,p,x,y,w,wide){
 function forge(v,p,x,y,w){
  const q=v.armory,g=v.g,reroll=q.mode===1,b=x+w+57,mid=x+w/2
  const t=p.bag.find(t=>t.uid===q.uid&&t.page===0)
- tabs(v,'forgeTab',['强化','洗炼'],q.mode,x,y+3,w,i=>{q.mode=i;v.panelAt=v.time},70)
+ tabs(v,'forgeTab',['强化','洗炼',...gemsOn(v)?['宝石']:[]],q.mode,x,y+3,w,i=>{if(i===2)return v.open('gems');q.mode=i;v.panelAt=v.time},70)
  if(t){
   const wear=p.equip.includes(t.uid)
   const up=p.up[t.slot],c=rarity[t.rank]
@@ -318,7 +319,7 @@ function forge(v,p,x,y,w){
   }
  }
  v.button('selectGear','从背包选择',mid-197,y+552,394,67,()=>openArmory(v,1,t?.uid,q.mode))
- title(v,'已装备',b,y+39,553,'评分  '+scoreOf(slots(p),p.up))
+ title(v,'已装备',b,y+39,553,'评分  '+scoreOf(slots(p),p.up,p.inlay))
  slots(p).forEach((item,i)=>tile(v,item,'worn'+i,b+80*i,y+87,73,!!item&&item===t,item?()=>q.uid=item.uid:null,'+'+p.up[i]))
  v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim)
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}

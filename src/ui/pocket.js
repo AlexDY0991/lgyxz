@@ -7,7 +7,7 @@ import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
 import {annalsTab,fresh} from './annals.js'
-import {answers} from './answers.js'
+import {gemsOn,gemsWait,rulesFor} from './jewelcase.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
 
@@ -38,8 +38,8 @@ export function rail(v,id,labels,at,x,y,w,h,cb,gap=8){
 /** What waits for attention, looked up a couple of times a second. */
 export function reminders(v){
  const f=v.frame,p=v.profile
- if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0,help:fresh(p)}
- return {help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.skill,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
+ if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0,gems:p&&!p.trial&&gemsOn(v)?gemsWait(p):0,help:fresh(p)}
+ return {gems:v.remind.gems,help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.skill,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
 }
 export function badge(v,x,y,n){
  if(!n)return
@@ -69,7 +69,7 @@ export function campMenu(v){
  v.text(zones[v.frame.zone].name+(net?'':'  ·  已暂停'),l+22,y+676,20,pale,'left',ui,500,0,W-44)
  // Where to go.
  const open=id=>()=>v.open(id)
- const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],
+ const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],...(gemsOn(v)?[['jewels','gem','宝石',open('gems'),now.gems]]:[]),
   ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],
   ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
   ['help','book','手册',()=>{v.open('codex');if(now.help)v.page=7},now.help],['pref','gear','设置',open('settings')],
@@ -165,6 +165,7 @@ export function handbook(v){
   v.text('8、15 级解锁研修，部分职业 20 级另有终极技。'+(masteryOpen?'25 级领悟专属技。':''),a,y+676,21,dim,'left',ui,500,0,w-350)
   if(p&&f)v.button('toBook','打开招式书',a+w-330,y+640,330,70,()=>{v.open('skills');v.sheet.view=s.id},true)
  }else if(t===5){
+  const answers=rulesFor(v)
   chips('rule',answers.map(q=>q[0]),4,y+98)
   const [k,s]=answers[v.entry]
   const Y=y+98+Math.ceil(answers.length/4)*72
@@ -309,7 +310,7 @@ export function spoilsPage(v,r){
   })
   const Y=y+(r.rel?448:330)
   if(!r.rel)v.text(pityText(p,r.idx),b,y+452,24,pale)
-  ;[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
+  ;[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
    const X=b+i*W/all.length
    v.text(name,X,Y,21,dim);v.text('+'+coin(n),X,Y+36,29,c,'left',number,600)
   })

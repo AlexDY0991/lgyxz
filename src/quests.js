@@ -11,6 +11,7 @@ import {zones,packLevels,closed} from './world.js'
 import {killXp,level,guideStep} from './loot.js'
 import {SLOTS} from './gear.js'
 import {LEVEL_CAP} from './core.js'
+import {GEM_LV} from './gems.js'
 
 // The large open fields. Place and pack ids are never shared between them.
 const fields=[zones[1],zones[40]],open=fields.filter(z=>!closed.has(z.region))
@@ -48,7 +49,7 @@ export function rollDaily(day,name,lv){
 }
 export const dailyDone=d=>d?d.list.filter(g=>g.got>=g.n).length:0
 export const dailyPay=lv=>({xp:Math.round(killXp(lv)*4)*10,gold:30+8*lv,dust:2,stone:1})
-export const dailyChest=lv=>({xp:0,gold:60+10*lv,dust:5,stone:2,forge:1,rank:2})
+export const dailyChest=(lv,gem=false)=>({xp:0,gold:60+10*lv,dust:5,stone:2,forge:1,rank:2,...gem&&lv>=GEM_LV?{gem:2}:{}})
 
 /** Bounties open one after another; each waits for its level. rank: quality
  * of the gear it always gives (2 blue, 3 purple), slot: which piece. */
@@ -112,7 +113,7 @@ export function goalText(g){
   :['强化一次','到云冠港找老铁，成败都算']
 }
 export function payText(r){
- return [r.xp?r.xp+' 经验':'',r.gold+' 金',r.dust?r.dust+' 星尘':'',r.stone?'洗炼石 ×'+r.stone:'',r.forge?'强化石 ×'+r.forge:'',
+ return [r.xp?r.xp+' 经验':'',r.gold+' 金',r.dust?r.dust+' 星尘':'',r.stone?'洗炼石 ×'+r.stone:'',r.forge?'强化石 ×'+r.forge:'',r.gem?'宝石 ×'+r.gem:'',
   r.rank?(r.rank===3?'史诗':'精良')+(r.slot===undefined?'装备':SLOTS[r.slot]):''].filter(Boolean)
 }
 /** Does this deed count toward goal g? */

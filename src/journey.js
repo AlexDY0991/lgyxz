@@ -2,7 +2,7 @@
  * Event scripts and objective selection. Each public region lives once in
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
-import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {annals,tale,learnPage,granny} from './annals.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
@@ -12,6 +12,7 @@ import {Encounters,affixes} from './encounters.js'
 import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
+import {GEM_DROPS,GEM_LV,rawGem} from './gems.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 import {moment} from './moments.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
@@ -186,13 +187,14 @@ export class Journey extends Encounters {
    this.pay(q,'委托完成 '+dailyDone(day)+' / '+DAILY+' · '+goalText(g)[0],dailyPay(day.lv),day.lv)
   }
   if(!day.all&&dailyDone(day)>=DAILY){
-   day.all=true;this.pay(q,'今日委托全部完成',dailyChest(day.lv),day.lv)
+   day.all=true;this.pay(q,'今日委托全部完成',dailyChest(day.lv,this.world.gems),day.lv)
   }
  }
  pay(q,title,r,lv){
   const p=q.data,before=level(p)
   grant(p,r.xp||0,r.gold||0,r.dust||0)
   p.stone+=r.stone||0;p.forgeStone+=r.forge||0
+  for(let i=0;i<(r.gem||0);i++)p.gems[rawGem(this.rng)-1]++
   let icon='g15',line=payText(r).join(' · ')
   if(r.rank){
    const t=receiveItem(p,makeItem(r.rank,r.slot??Math.floor(this.rng()*7),Math.min(MAX_LEVEL,Math.max(lv,before)),this.rng,-1,q.hero))
@@ -411,6 +413,7 @@ export class Journey extends Encounters {
    grant(p,0,20+4*lv,2)
    this.world.distribution.material(this,e,q,'stone')
    if(this.rng()<DROPS.chief.forge)this.world.distribution.material(this,e,q,'forgeStone')
+   this.gem(q,e,'chief')
    const drop=this.gearDrop(q,e,this.players,rollRank(DROPS.chief,this.rng),lv)
    this.fx('burst',e,{c:GOLD,r:19})
    this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · 洗炼石 ×1 · '+(20+4*lv)+' 金',gearIcon(drop),'loot')
@@ -433,6 +436,13 @@ export class Journey extends Encounters {
   grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*(e.affix==='hoard'?4:1)*rich*field))
   tally(p,'kills')
  }
+ /** Rough gems, once they are open and the hero can set them. */
+ gem(q,e,from){
+  const [chance,count]=GEM_DROPS[from]
+  if(!this.world.gems||level(q.data)<GEM_LV||this.rng()>=chance)return
+  const gem=rawGem(this.rng);this.world.distribution.place(this,e,{material:'gem',gem,count,rank:2},q,[q])
+  return {gem,count}
+ }
  gearDrop(q,e,crew,rank,lv){
   const item=makeItem(rank,Math.floor(this.rng()*7),Math.min(MAX_LEVEL,lv),this.rng,-1,finder(q.hero,this.rng))
   this.world.distribution.place(this,e,item,q,crew)
@@ -444,6 +454,7 @@ export class Journey extends Encounters {
   const table=e.elite?DROPS.elite:DROPS.mob,more=e.affix==='hoard'?3:e.affix?1.6:1
   if(this.rng()<table.stone*more*(1+.3*deep))this.world.distribution.material(this,e,q,'stone')
   if(table.forge&&this.rng()<table.forge)this.world.distribution.material(this,e,q,'forgeStone')
+  if(e.elite)this.gem(q,e,'elite')
   if(this.rng()>=table.chance*more*(1+.3*deep))return
   this.gearDrop(q,e,crew,rollRank(table,this.rng),lv)
  }
@@ -498,6 +509,7 @@ export class Journey extends Encounters {
     }
     if(this.z.region==='S3'&&learnPage(p.data,annals[6]))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
     for(const key of ['stone','forgeStone'])this.world.distribution.material(this,boss,p,key,result[key])
+    result.gem=this.gem(p,boss,this.z.party?'raid':'solo')
     this.updateLevel(p,before);(p.deeds??=[]).push({k:'dungeon'})
     this.world.paid?.(p,run,result)
    }

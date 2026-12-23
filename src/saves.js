@@ -1,6 +1,7 @@
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
 import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
+import {holesOk} from './gems.js'
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
 const root='longge.chimes.v3.'
@@ -50,6 +51,8 @@ export function readProfile(data){
  for(let [key,n,m] of [['fix',4,4],['wins',dungeons.length,1e7],['up',7,MAX_UP]]){
   check(vector(data[key],n,m));p[key]=data[key]
  }
+ // Saves from before gems keep the empty settings of a new character.
+ if(data.gems!==undefined){check(vector(data.gems,30,1e6)&&holesOk(data.inlay));p.gems=data.gems.slice();p.inlay=data.inlay.slice()}
  // Skill points from older saves, or any that do not add up, are refunded.
  if(all(data.pts,4,(v,i)=>valid(v,0,SKILL_CAP[i]))&&data.pts.reduce((a,b)=>a+b,0)<=level(p)-1)p.pts=data.pts.slice()
  else p.pts=[0,0,0,0]

@@ -1,5 +1,5 @@
 import {dst,step} from './core.js'
-import {materials} from './gear.js'
+import {materials,matter} from './gear.js'
 import {touch,receiveItem,gearLine,gearIcon,better,ranks,record} from './loot.js'
 
 // Each physical item has exactly one entry, shared by the eligible clients.
@@ -78,9 +78,9 @@ export class Drops {
   if(!scene.grid.clear(p,d))return scene.note(p,'请绕到物品旁边拾取')
   if(!scene.drops.delete(d.id))return
   if(d.item.material){
-   const {material,count}=d.item,{name,icon}=materials[material]
-   p.data[material]+=count;touch(p.data)
-   scene.note(p,'拾取 '+name+' ×'+count+' · 现有 '+p.data[material]+' 颗',icon,'loot')
+   const {material,count,gem}=d.item,{name,icon}=matter(d.item),[box,key]=gem?[p.data.gems,gem-1]:[p.data,material]
+   box[key]+=count;touch(p.data)
+   scene.note(p,'拾取 '+name+' ×'+count+' · 现有 '+box[key]+' 颗',icon,'loot')
   }else{
    const item=receiveItem(p.data,d.item)
    const suffix=item.page===2?' · 背包已满，已放入待取区':better(p.data,item)?' · 按 B 换上':''

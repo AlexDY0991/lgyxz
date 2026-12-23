@@ -33,7 +33,7 @@ export const boardOf=id=>BOARDS.find(b=>b.id===id)
 /** One ranked character from a saved profile. */
 export function entry(p){
  const st=stats(p)
- return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up),st,best:{...p.best}}
+ return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best}}
 }
 const teamKey=team=>team.map(m=>m.name).sort().join('|')
 /** Every board from the characters and the clear records.

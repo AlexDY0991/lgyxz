@@ -1,6 +1,6 @@
 import {questPage} from './quests.js'
 import {arenaPage} from './versus.js'
-import {answers} from './answers.js'
+import {rulesFor} from './jewelcase.js'
 import {toldPage,annalsTab} from './annals.js'
 import {campMenu,handbook,clothStall,fireworkCard,nameCard,vendorPage,spoilsPage} from './pocket.js'
 import {travelMap} from './chart.js'
@@ -293,7 +293,7 @@ export class Panels extends RankBoard(Sheets) {
     this.text(sub,b+75,yy+43,13.8,pale)
    }
    if(!rel)this.text(pityText(p,r.idx),b,y+262,14.5,pale)
-   this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:''),b,y+318,15.2,jade)
+   this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:'')+(r.gem?'     宝石 ×'+r.gem.count:''),b,y+318,15.2,jade)
    this.text('已入账    '+(r.xp?r.xp+' 经验     ':'')+r.gold+' 金币     '+r.dust+' 星尘',b,y+395,16.3,gold)
    this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)
   }
@@ -438,7 +438,7 @@ export class Panels extends RankBoard(Sheets) {
    }
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技'+(masteryOpen?'，25 级领悟专属技':'')+'。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
-   const per=8,more=answers.length>per,from=more&&this.entry?per:0
+   const answers=rulesFor(this),per=8,more=answers.length>per,from=more&&this.entry?per:0
    if(more)this.button('ruleMore',from?'上一页':'下一页',a,y+584,120,36,()=>this.entry=from?0:1)
    for(const [j,[k,s]] of answers.slice(from,from+per).entries()){
     const xx=a+j%2*486,yy=y+172+(j>>1)*115

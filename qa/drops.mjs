@@ -6,6 +6,9 @@ import {readProfile} from '../src/saves.js'
 import {geared} from './runs.mjs'
 import {decks} from '../src/playbill.js'
 import {Records} from '../src/records.js'
+import {GEMS_OPEN} from '../src/gems.js'
+// One more pile for each hero of level 20 once gems are open.
+const GEM=GEMS_OPEN?1:0
 
 assert.deepEqual(playable,[1,2,3,4,7,8,9,10,11,12,13])
 assert.ok(!decks.flat().some(key=>/^H0[56]/.test(key)))
@@ -104,11 +107,11 @@ testHost.begin([hero],4,false)
 const stage=hero.scene
 stage.rng=()=>0
 stage.chiefDown({...hero,lv:20})
-assert.deepEqual([...stage.drops.values()].filter(d=>d.item.material).map(d=>d.item.material),['stone','forgeStone'])
+assert.deepEqual([...stage.drops.values()].filter(d=>d.item.material).map(d=>d.item.material),['stone','forgeStone',...GEMS_OPEN?['gem']:[]])
 assert.equal(hero.data.stone+hero.data.forgeStone,0)
 stage.run.training=true
 stage.chiefDown({...hero,lv:20})
-assert.equal(stage.drops.size,3)
+assert.equal(stage.drops.size,3+GEM)
 // The healer's direct heal, shield and sustained group ultimate.
 g.mobs=[]
 const hurt=()=>{b.hp=b.mhp/4;a.hp=a.mhp/4}
@@ -122,15 +125,16 @@ for(const crew of [[a],[a,b]]){
  w.begin(crew,4,false)
  const scene=a.scene
  scene.mobs=[];scene.summon(a);scene.rng=()=>0
+ const gems=GEM*crew.filter(q=>q.stat.lv>=20).length
  const before=bag(a),gold=a.data.gold,stones=a.data.stone,forged=a.data.forgeStone
  scene.kill(scene.boss,a)
  assert.equal(bag(a),before);assert.ok(a.data.gold>gold)
- assert.equal(scene.drops.size,crew.length*4+2)
+ assert.equal(scene.drops.size,crew.length*4+2+gems)
  assert.equal(a.data.stone,stones);assert.equal(a.data.forgeStone,forged)
  const mats=[...scene.drops.values()].filter(d=>d.item.material&&d.team.includes(a.id))
- assert.deepEqual(mats.map(d=>[d.item.material,d.item.count]),[['stone',1],['forgeStone',2]])
+ assert.deepEqual(mats.map(d=>[d.item.material,d.item.count]),[['stone',1],['forgeStone',2],...GEM&&a.stat.lv>=20?[['gem',2]]:[]])
  assert.equal(w.snapshot(a).rolls.length,crew.length===1?0:4)
- scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*4+2)
+ scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*4+2+gems)
 }
 // In a team the guaranteed set piece is its owner's alone; everything else is still thrown for.
 {

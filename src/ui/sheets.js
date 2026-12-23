@@ -1,5 +1,6 @@
 import {skillPage} from './handheld.js'
 import {drawArmory} from './armory.js'
+import {gemsOn} from './jewelcase.js'
 import {tradePage} from './deal.js'
 import {HUD} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
@@ -215,7 +216,7 @@ export class Sheets extends HUD {
   this.action('toSheet','全部属性',ax+190,y+285,114,22,()=>{this.peek=null;this.open('sheet')})
   this.text('详细属性  ›',ax+300,y+298,12.2,this.hot(ax+190,y+285,114,22)?gold:faint,'right')
   this.heading('已装备',ax,y+325,301,'')
-  this.text('装备评分  '+scoreOf(slots(p),p.up),ax+301,y+325,14.5,gold,'right',number,600,.3)
+  this.text('装备评分  '+scoreOf(slots(p),p.up,p.inlay),ax+301,y+325,14.5,gold,'right',number,600,.3)
   let chosen=q.page===1?null:findItem(p,q.uid)
   const keys=spellButtons(this.app.settings.control)
   for(let i=0;i<7;i++){
@@ -230,6 +231,7 @@ export class Sheets extends HUD {
    this.text(b?gearName(b):'空位',xx+56,yy+35,14.4,b?rarity[b.rank]:dust,'left',serif,600,.17,93)
    if(b)this.text(b.lv+'',xx+43,yy+45,11,ivory,'right',number,600)
   }
+  if(gemsOn(this)&&!p.trial)this.button('jewels','宝石镶嵌',ax+156,y+555,145,40,()=>this.open('gems'))
   const hub=this.frame.zone===8
   q.picks=q.picks||new Set();q.salv=q.salv||[0,1]
   const turn=j=>{q.page=j;q.offset=0;q.uid=null;q.picks.clear();q.bulk=0}
@@ -370,7 +372,7 @@ export class Sheets extends HUD {
   else if(!peek.bot&&!peek.away&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))
   // Worn gear.
   this.heading('已装备',bx,y+117,330,'')
-  this.text('装备评分  '+scoreOf(slots(p),p.up),bx+330,y+117,15.5,gold,'right',number,600,.3)
+  this.text('装备评分  '+scoreOf(slots(p),p.up,p.inlay),bx+330,y+117,15.5,gold,'right',number,600,.3)
   for(let i=0;i<7;i++){
    const b=worn(p,i),yy=y+150+i*62
    const on=this.action('look'+i,slotNames[i],bx,yy,330,56,()=>this.lookSlot=this.lookSlot===i?null:i,this.lookSlot===i?null:iTip(p,b,keys,!peek),!!b)
