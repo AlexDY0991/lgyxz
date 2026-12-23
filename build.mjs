@@ -9,8 +9,10 @@ fs.mkdirSync(folder,{recursive:true})
 const cfg={bundle:true,logLevel:'info',legalComments:'inline',charset:'utf8'}
 // design.json also records where each idea came from (`ref`). Players never see
 // that, so the page leaves it out.
+// Planning notes in design.json that the game never reads stay out of the page.
+const notes=new Set(['ref','refslinks','models','repick','flow','passivecd'])
 const slimDesign={name:'slim-design',setup(b){
- b.onLoad({filter:/src[\\/]design\.json$/},args=>({loader:'json',contents:JSON.stringify(JSON.parse(fs.readFileSync(args.path,'utf8')),(k,v)=>k==='ref'?undefined:v)}))
+ b.onLoad({filter:/src[\\/]design\.json$/},args=>({loader:'json',contents:JSON.stringify(JSON.parse(fs.readFileSync(args.path,'utf8')),(k,v)=>notes.has(k)?undefined:v)}))
 }}
 const browser={...cfg,plugins:[slimDesign],entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
 // WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script

@@ -291,6 +291,9 @@ export const materials={
  forgeStone:{name:'强化石',icon:'g16',rank:2,help:'强化至 +8 及以上时消耗。精英怪和副本首领掉落。'}
 }
 export const salvageDust=t=>t.set>=0?20:[1,2,4,8,15][t.rank]
+/** What 红绫 pays: about half an hour's finds make one good upgrade, and always
+ * less than her own price for the same piece. */
+export const sellGold=t=>Math.round((t.set>=0?400:[12,24,60,150,320][t.rank])*(t.lv+10)/30)
 export const REROLL_STONES=[1,1,1,2,3]
 export const rerollGold=t=>20+5*t.lv
 

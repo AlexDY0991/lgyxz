@@ -4,7 +4,7 @@
  * server's own copy of a profile. All instance IDs are allocated there.
  */
 import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -63,7 +63,7 @@ export const aura=p=>{const n=lowest(p);return n>=AURA[2].at?2:n>=AURA[1].at?1:0
 export const auraLine=p=>['全身 +10 点亮冰辉，+15 点亮金焰 · 现在最低 +'+lowest(p),'冰辉已点亮 · 全身 +15 换成金焰 · 现在最低 +'+lowest(p),'金焰已点亮'][aura(p)]
 export const slots=p=>p.equip.map((uid,i)=>worn(p,i))
 export const itemLevel=t=>t.lv
-export {MAX_UP,UP_STEP,upCost,salvageDust}
+export {MAX_UP,UP_STEP,upCost,salvageDust,sellGold}
 /** The vendor's 改名卡. */
 export const RENAME_GOLD=1000
 /** Vendor price of a green (tier 0) or blue (tier 1) piece at level lv. */
@@ -210,6 +210,13 @@ export function bankAction(p,bank,c){
   p.dust+=dust;bank.items=bank.items.filter(t=>!junk.includes(t))
   result='拆解仓库里 '+junk.length+' 件 · '+dust+' 星尘';break
  }
+ case 'bankSell':{
+  const picked=pickMany(bank.items,c.uids),sold=picked.filter(t=>!t.lock)
+  if(!sold.length)return picked.length?'选中的装备已上锁':undefined
+  const gold=sold.reduce((n,t)=>n+sellGold(t),0)
+  p.gold+=gold;bank.items=bank.items.filter(t=>!sold.includes(t))
+  result='卖出仓库里 '+sold.length+' 件 · '+gold+' 金';break
+ }
  case 'bankLock':{
   const picked=pickMany(bank.items,c.uids)
   if(!picked.length)return
@@ -314,6 +321,13 @@ export function gearAction(p,c,rng=Math.random){
   const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
   p.dust+=dust;p.bag=p.bag.filter(t=>!junk.includes(t))
   result='拆解 '+junk.length+' 件 · '+dust+' 星尘'+(picked.length>junk.length?' · '+(picked.length-junk.length)+' 件上锁或使用中未拆':'');break
+ }
+ case 'sell':{
+  const picked=pickMany(p.bag,c.uids),sold=picked.filter(t=>!protectedBy(p,t))
+  if(!sold.length)return picked.length?'选中的装备已上锁或正在使用':undefined
+  const gold=sold.reduce((n,t)=>n+sellGold(t),0)
+  p.gold+=gold;p.bag=p.bag.filter(t=>!sold.includes(t))
+  result='卖给红绫 '+(sold.length>1?sold.length+' 件':gearName(sold[0]))+' · '+gold+' 金'+(picked.length>sold.length?' · '+(picked.length-sold.length)+' 件上锁或使用中未卖':'');break
  }
  case 'lockMany':{
   const picked=pickMany(p.bag,c.uids)

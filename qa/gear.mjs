@@ -1,10 +1,11 @@
 /** Gear: affix counts per quality, slot pools, old-save migration, reroll,
  * salvage, dungeon rewards and the stats combat reads. */
 import {strict as assert} from 'node:assert'
-import {makeItem,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit,STR_ARM,INT_RES} from '../src/gear.js'
-import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,settle,stats,required,pointsLeft} from '../src/loot.js'
+import {makeItem,itemTier,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit,STR_ARM,INT_RES} from '../src/gear.js'
+import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,price,sellGold,settle,stats,required,pointsLeft} from '../src/loot.js'
 import {readProfile,readBank} from '../src/saves.js'
 import {seedRng} from '../src/core.js'
+import {Game} from '../src/game.js'
 
 const rng=seedRng(5)
 const counts={0:[2,1,1],1:[2,1,1],2:[2,2,2],3:[3,1,2],4:[4,2,3]}
@@ -65,6 +66,21 @@ for(let i=0;i<3;i++){const before=JSON.stringify(t.ex);gearAction(p,{op:'reroll'
 assert.ok(changed);assert.equal(JSON.stringify(t.fx),fixed);assert.equal(p.stone,1)
 // Salvage gives stardust by quality.
 const dust=p.dust;gearAction(p,{op:'dismantle',uid:t.uid});assert.equal(p.dust,dust+8)
+
+// 红绫 buys gear: less than she asks for the same piece, never what is locked or worn.
+{
+ for(const lv of [1,8,12,15,20,25,30,45,60])for(const tier of [0,1])assert(sellGold({rank:tier+1,lv:itemTier(lv),set:-1})<price(tier,lv)[0],'no profit in buying to sell')
+ const s=createProfile(1,false,'卖家');s.gold=0
+ const a=addItem(s,2,1,-1,()=>.5,20),b=addItem(s,3,2,-1,()=>.5,20),c=addItem(s,1,3,-1,()=>.5,20);b.lock=true;s.equip[3]=c.uid
+ assert.match(gearAction(s,{op:'sell',uids:[a.uid,b.uid,c.uid]}),/卖给红绫.*2 件上锁或使用中未卖/)
+ assert.equal(s.gold,sellGold(a));assert(!s.bag.includes(a)&&s.bag.includes(b)&&s.bag.includes(c))
+ assert.equal(gearAction(s,{op:'sell',uids:[a.uid]}),undefined,'sold once');assert.equal(s.gold,sellGold(a))
+ const w=new Game({online:true}),p=w.join(s);b.lock=false
+ assert.equal(p.scene.z.id,1);w.send(p,{op:'gear',action:{op:'sell',uids:[b.uid]}});assert(s.bag.some(t=>t.uid===b.uid),'only in port')
+ p.scene.leave(p);w.scene(8).enter(p);assert.equal(p.scene.z.id,8);const g0=p.data.gold;w.send(p,{op:'gear',action:{op:'sell',uids:[b.uid]}});assert.equal(p.data.gold-g0,sellGold(b))
+ const bank=readBank(null),k=addItem(s,3,2,-1,()=>.5,20);bankAction(s,bank,{op:'depositMany',uids:[k.uid]})
+ const g1=s.gold;assert.match(bankAction(s,bank,{op:'bankSell',uids:bank.items.map(t=>t.uid)}),/卖出仓库里 1 件/);assert.equal(s.gold-g1,sellGold(k));assert.equal(bank.items.length,0)
+}
 
 // Dungeon clears: purple or better, plus stones; raids sometimes drop set pieces.
 const q=createProfile(1,false,'刷本')

@@ -320,6 +320,7 @@ export class Panels extends RankBoard(Sheets) {
   if(this.app.pad)return vendorPage(this)
   const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备、血药与改名卡',1000,718)
   this.currency(p,x+w-261,y+41)
+  this.button('toSell','卖装备换金币',x+405,y+520,148,48,()=>{this.open('bag');this.inv.multi=true;this.inv.picks=new Set()})
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
   this.heading('精良（蓝）',x+38,y+321,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
   for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){

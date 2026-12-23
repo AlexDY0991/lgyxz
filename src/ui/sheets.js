@@ -7,7 +7,7 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons} from '../core.js'
 import {typeOf,powerText,materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
-import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
+import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
@@ -144,13 +144,17 @@ export class Sheets extends HUD {
   const lockOp=inBank?'bankLock':'lockMany'
   this.button('bulkLock','上锁',cx,y+552,78,36,()=>send({op:lockOp,uids,lock:true}),false,false,n>0&&(!inBank||hub))
   this.button('bulkUnlock','解锁',cx+86,y+552,78,36,()=>send({op:lockOp,uids,lock:false}),false,false,n>0&&(!inBank||hub))
-  const ok=list.filter(t=>inBank?!t.lock:!protectedBy(p,t)),dust=ok.reduce((s,t)=>s+salvageDust(t),0),sure=q.bulk===ok.length&&ok.length>0
+  const ok=list.filter(t=>inBank?!t.lock:!protectedBy(p,t)),dust=ok.reduce((s,t)=>s+salvageDust(t),0),pay=ok.reduce((s,t)=>s+sellGold(t),0),sure=q.bulk===ok.length&&ok.length>0,sale=q.bulk==='sell'+ok.length&&ok.length>0
   this.button('bulkBreak',(sure?'确认拆解 ':'拆解 ')+ok.length+' 件 · '+dust+' 星尘',cx+172,y+552,168,36,()=>{
    if(!sure){q.bulk=ok.length;return}
    send({op:inBank?'bankDismantle':'dismantleMany',uids:ok.map(t=>t.uid)})
   },sure,false,ok.length>0&&(!inBank||hub))
+  this.button('bulkSell',hub?(sale?'确认卖出 ':'卖给红绫 ')+ok.length+' 件 · '+coin(pay)+' 金':'回云冠港可以卖给红绫',cx,y+598,340,36,()=>{
+   if(!sale){q.bulk='sell'+ok.length;return}
+   send({op:inBank?'bankSell':'sell',uids:ok.map(t=>t.uid)})
+  },sale,false,ok.length>0&&hub)
   const skip=n-ok.length
-  this.text(sure?'再点一次确认，拆掉的装备会永久消失。':inBank&&!hub?'仓库管理员在云冠港，回城后才能存取和拆解。':skip?skip+' 件上锁或正在使用，不会被拆。':'',cx,y+618,13.6,sure?danger:dim,'left',ui,400,0,340)
+  this.text(sale?'再点一次确认，卖掉后不能买回。':sure?'再点一次确认，拆掉的装备会永久消失。':inBank&&!hub?'仓库管理员在云冠港，回城后才能存取和拆解。':skip?skip+' 件上锁或正在使用，会留下。':'',cx,y+655,13.6,sure||sale?danger:dim,'left',ui,400,0,340)
  }
  /** A piece next to what is worn in its slot, line by line: green and up
   * where it is higher, red and down where it is lower. Both use the slot's
@@ -325,11 +329,16 @@ export class Sheets extends HUD {
   this.button('store',t.page===0?'存入仓库':'取入背包',cx+175,y+552,165,39,()=>{if(t.page===0){q.uid=null;this.gear({op:'deposit',uid:t.uid})}else this.gear({op:'store',uid:t.uid})},false,false,t.page===2||this.frame.zone===8&&!wear)
   this.button('lock',t.lock?'解锁':'上锁',cx,y+601,97,36,()=>this.gear({op:'lock',uid:t.uid}))
   const lock=protectedBy(p,t),dustAmount=salvageDust(t)
-  this.button('dismantle',lock||((q.confirm===t.uid?'确认拆解':'拆解')+' · '+dustAmount+' 星尘'),cx+108,y+601,232,36,()=>{
+  this.button('dismantle',lock||((q.confirm===t.uid?'确认':'拆解')+' · '+dustAmount+' 星尘'),cx+105,y+601,118,36,()=>{
    if(q.confirm===t.uid){this.gear({op:'dismantle',uid:t.uid});q.confirm=0}
    else q.confirm=t.uid
   },q.confirm===t.uid,false,!lock)
-  if(q.confirm===t.uid)this.text('拆解后无法恢复',cx,y+654,13.5,danger)
+  const sale=q.confirm==='sell'+t.uid,port=this.frame.zone===8
+  this.button('sell',port?(sale?'确认':'卖')+' · '+coin(sellGold(t))+' 金':'回港可卖',cx+231,y+601,109,36,()=>{
+   if(sale){this.gear({op:'sell',uids:[t.uid]});q.confirm=0}
+   else q.confirm='sell'+t.uid
+  },sale,false,port&&!lock)
+  if(sale||q.confirm===t.uid)this.text(sale?'卖掉后不能买回':'拆解后无法恢复',cx,y+654,13.5,danger)
  }
 
 

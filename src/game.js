@@ -297,6 +297,7 @@ export class Game {
   if(tr&&Array.isArray(c.uids))c={...c,uids:c.uids.filter(u=>!tr.offer[p.id].items.includes(Number(u)))}
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='stock'&&g.z.id!==8)return g.note(p,'请前往云冠港补给')
+  if(c.op==='sell'&&g.z.id!==8)return g.note(p,'回云冠港才能卖给红绫')
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
   if(c.op==='rename'){
    if(g.z.id!==8)return g.note(p,'改名卡在云冠港的红绫那里买')
@@ -305,7 +306,7 @@ export class Game {
    if(name.toLowerCase()!==String(p.data.name).toLowerCase()&&this.names.taken?.(name))return g.note(p,'「'+name+'」已经被使用了')
   }
   if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
-  if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankLock','bankSort'].includes(c.op)){
+  if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankSell','bankLock','bankSort'].includes(c.op)){
    if(!g.z.service?.bank&&g.z.id!==8)return g.note(p,'仓库在云冠港')
    const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
   }

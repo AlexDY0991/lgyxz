@@ -236,7 +236,7 @@ export function vendorPage(v){
  const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
  const at=v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
  v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3)
- tabs(v,['toMed','equipmentShop','tier1','toCard'],['血药','优秀装备','精良装备','改名卡'],at,x+150,y+4,690,i=>{v.showGearShop=i===3?'card':i>0;v.shopTier=i===2?1:0})
+ tabs(v,['toMed','equipmentShop','tier1','toCard','toSell'],['血药','优秀装备','精良装备','改名卡','卖装备'],at,x+140,y+4,720,i=>{if(i===4){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===3?'card':i>0;v.shopTier=i===2?1:0})
  purse(v,coins(p),x+w-84,y+41)
  if(!at){
   const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430

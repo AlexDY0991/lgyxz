@@ -1,6 +1,6 @@
 import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
-import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust} from '../loot.js'
+import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
 
@@ -194,9 +194,9 @@ function bulkActions(v,p,list,x,y,bank,hub,pending,per){
  const q=v.armory,chosen=list.filter(t=>q.picks.has(t.uid)),n=chosen.length
  const safe=t=>bank?!t.lock:!protectedBy(p,t),junk=chosen.filter(safe)
  const send=action=>{v.gear(action);q.picks.clear()}
- const dust=junk.reduce((a,t)=>a+salvageDust(t),0)
+ const dust=junk.reduce((a,t)=>a+salvageDust(t),0),pay=junk.reduce((a,t)=>a+sellGold(t),0)
  title(v,'批量管理',x,y+48,553,'已选  '+n+' 件')
- v.text('按品质选择可拆解装备',x,y+126,23,pale)
+ v.text('按品质选择',x,y+126,23,pale)
  ranks.forEach((label,i)=>{
   const items=list.filter(t=>t.rank===i&&safe(t)),on=items.length&&items.every(t=>q.picks.has(t.uid))
   v.button('quality'+i,label,x+i*112,y+163,104,66,()=>items.forEach(t=>on?q.picks.delete(t.uid):q.picks.add(t.uid)),false,!!on,!!items.length)
@@ -206,15 +206,19 @@ function bulkActions(v,p,list,x,y,bank,hub,pending,per){
  v.button('pickAll','全选本页',x,y+265,266,65,()=>list.slice(q.page*per,q.page*per+per).forEach(t=>q.picks.add(t.uid)))
  v.button('pickNone','清空',x+281,y+265,271,65,()=>q.picks.clear(),false,false,n>0)
  for(const [i,label] of ['上锁','解锁'].entries())v.button('bulkLock'+i,label,x+281*i,y+344,267,64,()=>send({op:bank?'bankLock':'lockMany',uids,lock:!i}),false,false,n>0&&(!bank||hub))
- v.text('可拆解  '+junk.length+' 件    星尘  +'+dust,x,y+457,23,jade)
- v.button('bulkMove',bank||pending?'取入背包':'存入仓库',x,y+514,260,77,()=>{
+ v.text('拆解得 '+coin(dust)+' 星尘    或    卖得 '+coin(pay)+' 金'+(n>junk.length?'    '+(n-junk.length)+' 件用着或上锁':''),x,y+457,23,jade,'left',ui,500,0,552)
+ v.button('bulkMove',bank||pending?'取入背包':'存入仓库',x,y+514,174,77,()=>{
   if(pending){for(const uid of uids)v.gear({op:'store',uid});q.picks.clear()}
   else send({op:bank?'withdrawMany':'depositMany',uids})
  },false,false,n>0&&(pending||hub))
- v.button('bulkBreak','拆解 '+junk.length+' 件',x+278,y+514,274,77,()=>{
+ v.button('bulkBreak','拆解 '+junk.length+' 件',x+189,y+514,174,77,()=>{
   const ids=junk.map(t=>t.uid)
   v.ask('确认拆解','将永久拆解 '+ids.length+' 件装备，获得 '+dust+' 星尘。',()=>{v.back();send({op:bank?'bankDismantle':'dismantleMany',uids:ids})},'确认拆解')
- },true,false,junk.length>0&&(!bank||hub))
+ },false,false,junk.length>0&&(!bank||hub))
+ v.button('bulkSell',hub?'卖出 '+junk.length+' 件':'回港可卖',x+378,y+514,174,77,()=>{
+  const ids=junk.map(t=>t.uid),fine=junk.filter(t=>t.rank>2).length
+  v.ask('卖给红绫','卖出 '+ids.length+' 件装备，得 '+coin(pay)+' 金。'+(fine?'其中 '+fine+' 件是史诗或传说。':'')+'卖掉后不能买回。',()=>{v.back();send({op:bank?'bankSell':'sell',uids:ids})},'卖出')
+ },true,false,junk.length>0&&hub)
 }
 
 function storage(v,p,x,y,w,wide){
@@ -282,9 +286,10 @@ function storage(v,p,x,y,w,wide){
  const send=op=>v.gear({op,uid:t.uid})
  v.button('equip',pending?'领取':wear?'卸下':reason||'装备',b,y+498,R/2-7,68,()=>send(pending?'store':'equip'),true,false,pending||!reason)
  v.button('forge','前往锻造',b+R/2+7,y+498,R/2-7,68,()=>openArmory(v,3,t.uid,q.mode),false,false,!pending)
- v.button('lock',t.lock?'解锁':'上锁',b,y+578,R*.27,62,()=>send('lock'))
- v.button('store','存入仓库',b+R*.29,y+578,R*.33,62,()=>send('deposit'),false,false,hub&&!locked&&!pending)
- v.button('dismantle','拆解',b+R*.64,y+578,R*.36,62,()=>v.ask('确认拆解',gearName(t)+' 将被永久拆解，获得 '+salvageDust(t)+' 星尘。',()=>{v.back();send('dismantle')},'确认拆解'),false,false,!locked)
+ v.button('lock',t.lock?'解锁':'上锁',b,y+578,R*.2,62,()=>send('lock'))
+ v.button('store','存入仓库',b+R*.22,y+578,R*.28,62,()=>send('deposit'),false,false,hub&&!locked&&!pending)
+ v.button('dismantle','拆解',b+R*.52,y+578,R*.2,62,()=>v.ask('确认拆解',gearName(t)+' 将被永久拆解，获得 '+salvageDust(t)+' 星尘。',()=>{v.back();send('dismantle')},'确认拆解'),false,false,!locked)
+ v.button('sell',hub?'卖 '+coin(sellGold(t))+' 金':'回港可卖',b+R*.74,y+578,R*.26,62,()=>v.ask('卖给红绫',gearName(t)+' 卖 '+coin(sellGold(t))+' 金，卖掉后不能买回。',()=>{v.back();v.gear({op:'sell',uids:[t.uid]})},'卖出'),false,false,hub&&!locked)
 }
 
 function forge(v,p,x,y,w){
