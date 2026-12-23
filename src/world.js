@@ -269,6 +269,8 @@ add(41,'沉水长街','sea',[128,540],{
  fire:[[168,146,20,.5],[320,248,9,.2],[388,194,9,.2],[526,322,9,.2],[603,292,9,.2],[692,350,12,.25],[764,410,9,.2],[309,506,9,.2]],
  points:[pt('doorSmith','铁匠铺的门',196,168),pt('doorCloth','布店的门',589,198),pt('doorHome','潮生家的门',668,382),box(806,478),
   lore('townwell','广场上的井',430,372,'井水里映着一轮月亮。\n\n井沿上有人用指甲划道，划一晚，记一道。划到后来，整圈石头都划满了。'),
+  // What it shows depends on who looks: src/moments.js.
+  lore('window41','亮着的窗',236,448,'窗里亮着灯，桌上摆着一副空碗筷。'),
   go(740,72,'推开镇公所的门')],
  packs:[pack('low',210,520,'echoes','drowned','echoes'),pack('smith',240,160,'drowned','lantern','echoes'),pack('lane',338,262,'echoes','lantern','drowned'),pack('well',400,390,'drowned','echoes','lantern'),pack('cloth',610,214,'verger','echoes'),pack('home',640,378,'drowned','echoes','drowned'),pack('gate',690,120,'echoes','echoes','lantern')]
 })

@@ -35,7 +35,17 @@ for(const prefix of ['','sprites/']){
 for(const file of list('film','.mp4'))manifest['video:'+path.parse(file).name]=url('film/'+file)
 for(const file of models)manifest['model:'+path.parse(file).name]=url('models/'+file)
 const web=template.replace(/\/public\/(fonts\/(?:cinzel|serif)\.woff2)/g,(_,file)=>url(file))
-const script='globalThis.CHIME_FILES='+JSON.stringify(manifest)+';\n'+client.outputFiles[0].text
+// Written once per file as "name hash", by folder, and spelled out again when
+// the page starts: the full table costs a slow phone two kilobytes more.
+const table={}
+for(const [key,to] of Object.entries(manifest)){
+ const [,dir,name,ext,hash]=to.match(/^\/public\/(.*?)([^/]+)(\.\w+)\?v=(\w+)$/),kind=[key.slice(0,key.length-name.length),dir,ext].join()
+ table[kind]=(table[kind]?table[kind]+' ':'')+name+' '+hash
+}
+const spell='((t,f)=>{for(const k in t){const [p,d,e]=k.split(","),a=t[k].split(" ");for(let i=0;i<a.length;i+=2)f[p+a[i]]="/public/"+d+a[i]+e+"?v="+a[i+1]}})('+JSON.stringify(table)+',globalThis.CHIME_FILES={});'
+const same={CHIME_FILES:null};new Function('globalThis',spell)(same)
+if(JSON.stringify(same.CHIME_FILES)!==JSON.stringify(manifest))throw new Error('资源地址表展开后不一致')
+const script=spell+'\n'+client.outputFiles[0].text
 const revision=stamp(web+script)
 const publish=(file,data)=>{
  const temp='build/'+file+'.new-'+process.pid

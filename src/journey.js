@@ -12,6 +12,7 @@ import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
+import {moment} from './moments.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -29,6 +30,8 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
  12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙',
  41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫'}
+// The blade 小曹 carries is the one this smith has been one blow short of.
+const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
 export class Journey extends Encounters {
  constructor(world,z,run=null){
@@ -463,6 +466,7 @@ export class Journey extends Encounters {
   const run=this.run
   if(run.paid)return
   run.paid=true
+  if(this.z.id===43)this.after(2.6,()=>this.announce('更夫：“……替我去看看，天亮是什么样子。”','','learn'))
   const idx=dungeons.findIndex(d=>d.id===this.z.region)
   const seconds=Math.round(run.elapsed)
   const crew=this.players.filter(q=>!q.bot)
@@ -585,11 +589,12 @@ export class Journey extends Encounters {
    this.world.advance(this);return
   }
   if(b.kind==='story'){
+   const text=b.id==='window41'?moment(p.hero):b.value
    if(!p.data.seen.includes(b.id)){
-    p.data.seen.push(b.id);record(p.data,b.name,b.value,'g16')
+    p.data.seen.push(b.id);record(p.data,b.name,text,'g16')
     if(annals.some(a=>a.read===b.id))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
    }
-   p.mail.push({kind:'story',title:b.name,text:b.value});return
+   p.mail.push({kind:'story',title:b.name,sub:b.id==='window41'?'只有你看得见':undefined,text});return
   }
   if(b.kind==='cache'){
    if(p.data.seen.includes(b.id))return this.note(p,'这里已经搜过了')
@@ -852,7 +857,7 @@ export class Journey extends Encounters {
     return
    }
    if(this.flags[id])return
-   this.completion(id);this.announce(behind[id],'','learn')
+   this.completion(id);this.announce(id==='doorSmith'&&p.hero===12?smithToo:behind[id],'','learn')
    if(!doors.every(k=>this.flags[k]))return
    this.after(2.6,()=>{
     this.fx('nova',this.point('doorHome'),{c:'#b48cff',r:60,flash:.4,shake:1})

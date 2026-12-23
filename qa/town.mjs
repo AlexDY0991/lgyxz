@@ -3,17 +3,18 @@
 import {strict as assert} from 'node:assert'
 import {existsSync} from 'node:fs'
 import {Game,frameDt} from '../src/game.js'
-import {seedRng,dst,dungeons,step} from '../src/core.js'
+import {seedRng,dst,dungeons,step,playable} from '../src/core.js'
 import {inside} from '../src/combat.js'
 import {zones,nav,closed,openDungeons,routes} from '../src/world.js'
 import {BOARDS} from '../src/ranks.js'
 import {annals,known} from '../src/annals.js'
 import {geared} from './runs.mjs'
+import {moment} from '../src/moments.js'
 
 const floors=routes.S3
-const world=(floor=41,preview=true)=>{
+const world=(floor=41,preview=true,hero=1)=>{
  const w=new Game({rng:seedRng(9),online:true,preview});w.preview=preview
- const p=w.join(geared(1,20,3,5));w.send(p,{op:'travel',zone:41})
+ const p=w.join(geared(hero,20,3,5));w.send(p,{op:'travel',zone:41})
  if(floor!==41&&p.scene.z.id===41){const g=p.scene,n=w.scene(floor,g.run);g.leave(p);n.enter(p)}
  return [w,p,p.scene]
 }
@@ -46,6 +47,19 @@ const sweep=g=>{g.calm=true;for(const m of g.mobs)if(!m.boss){m.dead=true;m.gone
  assert(said.some(s=>s.includes('第十三下')))
  knock('doorHome');assert(g.ready())
  assert.equal(said.filter(s=>s==='潮生娘：“潮生跟她爹出海了，天黑就回。”').length,2)
+}
+{// The lit window: everybody's own moment, in the journal as they saw it, and
+ // no hint of whose voice it is.
+ const told=playable.map(moment)
+ assert.equal(new Set(told).size,playable.length)
+ for(const s of told){assert(s.includes('留下来'));assert(!/第八|守钟人|未来/.test(s));assert(s.length<120,s)}
+ for(const id of [1,12]){
+  const [w,p,g]=world(41,true,id),b=g.point('window41');sweep(g);p.x=b.x;p.y=b.y;p.mail=[];w.send(p,{op:'use',id:'window41'})
+  assert.equal(p.mail.find(m=>m.kind==='story').text,moment(id));assert(JSON.stringify(p.data).includes(moment(id).slice(0,12)))
+  const s=g.point('doorSmith');p.x=s.x;p.y=s.y;p.mail=[];w.send(p,{op:'use',id:'doorSmith'});const said=[]
+  run(w,p,2,()=>said.push(...p.mail.splice(0).map(m=>m.text||'')))
+  assert.equal(said.some(t=>t.includes('最后一锤')),id===12)
+ }
 }
 {// The register wakes the clerk; he has to fall before the stairs open.
  const [w,p,g]=world(42),b=g.point('ledger')
@@ -99,6 +113,7 @@ const cost=(w,p,sec,move)=>{
 }
 {// The end of it: reward, a win, and the seventh page.
  const [w,p,g,e]=fight();assert(!known(p.data,annals[6]));g.kill(e,p);w.tick()
+ const said=[];run(w,p,4,()=>said.push(...p.mail.splice(0).map(m=>m.text||'')));assert(said.some(t=>t.includes('天亮是什么样子')))
  assert(g.clear);assert.equal(p.data.wins[4],1);assert(known(p.data,annals[6]))
 }
-console.log('PASS 失钟镇: hidden until open, doors, clerk, shadow, gong, last lantern, page seven')
+console.log('PASS 失钟镇: hidden until open, doors, clerk, shadow, gong, last lantern, page seven, the lit window')

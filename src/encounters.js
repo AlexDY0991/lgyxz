@@ -440,6 +440,7 @@ export class Encounters extends Combat {
   }
   this.fx('nova',b,{c:auras[originNames[z.id]==='wyrm'?3:1],r:67,flash:.55,shake:1.4})
   this.announce(b.name,'','title')
+  if(z.id===43)this.after(2,()=>{if(live(b))this.announce('更夫：“别告诉他们。他们以为，明天会来。”','','learn')})
  }
  resetEntityState(){
   for(let point of this.points)if(point.kind==='mechanism'){point.active=true;point.lit=true;point.until=0;point.mark=0;point.used=false}
