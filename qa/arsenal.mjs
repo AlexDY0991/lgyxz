@@ -32,6 +32,7 @@ assert.ok(line('str',60)>2.2*line('str',20)&&line('crit',60)<=1.26*line('crit',2
 // Drops fit the hero. Old weapons without a family fit everybody.
 for(const h of playable){
  const mine=setsFor(h);assert.equal(mine.length,2,'two sets for '+h);assert.ok(mine.every(i=>SETS[i].stat===mainStat(h)))
+ const next=setsFor(h,30);assert.equal(next.length,3,'one more set for '+h+' at 30');assert.equal(SETS[next[2]].stat,mainStat(h))
  for(let i=0;i<140;i++){
   const t=makeItem(4,i%7,20,rng,-1,h);assert.equal(wearError(h,20,t),'')
   const p=POWERS[t.power];assert.equal(p.slot,t.slot);assert.ok(!p.heroes||p.heroes.includes(h));assert.ok(itemName(t).startsWith(p.name));assert.ok(itemIcon(t))
@@ -66,7 +67,7 @@ assert.ok(price(0,4)[0]<=40,'the tutorial purchase stays affordable')
 for(const [i,s] of SETS.entries()){
  const h=s.heroes[0],set=[0,2,3,4].map(k=>makeItem(4,k,20,()=>.4,i,h)),wear=l=>sumGear(h,20,l,[]),plain=set.map(t=>({...t,set:-1}))
  const [x,y]=[wear(set.slice(0,2)),wear(plain.slice(0,2))]
- assert.ok(x.power>y.power||x.crit>y.crit||x.hp>y.hp||x.haste>y.haste||x.heal>y.heal,s.name);assert.deepEqual(wear(set).gear,[s.key])
+ assert.ok(x.power>y.power||x.crit>y.crit||x.hp>y.hp||x.haste>y.haste||x.heal>y.heal||x.cdmg>y.cdmg,s.name);assert.deepEqual(wear(set).gear,[s.key])
 }
 const two=k=>({...makeItem(4,POWERS[k].slot,20,()=>.4,-1,1),power:k})
 assert.deepEqual(sumGear(2,20,[two('GB03'),two('GB03')].map(t=>({...t,kind:undefined})),[]).gear,['GB03'],'the same power counts once')
@@ -80,7 +81,7 @@ for(const key of [...SETS.map(s=>s.key),...Object.keys(POWERS)]){
  const run=(sec,each)=>{for(let t=0;t<sec;t+=frameDt){each?.();w.tick()}}
  const foe=g.mobs.find(m=>!m.dummy);const near=()=>{q.stat.gear.includes(key)||q.stat.gear.push(key);Object.assign(foe,{x:q.x+16,y:q.y+3,hp:foe.mhp=1e7,aggro:q.id});q.invuln=0;for(const v of g.mobs)if(v!==foe&&!v.dummy)v.gone=v.dead=true}
  const before=()=>({hp:foe.hp,shield:q.shield,cool:{...q.cool}})
- const mark=()=>{if(q.cool[key]>0||q.state.blaze>g.t||q.state.zenith>g.t||q.state.roots||q.echo.some(e=>e.key===key)||foe.breakUsers.has(q.id)||foe.marks.get(q.id)?.total>0)fired++}
+ const mark=()=>{if(q.cool[key]>0||q.state.blaze>g.t||q.state.zenith>g.t||q.state.vigil>g.t||q.state.roots||q.echo.some(e=>e.key===key)||foe.breakUsers.has(q.id)||foe.marks.get(q.id)?.total>0)fired++}
  near()
  // One of everything a hero does.
  for(let r=0;r<6&&!fired;r++){

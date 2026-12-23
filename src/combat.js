@@ -163,7 +163,13 @@ export class Combat {
   if(p.ward&&p.shield>amount&&p.ward.end>this.t+.6)return
   if(p.ward)this.endWard(p)
   p.ward={owner,end:this.t+seconds,c,mirror,frost};p.shield=amount
-  this.fx('ward',p,{c,r:20,who:p.id})
+  this.fx('ward',p,{c,r:20,who:p.id});this.vigil(owner,p)
+ }
+ /** 守夜: whoever heals or shields, and whoever receives it, hits harder. */
+ vigil(owner,p){
+  if(!owner?.state||!has(owner,'SC02'))return
+  owner.state.vigil=this.t+4
+  if(p.player&&p.state)p.state.vigil=this.t+4
  }
  heal(owner,p,n,quiet=false){
   if(!live(p)||this.parted(owner,p))return 0
@@ -172,7 +178,7 @@ export class Combat {
   p.hp+=amount
   if(amount>=1&&!quiet){
    this.fx('number',p,{text:'+'+Math.round(amount),c:mint,who:p.id,style:'life'})
-   this.fx('heal',p,{who:p.id,c:mint})
+   this.fx('heal',p,{who:p.id,c:mint});if(owner)this.vigil(owner,p)
    if(weak&&p.player&&has(owner,'SB02')&&ready(owner,'SB02',this.t)){cd(owner,'SB02',this.t,6);this.guard(owner,p,p.mhp*.06,4,mint)}
    if(has(owner,'GB06')&&ready(owner,'GB06',this.t)){
     const b=closest(this.foes(owner),p,8*U)
@@ -243,12 +249,14 @@ export class Combat {
   const basic=kind==='basic'||kind==='crit'||kind==='followup'
   // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
   if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
+  // 陨火: the first damaging skill soon after a roll hits harder throughout.
+  if(ctx&&p.state.ember>this.t&&has(p,'SC01')){p.state.ember=0;ctx.boost=(ctx.boost||1)*1.4}
   if(ctx?.boost)ratio*=ctx.boost
   if(p.stat.boss&&(v.elite||v.boss||v.chief))ratio*=1+p.stat.boss
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)
+  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   if(v.player){
@@ -493,6 +501,7 @@ export class Combat {
   const to=step(p,a,3*U)
   animate(p,'dodge',this.t,.32);this.impel(p,to,3*U,.265,.12)
   this.fx('rush',p,{to,c:sky,r:12,source:p.id,basic:8})
+  if(has(p,'SC01')&&ready(p,'SC01',this.t)){cd(p,'SC01',this.t,5);p.state.ember=this.t+3}
   if(has(p,'GA04')&&ready(p,'GA04',this.t)){
    cd(p,'GA04',this.t,5);this.field('wind',p,22,2,sky,{to,by:p.id})
   }

@@ -398,7 +398,7 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const ilv=Math.max(lv,floor)
  const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
  const owner=finder(p.hero,rng)
- const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,pick(setsFor(owner),rng),owner):null
+ const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,pick(setsFor(owner,floor),rng),owner):null
  const forgeStone=rng()<table.forge?table.amount:0
  const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,seconds:Math.round(seconds),high:true}
  record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))

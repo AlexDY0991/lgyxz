@@ -96,10 +96,15 @@ export const SETS=[
  {name:'霜月',stat:'int',bonus:{haste:5},two:'急速 +5%',four:'施放终极技能后 8 秒内，伤害提高 15%。',key:'SB01',alt:1,heroes:[6,7,8,13],
   pieces:suit('霜月法杖','霜月长袍','霜月指套','霜月云靴',['g21','g08','g09','g10'])},
  {name:'春汐',stat:'int',bonus:{heal:10},two:'治疗加成 +10%',four:'治疗生命低于 60% 的友方时，附加其 6% 生命的护盾，持续 4 秒，每 6 秒一次。',key:'SB02',alt:1,heroes:[4,5,10,13],
-  pieces:suit('春汐法杖','春汐羽衣','春汐绫袖','春汐浪靴',['g21','g08','g09','g10'])}
+  pieces:suit('春汐法杖','春汐羽衣','春汐绫袖','春汐浪靴',['g21','g08','g09','g10'])},
+ // Sets of the 21-30 stage: they drop only in dungeons of that stage (from).
+ {name:'陨火',stat:'str',bonus:{cdmg:12},from:26,two:'致命伤害 +12%',four:'翻滚后 3 秒内，第一个伤害技能提高 40% 伤害，5 秒一次。',key:'SC01',alt:0,heroes:[1,2,3,9,11,12],
+  pieces:suit('陨火战刃','陨火战铠','陨火拳甲','陨火行靴',['g20','g08','g03','g04'])},
+ {name:'守夜',stat:'int',life:.05,bonus:{haste:3},from:26,two:'最大生命 +5%、急速 +3%',four:'施放治疗或护盾后，自己和受益者伤害提高 8%，持续 4 秒。',key:'SC02',alt:1,heroes:[4,5,6,7,8,10,13],
+  pieces:suit('守夜法杖','守夜长衣','守夜护腕','守夜长靴',['g21','g02','g09','g10'])}
 ]
-/** The two sets made with this hero in mind. */
-export const setsFor=hero=>SETS.flatMap((s,i)=>!hero||s.heroes.includes(hero)?[i]:[])
+/** The sets made with this hero in mind that a dungeon of level lv drops. */
+export const setsFor=(hero,lv=0)=>SETS.flatMap((s,i)=>(!hero||s.heroes.includes(hero))&&(s.from||0)<=lv?[i]:[])
 /** Legendary powers: every orange piece outside a set carries one. The
  * combat rules behind each key live in combat.js. */
 const SHIELDS=[1,3,4,5,6,8,10,11,13],SLOWS=[1,2,4,8,9,10,11,12],HEALS=[3,4,5,7,10,13]
