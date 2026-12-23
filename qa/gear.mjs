@@ -1,10 +1,10 @@
 /** Gear: affix counts per quality, slot pools, old-save migration, reroll,
  * salvage, dungeon rewards and the stats combat reads. */
 import {strict as assert} from 'node:assert'
-import {makeItem,itemTier,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit,STR_ARM,INT_RES} from '../src/gear.js'
-import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,price,sellGold,settle,stats,required,pointsLeft} from '../src/loot.js'
+import {makeItem,PITY,setsFor,wearError,itemTier,STATS,SETS,sumGear,DROPS,rollRank,migrateGear,mitigation,foeHit,STR_ARM,INT_RES} from '../src/gear.js'
+import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,price,sellGold,settle,pityText,stats,required,pointsLeft} from '../src/loot.js'
 import {readProfile,readBank} from '../src/saves.js'
-import {seedRng} from '../src/core.js'
+import {seedRng,playable,dungeons} from '../src/core.js'
 import {Game} from '../src/game.js'
 
 const rng=seedRng(5)
@@ -93,6 +93,28 @@ for(let i=0;i<300;i++){
  q.bag.length=0
 }
 assert.equal(low,0);assert.ok(sets>10&&sets<60,'sets '+sets);assert.equal(q.stone,0);assert.equal(q.forgeStone,0)
+
+// The guarantee: twelve clears without a set piece of one's own, and the next has one.
+{
+ const never=()=>.999,name=dungeons[3].id
+ for(const h of playable){
+  const p=createProfile(h,false,'保底');p.xp=required(20)
+  for(let k=1;k<=PITY;k++){const g=settle(p,3,never);assert.equal(g.rel,null);assert.equal(p.dry[name],k)}
+  assert.match(pityText(p,3),/下次必出/);assert.equal(readProfile(JSON.parse(JSON.stringify(p))).dry[name],PITY,'the count is saved')
+  assert.equal(pityText(p,2),'套装保底：已打 0 / 12 次','each dungeon counts for itself')
+  const g=settle(p,3,rng),mine=setsFor(h,20)
+  assert.ok(g.pity&&g.rel.slot===0&&mine.includes(g.rel.set)&&!wearError(h,20,g.rel),'a piece hero '+h+' can wear');assert.equal(p.dry[name],0)
+  // The four dungeons finish one and the same set.
+  p.bag.length=0;p.equip.fill(0);g.rel.uid=++p.serial;g.rel.page=0;p.bag.push(g.rel)
+  for(const i of [0,1,2]){p.dry[dungeons[i].id]=PITY;const t=settle(p,i,rng).rel;assert.equal(t.set,g.rel.set);t.uid=++p.serial;t.page=0;p.bag.push(t)}
+  assert.equal(new Set(p.bag.map(t=>t.slot)).size,4);assert.ok(readProfile(JSON.parse(JSON.stringify(p))))
+ }
+ // Alone a lucky piece starts the count again; in a team it goes to the dice, so the count runs on.
+ const lucky=(alone)=>{const p=createProfile(1,false,'运气');p.xp=required(20);for(;;){p.dry[name]=5;const g=settle(p,3,rng,0,alone);if(g.rel&&setsFor(1,20).includes(g.rel.set)&&!wearError(1,20,g.rel))return p.dry[name]}}
+ assert.equal(lucky(true),0);assert.equal(lucky(false),6)
+ for(const bad of [-1,13,1.5,'x'])assert.equal(readProfile({...createProfile(1,false,'坏档'),dry:{[name]:bad}}).dry[name],undefined)
+ const old=createProfile(1,false,'老档');delete old.dry;assert.deepEqual(readProfile(old).dry,{})
+}
 
 // Old saves start with no forge stones. Attempts are atomic, even on failure.
 const smith=createProfile(1,false,'工匠'),attempt={op:'upgrade',i:0}

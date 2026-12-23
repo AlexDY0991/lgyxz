@@ -487,8 +487,9 @@ export class Journey extends Encounters {
    let result={idx,training:true,seconds}
    if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds)
-    for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,crew)
+    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2)
+    // A guaranteed set piece is its owner's alone: no dice.
+    for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)
     // Two lower-quality pieces per party add to the burst without multiplying rare rewards.
     const key=p.party||p.id
     if(!bonusGroups.has(key)){

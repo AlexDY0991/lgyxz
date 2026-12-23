@@ -1,6 +1,6 @@
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid} from '../core.js'
-import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
+import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
@@ -199,7 +199,8 @@ export function partyPage(v,captions){
  if(v.moreLoot)dropInfo(i,raid).forEach((line,j)=>v.text(line,r,y+432+j*29,20,pale,'left',ui,500,0,w))
  else{
   v.para(captions[i+1],r,y+440,w,23,pale,32,ui,2)
-  v.text(dropInfo(i,raid)[0],r,y+530,22,gold,'left',ui,500,0,410)
+  v.text(dropInfo(i,raid)[0],r,y+519,22,gold,'left',ui,500,0,410)
+  if(net||!raid)v.text(pityText(p,i),r,y+554,22,jade,'left',ui,500,0,410)
   v.button('moreLoot','掉落详情',r+438,y+499,170,62,()=>v.moreLoot=true)
  }
  const label=need+' 级开启',go=c=>v.propose(c)

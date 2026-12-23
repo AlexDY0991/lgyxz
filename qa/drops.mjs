@@ -132,4 +132,15 @@ for(const crew of [[a],[a,b]]){
  assert.equal(w.snapshot(a).rolls.length,crew.length===1?0:4)
  scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*4+2)
 }
+// In a team the guaranteed set piece is its owner's alone; everything else is still thrown for.
+{
+ w.begin([a,b],4,false)
+ const scene=a.scene,id=scene.z.region
+ scene.mobs=[];scene.summon(a);scene.rng=()=>.999;a.data.dry[id]=12;b.data.dry[id]=3
+ scene.kill(scene.boss,a)
+ const suits=[...scene.drops.values()].filter(d=>d.item.set>=0)
+ assert.equal(suits.length,1);assert.deepEqual(suits[0].team,[a.id]);assert.ok(!suits[0].rolling)
+ assert.equal(a.data.dry[id],0);assert.equal(b.data.dry[id],4)
+ assert.ok([...scene.drops.values()].some(d=>d.rolling&&d.team.length===2))
+}
 console.log('PASS retired saves, healer, ground loot, boss, party dice, ties, timeouts, overflow, ownership')

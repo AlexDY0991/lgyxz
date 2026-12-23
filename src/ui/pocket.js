@@ -2,7 +2,7 @@
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
 import {heroes,skills,learned,masteryOpen,code,dungeons,isRaid,clamp} from '../core.js'
-import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
+import {pityText,remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
@@ -305,9 +305,10 @@ export function spoilsPage(v,r){
    v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
    v.artIcon(gearIcon(t),b+18,Y+11,90,c)
    v.text(gearName(t),b+130,Y+40,30,c,'left',serif,600,1,W-150)
-   v.text((i?'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique)
+   v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique)
   })
   const Y=y+(r.rel?448:330)
+  if(!r.rel)v.text(pityText(p,r.idx),b,y+452,24,pale)
   ;[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
    const X=b+i*W/all.length
    v.text(name,X,Y,21,dim);v.text('+'+coin(n),X,Y+36,29,c,'left',number,600)

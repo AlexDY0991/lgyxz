@@ -1,6 +1,6 @@
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
-import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
+import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
 const root='longge.chimes.v3.'
@@ -89,7 +89,10 @@ export function readProfile(data){
   p.hero=next
  }
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
- for(const id of dungeonIds)if(valid(data.best?.[id]))p.best[id]=data.best[id]
+ for(const id of dungeonIds){
+  if(valid(data.best?.[id]))p.best[id]=data.best[id]
+  if(valid(data.dry?.[id],0,PITY))p.dry[id]=data.dry[id]
+ }
  const pos=data.pos
  // Open maps remember where you stood; large maps (zone.big) included.
  // A spot on a large map counts only if it was saved on that map (m:1): the

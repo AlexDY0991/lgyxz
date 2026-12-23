@@ -13,7 +13,7 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
-import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
@@ -134,7 +134,7 @@ export class Panels extends RankBoard(Sheets) {
    const info=dropInfo(index,n.party)
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
-   this.text(info[1].split('：')[0].replace(/「.*/,'')+' '+info[1].split('：')[1]+'   ·   掉落详情',cx,y+479,13.4,pale,'left',ui,400,0,248)
+   this.text(pityText(p,index)+'   ·   掉落详情',cx,y+479,13.4,pale,'left',ui,400,0,248)
    if(n.party)this.text(this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
@@ -236,7 +236,7 @@ export class Panels extends RankBoard(Sheets) {
   const info=dropInfo(idx,raid)
   this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
   this.text(info[0],b,y+386,13.6,gold,'left',ui,500,0,l)
-  this.text(info[1]+'   ·   掉落详情',b,y+410,13.2,antique,'left',ui,400,0,l)
+  this.text(info[1].split('，')[0]+'   ·   '+pityText(p,idx)+'   ·   掉落详情',b,y+410,13.2,antique,'left',ui,400,0,l)
   const ok=level(p)>=need,mine=group?.ready.includes(f.id)
   if(!net){
    if(raid){
@@ -285,13 +285,14 @@ export class Panels extends RankBoard(Sheets) {
    this.para('演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
    rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
-   if(rel)rows.push([gearIcon(rel),gearName(rel),'套装部件   ·   '+slotNames[rel.slot],rarity[4]])
+   if(rel)rows.push([gearIcon(rel),gearName(rel),(r.pity?'保底套装   ·   ':'套装部件   ·   ')+slotNames[rel.slot],rarity[4]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
     const yy=y+162+i*72
     this.artIcon(icon,b,yy,58,c)
     this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15)
     this.text(sub,b+75,yy+43,13.8,pale)
    }
+   if(!rel)this.text(pityText(p,r.idx),b,y+262,14.5,pale)
    this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:''),b,y+318,15.2,jade)
    this.text('已入账    '+(r.xp?r.xp+' 经验     ':'')+r.gold+' 金币     '+r.dust+' 星尘',b,y+395,16.3,gold)
    this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[d.id]??r.seconds),b,y+426,14,dim)

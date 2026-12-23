@@ -4,7 +4,7 @@
  * server's own copy of a profile. All instance IDs are allocated there.
  */
 import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -88,7 +88,7 @@ export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
   xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
-  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},flags:{},duration:0}
+  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?MAX_LEVEL:1)
   // Practice heroes wear gear that suits them.
@@ -408,9 +408,27 @@ export function gearAction(p,c,rng=Math.random){
  return result
 }
 const pick=(list,rng)=>list[Math.min(list.length-1,Math.floor(rng()*list.length))]
+/** The guaranteed piece: of the set this hero is furthest along with, and a
+ * slot still missing where the dungeon has one. */
+function owed(p,i,ilv,floor,rng){
+ const has=(s,k)=>p.bag.some(t=>t.set===s&&t.slot===k&&!wearError(p.hero,ilv,t))
+ const options=setsFor(p.hero,floor).flatMap(s=>{
+  const n=[0,2,3,4].filter(k=>has(s,k)).length
+  return SET_SLOT[i].map(k=>({s,k,worth:(has(s,k)?0:10)+n}))
+ })
+ const best=Math.max(...options.map(o=>o.worth)),o=pick(options.filter(o=>o.worth===best),rng)
+ return makeItem(4,o.k,ilv,rng,o.s,p.hero)
+}
+/** How close the guarantee is, for the dungeon page and the spoils. */
+export const pityText=(p,i)=>{
+ const n=p.dry?.[dungeons[i].id]||0
+ return n>=PITY?'套装保底：下次必出本职业的':'套装保底：已打 '+n+' / '+PITY+' 次'
+}
 /** One victory: the final boss always gives a purple or orange piece,
- * a separate roll may add this dungeon's set piece, plus reroll stones. */
-export function settle(p,i,rng=Math.random,seconds=0){
+ * a separate roll may add this dungeon's set piece, plus reroll stones.
+ * alone: nobody to share with. A team throws dice for the set piece, so there
+ * the count towards the guarantee keeps running. */
+export function settle(p,i,rng=Math.random,seconds=0,alone=true){
  const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1
  if(!q)grant(p,0,d.gold,d.dust)
@@ -423,9 +441,12 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const ilv=Math.max(lv,floor)
  const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
  const owner=finder(p.hero,rng)
- const rel=rng()<SET_CHANCE[i]?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor),rng),owner):null
+ const dry=p.dry[d.id]||0,pity=dry>=PITY
+ const rel=pity?owed(p,i,ilv,floor,rng):rng()<SET_CHANCE[i]?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor),rng),owner):null
+ const mine=rel&&setsFor(p.hero,floor).includes(rel.set)&&!wearError(p.hero,ilv,rel)
+ p.dry[d.id]=pity||mine&&alone?0:Math.min(PITY,dry+1)
  const forgeStone=rng()<table.forge?table.amount:0
- const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,seconds:Math.round(seconds),high:true}
- record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
+ const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
+ record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?(pity?' · 保底套装 ':' · 套装 ')+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
  return gain
 }
