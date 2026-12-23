@@ -6,7 +6,7 @@
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
-import {affixes} from './encounters.js'
+import {handAt,affixes} from './encounters.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random
@@ -114,7 +114,10 @@ export class Details {
   }
   for(const x of frame.fields||[])this.field(x,g,frame.t)
   this.spells.draw(this,g,true)
-  for(const x of frame.threats||[])this.warning(x,g,frame.t)
+  // Between two frames from the server the clock hands keep turning.
+  if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
+  const now=frame.t+Math.min(.15,t-this.beatAt)
+  for(const x of frame.threats||[])this.warning(x,g,x.hand?now:frame.t)
   for(const u of frame.units){
    if(u.dead||u.gone)continue
    const [x,y]=this.screen(u)
@@ -211,8 +214,18 @@ export class Details {
     g.save();g.translate(u,v);g.scale(1,S)
     dot(g,0,0,rad,shade('#143932',.43));rune(g,rad,MINT,this.time*.5);g.restore()
    }
-   g.restore();return
+   g.restore()
+   // Out of sight, or under a thumb: an arrow beside the hero points the way.
+   const me=this.me,near=me&&(h.safeList||[h.safe]).filter(Boolean).sort((a,b)=>dst(a,me)-dst(b,me))[0]
+   if(near&&dst(near,me)>(near.r||h.safeR)){
+    const [mx,my]=this.screen(me),[u,v]=this.screen(near),a=Math.atan2(v-my,u-mx),k=1+.14*sin(this.time*9),d=74*k
+    g.save();g.translate(mx+cos(a)*d,my-12+sin(a)*d*.8);g.rotate(a);g.shadowColor='#04140f';g.shadowBlur=8
+    poly(g,[17,0,-9,-13,-3,0,-9,13],MINT);g.restore()
+   }
+   return
   }
+  if(h.hand)return this.clockHand(h,g,t)
+  if(h.swing)this.pendulum(h,g,f)
   g.save();g.translate(x,y);g.scale(1,S)
   g.lineWidth=h.follow?1.61:1.19
   if(h.shape==='line'){
@@ -261,6 +274,32 @@ export class Details {
    g.rotate(-h.a);g.fillStyle=shade('#e6d6ff',.5+.45*f)
    for(const i of [-1,1]){g.beginPath();g.ellipse(i*r*.22,i*r*.2,r*.13,r*.27,0,0,tau);g.fill()}
   }
+  g.restore()
+ }
+ /** 走针: a long bronze hand on the dial. The pale fan lies ahead of it, on
+  * the ground it is about to cross. */
+ clockHand(h,g,t){
+  const k=handAt(h,t),[x,y]=this.screen(h.hand),s=this.scale,len=dst(h.hand,k.to)*s,w=h.r*s,side=Math.sign(h.hand.w),wait=t<h.hand.at
+  g.save();g.translate(x,y);g.scale(1,S);g.rotate(PI/2-k.a)
+  if(!wait||wrap(this.time*2,1)<.6)for(let i=0;i<4;i++){
+   g.fillStyle=shade('#ff8a4a',.1);g.beginPath();g.moveTo(0,0);g.arc(0,0,len*.98,side>0?-(.1+.1*i):0,side>0?0:.1+.1*i);g.closePath();g.fill()
+  }
+  g.fillStyle='rgba(6,8,14,.45)';g.fillRect(14*s,-w*.5+3*s,len-14*s,w)
+  g.globalAlpha=wait?.55+.3*sin(this.time*9):1
+  const blade=[10*s,-w*.35,len*.72,-w*.5,len*.76,-w*1.25,len*.86,-w*.6,len,0,len*.86,w*.6,len*.76,w*1.25,len*.72,w*.5,10*s,w*.35]
+  const metal=g.createLinearGradient(0,-w,0,w);metal.addColorStop(0,'#fff0c0');metal.addColorStop(.45,'#d9a44e');metal.addColorStop(1,'#6b4517')
+  g.shadowColor='#ffb648';g.shadowBlur=12;poly(g,blade,metal);g.shadowBlur=0
+  line(g,[14*s,0,len*.95,0],'#fff6d8',1.3)
+  dot(g,0,0,11*s,'#8a5f26');arc(g,11*s,'#ffe2a0',2);dot(g,0,0,4*s,'#ffe9b8')
+  g.restore()
+ }
+ /** The pendulum's disc rides along its line just before it strikes. */
+ pendulum(h,g,f){
+  const k=px((f-.62)/.38),p={x:h.x+(h.to.x-h.x)*k*k*(3-2*k),y:h.y+(h.to.y-h.y)*k*k*(3-2*k)},[x,y]=this.screen(p),r=h.r*1.5*this.scale
+  if(f<.5)return
+  g.save();g.translate(x,y);g.save();g.scale(1,S);dot(g,0,0,r,'rgba(4,6,12,.5)');g.restore()
+  const m=g.createRadialGradient(-r*.3,-r*1.6,r*.1,0,-r*1.2,r*1.1);m.addColorStop(0,'#ffe4a8');m.addColorStop(.5,'#b07a34');m.addColorStop(1,'#3b2510')
+  g.translate(0,-r*1.2);line(g,[0,-r,0,-this.H],'#7a5a30',r*.16);dot(g,0,0,r,m);arc(g,r*.96,'#ffd98a',2);arc(g,r*.6,'#6b4517',2);dot(g,0,0,r*.16,'#ffe9b8')
   g.restore()
  }
  field(z,g,t){
@@ -624,7 +663,7 @@ export class Details {
     if(u.player&&!me)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,whale:56})[u.model]||29
+   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,jar:36,whale:56})[u.model]||29
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)

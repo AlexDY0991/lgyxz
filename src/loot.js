@@ -3,7 +3,7 @@
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP} from './core.js'
+import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
@@ -64,6 +64,8 @@ export const auraLine=p=>['全身 +10 点亮冰辉，+15 点亮金焰 · 现在�
 export const slots=p=>p.equip.map((uid,i)=>worn(p,i))
 export const itemLevel=t=>t.lv
 export {MAX_UP,UP_STEP,upCost,salvageDust}
+/** The vendor's 改名卡. */
+export const RENAME_GOLD=1000
 /** Vendor price of a green (tier 0) or blue (tier 1) piece at level lv. */
 export function price(tier,lv){
  const n=itemTier(lv)===4?2:itemTier(lv) // a first purchase stays cheap
@@ -373,6 +375,15 @@ export function gearAction(p,c,rng=Math.random){
   if(!spend(p,n*med.gold,0))return '金币不足'
   p.potions+=n
   return med.name+' ×'+n+'  ·  '+p.potions+' / '+MAX_POTIONS
+ }
+ // 改名卡: used the moment it is bought. The world has checked the name is free.
+ case 'rename':{
+  const name=cleanHeroName(c.name)
+  if(p.trial)return '试玩角色不能改名'
+  if(!nameRE.test(name))return '名字需要 2–8 个汉字、字母或数字'
+  if(name===p.name)return '和现在的名字一样'
+  if(!spend(p,RENAME_GOLD,0))return '需要 '+RENAME_GOLD+' 金'
+  p.name=name;result='改名成功 · 现在叫「'+name+'」';break
  }
  case 'firework':
   if(!spend(p,75,0))return '需要 75 金'

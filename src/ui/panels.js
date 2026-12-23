@@ -2,7 +2,7 @@ import {questPage} from './quests.js'
 import {arenaPage} from './versus.js'
 import {answers} from './answers.js'
 import {toldPage,annalsTab} from './annals.js'
-import {campMenu,handbook,clothStall,fireworkCard,vendorPage,spoilsPage} from './pocket.js'
+import {campMenu,handbook,clothStall,fireworkCard,nameCard,vendorPage,spoilsPage} from './pocket.js'
 import {travelMap} from './chart.js'
 import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
@@ -13,7 +13,7 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
-import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
@@ -24,7 +24,8 @@ const captions=[
  '辨认真身，站进发亮的倒影。三面银镜走近照一照，发金光的是真镜。',
  '让潮线穿过自己的金钟。队友分别引开潮线，待实线出现时侧闪。',
  '双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。',
- '别走回头路，锣声响过再往里站。灯一盏盏灭的时候，跑到最后亮着的那盏下面。'
+ '别走回头路，锣声响过再往里站。灯一盏盏灭的时候，跑到最后亮着的那盏下面。',
+ '跟着长针走，或者翻滚穿过。第十三下之前站进发光的空刻度，有人被关进钟罩就先去救。'
 ]
 export class Panels extends RankBoard(Sheets) {
  regionPlate(zone,x,y,w,h){
@@ -103,7 +104,7 @@ export class Panels extends RankBoard(Sheets) {
   for(const [i,k] of shown.entries()){
    const band='PSM'.indexOf(k[0]),offset=shown.filter((q,j)=>j<i&&q[0]===k[0]).length
    const pivot=y+107+gap*band+pitch*(i-offset)
-   if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–7 人','独行','2–7 人'][band])
+   if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–7 人','独行','3–7 人'][band])
    const l=pivot+31+pitch*offset,a=regions[k],lock=level(p)<levels[k]
    const on=this.action('region'+k,a.name,ax-5,l,180,tall+1,()=>{
     this.mapAt=z.region===k?f.zone:routes[k][0]
@@ -124,7 +125,7 @@ export class Panels extends RankBoard(Sheets) {
   this.text(here?'金星  任务目标      红点  敌人      浅色  道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
   this.button('locate','回到当前位置',bx+507,y+607,143,38,()=>this.mapAt=f.zone)
   this.text(n.name,cx,y+119,23,gold,'left',serif,600,1.6,240)
-  this.text(n.dungeon?(n.party?'多人  ·  2–7 人':'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–7 人',cx,y+155,14.2,jade)
+  this.text(n.dungeon?(n.party?'多人  ·  3–7 人':'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–7 人',cx,y+155,14.2,jade)
   this.para(n.dungeon?captions[index+1]:n.id===1?captions[0]:r.desc,cx,y+198,247,15.7,pale,25,ui,5)
   if(n.dungeon){
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
@@ -230,7 +231,7 @@ export class Panels extends RankBoard(Sheets) {
   this.image('map'+code(routes[region].at(-1)),b,y+150,l,150,'cover',.5,.41)
   this.rect(b,y+150,l,150,vert(this.g,y+150,150,'#17161900','#0c0c1166','#08080bec'))
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
-  this.text(need+' 级    /    '+(raid?'2–7 人':'1–7 人'),b+l-19,y+270,14,antique,'right')
+  this.text(need+' 级    /    '+(raid?'3–7 人':'1–7 人'),b+l-19,y+270,14,antique,'right')
   this.para(captions[idx+1],b,y+330,l,15.5,ivory,24,ui,2)
   const info=dropInfo(idx,raid)
   this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
@@ -317,12 +318,12 @@ export class Panels extends RankBoard(Sheets) {
  }
  merchant(){
   if(this.app.pad)return vendorPage(this)
-  const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备与血药',1000,630)
+  const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备、血药与改名卡',1000,718)
   this.currency(p,x+w-261,y+41)
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
-  this.heading('精良（蓝）',x+38,y+349,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
+  this.heading('精良（蓝）',x+38,y+321,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
   for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
-   const xx=x+38+i*132,yy=y+(tier?387:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
+   const xx=x+38+i*132,yy=y+(tier?359:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
    const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
    this.artIcon(gearIcon(t),xx,yy,48,rarity[rank])
    this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
@@ -330,12 +331,17 @@ export class Panels extends RankBoard(Sheets) {
    this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
   }
   const med=remedy(lv),missing=MAX_POTIONS-p.potions
-  this.heading('血药补给',x+38,y+517,w-76,'随身携带   '+p.potions+' / '+MAX_POTIONS)
-  this.artIcon('potion',x+38,y+552,48,danger)
-  this.text(med.name+'  ·  '+remedyTier(lv)+' 级',x+100,y+564,17,ivory)
-  this.text('恢复 '+med.percent+'% 最大生命    冷却 '+POTION_CD+' 秒',x+100,y+590,14,antique)
-  this.button('stock','购买 1 瓶   '+med.gold+' 金',x+565,y+552,180,48,()=>this.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
-  this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+552,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
+  this.heading('血药补给',x+38,y+485,w-76,'随身携带   '+p.potions+' / '+MAX_POTIONS)
+  this.artIcon('potion',x+38,y+520,48,danger)
+  this.text(med.name+'  ·  '+remedyTier(lv)+' 级',x+100,y+532,17,ivory)
+  this.text('恢复 '+med.percent+'% 最大生命    冷却 '+POTION_CD+' 秒',x+100,y+558,14,antique)
+  this.button('stock','购买 1 瓶   '+med.gold+' 金',x+565,y+520,180,48,()=>this.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
+  this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+520,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
+  this.heading('改名卡',x+38,y+604,w-76,'买下马上使用')
+  nameCard(this,x+38,y+638,96,58)
+  this.text('换一个新名字',x+150,y+655,17,ivory)
+  this.text('等级、装备、好友和排行榜成绩都不变',x+150,y+681,14,antique)
+  this.button('rename',p.trial?'试玩角色不能改名':'改名   '+RENAME_GOLD+' 金',x+758,y+643,202,48,()=>this.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
  }
  codex(){
   if(this.app.pad)return handbook(this)
@@ -412,7 +418,7 @@ export class Panels extends RankBoard(Sheets) {
    trim(g,a,y+214,399,277,faint)
    this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)
    this.text(r.theme,a,y+567,15.5,pale)
-   this.text((isRaid(i)?'2–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
+   this.text((isRaid(i)?'3–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
    let b=a+436
    for(let [n,[label,text]] of r.nodes.entries()){
     const yy=y+231+n*107

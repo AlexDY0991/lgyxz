@@ -1,6 +1,7 @@
 /** 羁绊: heroes who fight better side by side. A bond is live while members
  * of one party stand on the same map; any two of its heroes wake it, and a
- * bond with three heroes grows stronger when all three are there. */
+ * bond with more heroes grows stronger with everyone who joins: `some` is for
+ * all but one of a group of four, `full` for the whole group. */
 export const BONDS=[
  {id:'family',name:'父女同心',heroes:[1,13],c:'#99efda',
   fx:{1:{arm:.15,res:.15},13:{power:.08,heal:.15}},
@@ -16,7 +17,15 @@ export const BONDS=[
   fullText:{8:'伤害 +15%，技能急速 +10%，魔抗 +15%',9:'伤害 +15%，技能急速 +10%，暴击率 +5%',10:'伤害 +15%，技能急速 +10%，治疗 +20%'}},
  {id:'bloom',name:'花与箭',heroes:[9,11],c:'#ff9fb0',
   fx:{9:{crit:.08,cdmg:.15},11:{hp:.08,arm:.2,res:.2}},
-  text:{9:'暴击率 +8%，暴击伤害 +15%',11:'最大生命 +8%，护甲与魔抗 +20%'}}
+  text:{9:'暴击率 +8%，暴击伤害 +15%',11:'最大生命 +8%，护甲与魔抗 +20%'}},
+ {id:'journey',name:'四海同行',heroes:[2,3,4,7],c:'#8fd8e8',
+  fx:{2:{power:.06,crit:.03},3:{power:.06,crit:.03},4:{heal:.08,haste:.03},7:{power:.06,haste:.03}},
+  text:{2:'伤害 +6%，暴击率 +3%',3:'伤害 +6%，暴击率 +3%',4:'治疗 +8%，技能急速 +3%',7:'伤害 +6%，技能急速 +3%'},
+  // Three of the four, then all of them.
+  some:{2:{power:.1,crit:.04},3:{power:.1,crit:.04},4:{heal:.14,haste:.06},7:{power:.1,haste:.06}},
+  someText:{2:'伤害 +10%，暴击率 +4%',3:'伤害 +10%，暴击率 +4%',4:'治疗 +14%，技能急速 +6%',7:'伤害 +10%，技能急速 +6%'},
+  full:{2:{power:.15,crit:.05,hp:.08},3:{power:.15,crit:.05,hp:.08},4:{heal:.2,haste:.1,hp:.08},7:{power:.15,haste:.1,hp:.08}},
+  fullText:{2:'伤害 +15%，暴击率 +5%，最大生命 +8%',3:'伤害 +15%，暴击率 +5%，最大生命 +8%',4:'治疗 +20%，技能急速 +10%，最大生命 +8%',7:'伤害 +15%，技能急速 +10%，最大生命 +8%'}}
 ]
 
 /** Bonds a hero shares with the given set of other heroes present. */
@@ -27,7 +36,8 @@ export function bondsFor(hero,present){
   const with_=b.heroes.filter(h=>h!==hero&&present.has(h))
   if(!with_.length)continue
   const full=!!b.full&&with_.length===b.heroes.length-1
-  out.push({id:b.id,name:b.name+(full?' · 全员':''),c:b.c,with:with_,fx:(full?b.full:b.fx)[hero],text:(full?b.fullText:b.text)[hero]})
+  const some=!full&&!!b.some&&with_.length===b.heroes.length-2
+  out.push({id:b.id,name:b.name+(full?' · 全员':some?' · 三人':''),c:b.c,with:with_,fx:(full?b.full:some?b.some:b.fx)[hero],text:(full?b.fullText:some?b.someText:b.text)[hero]})
  }
  return out
 }

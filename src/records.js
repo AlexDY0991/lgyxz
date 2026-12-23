@@ -41,6 +41,9 @@ export class Records{
   this.heroNamed=q('SELECT owner FROM hero WHERE name = ? COLLATE NOCASE')
   this.heroByName=q('SELECT profile FROM hero WHERE name = ? COLLATE NOCASE')
   this.heroPut=q('INSERT INTO hero VALUES(?,?,?,?,?,?) ON CONFLICT(owner,slot) DO UPDATE SET profile=excluded.profile, updated=excluded.updated')
+  this.heroName=q('UPDATE hero SET name = ?, profile = ?, updated = ? WHERE owner = ? AND slot = ?')
+  this.clearNamed=q("SELECT run,team FROM clear WHERE instr(team, ?) > 0")
+  this.clearTeam=q('UPDATE clear SET team = ? WHERE run = ?')
   this.heroDrop=q('DELETE FROM hero WHERE owner = ? AND slot = ?')
   this.bankGet=q('SELECT data FROM bank WHERE owner = ?')
   this.clearPut=q('INSERT INTO clear VALUES(?,?,?,?,?) ON CONFLICT(run) DO UPDATE SET team=excluded.team')
@@ -60,6 +63,18 @@ export class Records{
  create(owner,slot,profile){
   try{this.heroPut.run(owner,slot,profile.name,profile.hero,JSON.stringify(profile),this.now());return true}
   catch{return false}
+ }
+ /** 改名卡: the character, and its old runs on the boards, in one go. */
+ rename(owner,slot,was,profile){
+  const {name}=profile
+  this.db.exec('BEGIN IMMEDIATE')
+  try{
+   if(this.heroName.run(name,JSON.stringify(profile),this.now(),owner,slot).changes!==1)throw Error('no such character')
+   for(const r of this.clearNamed.all(JSON.stringify(was))){
+    this.clearTeam.run(JSON.stringify(JSON.parse(r.team).map(m=>m.name===was?{...m,name}:m)),r.run)
+   }
+   this.db.exec('COMMIT');return true
+  }catch{this.db.exec('ROLLBACK');return false}
  }
  loadHero(owner,slot){
   const row=this.heroAt.get(owner,slot)

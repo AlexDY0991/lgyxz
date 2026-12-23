@@ -47,7 +47,7 @@ block={
 pt=lambda i,n,x,y,k='task',v=None:{'id':i,'name':n,'x':u(x),'y':u(y),'kind':k,**({'value':v} if v is not None else {})}
 lore=lambda i,n,x,y,t:pt(i,n,x,y,'story',t)
 points=[
- pt('port','云冠港',185,1000,'gate',8),pt('sea','坠星海崖',1512,628,'gate',5),pt('town','失钟镇',830,516,'gate',41),
+ pt('port','云冠港',185,1000,'gate',8),pt('sea','坠星海崖',1512,628,'gate',5),pt('town','失钟镇',830,516,'gate',41),pt('belfry','第八座钟楼',1252,238,'gate',44),
  pt('campfire','沉星营火',205,915,'service','camp'),pt('granny','潮生婆婆',217,943,'service','talk'),
  pt('chest','旅人的遗箱',1330,752,'chest'),
  lore('shore','滩上的脚印',330,770,'沙滩上全是脚印，大大小小，每一行都朝着雾里走。没有一行是走回来的。\n\n最后面那行很浅，像是一个人边走边倒退，想把前面的都擦掉。'),

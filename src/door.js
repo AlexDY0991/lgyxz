@@ -98,7 +98,7 @@ export class Door {
  nameHero(hero){
   if(this.net&&!this.shown&&!this.vault.get('prologue')&&!this.roster?.length)
    import('./showreel.js').then(f=>f.fetchAhead(f.prologue)).catch(()=>{})
-  this.dialog('创建角色 · '+heroes[hero-1].name,'<p>创建后无法更改角色名与职业。</p>'+
+  this.dialog('创建角色 · '+heroes[hero-1].name,'<p>职业创建后不能更改。名字以后可以在云冠港用改名卡更换。</p>'+
    '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
     const name=cleanHeroName($('hero-name').value)
     if(!nameRE.test(name))return this.say('名字需要 2–8 个汉字、字母或数字。')
@@ -109,6 +109,20 @@ export class Door {
     if(!v.saveHero(slot,createProfile(hero,false,name)))return this.say('浏览器无法保存，请检查存储空间。')
     this.showRoster(v.roster(),slot)
    },'创建角色')
+ }
+ /** 改名卡: type the new name, pay, done. */
+ askRename(cost){
+  const p=this.ui.profile
+  if(p.trial)return this.ui.notice('试玩角色不能改名')
+  if(p.gold<cost)return this.ui.notice('需要 '+cost+' 金，还差 '+(cost-p.gold)+' 金')
+  this.dialog('改名卡','<p>现在的名字：<b id="old-name"></b>。改名后好友、队伍和排行榜都会显示新名字。</p>'+
+   '<label>新名字<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
+    const name=cleanHeroName($('hero-name').value)
+    if(!nameRE.test(name))return this.say('名字需要 2–8 个汉字、字母或数字。')
+    if(name===p.name)return this.say('和现在的名字一样。')
+    this.closeModal();this.ui.gear({op:'rename',name})
+   },'花 '+cost+' 金改名')
+  $('old-name').textContent=p.name
  }
  /** Only a new player: one character, still level 1, prologue never shown. */
  fresh(row){return this.net&&!this.shown&&!this.vault.get('prologue')&&row.lv===1&&this.roster?.length===1}

@@ -1,5 +1,5 @@
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
-import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf} from './core.js'
+import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
@@ -102,8 +102,7 @@ export function readProfile(data){
  return p
 }
 /** Character names: 2-8 letters, digits or CJK characters. */
-export const nameRE=/^[\p{L}\p{N}_]{2,8}$/u
-export const cleanHeroName=s=>typeof s==='string'?s.normalize('NFKC').trim():''
+export {nameRE,cleanHeroName}
 export const MAX_HEROES=5,BANK_SIZE=90
 /** The account's shared warehouse. Items keep the bag's shape. */
 export function readBank(data){

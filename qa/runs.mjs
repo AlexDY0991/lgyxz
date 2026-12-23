@@ -87,8 +87,11 @@ export function play(hero,area,count=1,training=false,gear=kit){
    if(!guideStep(d)&&d.up[k]<MAX_UP&&d.forgeStone>=c[2]&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
   let way=null
+  const through=p.roll>0&&g.meetHand(p)
+  if(through){go(p,{op:'roll',...at(through)});return}
   for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}
   for(let h of g.threats){
+   if(h.hand)continue
    if(h.shape==='soak'){
     let lead=g.players.find(v=>v.id===h.follow),helper=g.players.find(v=>v.id!==h.follow&&live(v)&&(g.players.length<4||!g.lastSoak.includes(v.id)))
     if(p===lead&&helper)way=helper
@@ -108,6 +111,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
   }
   let v=closest(g.mobs,p,106,m=>m.aggro&&!m.dummy&&g.grid.clear(p,m))
   if(!v&&g.bossActive)v=b
+  v=g.mobs.find(q=>live(q)&&q.jar&&q.jar!==p.id)||v
   if(!v&&Number.isInteger(goal.id))v=g.mobs.find(t=>t.id===goal.id&&live(t))
   if(!v&&goal.x!=null&&dst(p,goal)<65)v=closest(g.mobs,goal,90,u=>!u.dummy)
   if(way){
@@ -174,7 +178,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
 if(process.argv[1]?.endsWith('/runs.mjs')){
  const [area='S1',name='1',count='1']=process.argv.slice(2)
  const output=[]
- for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3']:[]):[area]){
+ for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
    let n=a.startsWith('M')?Math.max(3,Number(count)):1
    let r=play(h,a,n,process.argv.includes('--bots'))

@@ -1,8 +1,9 @@
-import {S,U,clamp,dir,dst,step,dungeons} from './core.js'
+import {S,U,TWO,clamp,dir,dst,step,dungeons} from './core.js'
 import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
 import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
 import {TUNE} from './tune.js'
+import {answer} from './moments.js'
 
 // name, model, size, health per recommended power, archetype, elite
 export const beasts={
@@ -26,6 +27,7 @@ export const beasts={
  drowned:['溺钟人','scribe',1.12,3,'fan'],echoes:['昨日之影','soldier',1.08,3.6,'slash'],
  lantern:['引灯蛾','moth',1.34,2.3,'heal'],skiff:['云鳐','ray',.72,3.3,'arc'],
  crystal:['晶壳巨蟹','crab',1.5,9.5,'rush',true],dial:['铜晷守卫','warden',.66,11,'rush',true],
+ keeper:['第八守钟人','keeper',1.12,0,'boss'],jar:['空时钟罩','jar',1,1,'slash'],
  upstream:['逆流幼龙','wyrm',.5,9.5,'fan',true],verger:['守名人','scribe',1.4,10.5,'arc',true]
 }
 const auras=['#ffc37f','#9be0ff','#cb9dff','#f4785d']
@@ -48,7 +50,16 @@ export const affixes={
  hoard:{name:'携宝',c:'#ffd96a',hp:8,hint:'见人就跑，追上它有好东西'}
 }
 const traits=['rage','ward','split','swift','burst','leech']
-const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch'}
+const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper'}
+/** Where a clock hand lies at time t: from just off the pivot to the rim of the
+ * painted dial. The server strikes with it and the screen draws it. */
+export function handAt(h,t){
+ const {a,w,at:from,rim:[cx,cy,rx,ry]}=h.hand,o={x:h.hand.x,y:h.hand.y},b=a+w*Math.max(0,t-from)
+ const dx=Math.sin(b),dy=Math.cos(b)*S,ux=(o.x-cx)/rx,uy=(o.y-cy)/ry,vx=dx/rx,vy=dy/ry
+ const A=vx*vx+vy*vy,B=ux*vx+uy*vy,len=(-B+Math.sqrt(B*B-A*(ux*ux+uy*uy-1)))/A
+ return {a:b,...step(o,b,14),to:step(o,b,len)}
+}
+const tolls=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
 
 /** Field bosses: a signature skill on its own clock, help called at health
  * thresholds, and (钟楼守望者) a faster clock once badly hurt. */
@@ -192,6 +203,7 @@ export class Encounters extends Combat {
  }
  tickCast(e){
   for(const h of e.cast.refs){
+   if(h.hand){this.sweepHand(e,h);continue}
    if(!h.follow||this.t>=h.freeze)continue
    let p=this.players.find(q=>q.id===h.follow&&live(q))
    if(!p){
@@ -219,6 +231,7 @@ export class Encounters extends Combat {
  }
  tickMob(e,dt){
   if(!live(e))return
+  if(e.jar){this.tickJar(e);return}
   if(e.dash){this.slide(e,dt);return}
   if(e.stagger>this.t||e.stun>this.t){e.speed=0;return}
   if(e.stagger){e.stagger=0;e.tough=e.mtough;e.attackAt=this.t+.55}
@@ -444,6 +457,8 @@ export class Encounters extends Combat {
  }
  resetEntityState(){
   for(let point of this.points)if(point.kind==='mechanism'){point.active=true;point.lit=true;point.until=0;point.mark=0;point.used=false}
+  const notch=this.z.notches&&this.point('notch')
+  if(notch)notch.lit=false
   this.beacon=0;this.lastSoak=[];this.lastSoaker=0;this.sky=0;this.brokenAltars=0;this.unsealed=false
  }
  bossTurn(e,target,dt){
@@ -453,8 +468,9 @@ export class Encounters extends Combat {
   }
   // A broken-off 五更天 lights its lanterns again.
   if(id===43)this.light(this.points.filter(p=>p.kind==='mechanism'&&!p.lit))
+  if(id===47)this.point('notch').mark=0
   if(t<e.attackAt){
-   if((id===4||id===6||id===7||id===43)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
+   if((id===4||id===6||id===7||id===43||id===47)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
    else e.speed=0
    return
   }
@@ -478,6 +494,14 @@ export class Encounters extends Combat {
    if(e.hp/e.mhp<.35&&(!e.fifth||index===2)){this.fifthWatch(e,target);return}
    if(index===0){this.yesterday(e,.2);return}
    if(index===2){this.gong(e);return}
+  }
+  if(id===47){
+   // Below 30% he stops once, to ask the only thing he wants to know.
+   if(!e.asked&&e.hp<e.mhp*.3){e.step=0;this.ask(e);return}
+   const turn=(e.step-1)%6
+   if(turn===0){this.hands(e);return}
+   if(turn===2){this.count(e);return}
+   if(turn===4&&this.rollCall(e))return
   }
   if(id===5&&index%2===0){this.whaleSong(e);return}
   if(index===1){
@@ -706,6 +730,132 @@ export class Encounters extends Combat {
    cast.refs[0].safeList=cast.refs[0].safeList.filter(s=>s!==spots[i])
    if(k===order.length-1){lamps[last].mark=this.t+grace;this.advice='就剩这一盏 · 快到'+lamps[last].name+'下面'}
   },e))
+ }
+ /** 走针: he takes the middle of the dial and a long hand goes round it once
+  * and a bit. Walk with it close to the middle, or roll through it. Near the
+  * end a second hand comes the other way. */
+ hands(e){
+  const [x,y,...rim]=this.z.dial,o={x,y},both=e.hp<e.mhp*.3,lead=1.7,turn=7.2,w=TWO*1.12/turn
+  const near=closest(this.players,o,Infinity)||e,a=dir(o,near)+Math.PI,from=this.t+lead
+  this.impel(e,o,dst(e,o)+2,.5,0)
+  this.advice=both?'两根针对着转 · 翻滚穿过去':'跟着长针转，或者翻滚穿过它'
+  this.wind(e,lead+turn,both?'双针 · 对着走':'走针',false,(both?[1,-1]:[e.round++%2?-1:1]).map(k=>{
+   const h={shape:'line',r:8,c:'#ffd27a',hand:{x,y,a,w:w*k,at:from,rim}}
+   return {...h,...handAt(h,this.t)}
+  }),()=>{this.advice='针停了 · 趁现在集中攻击'},1.5)
+  if(e.cast)e.cast.hit=new Map()
+ }
+ sweepHand(e,h){
+  Object.assign(h,handAt(h,this.t))
+  if(this.t<h.hand.at)return
+  const hit=e.cast.hit
+  for(const p of this.allies())if(live(p)&&!(hit.get(p.id)>this.t)&&!(p.invuln>this.t)&&expose(p,h)){
+   hit.set(p.id,this.t+1.5)
+   this.fx('burst',p,{c:'#ffd27a',r:16,flash:.12,shake:.3});this.hurt(p,e,.25,{slow:.7})
+  }
+ }
+ /** Heroes run by the computer: roll against the hand as it reaches them. */
+ meetHand(p){
+  for(const h of this.threats)if(h.hand&&this.t>=h.hand.at-.1){
+   const o=h.hand,side=Math.sign(o.w),r=Math.max(12,dst(o,p)),ahead=(((dir(o,p)-h.a)*side)%TWO+TWO)%TWO
+   const gap=(ahead*r-15)/(Math.abs(o.w)*r)
+   if(ahead<Math.PI&&gap<.14)return step(o,dir(o,p)-side*Math.min(1.4,52/r),r)
+  }
+  return null
+ }
+ /** 数钟: thirteen strokes. On the last, only the empty notch is safe; below
+  * 60% it moves once while he counts. */
+ count(e){
+  const fast=e.hp<e.mhp*.3,lead=.9,gap=fast?.42:.55,long=lead+gap*13,all=this.z.notches
+  const crew=this.players.filter(live),spot=i=>({x:all[i][0],y:all[i][1],r:38}),mark=this.point('notch')
+  const far=i=>Math.max(...crew.map(p=>dst(p,spot(i)))),fits=all.map((_,i)=>i).filter(i=>i!==e.notch&&far(i)<(fast?235:300))
+  let seat=fits.length?fits[Math.floor(this.rng()*fits.length)]:all.map((_,i)=>i).sort((a,b)=>far(a)-far(b))[0]
+  const place=i=>{e.notch=i;Object.assign(mark,{x:all[i][0],y:all[i][1],mark:e.cast.end})}
+  this.advice='数着钟声 · 第十三下之前站进发光的空刻度'
+  this.wind(e,long,'数钟 · 十三下',false,[disk(e,229,{shape:'all',safeList:[spot(seat)],c:'#ffb166'})],()=>{
+   mark.mark=0
+   const safe=spot(e.notch)
+   let missed=0
+   for(const q of this.players)if(live(q)&&!inside(q,safe,safe.r)){missed++;this.hurt(q,e,.62,{dot:true})}
+   this.fx('nova',e,{r:157,c:'#ffb166',shake:1.8,flash:.7,toll:13});this.fx('rise',safe,{c:amber,r:36})
+   this.advice=missed?'下一次早点站进空刻度':'全都站住了 · 他停了一下'
+   if(!missed)this.fracture(null,e,3.5)
+  },2)
+  const cast=e.cast;if(!cast)return
+  place(seat)
+  for(let k=1;k<13;k++)this.after(lead+gap*k,()=>{
+   if(e.cast!==cast)return
+   this.fx('nova',e,{r:20+k*2.2,c:amber,flash:.05,toll:k});this.fx('number',e,{text:tolls[k-1],style:'word',c:amber})
+   this.advice='第 '+k+' 下 · 第十三下之前站进发光的空刻度'
+   if(k===5&&e.hp<e.mhp*.6){
+    const next=(seat+(this.rng()<.5?2:11))%13
+    seat=next;cast.refs[0].safeList=[spot(next)];place(next);this.fx('rise',spot(next),{c:amber,r:30})
+    this.announce('空刻度换位置了')
+   }
+  },e)
+ }
+ /** 点名: one hero is shut under a bell. The others have to break it. */
+ rollCall(e){
+  const crew=this.players.filter(p=>live(p)&&!p.disconnected)
+  if(crew.length<2)return false
+  const pool=crew.filter(p=>p.id!==e.called),who=pool[Math.floor(this.rng()*pool.length)]
+  e.called=who.id
+  this.advice='点到了'+(who.alias||who.name)+' · 准备打碎钟罩救人'
+  this.wind(e,1.8,'点名 · '+(who.alias||who.name),false,[disk(who,24,{follow:who.id,freeze:this.t+1.8,support:true,c:'#9fc4ff'})],marks=>{
+   const p=this.players.find(q=>q.id===marks[0].follow&&live(q))
+   if(p&&this.players.some(q=>q!==p&&live(q)))this.encase(e,p)
+  },2.4)
+  return true
+ }
+ encase(e,p){
+  const j=this.spawn('jar',p,'adds'),n=this.players.filter(live).length
+  // About four seconds of work for everybody who is still outside.
+  j.mhp=j.hp=Math.max(1,Math.round(e.mhp*TUNE.jar*(n-1)/n))
+  Object.assign(j,{jar:p.id,until:this.t+10,next:this.t+1,radius:12,elite:true,aggro:p.id,tough:0,mtough:0},at(p))
+  p.jar=j.id;p.stun=p.invuln=j.until;p.hold=null;p.dash=null;p.route=null;p.lock=0;p.speed=0
+  this.fx('nova',p,{c:'#9fc4ff',r:34,flash:.35,shake:.7})
+  this.advice='打碎钟罩，把'+(p.alias||p.name)+'救出来'
+  for(const q of this.players)if(!q.bot)this.note(q,q===p?'你被关进了空时 · 等队友打碎钟罩':(p.alias||p.name)+'被关起来了 · 打碎钟罩救人','g13')
+ }
+ tickJar(j){
+  const p=this.players.find(q=>q.id===j.jar)
+  if(!p||!live(p)||!this.bossActive){this.unjar(j);return}
+  Object.assign(j,at(p));j.speed=0
+  if(this.t>=j.until){this.unjar(j);this.hurt(p,this.boss,.28,{must:true,dot:true});return}
+  if(this.t>=j.next){j.next=this.t+1;this.hurt(p,this.boss,.04,{must:true,dot:true})}
+ }
+ unjar(j){
+  const p=this.players.find(q=>q.jar===j.id)
+  j.dead=j.gone=true
+  if(p){p.jar=0;p.stun=0;p.invuln=this.t+.8;this.fx('break',p,{c:'#9fc4ff',r:30,flash:.3})}
+ }
+ /** The one question, and the answer of somebody in the party. */
+ ask(e){
+  e.asked=true;this.advice='他停下来了'
+  this.announce('守钟人：“名单上要是有你的朋友，你敲不敲？”','','learn')
+  this.wind(e,5.2,'……',false,[],()=>{this.advice='他又举起了钟锤 · 这次有两根针'},.4)
+  const crew=this.players.filter(p=>!p.disconnected),who=crew.find(p=>p.hero===8)||crew.find(p=>!p.bot)||crew[0]
+  if(who)this.after(2.7,()=>this.announce(answer(who.hero),'','learn'),e)
+ }
+ /** 钟摆前庭: the pendulum swings again while somebody is in the hall. It does
+  * not care whom it hits. */
+ pendulum(){
+  const [x,y,tx,ty]=this.z.swing,t=this.t
+  if(!this.swingAt){if(this.players.some(p=>live(p)&&p.x>250))this.swingAt=t+5;return}
+  if(t<this.swingAt||this.ready())return
+  this.swingAt=t+9.5;this.swings=(this.swings||0)+1
+  const ends=[{x,y},{x:tx,y:ty}];if(this.swings%2===0)ends.reverse()
+  const h={id:this.id(),source:0,start:t,end:t+2.4,c:'#ffbd6b',shape:'line',...ends[0],to:ends[1],r:19,swing:true}
+  this.threats.push(h)
+  if(this.swings===1)this.announce('钟摆动了 · 让开地上的长线，也可以把怪引过去')
+  this.after(2.4,()=>{
+   this.fx('wave',h,{to:h.to,r:h.r,c:h.c,shake:.8,flash:.12})
+   for(const p of this.allies())if(live(p)&&expose(p,h))this.hurt(p,null,.2,{slow:1})
+   for(const m of this.mobs)if(live(m)&&!m.dummy&&expose(m,h)){
+    const lost=Math.round(Math.min(m.hp-1,m.mhp*(m.elite?.06:.2)))
+    if(lost>0){m.hp-=lost;this.fx('number',m,{text:'-'+lost,style:'word',c:h.c})}
+   }
+  })
  }
  light(lamps){for(const p of lamps){p.lit=true;p.mark=0}}
  whaleSong(e){

@@ -17,3 +17,20 @@ export const seen={
  13:['爹爹回家了。门刚推开一半，你已经跑到了门口。','“不行呀。”你说，“门开一半，就抱不到爹爹啦。”']
 }
 export const moment=hero=>{const m=seen[hero];return m?m[0]+'\n\n'+offer+'\n\n'+m[1]:'窗里亮着灯，桌上摆着一副空碗筷。\n\n'+offer}
+
+/** What the eighth keeper asks, answered once in the fight. 大柒 speaks first if
+ * she is there; 龙哥, of all people, finds nothing to say. */
+const answers={
+ 1:'龙哥张了张嘴，没接上话。',
+ 2:'卓行：“我知道你想说什么……先停手。”',
+ 3:'皓文：“出手容易，难的是收住。”',
+ 4:'崔敏：“我会送他们回家，不是把他们关起来。”',
+ 7:'好帅：“这段词我找了很多年，原来是这么来的。”',
+ 8:'大柒：“冻住是不疼了，可也好不了。”',
+ 9:'茉莉：“天总要亮的，箭也总要离弦。”',
+ 10:'璇儿：“一直停在这一句，歌就唱不完了。”',
+ 11:'乔乔：“盾是挡在前面的，不是用来关人的。”',
+ 12:'小曹：“停在半空的，不算刀。”',
+ 13:'萌萌：“可是，他们会想回家的呀。”'
+}
+export const answer=hero=>answers[hero]||'没有人答得上来。'

@@ -162,6 +162,7 @@ function propName(b){
  if(b.kind==='chest')return 'chest'
  if(b.kind==='service'||b.kind==='story'||b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='practice')return null
  if(b.id==='seat'||b.id==='gear'||b.id==='eye'||b.id==='disc')return 'orb'
+ if(/^(lever|hymn|notch)/.test(b.id))return null
  if(b.id.startsWith('mirror'))return 'mirror'
  if(/^(folio|page)/.test(b.id))return 'book'
  if(/^(tune|bell|wave|chime|sound)/.test(b.id)||b.id==='whale')return 'bell'

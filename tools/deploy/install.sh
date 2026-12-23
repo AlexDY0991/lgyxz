@@ -37,10 +37,11 @@ export DEBIAN_FRONTEND=noninteractive
 level_user=${LONGGE_LEVEL_ACCOUNT:-}
 level_name=${LONGGE_LEVEL_HERO:-}
 level_target=${LONGGE_LEVEL:-}
-unset LONGGE_LEVEL_ACCOUNT LONGGE_LEVEL_HERO LONGGE_LEVEL
-if [ -n "$level_user$level_name$level_target" ]; then
-  [ -n "$level_user" ] && [ -n "$level_name" ] && [ -n "$level_target" ] && [ -s "$DATA/campaign.sqlite" ] ||
-    { echo "角色升级需要现有数据库、账号、角色名与等级。"; exit 1; }
+up_target=${LONGGE_UP:-}
+unset LONGGE_LEVEL_ACCOUNT LONGGE_LEVEL_HERO LONGGE_LEVEL LONGGE_UP
+if [ -n "$level_user$level_name$level_target$up_target" ]; then
+  [ -n "$level_user" ] && [ -n "$level_name" ] && [ -n "$level_target$up_target" ] && [ -s "$DATA/campaign.sqlite" ] ||
+    { echo "角色升级或强化需要现有数据库、账号、角色名与目标等级。"; exit 1; }
 fi
 
 say "1/7 系统工具（只装缺少的，不升级已有软件）"
@@ -176,12 +177,14 @@ chmod +x /usr/local/bin/longge-update
 
 systemctl daemon-reload
 systemctl enable -q longge
-if [ -n "$level_target" ]; then
+if [ -n "$level_target$up_target" ]; then
   # SIGTERM 让在线角色先存盘，避免旧存档覆盖新等级。失败也要恢复服务。
   systemctl stop longge
   trap 'systemctl start longge' EXIT
-  runuser -u longge -- "$NODEDIR/bin/node" "$APP/tools/deploy/raise-level.mjs" \
+  [ -z "$level_target" ] || runuser -u longge -- "$NODEDIR/bin/node" "$APP/tools/deploy/raise-level.mjs" \
     "$DATA/campaign.sqlite" "$level_user" "$level_name" "$level_target"
+  [ -z "$up_target" ] || runuser -u longge -- "$NODEDIR/bin/node" "$APP/tools/deploy/raise-up.mjs" \
+    "$DATA/campaign.sqlite" "$level_user" "$level_name" "$up_target"
   systemctl start longge
   trap - EXIT
 else

@@ -36,3 +36,6 @@ export const step=(p,a,d)=>({x:p.x+Math.sin(a)*d,y:p.y+Math.cos(a)*d*S})
 export const code=n=>String(n).padStart(2,'0')
 export const charIndex=person=>Number(person.id.slice(1))
 export const seedRng=seed=>()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
+/** A character's name: 2-8 letters of any script, digits or underscores. */
+export const nameRE=/^[\p{L}\p{N}_]{2,8}$/u
+export const cleanHeroName=s=>typeof s==='string'?s.normalize('NFKC').trim():''

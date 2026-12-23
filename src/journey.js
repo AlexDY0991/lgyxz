@@ -19,8 +19,13 @@ const completed=(p,i)=>!!(p.data.quest&(1<<i))
 const flag=(p,s)=>p.data.tasks.includes(s)
 const copy=p=>({...p,...at(p)})
 const seconds=t=>Math.ceil(Math.max(0,t))+' 秒'
-const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃',41:'门上落着锁 · 先把三户人家的门敲一遍',42:'书办还拦在厅里'}
-const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE'],41:['doorSmith','doorCloth','doorHome','again'],42:['ledger','clerk']}
+const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃',41:'门上落着锁 · 先把三户人家的门敲一遍',42:'书办还拦在厅里',45:'齿轮还没有全部转起来',46:'门上的钟面还暗着'}
+const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE'],41:['doorSmith','doorCloth','doorHome','again'],42:['ledger','clerk'],45:['leverE','leverW','winder'],46:['hymn1','hymn2','hymn3','hush']}
+// Floors where the lieutenant shows up late: the flag his fall sets.
+const wakes={42:'clerk',45:'winder',46:'hush'}
+// The song of 大柒, 茉莉 and 璇儿 opens the last door. Each stone knows a line,
+// and answers its own singer at once.
+const songs={hymn1:[8,'石头唱：“雪停了，门开着。”'],hymn2:[9,'石头唱：“天边白了，箭该走了。”'],hymn3:[10,'石头唱：“最后一句，要大家一起唱。”']}
 // What people behind the doors of 失钟镇 say. It is the same evening every time.
 const behind={doorSmith:'铁匠：“炉子别灭，明早还要交一口钟。”',doorCloth:'布店老板娘：“今晚潮气大，布先收了，明天再来。”',doorHome:'潮生娘：“潮生跟她爹出海了，天黑就回。”'}
 // What a dungeon floor asks, said once on arrival.
@@ -29,7 +34,8 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
  12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙',
- 41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫'}
+ 41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫',
+ 44:'清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线',45:'打倒守卫，20 秒内拉下东西两根操纵杆',46:'让三块石头唱完一首歌，叫醒最后一扇门',47:'清掉守卫，到中央找第八守钟人'}
 // The blade 小曹 carries is the one this smith has been one blow short of.
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
@@ -320,6 +326,7 @@ export class Journey extends Encounters {
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(e===this.boss){this.victory();return}
+  if(e.jar){this.unjar(e);this.announce('钟罩碎了 · 人救出来了');return}
   const z=this.z
   if(e.affix)this.lastWord(e)
   if(e.kind==='thorn')this.openRoot()
@@ -348,7 +355,7 @@ export class Journey extends Encounters {
     })
    }
   }
-  if(z.id===42&&e.chief)this.completion('clerk')
+  if(wakes[z.id]&&e.chief)this.completion(wakes[z.id])
   if(z.dungeon){
    // Dungeon trash pays no experience or coin, but can drop gear and stones.
    const nearby=this.players.filter(q=>!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))
@@ -444,7 +451,7 @@ export class Journey extends Encounters {
   this.clear=!publicBoss
   this.pending=[];this.threats=[];this.fields=[];this.advice=''
   const boss=this.boss
-  for(let m of this.mobs)if(m.group==='adds'){m.dead=true;m.gone=true}
+  for(let m of this.mobs)if(m.group==='adds'){if(m.jar)this.unjar(m);m.dead=true;m.gone=true}
   if(publicBoss){
    this.flags.whale=this.t+70
    const now=this.world.now()
@@ -467,6 +474,7 @@ export class Journey extends Encounters {
   if(run.paid)return
   run.paid=true
   if(this.z.id===43)this.after(2.6,()=>this.announce('更夫：“……替我去看看，天亮是什么样子。”','','learn'))
+  if(this.z.id===47)this.farewell()
   const idx=dungeons.findIndex(d=>d.id===this.z.region)
   const seconds=Math.round(run.elapsed)
   const crew=this.players.filter(q=>!q.bot)
@@ -699,7 +707,7 @@ export class Journey extends Encounters {
    if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
    if(b.kind==='mechanism'&&!this.bossActive&&![9,10,12].includes(this.z.id))return false
-   if(b.id==='whale'&&this.bossActive)return false
+   if(b.id==='notch'&&!(b.mark>this.t)||b.id==='whale'&&this.bossActive)return false
    if(b.id.startsWith('mirror')&&this.z.id===10&&(!this.correct||this.flags.mirror))return false
    return true
   }).map(b=>{
@@ -738,7 +746,10 @@ export class Journey extends Encounters {
  mechanism(p,b){
   const id=b.id,z=this.z.id,t=this.t
   if(z===41)return this.knock(p,b)
+  if(b.id==='notch')return
   if(this.flags[id]===true)return this.note(p,'已经完成')
+  if(z===45)return this.lever(p,b)
+  if(z===46)return this.hymn(p,b)
   if(z===42){
    if(this.mobs.some(live)||this.pendingWaves>0)return this.note(p,'先清空大厅里的影子')
    this.completion(id)
@@ -842,6 +853,50 @@ export class Journey extends Encounters {
    }
   }
  }
+ /** He puts the hammer down. What he says on his way out is for 卓行 alone. */
+ farewell(){
+  const all=text=>this.announce(text,'','learn'),heard=this.players.filter(p=>p.hero===2&&!p.disconnected)
+  this.after(2.6,()=>all('他放下了钟锤。长街上的灯一盏一盏，跟着潮水走了。'))
+  if(heard.length)this.after(6.4,()=>{
+   for(const p of this.players)if(!p.bot)this.note(p,heard.includes(p)?'他从你身边走过，说了一句话。只有你听见了。':'卓行好像听见了什么。“……没什么。风大。”','','learn')
+  })
+  this.after(heard.length?10.2:6.4,()=>all('钟面上那一格没有合上。远处传来了第十四下。'))
+ }
+ /** A lieutenant who was not there before walks in. */
+ wake(id,p){
+  const from=this.mobs.length
+  this.spawnPack(this.z.packs.find(g=>g.id===id))
+  for(const v of this.mobs.slice(from)){v.aggro=p.id;this.fx('smoke',v,{c:'#9fc4ff',r:24})}
+ }
+ /** 齿轮夹层: the second lever has to follow the first within 20 seconds. */
+ lever(p,b){
+  const id=b.id,side=id==='leverE'?'east':'west',t=this.t
+  if(this.groupAlive(side)||this.groupAlive(side+'+'))return this.note(p,'先打倒操纵杆旁的守卫')
+  if(this.gears?.id===id)return this.note(p,'这根已经拉下了 · 去拉另一根')
+  this.channel(p,'拉动操纵杆',1,()=>{
+   if(this.flags[id])return
+   if(!this.gears){
+    this.gears={id,until:this.t+20};b.mark=this.gears.until
+    this.fx('nova',b,{c:GOLD,r:30,flash:.2,shake:.8});this.announce('齿轮转起来了 · 20 秒内拉下另一根操纵杆');return
+   }
+   if(this.gears.id===id)return
+   const other=this.gears.id;this.gears=null
+   this.completion(other);this.completion(id)
+   this.fx('nova',b,{c:GOLD,r:46,flash:.3,shake:1.4});this.announce('整层齿轮都转起来了')
+   this.after(2.4,()=>{this.wake('wind',p);this.announce('拧发条的人来了')})
+  })
+ }
+ /** 静默回廊: three stones that remember a song. */
+ hymn(p,b){
+  const [singer,line]=songs[b.id],pack='choir'+b.id.slice(-1)
+  if(this.groupAlive(pack)||this.groupAlive(pack+'+'))return this.note(p,'先打倒石头前的守卫')
+  this.channel(p,'让石头唱歌',p.hero===singer?.4:2,()=>{
+   if(this.flags[b.id])return
+   this.completion(b.id);this.fx('nova',b,{c:SKY,r:44,flash:.25});this.announce(line,'','learn')
+   if(!demands[46].slice(0,3).every(k=>this.flags[k]))return
+   this.after(2.6,()=>{this.wake('hush',p);this.announce('歌声吵醒了守着安静的人')})
+  })
+ }
  /** 失钟镇: three doors, then the thirteenth stroke, and the last door once
   * more. What is said the second time is what was said the first time. */
  knock(p,b){
@@ -915,6 +970,12 @@ export class Journey extends Encounters {
   this.announce('封住星隙 · 阻挡镜仆 18 秒')
  }
  tickScript(dt){
+  if(this.z.swing)this.pendulum()
+  if(this.z.id===44&&!this.greeted&&this.t-this.spawnTime>3.5&&this.players.length){
+   this.greeted=true
+   this.announce(this.players.some(p=>p.hero===13)?'萌萌摇了摇手铃：叮、叮——叮。  钟楼里应了一声：当、当——当。':'钟楼深处响了三下：当、当——当。','','learn')
+  }
+  if(this.gears&&this.t>=this.gears.until){this.gears=null;this.announce('齿轮又停了 · 两根操纵杆要在 20 秒内都拉下')}
   if(this.z.id===10&&this.correct&&!this.truth)for(const b of this.points)
    if(b.id.startsWith('mirror')&&!b.looked&&!this.truth&&this.players.some(p=>live(p)&&dst(p,b)<30))this.look(b)
   if(this.event){
@@ -1029,6 +1090,20 @@ export class Journey extends Encounters {
     if(this.flags.ledger)return g('名册合上了','有人从大厅中央站了起来',null)
     return g('翻开点名册','走到左边长桌旁按 F','ledger')
    }
+   if(z===45||z===46){
+    const chief=this.mobs.find(v=>live(v)&&v.chief),keys=demands[z].slice(0,-1),left=keys.filter(k=>!this.flags[k])
+    if(chief)return g('击败 '+chief.name,'他倒下，门就开了',chief)
+    if(!left.length)return this.flags[wakes[z]]?g('击退增援','全部打倒后出口开启',closest(this.mobs.filter(live),p,Infinity)):g(z===45?'齿轮全部转起来了':'三段歌合在了一起','有人被惊动了',null)
+    if(z===45){
+     if(this.gears)return g('拉下另一根操纵杆  '+seconds(this.gears.until-this.t),'时间到了齿轮会停，要重新拉',left.find(k=>k!==this.gears.id))
+     const next=left.sort((a,b)=>dst(p,this.point(a))-dst(p,this.point(b)))[0],guard=next==='leverE'?'east':'west'
+     const busy=['east','west'].find(k=>this.groupAlive(k)||this.groupAlive(k+'+'))
+     if(busy)return g('清掉操纵杆旁的守卫','两边都清完再拉，20 秒内要拉下两根',this.mobs.find(v=>live(v)&&(v.group===busy||v.group===busy+'+')))
+     return g('拉下操纵杆','按 F 拉下，再在 20 秒内拉下另一根',next)
+    }
+    const next=left.sort((a,b)=>dst(p,this.point(a))-dst(p,this.point(b)))[0],pack='choir'+next.slice(-1)
+    return g('让石头唱歌  '+(3-left.length)+' / 3',this.groupAlive(pack)||this.groupAlive(pack+'+')?'先打倒石头前的守卫，再靠近按 F':'走到石头前按 F',next)
+   }
    const order={9:['knotL','root','knotR'],10:['folioW','folioE','mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}[z]
    let next=order.find(k=>!this.flags[k])
    if(!next){const v=closest(this.mobs.filter(live),p,Infinity);return g('击退增援','增援还在赶来，全部打倒后出口开启',v||null)}
@@ -1127,6 +1202,8 @@ export class Journey extends Encounters {
   const chief=this.players.find(q=>!q.bot&&live(q))||this.players.find(q=>!q.bot)||p
   let target=closest(this.mobs,p,126,v=>v.aggro||inside(v,chief,69))
   if(!target&&this.bossActive)target=this.boss
+  const cage=this.mobs.find(v=>live(v)&&v.jar&&v.jar!==p.id)
+  if(cage)target=cage
   const a=this.players.indexOf(p),gap=target?Math.min(79,p.stat.reach*U*.73):24+a*3
   let where=target?step(target,dir(target,chief)+a*.55,gap):step(chief,chief.a+2+a*.93,gap)
   if(dst(p,chief)>199&&!this.bossActive){
@@ -1139,7 +1216,10 @@ export class Journey extends Encounters {
    where=dead;special=true
    if(dst(dead,p)<31){this.interact(p,dead.id);return}
   }else{
+   const through=p.roll>0&&this.meetHand(p)
+   if(through){p.input={};this.dodge(p,through);return}
    for(let h of this.threats){
+    if(h.hand)continue
     if(h.shape==='soak'){
      const lead=this.players.find(v=>v.id===h.follow)
      if(!lead)continue
@@ -1195,13 +1275,13 @@ export class Journey extends Encounters {
   const actors=this.mobs.filter(live).concat(this.players.filter(live))
   for(let i=0;i<actors.length;i++){
    const a=actors[i]
-   if(a.dummy||!a.aggro&&!a.player||a.cast||a.dash)continue
+   if(a.dummy||a.jar||!a.aggro&&!a.player||a.cast||a.dash)continue
    for(let j=0;j<actors.length;j++){
     const b=actors[j]
     // Human players are only nudged apart from each other, so a party
     // standing on one spot fans out instead of rendering as one body.
     const human=a.player&&!a.bot
-    if(i===j||b.dash||human&&!b.player)continue
+    if(i===j||b.dash||b.jar||human&&!b.player)continue
     const dx=a.x-b.x,dy=a.y-b.y
     const r=(a.player===b.player?.92:.74)*(a.radius+b.radius)
     if(Math.abs(dx)>r||Math.abs(dy)>r*S)continue
@@ -1264,5 +1344,5 @@ const huntingGround=(lv,here)=>{
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }
-const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫'})[id]
+const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫',47:'第八守钟人'})[id]
 

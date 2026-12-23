@@ -1,9 +1,9 @@
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
-import { level,createProfile,touch,gearAction,legal,active,bankAction,aura } from './loot.js'
+import { level,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
-import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT } from './core.js'
+import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { Duels } from './duel.js'
@@ -62,6 +62,8 @@ export class Game {
   // One shared world online: many heroes, grouped into parties of up to 7.
   this.capacity=online?80:7;this.parties=new Map();this.trades=new Map()
   this.duels=new Duels(this)
+  // Who owns a name is known outside the world: {taken(name), change(p,was)}.
+  this.names={}
  }
  alloc(){return ++this.next}
  scene(id,run){
@@ -293,13 +295,27 @@ export class Game {
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='stock'&&g.z.id!==8)return g.note(p,'请前往云冠港补给')
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
+  if(c.op==='rename'){
+   if(g.z.id!==8)return g.note(p,'改名卡在云冠港的红绫那里买')
+   if(p.trade)return g.note(p,'交易时不能改名')
+   const name=cleanHeroName(c.name)
+   if(name.toLowerCase()!==String(p.data.name).toLowerCase()&&this.names.taken?.(name))return g.note(p,'「'+name+'」已经被使用了')
+  }
   if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
   if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankLock','bankSort'].includes(c.op)){
    if(!g.z.service?.bank&&g.z.id!==8)return g.note(p,'仓库在云冠港')
    const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
   }
   let before=p.data.v,prev=p.hero
+  const was=p.data.name
   const result=gearAction(p.data,c,this.rng)
+  if(c.op==='rename'&&p.data.name!==was){
+   // The register is written first. If it refuses, nothing was sold.
+   if(this.names.change&&!this.names.change(p,was)){
+    p.data.name=was;p.data.gold+=RENAME_GOLD;return g.note(p,'改名没有成功，金币已退回')
+   }
+   p.alias=p.data.name
+  }
   if(result)g.note(p,result)
   if(before!==p.data.v){
    if(['book','load','hero'].includes(c.op))p.loan=null

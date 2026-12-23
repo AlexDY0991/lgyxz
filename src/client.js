@@ -124,6 +124,7 @@ export class Client extends Wire {
   const p=this.vault.heroes[slot]
   if(!p)return
   this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game({preview:this.scout})
+  this.world.names={taken:name=>this.vault.heroes.some((h,i)=>h&&i!==slot&&String(h.name).toLowerCase()===name.toLowerCase())}
   this.actor=this.world.join(p)
   this.vault.bank.v||=0;this.actor.bank=this.vault.bank;this.bankSaved=this.vault.bank.v
   this.actor.savedAt=0;this.savedVersion=-1;this.lastSave=0

@@ -58,7 +58,7 @@ const one=async(name,width,height,safe)=>{
  await tap('codex3');for(let i=0;i<4;i++){await tap('boss'+i);await check('boss'+i)}
  await tap('codex5');for(let i=0;i<11;i++)await tap('rule'+i)
  // Vendors and the forge.
- await open('merchant');await check('medicine');await tap('equipmentShop');await check('shop');await tap('tier1');await check('shop2')
+ await open('merchant');await check('medicine');await tap('equipmentShop');await check('shop');await tap('tier1');await check('shop2');await tap('toCard');await check('card')
  await open('shop');await check('cloth')
  // Cape colours are retired: the stall sells fireworks and nothing else.
  assert.deepEqual(await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^cloth/.test(a.id)).map(a=>a.id)),[])

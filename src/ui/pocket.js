@@ -2,7 +2,7 @@
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
 import {heroes,skills,learned,code,dungeons,isRaid,clamp} from '../core.js'
-import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,mainQuest,questLines,pointsLeft} from '../loot.js'
+import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
@@ -137,12 +137,12 @@ export function handbook(v){
   if(f?.objective)v.text('当前   '+f.objective.title,a,y+676,24,gold,'left',ui,600,0,w-350)
  }else if(t===3){
   const list=openDungeons(v.app.scout),which=list[v.entry]??0
-  chips('boss',list.map(i=>dungeons[i].name),list.length>4?5:4,y+98)
+  chips('boss',list.map(i=>dungeons[i].name),Math.max(4,list.length),y+98)
   const d=dungeons[which],iw=356,b=a+iw+30,W=w-iw-30
   v.image('map'+code(routes[d.id].at(-1)),a,y+184,iw,524,'cover',.5,.42)
   v.rect(a,y+460,iw,248,vert(g,y+460,248,'#07090d00','#07090df5'));trim(g,a,y+184,iw,524,'#766041',null,6,1.3)
   v.text(d.boss,a+22,y+604,31,gold,'left',serif,600,2)
-  v.text(levels[d.id]+' 级  ·  '+(isRaid(which)?'2–7 人':'1–7 人'),a+22,y+646,23,ivory)
+  v.text(levels[d.id]+' 级  ·  '+(isRaid(which)?'3–7 人':'1–7 人'),a+22,y+646,23,ivory)
   v.text('尾王必掉史诗或传说',a+22,y+680,21,antique)
   d.nodes.forEach(([k,s],n)=>{
    const Y=y+204+n*130
@@ -218,11 +218,25 @@ export function clothStall(v){
  v.button('sparks','燃放   75 金',a+W-250,y+500,250,84,()=>{v.close();v.gear({op:'firework'})},true,false,p.gold>=75)
 }
 
+/** 改名卡: a gilt card with the hero's present name on it. */
+export function nameCard(v,x,y,w,h){
+ const g=v.g,k=h/250,name=v.profile.name||'旅人'
+ g.save();g.shadowColor='#000a';g.shadowBlur=18*k
+ cutPath(g,x,y,w,h,12*k);g.fillStyle=horiz(g,x,w,'#7a531f','#e9c679');g.fill();g.restore()
+ trim(g,x+6*k,y+6*k,w-12*k,h-12*k,'#8a6427',vert(g,y,h,'#f1e3bd','#d3b983'),9*k,1.2)
+ trim(g,x+14*k,y+14*k,w-28*k,h-28*k,'#a88445',null,6*k,1)
+ v.center('改 名 卡',x+w/2,y+42*k,20*k,'#7a5420',4*k)
+ for(const s of [-1,1]){lozenge(g,x+w/2+s*82*k,y+41*k,4*k,'#a4782f');line(g,[x+w/2+s*94*k,y+41*k,x+w/2+s*(w/2-26*k),y+41*k],'#a8844599',1.2)}
+ v.center(name,x+w/2,y+h*.52,Math.min(58,340/Math.max(4,name.length))*k,'#33220f',3*k)
+ line(g,[x+w*.18,y+h*.72,x+w*.82,y+h*.72],'#8a642788',1.4)
+ v.center('云冠港名册 · 准予更名',x+w/2,y+h-38*k,16*k,'#7a5420',1)
+ dot(g,x+w-40*k,y+h-40*k,17*k,'#b2352c');v.center('红',x+w-40*k,y+h-40*k,17*k,'#ffe6cf')
+}
 export function vendorPage(v){
  const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
- const at=v.showGearShop?1+(v.shopTier||0):0
+ const at=v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
  v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3)
- tabs(v,['toMed','equipmentShop','tier1'],['血药','优秀装备','精良装备'],at,x+150,y+4,570,i=>{v.showGearShop=i>0;v.shopTier=Math.max(0,i-1)})
+ tabs(v,['toMed','equipmentShop','tier1','toCard'],['血药','优秀装备','精良装备','改名卡'],at,x+150,y+4,690,i=>{v.showGearShop=i===3?'card':i>0;v.shopTier=i===2?1:0})
  purse(v,coins(p),x+w-84,y+41)
  if(!at){
   const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430
@@ -241,6 +255,17 @@ export function vendorPage(v){
   }
   v.button('stock','买 1 瓶   '+med.gold+' 金币',b,y+500,R,82,()=>v.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
   v.button('fill',missing?'补满   '+med.gold*missing+' 金币':'已经带满',b,y+604,R,86,()=>v.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
+  return
+ }
+ if(at===3){
+  const b=a+520,R=W-520
+  glowAt(g,'#d9a44e',a+230,y+320,260,.3);nameCard(v,a,y+170,460,290)
+  v.text('改名卡',b,y+146,33,ivory,'left',serif,600,1)
+  v.para('买下马上使用，换一个新名字。等级、装备、好友和排行榜成绩都不变，大家会看到你的新名字。',b,y+196,R,24,pale,38,ui,4)
+  score(g,b,y+346,R)
+  v.text('现在的名字',b,y+390,24,gold,'left',ui,600);v.text(p.name||'试玩角色',b+R,y+390,28,ivory,'right',serif,600)
+  v.text('价格',b,y+440,24,gold,'left',ui,600);v.text(RENAME_GOLD+' 金',b+R,y+440,28,p.gold>=RENAME_GOLD?gold:danger,'right',number,600)
+  v.button('rename',p.trial?'试玩角色不能改名':p.gold>=RENAME_GOLD?'买下并改名':'金币不足',b,y+604,R,86,()=>v.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
   return
  }
  const tier=at-1,rank=tier+1,[gc,dc]=price(tier,lv),shut=tier&&lv<10,each=(W+14)/4

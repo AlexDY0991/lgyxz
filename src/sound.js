@@ -107,6 +107,8 @@ export class Bells {
  }
  cue(id,amount=1,e={},self=false){
   if(!this.active||!this.ctx||e.silent)return
+  // 数钟: the strokes count up in pitch, the thirteenth falls.
+  if(e.toll){this.chime(e.toll>12?73:98+e.toll*3.4,e.toll>12?.15:.085);return}
   if(e.basic&&(id==='slash'||id==='bolt'||id==='hit'))return this.basicCue(id,amount,e,self)
   const c=this.ctx,t=c.currentTime
   if(self&&id==='cast')this.tracks.cast(e)

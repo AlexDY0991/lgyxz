@@ -25,7 +25,7 @@ const sweep=g=>{g.calm=true;for(const m of g.mobs)if(!m.boss){m.dead=true;m.gone
   const [,,g]=world(41,false);assert.notEqual(g.z.id,41)
   assert(!openDungeons().some(i=>dungeons[i].id==='S3'));assert(!BOARDS.some(b=>b.label==='失钟镇'))
  }
- assert.deepEqual(openDungeons(true).map(i=>dungeons[i].id),['S1','S2','S3','M1','M2'])
+ assert.deepEqual(openDungeons(true).map(i=>dungeons[i].id),['S1','S2','S3','M1','M2','M3'])
  assert(zones[40].points.some(b=>b.kind==='gate'&&b.value===41))
  for(const id of floors){
   for(const k of ['land','map'])assert(existsSync(new URL('../public/'+k+id+'.webp',import.meta.url)))

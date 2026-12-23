@@ -30,6 +30,14 @@ assert.ok(two.length===1&&three.length===1&&three[0].fx.power>two[0].fx.power,'t
 assert.equal(bondsFor(9,new Set([8,10,11])).length,2,'茉莉 holds two bonds with 大柒/璇儿 and 乔乔')
 assert.equal(bondsFor(5,new Set([6])).length,0)
 for(const b of BONDS)for(const h of b.heroes)assert.ok(b.text[h]&&b.fx[h],b.name+' covers hero '+h)
+// The group of four: two, three, everybody, each step stronger; a plain trio
+// has no middle step.
+for(const h of [2,3,4,7]){
+ const mates=[2,3,4,7].filter(v=>v!==h),steps=[1,2,3].map(n=>bondsFor(h,new Set(mates.slice(0,n)))[0]),sum=b=>Object.values(b.fx).reduce((a,v)=>a+v)
+ assert.deepEqual(steps.map(b=>b.name),['四海同行','四海同行 · 三人','四海同行 · 全员']);assert.ok(sum(steps[0])<sum(steps[1])&&sum(steps[1])<sum(steps[2]))
+ assert.ok(steps.every(b=>b.text))
+}
+assert.equal(two[0].name,'晨曲三重奏')
 // Leaving the party drops the bond.
 w.send(hw,{op:'party',act:'leave'});tick(w)
 assert.ok(!lg.stat.bonds,'bond ends after leaving')

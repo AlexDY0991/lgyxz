@@ -257,6 +257,17 @@ export async function startHost(opts={}){
    Object.assign(ranks,buildRanks(list,db.clears()),{at:now,next:nextTurn(now,rankEvery)})
   }catch(e){reportError(e)}
  }
+ // 改名卡: the database first, then everything that holds the old name.
+ world.names={taken:name=>db.nameTaken(name),change:(p,was)=>{
+  const m=members.get(p.tag)
+  if(!m||!db.rename(m.owner,m.slot,was,p.data))return false
+  const now=p.data.name
+  m.display=now
+  for(const c of clears.values())for(const q of c.team)if(q.name===was)q.name=now
+  rebuildRanks();announce('「'+was+'」改名为「'+now+'」')
+  for(const q of members.values())if(q.account)friendList(q)
+  return true
+ }}
  const rankView=m=>{
   const name=m.p.data.name,mine={}
   for(const b of BOARDS){const r=ranks.index[b.id]?.get(name);if(r)mine[b.id]=r}
