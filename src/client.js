@@ -1,3 +1,4 @@
+import {forceWinter} from './season.js'
 import {openArmory} from './ui/armory.js'
 import {touchHint} from './touch.js'
 import {Playbill,reels} from './playbill.js'
@@ -319,6 +320,8 @@ export async function boot(){
  const game=new Client()
  // ?isles shows the regions built for levels that are not open yet, offline.
  game.scout=/[?&]isles\b/.test(location.search)
+const xmas=location.search.match(/[?&]xmas(=0)?\b/)
+if(xmas)forceWinter(!xmas[1])
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}

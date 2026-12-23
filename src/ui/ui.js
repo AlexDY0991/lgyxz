@@ -1,3 +1,4 @@
+import {winter,wintry} from '../season.js'
 import {openArmory} from './armory.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
@@ -166,7 +167,7 @@ export class UI extends Panels {
      const n=zones[this.frame.zone],x=this.W/2,y=this.H*.214
      this.text(n.name,x,y,31.4,ivory,'center',serif,600,6,511,true)
      score(g,x-137,y+31,274,gold)
-     this.text(n.subtitle,x,y+56,15.6,antique,'center',ui,400,1.26,650,true)
+     this.text(wintry(n.id)?winter.line:n.subtitle,x,y+56,15.6,antique,'center',ui,400,1.26,650,true)
      g.restore()
     }
     if(this.frame.clear&&this.frame.rewards)this.button('result','通关结算',this.W/2-87,31,174,40,()=>this.open('victory'),true)

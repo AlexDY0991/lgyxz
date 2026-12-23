@@ -100,6 +100,7 @@ export class Details {
     g.fillStyle=q;g.fillRect(-R,-R,2*R,2*R);g.restore()
    }
   }
+  this.yule?.floor(this,g)
   for(const b of frame.points||[]){
    const [x,y]=this.screen(b)
    if(x<-150||y<-200||x>w+150||y>h+200||b.spent&&!b.marked)continue
@@ -126,7 +127,7 @@ export class Details {
    if(u.speed>26){
     const last=this.stride.get(u.id)||0
     if(t-last>(u.speed>67?.112:.186)){
-     this.stride.set(u.id,t);this.burst(u,u.trail?4:2,u.trail?ICE:this.zone.mood==='fire'?FIRE:'#c9b395',8,.43,.11)
+     this.stride.set(u.id,t);this.burst(u,u.trail?4:2,u.trail?ICE:this.yule?'#eef5ff':this.zone.mood==='fire'?FIRE:'#c9b395',8,.43,.11)
     }
    }
    if(u.glow)this.halo(g,u,x,y)
@@ -336,7 +337,8 @@ export class Details {
   g.clearRect(0,0,w,h)
   if(!this.reduced)this.atmosphere(g,view)
   g.save();g.globalCompositeOperation='lighter'
-  for(const [x,y,r=14] of view.fires||this.zone.fire||[]){
+  for(const [x,y,r=14,,calm] of view.fires||this.zone.fire||[]){
+   if(calm)continue
    const [u,v]=view.screen(x,y)
    if(u<-65||u>w+65||v<-60||v>h+136)continue
    glowAt(g,'#ff9735',u,v-3*s,s*r*.54,.19*sin(t*3+x)+.38)
@@ -382,6 +384,7 @@ export class Details {
   for(const v of this.fx)if(v.type!=='number'){this.visual(g,v);v.t+=dt}
   this.spells.draw(this,g,false,dt)
   this.advanceParticles(g,dt);g.restore()
+  this.yule?.air(this,g)
   if(!this.hidden)this.names(g)
   for(const v of this.fx)if(v.type==='number'){
    if(!this.hidden&&!this.hideText)this.textHit(g,v)
@@ -530,7 +533,7 @@ export class Details {
   const density=this.view.quality==='high'?this.air.length:this.view.quality==='low'?52:122
   if(view.quality!=='low'){
    // Light shafts drift with the canopy. Keep their contrast below telegraphs.
-   if(mode===0){
+   if(mode===0&&!this.yule){
     g.save()
     g.globalCompositeOperation='lighter'
     for(let i=0;i<3;i++){
@@ -558,7 +561,8 @@ export class Details {
    g.drawImage(cloudLayer(ash?1:0),x,y,width,height)
   }
   g.globalAlpha=1
-  for(let i=0;i<density;i++){
+  if(this.yule)this.yule.snow(this,g,view,density)
+  else for(let i=0;i<density;i++){
    const q=this.air[i],d=.38+q.z*.87
    const x=wrap(q.x*w+sin(t*.44+q.t)*8-view.x*s*d+t*(rain?-143:ash?-32:14)*d,w+40)-20
    const y=wrap(q.y*h+cos(t*.65+q.t)*15-view.y*s*d+t*(rain?632:ash?-63:4)*d,h+42)-21

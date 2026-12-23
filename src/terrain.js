@@ -11,6 +11,8 @@ import { hasSprite,makeSprite } from './sprites.js'
 import { askBody } from './bodies.js'
 import { Details } from './weather.js'
 import { Fixtures,prepareTownsfolk } from './props.js'
+import { wintry } from './season.js'
+import { Yuletide,winterGLSL,GRADE,LAMPS } from './yuletide.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
@@ -61,6 +63,8 @@ uniform vec4 light[8];
 uniform vec2 flash;
 uniform vec3 accent;
 uniform float pulse;
+uniform sampler2D snow;
+uniform float yule;
 float hash21(vec2 p){
  vec3 k=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
  k+=dot(k,k.yzx+33.33);return fract((k.x+k.y)*k.z);
@@ -109,6 +113,7 @@ void main(){
  color=mix(color,vec3(.065,.10,.143),.09*(1.-smoothstep(.04,.62,l)));
  color+=mask.r*smoothstep(.58,.94,wave)*(.06+.58*l)*(heat>0.?vec3(1.1,.39,.09):vec3(.57,.82,.93));
  if(heat>.0){color+=max(0.,albedo.r-albedo.b*1.65)*vec3(.24,.052,.022)*(.48+.45*sin(t*2.5+m.x/11.)+.45*n);}
+ //WINTER
  for(int i=0;i<8;i++){
   vec4 L=light[i];
   if(L.z>.0){
@@ -127,7 +132,7 @@ void main(){
  color*=1.01-.105*dot(p,p)-.18*smoothstep(.80,1.8,dot(p,p));
  color+=.005*(hash21(gl_FragCoord.xy)-.5);
  gl_FragColor=vec4(color,1.);
-}`
+}`.replace('//WINTER',winterGLSL)
 function canvas(size=128){const c=document.createElement('canvas'); c.width=c.height=size;return c}
 function gradientTexture(){
  const c=canvas(96),ctx=c.getContext('2d'),g=ctx.createRadialGradient(48,48,2,48,48,47)
@@ -194,7 +199,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,rainy:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,rainy:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -227,13 +232,16 @@ export class Theatre{
   const update=()=>report?.(base+map)
   const ground=loadGround(big?'map'+art:'land'+art,report&&((fraction)=>{map=.65*fraction;update()}))
    .then(tex=>{map=.75;update();return tex})
+  // Without its snow the harbour simply opens in everyday clothes.
+  const flakes=wintry(z.id)?loadT('snow08').catch(()=>null):null
   const folk=prepareTownsfolk(z,focus)
   // Your own hero should not change looks in view: wait a little for the body.
   const own=askBody(focus.model)
   const [tex]=await Promise.all([ground,this.ready.then(()=>{base=.2;update()})])
   if(folk&&code0===this.revision)await Promise.race([folk,new Promise(done=>setTimeout(done,150))])
   if(own)await Promise.race([own,new Promise(done=>setTimeout(done,2500))])
-  if(code0!==this.revision){tex.dispose();return}
+  const snow=await flakes
+  if(code0!==this.revision){tex.dispose();snow?.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
   this.dropTiles()
   const u=this.u
@@ -249,10 +257,21 @@ export class Theatre{
   this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=z.mood==='fire'?1:0
   const [key,sky,earth,intensity]=clearColors[z.mood||'sun']
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth);this.rim.color.setHex(z.mood==='fire'?0xff7840:0xc7dafe)
-  this.fires=(z.fire||[]).slice(0,8);this.lightsAt=-1e9
+  this.dress(snow)
+  this.fires=[...snow?LAMPS:[],...z.fire||[]].slice(0,8);this.lightsAt=-1e9
   addLight(z,this.fires,null,this.u.light.value)
   this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0;this.push.x=this.push.y=0;this.kicks.clear()
   report?.(1)
+ }
+ /** Winter clothes for the harbour (season.js), or none. */
+ dress(snow){
+  this.yule?.dispose();this.yule=null;this.u.snow.value?.dispose();this.u.snow.value=null;this.u.yule.value=0
+  if(snow){
+   snow.flipY=false;snow.colorSpace=T.NoColorSpace;snow.needsUpdate=true
+   this.u.snow.value=snow;this.u.yule.value=1;this.yule=new Yuletide(this.scene)
+   this.sun.color.setHex(GRADE.key);this.sun.intensity=GRADE.power;this.ambient.color.setHex(GRADE.sky);this.ambient.groundColor.setHex(GRADE.earth)
+  }
+  this.detail.yule=this.yule
  }
  /** Large maps: at most KEEP tiles stay in memory; the ones the camera sees
   * are bound to the shader, the rest are near enough to be needed soon. */

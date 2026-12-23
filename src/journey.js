@@ -5,6 +5,7 @@
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {annals,tale,learnPage,granny} from './annals.js'
 import {NPCS} from './npcs.js'
+import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
@@ -597,12 +598,12 @@ export class Journey extends Encounters {
    this.world.advance(this);return
   }
   if(b.kind==='story'){
-   const text=b.id==='window41'?moment(p.hero):b.value
+   const tree=b.id==='fountain'&&wintry(this.z.id),text=b.id==='window41'?moment(p.hero):b.value
    if(!p.data.seen.includes(b.id)){
     p.data.seen.push(b.id);record(p.data,b.name,text,'g16')
     if(annals.some(a=>a.read===b.id))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
    }
-   p.mail.push({kind:'story',title:b.name,sub:b.id==='window41'?'只有你看得见':undefined,text});return
+   p.mail.push({kind:'story',title:tree?winter.name:b.name,sub:b.id==='window41'?'只有你看得见':undefined,text:tree?winter.text:text});return
   }
   if(b.kind==='cache'){
    if(p.data.seen.includes(b.id))return this.note(p,'这里已经搜过了')
@@ -714,7 +715,7 @@ export class Journey extends Encounters {
    let spent=b.kind==='chest'?this.looters.has(p.id):b.kind==='story'?p.data.seen.includes(b.id):
     b.kind==='task'&&(!this.z.dungeon?flag(p,b.id):this.flags[b.id])
    const clear=b.kind==='exit'?this.ready():b.kind!=='boss'||!this.mobs.some(v=>live(v)&&['foyer','curtain','lair'].includes(v.group))
-   let marked=b.mark>this.t,cold=false,name=b.name
+   let marked=b.mark>this.t,cold=false,name=b.id==='fountain'&&wintry(this.z.id)?winter.name:b.name
    // The last door is asked a second time.
    if(this.z.id===41&&b.id==='doorHome'&&demands[41].slice(0,3).every(k=>this.flags[k])&&!this.flags.again){spent=false;marked=true}
    if(this.z.id===10&&b.id.startsWith('mirror')){

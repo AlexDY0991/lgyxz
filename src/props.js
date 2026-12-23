@@ -6,6 +6,8 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {S,U,link,dst} from './core.js'
 import {NPCS,NPC_HEIGHT} from './npcs.js'
+import {isWinter} from './season.js'
+import {hatted} from './yuletide.js'
 import {diffuseAccess} from './patina.js'
 
 const V=(x,y,z)=>new T.Vector3(x,y,z)
@@ -181,7 +183,7 @@ function npcMap(art){
  if(!npcMaps.has(art)){
   const entry={}
   entry.ready=new Promise(resolve=>{
-   const m=new T.TextureLoader().load(link(art),resolve,undefined,()=>{
+   const m=new T.TextureLoader().load(link(art),tex=>{if(isWinter()){tex.image=hatted(art,tex.image);tex.needsUpdate=true}resolve(tex)},undefined,()=>{
     // An unavailable portrait must not prevent entry or poison future visits.
     npcMaps.delete(art);resolve(null)
    })
@@ -209,13 +211,15 @@ function shadowBlob(){
  }
  return blob
 }
+// One shape for all of them: the port is entered many times.
+const SHADE=new T.PlaneGeometry(1.25,1.25*S)
 /** A painted townsperson: camera-facing figure plus a soft shadow at the feet. */
 function townsfolk(art){
  const group=new T.Group()
  const material=new T.SpriteMaterial({map:npcMap(art).texture,transparent:true,alphaTest:.06,depthWrite:false})
  const fig=new T.Sprite(material),h=NPC_HEIGHT*NPC_H/NPC_TALL
  fig.center.set(.5,NPC_FOOT/NPC_H);fig.scale.set(h*NPC_W/NPC_H,h,1);fig.renderOrder=2
- const shade=new T.Mesh(new T.PlaneGeometry(1.25,1.25*S),new T.MeshBasicMaterial({map:shadowBlob(),transparent:true,depthWrite:false}))
+ const shade=new T.Mesh(SHADE,new T.MeshBasicMaterial({map:shadowBlob(),transparent:true,depthWrite:false}))
  shade.rotation.x=-Math.PI/2;shade.position.y=.012
  group.add(shade,fig);group.figure=fig;group.base=fig.scale.clone()
  return group
