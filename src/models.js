@@ -10,6 +10,7 @@ import {forgedSurface} from './surface.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { bodyFor, joints, skin } from './bodies.js'
+import {manner} from './core.js'
 const v=(...a)=>new T.Vector3(...a), col=c=>new T.Color(c), PI=Math.PI, half=PI/2
 const z=[0,0,0], whiteGold=0xf4d79a, gilt=0x916636, darkgold=0x76512d, black=0x17151b, steel=0x565765, silver=0xadb0ac, raw=0x2f2021
 const palettes=[null,
@@ -1030,12 +1031,12 @@ function drape(b,sec,move,stride,turn,loss){
 /** False once a painted body has arrived for an actor still wearing the old one. */
 export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
 export function makeActor(type){
- const isHuman=typeof type==='number',quad=['hound','wolf','stag','elk','wyrm'].includes(type)
+ const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
  const painted=isHuman?bodyFor(type):null,key=painted?type+':painted':type
  if(!prototypes.has(key)){
-  const made=f(type,painted)
+  const made=f(look,painted)
   if(painted){
    // Skin the painted body once, against the fitted skeleton in its bind pose.
    const bones=[];made.template.updateMatrixWorld(true);made.template.traverse(b=>bones.push(b))
@@ -1066,13 +1067,13 @@ export function makeActor(type){
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
   space.add(mesh)
  }
- const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95,1,.79][type]:mobScale[type]||1.)
+ const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95,1,.79][look]:mobScale[type]||1.)
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
- let cloth=isHuman&&!body?cape(type,ch):null
+ let cloth=isHuman&&!body?cape(look,ch):null
  const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light)}}
- const clips=isHuman?motion(all,type,h0):null
+ const clips=isHuman?motion(all,look,h0):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0
@@ -1085,7 +1086,7 @@ export function makeActor(type){
   space.rotation.y=lastYaw
   gait+=dt*(9.4+Math.min(1.4,speed/58)*3.3)*move
   if(clips){clips.step(speed,dt,size*altScale*(unit?.scale||1));move=clips.move}
-  const breathing=Math.sin(sec*(rates[type]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
+  const breathing=Math.sin(sec*(rates[look]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
   const windup=action==='wind'?Math.sin(half*phase):0,punch=phase>0?Math.sin(PI*phase):0
   // Basic swings: a short pull-back, a fast strike and a slower settle read
   // as a hit; the symmetric bell used by skills reads as a wave.
@@ -1095,7 +1096,7 @@ export function makeActor(type){
   const defending=action==='W'||action==='guard'
   braced=damp(braced,defending?1:0,1-Math.exp(-dt*21))
   const block=clips?braced:defending?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
-  const isArcher=type===2||type===9,guard=type===1||type===11
+  const isArcher=look===2||look===9,guard=look===1||look===11
   loss=damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
   hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
@@ -1121,7 +1122,7 @@ export function makeActor(type){
     all.armL.rotation.y=-.085+stride*.31-swing*.7;all.armR.rotation.y=.084+stride*.28+swing*.7
     ch.rotation.z+=.05*Math.cos(gait*2)
    }else for(const s of [-1,1]){
-    if(clips&&(type===1||type===11||type===12))continue
+    if(clips&&(look===1||look===11||look===12))continue
     const k=s<0?'L':'R',a=all['arm'+k],e=all['fore'+k],b=all['thigh'+k],j=all['calf'+k],foot=all['foot'+k],hand=all['hand'+k]
     const g=gait+(s<0?PI:0),cos=Math.cos(g),sin=Math.sin(g),left=s>0
     if(!clips){
@@ -1133,7 +1134,7 @@ export function makeActor(type){
     let aa=-.192-.126*s+.026*breathing+raise+(clips?(.15*move-s*clips.arm*.62*(1-.74*punch)):(-sin*.525+.22)*move)-(left&&guard?block*1.01+1.08*swing:0)
     let ee=-.39-(isHuman?.24+.16*s:.12)-(clips?.34*move-.13*s*clips.arm:move*(.41-.22*cos))
     if(!left||!guard){aa+=-1.47*swing-2.01*windup-.62*skill-.36*block;ee+=.67*swing-.65*windup}
-    if(type===3){aa-=.067;ee-=.67}
+    if(look===3){aa-=.067;ee-=.67}
     if(isArcher){aa+=left?-.89*swing:-.294*swing;ee+=left?.52*swing:-1.02*swing}
     a.rotation.set(aa,-s*.144+.21*swing,(isHuman?.18:.26)*s+s*.077*move+s*skill*.76)
     e.rotation.set(ee,0,-.055*s-.158*s*swing)
@@ -1146,8 +1147,8 @@ export function makeActor(type){
     all.mantle.rotation.set(.12+.26*move+.08*dash+.06*force+.022*Math.sin(sec*2.1),.13*ch.rotation.y,-.1*turn)
     all.hem.rotation.set(.04+.2*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
    }
-   if(clips&&!all.mantle&&type!==1&&type!==11&&type!==12){
-    weaponPose(all,type,action,phase,move,clips.arm,swing,block,skill,sec)
+   if(clips&&!all.mantle&&look!==1&&look!==11&&look!==12){
+    weaponPose(all,look,action,phase,move,clips.arm,swing,block,skill,sec)
    }
    if(clips)clips.play(sec,dt,action,phase,dying,unit,spin)
    if(all.skirtFL)drape(all,sec,move,stride,turn,loss)

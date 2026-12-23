@@ -79,7 +79,7 @@ const POOLS=[
  ['crit','cdmg','str','int','haste','dodge','boss','brk','leech','heal']
 ]
 /** Physical classes use strength, the rest intelligence. */
-export const mainStat=hero=>hero<=3||hero===9||hero===11||hero===12?'str':'int'
+export const mainStat=hero=>heroes[hero-1]?.stat||'int'
 
 /** two: always on with two pieces (stat: its main stat +8%, or flat bonus
  * lines, or share of health). four: a combat effect, see combat.js. */
@@ -133,12 +133,11 @@ export const SET_CHANCE=[.06,.06,.10,.10,.10,.14]
 const ICONS=['g17','g18','g22','g23','g24','g01','g05']
 // Armor class is separate from the damage stat: archers use STR and cloth.
 export const ARMOR=['重甲','皮甲','布甲']
-export const armorOf=hero=>[1,11].includes(hero)?'重甲':[3,12].includes(hero)?'皮甲':'布甲'
+export const armorOf=hero=>heroes[hero-1]?.armor||'布甲'
 export const armored=slot=>slot>=1&&slot<=4
 /** Weapon families, each shared by the heroes who fight that way. */
 export const KINDS=['战盾','长弓','利刃','法杖','乐器']
-const wields={1:0,11:0,2:1,9:1,3:2,12:2,4:3,5:3,6:3,8:3,13:3,7:4,10:4}
-export const kindOf=hero=>KINDS[wields[hero]??2]
+export const kindOf=hero=>heroes[hero-1]?.weapon||KINDS[2]
 /** What a piece is, in a word: armor class, weapon family or slot. */
 export const typeOf=t=>t.armor||t.kind||SLOTS[t.slot]
 /** Item levels. A hero meets a new one every three to five levels. */

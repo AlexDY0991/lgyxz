@@ -34,7 +34,8 @@ const pairShot=([l,r],i)=>({at:G+i*CARD,len:CARD+.02,ease:k=>k,panels:[panel(l,-
 
 const nudge={9:-.055,3:-.005,12:-.01}
 // Everyone in full: 龙哥 in the middle and widest, 茉莉 and 大柒 at his sides.
-const order=[2,10,7,11,9,1,8,13,4,12,3],MID=5,wide=i=>[.156,.114][Math.abs(i-MID)]??.0752
+// Newcomers go at either end; the outer ones share what is left of their side.
+const order=[2,10,7,11,9,1,8,13,4,12,3],MID=order.indexOf(1),wide=i=>[.156,.114][Math.abs(i-MID)]??.3008/((i<MID?MID:order.length-1-MID)-1)
 const left=order.map((_,i)=>order.slice(0,i).reduce((a,_,j)=>a+wide(j),.007))
 const wall=order.map((id,i)=>{
  const w=wide(i),x=left[i]+w/2,far=Math.abs(i-MID),zoom=[1.62,1.86][far]??2.12

@@ -5,7 +5,7 @@
 import {dst,dir,step,U} from './core.js'
 import {rest,player,live} from './combat.js'
 import {createProfile,tally} from './loot.js'
-import {playable,heroes} from './core.js'
+import {playable,heroes,manner} from './core.js'
 import {TUNE} from './tune.js'
 
 export const PORT=8,ARENA=30
@@ -206,7 +206,7 @@ export class Duels{
   if(p.roll>0&&(q.busy>t&&g.rng()<.3||far&&gap<50&&g.rng()<.3)){g.dodge(p,step(p,on+p.swing*1.6,60));return}
   const low=p.hp/p.mhp
   for(const i of [3,0,1,2]){
-   const key=p.book[i],use=habits[key]||[8]
+   const key=p.book[i],use=habits[key]||habits[key.replace(/^H\d\d/,'H'+String(manner(p.hero)).padStart(2,'0'))]||[8]
    if(p.cool[key]>t||g.rng()<.12)continue
    if(use==='mend'&&low>.75||use==='guard'&&(low>.95||gap>170)||Array.isArray(use)&&gap>use[0]*U)continue
    g.cast(p,i,use==='mend'||use==='guard'?{x:p.x,y:p.y,manual:true}:{x:q.x,y:q.y,manual:true})

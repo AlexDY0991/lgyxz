@@ -2,6 +2,9 @@
   "heroes": [
     {
       "id": "H01",
+      "stat": "str",
+      "armor": "重甲",
+      "weapon": "战盾",
       "name": "龙哥",
       "role": "重装战士",
       "color": "#eb9d58",
@@ -153,6 +156,9 @@
     },
     {
       "id": "H02",
+      "stat": "str",
+      "armor": "布甲",
+      "weapon": "长弓",
       "name": "卓行",
       "role": "逐潮射手",
       "color": "#77c3f4",
@@ -304,6 +310,9 @@
     },
     {
       "id": "H03",
+      "stat": "str",
+      "armor": "皮甲",
+      "weapon": "利刃",
       "name": "皓文",
       "role": "疾袭斗士",
       "color": "#53d4ae",
@@ -455,6 +464,9 @@
     },
     {
       "id": "H04",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "法杖",
       "name": "崔敏",
       "role": "潮汐祭司",
       "color": "#54cfc6",
@@ -567,6 +579,9 @@
     },
     {
       "id": "H05",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "法杖",
       "name": "小孟",
       "role": "映光牧师",
       "color": "#d3b7fc",
@@ -718,6 +733,9 @@
     },
     {
       "id": "H06",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "法杖",
       "name": "文举",
       "role": "星狼契灵师",
       "color": "#8f9efa",
@@ -870,6 +888,9 @@
     },
     {
       "id": "H07",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "乐器",
       "name": "好帅",
       "role": "吟游诗人",
       "color": "#f3a28c",
@@ -1021,6 +1042,9 @@
     },
     {
       "id": "H08",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "法杖",
       "name": "大柒",
       "role": "霜语法师",
       "color": "#9fdcff",
@@ -1124,6 +1148,9 @@
     },
     {
       "id": "H09",
+      "stat": "str",
+      "armor": "布甲",
+      "weapon": "长弓",
       "name": "茉莉",
       "role": "破晓弓手",
       "color": "#ffd27a",
@@ -1227,6 +1254,9 @@
     },
     {
       "id": "H10",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "乐器",
       "name": "璇儿",
       "role": "海歌者",
       "color": "#ff9fb8",
@@ -1330,6 +1360,9 @@
     },
     {
       "id": "H11",
+      "stat": "str",
+      "armor": "重甲",
+      "weapon": "战盾",
       "name": "乔乔",
       "role": "誓约守卫",
       "color": "#ff8f8f",
@@ -1433,6 +1466,9 @@
     },
     {
       "id": "H12",
+      "stat": "str",
+      "armor": "皮甲",
+      "weapon": "利刃",
       "name": "小曹",
       "role": "赤锋战士",
       "tag": "突进 / 连斩",
@@ -1536,6 +1572,9 @@
     },
     {
       "id": "H13",
+      "stat": "int",
+      "armor": "布甲",
+      "weapon": "法杖",
       "name": "萌萌",
       "role": "苗疆蛊灵师",
       "tag": "召唤 / 迷惑",

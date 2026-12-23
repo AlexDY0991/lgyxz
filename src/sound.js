@@ -1,4 +1,5 @@
 import {Soundtrack} from './soundtrack.js'
+import {manner} from './core.js'
 /* Start on the first user gesture. Synthesized effects and offline fallback. */
 // Eight-bar phrases in D. Rests leave space for player actions and chat.
 const scores={
@@ -63,7 +64,7 @@ export class Bells {
   const now=this.ctx.currentTime
   if(this.gates[key]>now)return
   this.gates[key]=now+(self?.07:.15)
-  const hero=e.basic,ice=hero===8,bow=hero===2||hero===9
+  const hero=manner(e.basic),ice=hero===8,bow=hero===2||hero===9
   const fist=hero===3,blade=hero===1||hero===11||hero===12
   const weight=e.heavy||e.crit
   const level=amount*(self?1.3:.46)*(weight?1.22:1)
@@ -113,7 +114,7 @@ export class Bells {
   if(this.gates[gate]>t)return
   this.gates[gate]=t+(id==='hit'?.066:.11)
   const v=(hz,d,p,start=0,type,end,attack)=>this.voice(hz,d,p*amount,start,type,end,attack)
-  const hero=e.hero||e.basic
+  const hero=manner(e.hero||e.basic)
   if(id==='cast'||id==='bolt'){
    if(hero===2||hero===9){
     v(hero===2?410:550,.17,.053,0,'triangle',135)

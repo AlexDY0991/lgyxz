@@ -3,7 +3,7 @@
  * own and walks away in their own words. Keyed by hero number; docs/世界观A
  * 详细版.md has the reasons. Never say here who is speaking: that is for 60. */
 const offer='有个声音说：“留下来，就停在这里。”'
-const seen={
+export const seen={
  1:['城墙上站满了人，一个不少。古龙倒下的那一晚，谁也没提要走。','“天亮还得有人去开城门。”你把酒放下，“这波算我的。”'],
  2:['球已经出手，还在半空。所有人都抬着头。','“让它落下来吧。”你说，“进不进，都得看。”'],
  3:['满场都在喊你的名字，一声比一声高。','“喊得好听。”你笑了笑，“可下一招，我还没出呢。”'],

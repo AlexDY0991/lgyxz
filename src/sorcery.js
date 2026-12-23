@@ -6,7 +6,7 @@
 import { decal, painted, preloadDecals } from './decals.js'
 import {plume} from './spindrift.js'
 import {ultimate,calm,butterfly} from './ultimates.js'
-import {S,U,clamp,lerp,seedRng} from './core.js'
+import {S,U,clamp,lerp,seedRng,manner} from './core.js'
 import {tau,PI,sin,cos,px,out,wrap,makeCanvas,glowAt as light,shade as col,line,path,arc,star,poly,dot} from './ink.js'
 const white='#fff6d8'
 const sun=['#f95112','#ffb440','#fff5bd'], frost=['#2583f3','#73dcff','#efffff'],
@@ -23,7 +23,7 @@ const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#f
  fan:['#5a2fd8','#b58cff','#f4e8ff'],arc:['#1d6fd6','#7fe4ff','#f0ffff'],heal:jade,slash:['#a31c10','#ff5a34','#ffe1c0']}
 function family(e){
  if(e.mob)return beasts[e.mob]||beasts.slash
- return other[e.key]||gamut[heroOf(e.key)||e.basic||e.hero]||(e.c?[e.c,e.c,white]:sun)
+ return other[e.key]||gamut[manner(heroOf(e.key)||e.basic||e.hero)]||(e.c?[e.c,e.c,white]:sun)
 }
 const lengths={
  H01Q:.6,H01W:2,H01E:.64,H01R:5,H02Q:.58,H02W:1.3,H02E:.47,H02R:.93,

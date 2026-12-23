@@ -229,14 +229,24 @@ export class Atlas extends Base {
   this.text(sp.name,left,y+114,21,gold,'left',serif,600,.4)
   this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+sp.name.length*22+18,y+114,14,dim)
   this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
-  // Faces shrink to fit between the left margin and the 选定 button.
+  // Faces shrink to fit between the left margin and the 选定 button. Past
+  // thirteen they would be too small to tap: twelve to a page, then 更多.
   const bonds=bondsOf(this.select)
-  const bx=w-left-301,n=billing.length,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
-  this.text('同行旅人',left,bottom-54,13,antique,'left',serif,500,1.12)
-  line(g,[left+98,bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
-  for(let i=0;i<n;i++){
-   let id=billing[i],a=heroes[id-1],x=left+stepX*i
-   const on=this.action('pick'+id,a.name,x,bottom-30,fw+2,fh+32,()=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time})
+  const all=billing.length,paged=all>13,page=paged?Math.floor(billing.indexOf(this.select)/12):0,shown=paged?billing.slice(page*12,page*12+12):billing
+  const bx=w-left-301,n=paged?13:all,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
+  this.text('同行旅人'+(paged?'  '+(page+1)+' / '+Math.ceil(all/12):''),left,bottom-54,13,antique,'left',serif,500,1.12)
+  line(g,[left+(paged?150:98),bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
+  const choose=id=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time}
+  if(paged){
+   const x=left+stepX*12,next=billing[(page+1)*12]||billing[0]
+   const on=this.action('morePick','更多角色',x,bottom-30,fw+2,fh+32,()=>choose(next))
+   this.rect(x,bottom-29,fw,fh,'#141a24d8');trim(g,x+.5,bottom-28.5,fw-1,fh-1,on?ivory:'#72634b',null,4,.91)
+   this.center('›',x+fw/2,bottom-29+fh/2,30,on?ivory:gold,0,serif)
+   this.center('更多',x+fw/2,bottom-29+fh+20,fw<70?14.5:16,on?ivory:'#b6aea4',1)
+  }
+  for(const [i,id] of shown.entries()){
+   const a=heroes[id-1],x=left+stepX*i
+   const on=this.action('pick'+id,a.name,x,bottom-30,fw+2,fh+32,()=>choose(id))
    const active=this.select===id
    if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+fw/2,bottom+14,76,.36);g.restore()}
    g.save();cutPath(g,x,bottom-29,fw,fh,5);g.clip()

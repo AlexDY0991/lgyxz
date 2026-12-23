@@ -323,7 +323,7 @@ export async function boot(){
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
  // ?film opens the prologue at once, for a look without a new account.
  if(/[?&]film\b/.test(location.search)){
-  const [{screen},{prologue}]=await Promise.all([import('./cinema.js'),import('./films/prologue.js')])
+  const {screen,prologue}=await import('./showreel.js')
   const loud=game.settings.sound;game.bells.enable(false)
   screen(prologue,{sound:loud}).then(how=>{game.film=how;game.bells.enable(game.settings.sound)})
  }

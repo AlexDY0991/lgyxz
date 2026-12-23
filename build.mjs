@@ -10,12 +10,13 @@ const cfg={bundle:true,logLevel:'info',legalComments:'inline',charset:'utf8'}
 const browser={...cfg,entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
 // WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script
 // so the version check cannot race ES module execution in older shells.
-const renderer=(await build({...browser,entryPoints:['src/terrain.js'],format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
-const part=path.basename(renderer.path)
+// The 3D view and the story films arrive when first needed.
+const parts={}
+for(const name of ['terrain','showreel'])parts[name]=(await build({...browser,entryPoints:['src/'+name+'.js'],format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
 const client=await build({...browser,format:'iife',plugins:[{
- name:'lazy-terrain',
+ name:'lazy-parts',
  setup(b){
-  b.onResolve({filter:/^\.\/terrain\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+part,external:true}:undefined)
+  b.onResolve({filter:/^\.\/(terrain|showreel)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
  }
 }]})
 const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')
@@ -53,7 +54,7 @@ const publish=(file,data)=>{
  fs.renameSync(temp,'build/'+file)
 }
 // Publish immutable dependencies before the HTML and versioned entry point.
-publish(part,renderer.contents)
+for(const p of Object.values(parts))publish(path.basename(p.path),p.contents)
 publish('game.js','globalThis.CHIME_BUILD="'+revision+'";\n'+script)
 publish('index.html',web.replace('</head>','<meta name="longge-build" content="'+revision+'"></head>')
  .replace('<!-- GAME_SOURCE -->','<script src="/game.js?v='+revision+'"></script>'))

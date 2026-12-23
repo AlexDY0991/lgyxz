@@ -43,14 +43,16 @@ try{
    }
   }
  })
- const renderer=()=>c.requests.filter(u=>/\/part-[A-Z0-9]{8}\.js$/.test(u))
- assert.equal(renderer().length,0)
+ // The 3D view, and the prologue a new player is about to see.
+ const named=new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g));assert.equal(named.size,2)
+ const parts=()=>c.requests.filter(u=>/\/part-[A-Z0-9]{8}\.js$/.test(u))
+ assert.equal(parts().length,0)
  await enterOnline(c,'测延迟','试手',1)
  await c.page.waitForFunction(()=>qaGame.ui.screen==='play'&&qaGame.pings.length>=2)
  assert.equal(await c.page.evaluate(()=>window.joinReading),0)
  assert.ok(await c.page.evaluate(()=>qaGame.latency>0))
- assert.equal(renderer().length,1)
- assert.ok((await fetch(renderer()[0],{method:'HEAD'})).headers.get('cache-control').includes('immutable'))
+ assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named].sort())
+ for(const u of parts())assert.ok((await fetch(u,{method:'HEAD'})).headers.get('cache-control').includes('immutable'))
  assert.deepEqual(c.errors,[])
  await c.page.close()
  await guest.join()

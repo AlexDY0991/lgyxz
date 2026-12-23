@@ -97,7 +97,7 @@ export class Door {
  /** Pick a class on the choose screen, then name the character here. */
  nameHero(hero){
   if(this.net&&!this.shown&&!this.vault.get('prologue')&&!this.roster?.length)
-   Promise.all([import('./film.js'),import('./films/prologue.js')]).then(([f,{prologue}])=>f.fetchAhead(prologue)).catch(()=>{})
+   import('./showreel.js').then(f=>f.fetchAhead(f.prologue)).catch(()=>{})
   this.dialog('创建角色 · '+heroes[hero-1].name,'<p>创建后无法更改角色名与职业。</p>'+
    '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
     const name=cleanHeroName($('hero-name').value)
@@ -121,7 +121,7 @@ export class Door {
   if(sound)try{ctx=new AudioContext();ctx.resume().catch(()=>{})}catch{}
   this.bells.enable(false)
   try{
-   const [{screen},{prologue}]=await Promise.all([import('./cinema.js'),import('./films/prologue.js')])
+   const {screen,prologue}=await import('./showreel.js')
    this.film=await screen(prologue,{sound,ctx,auto:true})
   }catch(e){console.warn('film',e);this.film='failed'}
   // Shown is shown, skipped or not; a film that never loaded gets another go.
