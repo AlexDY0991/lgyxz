@@ -262,11 +262,21 @@ def hall(d,dec,pre,hf):
     h=np.stack(o,1);return h/np.sqrt((h**2).sum(0).mean())
 H=hall(3.4,2.6,.028,5200);rev=lambda a,g:np.stack([fftconvolve(a[:,i],H[:,i])[:N] for i in(0,1)],1)*g
 MIX={'str':(1.75,.30),'pad':(.95,.42),'brass':(.62,.38),'choir':(1.05,.55),'solo':(1.9,.45),'perc':(1.35,.26)}
-from concurrent.futures import ThreadPoolExecutor
-PLAYED=dict(zip(MIX,ThreadPoolExecutor(3).map(render,MIX)))
-music=np.zeros((N,2))
-for s,(g,w) in MIX.items():
-    a=PLAYED[s].astype(np.float64);a=np.stack([hp(a[:,i],32 if s in('perc','pad','brass') else 60) for i in(0,1)],1);print(s,'rms %.4f peak %.2f'%(np.sqrt((a**2).mean()),abs(a).max()));music+=a*g+rev(a,g*w)
+music=np.zeros((N,2));JM=os.path.exists(f'{W}/battle.mp3')
+def cue(name,src,t0,t1,lufs,tail=.5,rise=.012):
+    """A recorded cue: its moment `src` lands on t0; it plays to t1 and rings out under the next one."""
+    import pyloudnorm
+    a=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f'{W}/{name}.mp3','-ac','2','-ar',str(R),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).astype(np.float64)
+    a=a[int((src-.012)*R):int((src+t1-t0+tail)*R)];x=np.arange(len(a))/R;a=a*(np.clip(x/rise,0,1)*np.clip((t1-t0+tail-x)/tail,0,1)**1.5)[:,None]
+    a*=10**((lufs-pyloudnorm.Meter(R).integrated_loudness(a))/20);i=int((t0-.012)*R) if t0>.02 else 0;a=a[:N-i];music[i:i+len(a)]+=a
+if JM:   # the recorded cues, all 120 bpm in D, first beat of each at x.045
+    cue('intro',2.045,0,24,-19,.35,.8);cue('full',24.045,24,52,-15.5,.4);cue('battle',22.045,52,82,-13.5,1.1);cue('full',72.045,82,86.5,-19,.15,.3)
+    cue('dawn',2.045,86.5,95.5,-13.5,.5);cue('full',95.045,95.5,104,-13.5,.1);music+=rev(music,.10)
+else:
+    from concurrent.futures import ThreadPoolExecutor
+    PLAYED=dict(zip(MIX,ThreadPoolExecutor(3).map(render,MIX)))
+    for s,(g,w) in MIX.items():
+        a=PLAYED[s].astype(np.float64);a=np.stack([hp(a[:,i],32 if s in('perc','pad','brass') else 60) for i in(0,1)],1);print(s,'rms %.4f peak %.2f'%(np.sqrt((a**2).mean()),abs(a).max()));music+=a*g+rev(a,g*w)
 eff=fx[:N].astype(np.float64)+rev(wet[:N].astype(np.float64),.9)
 def load(p):
     r=subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(R),'-f','f32le','-'],capture_output=True,check=True).stdout;a=np.frombuffer(r,np.float32).astype(np.float64)
@@ -280,16 +290,17 @@ for i,t in enumerate([2.05,7.3,16.1,21.25,74.45,80.05,82.45,87.62,91.35]):say(f'
 A=REPO+'/public/audio/'
 for f,t in [('pick1',28.7),('pick9',37.35),('pick8',45.3)]:say(A+f+'.mp3',t,1.05,.14,.1)
 for f,t in [('ult1',33.7),('ult9',41.2),('ult8',49.2)]:say(A+f+'.mp3',t,.95,.26,.15)
-env=np.sqrt(lp(dry**2,6,1).clip(0));duck=1-.52*np.clip(env/.07,0,1);duck=lp(np.concatenate([np.ones(R),duck]),5,1)[R:]
+env=np.sqrt(lp(dry**2,6,1).clip(0));duck=1-(.62 if JM else .52)*np.clip(env/.07,0,1);duck=lp(np.concatenate([np.ones(R),duck]),5,1)[R:]
 for k in(0,1):music[:,k]*=duck;eff[:,k]*=.35+.65*duck
 g=np.ones(N)
 def gate(a,b,k,r=.05):
     x=np.arange(N)/R;m=np.clip((x-a)/r,0,1)*np.clip((b-x)/r,0,1);g[:]*=1-(1-k)*m
 gate(12.4,12.99,.12,.12);gate(20.02,20.2,.03,.03);gate(82.0,82.35,.35,.08)
 # The arc: each act a little larger than the one before it.
-x=np.arange(N)/R;music*=np.interp(x,[0,20,23.8,24,27.9,28.1,36,40,44,48,52,60,64,72,74,82,86.4,87.2,95,97.5,104],[1.1,1.1,1.2,1.7,1.7,1.2,1.05,1.05,1.05,1.1,1.42,1.45,1.35,1.2,1.5,1.35,1.1,1.25,1.3,1.15,1.1])[:,None]
+if JM:x=np.arange(N)/R;music*=np.interp(x,[0,6,13,14,20,23.9,24,28,28.3,51.9,52,64,82,86.4,86.5,89],[.55,.7,.8,1,1.05,1.3,1.35,1.35,1.3,1.3,1.6,1.5,1.4,1.05,1.95,1.25])[:,None]
+else:x=np.arange(N)/R;music*=np.interp(x,[0,20,23.8,24,27.9,28.1,36,40,44,48,52,60,64,72,74,82,86.4,87.2,95,97.5,104],[1.1,1.1,1.2,1.7,1.7,1.2,1.05,1.05,1.05,1.1,1.42,1.45,1.35,1.2,1.5,1.35,1.1,1.25,1.3,1.15,1.1])[:,None]
 music*=g[:,None];eff*=(.25+.75*g)[:,None]
-mix=music*1.0+eff*.62+voice*1.9
+mix=music*1.0+eff*(.33 if JM else .62)+voice*(2.2 if JM else 1.9)
 import pyloudnorm as pyln
 meter=pyln.Meter(R)
 for name,b in(('music',music),('fx',eff),('voice',voice)):print(name,'%.1f LUFS'%meter.integrated_loudness(b))
@@ -300,6 +311,7 @@ def limit(x,c=.89,look=.004,rel=.12):
     p=np.minimum(1,c/np.maximum(1e-9,abs(x).max(1)));w=int(look*R)*2+1;q=minimum_filter1d(p,w);k=np.exp(-1/(rel*R));o=np.empty_like(q);y=1.
     for i,v in enumerate(q):y=v if v<y else 1-(1-y)*k if 1-(1-y)*k<v else v;o[i]=y
     return x*uniform_filter1d(o,w)[:,None]
+if JM:wavfile.write(OUT[:-4]+'_music.wav',R,(np.clip(music*.8,-1,1)*32767).astype(np.int16))
 mix=limit(np.tanh(mix*.9)/.9);x=np.arange(N)/R;mix*=(np.clip(x/.4,0,1)*np.clip((L-.05-x)/1.7,0,1))[:,None]
 print('final %.1f LUFS, peak %.2f'%(meter.integrated_loudness(mix),abs(mix).max()));wavfile.write(OUT[:-4]+'_voice.wav',R,(np.clip(voice,-1,1)*32767).astype(np.int16));wavfile.write(OUT,R,(np.clip(mix,-1,1)*32767).astype(np.int16))
 for s in range(0,L,4):print(s,'%.1f'%(20*np.log10(np.sqrt((mix[s*R:(s+4)*R]**2).mean())+1e-9)),end=' | ')

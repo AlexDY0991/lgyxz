@@ -13,6 +13,7 @@
 | `gear.js` | 装备图标墙 |
 | `prep.py` | 立绘放大、抠图、景深 |
 | `voice.py` `score.py` | 旁白；配乐、音效、混音 |
+| `jimeng.md` | 即梦生成配乐、旁白的提示词与用法（现用版本） |
 | `render.mjs` | 出静帧和整片帧 |
 | `cut.sh` | 合成 mp4 |
 
