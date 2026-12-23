@@ -1,4 +1,4 @@
-import {T,W,H,AR,px,lerp,sm,ramp,out,out5,inn,rnd,relief,particles,heaven,glow,sprite,shafts,frost,beam} from './engine.js'
+import {T,W,H,AR,px,lerp,sm,ramp,out,out5,inn,rnd,relief,particles,heaven,glow,sprite,shafts,frost,beam,shade} from './engine.js'
 import {assets,gold,line,wipe,shake,add2,onScreen,EMBER,SNOW,DAWN,clip,cue} from './kit.js'
 import {Gear} from './gear.js'
 import {Dragon} from './dragon.js'
@@ -23,7 +23,7 @@ function track(key,P){
 const COUNT={longge1:72,longge2:126,moli1:78,moli2:108,daqi1:78,daqi2:117,raid7:270,raid3:90,raid6:90,raid4:90}
 const play=(at,len,n,from=0,{speed=1,text}={})=>({at,len,ready:(e,u)=>cue(e,n,(from+Math.max(0,u)*speed)*30,COUNT[n]||51),draw(e,u,t,to){
  const s=shake(u,0,.006,.3);clip(e,to,n,{zoom:1.02+.035*u/len,x:.5+s[0],y:.5+s[1]});particles(e,to,'pl',220,{...EMBER,t:t%20,near:3.4,size:.005,gain:.5})
- if(text){wipe(e);line(e,text[0],u-text[1],{len:text[2],size:46,y:H*.88,x:W*(text[3]||.5)});e.letters(to,1.1)}}})
+ if(text){const on=Math.min(ramp(u,text[1],text[1]+.3),ramp(-u,-text[1]-text[2],-text[1]-text[2]+.4));if(on>0)shade(e,to,{x:text[3]||.5,y:.89,w:.26,h:.12,k:.80*on});wipe(e);line(e,text[0],u-text[1],{len:text[2],size:46,y:H*.88,x:W*(text[3]||.5)});e.letters(to,1.1)}}})
 const mixv=(a,b,k)=>a.map((v,i)=>lerp(v,b[i],k))
 export const shots=[
  {at:0,len:PORT+.1,draw(e,u,t,to){
@@ -125,7 +125,7 @@ export const shots=[
   const f=FACE[id],side=i%2?1:-1,c=TONE[id],k=out5(u/.24),x=f[0]+side*(-.15+.03*u)+side*.35*(1-k),w=lerp(1.02,.92,u)
   relief(e,'hero'+id,to,{cam:[x,f[1]+.075-.012*u,w],dolly:.10+.12*u,off:[side*lerp(-.012,.014,u),0],amb:.72,contrast:1.14,sway:1,face:f,t,gold:id===12||id===13?.6:.8,fire:.4,lights:[{x:lerp(-.1,1.1,side>0?u:1-u),y:.12,z:.35,r:.35,c,k:.9}]})
   particles(e,to,'ot',600,{t:u+i*3,c0:c,c1:c.map(v=>v*.6+.3),vel:[side*-.10,id===4||id===10?.10:.05,0],near:3,size:id===11?.016:.007,shape:id===11?1:0,spin:id===11?1:0,gain:id===11?.55:1})
-  wipe(e);name(e,id,u-.1,side>0?.20:.80,{size:200,y:H*.46,c:'#ffe2b0'});e.letters(to,1.2)}})),
+  shade(e,to,{x:side>0?.20:.80,y:.50,w:.20,h:.30,k:.55*ramp(u,.05,.25)});wipe(e);name(e,id,u-.1,side>0?.20:.80,{size:200,y:H*.46,c:'#ffe2b0'});e.letters(to,1.2)}})),
  ...['u2','u3','u4','u7','u10','u11','u12','u13'].map((n,i)=>play(UL+i*.5,.5,n,[.55,.55,.35,.45,.45,.4,.45,.5][i],{speed:1.5})),
  // Four places nobody comes back from alone.
  ...[['land04','棘冠兽穴','raid4',[[.50,.60,.8],[.62,.36,.60]],[1,.9,.75]],['land06','倒影书库','raid6',[[.5,.62,.82],[.5,.36,.58]],[.85,.95,1.25]],['land03','逆潮钟庭','raid3',[[.5,.60,.82],[.47,.32,.60]],[.85,1,1.2]],['land07','黑日王座','raid7',[[.45,.60,.8],[.60,.32,.56]],[1.1,.85,.8]]].flatMap(([art,n,c,cam,tint],i)=>[

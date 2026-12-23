@@ -84,7 +84,7 @@ void main(){
  else c=vec3(texture2D(a,vUv+o).r,texture2D(a,vUv).g,texture2D(a,vUv-o).b);
  vec3 g=texture2D(b,vUv).rgb;c+=g*bloom*.13;
  c+=texture2D(s,vUv).rgb*streak*streakC;
- c*=1.+flash*1.6;c+=flashC*flash*flash*(1.4-r2*1.2);
+ c*=1.+flash*1.6;c+=flashC*flash*flash*flash*(1.4-r2*1.2);
  c*=expo*pow(1.-black,2.2);c*=1.-vig*smoothstep(.05,.42,r2);
  float l=dot(c,vec3(.25,.62,.13));c=max(mix(vec3(l),c,sat),0.);
  c=c*gain;c=aces(c*.82);
@@ -276,6 +276,10 @@ export function shafts(e,src,target,{at=[.5,.5],k=.5,len=.75,c=[1,.8,.5],th=1.2}
  e.pass('shaft',`varying vec2 vUv;uniform sampler2D a;uniform vec2 at;uniform float k,len,th;uniform vec3 c;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 void main(){vec2 d=(at-vUv)*len/26.,u=vUv+d*h(gl_FragCoord.xy);vec3 s=vec3(0.);float w=1.;for(int i=0;i<26;i++){vec3 q=min(texture2D(a,u).rgb,vec3(6.));s+=max(q-th,0.)*w;w*=.95;u+=d;}gl_FragColor=vec4(s/26.*k*c,1.);}`,{a:src,at:[at[0],1-at[1]],k,len,th,c},e.half)
  e.copy(e.half.texture,target,1,'add')
+}
+/** Shade under lettering, so that it reads over anything. */
+export function shade(e,target,{x=.5,y=.88,w=.34,h=.10,k=.6}){
+ e.pass('under',`varying vec2 vUv;uniform vec2 p,s;uniform float k;void main(){vec2 d=(vec2(vUv.x,1.-vUv.y)-p)/s;float a=k*exp(-dot(d,d)*.8);gl_FragColor=vec4(vec3(.006,.004,.009)*a,a);}`,{p:[x,y],s:[w,h],k},target,'over')
 }
 /** A soft light, ring or beam laid over the frame. */
 export function glow(e,target,{x=.5,y=.5,r=.2,c=[1,.7,.3],k=1,ring=0,w=.02,sx=1,sy=1,ray=0,t=0}){
