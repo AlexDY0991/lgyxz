@@ -6,7 +6,7 @@ import {campMenu,handbook,clothStall,fireworkCard,nameCard,vendorPage,spoilsPage
 import {travelMap} from './chart.js'
 import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
-import {RankBoard} from './rankboard.js'
+import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'

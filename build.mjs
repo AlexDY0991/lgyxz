@@ -3,6 +3,7 @@ import path from 'node:path'
 import {createHash} from 'node:crypto'
 import {build} from 'esbuild'
 import {fileURLToPath} from 'node:url'
+import {packSky} from './sky/build.mjs'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const folder=path.resolve('build')
 fs.mkdirSync(folder,{recursive:true})
@@ -17,7 +18,8 @@ const slimDesign={name:'slim-design',setup(b){
 const browser={...cfg,plugins:[slimDesign],entryPoints:['src/main.js'],platform:'browser',target:['chrome110','safari17','firefox115'],minify:true,write:false}
 // WKWebView checks CHIME_BUILD at didFinish. Keep a classic entry script
 // so the version check cannot race ES module execution in older shells.
-// The 3D view, the story films, the gem page and the arena arrive when first needed.
+// The 3D view, the story films, the gem page, the arena, the rankings and the
+// flying field arrive when first needed.
 const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')
 const template=fs.readFileSync('index.html','utf8').replace('</body>',()=>'<template id="font-licenses">'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
 
@@ -25,6 +27,11 @@ const template=fs.readFileSync('index.html','utf8').replace('</body>',()=>'<temp
 // CHIME_FILES keys so map tiles, portraits and models share the same cache policy.
 const stamp=data=>createHash('sha256').update(data).digest('hex').slice(0,16)
 const url=file=>'/public/'+file+'?v='+stamp(fs.readFileSync('public/'+file))
+const publish=(file,data)=>{
+ const temp='build/'+file+'.new-'+process.pid
+ fs.writeFileSync(temp,data)
+ fs.renameSync(temp,'build/'+file)
+}
 const manifest={}
 const list=(dir,ext)=>fs.existsSync('public/'+dir)?fs.readdirSync('public/'+dir).filter(f=>/^[a-zA-Z0-9_]+$/.test(path.parse(f).name)&&path.extname(f)===ext).sort():[]
 const names=list('','.webp'),models=list('models','.glb'),audio=list('audio','.mp3')
@@ -51,21 +58,19 @@ const spellOut=(entries,start)=>{
 const all=Object.entries(manifest),spell=spellOut(all.filter(([k])=>!filmOnly(k)),'globalThis.CHIME_FILES={}'),filmSpell=spellOut(all.filter(([k])=>filmOnly(k)),'globalThis.CHIME_FILES')
 const same={CHIME_FILES:null};new Function('globalThis',spell+filmSpell)(same)
 if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CHIME_FILES[k]!==to))throw new Error('资源地址表展开后不一致')
+// 飞行挑战 is a game of its own (sky/); only the flying field knows its address.
+const sky=await packSky((name,data)=>publish(name,data),url)
+const extras={showreel:{js:filmSpell},'ui/airfield':{js:'globalThis.CHIME_FILES.skyfield='+JSON.stringify(url('sky/field.webp'))+';'}}
 const parts={}
-for(const name of ['terrain','showreel','ui/jewels','ui/colosseum'])parts[path.basename(name)]=(await build({...browser,entryPoints:['src/'+name+'.js'],banner:name==='showreel'?{js:filmSpell}:{},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
+for(const name of ['terrain','showreel','ui/jewels','ui/colosseum','ui/rankboard','ui/airfield'])parts[path.basename(name)]=(await build({...browser,entryPoints:['src/'+name+'.js'],banner:extras[name]||{},define:{SKY_PAGE:JSON.stringify(sky)},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
 const client=await build({...browser,format:'iife',plugins:[slimDesign,{
  name:'lazy-parts',
  setup(b){
-  b.onResolve({filter:/^\.\/(terrain|showreel|jewels|colosseum)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
+  b.onResolve({filter:/^\.\/(terrain|showreel|jewels|colosseum|rankboard|airfield)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
  }
 }]})
 const script=spell+'\n'+client.outputFiles[0].text
 const revision=stamp(web+script)
-const publish=(file,data)=>{
- const temp='build/'+file+'.new-'+process.pid
- fs.writeFileSync(temp,data)
- fs.renameSync(temp,'build/'+file)
-}
 // Publish immutable dependencies before the HTML and versioned entry point.
 for(const p of Object.values(parts))publish(path.basename(p.path),p.contents)
 publish('game.js','globalThis.CHIME_BUILD="'+revision+'";\n'+script)
@@ -77,7 +82,7 @@ if(!process.argv.includes('--web-only')&&fs.existsSync('server.mjs')){
   banner:{js:"import {createRequire as makeRequire} from 'node:module';const require=makeRequire(import.meta.url);"},external:['bufferutil','utf-8-validate']})
 }
 if(!process.argv.includes('--fast')){
- const code=(await build({...browser,format:'iife'})).outputFiles[0].text
+ const code=(await build({...browser,format:'iife',define:{SKY_PAGE:'""'}})).outputFiles[0].text
  // Only the legacy single-map assets ship in the offline fallback. New streaming
  // tiles use underscore-delimited keys (e.g. land20_0_1) and stay on the server.
  const files={}

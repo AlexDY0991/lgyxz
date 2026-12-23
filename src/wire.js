@@ -67,6 +67,7 @@ export class Wire extends Controls {
     nextPing=now+2000
    }
    else if(m.type==='ranks'){this.ranks={...m,got:Date.now()}}
+   else if(m.type==='sky')this.sky=m
    else if(this.social(m)){}
    else if(m.type==='error'){
     this.home()

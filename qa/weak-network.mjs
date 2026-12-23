@@ -43,12 +43,14 @@ try{
    }
   }
  })
- // The 3D view, the prologue a new player is about to see, and the gem and
- // arena pages, which nobody has opened yet.
- const all=new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g));assert.equal(all.size,4)
- const gems=[...all].filter(f=>readFileSync('build/'+f,'utf8').includes('gemTurn'));assert.equal(gems.length,1)
- const arena=[...all].filter(f=>readFileSync('build/'+f,'utf8').includes('trioQueue'));assert.equal(arena.length,1);assert.notEqual(arena[0],gems[0])
- const named=new Set([...all].filter(f=>f!==gems[0]&&f!==arena[0]))
+ // The 3D view, the prologue a new player is about to see, and the pages
+ // nobody has opened yet: gems, arena, rankings and the flying field.
+ const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,6)
+ const closed=['gemTurn','trioQueue','rankNext','takeoff'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
+ assert.equal(new Set(closed).size,4)
+ const named=new Set(all.filter(f=>!closed.includes(f)))
+ // The flying game itself comes with a tap on its own button.
+ assert.ok(!/\/sky-[A-F0-9]{8}/.test(String(entry)))
  const parts=()=>c.requests.filter(u=>/\/part-[A-Z0-9]{8}\.js$/.test(u))
  assert.equal(parts().length,0)
  await enterOnline(c,'测延迟','试手',1)
@@ -56,6 +58,7 @@ try{
  assert.equal(await c.page.evaluate(()=>window.joinReading),0)
  assert.ok(await c.page.evaluate(()=>qaGame.latency>0))
  assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named].sort())
+ assert.ok(!c.requests.some(u=>/\/sky-|\/public\/sky\//.test(u)))
  for(const u of parts())assert.ok((await fetch(u,{method:'HEAD'})).headers.get('cache-control').includes('immutable'))
  assert.deepEqual(c.errors,[])
  await c.page.close()

@@ -19,7 +19,8 @@ import {Records,digest} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
 import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
-import {level} from './src/loot.js'
+import {level,touch} from './src/loot.js'
+import {SKY_OPEN,SKY_TOP,COURSES,judge,keep,skyBoards} from './src/sky.js'
 const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
 const assets=resolve(root,'public'),build=resolve(root,'build')
@@ -76,6 +77,9 @@ function publicFile(req,res){
  else if(key==='/privacy'||key==='/privacy.html'){file=resolve(assets,'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
  else if(/^\/public\/audio\/(?:[psm]\d|film\d|(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
+ // The flying game (sky/): three files named by their content, plus pictures and fonts.
+ else if(/^\/sky-[A-F0-9]{8}\.(js|css|html)$/.test(key)){file=resolve(build,key.slice(1));mime={js:'application/javascript',css:'text/css',html:'text/html'}[key.slice(key.lastIndexOf('.')+1)]+'; charset=utf-8'}
+ else if(/^\/public\/sky\/[a-z0-9-]+\.(jpg|webp|woff2)$/.test(key)){file=resolve(assets,key.slice(8));mime={jpg:'image/jpeg',webp:'image/webp'}[key.split('.').pop()]||'font/woff2'}
  else if(/^\/part-[A-Z0-9]{8}\.js$/.test(key)){file=resolve(build,key.slice(1));mime='application/javascript; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
@@ -88,7 +92,7 @@ function publicFile(req,res){
  const kind=/^(text|application)\//.test(mime)?/\bbr\b/.test(accept)?'br':/\bgzip\b/.test(accept)?'gzip':'':''
  const etag='"'+version+(kind&&'-'+kind)+'"'
  // Addresses with ?v= carry a content hash (build.mjs), so they never change.
- const fixed=key.startsWith('/part-')||key.startsWith('/public/')&&/[?&]v=[0-9a-f]{16}$/.test(req.url)
+ const fixed=/^\/(part|sky)-/.test(key)||key.startsWith('/public/')&&/[?&]v=[0-9a-f]{16}$/.test(req.url)
  res.setHeader('Content-Type',mime);res.setHeader('ETag',etag)
  res.setHeader('Cache-Control',fixed?'private, max-age=31536000, immutable':mime==='image/webp'||mime==='audio/mpeg'||mime==='video/mp4'||mime==='model/gltf-binary'?'private, max-age=600, must-revalidate':'no-cache')
  if(/^(text|application)\//.test(mime))res.setHeader('Vary','Accept-Encoding')
@@ -251,12 +255,15 @@ export async function startHost(opts={}){
  // Leaderboards: rebuilt on a fixed clock from the saved characters.
  const rankEvery=Math.max(1,Number(opts.rankMinutes||mode.GAME_RANK_MINUTES||30))*60000
  const ranks={at:0,next:0,boards:{},index:{}}
+ // The flying boards change with every result instead of on the clock.
+ let flyers=new Map(),sky=null
  const rebuildRanks=()=>{
   try{
    const now=Date.now()
    const live=new Map([...members.values()].map(m=>[m.p.data.name,m.p.data]))
    const list=db.allHeroes().map(p=>live.get(p.name)||p).map(rankEntry)
    Object.assign(ranks,buildRanks(list,db.clears()),{at:now,next:nextTurn(now,rankEvery)})
+   flyers=new Map(list.filter(c=>c.fly).map(c=>[c.name,{name:c.name,hero:c.hero,sky:c.fly}]));sky=null
   }catch(e){reportError(e)}
  }
  // 改名卡: the database first, then everything that holds the old name.
@@ -274,6 +281,34 @@ export async function startHost(opts={}){
   const name=m.p.data.name,mine={}
   for(const b of BOARDS){const r=ranks.index[b.id]?.get(name);if(r)mine[b.id]=r}
   return {type:'ranks',at:ranks.at,next:ranks.next,every:rankEvery,boards:ranks.boards,mine}
+ }
+ const flew=[] // when each course last had its record announced
+ const fly=(m,c)=>{
+  const p=m.p.data,now=Date.now()
+  if(!SKY_OPEN||!recent(m,m.skyTimes??=[],30,10000))return
+  if(c.act==='open'||c.act==='start')m.ws.busy=now+45000
+  if(c.act==='open')return
+  if(c.act==='start'){m.sky=COURSES[c.i]?{i:c.i,n:c.n,at:now}:null;return}
+  if(!ranks.at)rebuildRanks()
+  let done
+  // A result asked about again (its answer was lost) gets the same answer.
+  if(c.act==='end'&&m.skyLast&&m.skyLast.n===c.n)done=m.skyLast
+  else if(c.act==='end'){
+   const run=m.sky?.n===c.n?m.sky:null;if(run)m.sky=null
+   if(!judge(run,c,now))done={i:c.i,bad:true}
+   else{
+    done=keep(p,c.i,c.cs)
+    if(done.fresh){
+     const top=sky?.[c.i+1][0]||skyBoards([...flyers.values()])[c.i+1][0]
+     touch(p);flyers.set(p.name,{name:p.name,hero:p.hero,sky:p.sky});sky=null
+     if((!top||c.cs<top.v)&&now-(flew[c.i]||0)>600000){flew[c.i]=now;announce('「'+p.name+'」在飞行挑战「'+COURSES[c.i].name+'」飞出 '+(c.cs/100).toFixed(2)+' 秒，位列第一')}
+    }
+   }
+  }
+  sky??=skyBoards([...flyers.values()])
+  const mine=sky.map(b=>{const r=b.find(r=>r.name===p.name);return r?{rank:r.rank,v:r.v}:null})
+  if(done&&done!==m.skyLast){done.n=c.n;if(!done.bad)done.rank=mine[c.i+1]?.rank;m.skyLast=done}
+  send(m.ws,{type:'sky',boards:sky.map(b=>b.slice(0,SKY_TOP)),mine,done})
  }
  // Anyone on a board can be looked at, online or not.
  const rankPeek=(m,name)=>{
@@ -368,6 +403,7 @@ export async function startHost(opts={}){
    const row=db.roster(s.owner).find(r=>r.slot===c.slot)
    if(!row||c.name!==row.name)return tell('请输入完整的角色名确认删除。')
    if(playing.get(s.owner)?.slot===row.slot)return tell('请先退出这个角色。')
+   if(flyers.delete(row.name))sky=null
    db.drop(s.owner,row.slot);return send(ws,rosterOf(s))
   }
   if(c.op==='play'){
@@ -419,6 +455,7 @@ export async function startHost(opts={}){
    if(Date.now()-(m.rankAt||0)<1500)return
    m.rankAt=Date.now();if(!ranks.at)rebuildRanks();return send(m.ws,rankView(m))
   }
+  if(c.op==='sky')return fly(m,c)
   if(c.op==='rankPeek'){
    if(Date.now()-(m.peekAt||0)<600)return
    m.peekAt=Date.now();return rankPeek(m,c.name)
@@ -490,7 +527,8 @@ export async function startHost(opts={}){
  const pulse=setInterval(()=>{
   if(++step%6===0)for(const m of online.values())if(m.ws)accounts.markSeen(m.account)
   for(let ws of wss.clients){
-   if(!ws.alive){ws.terminate();continue}
+   // A phone building the flying scenery is busy, not gone (see fly).
+   if(!ws.alive&&!(ws.busy>Date.now())){ws.terminate();continue}
    ws.alive=false
    if(ws.readyState===1)ws.ping()
   }

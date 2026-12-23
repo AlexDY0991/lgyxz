@@ -5,6 +5,7 @@ import {GEMS_OPEN,GEM_LV,GEM_MAX,HOLES,FUSE,sizeAt,twin} from '../gems.js'
 import {mainStat} from '../gear.js'
 import {level,slots,slotNames,gearIcon,gearName,rarity} from '../loot.js'
 import {purse} from './pocket.js'
+import {later} from './later.js'
 import {answers,gemRules} from './answers.js'
 import {trim,vert,horiz,mark,coin,ivory,antique,gold,jade,pale,dim,danger,serif,ui,number} from './base.js'
 
@@ -16,11 +17,4 @@ export const gemsWait=p=>level(p)<GEM_LV?0:p.inlay.filter(g=>g>0&&g%GEM_MAX&&p.g
  +p.gems.filter((n,i)=>n&&p.inlay.some((q,at)=>q===0&&slots(p)[at/HOLES|0]&&!twin(p.inlay,at,i+1))).length
 // Read when the page opens: pocket.js and this file import each other.
 const kit=()=>({purse,mainStat,level,slots,slotNames,gearIcon,gearName,rarity,trim,vert,horiz,mark,coin,ivory,antique,gold,jade,pale,dim,danger,serif,ui,number})
-let page,state=''
-export function jewelDoor(v){
- if(page)return page(v,kit())
- const {x,y,w}=v.shell('宝石镶嵌','',1240,724)
- if(!state){state='正在打开…';import('./jewels.js').then(m=>{page=m.jewelPage},()=>{state='没有打开，请检查网络'})}
- v.center(state,x+w/2,y+350,26,antique,1)
- if(state[0]==='没')v.button('gemRetry','重试',x+w/2-110,y+400,220,72,()=>state='',true)
-}
+export function jewelDoor(v){later(v,'gem','宝石镶嵌',1240,724,()=>import('./jewels.js'))?.jewelPage(v,kit())}

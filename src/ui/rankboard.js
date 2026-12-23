@@ -1,125 +1,106 @@
 /** 排行榜 (L): level, gear score, single stats and dungeon times, top 50,
- * rebuilt by the host on a fixed clock. Click a character to see their gear. */
-import {ivory,antique,gold,dim,faint,pale,jade,serif,ui,number,vert,horiz,trim,mark} from './base.js'
-import {line,dot,glowAt,shade} from '../ink.js'
-import {tabs,room} from './armory.js'
-import {heroes,clamp} from '../core.js'
-import {BOARDS,boardOf,roleOf,TOP} from '../ranks.js'
-
-const PER=15
+ * rebuilt by the host on a fixed clock. Click a character to see their gear.
+ * A part of its own that arrives when first opened (see build.mjs); what the
+ * first screen already carries comes in as `kit` from rankdoor.js. */
 const MEDAL=['#f3cd72','#d3d7de','#d79a68']
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 const day=t=>{if(!t)return '早前记录';const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日'}
+export const rankPage=(v,kit)=>v.app.pad?handheld(v,kit):desk(v,kit)
 
-export const RankBoard=Base=>class extends Base {
- openRanks(){
-  this.rankTab=this.rankTab||'lv';this.rankPage=0;this.rankWheel=0
-  this.askRanks(true)
+function desk(v,kit){
+ const {PER,ivory,antique,gold,dim,pale,serif,ui,number,horiz,trim,line,heroes,BOARDS,boardOf,roleOf,TOP}=kit
+ const r=v.app.ranks,net=v.app.online
+ const sub=!net?'联机时开放':r?.at?'前 '+TOP+' 名  ·  每 '+Math.round(r.every/60000)+' 分钟刷新  ·  '+hhmm(r.at)+' 更新，下次 '+hhmm(r.next):'正在读取…'
+ const {x,y,w,h}=v.shell('排行榜',sub,1144,690),g=v.g
+ v.askRanks()
+ // Categories on the left.
+ const ax=x+33,lw=196
+ let yy=y+104,group='';const step=Math.min(28,(h-209)/BOARDS.length)
+ for(const b of BOARDS){
+  if(b.group!==group){
+   group=b.group
+   v.text(group,ax,yy+8,13.4,dim,'left',ui,500,2)
+   line(g,[ax+40,yy+8,ax+lw,yy+8],horiz(g,ax+40,lw-40,'#5a4a36','#2a2520'),.8)
+   yy+=27
+  }
+  const on=v.action('rank-'+b.id,b.label,ax,yy-2,lw,27,()=>{v.rankTab=b.id;v.rankPage=0}),at=v.rankTab===b.id
+  if(at||on)v.rect(ax,yy-2,lw,27,horiz(g,ax,lw,at?'#b9905244':'#b990521e','#b9905200'))
+  if(at)v.rect(ax,yy-2,2.4,27,gold)
+  v.text(b.label,ax+16,yy+11.5,15.2,at?gold:on?ivory:pale,'left',serif,600,.5,lw-60)
+  const mine=r?.mine?.[b.id]
+  if(mine&&mine.rank<=TOP)v.text('第 '+mine.rank,ax+lw-6,yy+11.5,12.2,at?gold:dim,'right',number,500)
+  yy+=step
  }
- askRanks(force=false){
-  const r=this.app.ranks,now=Date.now()
-  if(!this.app.online)return
-  if(force&&(!r||now-r.got>60000)||r&&now>r.next+3000&&now-(this.rankAsked||0)>10000){this.rankAsked=now;this.app.send({op:'ranks'})}
- }
- rankScroll(dy){
-  this.rankWheel=(this.rankWheel||0)+dy
-  if(Math.abs(this.rankWheel)<60)return
-  const pages=Math.max(1,Math.ceil((this.app.ranks?.boards?.[this.rankTab]?.length||0)/PER))
-  this.rankPage=Math.max(0,Math.min(pages-1,this.rankPage+(this.rankWheel>0?1:-1)));this.rankWheel=0
- }
- rankPanel(){
-  if(this.app.pad)return handheldRanks(this)
-  const r=this.app.ranks,net=this.app.online
-  const sub=!net?'联机时开放':r?.at?'前 '+TOP+' 名  ·  每 '+Math.round(r.every/60000)+' 分钟刷新  ·  '+hhmm(r.at)+' 更新，下次 '+hhmm(r.next):'正在读取…'
-  const {x,y,w,h}=this.shell('排行榜',sub,1144,690),g=this.g
-  this.askRanks()
-  // Categories on the left.
-  const ax=x+33,lw=196
-  let yy=y+104,group='';const step=Math.min(28,(h-209)/BOARDS.length)
-  for(const b of BOARDS){
-   if(b.group!==group){
-    group=b.group
-    this.text(group,ax,yy+8,13.4,dim,'left',ui,500,2)
-    line(g,[ax+40,yy+8,ax+lw,yy+8],horiz(g,ax+40,lw-40,'#5a4a36','#2a2520'),.8)
-    yy+=27
+ v.divider(ax+lw+22,y+103,560)
+ // The table.
+ const bx=ax+lw+46,tw=x+w-33-bx,b=boardOf(v.rankTab)
+ const rows=r?.boards?.[b.id]||[]
+ const pages=Math.max(1,Math.ceil(rows.length/PER))
+ v.rankPage=Math.min(v.rankPage||0,pages-1)
+ v.text(b.label+(b.dungeon!==undefined?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
+ v.text(b.dungeon!==undefined?'按通关用时，从进入到击败尾王；同一队伍只记最好成绩':b.note?b.note:b.id==='score'?'已穿戴装备的评分之和（含强化）· 只看数值大小':b.id==='lv'?'同级按经验':'角色面板上的数值，同值按装备评分',bx+tw,y+120,13,dim,'right',ui,400,0,tw-260)
+ const hy=y+160,party=b.dungeon!==undefined
+ const cols=party?[['名次',0],['队伍',70],['用时',tw-200],['日期',tw-90]]:[['名次',0],['角色',70],['职业',330],['等级',480],[b.id==='lv'?'装备评分':b.label,tw-10,'right']]
+ for(const [t,cx,al] of cols)v.text(t,bx+cx,hy,13.2,dim,al||'left',ui,500,1)
+ line(g,[bx,hy+14,bx+tw,hy+14],horiz(g,bx,tw,'#735f44','#433a30'),.98)
+ const me=v.profile?.name
+ if(!net)v.text('排行榜只在联机世界里统计。',bx,hy+60,16,pale)
+ else if(!r)v.text('正在读取排行榜…',bx,hy+60,16,pale)
+ else if(!rows.length)v.text(party?'还没有人通关这个副本。':'还没有角色上榜。',bx,hy+60,16,pale)
+ const RH=29
+ rows.slice(v.rankPage*PER,v.rankPage*PER+PER).forEach((row,i)=>{
+  const ry=hy+24+i*RH,mine=party?row.team.some(m=>m.name===me):row.name===me
+  const tip=party?{title:'第 '+row.rank+' 名  ·  '+b.show(row),line:row.at?day(row.at)+' 通关':'榜单上线前的个人最好成绩',detail:row.team.map(m=>m.name+'  ·  '+(heroes[m.hero-1]?.name||'')+' '+m.lv+' 级').join('\n')}
+   :{title:row.name,line:(heroes[row.hero-1]?.name||'')+' · '+roleOf(row.hero)+' · '+row.lv+' 级',detail:'装备评分 '+row.score,note:'点击查看装备'}
+  const on=v.action('rrow'+i,party?'队伍':row.name,bx,ry,tw,RH-2,party?null:()=>v.app.send({op:'rankPeek',name:row.name}),tip,!party)||party&&v.hot(bx,ry,tw,RH-2)
+  if(party&&on)v.tip={...tip,x:Math.min(bx+tw,v.W-26),y:ry+RH/2}
+  if(mine)v.rect(bx,ry,tw,RH-2,horiz(g,bx,tw,'#c99d5c38','#c99d5c10'))
+  else if(on)v.rect(bx,ry,tw,RH-2,horiz(g,bx,tw,'#68513340','#16151200'))
+  else if(i%2)v.rect(bx,ry,tw,RH-2,'#ffffff05')
+  const mid=ry+RH/2-1
+  if(row.rank<=3){g.beginPath();g.arc(bx+16,mid,11,0,Math.PI*2);g.fillStyle=MEDAL[row.rank-1];g.fill();g.lineWidth=1.2;g.strokeStyle='#00000066';g.stroke();v.text(row.rank,bx+16,mid+.5,13.5,'#22180f','center',number,700)}
+  else v.text(row.rank,bx+16,mid,14.5,pale,'center',number,500)
+  if(party){
+   let tx=bx+70
+   for(const m of row.team){
+    v.image('face'+m.hero,tx,mid-10,20,20)
+    trim(g,tx,mid-10,20,20,'#6d5a40',null,2,.8)
+    v.text(m.name,tx+25,mid,14.2,m.name===me?gold:ivory,'left',serif,600,.2,92);tx+=Math.min(130,(tw-290)/Math.max(1,row.team.length))
    }
-   const on=this.action('rank-'+b.id,b.label,ax,yy-2,lw,27,()=>{this.rankTab=b.id;this.rankPage=0}),at=this.rankTab===b.id
-   if(at||on)this.rect(ax,yy-2,lw,27,horiz(g,ax,lw,at?'#b9905244':'#b990521e','#b9905200'))
-   if(at)this.rect(ax,yy-2,2.4,27,gold)
-   this.text(b.label,ax+16,yy+11.5,15.2,at?gold:on?ivory:pale,'left',serif,600,.5,lw-60)
-   const mine=r?.mine?.[b.id]
-   if(mine&&mine.rank<=TOP)this.text('第 '+mine.rank,ax+lw-6,yy+11.5,12.2,at?gold:dim,'right',number,500)
-   yy+=step
+   v.text(b.show(row),bx+tw-200,mid,15.5,mine?gold:ivory,'left',number,600)
+   v.text(day(row.at),bx+tw-90,mid,13.4,dim)
+  }else{
+   v.image('face'+row.hero,bx+70,mid-11,22,22)
+   trim(g,bx+70,mid-11,22,22,'#6d5a40',null,2,.8)
+   v.text(row.name,bx+101,mid,15.2,mine?gold:ivory,'left',serif,600,.3,210)
+   v.text((heroes[row.hero-1]?.name||'')+' · '+roleOf(row.hero),bx+330,mid,13.4,antique,'left',ui,400,0,140)
+   v.text(row.lv+' 级',bx+480,mid,14,pale,'left',number,500)
+   v.text(b.id==='lv'?String(row.score):b.show(row),bx+tw-10,mid,15.5,mine?gold:ivory,'right',number,600)
   }
-  this.divider(ax+lw+22,y+103,560)
-  // The table.
-  const bx=ax+lw+46,tw=x+w-33-bx,b=boardOf(this.rankTab)
-  const rows=r?.boards?.[b.id]||[]
-  const pages=Math.max(1,Math.ceil(rows.length/PER))
-  this.rankPage=Math.min(this.rankPage||0,pages-1)
-  this.text(b.label+(b.dungeon!==undefined?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
-  this.text(b.dungeon!==undefined?'按通关用时，从进入到击败尾王；同一队伍只记最好成绩':b.least?'竞技场三对三的胜场，对面三人都是真人时计入':b.id==='score'?'已穿戴装备的评分之和（含强化）· 只看数值大小':b.id==='lv'?'同级按经验':'角色面板上的数值，同值按装备评分',bx+tw,y+120,13,dim,'right',ui,400,0,tw-260)
-  const hy=y+160,party=b.dungeon!==undefined
-  const cols=party?[['名次',0],['队伍',70],['用时',tw-200],['日期',tw-90]]:[['名次',0],['角色',70],['职业',330],['等级',480],[b.id==='lv'?'装备评分':b.label,tw-10,'right']]
-  for(const [t,cx,al] of cols)this.text(t,bx+cx,hy,13.2,dim,al||'left',ui,500,1)
-  line(g,[bx,hy+14,bx+tw,hy+14],horiz(g,bx,tw,'#735f44','#433a30'),.98)
-  const me=this.profile?.name
-  if(!net)this.text('排行榜只在联机世界里统计。',bx,hy+60,16,pale)
-  else if(!r)this.text('正在读取排行榜…',bx,hy+60,16,pale)
-  else if(!rows.length)this.text(party?'还没有人通关这个副本。':'还没有角色上榜。',bx,hy+60,16,pale)
-  const RH=29
-  rows.slice(this.rankPage*PER,this.rankPage*PER+PER).forEach((row,i)=>{
-   const ry=hy+24+i*RH,mine=party?row.team.some(m=>m.name===me):row.name===me
-   const tip=party?{title:'第 '+row.rank+' 名  ·  '+b.show(row),line:row.at?day(row.at)+' 通关':'榜单上线前的个人最好成绩',detail:row.team.map(m=>m.name+'  ·  '+(heroes[m.hero-1]?.name||'')+' '+m.lv+' 级').join('\n')}
-    :{title:row.name,line:(heroes[row.hero-1]?.name||'')+' · '+roleOf(row.hero)+' · '+row.lv+' 级',detail:'装备评分 '+row.score,note:'点击查看装备'}
-   const on=this.action('rrow'+i,party?'队伍':row.name,bx,ry,tw,RH-2,party?null:()=>this.app.send({op:'rankPeek',name:row.name}),tip,!party)||party&&this.hot(bx,ry,tw,RH-2)
-   if(party&&on)this.tip={...tip,x:Math.min(bx+tw,this.W-26),y:ry+RH/2}
-   if(mine)this.rect(bx,ry,tw,RH-2,horiz(g,bx,tw,'#c99d5c38','#c99d5c10'))
-   else if(on)this.rect(bx,ry,tw,RH-2,horiz(g,bx,tw,'#68513340','#16151200'))
-   else if(i%2)this.rect(bx,ry,tw,RH-2,'#ffffff05')
-   const mid=ry+RH/2-1
-   if(row.rank<=3){g.beginPath();g.arc(bx+16,mid,11,0,Math.PI*2);g.fillStyle=MEDAL[row.rank-1];g.fill();g.lineWidth=1.2;g.strokeStyle='#00000066';g.stroke();this.text(row.rank,bx+16,mid+.5,13.5,'#22180f','center',number,700)}
-   else this.text(row.rank,bx+16,mid,14.5,pale,'center',number,500)
-   if(party){
-    let tx=bx+70
-    for(const m of row.team){
-     this.image('face'+m.hero,tx,mid-10,20,20)
-     trim(g,tx,mid-10,20,20,'#6d5a40',null,2,.8)
-     this.text(m.name,tx+25,mid,14.2,m.name===me?gold:ivory,'left',serif,600,.2,92);tx+=Math.min(130,(tw-290)/Math.max(1,row.team.length))
-    }
-    this.text(b.show(row),bx+tw-200,mid,15.5,mine?gold:ivory,'left',number,600)
-    this.text(day(row.at),bx+tw-90,mid,13.4,dim)
-   }else{
-    this.image('face'+row.hero,bx+70,mid-11,22,22)
-    trim(g,bx+70,mid-11,22,22,'#6d5a40',null,2,.8)
-    this.text(row.name,bx+101,mid,15.2,mine?gold:ivory,'left',serif,600,.3,210)
-    this.text((heroes[row.hero-1]?.name||'')+' · '+roleOf(row.hero),bx+330,mid,13.4,antique,'left',ui,400,0,140)
-    this.text(row.lv+' 级',bx+480,mid,14,pale,'left',number,500)
-    this.text(b.id==='lv'?String(row.score):b.show(row),bx+tw-10,mid,15.5,mine?gold:ivory,'right',number,600)
-   }
-  })
-  // My rank and paging.
-  const fy=y+h-48
-  line(g,[bx,fy-20,bx+tw,fy-20],horiz(g,bx,tw,'#5a4a36','#2a2520'),.8)
-  if(net&&r){
-   const m=r.mine?.[b.id]
-   this.text('我的排名',bx,fy,14.2,dim)
-   const val=m?(party?b.show({v:m.v}):b.id==='lv'?Math.floor(m.v/1e9)+' 级':b.show({v:m.v})):''
-   this.text((party?'':'「'+(me||'')+'」  ')+(m?'第 '+m.rank+' 名   ·   '+val+(m.rank>TOP?'   ·   未进前 '+TOP:''):party?'还没有通关记录':b.least?'还没有胜场':'下次刷新后上榜'),bx+74,fy,15,m&&m.rank<=TOP?gold:pale,'left',ui,500,0,tw-300)
-  }
-  if(pages>1){
-   const px=bx+tw-196
-   this.button('rprev','上一页',px,fy-17,72,32,()=>this.rankPage=Math.max(0,this.rankPage-1),false,false,this.rankPage>0)
-   this.center((this.rankPage+1)+' / '+pages,px+98,fy,14.5,pale,.5,number,500)
-   this.button('rnext','下一页',px+124,fy-17,72,32,()=>this.rankPage=Math.min(pages-1,this.rankPage+1),false,false,this.rankPage<pages-1)
-  }
+ })
+ // My rank and paging.
+ const fy=y+h-48
+ line(g,[bx,fy-20,bx+tw,fy-20],horiz(g,bx,tw,'#5a4a36','#2a2520'),.8)
+ if(net&&r){
+  const m=r.mine?.[b.id]
+  v.text('我的排名',bx,fy,14.2,dim)
+  const val=m?(party?b.show({v:m.v}):b.id==='lv'?Math.floor(m.v/1e9)+' 级':b.show({v:m.v})):''
+  v.text((party?'':'「'+(me||'')+'」  ')+(m?'第 '+m.rank+' 名   ·   '+val+(m.rank>TOP?'   ·   未进前 '+TOP:''):party?'还没有通关记录':b.none?b.none:'下次刷新后上榜'),bx+74,fy,15,m&&m.rank<=TOP?gold:pale,'left',ui,500,0,tw-300)
+ }
+ if(pages>1){
+  const px=bx+tw-196
+  v.button('rprev','上一页',px,fy-17,72,32,()=>v.rankPage=Math.max(0,v.rankPage-1),false,false,v.rankPage>0)
+  v.center((v.rankPage+1)+' / '+pages,px+98,fy,14.5,pale,.5,number,500)
+  v.button('rnext','下一页',px+124,fy-17,72,32,()=>v.rankPage=Math.min(pages-1,v.rankPage+1),false,false,v.rankPage<pages-1)
  }
 }
 
+/** Phone:
 /** Phone: categories on the left, a podium for the first three, my own line
  * always in sight at the bottom. */
-const GROUPS=[...new Set(BOARDS.map(b=>b.group))],SHOW=6
-function handheldRanks(v){
+const SHOW=6
+function handheld(v,kit){
+ const {ivory,antique,gold,dim,pale,jade,serif,ui,number,vert,horiz,trim,mark,dot,glowAt,shade,tabs,room,heroes,clamp,BOARDS,boardOf,roleOf,TOP}=kit,GROUPS=[...new Set(BOARDS.map(b=>b.group))]
  const W0=1280+room(v),{x,y}=v.shell('排行榜','',W0,748),g=v.g,a=x+30,L=348,b=a+L+34,w=W0-L-94
  const r=v.app.ranks,board=boardOf(v.rankTab),rows=r?.boards?.[board.id]||[],party=board.dungeon!==undefined
  const pages=Math.max(1,Math.ceil(rows.length/SHOW)),me=v.profile?.name
@@ -179,7 +160,7 @@ function handheldRanks(v){
  const T=y+650,mine=r?.mine?.[board.id]
  trim(g,b,T,pages>1?w-316:w,66,'#6d8f7c','#1a2a2499',5,1.2)
  v.text('我的排名',b+20,T+34,23,antique)
- v.text(mine?mine.rank<=TOP?'第 '+mine.rank+' 名':'前 '+TOP+' 名以外':party?'还没有通关':board.least?'还没有胜场':'下次刷新后上榜',b+136,T+34,25,mine?jade:dim,'left',ui,600)
+ v.text(mine?mine.rank<=TOP?'第 '+mine.rank+' 名':'前 '+TOP+' 名以外':party?'还没有通关':board.none?board.none:'下次刷新后上榜',b+136,T+34,25,mine?jade:dim,'left',ui,600)
  if(mine)v.text(board.id==='lv'?Math.floor(mine.v/1e9)+' 级':board.show({v:mine.v}),b+(pages>1?w-316:w)-18,T+34,25,ivory,'right',number,600)
  if(pages>1){
   v.button('rankPrev','‹',b+w-300,T,92,66,()=>v.rankPage--,false,false,v.rankPage>0)

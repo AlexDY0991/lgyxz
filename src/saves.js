@@ -1,3 +1,4 @@
+import {skyOk} from './sky.js'
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
 import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
@@ -56,6 +57,7 @@ export function readProfile(data){
  // Skill points from older saves, or any that do not add up, are refunded.
  if(all(data.pts,4,(v,i)=>valid(v,0,SKILL_CAP[i]))&&data.pts.reduce((a,b)=>a+b,0)<=level(p)-1)p.pts=data.pts.slice()
  else p.pts=[0,0,0,0]
+ if(skyOk(data.sky))p.sky=data.sky.slice()
  p.daily=readDaily(data.daily);p.bounty=readBounty(data.bounty)
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
  let uids=new Set()

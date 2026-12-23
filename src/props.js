@@ -213,15 +213,16 @@ function shadowBlob(){
 }
 // One shape for all of them: the port is entered many times.
 const SHADE=new T.PlaneGeometry(1.25,1.25*S)
-/** A painted townsperson: camera-facing figure plus a soft shadow at the feet. */
-function townsfolk(art){
+/** A painted townsperson: camera-facing figure plus a soft shadow at the feet.
+ * With a `size` of their own they hover, like the pilot in the aircraft. */
+function townsfolk({art,size}){
  const group=new T.Group()
  const material=new T.SpriteMaterial({map:npcMap(art).texture,transparent:true,alphaTest:.06,depthWrite:false})
  const fig=new T.Sprite(material),h=NPC_HEIGHT*NPC_H/NPC_TALL
- fig.center.set(.5,NPC_FOOT/NPC_H);fig.scale.set(h*NPC_W/NPC_H,h,1);fig.renderOrder=2
+ fig.center.set(.5,size?0:NPC_FOOT/NPC_H);size?fig.scale.set(...size,1):fig.scale.set(h*NPC_W/NPC_H,h,1);fig.renderOrder=2
  const shade=new T.Mesh(SHADE,new T.MeshBasicMaterial({map:shadowBlob(),transparent:true,depthWrite:false}))
- shade.rotation.x=-Math.PI/2;shade.position.y=.012
- group.add(shade,fig);group.figure=fig;group.base=fig.scale.clone()
+ shade.rotation.x=-Math.PI/2;shade.position.y=.012;if(size)shade.scale.set(size[0]*.62,1.1,1)
+ group.air=!!size;group.add(shade,fig);group.figure=fig;group.base=fig.scale.clone()
  return group
 }
 export class Fixtures {
@@ -263,11 +264,12 @@ export class Fixtures {
    const n=b.kind==='service'&&NPCS[b.id]
    if(!n)continue
    let q=this.folk.get(b.id)
-   if(!q){q=townsfolk(n.art);this.folk.set(b.id,q);this.system.add(q)}
+   if(!q){q=townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
    // Stand just behind the spot, so a hero walking up stays in front.
    q.visible=true;q.position.set(b.x/U,0,(b.y-7)/(S*U))
    const breathe=Math.sin(t*1.9+b.x)*.008
-   q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)
+   if(q.air)q.figure.position.y=.2+breathe*7
+   else q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)
   }
   let list=frame.points||[]
   if(frame.star)list=list.concat([{id:'star',...frame.star}])

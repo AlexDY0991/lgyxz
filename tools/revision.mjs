@@ -15,7 +15,7 @@ export function runtimeInputs(root){
    for(const file of fs.readdirSync(p).sort())if(!file.startsWith('.'))read(name+'/'+file)
   }else if(/\.(js|mjs|json|css|html|webp)$/.test(name))list.push({name,sha:digest(fs.readFileSync(p))})
  }
- for(const path of ['src','index.html','server.mjs','build.mjs','package.json','package-lock.json','public','tools/revision.mjs'])read(path)
+ for(const path of ['src','index.html','server.mjs','build.mjs','sky','package.json','package-lock.json','public','tools/revision.mjs'])read(path)
  return fingerprint(list)
 }
 export const built=['game.js','index.html','room.mjs','龙哥英雄传-直接游玩.html']
