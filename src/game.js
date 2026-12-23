@@ -2,7 +2,7 @@ import { Drops } from './drops.js'
 import { Journey } from './journey.js'
 import { level,createProfile,touch,gearAction,legal,active,bankAction,aura } from './loot.js'
 import { at,setHero,live,player,closest,inside,rest } from './combat.js'
-import { zones,regions,routes,levels,layers,bands } from './world.js'
+import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
@@ -50,7 +50,9 @@ const packUnit=(u,t)=>{
 export const frameDt=1/30
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false}={}){
+  // preview: regions not open yet (world.js closed) can be visited, offline.
+  this.preview=preview&&!online
   // With onError set (the server), a map that throws is contained; see tick.
   this.onError=onError
   this.distribution=new Drops(this)
@@ -75,7 +77,7 @@ export class Game {
   this.people.set(q.id,q)
   q.alias=String(name||profile.name||'').slice(0,14);q.savedAt=this.time
   const home=profile.pos?.zone
-  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)
+  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)&&(!closed.has(z.region)||this.preview)
   this.scene(kept?home:1).enter(q,kept?profile.pos:undefined)
   return q
  }
@@ -231,7 +233,8 @@ export class Game {
   const g=p.scene,z=zones[id]
   if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
   const need=z.minLevel??(z.depth>1?bands[id][0]:levels[z.region])
-  if(level(p.data)<need)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
+  if(closed.has(z.region)&&!this.preview)return
+  if(level(p.data)<need&&!this.preview)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
   const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1

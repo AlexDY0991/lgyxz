@@ -2,6 +2,9 @@ import design from './design.json' with {type:'json'}
 export const {heroes,learned,areas,dungeons,items,slotstats,qualities,affix,upgrade,otheritems}=design
 // IDs stay stable across saves, assets and network frames.
 export const PROTOCOL=8
+/** Dungeons are numbered by their place in the list (saves count wins that
+ * way), so new ones go last. S are solo, M are raids. */
+export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'
 /** Heroes may reach LEVEL_CAP today. Gear, foes and experience are laid out
  * up to LEVEL_MAX, so opening more levels starts with raising the first
  * number (docs/等级与装备规划.md lists the rest). */

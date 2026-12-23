@@ -1,5 +1,5 @@
 import {canBuzz} from '../impact.js'
-import {heroes,skills,learned,code,dungeons} from '../core.js'
+import {heroes,skills,learned,code,dungeons,dungeonIds,isRaid} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
@@ -148,7 +148,7 @@ function recruit(v,x,y,open){
  v.center('世界招募',x+w/2,y+124,22,ok?ivory:'#7d7466',0,ui,600,w-10)
  v.center(left>0?left+' 秒后可再发':'喊人来组队',x+w/2,y+154,18,ok?antique:'#665d50',0,ui,500,w-10)
  if(ok)v.action('recruit','世界招募',x,y,w,h,()=>{
-  const n=dungeons[['S1','S2','M1','M2'].indexOf(v.partyAt)]?.name||'野外刷怪'
+  const n=dungeons[dungeonIds.indexOf(v.partyAt)]?.name||'野外刷怪'
   v.calledAt=v.time
   a.send({op:'chat',channel:'world',text:'招募队友：'+n+'，'+Math.max(1,v.frame.peers.filter(m=>!m.bot).length)+'/7 人。点我的名字可申请入队'})
   v.notice('已在世界频道发出招募')
@@ -182,10 +182,10 @@ export function partyPage(v,captions){
   row.forEach(([id,label,run,on],i)=>v.button(id,label,l+i*192,y+641,182,73,run,id==='makeParty',false,on))
   banner(v,f,y+14)
  }
- const ids=['S1','S2','M1','M2'],reg=group?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
- const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=i>=2,ok=level(p)>=need,ready=group?.ready.includes(f.id)
- dungeons.forEach((u,j)=>v.button('dun'+j,u.name,r+j*154,y+102,146,66,()=>{v.partyAt=ids[j];v.moreLoot=false},false,i===j,!group))
- v.image('map'+code([4,6,3,7][i]),r,y+184,w,222,'cover',.5,.41)
+ const ids=dungeonIds,reg=group?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
+ const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),ok=level(p)>=need,ready=group?.ready.includes(f.id)
+ dungeons.forEach((u,j)=>v.button('dun'+j,u.name,r+j*(w+8)/ids.length,y+102,(w+8)/ids.length-8,66,()=>{v.partyAt=ids[j];v.moreLoot=false},false,i===j,!group))
+ v.image('map'+code(routes[reg].at(-1)),r,y+184,w,222,'cover',.5,.41)
  v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
  v.text(d.boss,r+21,y+344,32,ivory,'left',serif,600)

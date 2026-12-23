@@ -137,12 +137,13 @@ export function travelMap(v,groups){
  // Regions on the left.
  v.rect(0,0,l+LEFT,v.H,horiz(g,0,l+LEFT,[0,'#080b10f5'],[.8,'#080b10e0'],[1,'#080b1000']))
  v.text('旅图',l+6,44,31,ivory,'left',serif,600,3)
+ const pitch=Math.min(96,(v.H-98)/groups.length),tall=pitch-8,mid=pitch<88?-5:0
  groups.forEach((id,i)=>{
-  const need=levels[id],Y=92+i*96,on=z.region===id,open=level(p)>=need,home=zones[f.zone].region===id
-  v.action('region'+id,regions[id].name,l,Y,LEFT-10,88,()=>{v.mapAt=home?f.zone:routes[id][0]})
-  if(on){v.rect(l,Y,LEFT-10,84,horiz(g,l,LEFT-10,'#a9763dbb','#a9763d00'));v.rect(l,Y,4,84,gold)}
-  v.text(regions[id].name,l+20,Y+31,26,on?gold:open?ivory:dim,'left',serif,600,1)
-  v.text(home?'所在地':need+' 级'+(open?'':'开启'),l+20,Y+63,20,home?jade:open?antique:danger)
+  const need=levels[id],Y=92+i*pitch,on=z.region===id,open=level(p)>=need,home=zones[f.zone].region===id
+  v.action('region'+id,regions[id].name,l,Y,LEFT-10,tall,()=>{v.mapAt=home?f.zone:routes[id][0]})
+  if(on){v.rect(l,Y,LEFT-10,tall,horiz(g,l,LEFT-10,'#a9763dbb','#a9763d00'));v.rect(l,Y,4,tall,gold)}
+  v.text(regions[id].name,l+20,Y+31+mid,26,on?gold:open?ivory:dim,'left',serif,600,1)
+  v.text(home?'所在地':need+' 级'+(open?'':'开启'),l+20,Y+63+2*mid,20,home?jade:open?antique:danger)
  })
 
  // Sections of a dungeon or region along the top.

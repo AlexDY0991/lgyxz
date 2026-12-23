@@ -1,5 +1,5 @@
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
-import {successor,heroes,learned,skills,clamp,sizeOf} from './core.js'
+import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf} from './core.js'
 import {ARMOR,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
@@ -44,7 +44,10 @@ export function readProfile(data){
  if(cloth){p.gold+=500*cloth;p.dust+=20*cloth}
  if(cloth||owed[0])p.refund=[owed[0]+500*cloth,owed[1]+20*cloth]
  for(let k of ['tasks','chests','seen'])p[k]=copyArray(data[k],1024,v=>small(v)||valid(v))
- for(let [key,n,m] of [['fix',4,4],['wins',4,1e7],['up',7,MAX_UP]]){
+ // Dungeons are added at the end, so older saves have fewer win counts.
+ const won=data.wins
+ if(Array.isArray(won)&&won.length>=4)data={...data,wins:dungeons.map((_,i)=>won[i]??0)}
+ for(let [key,n,m] of [['fix',4,4],['wins',dungeons.length,1e7],['up',7,MAX_UP]]){
   check(vector(data[key],n,m));p[key]=data[key]
  }
  // Skill points from older saves, or any that do not add up, are refunded.
@@ -86,7 +89,7 @@ export function readProfile(data){
   p.hero=next
  }
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
- for(let id of ['M1','M2','S1','S2'])if(valid(data.best?.[id]))p.best[id]=data.best[id]
+ for(const id of dungeonIds)if(valid(data.best?.[id]))p.best[id]=data.best[id]
  const pos=data.pos
  // Open maps remember where you stood; large maps (zone.big) included.
  // A spot on a large map counts only if it was saved on that map (m:1): the

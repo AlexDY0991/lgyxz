@@ -10,12 +10,13 @@ import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,sizeOf} from '../core.js'
+import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
 import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
-import {zones,nav,regions,routes,levels,bands,explored} from '../world.js'
+import {zones,nav,regions,routes,levels,bands,closed,explored} from '../world.js'
 
-const regionalList=['P0','P1','P2','S1','S2','M1','M2']
+/** Regions on the travel map: the ones that are open, or all in a preview. */
+const regionalList=app=>Object.keys(routes).filter(k=>app.scout||!closed.has(k))
 const captions=[
  '修好三座钟铃，越往东北怪物越强。地图上的问号是还没去过的地点，角落里还藏着只在近处才看得见的宝箱。',
  '近身时先把树脂留给自己。红线锁定后，带鹿王撞上树柱。',
@@ -88,7 +89,7 @@ export class Panels extends RankBoard(Sheets) {
   sides(g,x,y,w,h)
  }
  mapPanel(){
-  if(this.app.pad)return travelMap(this,regionalList)
+  if(this.app.pad)return travelMap(this,regionalList(this.app))
   const g=this.g,f=this.frame,p=this.profile,z=zones[f.zone],n=zones[this.mapAt]||z,r=regions[n.region]
   const ids=routes[n.region],index=dungeons.findIndex(q=>q.id===n.region)
   const {x,y,w,h}=this.shell('旅图',z.name+'    /    '+p.name+'  '+level(p)+' 级',1220,699)
@@ -96,10 +97,12 @@ export class Panels extends RankBoard(Sheets) {
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
   const goal=f.objective
   const gateLv=n.minLevel??levels[n.region],open=level(p)>=gateLv
-  for(let [i,k] of regionalList.entries()){
-   const pivot=i<3?y+107:i<5?y+321:y+480,offset=i<3?i:i<5?i-3:i-5
-   if(offset===0)this.heading(i===0?'公共区域':i===3?'单人副本':'多人副本',ax,pivot,169,i===0?'1–7 人':i===3?'独行':'2–7 人')
-   const l=pivot+31+55*offset,a=regions[k],lock=level(p)<levels[k]
+  const shown=regionalList(this.app),pitch=Math.min(55,(552-3*42)/shown.length)
+  for(const [i,k] of shown.entries()){
+   const band='PSM'.indexOf(k[0]),offset=shown.filter((q,j)=>j<i&&q[0]===k[0]).length
+   const pivot=y+107+42*band+pitch*(i-offset)
+   if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–7 人','独行','2–7 人'][band])
+   const l=pivot+31+pitch*offset,a=regions[k],lock=level(p)<levels[k]
    const on=this.action('region'+k,a.name,ax-5,l,180,51,()=>{
     this.mapAt=z.region===k?f.zone:routes[k][0]
    })
@@ -217,11 +220,11 @@ export class Panels extends RankBoard(Sheets) {
    }
    this.text(this.app.latency?this.app.latency+' ms':'测速中',a+506,yy+21,13.5,this.app.latency>300?danger:this.app.latency>150?gold:jade,'right',number)
   }
-  // Dungeon picker: all four, with what drops.
-  const ids=['S1','S2','M1','M2'],region=group?zones[group.id].region:ids.includes(this.partyAt)?this.partyAt:'S1'
-  const idx=ids.indexOf(region),d=dungeons[idx],zid=routes[region][0],z=zones[zid],raid=idx>=2,need=levels[region]
+  // Dungeon picker: all of them, with what drops.
+  const ids=dungeonIds,region=group?zones[group.id].region:ids.includes(this.partyAt)?this.partyAt:'S1'
+  const idx=ids.indexOf(region),d=dungeons[idx],zid=routes[region][0],z=zones[zid],raid=isRaid(idx),need=levels[region]
   this.tabRow(dungeons.map(v=>v.name),idx,b,y+99,l,j=>{if(group)this.notice('请先结束已有召集');else this.partyAt=ids[j]},'dun')
-  this.image('map'+code([4,6,3,7][idx]),b,y+150,l,150,'cover',.5,.41)
+  this.image('map'+code(routes[region].at(-1)),b,y+150,l,150,'cover',.5,.41)
   this.rect(b,y+150,l,150,vert(this.g,y+150,150,'#17161900','#0c0c1166','#08080bec'))
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
   this.text(need+' 级    /    '+(raid?'2–7 人':'1–7 人'),b+l-19,y+270,14,antique,'right')
@@ -404,7 +407,7 @@ export class Panels extends RankBoard(Sheets) {
    trim(g,a,y+214,399,277,faint)
    this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)
    this.text(r.theme,a,y+567,15.5,pale)
-   this.text((i>=2?'2–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
+   this.text((isRaid(i)?'2–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
    let b=a+436
    for(let [n,[label,text]] of r.nodes.entries()){
     const yy=y+231+n*107

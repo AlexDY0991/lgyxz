@@ -3,13 +3,13 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
-import {zones,regions,routes,bands,packLevels,levels,layers,explored} from './world.js'
+import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
 import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
-import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites} from './quests.js'
+import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -210,7 +210,8 @@ export class Journey extends Encounters {
    return go(title,(gate?'走到金色标记的路口，按 F 通过':'按 M 打开地图，前往'+placeText(zone))+'  ·  '+text,a,zone,step)
   }
   if(goal.k==='site'||goal.k==='boss'){
-   if(z!==1)return travel(1)
+   const there=(goal.k==='site'?siteOf(goal.ref):fieldBosses.find(b=>b.id===goal.ref)).zone
+   if(z!==there)return travel(there)
    if(goal.k==='site')return go(title,hint,closest(this.mobs.filter(v=>live(v)&&!v.chief&&v.group!=='surge'&&atSite(goal.ref,v.home)),p,Infinity)||siteOf(goal.ref),z,step)
    const den=this.z.packs.find(g=>g.id===goal.ref),foe=this.mobs.find(v=>live(v)&&v.chief&&v.group===goal.ref)
    return go(title,foe?hint:'它刚被打倒，过一会儿会再出现',foe||{x:den.x,y:den.y},z,step)
@@ -238,17 +239,17 @@ export class Journey extends Encounters {
   * level suits a hero on the map. Three waves, a champion leading the last;
   * everyone who fought is paid. */
  tickSurge(){
-  if(this.z.id!==1)return
+  if(this.z.id!==1&&this.z.id!==40)return
   const t=this.t,crowd=this.players.filter(p=>!p.bot&&!p.disconnected)
   let s=this.surge
   if(!s){
    if(!crowd.length)return
    this.surgeAt??=t+TUNE.surgeFirst
-   if(t<this.surgeAt)return
+   if(t<this.surgeAt||!huntSites.some(v=>v.zone===this.z.id))return
    const fit=crowd.filter(p=>p.stat.lv>=5&&!guideStep(p.data))
    if(!fit.length){this.surgeAt=t+60;return}
    const lv=fit[Math.floor(this.rng()*fit.length)].stat.lv
-   const spots=huntSites.filter(v=>v.lv>=4&&v.id!==this.lastSurge).sort((a,b)=>Math.abs(a.lv-lv)-Math.abs(b.lv-lv)).slice(0,3)
+   const spots=huntSites.filter(v=>v.zone===this.z.id&&v.lv>=4&&v.id!==this.lastSurge).sort((a,b)=>Math.abs(a.lv-lv)-Math.abs(b.lv-lv)).slice(0,3)
    const at=spots[Math.floor(this.rng()*spots.length)],o=siteOf(at.id),c=this.grid.nearest(o.x,o.y)
    this.lastSurge=at.id
    s=this.surge={id:at.id,name:at.name,lv:Math.max(4,Math.min(MAX_LEVEL,at.lv)),x:c.x,y:c.y,wave:0,next:t+TUNE.surgeWarn,until:0,people:new Set()}
@@ -273,7 +274,7 @@ export class Journey extends Encounters {
  surgeWave(){
   const s=this.surge,n=++s.wave,lv=s.lv
   const near=Math.max(1,this.players.filter(p=>!p.bot&&live(p)&&dst(p,s)<330).length)
-  const pool=lv<8?['hound','moss','bee']:lv<13?['hound','soldier','bee']:lv<17?['soldier','mirror','scribe']:['acolyte','drake','mirror']
+  const pool=lv<8?['hound','moss','bee']:lv<13?['hound','soldier','bee']:lv<17?['soldier','mirror','scribe']:lv<21?['acolyte','drake','mirror']:lv<26?['shard','miner','shell']:['echoes','drowned','shard']
   const many=Math.min(12,3+Math.ceil(near*1.5))
   for(let i=0;i<many;i++){
    const e=this.spawn(pool[i%pool.length],step(s,i*6.28/many+n,52+18*(i%2)),'surge',.8)
@@ -360,7 +361,7 @@ export class Journey extends Encounters {
    if(crew.includes(q)){
     this.loot(q,e,crew,(z.depth||1)-1)
     if(e.group==='surge')this.surge?.people.add(q.id)
-    else if(z.id===1)this.deed(q,{k:'site',x:e.home.x,y:e.home.y})
+    else if(z.sites&&(z.depth||1)===1)this.deed(q,{k:'site',x:e.home.x,y:e.home.y,zone:z.id})
     if(e.elite&&(e.lv||1)>=level(p)-6)this.deed(q,{k:'elite'})
     if(e.sig)this.deed(q,{k:'boss',ref:e.group})
    }
@@ -1170,7 +1171,7 @@ const extra={18:'w18',19:'w19'}
 const roads=(z,to)=>{
  if(extra[to]&&z!==8)return roads(z,8)
  if(extra[z])return 'home'
- return ({1:{8:'port',5:'sea',20:'root'},5:{1:'road',8:'home',22:'archive'},8:{1:'camp',5:'camp',...extra}})[z]?.[to]||null
+ return ({1:{8:'port',5:'sea',20:'root'},5:{1:'road',8:'home',22:'archive',40:'isles'},40:{8:'port',5:'sea'},8:{1:'camp',5:'camp',...extra}})[z]?.[to]||null
 }
 const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
 /** The gate to take from zone z toward zone to, layers included. */
@@ -1182,7 +1183,7 @@ const gateTo=(z,to)=>{
 const huntingGround=(lv,here)=>{
  const need=id=>zones[id].minLevel??(floor(id)>1?bands[id][0]:levels[zones[id].region])
  const miss=id=>{const [a,b]=bands[id];return lv<a||lv>b?99:Math.abs(lv-(a+b)/2)}
- const open=[1,5,18,19,...layers].filter(id=>lv>=need(id))
+ const open=[1,5,18,19,40,...layers].filter(id=>lv>=need(id)&&!closed.has(zones[id].region))
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }

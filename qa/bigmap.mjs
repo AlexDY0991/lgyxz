@@ -4,8 +4,9 @@
 import { strict as assert } from 'node:assert'
 import { Grid } from '../src/nav.js'
 import { Game } from '../src/game.js'
-import { zones, exploreIds, explored } from '../src/world.js'
+import { zones, closed, exploreIds, explored } from '../src/world.js'
 import { createProfile } from '../src/loot.js'
+import { huntSites } from '../src/quests.js'
 import { readProfile as loadProfile } from '../src/saves.js'
 import { seedRng, dst, sizeOf, SIGHT, WAKE } from '../src/core.js'
 
@@ -124,6 +125,30 @@ assert.equal(Math.min(...lv),1);assert.equal(Math.max(...lv),20)
 assert.equal(z1.packLevels.warden,20);assert.ok(z1.packs.find(q=>q.id==='warden').chief)
 for(const q of z1.packs)if(dst(q,start)<500)assert.ok(z1.packLevels[q.id]<=4,'low near the entrance: '+q.id)
 console.log('Field physics: '+Object.keys(wet).length+' water samples blocked, 2 decks walked both ways, banks stop the hero, all '+(z1.points.length+z1.packs.length)+' points reachable')
+// 坠星群岛 (levels 21-30): same rules, and shut until the level cap opens it.
+{
+ const z=zones[40],g=new Grid(z),from={x:z.spawn[0],y:z.spawn[1]},reach=q=>{const r=g.path(from,q);return r.length&&dst(r.at(-1),q)<6}
+ for(const q of [...z.points,...z.packs])assert.ok(g.open(q.x,q.y)&&reach(q),'islands, reachable: '+q.id)
+ for(const s of z.sites)assert.ok(g.path(from,s).length,'islands, place: '+s.id)
+ for(const [k,[x,y]] of Object.entries({lagoonW:[640,900],lagoonE:[1900,900],gorge:[2900,1300],falls:[3100,700],tide:[1960,2080],sky:[1150,250]}))assert.ok(!g.open(x,y),'islands, no walking on '+k)
+ const lv=Object.values(z.packLevels)
+ assert.deepEqual([Math.min(...lv),Math.max(...lv),z.packLevels.porter],[21,30,30])
+ for(const q of z.packs)if(dst(q,from)<700)assert.ok(z.packLevels[q.id]<=22,'islands, low near the landing: '+q.id)
+ // Bounties and a hero's record name places, bosses and finds by id alone.
+ const ids=q=>[...(q.sites||[]).map(v=>'site:'+v.id),...q.packs.filter(v=>v.chief?.skill).map(v=>v.id),...q.points.filter(v=>v.kind==='story'||v.kind==='cache').map(v=>v.id)]
+ const known=new Set(Object.values(zones).filter(q=>q!==z).flatMap(ids))
+ assert.deepEqual(ids(z).filter(id=>known.has(id)),[])
+ const go=preview=>{const w=new Game({preview}),p=w.join(createProfile(1));w.send(p,{op:'travel',zone:40});w.tick();return [w,p]}
+ if(closed.has(z.region)){assert.notEqual(go(false)[1].scene.z.id,40);assert.ok(!huntSites.some(v=>v.zone===40))}
+ const [w,p]=go(true);assert.equal(p.scene.z.id,40)
+ // A field boss calls the islands' own creatures, not the old ones.
+ const boss=p.scene.mobs.find(m=>m.group==='tidelord'),had=new Set(p.scene.mobs)
+ p.x=boss.x;p.y=boss.y;p.mhp=p.hp=1e7;boss.hp=boss.mhp*.3
+ for(let i=0;i<40;i++)w.tick()
+ const names=new Set(z.packs.flatMap(v=>v.enemies||[])),came=p.scene.mobs.filter(m=>!had.has(m))
+ assert.ok(came.length,'the field boss calls for help');assert.ok(came.every(m=>names.has(m.type)||names.has(m.kind)),came.map(m=>m.kind||m.type).join())
+ console.log('Islands: '+(z.points.length+z.packs.length)+' points and '+z.sites.length+' places reachable, water blocked, closed below the cap')
+}
 // Exploration: every named place and hidden cache can be reached; walking in
 // finds a place once, a cache shows only up close and pays once, and finding
 // everything pays the field's reward once.

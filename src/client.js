@@ -123,7 +123,7 @@ export class Client extends Wire {
  enter(slot){
   const p=this.vault.heroes[slot]
   if(!p)return
-  this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game()
+  this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game({preview:this.scout})
   this.actor=this.world.join(p)
   this.vault.bank.v||=0;this.actor.bank=this.vault.bank;this.bankSaved=this.vault.bank.v
   this.actor.savedAt=0;this.savedVersion=-1;this.lastSave=0
@@ -320,6 +320,8 @@ export async function boot(){
  const version=document.querySelector('meta[name="longge-build"]')?.content
  if(version&&version!==globalThis.CHIME_BUILD)return fatal('版本同步失败，请刷新游戏。')
  const game=new Client()
+ // ?isles shows the regions built for levels that are not open yet, offline.
+ game.scout=/[?&]isles\b/.test(location.search)
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}

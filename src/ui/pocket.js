@@ -1,7 +1,7 @@
 /** Phone pages: the main menu, the handbook, the vendors and the spoils of a
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
-import {heroes,skills,learned,code,dungeons,clamp} from '../core.js'
+import {heroes,skills,learned,code,dungeons,isRaid,clamp} from '../core.js'
 import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones} from '../world.js'
@@ -139,7 +139,7 @@ export function handbook(v){
   v.image('map'+code(routes[d.id].at(-1)),a,y+184,iw,524,'cover',.5,.42)
   v.rect(a,y+460,iw,248,vert(g,y+460,248,'#07090d00','#07090df5'));trim(g,a,y+184,iw,524,'#766041',null,6,1.3)
   v.text(d.boss,a+22,y+604,31,gold,'left',serif,600,2)
-  v.text(levels[d.id]+' 级  ·  '+(v.entry>=2?'2–7 人':'1–7 人'),a+22,y+646,23,ivory)
+  v.text(levels[d.id]+' 级  ·  '+(isRaid(v.entry)?'2–7 人':'1–7 人'),a+22,y+646,23,ivory)
   v.text('尾王必掉史诗或传说',a+22,y+680,21,antique)
   d.nodes.forEach(([k,s],n)=>{
    const Y=y+204+n*130

@@ -3,7 +3,7 @@
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,learned,clamp,dungeons,LEVEL_CAP} from './core.js'
+import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,setsFor,finder} from './gear.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
@@ -84,7 +84,7 @@ export function stats(p){
 }
 export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
-  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:[0,0,0,0],lastWhale:0,
+  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
   books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},flags:{},duration:0}
  for(let j=0;j<7;j++){
@@ -386,7 +386,7 @@ const pick=(list,rng)=>list[Math.min(list.length-1,Math.floor(rng()*list.length)
 /** One victory: the final boss always gives a purple or orange piece,
  * a separate roll may add this dungeon's set piece, plus reroll stones. */
 export function settle(p,i,rng=Math.random,seconds=0){
- const d=dungeons[i],first=p.wins[i]===0,raid=i>=2,table=raid?DROPS.raid:DROPS.solo
+ const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1
  if(!q)grant(p,0,d.gold,d.dust)
  // A repeat clear below the cap is worth about two minutes of hunting.
@@ -398,7 +398,7 @@ export function settle(p,i,rng=Math.random,seconds=0){
  const ilv=Math.max(lv,floor)
  const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
  const owner=finder(p.hero,rng)
- const rel=rng()<SET_CHANCE[i]?makeItem(4,SET_SLOT[i],ilv,rng,pick(setsFor(owner,floor),rng),owner):null
+ const rel=rng()<SET_CHANCE[i]?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor),rng),owner):null
  const forgeStone=rng()<table.forge?table.amount:0
  const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,seconds:Math.round(seconds),high:true}
  record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?' · 套装 '+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))

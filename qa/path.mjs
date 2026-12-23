@@ -13,7 +13,8 @@ for(let z of Object.values(zones)){
  const walk=(fr,p)=>{
   assert(g.open(fr.x,fr.y)&&g.open(p.x,p.y),'Off floor '+z.id+' '+p.id)
   let path=g.path(fr,p),walker={...fr},moves=0
-  for(;path.length&&moves<1800;moves++)if(follow(g,walker,path,2.8)===0&&path.length)break
+  // Steps, not a promise of speed: the far end of a large map is 110 s away.
+  for(;path.length&&moves<(z.big?3000:1800);moves++)if(follow(g,walker,path,2.8)===0&&path.length)break
   if(dst(walker,p)>3){
    if(issues<2)console.log('Stuck',z.id,p.id,walker.x,walker.y,path[0])
    issues++

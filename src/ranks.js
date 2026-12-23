@@ -2,7 +2,7 @@
  * The host rebuilds every board on a fixed clock (every 30 minutes by
  * default) from the saved characters and recorded clears; players read the
  * latest snapshot. Pure data, shared by server and client. */
-import {heroes,dungeons} from './core.js'
+import {heroes,dungeons,isRaid} from './core.js'
 import {level,stats,slots} from './loot.js'
 import {scoreOf} from './gear.js'
 
@@ -24,7 +24,7 @@ export const BOARDS=[
  {id:'dodge',label:'闪避',group:'属性',get:c=>c.st.dodge,show:r=>pct(r.v)},
  {id:'heal',label:'治疗加成',group:'属性',get:c=>c.st.heal,show:r=>pct(r.v)},
  {id:'boss',label:'首领克制',group:'属性',get:c=>c.st.boss,show:r=>pct(r.v)},
- ...dungeons.map((d,i)=>({id:'d'+i,label:d.name,group:'副本',dungeon:i,party:i>=2,show:r=>clock(r.v)}))
+ ...dungeons.map((d,i)=>({id:'d'+i,label:d.name,group:'副本',dungeon:i,party:isRaid(i),show:r=>clock(r.v)}))
 ]
 export const clock=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')
 export const boardOf=id=>BOARDS.find(b=>b.id===id)

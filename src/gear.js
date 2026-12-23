@@ -126,9 +126,10 @@ export function pickPower(slot,hero,rng=Math.random){
  const fit=Object.keys(POWERS).filter(k=>POWERS[k].slot===slot&&(!hero||!POWERS[k].heroes||POWERS[k].heroes.includes(hero)))
  return fit[Math.min(fit.length-1,Math.floor(rng()*fit.length))]
 }
-/** Each dungeon drops one set slot: boots, gloves, chest, weapon. */
-export const SET_SLOT=[4,3,2,0]
-export const SET_CHANCE=[.06,.06,.10,.10]
+/** The set slots each dungeon drops: boots, gloves, chest, weapon; those of
+ * the 21-30 stage drop two kinds each. */
+export const SET_SLOT=[[4],[3],[2],[0],[4,3],[2,0]]
+export const SET_CHANCE=[.06,.06,.10,.10,.10,.14]
 const ICONS=['g17','g18','g22','g23','g24','g01','g05']
 // Armor class is separate from the damage stat: archers use STR and cloth.
 export const ARMOR=['重甲','皮甲','布甲']
@@ -388,7 +389,7 @@ export function dropInfo(i,party){
  const t=party?DROPS.raid:DROPS.solo,s=SET_SLOT[i]
  return [
   '尾王主掉落：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4])+'（必带特效）',
-  '套装'+SLOTS[s]+'：'+pct(SET_CHANCE[i])+'，六套都有机会，适合本职业的更常见',
+  '套装'+s.map(k=>SLOTS[k]).join('、')+'：'+pct(SET_CHANCE[i])+'，'+(i<4?'六':'八')+'套都有机会，适合本职业的更常见',
   '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
   '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
   '强化石：精英 '+pct(DROPS.elite.forge)+'，小首领 '+pct(DROPS.chief.forge)+'，尾王 '+pct(t.forge)+' 掉 '+t.amount+' 颗',

@@ -19,7 +19,14 @@ export const beasts={
  dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
  stag:['荆冠鹿王','stag',1.12,0,'boss'],curator:['无面馆长','curator',1.13,0,'boss'],
  warden:['守钟巨像','warden',1.15,0,'boss'],wyrm:['蚀日古龙','wyrm',1.03,0,'boss'],
- whale:['负钟巨鲸','whale',1.17,0,'boss']
+ whale:['负钟巨鲸','whale',1.17,0,'boss'],
+ // 坠星群岛, levels 21-30.
+ shell:['潮壳蟹','crab',.86,3.5,'rush'],spark:['陨火虫','wisp',1.12,2,'line'],
+ miner:['星矿工','soldier',1.06,3.7,'slash'],shard:['晶脊狼','hound',1.02,2.6,'leap'],
+ drowned:['溺钟人','scribe',1.12,3,'fan'],echoes:['昨日之影','soldier',1.08,3.6,'slash'],
+ lantern:['引灯蛾','moth',1.34,2.3,'heal'],skiff:['云鳐','ray',.72,3.3,'arc'],
+ crystal:['晶壳巨蟹','crab',1.5,9.5,'rush',true],dial:['铜晷守卫','warden',.66,11,'rush',true],
+ upstream:['逆流幼龙','wyrm',.5,9.5,'fan',true],verger:['守名人','scribe',1.4,10.5,'arc',true]
 }
 const auras=['#ffc37f','#9be0ff','#cb9dff','#f4785d']
 const red='#f26041',blue='#78d4fa',green='#80ebbb',amber='#ffb166'
@@ -51,6 +58,8 @@ export const fieldBoss={
  sand:{first:3.5,cd:10,calls:[[.5,['spike','drake']]]},
  toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3}
 }
+/** Who answers a field boss's call out on the islands (zone 40). */
+const isleHelp={hound:'miner',iron:'dial',spike:'crystal',drake:'skiff',acolyte:'echoes'}
 export class Encounters extends Combat {
  spawn(kind,spot,group,scale=1){
   const [name,model,size,hp,style,elite]=beasts[kind]
@@ -362,7 +371,7 @@ export class Encounters extends Combat {
    c.done=true
    this.announce(e.name+' 呼来了援手','','info')
    const from=this.mobs.length
-   this.addWave(e,c[1],e.group)
+   this.addWave(e,this.z.id===40?c[1].map(k=>isleHelp[k]):c[1],e.group)
    for(const m of this.mobs.slice(from))m.calledBy=e.id
   }
   if(def.rage&&!e.rage&&e.hp<e.mhp*def.rage){

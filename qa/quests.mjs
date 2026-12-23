@@ -5,7 +5,7 @@ import {strict as assert} from 'node:assert'
 import {Game,frameDt} from '../src/game.js'
 import {seedRng,step,dst} from '../src/core.js'
 import {live} from '../src/combat.js'
-import {level,required,tally,guide} from '../src/loot.js'
+import {level,required,levelNeed,tally,guide} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {TUNE} from '../src/tune.js'
 import {affixes} from '../src/encounters.js'
@@ -31,7 +31,7 @@ for(let lv=5;lv<=20;lv++)for(let day=0;day<60;day++){
 for(const bad of [null,1,{},{day:1,lv:5,list:[]},{day:20000,lv:5,list:[{k:'site',ref:'x',n:1,got:0},{k:'elite',n:1,got:0},{k:'duel',n:1,got:0}]}])assert.equal(readDaily(bad),null)
 for(const b of bounties){
  assert.ok(b.goal.k!=='site'||siteOf(b.goal.ref));assert.ok(b.goal.k!=='boss'||fieldBosses.some(v=>v.id===b.goal.ref))
- const need=required(b.lv+1)-required(b.lv)
+ const need=levelNeed(b.lv) // also at the cap, where no next level exists yet
  assert.ok(bountyPay(b).xp<need*.35,b.id+' does not skip the level')
 }
 for(let lv=8;lv<20;lv++)assert.ok(3*dailyPay(lv).xp<.7*(required(lv+1)-required(lv)),'a day of commissions is less than a level at '+lv)

@@ -1,29 +1,32 @@
 /** Things to do besides hunting: three daily commissions and a chain of
- * bounties from level 7 to 20. Both are made of the same small goals, and a
+ * bounties from level 7 up. Both are made of the same small goals, and a
  * goal is finished by deeds the scene reports (journey.js deed()).
- *   site     beat n foes round a named place of 钟鸣原野
+ *   site     beat n foes round a named place of 钟鸣原野 or 坠星群岛
  *   elite    beat n elites, wherever they are
  *   boss     beat one field boss
  *   dungeon  clear any dungeon
  *   duel     one match: spar, arena or coach
  *   forge    one upgrade at the smith */
-import {zones,packLevels} from './world.js'
+import {zones,packLevels,closed} from './world.js'
 import {killXp,level,guideStep} from './loot.js'
 import {SLOTS} from './gear.js'
+import {LEVEL_CAP} from './core.js'
 
-const field=zones[1]
-const lvOf=packLevels(field)
+// The large open fields. Place and pack ids are never shared between them.
+const fields=[zones[1],zones[40]],open=fields.filter(z=>!closed.has(z.region))
 /** How far past a place's own edge a foe's den still counts as "there". */
 export const NEAR=210
-export const siteOf=id=>field.sites.find(s=>s.id===id)
-export const atSite=(id,o)=>{const s=siteOf(id);return !!s&&Math.hypot(o.x-s.x,o.y-s.y)<=s.r+NEAR}
+const places=fields.flatMap(z=>z.sites.map(s=>({...s,zone:z.id})))
+export const siteOf=id=>places.find(s=>s.id===id)
+/** o is a spot, with its zone when it may be on another map. */
+export const atSite=(id,o)=>{const s=siteOf(id);return !!s&&(o.zone??s.zone)===s.zone&&Math.hypot(o.x-s.x,o.y-s.y)<=s.r+NEAR}
 /** Places with enough foes to hunt, and the level of the foes there. */
-export const huntSites=field.sites.map(s=>{
- const near=field.packs.filter(g=>!g.chief&&atSite(s.id,g))
- const lvs=near.map(g=>lvOf[g.id])
- return {id:s.id,name:s.name,lv:near.length?Math.round(lvs.reduce((a,b)=>a+b,0)/near.length):0,gap:Math.max(...lvs)-Math.min(...lvs),foes:near.reduce((n,g)=>n+g.enemies.length,0)}
-}).filter(s=>s.foes>=5&&s.gap<=4)
-export const fieldBosses=field.packs.filter(g=>g.chief?.skill).map(g=>({id:g.id,name:g.chief.name,lv:lvOf[g.id]}))
+export const huntSites=open.flatMap(z=>z.sites.map(s=>{
+ const near=z.packs.filter(g=>!g.chief&&atSite(s.id,g))
+ const lvs=near.map(g=>packLevels(z)[g.id])
+ return {id:s.id,zone:z.id,name:s.name,lv:near.length?Math.round(lvs.reduce((a,b)=>a+b,0)/near.length):0,gap:Math.max(...lvs)-Math.min(...lvs),foes:near.reduce((n,g)=>n+g.enemies.length,0)}
+})).filter(s=>s.foes>=5&&s.gap<=4)
+export const fieldBosses=fields.flatMap(z=>z.packs.filter(g=>g.chief?.skill).map(g=>({id:g.id,zone:z.id,name:g.chief.name,lv:packLevels(z)[g.id]})))
 
 export const DAILY_FROM=5,DAILY=3
 /** The day turns at midnight in Beijing, whatever clock the player uses. */
@@ -49,7 +52,7 @@ export const dailyChest=lv=>({xp:0,gold:60+10*lv,dust:5,stone:2,forge:1,rank:2})
 
 /** Bounties open one after another; each waits for its level. rank: quality
  * of the gear it always gives (2 blue, 3 purple), slot: which piece. */
-export const bounties=[
+const board=[
  {id:'b1',lv:7,title:'雪线上的脚印',goal:{k:'site',ref:'north',n:15},gear:[2,4],
   text:'木屋的猎人说，北坡的狼群这几天一直往南看，像是在等什么人下山。先把它们赶回林子里。'},
  {id:'b2',lv:8,title:'停转的风车',goal:{k:'site',ref:'windmill',n:12},
@@ -71,8 +74,28 @@ export const bounties=[
  {id:'b10',lv:17,title:'尖石林的抄写员',goal:{k:'site',ref:'spires',n:20},gear:[2,4],
   text:'尖石上刻满了名字，全是当年跟着军团开拔的人。抄写员每天擦掉一个，去拦住他们。'},
  {id:'b11',lv:19,title:'第十三响之后',goal:{k:'boss',ref:'warden',n:1},gear:[3,0],
-  text:'铜牌上写着：“第十三响之后，换我守。”钟楼守望者守得太久，已经不记得要等谁来换班了。'}
+  text:'铜牌上写着：“第十三响之后，换我守。”钟楼守望者守得太久，已经不记得要等谁来换班了。'},
+ {id:'b12',lv:21,title:'只进不出的脚印',goal:{k:'site',ref:'landing',n:20},gear:[2,4],
+  text:'沉星滩上全是脚印，每一行都朝着雾里走。守夜人想在滩上搭个营地，先把潮壳蟹赶开。'},
+ {id:'b13',lv:22,title:'掉下来的星',goal:{k:'site',ref:'stars',n:20},
+  text:'陨星落地以后还在发热，虫子绕着它转，像在守灵。清出一条路，让人看看星星里到底装着什么。'},
+ {id:'b14',lv:24,title:'潮水的主人',goal:{k:'boss',ref:'tidelord',n:1},gear:[3,2],
+  text:'鲸骨湾里住着一只大得不像话的蟹。云海退走那天它没来得及走，现在觉得整片海滩都欠它的。'},
+ {id:'b15',lv:25,title:'刻着名字的小钟',goal:{k:'site',ref:'pit',n:22},gear:[2,1],
+  text:'矿工挖出一口拇指大的钟，上面刻着他自己的名字。他没敢敲，可从那天起，矿坑里就没人下工了。'},
+ {id:'b16',lv:26,title:'监工不认日落',goal:{k:'boss',ref:'overseer',n:1},gear:[3,0],
+  text:'星矿监工说，天没黑就不算收工。这里的天已经很久没黑过了，得有人去替大家请个假。'},
+ {id:'b17',lv:27,title:'灯笼长街',goal:{k:'site',ref:'street',n:22},gear:[2,6],
+  text:'失钟镇外的灯笼每晚自己亮。影子从灯下走过，走的全是昨天的路。跟着它们走的人，没有一个回来吃早饭。'},
+ {id:'b18',lv:28,title:'停摆的旧晷',goal:{k:'boss',ref:'sundial',n:1},gear:[3,5],
+  text:'观星台上的铜晷早就停了，可它的影子还在转。守着它的东西把每个人都当成了走错的指针。'},
+ {id:'b19',lv:29,title:'第八块石头',goal:{k:'site',ref:'names',n:22},gear:[2,3],
+  text:'八块石头，七个名字。守名人不许任何人靠近被凿平的那一块，可它自己每晚都跪在那里。'},
+ {id:'b20',lv:30,title:'替我们敲一次门',goal:{k:'boss',ref:'porter',n:1},gear:[3,6],
+  text:'信上说，请替我们去敲一次门。门在钟楼脚下，门人还在。他问的第一句话是：“你们来了几个？”'}
 ]
+/** Only what the open levels can reach; the rest waits with its map. */
+export const bounties=board.filter(b=>b.lv<=LEVEL_CAP)
 export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,dust:3,stone:2,...b.goal.k==='boss'?{forge:1}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
 /** The first bounty not finished, whatever level it asks for. */
 export const bountyOf=p=>bounties.find(b=>!p.tasks.includes(b.id))||null

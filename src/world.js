@@ -1,10 +1,14 @@
 import { Grid } from './nav.js'
 import { areas, dungeons, LEVEL_CAP } from './core.js'
 import field from './maps/field.json' with { type: 'json' }
-export const routes={P0:[8],P1:[1],P2:[5,18,19],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
-export const levels={P0:1,P1:1,P2:11,S1:8,S2:15,M1:20,M2:20}
+import isles from './maps/isles.json' with { type: 'json' }
+export const routes={P0:[8],P1:[1],P2:[5,18,19],P3:[40],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
+export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,M1:20,M2:20}
 /** Level band of each hunting ground. Packs nearer the entrance are lower. */
-export const bands={1:[1,20],5:[11,20],18:[12,17],19:[16,20]}
+export const bands={1:[1,20],5:[11,20],18:[12,17],19:[16,20],40:[21,30]}
+/** Regions built for levels that are not open yet. Nobody can travel there
+ * unless the game was started for a look around (Game preview, ?isles). */
+export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP))
 export function packLevels(z){
  if(z.packLevels)return z.packLevels
  const b=bands[z.id],out={}
@@ -55,6 +59,12 @@ add(8,'云冠港','sun',[334,392],{
 add(1,'钟鸣原野','sun',field.spawn,{
  subtitle:'暮色停了整整三天。风里又传来第十三声钟鸣。',
  ...field
+})
+// The second large field (art 40), 21-30: islands left when the sea of clouds
+// drained away. Shapes and packs come from tools/mapedit/isles.py.
+add(40,'坠星群岛','sea',isles.spawn,{
+ subtitle:'云海退了潮，露出一串浮岛。滩上的脚印，全是走进去的。',
+ ...isles
 })
 add(5,'坠星海崖','sea',[299,483],{
  subtitle:'云海之下，有东西正背着一座钟楼游来。',
@@ -243,6 +253,9 @@ add(27,'日殿前厅','fire',[450,540],{
  points:[go(560,72,'黑日王座')],
  packs:[pack('gate',300,460,'acolyte','acolyte','drake'),pack('pyre',600,450,'drake','drake','moth'),pack('west',250,320,'acolyte','devour'),pack('east',650,330,'acolyte','drake','acolyte'),pack('wing',350,220,'sunwing','acolyte'),pack('altar',600,220,'drake','acolyte','moth'),pack('sun',450,400,'acolyte','acolyte','drake'),chief('priest',470,200,'黑日祭司',5,'siren','acolyte','drake')]
 })
+
+// The way over to the islands shows once they are open.
+if(!closed.has('P3'))zones[5].points.push(gate('isles','坠星群岛',736,107,40))
 
 /* Two more hunting grounds, reached through portals in the port (or the
  * map). Each opens at the bottom of its level band and has a road back. */

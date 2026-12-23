@@ -6,7 +6,7 @@ import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
-import {clamp,billing} from '../core.js'
+import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
 const pages={bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel'}
 export class UI extends Panels {
@@ -61,7 +61,7 @@ export class UI extends Panels {
   if(which==='party'){
    this.squad=this.squad||4;this.partyPick=0;this.moreLoot=false
    const r=zones[f.prep?.id||f.zone].region
-   if(['S1','S2','M1','M2'].includes(r))this.partyAt=r
+   if(dungeonIds.includes(r))this.partyAt=r
    else if(!this.partyAt)this.partyAt=level(p)>=20?'M1':level(p)>=15?'S2':'S1'
   }
  }
