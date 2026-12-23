@@ -59,7 +59,9 @@ try{
  await b.page.fill('#acct-pass','chime13');await b.page.click('#accept')
  await signedIn(b.page)
  assert.equal(await cred(b.page),key,'same credential after login')
- await b.press('Enter');await b.wait(700);await b.press('Enter')   // list → same character
+ await b.press('Enter')                     // list, with the notice board over it
+ await b.wait(1200)
+ await b.press('Enter');await b.wait(500);await b.press('Enter')   // read → same character
  // Still level 1 and new to this device, so the prologue shows here too.
  await b.page.click('.cinema .skip',{timeout:15000})
  await until(()=>b.frame?.me,'B enters the game',15000)

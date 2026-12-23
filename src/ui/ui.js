@@ -132,7 +132,7 @@ export class UI extends Panels {
    this.focusId=list[(j+1)%list.length]?.id||'';return true
   }
   if(code==='Enter'||code==='NumpadEnter'){
-   const id=this.focusId||(this.panel?'':home?'venture':pick?'enter':'')
+   const id=this.focusId||(this.panel==='news'?'newsOk':this.panel?'':home?'venture':pick?'enter':'')
    if(id)return this.invoke(this.areas.find(a=>a.id===id))
   }
   if(home&&code==='KeyJ'&&!this.panel){this.open('codex');return true}

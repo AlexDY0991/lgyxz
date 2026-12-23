@@ -54,7 +54,7 @@ try{
  await page.waitForFunction(()=>qaGame.ui.screen==='play',null,{timeout:45000})
  assert.deepEqual(await page.evaluate(()=>[qaGame.film,qaGame.watching,qaGame.bells.active]),['skipped',false,true])
  // Not again: not after a reload with the same character, still level 1.
- await page.reload();await tap('venture');await page.waitForFunction(()=>qaGame.ui.screen==='roster')
+ await page.reload();await tap('venture');await page.waitForFunction(()=>qaGame.ui.screen==='roster');await tap('newsOk')
  await tap('row0');await page.waitForFunction(()=>qaGame.ui.screen==='play',null,{timeout:45000});assert.equal(await page.locator('.cinema').count(),0)
  // On another phone, someone with a second character is no newcomer either.
  assert.deepEqual(await page.evaluate(()=>{const g=qaGame,key='longge.chimes.v3.prologue',was=localStorage.getItem(key),r=g.roster;localStorage.removeItem(key)
