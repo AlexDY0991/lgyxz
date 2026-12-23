@@ -45,7 +45,8 @@ try{
  await a.page.fill('#hero-name','铁拳龙哥');await a.press('Enter')
  await a.page.waitForFunction(()=>document.getElementById('veil').hidden)
  await snap(a,'acct-2b-roster')
- await a.press('Enter')                     // enter the world
+ await a.press('Enter')                     // enter the world: the prologue comes first
+ await a.page.click('.cinema .skip',{timeout:15000})
  await until(()=>a.frame?.me,'A enters the game',15000)
  const hero=a.frame.me.name
  await a.ctx.close()
@@ -59,6 +60,8 @@ try{
  await signedIn(b.page)
  assert.equal(await cred(b.page),key,'same credential after login')
  await b.press('Enter');await b.wait(700);await b.press('Enter')   // list → same character
+ // Still level 1 and new to this device, so the prologue shows here too.
+ await b.page.click('.cinema .skip',{timeout:15000})
  await until(()=>b.frame?.me,'B enters the game',15000)
  assert.equal(b.frame.me.name,hero);assert.equal(hero,'铁拳龙哥')
  assert.ok(!b.error,b.error)

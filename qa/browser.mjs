@@ -45,7 +45,10 @@ export async function enterOnline(c,account,role,hero=1){
  await press('Enter');await screen('roster')  // character list (page opened with ?qa)
  await press('Enter');await screen('choose')  // create
  await press(String(hero));await press('Enter')
- await page.fill('#hero-name',role);await press('Enter')
+ await page.fill('#hero-name',role)
+ // A new player's prologue has its own test, qa/film.mjs.
+ await page.evaluate(()=>{qaGame.shown=true})
+ await press('Enter')
  await page.waitForFunction(()=>document.getElementById('veil').hidden&&qaGame.ui.screen==='roster')
  await wait(300);await press('Enter')         // enter the world
 }

@@ -57,7 +57,7 @@ try{
  await page.waitForFunction(()=>qaGame.assets.get('hero13')?.naturalWidth>0)
  assert.deepEqual(portraits(),['/public/hero1.webp','/public/hero13.webp'])
  await tap('enter')
- await page.fill('#hero-name','银铃');await page.tap('#accept')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept')
  await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.inGame)
  await page.waitForTimeout(900)

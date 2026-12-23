@@ -59,7 +59,7 @@ export class Client extends Wire {
   await this.assets.start()
   this.ready=true;this.ui.present('home')
   if(globalThis.LONGGE_MOBILE){
-   globalThis.longgeAtTitle=()=>this.ui.screen==='home'&&!this.modal&&!this.ui.panel&&!this.online
+   globalThis.longgeAtTitle=()=>this.ui.screen==='home'&&!this.modal&&!this.ui.panel&&!this.online&&!this.watching
   }
   startup(100)
   $('loading').hidden=true
@@ -286,6 +286,8 @@ export class Client extends Wire {
   const loop=now=>{
    if(!this.drawing)return
    const u=this.ui
+   // A film covers everything: leave the phone's strength to it.
+   if(this.watching){this.lastTick=now;requestAnimationFrame(loop);return}
    if(now-this.lastTick<(u.inGame?6:u.screen==='loading'||u.paused||this.modal?25:17)){requestAnimationFrame(loop);return}
    const dt=Math.max(0,Math.min(.21,(now-(this.lastTick||now))/1000))
    this.lastTick=now;this.clock+=dt
@@ -321,7 +323,7 @@ export async function boot(){
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
  try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
- // ?film shows the prologue, a trial piece until it is adopted.
+ // ?film opens the prologue at once, for a look without a new account.
  if(/[?&]film\b/.test(location.search)){
   const [{screen},{prologue}]=await Promise.all([import('./cinema.js'),import('./films/prologue.js')])
   const loud=game.settings.sound;game.bells.enable(false)

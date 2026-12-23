@@ -118,10 +118,18 @@ const picture=src=>new Promise((yes,no)=>{const i=new Image();i.crossOrigin='ano
 
 /** A video that follows the film's clock: it runs on its own while in step and
  * is only moved when it has drifted. Always silent; the score carries sound. */
+const early=new Map()
+const download=key=>{
+ const from=globalThis.CHIME_FILES?.['video:'+key];if(!from)return Promise.resolve(null)
+ // On a slow line the painting plays instead of keeping the player waiting.
+ const stop=new AbortController(),late=setTimeout(()=>stop.abort(),15000)
+ return fetch(from,{signal:stop.signal}).then(r=>r.ok?r.blob():null).catch(()=>null).finally(()=>clearTimeout(late))
+}
+/** Starts fetching the videos of a reel that is about to be shown. */
+export const fetchAhead=reel=>{for(const {clip} of reel.shots)if(clip&&!early.has(clip))early.set(clip,download(clip))}
 const footage=async key=>{
- const from=globalThis.CHIME_FILES?.['video:'+key];if(!from)return null
  // Through a blob: Safari refuses plain addresses without byte ranges.
- const data=await fetch(from).then(r=>r.ok?r.blob():null).catch(()=>null);if(!data)return null
+ const data=await early.get(key)||await download(key);early.delete(key);if(!data)return null
  const src=URL.createObjectURL(data.type?data:new Blob([data],{type:'video/mp4'}))
  return new Promise(yes=>{
  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=src
@@ -157,15 +165,16 @@ export class Film{
  /** Downloads and uploads every painting before the first frame. */
  async load(progress){
   const all=[...new Set(this.reel.shots.flatMap(s=>(s.panels||[s]).map(p=>p.art).filter(Boolean)))];let done=0
+  const moving=this.reel.shots.filter(s=>s.clip),step=()=>progress?.(++done/(all.length+moving.length))
   const plate=this.reel.shots.find(s=>s.wall)?.wall;if(plate)this.wall=this.upload(await picture(link(plate)),true)
   await document.fonts?.load('600 40px LonggeSerif','第').catch(()=>{})
   // Moving shots are short videos; if one will not load, its painting plays.
   this.clips=new Map()
-  await Promise.all(this.reel.shots.filter(s=>s.clip).map(async s=>{const c=await (this.reel.frames||footage)(s.clip);if(c)this.clips.set(s.clip,c)}))
+  await Promise.all(moving.map(async s=>{const c=await (this.reel.frames||footage)(s.clip);if(c)this.clips.set(s.clip,c);step()}))
   if(this.closed)return this.dropClips()
   await Promise.all(all.map(async key=>{
    const [art,deep]=await Promise.all([picture(link(key)),picture(link('deep'+key))]);if(this.closed)return
-   this.tex.set(key,{art:this.upload(art,true),deep:this.upload(deep),ratio:art.width/art.height});progress?.(++done/all.length)
+   this.tex.set(key,{art:this.upload(art,true),deep:this.upload(deep),ratio:art.width/art.height});step()
   }))
  }
  upload(img,mips){

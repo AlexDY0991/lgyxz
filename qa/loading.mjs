@@ -23,7 +23,7 @@ try{
  await page.click('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
  await tap('venture');await tap('create');await tap('pick8');await tap('enter')
- await page.fill('#hero-name','试进度')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','试进度')
  await page.click('#accept');await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.screen==='play')
  let release

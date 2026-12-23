@@ -39,7 +39,7 @@ try{
  await page.fill('#acct-name','银铃号');await page.fill('#acct-pass','secret1');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
  await tap('venture');await tap('create');await tap('pick13');await tap('enter')
- await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone)
  const me=await page.evaluate(()=>({id:qaGame.frame.id,x:qaGame.frame.me.x,y:qaGame.frame.me.y}))
  // Stand the others beside the phone's hero.

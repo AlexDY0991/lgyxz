@@ -96,6 +96,8 @@ export class Door {
  }
  /** Pick a class on the choose screen, then name the character here. */
  nameHero(hero){
+  if(this.net&&!this.shown&&!this.vault.get('prologue')&&!this.roster?.length)
+   Promise.all([import('./film.js'),import('./films/prologue.js')]).then(([f,{prologue}])=>f.fetchAhead(prologue)).catch(()=>{})
   this.dialog('创建角色 · '+heroes[hero-1].name,'<p>创建后无法更改角色名与职业。</p>'+
    '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
     const name=cleanHeroName($('hero-name').value)
@@ -108,6 +110,24 @@ export class Door {
     this.showRoster(v.roster(),slot)
    },'创建角色')
  }
+ /** Only a new player: one character, still level 1, prologue never shown. */
+ fresh(row){return this.net&&!this.shown&&!this.vault.get('prologue')&&row.lv===1&&this.roster?.length===1}
+ /** Shows the prologue over the current screen. Call it straight from a tap,
+  * or the phone will not let it sound. */
+ async prologue(){
+  if(this.watching)return
+  this.watching=true;let ctx=null
+  const sound=this.settings.sound
+  if(sound)try{ctx=new AudioContext();ctx.resume().catch(()=>{})}catch{}
+  this.bells.enable(false)
+  try{
+   const [{screen},{prologue}]=await Promise.all([import('./cinema.js'),import('./films/prologue.js')])
+   this.film=await screen(prologue,{sound,ctx,auto:true})
+  }catch(e){console.warn('film',e);this.film='failed'}
+  // Shown is shown, skipped or not; a film that never loaded gets another go.
+  if(this.film!=='failed'){this.shown=true;this.vault.put('prologue',1)}
+  this.watching=false;this.bells.enable(this.settings.sound)
+ }
  removeHero(row){
   if(!row)return
   this.dialog('删除角色','<p>删除后「'+row.name+'」的等级、背包与装备都会消失，无法恢复。仓库里的东西会保留。</p><label>输入角色名确认<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false"></label>',()=>{
@@ -118,7 +138,9 @@ export class Door {
   },'永久删除')
  }
  play(row){
-  if(!row)return
+  if(!row||this.watching)return
+  // A first character's first steps open with the prologue, once.
+  if(this.fresh(row))return this.prologue().then(()=>this.ui.screen==='roster'?this.play(row):this.openRoster())
   if(this.net){this.wantedZone=null;this.ui.present('loading');this.lobbySend({op:'play',slot:row.slot});return}
   this.enter(row.slot)
  }

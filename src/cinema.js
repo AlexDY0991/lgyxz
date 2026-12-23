@@ -1,5 +1,7 @@
-/** Shows a film over the game: a tap to begin (phones need one for sound),
- * a skip button that never hides, and one clock, which is the sound's own. */
+/** Shows a film over the game: a skip button that never hides, and one clock,
+ * which is the sound's own. Phones only allow sound that a tap has unlocked:
+ * a caller that was itself tapped passes `ctx`, made in that tap, and the film
+ * starts by itself. Without one that runs, a button asks for the tap. */
 import {Film} from './film.js'
 import {studio} from './films/score.js'
 const CSS=`.cinema{position:fixed;inset:0;z-index:60;background:#000;color:#ead9b5;font-family:Cinzel,LonggeSerif,"Songti SC",serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -9,11 +11,11 @@ const CSS=`.cinema{position:fixed;inset:0;z-index:60;background:#000;color:#ead9
 .cinema.awake .skip{opacity:1}
 .cinema .begin{left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;min-height:58px;padding:0 34px 0 40px}
 .cinema p{position:absolute;left:0;right:0;top:calc(50% + 48px);text-align:center;margin:0;color:#a8977a;font-size:14px;letter-spacing:.12em}`
-export async function screen(reel,{sound=true}={}){
+export async function screen(reel,{sound=true,ctx=null,auto=false}={}){
  const box=document.createElement('section'),style=document.createElement('style');box.className='cinema awake';box.setAttribute('aria-label','过场动画 '+reel.title);style.textContent=CSS
  const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.appendChild(e);return e}
  box.appendChild(style);document.body.appendChild(box)
- let film,ctx,raf=0,over=false,done
+ let film,raf=0,over=false,done
  const ended=new Promise(r=>done=r)
  const hush=e=>e.stopPropagation()
  const finish=how=>{
@@ -33,11 +35,10 @@ export async function screen(reel,{sound=true}={}){
  }catch(e){console.warn('film',e);finish('failed');return ended}
  if(over)return ended
  note.textContent=sound?'序章 · '+reel.title:'序章 · '+reel.title+'（音乐与音效已关闭）'
- const begin=make('button','begin','播放')
- begin.onclick=async()=>{
-  begin.remove();note.textContent='';let base=0
+ const start=async()=>{
+  note.textContent='';let base=0
   try{
-   ctx=new AudioContext();await ctx.resume()
+   ctx||=new AudioContext();await ctx.resume()
    if(sound){
     const get=key=>key?fetch(globalThis.CHIME_FILES?.['audio:'+key]||'public/audio/'+key+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).catch(()=>null):null
     const [music,scene]=await Promise.all([get(reel.music),get(film.clips.size?reel.scene:'')])
@@ -60,5 +61,7 @@ export async function screen(reel,{sound=true}={}){
   }
   raf=requestAnimationFrame(loop)
  }
+ if(auto&&(!sound||ctx?.state==='running'))start()
+ else{const begin=make('button','begin','播放');begin.onclick=()=>{begin.remove();start()}}
  return ended
 }

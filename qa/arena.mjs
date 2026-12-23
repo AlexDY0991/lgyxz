@@ -39,7 +39,7 @@ try{
  await page.fill('#acct-name','银铃号');await page.fill('#acct-pass','secret1');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
  await tap('venture');await tap('create');await tap('pick13');await tap('enter')
- await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone)
  const say=fn=>page.waitForFunction(fn,null,{timeout:15000})
  for(const g of [b,c,d])g.send({op:'travel',zone:8})

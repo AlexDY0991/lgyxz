@@ -120,6 +120,10 @@ export class Atlas extends Base {
   this.iconButton('settings','gear','游戏设置',(this.safeL||0)+49,h-56,()=>this.open('settings'),this.app.mobile?70:40)
   this.iconButton('sound',settings.sound?'audio':'mute',settings.sound?'静音':'开启声音',(this.safeL||0)+(this.app.mobile?133:101),h-56,()=>this.app.sound(),this.app.mobile?70:40)
   if(!app.mobile)this.iconButton('full','full','切换全屏',154,h-45,()=>this.app.fullscreen(),38)
+  if(app.net){
+   const m=app.mobile,X=m?(this.safeL||0)+217:208,Y=m?h-56:h-45
+   this.iconButton('prologue','film','重看序章',X,Y,()=>app.prologue(),m?70:38)
+  }
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
   this.text('卷一   ·   不眠之城',w-47-(this.safeR||0),h-44,14,'#c8bea8','right',serif,500,3,320,true)
  }
