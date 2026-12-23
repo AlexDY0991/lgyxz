@@ -179,7 +179,7 @@ function handheldRanks(v){
  const T=y+650,mine=r?.mine?.[board.id]
  trim(g,b,T,pages>1?w-316:w,66,'#6d8f7c','#1a2a2499',5,1.2)
  v.text('我的排名',b+20,T+34,23,antique)
- v.text(mine?mine.rank<=TOP?'第 '+mine.rank+' 名':'前 '+TOP+' 名以外':party?'还没有通关':'下次刷新后上榜',b+136,T+34,25,mine?jade:dim,'left',ui,600)
+ v.text(mine?mine.rank<=TOP?'第 '+mine.rank+' 名':'前 '+TOP+' 名以外':party?'还没有通关':board.least?'还没有胜场':'下次刷新后上榜',b+136,T+34,25,mine?jade:dim,'left',ui,600)
  if(mine)v.text(board.id==='lv'?Math.floor(mine.v/1e9)+' 级':board.show({v:mine.v}),b+(pages>1?w-316:w)-18,T+34,25,ivory,'right',number,600)
  if(pages>1){
   v.button('rankPrev','‹',b+w-300,T,92,66,()=>v.rankPage--,false,false,v.rankPage>0)

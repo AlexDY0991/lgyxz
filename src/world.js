@@ -410,5 +410,5 @@ zones[30]={...zones[7],id:30,art:7,name:'黑日斗场',place:'竞技场',subtitl
 /** Three against three: the yard of the broken banners, wide enough for six,
  * with two old pillars to dodge behind. src/trio.js uses it. */
 zones[31]={...zones[30],id:31,art:19,mood:'sun',name:'断旗校场',subtitle:'三对三  ·  三局两胜  ·  属性平衡',water:[],dim:undefined,
- spawn:[430,300],floors:zones[19].floors,fire:zones[19].fire,pillars:[[430,206],[430,396]],holes:[[430,206,15,11],[430,396,15,11]]}
+ spawn:[430,300],floors:zones[19].floors,fire:zones[19].fire,pillars:[[430,206],[430,396]],holes:[[430,206,19,13],[430,396,19,13]]}
 export const explored=(z,d)=>{const ids=exploreIds(z);return {got:ids.filter(i=>d.seen?.includes(i)).length,all:ids.length}}

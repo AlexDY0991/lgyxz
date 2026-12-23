@@ -43,11 +43,12 @@ try{
    }
   }
  })
- // The 3D view, the prologue a new player is about to see, and the gem page,
- // which nobody has opened yet.
- const all=new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g));assert.equal(all.size,3)
+ // The 3D view, the prologue a new player is about to see, and the gem and
+ // arena pages, which nobody has opened yet.
+ const all=new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g));assert.equal(all.size,4)
  const gems=[...all].filter(f=>readFileSync('build/'+f,'utf8').includes('gemTurn'));assert.equal(gems.length,1)
- const named=new Set([...all].filter(f=>f!==gems[0]))
+ const arena=[...all].filter(f=>readFileSync('build/'+f,'utf8').includes('trioQueue'));assert.equal(arena.length,1);assert.notEqual(arena[0],gems[0])
+ const named=new Set([...all].filter(f=>f!==gems[0]&&f!==arena[0]))
  const parts=()=>c.requests.filter(u=>/\/part-[A-Z0-9]{8}\.js$/.test(u))
  assert.equal(parts().length,0)
  await enterOnline(c,'测延迟','试手',1)

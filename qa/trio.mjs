@@ -49,7 +49,7 @@ const fell=p=>{p.hp=1;p.scene.down(p)}
  run(w,3.2);assert.equal(d.phase,'fight')
  // A round: whoever falls stays down and cannot act or be helped up; the last one loses it.
  still(d);const [x,y,z]=d.sides[0]
- fell(x);assert.ok(x.dead&&!live(x));w.send(x,{op:'use'});w.send(x,{op:'use',id:y.id});w.send(y,{op:'use',id:x.id});run(w,3,()=>still(d));assert.ok(x.dead);assert.equal(d.phase,'fight')
+ fell(x);assert.ok(x.dead&&!live(x));w.send(x,{op:'use'});w.send(x,{op:'use',id:y.id});w.send(y,{op:'use',id:x.id});run(w,1,()=>{still(d);place(y,x.x+8,x.y)});assert.ok(!w.snapshot(y).interact,'no button to help somebody up');assert.ok(!/救援|复活|入口/.test(said(x)+said(y)));run(w,2,()=>still(d));assert.ok(x.dead);assert.equal(d.phase,'fight')
  fell(y);assert.equal(d.phase,'fight');fell(z);assert.equal(d.phase,'rest');assert.deepEqual(d.wins,[0,1])
  assert.deepEqual(w.snapshot(x).duel.wins,[0,1]);assert.equal(w.snapshot(x).duel.last,false);assert.equal(w.snapshot(a).duel.last,true)
  const hp=a.hp;a.scene.hit(z,a,1);assert.equal(a.hp,hp,'nothing lands between rounds')

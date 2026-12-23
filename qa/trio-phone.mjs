@@ -20,7 +20,27 @@ const helpers=page=>{
  return {has,spot,say:(fn,arg,ms=20000)=>page.waitForFunction(fn,arg,{timeout:ms}),
   shot:async name=>{if(dir){await page.waitForTimeout(250);await page.screenshot({path:path.join(dir,name+'.png')})}}}
 }
-try{
+/** On a computer, offline: a practice match against three hard bots. */
+async function desk(){
+ const ctx=await browser.newContext({viewport:{width:1280,height:760},deviceScaleFactor:dir?2:1}),page=await ctx.newPage(),{has,spot,say,shot}=helpers(page)
+ await page.addInitScript(()=>{globalThis.LONGGE_OFFLINE=true})
+ const tap=async id=>{await has(id);const [x,y]=await spot(id);await page.mouse.click(x,y);await page.waitForTimeout(200)}
+ await page.goto(host.url+'/?qa');await tap('venture');await tap('create');await tap('pick3');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept');await tap('row0').catch(()=>{})
+ await say(()=>qaGame.ui.inGame&&qaGame.engine.zone);await page.waitForTimeout(500)
+ await page.evaluate(()=>qaGame.ui.open('arena'));await has('trioBots1');await page.waitForTimeout(700);await shot('desk-page')
+ assert.equal(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='trioQueue'&&!a.off&&a.cb)),false,'no matching without a server')
+ await tap('trioBots1');await say(()=>qaGame.frame.duel?.phase==='fight'&&qaGame.engine.zone?.id===31&&!qaGame.loading,null,30000)
+ await page.waitForTimeout(2500);await shot('desk-fight')
+ // Offline the world runs with the picture, slowly on a machine without a
+ // graphics card: play on by game time. A round lasts 90 seconds at most.
+ const on=async(phases,sec)=>assert.ok(await page.evaluate(([phases,sec])=>{const w=qaGame.world,d=qaGame.actor.duel,end=d.scene.t+sec;while(!phases.includes(d.phase)&&d.scene.t<end)w.tick();return phases.includes(d.phase)},[phases,sec]),phases+' within '+sec+' s')
+ await on(['rest','over'],91);await page.waitForTimeout(400);await shot('desk-rest')
+ await on(['over'],200);await has('trioAgain');await page.waitForTimeout(900);await shot('desk-table')
+ await tap('trioAgain');await say(()=>qaGame.frame.duel?.round===1&&qaGame.frame.duel.phase!=='over')
+ await ctx.close()
+}
+async function phone(){
  const mate=await new Guest(host.url,4,'青禾').join(),lone=await new Guest(host.url,2,'远山').join()
  const ctx=await browser.newContext({viewport:{width:852,height:393},deviceScaleFactor:dir?2:1,isMobile:true,hasTouch:true})
  const page=await ctx.newPage(),{has,spot,say,shot}=helpers(page)
@@ -76,7 +96,9 @@ try{
  await say(()=>qaGame.frame.duel?.phase==='fight'&&qaGame.engine.zone?.id===31&&!qaGame.loading,null,30000);await page.waitForTimeout(400)
  await tap('yield');await shot('trio-leave');await tap('yes');await say(()=>!qaGame.frame.duel&&qaGame.frame.zone===1)
  await ctx.close()
-
+}
+try{
+ await Promise.all([phone(),desk()])
  assert.deepEqual(errors,[])
- console.log('Three against three on a phone PASS')
+ console.log('Three against three on a phone and a computer PASS')
 }finally{await browser.close();await host.close()}

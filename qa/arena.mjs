@@ -75,7 +75,7 @@ try{
  await tap('yield');await tap('yes');await say(()=>qaGame.ui.duelEnd?.win===false);await shot('duel-lose')
 
  // The arena page, waiting in the queue while playing, and a match.
- await page.waitForTimeout(400);await tap('touch-camp');await shot('duel-menu');await tap('arena');await page.waitForTimeout(200);await shot('arena-page')
+ await page.waitForTimeout(400);await tap('touch-camp');await shot('duel-menu');await tap('arena');await tap('arenaTab0');await has('arenaQueue');await page.waitForTimeout(200);await shot('arena-page')
  await tap('arenaQueue');await say(()=>qaGame.frame.queue>=1);await shot('arena-wait');await tap('close').catch(()=>page.evaluate(()=>qaGame.ui.close()))
  await page.evaluate(()=>qaGame.ui.close());await has('arenaWait')
  b.send({op:'duel',act:'queue'})

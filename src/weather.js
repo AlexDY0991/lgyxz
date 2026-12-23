@@ -674,7 +674,7 @@ export class Details {
    if(u.gone||u.pet)continue
    const me=u.id===this.me.id,show=this.hover===u.id||this.me.lock===u.id
    if(u.dead){
-    if(u.player&&!me)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
+    if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
    const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,jar:36,whale:56})[u.model]||29
@@ -732,7 +732,7 @@ export class Details {
    g.restore()
    }
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
   }
  }
 }
