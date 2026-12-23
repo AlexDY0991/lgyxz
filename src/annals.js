@@ -28,9 +28,9 @@ export const annals=[
  {id:6,title:'刻着名字的小钟',by:'石翁',npc:'reforge',zone:8,later,ready:p=>level(p)>=22||p.seen.includes('site:pit'),
   line:'贴着耳朵听。里面有人在笑，那是他丢掉的昨天。',gist:'被借走的时间没有丢，锁在刻着名字的小钟里。',
   where:'22 级以后，回云冠港找洗炼师石翁。'},
- {id:7,title:'重来的那一晚',by:'失钟镇',zone:40,later:()=>true,
+ {id:7,title:'重来的那一晚',by:'失钟镇',zone:43,later,
   line:'镇上的人第二次见到你，说了和第一次一模一样的话。',gist:'借来的时辰用完，就把同一晚从头再过一遍。',
-  where:'走进失钟镇，陪镇上的人过一晚。'},
+  where:'26 级以后，去失钟镇打败无名更夫。'},
  {id:8,title:'撕掉的第八页',by:'',later:()=>true,line:'',gist:'',where:'这一页被人撕走了，还没有人见过它。'}
 ]
 export const page=n=>annals[n-1]

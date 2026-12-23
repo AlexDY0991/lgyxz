@@ -212,7 +212,9 @@ export class HUD extends Atlas {
    }
   }
   g.restore()
-  if(f.elapsed)this.text(timer(f.elapsed)+(f.training?'   演练':''),x,y+r+20,13.2,pale,'center',number,500,.8,165,true)
+  // On a phone the place name comes first, the clock below it.
+  const pad=this.app.pad
+  if(f.elapsed)this.text(timer(f.elapsed)+(f.training?'   演练':''),x,y+r+(pad?55:20),pad?19:13.2,pale,'center',number,500,.8,165,true)
  }
  bossBar(f,b){
   const w=this.W,g=this.g

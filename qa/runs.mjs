@@ -2,7 +2,7 @@
 import { Game,frameDt } from '../src/game.js'
 import { createProfile,level,guideStep,better,MAX_UP,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
 import { mainStat } from '../src/gear.js'
-import { playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
+import { LEVEL_CAP,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
 import { strict as assert } from 'node:assert'
@@ -174,7 +174,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
 if(process.argv[1]?.endsWith('/runs.mjs')){
  const [area='S1',name='1',count='1']=process.argv.slice(2)
  const output=[]
- for(const a of area==='all'?['S1','S2','M1','M2','story']:[area]){
+ for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
    let n=a.startsWith('M')?Math.max(3,Number(count)):1
    let r=play(h,a,n,process.argv.includes('--bots'))

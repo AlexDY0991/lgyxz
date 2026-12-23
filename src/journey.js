@@ -18,14 +18,17 @@ const completed=(p,i)=>!!(p.data.quest&(1<<i))
 const flag=(p,s)=>p.data.tasks.includes(s)
 const copy=p=>({...p,...at(p)})
 const seconds=t=>Math.ceil(Math.max(0,t))+' 秒'
-const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃'}
-const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE']}
+const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃',41:'门上落着锁 · 先把三户人家的门敲一遍',42:'书办还拦在厅里'}
+const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE'],41:['doorSmith','doorCloth','doorHome','again'],42:['ledger','clerk']}
+// What people behind the doors of 失钟镇 say. It is the same evening every time.
+const behind={doorSmith:'铁匠：“炉子别灭，明早还要交一口钟。”',doorCloth:'布店老板娘：“今晚潮气大，布先收了，明天再来。”',doorHome:'潮生娘：“潮生跟她爹出海了，天黑就回。”'}
 // What a dungeon floor asks, said once on arrival.
 const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的路就会打开',21:'沿兽径一路清过去，打倒惊角鹿首，前往兽王巢',22:'清空回廊，打倒典狱书灵，再登上覆页阶梯',23:'清空阅览室，打倒溺页咏者，前往藏书中庭',
  24:'清空前庭，打倒锈锚监工，前往淹没的引水桥',25:'清空熔间，打倒熔钟匠，进入逆潮大殿',26:'穿过龙冢，打倒骨翼守墓者，进入龙骨裂隙',27:'清空前厅，打倒黑日祭司，登上王座阶梯',
  9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
- 12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙'}
+ 12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙',
+ 41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫'}
 const placeText=z=>zones[z]?.name
 export class Journey extends Encounters {
  constructor(world,z,run=null){
@@ -36,7 +39,7 @@ export class Journey extends Encounters {
   this.init=world.alloc();this.choices=0;this.bossActive=false;this.advice='';this.clear=false;this.emptyAt=0
   this.sequence=0;this.contributors=new Set();this.groupNotices=[]
   this.reviveAt=0;this.looters=new Set();this.holds=[];this.spawnTime=this.t
-  for(const g of z.packs)this.spawnPack(g)
+  for(const g of z.packs)if(!g.held)this.spawnPack(g)
  }
  point(key){
   if(typeof key==='number')return this.players.find(p=>p.id===key&&p.dead)
@@ -66,7 +69,7 @@ export class Journey extends Encounters {
   if(this.run?.training&&p.practiceRun!==this.run.id){
    p.practiceRun=this.run.id;p.practicePotions=MAX_POTIONS
   }
-  p.loan=null
+  p.loan=null;p.trail=[]
   Object.assign(p,this.grid.nearest(which.x,which.y))
   rest(p,this.t,!keepCD)
   p.a=this.z.id===8?-.12:2.49
@@ -342,6 +345,7 @@ export class Journey extends Encounters {
     })
    }
   }
+  if(z.id===42&&e.chief)this.completion('clerk')
   if(z.dungeon){
    // Dungeon trash pays no experience or coin, but can drop gear and stones.
    const nearby=this.players.filter(q=>!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))
@@ -477,6 +481,7 @@ export class Journey extends Encounters {
      bonusGroups.add(key)
      for(const rank of [1,2])this.gearDrop(p,boss,crew,rank,result.prize.lv)
     }
+    if(this.z.region==='S3'&&learnPage(p.data,annals[6]))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
     for(const key of ['stone','forgeStone'])this.world.distribution.material(this,boss,p,key,result[key])
     this.updateLevel(p,before);(p.deeds??=[]).push({k:'dungeon'})
     this.world.paid?.(p,run,result)
@@ -697,6 +702,8 @@ export class Journey extends Encounters {
     b.kind==='task'&&(!this.z.dungeon?flag(p,b.id):this.flags[b.id])
    const clear=b.kind==='exit'?this.ready():b.kind!=='boss'||!this.mobs.some(v=>live(v)&&['foyer','curtain','lair'].includes(v.group))
    let marked=b.mark>this.t,cold=false,name=b.name
+   // The last door is asked a second time.
+   if(this.z.id===41&&b.id==='doorHome'&&demands[41].slice(0,3).every(k=>this.flags[k])&&!this.flags.again){spent=false;marked=true}
    if(this.z.id===10&&b.id.startsWith('mirror')){
     // Blue asks for a look, gold is the answer, dark is done with.
     const real=this.truth&&b.id===this.correct
@@ -719,14 +726,28 @@ export class Journey extends Encounters {
   }
  }
  ready(){
-  if(this.pendingWaves>0)return false
+  if(this.pendingWaves>0&&this.z.id!==41)return false
   if(this.z.sweep)return !this.mobs.some(v=>live(v)&&!v.dummy)
   return demands[this.z.id]?.every(k=>!!this.flags[k])||false
  }
  mechanism(p,b){
   const id=b.id,z=this.z.id,t=this.t
+  if(z===41)return this.knock(p,b)
   if(this.flags[id]===true)return this.note(p,'已经完成')
-  if(z===9){
+  if(z===42){
+   if(this.mobs.some(live)||this.pendingWaves>0)return this.note(p,'先清空大厅里的影子')
+   this.completion(id)
+   this.announce('最后一行墨迹还没干 · 写的是你的名字','','learn')
+   this.after(2.2,()=>{
+    const from=this.mobs.length
+    this.spawnPack(this.z.packs.find(g=>g.id==='clerk'))
+    for(const v of this.mobs.slice(from)){
+     v.aggro=p.id;this.fx('smoke',v,{c:'#b48cff',r:24})
+     if(v.chief)Object.assign(v,{sig:'past',sigAt:this.t+2.5,calls:[],base:v.mhp,crowd:1})
+    }
+    this.announce('昨日的书办合上了名册')
+   })
+  }else if(z===9){
    if(id==='root'){
     if(this.groupAlive('guard'))return this.note(p,'让覆根领主撞树根，或击倒它')
     this.openRoot();return
@@ -815,6 +836,29 @@ export class Journey extends Encounters {
     this.fracture(p,e,4);this.fx('nova',b,{r:25,c:SKY,flash:.33})
    }
   }
+ }
+ /** 失钟镇: three doors, then the thirteenth stroke, and the last door once
+  * more. What is said the second time is what was said the first time. */
+ knock(p,b){
+  const id=b.id,doors=Object.keys(behind),again=doors.every(k=>this.flags[k]),guard={doorSmith:'smith',doorCloth:'cloth',doorHome:'home'}[id]
+  if(this.ready())return this.note(p,'整条街又安静了 · 去镇公所')
+  if(again&&id!=='doorHome')return this.note(p,'回潮生家，再敲一次门')
+  if(!again&&this.flags[id])return this.note(p,'已经敲过了 · 换一家')
+  if(this.groupAlive(guard)||this.groupAlive(guard+'+'))return this.note(p,'先打倒门口的影子')
+  this.channel(p,'敲门',.9,()=>{
+   if(again){
+    this.announce(behind.doorHome,'','learn')
+    this.after(2.6,()=>{this.announce('一个字都没变 · 这条街在重复同一晚');this.completion('again')})
+    return
+   }
+   if(this.flags[id])return
+   this.completion(id);this.announce(behind[id],'','learn')
+   if(!doors.every(k=>this.flags[k]))return
+   this.after(2.6,()=>{
+    this.fx('nova',this.point('doorHome'),{c:'#b48cff',r:60,flash:.4,shake:1})
+    this.announce('钟响了第十三下 · 回潮生家再敲一次门','','title')
+   })
+  })
  }
  /** The three silver mirrors: walking up to one is enough to look into it. A
   * false one goes dark and lets a servant out; the true one stays golden. */
@@ -966,6 +1010,20 @@ export class Journey extends Encounters {
     if(chief&&left.length<=4)return g('击败 '+chief.name,'它比普通精英硬得多，留着翻滚躲它的重击',chief)
     return g('清理本层  还剩 '+left.length+' 只',chief?'清完小怪再对付 '+chief.name:'全部打倒后出口开启',closest(left,p,Infinity)||null)
    }
+   if(z===41){
+    const doors=['doorSmith','doorCloth','doorHome'],n=doors.filter(k=>this.flags[k]).length
+    if(n===3)return g('再敲一次潮生家的门','钟响了第十三下  ·  再敲一次，听听她怎么说','doorHome')
+    const next=doors.filter(k=>!this.flags[k]).sort((a,b)=>dst(p,this.point(a))-dst(p,this.point(b)))[0],guard=next.slice(4).toLowerCase()
+    return g('敲响'+this.point(next).name+'  '+n+' / 3',this.groupAlive(guard)||this.groupAlive(guard+'+')?'先打倒门口的影子，再靠近按 F':'走到门口按 F',next)
+   }
+   if(z===42){
+    const left=this.mobs.filter(live),clerk=left.find(v=>v.chief)
+    if(clerk)return g('击败 '+clerk.name,'紫色脚印是你刚走过的路，别走回头路',clerk)
+    if(left.length)return g('清空大厅  还剩 '+left.length+' 只','清完就能翻开长桌上的点名册',closest(left,p,Infinity))
+    if(this.pendingWaves>0)return g('增援即将赶到','最后一批影子马上到',null)
+    if(this.flags.ledger)return g('名册合上了','有人从大厅中央站了起来',null)
+    return g('翻开点名册','走到左边长桌旁按 F','ledger')
+   }
    const order={9:['knotL','root','knotR'],10:['folioW','folioE','mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}[z]
    let next=order.find(k=>!this.flags[k])
    if(!next){const v=closest(this.mobs.filter(live),p,Infinity);return g('击退增援','增援还在赶来，全部打倒后出口开启',v||null)}
@@ -977,7 +1035,7 @@ export class Journey extends Encounters {
     return g('走近银镜照一照  '+(3-rest.length)+' / 3',(p.extra?'按 2 用墨水直接照亮真镜  ·  ':'')+'蓝光的还没照过，发金光的就是真镜',closest(rest,p,Infinity).id)
    }
    if(next==='root'&&this.groupAlive('guard'))return target('guard','破开树根'+tally,'引领主冲锋撞树根，或直接击败它')
-   const verb={knotL:'解开',knotR:'解开',folioW:'取回',folioE:'取回',soundW:'敲响',soundE:'敲响',seat:'唤醒',gear:'启动',sunW:'收集',sunE:'收集',altarW:'点燃',altarN:'点燃',altarE:'点燃'}[next]||''
+   const verb={knotL:'解开',knotR:'解开',folioW:'取回',folioE:'取回',soundW:'敲响',soundE:'敲响',seat:'唤醒',gear:'启动',sunW:'收集',sunE:'收集',ledger:'翻开',altarW:'点燃',altarN:'点燃',altarE:'点燃'}[next]||''
    const name=next==='root'?'破除树根封印':verb+this.point(next).name
    return g(name+tally,
     this.sync?.end>this.t?'两人分头，同时按下两座日坛  ·  '+seconds(this.sync.end-this.t):
@@ -1165,6 +1223,8 @@ export class Journey extends Encounters {
    if(!q.bot&&(this.world.frame+q.id)%15===0){this.checkGuide(q);this.checkQuests(q)}
    if(this.z.sites&&!q.bot&&!q.dead&&(this.world.frame+q.id)%10===0)this.explore(q)
    this.tickPlayer(q,dt)
+   // Where everyone walked the last three seconds, for 昨日之影.
+   if((this.z.id===42||this.z.id===43)&&(this.world.frame+q.id)%4===0)q.trail=[...q.trail||[],at(q)].slice(-20)
   }
   for(let pet of this.pets)this.tickPet(pet,dt)
   this.pets=this.pets.filter(live)
@@ -1199,5 +1259,5 @@ const huntingGround=(lv,here)=>{
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }
-const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙'})[id]
+const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫'})[id]
 

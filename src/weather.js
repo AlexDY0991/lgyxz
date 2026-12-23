@@ -89,6 +89,17 @@ export class Details {
   this.view=view
   const g=this.f,w=this.W,h=this.H,sc=this.scale,t=this.time
   g.clearRect(0,0,w,h)
+  // A painted lantern that has gone out: shade over the lamp and its pool of light.
+  if(this.zone?.bulbs)for(const b of frame.points||[]){
+   const p=this.zone.bulbs[b.id]
+   if(!p||b.lit!==false)continue
+   for(const [X,Y,r,flat,d] of [[p[0],p[1],p[2]*1.5,1,.93],[p[3],p[4],78,S,.72]]){
+    const [x,y]=this.screen({x:X,y:Y}),R=r*sc
+    g.save();g.translate(x,y);g.scale(1,flat)
+    const q=g.createRadialGradient(0,0,R*.3,0,0,R);q.addColorStop(0,shade('#04070f',d));q.addColorStop(1,shade('#04070f',0))
+    g.fillStyle=q;g.fillRect(-R,-R,2*R,2*R);g.restore()
+   }
+  }
   for(const b of frame.points||[]){
    const [x,y]=this.screen(b)
    if(x<-150||y<-200||x>w+150||y>h+200||b.spent&&!b.marked)continue
@@ -245,6 +256,11 @@ export class Details {
    for(let i of [-1,1]){g.translate(i*r*.38,0);arc(g,r*.234,shade(c,.96),2.51);g.translate(-i*r*.38,0)}
   }
   if(inner)arc(g,inner,shade(MINT,.86),1.67)
+  // 昨日之影: a pair of footprints, pointing the way the hero walked.
+  if(h.step){
+   g.rotate(-h.a);g.fillStyle=shade('#e6d6ff',.5+.45*f)
+   for(const i of [-1,1]){g.beginPath();g.ellipse(i*r*.22,i*r*.2,r*.13,r*.27,0,0,tau);g.fill()}
+  }
   g.restore()
  }
  field(z,g,t){
@@ -608,7 +624,7 @@ export class Details {
     if(u.player&&!me)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,whale:56})[u.model]||29
+   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,whale:56})[u.model]||29
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)

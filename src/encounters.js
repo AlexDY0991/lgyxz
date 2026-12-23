@@ -19,7 +19,7 @@ export const beasts={
  dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
  stag:['荆冠鹿王','stag',1.12,0,'boss'],curator:['无面馆长','curator',1.13,0,'boss'],
  warden:['守钟巨像','warden',1.15,0,'boss'],wyrm:['蚀日古龙','wyrm',1.03,0,'boss'],
- whale:['负钟巨鲸','whale',1.17,0,'boss'],
+ whale:['负钟巨鲸','whale',1.17,0,'boss'],watch:['无名更夫','watch',1.12,0,'boss'],
  // 坠星群岛, levels 21-30.
  shell:['潮壳蟹','crab',.86,3.5,'rush'],spark:['陨火虫','wisp',1.12,2,'line'],
  miner:['星矿工','soldier',1.06,3.7,'slash'],shard:['晶脊狼','hound',1.02,2.6,'leap'],
@@ -48,7 +48,7 @@ export const affixes={
  hoard:{name:'携宝',c:'#ffd96a',hp:8,hint:'见人就跑，追上它有好东西'}
 }
 const traits=['rage','ward','split','swift','burst','leech']
-const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale'}
+const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch'}
 
 /** Field bosses: a signature skill on its own clock, help called at health
  * thresholds, and (钟楼守望者) a faster clock once badly hurt. */
@@ -56,6 +56,7 @@ export const fieldBoss={
  saw:{first:3,cd:9,calls:[[.5,['hound','hound']]]},
  echo:{first:4,cd:11,calls:[[.45,['iron']]]},
  sand:{first:3.5,cd:10,calls:[[.5,['spike','drake']]]},
+ past:{first:2.5,cd:8,calls:[]},
  toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3}
 }
 /** Who answers a field boss's call out on the islands (zone 40). */
@@ -381,6 +382,7 @@ export class Encounters extends Combat {
   if(t<e.sigAt||t<e.attackAt-.2||dst(e,target)>170||!this.grid.clear(e,target))return false
   e.sigAt=t+def.cd*(e.rage?.65:1)
   e.a=dir(e,target)
+  if(e.sig==='past'){this.yesterday(e,.13);return true}
   const near=this.players.filter(p=>live(p)&&dst(p,e)<190)
   if(e.sig==='saw'){
    // 旋锯横扫: a wide sweep round the foreman; step out of the circle.
@@ -448,8 +450,10 @@ export class Encounters extends Combat {
   if(id===4){
    for(const s of this.points)if(s.kind==='mechanism'&&s.until&&s.until<t){s.until=0;s.lit=true;this.fx('heal',s,{c:green,r:20})}
   }
+  // A broken-off 五更天 lights its lanterns again.
+  if(id===43)this.light(this.points.filter(p=>p.kind==='mechanism'&&!p.lit))
   if(t<e.attackAt){
-   if((id===4||id===6||id===7)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
+   if((id===4||id===6||id===7||id===43)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
    else e.speed=0
    return
   }
@@ -468,6 +472,11 @@ export class Encounters extends Combat {
    if(e.hp/e.mhp<.35&&(!e.eclipse||index===2)){this.sunfall(e);return}
    if(index===0){this.soak(e);return}
    if(index===2){this.burn(e);return}
+  }
+  if(id===43){
+   if(e.hp/e.mhp<.35&&(!e.fifth||index===2)){this.fifthWatch(e,target);return}
+   if(index===0){this.yesterday(e,.2);return}
+   if(index===2){this.gong(e);return}
   }
   if(id===5&&index%2===0){this.whaleSong(e);return}
   if(index===1){
@@ -633,6 +642,71 @@ export class Encounters extends Combat {
    this.fracture(null,e,4)
   },2.12)
  }
+ /** 昨日之影: a shadow walks the last steps of every hero again, and each
+  * footprint strikes in the order it was made. Do not go back the way you
+  * came. Half way down the watchman's shadow stays and fights. */
+ yesterday(e,power){
+  const lead=1.25,gap=.15,hit=new Set(),steps=[]
+  for(const p of this.players)if(live(p)){
+   const path=[]
+   for(const q of [...p.trail||[],at(p)])if(!path.length||dst(path.at(-1),q)>=19)path.push(at(q))
+   path.slice(-9).forEach((q,i,all)=>steps.push([i,disk(q,17,{step:true,a:dir(all[Math.max(0,i-1)],all[i]||q)})]))
+  }
+  const long=lead+gap*Math.max(0,...steps.map(s=>s[0]))
+  this.advice='昨日之影走你刚走过的路 · 往没去过的地方走'
+  this.wind(e,lead,'昨日之影',false,[],()=>{},e.boss?1.5+long-lead:1.2)
+  if(!e.cast)return
+  for(const [i,s] of steps){
+   const h={id:this.id(),source:0,start:this.t,end:this.t+lead+gap*i,c:'#b48cff',...s}
+   this.threats.push(h)
+   this.after(lead+gap*i,()=>{
+    if(e.stagger>this.t)return
+    this.fx('burst',h,{c:h.c,r:h.r,flash:.1,shake:.12})
+    for(const p of this.players)if(live(p)&&!hit.has(p.id)&&expose(p,h)){hit.add(p.id);this.hurt(p,e,power,{slow:1})}
+   },e)
+  }
+  if(e.boss&&e.hp<e.mhp*.6&&!this.mobs.some(v=>v.group==='adds'&&live(v)))
+   this.after(long,()=>this.addWave(steps.at(-1)[1],['echoes']),e)
+ }
+ /** 敲更: the beat runs outward ring by ring, and below half health back in
+  * again. Stand where it has just passed. The first stroke can be broken. */
+ gong(e){
+  const rings=[[50,0],[100,50],[152,100]],turns=e.hp<e.mhp*.5?[0,1,2,1,0]:[0,1,2]
+  this.advice='锣声一圈圈往外走 · 等它过去，再站进刚响过的地方'
+  const beat=k=>this.wind(e,k?.74:1.5,k?'敲更 · 第 '+(k+1)+' 声':'敲更 · 可打断',!k,[rings[turns[k]][1]?ring(e,...rings[turns[k]]):disk(e,rings[0][0])],h=>{
+   this.harmful(e,h,.19,{slow:.6})
+   if(k+1<turns.length)beat(k+1)
+  },k+1<turns.length?.05:1.7)
+  beat(0)
+ }
+ /** 五更天: the five lanterns go out one by one. Only the last one still
+  * burning keeps the dark off. The far ones go first, so a hero who keeps to
+  * the nearest light ends up beside the last one with time to walk under it. */
+ fifthWatch(e,target){
+  e.fifth=true
+  const lamps=this.points.filter(p=>p.kind==='mechanism')
+  for(const p of lamps){p.lit=true;p.mark=0}
+  const reach=lamps.map((_,i)=>i).filter(i=>dst(lamps[i],target)<300)
+  const last=reach.length?reach[Math.floor(this.rng()*reach.length)]:lamps.indexOf(closest(lamps,target))
+  const order=lamps.map((_,i)=>i).filter(i=>i!==last).sort((a,b)=>dst(lamps[b],lamps[last])-dst(lamps[a],lamps[last]))
+  const spots=lamps.map(p=>({...at(p),r:40})),from=1.3,gap=.95,grace=3.6,long=from+gap*(order.length-1)+grace
+  this.advice='灯会一盏盏灭 · 跑到最后还亮着的那盏灯下'
+  this.wind(e,long,'五更天 · 灯要灭了',false,[disk(e,229,{shape:'all',safeList:spots.slice(),c:'#8f9cff'})],()=>{
+   for(const q of this.players)if(live(q)&&!inside(q,spots[last],spots[last].r))this.hurt(q,e,.62,{dot:true})
+   this.fx('nova',e,{r:157,c:'#8f9cff',shake:1.7,flash:.7})
+   this.light(lamps)
+   this.fracture(null,e,4)
+   this.advice='天亮了一瞬 · 趁他停手集中攻击'
+  },2.1)
+  const cast=e.cast
+  order.forEach((i,k)=>this.after(from+gap*k,()=>{
+   if(!cast||e.cast!==cast)return
+   lamps[i].lit=false;this.fx('smoke',lamps[i],{r:24,c:'#8f9cff'})
+   cast.refs[0].safeList=cast.refs[0].safeList.filter(s=>s!==spots[i])
+   if(k===order.length-1){lamps[last].mark=this.t+grace;this.advice='就剩这一盏 · 快到'+lamps[last].name+'下面'}
+  },e))
+ }
+ light(lamps){for(const p of lamps){p.lit=true;p.mark=0}}
  whaleSong(e){
   const choir=this.points.filter(p=>p.id.startsWith('wave'))
   const spot=choir[e.round++%2]

@@ -14,7 +14,7 @@ import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,l
 import {heroes,skills,learned,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
 import {remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
-import {zones,nav,regions,routes,levels,bands,closed,explored} from '../world.js'
+import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
 const regionalList=app=>Object.keys(routes).filter(k=>app.scout||!closed.has(k))
@@ -23,7 +23,8 @@ const captions=[
  '近身时先把树脂留给自己。红线锁定后，带鹿王撞上树柱。',
  '辨认真身，站进发亮的倒影。三面银镜走近照一照，发金光的是真镜。',
  '让潮线穿过自己的金钟。队友分别引开潮线，待实线出现时侧闪。',
- '双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。'
+ '双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。',
+ '别走回头路，锣声响过再往里站。灯一盏盏灭的时候，跑到最后亮着的那盏下面。'
 ]
 export class Panels extends RankBoard(Sheets) {
  regionPlate(zone,x,y,w,h){
@@ -98,23 +99,23 @@ export class Panels extends RankBoard(Sheets) {
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
   const goal=f.objective
   const gateLv=n.minLevel??levels[n.region],open=level(p)>=gateLv
-  const shown=regionalList(this.app),pitch=Math.min(55,(552-3*42)/shown.length)
+  const shown=regionalList(this.app),pitch=Math.min(55,(shown.length>8?536-3*50:552-3*42)/shown.length),gap=shown.length>8?50:42,tall=Math.min(50,pitch-1)
   for(const [i,k] of shown.entries()){
    const band='PSM'.indexOf(k[0]),offset=shown.filter((q,j)=>j<i&&q[0]===k[0]).length
-   const pivot=y+107+42*band+pitch*(i-offset)
+   const pivot=y+107+gap*band+pitch*(i-offset)
    if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–7 人','独行','2–7 人'][band])
    const l=pivot+31+pitch*offset,a=regions[k],lock=level(p)<levels[k]
-   const on=this.action('region'+k,a.name,ax-5,l,180,51,()=>{
+   const on=this.action('region'+k,a.name,ax-5,l,180,tall+1,()=>{
     this.mapAt=z.region===k?f.zone:routes[k][0]
    })
    const chosen=n.region===k
-   if(chosen||on)this.rect(ax-7,l,179,50,horiz(g,ax-3,172,chosen?'#9d6b384c':'#69553740','#60504109'))
-   if(chosen)this.rect(ax-6,l,2,50,gold)
-   this.text(a.name,ax+10,l+24,17.9,chosen?gold:lock?dim:ivory,'left',serif,600,1.1,112)
-   if(lock)mark(g,'lock',ax+126,l+24,12,dim)
-   if(z.region===k)lozenge(g,ax+123,l+24,4.7,jade)
-   this.text(levels[k],ax+161,l+24,14.5,chosen?gold:dim,'right',number)
-   if(goal.zone!==f.zone&&zones[goal.zone]?.region===k)star(g,ax+122,l+25,7,gold)
+   if(chosen||on)this.rect(ax-7,l,179,tall,horiz(g,ax-3,172,chosen?'#9d6b384c':'#69553740','#60504109'))
+   if(chosen)this.rect(ax-6,l,2,tall,gold)
+   this.text(a.name,ax+10,l+tall/2-1,17.9,chosen?gold:lock?dim:ivory,'left',serif,600,1.1,112)
+   if(lock)mark(g,'lock',ax+126,l+tall/2-1,12,dim)
+   if(z.region===k)lozenge(g,ax+123,l+tall/2-1,4.7,jade)
+   this.text(levels[k],ax+161,l+tall/2-1,14.5,chosen?gold:dim,'right',number)
+   if(goal.zone!==f.zone&&zones[goal.zone]?.region===k)star(g,ax+122,l+tall/2,7,gold)
   }
   this.text('◆ 所在地     数字为准入等级',ax,y+648,12.9,dim)
   this.tabRow(ids.map(i=>zones[i].name),n.index,bx,y+96,mid,j=>this.mapAt=ids[j],'route')
@@ -224,7 +225,8 @@ export class Panels extends RankBoard(Sheets) {
   // Dungeon picker: all of them, with what drops.
   const ids=dungeonIds,region=group?zones[group.id].region:ids.includes(this.partyAt)?this.partyAt:'S1'
   const idx=ids.indexOf(region),d=dungeons[idx],zid=routes[region][0],z=zones[zid],raid=isRaid(idx),need=levels[region]
-  this.tabRow(dungeons.map(v=>v.name),idx,b,y+99,l,j=>{if(group)this.notice('请先结束已有召集');else this.partyAt=ids[j]},'dun')
+  const open=openDungeons(this.app.scout)
+  this.tabRow(open.map(i=>dungeons[i].name),open.indexOf(idx),b,y+99,l,j=>{if(group)this.notice('请先结束已有召集');else this.partyAt=ids[open[j]]},'dun')
   this.image('map'+code(routes[region].at(-1)),b,y+150,l,150,'cover',.5,.41)
   this.rect(b,y+150,l,150,vert(this.g,y+150,150,'#17161900','#0c0c1166','#08080bec'))
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
@@ -403,8 +405,9 @@ export class Panels extends RankBoard(Sheets) {
    this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'每个角色的等级、装备和招式各自独立，仓库在账号内共享。',a,y+598,15.8,gold,'left',ui,400,.25,703)
    if(f)this.button('trace','追踪目标',x+w-219,y+575,179,46,()=>{this.close();this.app.track()},true)
   }else if(t===3){
-   this.tabRow(dungeons.map(d=>d.name),this.entry,a,y+155,w-74,i=>this.entry=i,'boss',31)
-   let i=this.entry,r=dungeons[i],z=routes[r.id].at(-1)
+   const open=openDungeons(this.app.scout)
+   this.tabRow(open.map(i=>dungeons[i].name),this.entry,a,y+155,w-74,i=>this.entry=i,'boss',31)
+   let i=open[this.entry]??0,r=dungeons[i],z=routes[r.id].at(-1)
    this.image('map'+code(z),a,y+214,399,277)
    trim(g,a,y+214,399,277,faint)
    this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)

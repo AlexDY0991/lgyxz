@@ -801,7 +801,7 @@ function creatureDetails(h,neck,hips,body,rise,s,mat,isHart,drake,accent){
  }
 }
 function engraving(root,hips,body,head,type,shade,glow){
- const titan=type==='warden',mage=type==='curator',crab=type==='crab'
+ const titan=type==='warden',watch=type==='watch',mage=type==='curator',crab=type==='crab'
  if(crab){
   for(let s of [-1,1]){
    for(let j=0;j<6;j++){
@@ -833,8 +833,8 @@ function engraving(root,hips,body,head,type,shade,glow){
    latheShell(hand,steel,[[-.054,.197,.20],[-.19,.236,.23],[-.331,.201,.197]],'metal',9,.02,.031)
   }
  }else{
-  const hem=mage?.67:.49
-  latheShell(hips,mage?0x35273b:0x2e2528,[[.091,.165,.147],[-.122,.244,.179,-.015],[-hem,.327,.264,-.067]],'cloth',24,.092,.068)
+  const hem=mage||watch?.67:.49
+  latheShell(hips,mage?0x35273b:watch?0x24303f:0x2e2528,[[.091,.165,.147],[-.122,.244,.179,-.015],[-hem,.327,.264,-.067]],'cloth',24,.092,.068)
   for(let i=0;i<8;i++){
    const a=i*PI/4
    const x=Math.cos(a),z=Math.sin(a)
@@ -847,6 +847,7 @@ function engraving(root,hips,body,head,type,shade,glow){
     const v=.12-j*.06
     latheShell(b,j%2?shade:0x464246,[[v,.08,.118],[v-.054,.145,.178],[v-.107,.165,.212]],'metal',9,.13,.021)
    }
+   if(watch)continue
    tip(head,darkgold,[.086*s,.168,.128],[.154*s,.202,.116],[.198*s,.407,-.104],.033)
    curve(head,gilt,[[0,.294,.096],[s*.121,.157,.13],[s*.104,.053,.164],[0,-.054,.198]],.013)
    for(let i=0;i<3;i++)tip(body,shade,[.16*s,.207,.06],[.203*s,.181,.087],[.306*s,.435-i*.037,.057-i*.074],.082)
@@ -916,9 +917,9 @@ function makeBrute(type){
  return freezeParts(root)
 }
 function makeFoe(type){
- const titan=type==='warden',mage=['curator','scribe','wisp'].includes(type),beetle=type==='crab'
- const dark=titan?0x494138:mage?0x32283b:beetle?0x5f2822:0x333338
- const a=titan?0x68eaff:mage?0xc590ff:beetle?0xffae47:0xfb7843
+ const titan=type==='warden',watch=type==='watch',mage=watch||['curator','scribe','wisp'].includes(type),beetle=type==='crab'
+ const dark=watch?0x2c3849:titan?0x494138:mage?0x32283b:beetle?0x5f2822:0x333338
+ const a=titan?0x68eaff:watch?0xffb45e:mage?0xc590ff:beetle?0xffae47:0xfb7843
  const root=bone(null,'base'),hips=bone(root,'hips',0,titan?.71:.76,0),body=bone(hips,'chest',0,.147,0)
  const head=bone(body,'neck',0,.457,.051)
  if(beetle){
@@ -937,7 +938,7 @@ function makeFoe(type){
   return freezeParts(root)
  }
  pipe(body,dark,titan?.45:.267,.16,.579,[0,.191,0],[1,1,.77],z,mage?'cloth':'metal')
- if(mage)pipe(hips,0x352941,.164,.361,.642,[0,-.205,0],[1,1,.88],z,'cloth')
+ if(mage)pipe(hips,watch?0x212b3a:0x352941,.164,.361,.642,[0,-.205,0],[1,1,.88],z,'cloth')
  for(let j=0;j<4;j++)ring(body,gilt,[0,j*.114-.025,0],.2+j*(titan?.071:.025),.022,[half,0,0],[1,.82,1])
  if(titan){
   pipe(head,0x514236,.177,.27,.379,[0,.22,-.01])
@@ -946,7 +947,9 @@ function makeFoe(type){
   for(let i=0;i<10;i++){let t=i*PI/5;link(head,gilt,[.25*Math.cos(t),.05,.25*Math.sin(t)],[.162*Math.cos(t),.387,.162*Math.sin(t)],.019,.013)}
  }else{
   oval(head,dark,[0,.103,0],[.152,.186,.164],z,mage?'cloth':'metal')
-  tip(head,dark,[0,.126,0],[0,.27,-.036],[0,.33,-.148],.126,mage?'cloth':'metal')
+  // The watchman hides under a wide straw hat.
+  if(watch){latheShell(head,0x7a6138,[[.40,.012],[.345,.10],[.255,.27],[.185,.43],[.165,.425]],'cloth',22,.02);ring(head,0x3a2c1a,[0,.262,0],.262,.012,[half,0,0])}
+  else tip(head,dark,[0,.126,0],[0,.27,-.036],[0,.33,-.148],.126,mage?'cloth':'metal')
   oval(head,0x12111a,[0,.067,.123],[.113,.135,.076])
   for(let s of [-1,1])oval(head,a,[s*.05,.093,.192],[.037,.011,.013],z,'glow')
  }
@@ -962,10 +965,17 @@ function makeFoe(type){
   oval(hand,dark,[0,-.07,.041],titan?[.202,.21,.209]:[.073,.081,.074],z,'metal')
   if(titan)for(let j=0;j<4;j++)oval(hand,dark,[s*.109,-.177,.149-j*.092],[.102,.128,.067])
   if(!titan&&s===1){
-   link(hand,darkgold,[0,-.632,0],[0,.552,0],.021,.025)
+   link(hand,watch?0x4a3522:darkgold,[0,-.632,0],[0,.552,0],.021,.025)
+   if(watch){
+    // A lantern on a pole in one hand, a brass gong in the other.
+    link(hand,0x4a3522,[0,.552,0],[0,.60,.24],.018,.014)
+    oval(hand,a,[0,.40,.24],[.12,.15,.12],z,'glow')
+    for(const h of [.27,.53])ring(hand,gilt,[0,h,.24],.075,.02,[half,0,0])
+   }else{
    lozenge(hand,a,[0,.626,0],[.071,.137,.071],z,'glow')
-   ring(hand,gilt,[0,.62,0],.128,.014)
+   ring(hand,gilt,[0,.62,0],.128,.014)}
   }
+  if(watch&&s<0){pipe(hand,0xb08a3e,.20,.20,.035,[0,-.17,.09],[1,1,1],[half,0,0],'metal',18);oval(hand,0xd9b25c,[0,-.17,.12],[.06,.06,.03],z,'metal')}
   const leg=bone(hips,'thigh'+k,s*.111,0,0),calf=bone(leg,'calf'+k,0,-.355,0)
   if(!titan){
    pipe(leg,dark,.101,.082,.333,[0,-.163,0],[1,1,1],z,'leather')
@@ -975,7 +985,7 @@ function makeFoe(type){
  }
  if(titan){
   pipe(hips,dark,.264,.02,.394,[0,-.224,0]);lozenge(hips,a,[0,-.441,0],[.08,.168,.08],z,'glow')
- }else if(mage){
+ }else if(mage&&!watch){
   ring(body,gilt,[0,.636,-.125],.378,.013)
   for(let i=0;i<9;i++)lozenge(body,a,[Math.cos(i*.698)*.382,.636+Math.sin(i*.698)*.382,-.125],[.018,.049,.012],[0,0,i*.698],'glow')
  }
@@ -983,7 +993,7 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,wisp:1.01,scribe:1.05,soldier:1.12}
+const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark

@@ -2,13 +2,17 @@ import { Grid } from './nav.js'
 import { areas, dungeons, LEVEL_CAP } from './core.js'
 import field from './maps/field.json' with { type: 'json' }
 import isles from './maps/isles.json' with { type: 'json' }
-export const routes={P0:[8],P1:[1],P2:[5,18,19],P3:[40],S1:[20,9,21,4],S2:[22,10,23,6],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
-export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,M1:20,M2:20}
+export const routes={P0:[8],P1:[1],P2:[5,18,19],P3:[40],S1:[20,9,21,4],S2:[22,10,23,6],S3:[41,42,43],M1:[24,11,13,25,3],M2:[26,12,14,27,7]}
+export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,S3:26,M1:20,M2:20}
 /** Level band of each hunting ground. Packs nearer the entrance are lower. */
 export const bands={1:[1,20],5:[11,20],18:[12,17],19:[16,20],40:[21,30]}
 /** Regions built for levels that are not open yet. Nobody can travel there
  * unless the game was started for a look around (Game preview, ?isles). */
 export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP))
+/** Dungeons to list, as their places in `dungeons`: solo ones first. Those of
+ * a level that is not open yet stay out, unless scouting (?isles). */
+export const openDungeons=scout=>dungeons.map((d,i)=>i).filter(i=>scout||!closed.has(dungeons[i].id))
+ .sort((a,b)=>(dungeons[a].id[0]==='M')-(dungeons[b].id[0]==='M')||a-b)
 export function packLevels(z){
  if(z.packLevels)return z.packLevels
  const b=bands[z.id],out={}
@@ -252,6 +256,39 @@ add(27,'日殿前厅','fire',[450,540],{
  holes:[[690,255,12]],
  points:[go(560,72,'黑日王座')],
  packs:[pack('gate',300,460,'acolyte','acolyte','drake'),pack('pyre',600,450,'drake','drake','moth'),pack('west',250,320,'acolyte','devour'),pack('east',650,330,'acolyte','drake','acolyte'),pack('wing',350,220,'sunwing','acolyte'),pack('altar',600,220,'drake','acolyte','moth'),pack('sun',450,400,'acolyte','acolyte','drake'),chief('priest',470,200,'黑日祭司',5,'siren','acolyte','drake')]
+})
+
+/* 失钟镇, a solo run of level 26. The same evening over and over: three doors
+ * to knock on, the register in the town hall, and the watchman upstairs. */
+add(41,'沉水长街','sea',[128,540],{
+ subtitle:'家家亮着灯，锅里正冒热气。这顿晚饭，他们吃了很多年。',
+ floors:[[14,596,34,556,100,512,190,470,218,438,262,402,284,372,322,350,350,330,352,306,322,282,297,262,293,218,308,214,350,238,395,262,425,278,470,282,503,266,532,246,556,220,582,200,600,182,612,150,640,118,668,96,700,78,706,56,764,52,772,84,744,112,724,140,690,170,664,200,640,226,618,250,600,270,592,300,602,325,632,352,668,368,700,392,750,425,800,458,832,482,818,496,762,482,700,456,650,432,622,414,602,386,580,370,545,374,512,390,484,398,452,384,436,402,420,424,396,440,372,464,342,480,318,500,312,520,290,524,270,530,252,560,246,596],
+  [128,166,190,152,202,122,232,122,286,152,290,176,262,184,238,186,206,200,140,184]],
+ ways:[[17,282,172,300,226]],
+ holes:[[467,338,44,30]],
+ fire:[[168,146,20,.5],[320,248,9,.2],[388,194,9,.2],[526,322,9,.2],[603,292,9,.2],[692,350,12,.25],[764,410,9,.2],[309,506,9,.2]],
+ points:[pt('doorSmith','铁匠铺的门',196,168),pt('doorCloth','布店的门',589,198),pt('doorHome','潮生家的门',668,382),box(806,478),
+  lore('townwell','广场上的井',430,372,'井水里映着一轮月亮。\n\n井沿上有人用指甲划道，划一晚，记一道。划到后来，整圈石头都划满了。'),
+  go(740,72,'推开镇公所的门')],
+ packs:[pack('low',210,520,'echoes','drowned','echoes'),pack('smith',240,160,'drowned','lantern','echoes'),pack('lane',338,262,'echoes','lantern','drowned'),pack('well',400,390,'drowned','echoes','lantern'),pack('cloth',610,214,'verger','echoes'),pack('home',640,378,'drowned','echoes','drowned'),pack('gate',690,120,'echoes','echoes','lantern')]
+})
+add(42,'镇公所','sea',[450,436],{
+ subtitle:'长桌上摆满了饭菜。墙边挂着外套，外套的主人一个也不在。',
+ floors:[[258,176,300,168,322,160,392,162,404,150,404,92,498,92,498,150,510,162,600,158,650,168,690,192,734,226,742,268,688,298,680,330,694,430,714,456,788,460,796,474,748,500,690,520,566,520,560,498,540,466,505,456,395,456,362,466,352,492,312,500,308,520,206,520,150,470,112,438,122,400,136,342,170,326,186,310,190,258,206,246,246,216]],
+ fire:[[84,256,14,.35],[166,92,10,.25],[240,130,9,.25],[312,136,9,.25],[453,30,10,.3],[321,490,10,.3],[394,496,10,.3],[500,496,10,.3],[658,146,9,.25],[770,500,10,.3],[745,325,12,.25]],
+ points:[pt('ledger','点名册',244,232),lore('supper','没动过的晚饭',676,392,'菜还是热的，筷子一双没动。\n\n每个位子前面都压着一张纸条，写的是同一句话：“等大家到齐了再吃。”'),go(450,104,'登上更楼')],
+ packs:[pack('hall',450,330,'echoes','drowned','lantern'),pack('desk',300,240,'verger','echoes'),pack('coats',640,226,'echoes','echoes','drowned'),pack('table',622,420,'drowned','lantern','drowned'),pack('tide',240,430,'drowned','echoes','lantern'),
+  {...chief('clerk',450,262,'昨日的书办',4.6,'verger','echoes','echoes'),held:true}]
+})
+add(43,'更楼','sea',[716,528],{
+ subtitle:'五盏灯，一面锣。他把这一晚，敲了很多很多遍。',
+ floors:[[164,300,182,260,216,226,262,196,312,177,362,165,408,160,412,178,520,178,524,160,576,166,632,181,682,206,716,236,740,272,744,312,728,346,700,374,668,396,700,432,744,480,790,540,800,560,716,592,690,592,650,540,610,488,576,440,556,446,520,458,466,464,400,458,350,447,300,430,250,408,206,380,172,346]],
+ holes:[[440,474,9,7]],
+ covers:[[426,478,456,478,436,480,435,424,421,420,408,408,402,388,404,368,412,354,402,345,418,340,418,316,434,312,442,338,462,342,456,360,461,384,456,404,450,416,450,480]],
+ fire:[[174,250,20,.35],[318,104,14,.3],[592,114,14,.3],[726,246,20,.35],[430,386,20,.35]],
+ bulbs:{lamp1:[176,248,34,196,306],lamp2:[318,104,24,324,190],lamp3:[592,112,24,590,190],lamp4:[727,246,34,690,320],lamp5:[430,386,36,430,424]},
+ points:[boss(450,316),role('lamp1','西灯',200,302),role('lamp2','西北灯',326,196),role('lamp3','东北灯',590,196),role('lamp4','东灯',690,316),role('lamp5','南灯',392,418)],
+ center:[450,248],packs:[pack('foyer',590,370,'echoes','echoes','lantern')]
 })
 
 // The way over to the islands shows once they are open.

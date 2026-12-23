@@ -3,7 +3,7 @@ import {heroes,skills,learned,code,dungeons,dungeonIds,isRaid} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
-import {routes,levels,zones} from '../world.js'
+import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
@@ -184,7 +184,8 @@ export function partyPage(v,captions){
  }
  const ids=dungeonIds,reg=group?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
  const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),ok=level(p)>=need,ready=group?.ready.includes(f.id)
- dungeons.forEach((u,j)=>v.button('dun'+j,u.name,r+j*(w+8)/ids.length,y+102,(w+8)/ids.length-8,66,()=>{v.partyAt=ids[j];v.moreLoot=false},false,i===j,!group))
+ const open=openDungeons(v.app.scout),each=(w+8)/open.length
+ open.forEach((q,j)=>v.button('dun'+j,dungeons[q].name,r+j*each,y+102,each-8,66,()=>{v.partyAt=ids[q];v.moreLoot=false},false,i===q,!group))
  v.image('map'+code(routes[reg].at(-1)),r,y+184,w,222,'cover',.5,.41)
  v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
