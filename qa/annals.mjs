@@ -4,7 +4,7 @@ import {existsSync} from 'node:fs'
 import {Game} from '../src/game.js'
 import {createProfile,required} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
-import {zones} from '../src/world.js'
+import {zones,closed} from '../src/world.js'
 import {NPCS} from '../src/npcs.js'
 import {annals,known,pages,waiting,spot,tale} from '../src/annals.js'
 
@@ -42,7 +42,7 @@ const talk=(w,p,zone,id)=>{
  p.data.wins[3]=1;assert.equal(talk(w,p,8,'reforge')[0].page,4)
  // Pages of the closed islands are not told yet.
  p.data.xp=required(20);assert.equal(talk(w,p,8,'reforge')[0].kind,'open')
- assert.equal(pages(p.data),3);assert(waiting(annals[4]))
+ assert.equal(pages(p.data),3);assert.equal(!!waiting(annals[4]),closed.has('P3'))
  const saved=readProfile(JSON.parse(JSON.stringify(p.data)))
  assert.equal(pages(saved),3)
 }

@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {Records} from '../src/records.js'
 import {Accounts} from '../src/accounts.js'
-import {createProfile,level,required,pointsLeft} from '../src/loot.js'
+import {createProfile,level,required,pointsLeft,MAX_LEVEL} from '../src/loot.js'
 
 const dir=mkdtempSync(join(tmpdir(),'longge-level-'))
 const file=join(dir,'campaign.sqlite'),backups=join(dir,'backups')
@@ -24,7 +24,7 @@ try{
  const others=()=>rows().filter(r=>r.name!=='骑士')
  const before=rows(),untouched=others()
  rec.close()
- for(const args of [['乙号','骑士','20'],['甲号','骑士','21'],['甲号','骑士','5']])assert.notEqual(run(...args).status,0)
+ for(const args of [['乙号','骑士','20'],['甲号','骑士',String(MAX_LEVEL+1)],['甲号','骑士','5']])assert.notEqual(run(...args).status,0)
  assert.equal(readdirSync(backups).length,0)
  const ok=run('甲号','骑士','20')
  assert.equal(ok.status,0,ok.stderr)

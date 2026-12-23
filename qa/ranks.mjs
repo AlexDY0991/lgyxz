@@ -10,6 +10,7 @@ import {Guest,until} from './rooms.mjs'
 import {Records,digest} from '../src/records.js'
 import {createProfile,addItem,cap,required,slots} from '../src/loot.js'
 import {createSecret} from '../src/saves.js'
+import {openDungeons} from '../src/world.js'
 import {makeItem,gearScore,scoreOf,SETS} from '../src/gear.js'
 import {build,BOARDS,TOP,entry} from '../src/ranks.js'
 import {seedRng} from '../src/core.js'
@@ -40,7 +41,7 @@ const older=build([{...fake('丁',20,1,1),best:{S1:200,M1:100}}],[{dungeon:0,sec
 assert.deepEqual(older.boards.d0.map(r=>[r.v,r.at]),[[200,0]],'an earlier personal best counts on solo boards')
 assert.equal(older.boards.d2.length,0,'but not on team boards, where the team is unknown')
 assert.equal(build([{...fake('丁',20,1,1),best:{S1:250}}],[{dungeon:0,seconds:250,team:team('丁'),at:9}]).boards.d0[0].at,9,'a tie shows the dated clear')
-assert.equal(BOARDS.length,17)
+assert.equal(BOARDS.length,13+openDungeons().length,'one more for every open dungeon');assert(openDungeons().length>=4)
 const many=build(Array.from({length:70},(_,i)=>fake('人'+i,1+i%20,i,i)),[])
 assert.equal(many.boards.score.length,TOP,'top 50 only');assert.equal(many.index.score.get('人0').rank,70,'rank kept past 50')
 

@@ -10,7 +10,7 @@ import {finder,fits,fitsText,TIERS,KINDS,ARMOR,SETS,POWERS,SLOTS,setsFor,kindOf,
 import {createProfile,addItem,gearAction,settle,price,stats} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {setHero} from '../src/combat.js'
-import {heroes,playable,seedRng} from '../src/core.js'
+import {heroes,playable,seedRng,LEVEL_CAP} from '../src/core.js'
 import {geared} from './runs.mjs'
 
 // Every level, build and type has a name of its own.
@@ -123,15 +123,15 @@ assert.deepEqual(Object.entries(seen).filter(([,n])=>!n).map(([k])=>k),[],'effec
 const dir=mkdtempSync(path.join(tmpdir(),'longge-cap-'))
 try{
  cpSync('src',path.join(dir,'src'),{recursive:true});writeFileSync(path.join(dir,'package.json'),'{"type":"module"}')
- const core=path.join(dir,'src/core.js'),text=readFileSync(core,'utf8');assert.ok(text.includes('LEVEL_CAP=20'))
+ const core=path.join(dir,'src/core.js'),text=readFileSync(core,'utf8');assert.match(text,/LEVEL_CAP=\d+/)
  for(const cap of [60]){
-  writeFileSync(core,text.replace('LEVEL_CAP=20','LEVEL_CAP='+cap))
+  writeFileSync(core,text.replace(/LEVEL_CAP=\d+/,'LEVEL_CAP='+cap))
   const at=f=>import(pathToFileURL(path.join(dir,'src',f)).href),[L,S,G,W,C]=await Promise.all(['loot.js','saves.js','gear.js','game.js','combat.js'].map(at))
   assert.equal(L.MAX_LEVEL,cap)
   // Today's best save opens unchanged and keeps climbing.
   const top=createProfile(1,true);top.trial=false;top.name='老玩家'
-  const back=S.readProfile(structuredClone(top));assert.equal(L.level(back),20);assert.deepEqual(back.bag,top.bag)
-  assert.equal(L.stats(back).power,stats(top).power);L.grant(back,L.levelNeed(20));assert.equal(L.level(back),21)
+  const back=S.readProfile(structuredClone(top));assert.equal(L.level(back),LEVEL_CAP);assert.deepEqual(back.bag,top.bag)
+  assert.equal(L.stats(back).power,stats(top).power);L.grant(back,L.levelNeed(LEVEL_CAP));assert.equal(L.level(back),LEVEL_CAP+1)
   for(const h of playable){
    const e=L.createProfile(h,true);e.trial=false;e.name='新王';e.pts=[0,0,0,0]
    assert.equal(L.level(e),cap);assert.deepEqual(S.readProfile(structuredClone(e)).bag,e.bag)

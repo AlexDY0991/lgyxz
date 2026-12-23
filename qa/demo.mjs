@@ -3,6 +3,7 @@ import {strict as assert} from 'node:assert'
 import {pathToFileURL} from 'node:url'
 import {resolve} from 'node:path'
 import {Playbill,reels,decks} from '../src/playbill.js'
+import {masteryOpen} from '../src/core.js'
 for(const key of reels){
  const d=new Playbill(key),events=[]
  while(d.time<d.duration)events.push(...d.advance(1/30).events)
@@ -16,8 +17,10 @@ try{
  await test('reel',1750)
  await press('Space')
  await press('ArrowRight')
+ if(masteryOpen){assert.ok(page.url().endsWith('H01X'));await press('ArrowRight')}
  assert.ok(page.url().endsWith('H02P'))
  await press('8');await press('ArrowLeft')
+ if(masteryOpen){assert.ok(page.url().endsWith('H09X'));await press('ArrowLeft')}
  await test('reel2',710)
  assert.ok(page.url().endsWith('H09R'))
  await press('x')

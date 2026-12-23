@@ -128,7 +128,7 @@ function handheldRanks(v){
  if(r?.at)v.text(hhmm(r.at)+' 更新',x+W0-84,y+41,21,dim,'right')
  const pick=id=>{v.rankTab=id;v.rankPage=0}
  tabs(v,'rankGroup',GROUPS,GROUPS.indexOf(board.group),a,y+88,L,i=>pick(BOARDS.find(q=>q.group===GROUPS[i]).id),58)
- const list=BOARDS.filter(q=>q.group===board.group),two=list.length>6,cw=two?(L-10)/2:L,ch=two?80:86
+ const list=BOARDS.filter(q=>q.group===board.group),two=list.length>6,cw=two?(L-10)/2:L,ch=two?80:Math.min(86,Math.floor(552/list.length)-10)
  list.forEach((q,i)=>{
   const X=a+(two?i%2*(cw+10):0),Y=y+162+(two?i>>1:i)*(ch+10),on=q===board,mine=r?.mine?.[q.id]
   v.action('rank-'+q.id,q.label,X,Y,cw,ch,()=>pick(q.id))

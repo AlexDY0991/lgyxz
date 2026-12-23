@@ -290,7 +290,7 @@ add(43,'更楼','sea',[716,528],{
  fire:[[174,250,20,.35],[318,104,14,.3],[592,114,14,.3],[726,246,20,.35],[430,386,20,.35]],
  bulbs:{lamp1:[176,248,34,196,306],lamp2:[318,104,24,324,190],lamp3:[592,112,24,590,190],lamp4:[727,246,34,690,320],lamp5:[430,386,36,430,424]},
  points:[boss(450,316),role('lamp1','西灯',200,302),role('lamp2','西北灯',326,196),role('lamp3','东北灯',590,196),role('lamp4','东灯',690,316),role('lamp5','南灯',392,418)],
- center:[450,248],packs:[pack('foyer',590,370,'echoes','echoes','lantern')]
+ flasks:2,center:[450,248],packs:[pack('foyer',590,370,'echoes','echoes','lantern')]
 })
 
 /* 第八座钟楼, the raid of level 30: the forecourt under a stopped pendulum,

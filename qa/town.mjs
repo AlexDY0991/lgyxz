@@ -80,6 +80,13 @@ const cost=(w,p,sec,move)=>{
  for(let i=0;i<sec/frameDt;i++){move?.(i*frameDt);w.tick();lost+=Math.max(0,hp-p.hp);hp=p.hp=p.mhp}
  return lost/p.mhp
 }
+{// Medicine at the top of the stairs: two at least on arrival and after a fall.
+ const [w,p,g]=world(43);assert(p.data.potions>=2)
+ p.data.potions=0;g.wipe('全队倒下');for(let i=0;i<4/frameDt;i++)w.tick()
+ assert.equal(g.reviveAt,0);assert.equal(p.data.potions,2)
+ p.data.potions=3;g.restock(p);assert.equal(p.data.potions,3,'never takes any away')
+ const [,q]=world(42);q.data.potions=0;q.scene.restock(q);assert.equal(q.data.potions,0)
+}
 {// Yesterday's shadow: one strike at most, none for who leaves the old path.
  for(const [back,want] of [[true,true],[false,false]]){
   const [w,p,g,e]=fight();p.trail=[];for(let i=0;i<14;i++)p.trail.push({x:360+i*10,y:320})

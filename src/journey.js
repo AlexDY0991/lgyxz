@@ -100,6 +100,7 @@ export class Journey extends Encounters {
    p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
   }
+  this.restock(p)
   if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
  }
  leave(p){
@@ -544,9 +545,17 @@ export class Journey extends Encounters {
   for(const p of this.players){
    const [x,y]=this.z.spawn
    rest(p,this.t,true);p.usedRevive=false
-   Object.assign(p,{x,y})
+   Object.assign(p,{x,y});this.restock(p)
   }
   this.resetEntityState()
+ }
+ /** Medicine left at the top of the stairs: a floor may see to it that nobody
+  * starts its boss, or starts it again, without any. */
+ restock(p){
+  const n=this.z.flasks||0,key=this.run?.training?'practicePotions':'potions',on=key==='potions'?p.data:p
+  if(!(on[key]<n))return
+  on[key]=n;if(on===p.data)touch(p.data)
+  this.note(p,'楼梯口留着血药 · 补到 '+n+' 瓶','potion')
  }
  useExtra(p){
   if(!live(p)||!p.extra)return
