@@ -1,4 +1,5 @@
 import {TouchPad} from './touch.js'
+import {openArmory} from './ui/armory.js'
 import {Social} from './social.js'
 import {spellButtons} from './ui/atlas.js'
 import {clamp,dir,dst,step,skills,S,U} from './core.js'
@@ -236,6 +237,15 @@ export class Controls extends Social {
   * the frame that shows it starts the walk (client.js receive). */
  follow(id){
   this.send({op:'quest',id});this.following={id,until:performance.now()+2500};this.ui.close()
+ }
+ /** What a townsperson does for you, opened by walking up to them. */
+ service(m){
+  const u=this.ui
+  if(this.pad&&(m.which==='vault'||m.which==='bag')){
+   if(u.panel!=='bag')u.open('bag')
+   openArmory(u,m.which==='vault'?2:m.service==='smith'||m.service==='reforge'?3:1,undefined,m.service==='reforge'?1:0)
+  }else if(m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
+  else u.open(m.which)
  }
  track(){
   const f=this.frame,g=f.objective

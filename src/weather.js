@@ -562,7 +562,13 @@ export class Details {
    const c=b.clear===false?'#b8aca0':b.cold?ICE:b.marked?GOLD:b.kind==='gate'?ICE:hot?GOLD:'#e6d5b7'
    const pos=Y-4+sin(t*2+b.x)*1.3
    g.save()
-   if(!near){
+   if(b.tale&&!hot){
+    // They have something new to tell: a page of 《八钟志》.
+    const by=pos-(near?42:3),w=17,h=12
+    g.shadowColor='#2c1d0a';g.shadowBlur=4
+    poly(g,[x-w,by-h,x+w,by-h,x+w,by+h-3,x+5,by+h-3,x,by+h+5,x-5,by+h-3,x-w,by+h-3],'#f1e2bf');g.shadowBlur=0
+    for(let i=-1;i<2;i++)dot(g,x+i*8,by-1.5,2.5,'#7a4a1c')
+   }else if(!near){
     if(hot){
      g.shadowColor='#2c1d0a';g.shadowBlur=4
      lozenge(g,x,pos,6,c,'#4c361e')
@@ -590,7 +596,7 @@ export class Details {
      text(tx,px+10,py,'#fff0cf',size+.4)
      g.restore()
     }else{
-     const ty=Math.max(20,pos-15)
+     const ty=Math.max(20,pos-(b.tale&&!hot?31:15))
      if(room(tx,x,ty,size+1))text(tx,x,ty,c,size+1,600,textFace)
     }
    }

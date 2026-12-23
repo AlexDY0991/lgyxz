@@ -1,6 +1,7 @@
 import {questPage} from './quests.js'
 import {arenaPage} from './versus.js'
 import {answers} from './answers.js'
+import {toldPage,annalsTab} from './annals.js'
 import {campMenu,handbook,clothStall,fireworkCard,vendorPage,spoilsPage} from './pocket.js'
 import {travelMap} from './chart.js'
 import {settingsPage,partyPage} from './handheld.js'
@@ -338,8 +339,9 @@ export class Panels extends RankBoard(Sheets) {
   if(this.app.pad)return handbook(this)
   const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g
   const p=this.profile,f=this.frame,t=this.page,k=this.app.settings.control==='mouse'
-  this.tabRow(['序章','操作','主线','首领','研修','战利品','旅程记录'],t,a,y+96,w-74,i=>{this.page=i;this.entry=0},'codex')
-  if(t===0){
+  this.tabRow(['序章','操作','主线','首领','研修','战利品','旅程记录','八钟志'],t,a,y+96,w-74,i=>{this.page=i;this.entry=0},'codex')
+  if(t===7)annalsTab(this,a,y+158,w-74,486)
+  else if(t===0){
    this.image('waycamp',a,y+160,431,455,'cover',.5,.5)
    trim(g,a,y+160,431,455,faint);sides(g,a,y+160,431,455)
    const b=a+475
@@ -499,7 +501,9 @@ export class Panels extends RankBoard(Sheets) {
   this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576+extra,15,dim,.45)
  }
  story(){
-  const b=this.storyAt,pad=this.app.pad,{x,y,w,h}=this.shell(b.title,'档案残片',pad?820:658,pad?500:410),tall=pad?84:46
+  const b=this.storyAt
+  if(b.page)return toldPage(this,b)
+  const pad=this.app.pad,{x,y,w,h}=this.shell(b.title,b.sub||'档案残片',pad?820:658,pad?500:410),tall=pad?84:46
   this.para(b.text,x+45,y+138,w-90,pad?25:18.5,ivory,pad?40:31,serif,6)
   this.button('read','收起',x+w/2-(pad?130:91),y+h-tall-38,pad?260:182,tall,()=>this.back(),true)
  }

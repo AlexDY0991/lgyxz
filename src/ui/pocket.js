@@ -6,6 +6,7 @@ import {remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,wor
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
+import {annalsTab,fresh} from './annals.js'
 import {answers} from './answers.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
@@ -37,8 +38,8 @@ export function rail(v,id,labels,at,x,y,w,h,cb,gap=8){
 /** What waits for attention, looked up a couple of times a second. */
 export function reminders(v){
  const f=v.frame,p=v.profile
- if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0}
- return {bag:v.remind.bag,skills:v.remind.skill,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
+ if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0,help:fresh(p)}
+ return {help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.skill,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
 }
 export function badge(v,x,y,n){
  if(!n)return
@@ -71,7 +72,7 @@ export function campMenu(v){
  const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],
   ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],
   ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
-  ['help','book','手册',open('codex')],['pref','gear','设置',open('settings')],
+  ['help','book','手册',()=>{v.open('codex');if(now.help)v.page=7},now.help],['pref','gear','设置',open('settings')],
   net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
  const cols=5,tw=(4*198+33-44)/cols,half=407,th=152
  tiles.forEach(([id,icon,label,cb,n],i)=>{
@@ -90,15 +91,16 @@ export function campMenu(v){
 }
 
 export function handbook(v){
- const g=v.g,p=v.profile,f=v.frame,t=v.page,names=['序章','操作','主线','首领','研修','规则','旅程']
+ const g=v.g,p=v.profile,f=v.frame,t=v.page,names=['序章','操作','主线','首领','研修','规则','旅程','八钟志']
  const {x,y}=v.shell('旅人手册','',1280,748),a=x+262,w=984,go=i=>{v.page=i;v.entry=0}
- rail(v,'codex',names,t,x+28,y+98,200,78,go,11)
+ rail(v,'codex',names,t,x+28,y+98,200,67,go,11)
  v.divider(x+244,y+98,616)
  const chips=(id,list,cols,Y,H=62)=>{
   const each=(w+10)/cols
   list.forEach((n,i)=>v.button(id+i,n,a+i%cols*each,Y+(i/cols|0)*(H+10),each-10,H,()=>v.entry=i,false,i===v.entry))
  }
- if(t===0){
+ if(t===7)annalsTab(v,a,y+104,w,604)
+ else if(t===0){
   v.image('waycamp',a,y+104,400,604,'cover',.5,.5);trim(g,a,y+104,400,604,'#766041',null,6,1.3)
   const b=a+440,W=w-440
   v.text('钟敲了十三下',b,y+146,34,gold,'left',serif,600,3)

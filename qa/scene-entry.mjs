@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import {startHost} from '../server.mjs'
 import {execGame,launch,enterOnline} from './browser.mjs'
+import {zones} from '../src/world.js'
 import {NPCS} from '../src/npcs.js'
 
 const h=await startHost({port:0,file:':memory:'})
@@ -12,7 +13,7 @@ try{
  const {page}=c
  await enterOnline(c,'场景回归','试镜',1)
  await page.waitForFunction(()=>qaGame.ui.screen==='play')
- const expected=Object.keys(NPCS).length
+ const expected=zones[8].points.filter(b=>NPCS[b.id]).length
  const count=()=>c.requests.filter(url=>/\/npc\d+\.webp/.test(url)).length
  assert.equal(count(),0)
  assert.ok(!c.requests.some(url=>url.includes('waycamp.webp')))

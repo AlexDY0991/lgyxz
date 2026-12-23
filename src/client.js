@@ -169,12 +169,8 @@ export class Client extends Wire {
    if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode)
    else if(m.kind==='victory'){
     this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
-   }else if(this.pad&&m.kind==='open'&&(m.which==='vault'||m.which==='bag')){
-    if(u.panel!=='bag')u.open('bag')
-    openArmory(u,m.which==='vault'?2:m.service==='smith'||m.service==='reforge'?3:1,undefined,m.service==='reforge'?1:0)
    }
-   else if(m.kind==='open'&&m.which==='vault'){if(u.panel!=='bag')u.open('bag');u.inv.page=1;u.inv.uid=null}
-   else if(m.kind==='open')u.open(m.which)
+   else if(m.kind==='open')this.service(m)
    else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet');else if(this.pad)openArmory(u,0)}
    else if(m.kind==='duel'){u.duelEnd={...m,at:u.time};if(u.panel)u.close();this.cue(m.win?'victory':'shatter')}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}

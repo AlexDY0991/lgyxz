@@ -3,6 +3,8 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {dungeons,heroes,named,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {annals,tale,learnPage,granny} from './annals.js'
+import {NPCS} from './npcs.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
@@ -554,7 +556,14 @@ export class Journey extends Encounters {
  inspect(p,b){
   if(!live(p)||!b)return
   if(b.kind==='service'){
-   p.mail.push({kind:'open',which:b.value,service:b.id})
+   const a=p.bot?null:tale(p.data,b.id,this.world.preview),then=b.value==='talk'?undefined:{which:b.value,service:b.id}
+   if(a){
+    learnPage(p.data,a);touch(p.data)
+    p.mail.push({kind:'story',title:a.title,page:a.id,then})
+   }else if(!then){
+    p.chat=((p.chat??-1)+1)%granny.length
+    p.mail.push({kind:'story',title:b.name,sub:NPCS[b.id].role,text:'“'+granny[p.chat]+'”'})
+   }else p.mail.push({kind:'open',...then})
    return
   }
   if(b.kind==='practice'){
@@ -571,7 +580,10 @@ export class Journey extends Encounters {
    this.world.advance(this);return
   }
   if(b.kind==='story'){
-   if(!p.data.seen.includes(b.id)){p.data.seen.push(b.id);record(p.data,b.name,b.value,'g16')}
+   if(!p.data.seen.includes(b.id)){
+    p.data.seen.push(b.id);record(p.data,b.name,b.value,'g16')
+    if(annals.some(a=>a.read===b.id))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
+   }
    p.mail.push({kind:'story',title:b.name,text:b.value});return
   }
   if(b.kind==='cache'){
@@ -691,7 +703,7 @@ export class Journey extends Encounters {
     spent=b.lit===false||this.truth&&!real;marked=!spent;cold=marked&&!real;name=real?'真镜':'银镜'
    }
    const allow=!!(b.id.startsWith('bell')||b.id.startsWith('rift')||b.id==='light1'||b.kind==='story')
-   return {...b,name,spent:!!spent,clear,marked,cold,repeat:allow}
+   return {...b,name,tale:b.kind==='service'&&!!tale(p.data,b.id,this.world.preview)||undefined,spent:!!spent,clear,marked,cold,repeat:allow}
   })
  }
  completion(id){

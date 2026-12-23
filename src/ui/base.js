@@ -207,7 +207,7 @@ export class Base {
   for(const s of String(str).split('\n')){
    let line=''
    for(const c of [...s]){
-    if(line&&g.measureText(line+c).width>width&&!/[。，、！？）」』]/.test(c)){out.push(line);line=c}
+    if(line&&g.measureText(line+c).width>width&&!/[。，、！？；：）」』”’…]/.test(c)){out.push(line);line=c}
     else line+=c
    }
    if(line||!s)out.push(line)

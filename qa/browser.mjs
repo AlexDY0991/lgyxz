@@ -98,7 +98,8 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   assert.equal((await data()).name,'阿龙')
   assert.equal((await data()).xp,after.xp)
   assert.deepEqual((await data()).pos,after.pos)
-  if(url.startsWith('file:'))assert.ok(requests.every(k=>k.startsWith('file:')),requests.join(','))
+  // Pictures inside a hero's GLB are unpacked in the page itself (blob:), not fetched.
+  if(url.startsWith('file:'))assert.ok(requests.every(k=>/^(file|blob):/.test(k)),requests.join(','))
   console.log('PASS',url.split('/')[0],'requests',requests.length,'errors',errors.length)
  }finally{await browser.close()}
 }

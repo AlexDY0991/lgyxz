@@ -48,7 +48,7 @@ pt=lambda i,n,x,y,k='task',v=None:{'id':i,'name':n,'x':u(x),'y':u(y),'kind':k,**
 lore=lambda i,n,x,y,t:pt(i,n,x,y,'story',t)
 points=[
  pt('port','云冠港',185,1000,'gate',8),pt('sea','坠星海崖',1512,628,'gate',5),
- pt('campfire','沉星营火',205,915,'service','camp'),
+ pt('campfire','沉星营火',205,915,'service','camp'),pt('granny','潮生婆婆',217,943,'service','talk'),
  pt('chest','旅人的遗箱',1330,752,'chest'),
  lore('shore','滩上的脚印',330,770,'沙滩上全是脚印，大大小小，每一行都朝着雾里走。没有一行是走回来的。\n\n最后面那行很浅，像是一个人边走边倒退，想把前面的都擦掉。'),
  lore('ribs','肋骨上的刻字',845,790,'渔民在鲸骨上刻了一句话：“它背着钟楼，是怕钟落了地。”\n\n再往下还有一行，刻得很新：“现在落地了。”'),
@@ -80,7 +80,7 @@ C=lambda i,x,y,lv,name,hp,skill,*e:({'id':i,'x':u(x),'y':u(y),'enemies':list(e),
 # 21-22 beach, 22-24 whale bay and the lower road, 24-26 bridge and mine,
 # 26-27 the town, 27-28 the observatory and the stones, 29-30 the bell tower.
 packs=[
- P('first',500,900,21,'shell','spark'),P('dune',340,860,21,'shell','shell'),P('west',200,968,21,'spark','spark','shell'),P('tideline',620,960,21,'shell','spark','shard'),
+ P('first',500,900,21,'shell','spark'),P('dune',340,860,21,'shell','shell'),P('west',425,810,21,'spark','spark','shell'),P('tideline',620,960,21,'shell','spark','shard'),
  P('starA',210,690,22,'spark','spark','shard'),P('starB',330,770,22,'shard','spark'),P('starC',160,760,22,'shell','spark','spark'),P('ferry',330,615,22,'shard','shard','spark'),
  P('shore',420,680,22,'shell','shard','spark'),P('road',620,850,22,'shard','shell','shard'),P('stone',560,800,22,'shell','spark','shell'),
  P('bend',640,740,23,'shard','lantern','shell'),P('ribA',740,870,23,'shell','skiff','shell'),C('tidelord',860,780,24,'搁浅的潮主',10,'sand','crystal','shell','skiff'),
