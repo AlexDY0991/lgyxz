@@ -5,7 +5,8 @@ import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {execGame,launch,enterOnline} from './browser.mjs'
 import {until} from './rooms.mjs'
-const count=Math.min(7,Math.max(2,Number(process.argv[2])||2))
+import {PARTY_MAX} from '../src/core.js'
+const count=Math.min(PARTY_MAX,Math.max(2,Number(process.argv[2])||2))
 const host=await startHost({port:0,file:':memory:',host:'127.0.0.1'})
 const browser=await launch(),clients=[]
 try{

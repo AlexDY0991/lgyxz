@@ -17,7 +17,7 @@
     "pack": "node tools/pack.mjs ./art",
     "review": "node tools/catalog.mjs && node tools/sync-review.mjs",
     "test:browser": "node qa/browser.mjs",
-    "test:party": "node qa/multi-browser.mjs 7",
+    "test:party": "node qa/multi-browser.mjs 5",
     "test:combat": "node qa/runs.mjs all all 4",
     "postbuild": "npm run review",
     "review:check": "node tools/sync-review.mjs --check",

@@ -11,7 +11,7 @@ import {walkMask} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf} from '../core.js'
+import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
 import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
@@ -104,7 +104,7 @@ export class Panels extends RankBoard(Sheets) {
   for(const [i,k] of shown.entries()){
    const band='PSM'.indexOf(k[0]),offset=shown.filter((q,j)=>j<i&&q[0]===k[0]).length
    const pivot=y+107+gap*band+pitch*(i-offset)
-   if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–7 人','独行','3–7 人'][band])
+   if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–'+PARTY_MAX+' 人','独行',crewText('M1')][band])
    const l=pivot+31+pitch*offset,a=regions[k],lock=level(p)<levels[k]
    const on=this.action('region'+k,a.name,ax-5,l,180,tall+1,()=>{
     this.mapAt=z.region===k?f.zone:routes[k][0]
@@ -125,7 +125,7 @@ export class Panels extends RankBoard(Sheets) {
   this.text(here?'金星  任务目标      红点  敌人      浅色  道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
   this.button('locate','回到当前位置',bx+507,y+607,143,38,()=>this.mapAt=f.zone)
   this.text(n.name,cx,y+119,23,gold,'left',serif,600,1.6,240)
-  this.text(n.dungeon?(n.party?'多人  ·  3–7 人':'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–7 人',cx,y+155,14.2,jade)
+  this.text(n.dungeon?(n.party?'多人  ·  '+crewText(n.region):'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–'+PARTY_MAX+' 人',cx,y+155,14.2,jade)
   this.para(n.dungeon?captions[index+1]:n.id===1?captions[0]:r.desc,cx,y+198,247,15.7,pale,25,ui,5)
   if(n.dungeon){
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
@@ -190,9 +190,9 @@ export class Panels extends RankBoard(Sheets) {
  partyPanel(){
   if(this.app.pad)return partyPage(this,captions)
   const f=this.frame,p=this.profile,net=this.app.online,lead=f.party?.leader===f.id
-  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 7 人':'单人挑战 · 团队演练',1110,688)
+  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 '+PARTY_MAX+' 人':'单人挑战 · 团队演练',1110,688)
   let a=x+35,b=x+597,l=477,group=f.prep
-  this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / 7':'')
+  this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / '+PARTY_MAX:'')
   this.divider(b-29,y+103,557)
   if(net&&!f.party&&!f.invites?.length){
    this.para('同一地图内，每名队友提供 10% 经验加成，最高 40%。',a,y+160,505,15.5,pale,25,ui,3)
@@ -231,7 +231,7 @@ export class Panels extends RankBoard(Sheets) {
   this.image('map'+code(routes[region].at(-1)),b,y+150,l,150,'cover',.5,.41)
   this.rect(b,y+150,l,150,vert(this.g,y+150,150,'#17161900','#0c0c1166','#08080bec'))
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
-  this.text(need+' 级    /    '+(raid?'3–7 人':'1–7 人'),b+l-19,y+270,14,antique,'right')
+  this.text(need+' 级    /    '+crewText(region),b+l-19,y+270,14,antique,'right')
   this.para(captions[idx+1],b,y+330,l,15.5,ivory,24,ui,2)
   const info=dropInfo(idx,raid)
   this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
@@ -241,7 +241,7 @@ export class Panels extends RankBoard(Sheets) {
   if(!net){
    if(raid){
     this.heading('演练人数',b,y+440,l,'含你自己')
-    this.tabRow(['2 人','3 人','4 人','5 人','6 人','7 人'],this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
+    this.tabRow(Array.from({length:crewMax(region)-1},(_,j)=>j+2+' 人'),this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
     this.button('drill',ok?'进入演练':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1}),true,false,ok)
    }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid}),true,false,ok)
    return
@@ -420,7 +420,7 @@ export class Panels extends RankBoard(Sheets) {
    trim(g,a,y+214,399,277,faint)
    this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)
    this.text(r.theme,a,y+567,15.5,pale)
-   this.text((isRaid(i)?'3–7 人':'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
+   this.text((isRaid(i)?crewText(r.id):'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
    let b=a+436
    for(let [n,[label,text]] of r.nodes.entries()){
     const yy=y+231+n*107

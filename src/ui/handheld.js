@@ -1,5 +1,5 @@
 import {canBuzz} from '../impact.js'
-import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid} from '../core.js'
+import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText} from '../core.js'
 import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
@@ -153,7 +153,7 @@ function recruit(v,x,y,open){
  if(ok)v.action('recruit','世界招募',x,y,w,h,()=>{
   const n=dungeons[dungeonIds.indexOf(v.partyAt)]?.name||'野外刷怪'
   v.calledAt=v.time
-  a.send({op:'chat',channel:'world',text:'招募队友：'+n+'，'+Math.max(1,v.frame.peers.filter(m=>!m.bot).length)+'/7 人。点我的名字可申请入队'})
+  a.send({op:'chat',channel:'world',text:'招募队友：'+n+'，'+Math.max(1,v.frame.peers.filter(m=>!m.bot).length)+'/'+PARTY_MAX+' 人。点我的名字可申请入队'})
   v.notice('已在世界频道发出招募')
  })
 }
@@ -193,7 +193,7 @@ export function partyPage(v,captions){
  v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
  v.text(d.boss,r+21,y+344,32,ivory,'left',serif,600)
- v.text(need+' 级 · '+(raid?'3–7 人团队':'1–7 人'),r+21,y+383,22,ok?gold:danger)
+ v.text(need+' 级 · '+crewText(reg)+(raid?'团队':''),r+21,y+383,22,ok?gold:danger)
  v.text(raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
  v.action('dunDrops','掉落详情',r,y+410,w,210,()=>v.moreLoot=!v.moreLoot)
  if(v.moreLoot)dropInfo(i,raid).forEach((line,j)=>v.text(line,r,y+432+j*29,20,pale,'left',ui,500,0,w))
@@ -206,7 +206,8 @@ export function partyPage(v,captions){
  const label=need+' 级开启',go=c=>v.propose(c)
  if(!net&&raid){
   v.text('演练人数',r,y+602,22,antique)
-  for(let n=2;n<=7;n++)v.button('teamN'+(n-2),String(n),r+109+(n-2)*84,y+571,78,62,()=>v.squad=n,false,v.squad===n)
+  const most=crewMax(reg),step=(w-103)/(most-1)
+  for(let n=2;n<=most;n++)v.button('teamN'+(n-2),n+' 人',r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
   v.button('drill',ok?'进入演练':label,r,y+641,w,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1}),true,false,ok)
  }else if(group){
   const host=group.host===f.id

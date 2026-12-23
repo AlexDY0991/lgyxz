@@ -4,7 +4,7 @@ import { level,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAM
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import {GEMS_OPEN} from './gems.js'
-import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName } from './core.js'
+import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { Duels } from './duel.js'
@@ -118,7 +118,7 @@ export class Game {
    if(q.party)return say(p,q.alias+' 已经在别的队伍里')
    const party=t||this.makeParty(p)
    if(party.leader!==p.id)return say(p,'只有队长可以邀请')
-   if(party.members.length>=7)return say(p,'队伍已满 7 人')
+   if(party.members.length>=PARTY_MAX)return say(p,'队伍已满 '+PARTY_MAX+' 人')
    q.invites=(q.invites||[]).filter(v=>v.party!==party.id&&now-v.at<60)
    q.invites.push({party:party.id,from:p.alias||p.name,at:now})
    say(q,(p.alias||p.name)+' 邀请你加入队伍 · 按 P 查看')
@@ -130,7 +130,7 @@ export class Game {
    if(!party)return say(p,'邀请已过期')
    if(party===t)return
    // Check for room first: a full party must not cost you the one you are in.
-   if(party.members.length>=7)return say(p,'队伍已满')
+   if(party.members.length>=PARTY_MAX)return say(p,'队伍已满')
    if(t)this.leaveParty(p)
    party.members.push(p.id);p.party=party.id
    return all(party,(p.alias||p.name)+' 加入了队伍')
@@ -142,7 +142,7 @@ export class Game {
    const q=this.people.get(c.id),party=q&&this.partyOf(q),lead=party?this.people.get(party.leader):q
    if(!q||q===p||q.bot||!lead||lead.disconnected)return say(p,'找不到这位玩家')
    if(t)return say(p,'请先离开现在的队伍')
-   if(party?.members.length>=7)return say(p,'对方队伍已满')
+   if(party?.members.length>=PARTY_MAX)return say(p,'对方队伍已满')
    lead.applies=(lead.applies||[]).filter(v=>v.id!==p.id&&now-v.at<60)
    lead.applies.push({id:p.id,name:p.alias||p.name,hero:p.hero,lv:p.stat.lv,at:now})
    say(lead,(p.alias||p.name)+' 申请加入你的队伍')
@@ -155,7 +155,7 @@ export class Game {
    if(c.act==='refuse')return say(q,(p.alias||p.name)+' 没有通过入队申请')
    if(t&&t.leader!==p.id)return say(p,'只有队长可以通过申请')
    if(q.party)return say(p,(q.alias||q.name)+' 已经在别的队伍里')
-   if(t?.members.length>=7)return say(p,'队伍已满')
+   if(t?.members.length>=PARTY_MAX)return say(p,'队伍已满')
    const party=t||this.makeParty(p)
    party.members.push(q.id);q.party=party.id;q.invites=[]
    return all(party,(q.alias||q.name)+' 加入了队伍')
@@ -248,7 +248,7 @@ export class Game {
   if(!z.party&&(training==='solo'||crew<2||!this.online)){this.begin([p],id,false);return}
   if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
-   const others=[],n=Math.round(limited(bots,1,6,2))
+   const others=[],n=Math.round(limited(bots,1,crewMax(z.region)-1,2))
    for(let i of [4,2,1,10,3,13,7]){
     if(i===p.hero||others.length>=n)continue
     others.push(player(this.alloc(),createProfile(i,true),true))
@@ -259,6 +259,7 @@ export class Game {
   if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人组队')
   if(!party||party.members.length<(z.party?TUNE.raidMin:2))return g.note(p,z.party?'团队副本需要 '+TUNE.raidMin+' 人以上组队 · 按 P 创建队伍':'先组队 · 按 P 创建队伍')
   if(party.leader!==p.id)return g.note(p,'由队长发起召集')
+  if(crew>crewMax(z.region))return g.note(p,'这个副本最多 '+crewMax(z.region)+' 人')
   if(party.prep&&party.prep.id!==id)return g.note(p,'先完成已有的召集')
   if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id}
   for(const q of this.mates(p)){
@@ -272,6 +273,7 @@ export class Game {
   const z=zones[prep.id],need=levels[z.region],least=z.party?TUNE.raidMin:1
   const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&level(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
+  if(team.length>crewMax(z.region)){p.scene.note(p,'这个副本最多 '+crewMax(z.region)+' 人');return}
   party.prep=null
   this.begin(team,prep.id,false)
  }

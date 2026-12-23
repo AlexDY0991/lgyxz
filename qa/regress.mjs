@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs'
 import {Game} from '../src/game.js'
 import {createProfile,required} from '../src/loot.js'
 import {zones} from '../src/world.js'
-import {dst} from '../src/core.js'
+import {dst,PARTY_MAX,crewMax} from '../src/core.js'
 import {startHost} from '../server.mjs'
 
 const join=(w,hero,name)=>{const d=createProfile(hero,false,name);d.xp=required(20);return w.join(d)}
@@ -15,12 +15,27 @@ const run=(w,sec)=>{for(let i=0;i<sec*30;i++){w.tick();w.flush()}}
 {// A stale invitation to a full party must not cost you the party you are in.
  const w=new Game({online:true}),lead=join(w,1,'队长'),p=join(w,2,'甲'),q=join(w,3,'乙')
  w.partyOp(lead,{act:'create'})
- for(let i=0;i<6;i++){const m=join(w,1,'员'+i);w.partyOp(lead,{act:'invite',id:m.id});w.partyOp(m,{act:'accept',party:lead.party})}
+ for(let i=1;i<PARTY_MAX;i++){const m=join(w,1,'员'+i);w.partyOp(lead,{act:'invite',id:m.id});w.partyOp(m,{act:'accept',party:lead.party})}
  w.partyOp(q,{act:'invite',id:p.id});w.partyOp(p,{act:'accept',party:q.party})
  const mine=p.party
  p.invites=[{party:lead.party,from:'队长',at:w.time}]
  w.partyOp(p,{act:'accept',party:lead.party})
- assert.equal(p.party,mine);assert.equal(q.party,mine);assert.equal(w.partyOf(lead).members.length,7)
+ assert.equal(p.party,mine);assert.equal(q.party,mine);assert.equal(w.partyOf(lead).members.length,PARTY_MAX)
+}
+{// A dungeon takes only its own number of heroes, whoever calls.
+ const w=new Game({online:true}),team=[1,2,3,4,7,8,10].map((h,i)=>join(w,h,'众'+i)),lead=team[0],party=w.makeParty(lead)
+ for(const p of team.slice(1)){party.members.push(p.id);p.party=party.id}
+ const said=()=>lead.mail.splice(0).map(m=>m.text||'').join()
+ said();w.travel(lead,24)
+ assert.match(said(),/这个副本最多 5 人/);assert(!party.prep)
+ party.prep={id:24,until:w.time+30,ready:team.map(p=>p.id),host:lead.id};w.launch(lead)
+ assert.match(said(),/这个副本最多 5 人/);assert.equal(lead.scene.z.id,1)
+ for(const p of team.slice(5))w.leaveParty(p)
+ party.prep.ready=team.slice(0,5).map(p=>p.id);w.launch(lead)
+ assert.equal(lead.scene.z.id,24);assert.equal(lead.scene.players.length,5)
+ assert.deepEqual(['S1','S2','M1','M2','S3','M3'].map(crewMax),[5,5,5,5,5,7])
+ // Practice with companions fills the same number.
+ const o=new Game(),q=join(o,1,'独');o.travel(q,24,true,6);assert.equal(q.scene.players.length,5)
 }
 {// Pings work at once in a new map, however long the last one had been open.
  const w=new Game({online:true}),p=join(w,1,'甲')

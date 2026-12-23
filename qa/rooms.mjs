@@ -3,7 +3,7 @@
  * reconnecting, the shared warehouse and persistence across a restart.
  */
 import WebSocket from 'ws'
-import {PROTOCOL} from '../src/core.js'
+import {PROTOCOL,PARTY_MAX,LEVEL_CAP} from '../src/core.js'
 import {startHost} from '../server.mjs'
 import {createSecret,readProfile} from '../src/saves.js'
 import {createProfile,cap} from '../src/loot.js'
@@ -88,8 +88,8 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  let host
  const start=async()=>host=await startHost({port:0,host:'127.0.0.1',file})
  try{
-  const keys=Array.from({length:7},()=>createSecret())
-  for(let i=0;i<7;i++)seed(file,keys[i],[1,2,3,4,10,13,7][i],'满级'+(i+1))
+  const keys=Array.from({length:PARTY_MAX},()=>createSecret())
+  for(let i=0;i<PARTY_MAX;i++)seed(file,keys[i],[1,2,3,4,10,13,7][i],'满级'+(i+1))
   await start()
   const {url}=host
 
@@ -144,9 +144,10 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   await until(()=>solo.bank.items.length===0&&solo.profile.bag.length===before+1,'withdrawn')
   console.log('Shared warehouse moves gear between characters of one account')
 
-  // Seven capped characters, one party.
+  // Capped characters, one full party: five while the cap is below 30.
+  assert.equal(PARTY_MAX,LEVEL_CAP<30?5:7)
   const team=[]
-  for(let i=0;i<7;i++)team.push(await new Guest(url,i+1,'',keys[i]).join())
+  for(let i=0;i<PARTY_MAX;i++)team.push(await new Guest(url,i+1,'',keys[i]).join())
   const leader=team[0]
   assert.equal(leader.profile.name,'满级1')
   leader.party('create')
@@ -156,7 +157,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
    await until(()=>g.frame.invites?.length,'invited '+g.profile.name)
    g.party('accept',{party:g.frame.invites[0].party})
   }
-  await until(()=>team.every(g=>g.frame.party?.id===leader.frame.party.id&&g.frame.peers.length===7),'seven in party')
+  await until(()=>team.every(g=>g.frame.party?.id===leader.frame.party.id&&g.frame.peers.length===PARTY_MAX),'a full party')
+  // One more is refused, by name and by asking to join.
+  leader.party('invite',{name:solo.profile.name})
+  await until(()=>leader.noted(new RegExp('队伍已满 '+PARTY_MAX+' 人')),'one too many refused')
+  assert.ok(!solo.frame.invites?.length)
+  solo.party('apply',{id:leader.id})
+  await until(()=>solo.noted(/对方队伍已满/),'full party takes no request')
   solo.party('invite',{name:'满级2'})
   await until(()=>solo.noted(/已经在别的队伍/),'busy refused')
   // Party chat reaches mates only.
@@ -164,7 +171,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   await until(()=>leader.got.some(m=>m.type==='chat'&&m.party&&m.text==='集合'),'party chat')
   await pause(150)
   assert.ok(!solo.got.some(m=>m.type==='chat'&&m.text==='集合'))
-  console.log('Party of seven, invites by name, party chat')
+  console.log('Party of '+PARTY_MAX+', one more refused, invites by name, party chat')
   // Look at a mate's gear: worn pieces only, nothing else from their save.
   leader.send({op:'inspect',id:team[4].id})
   await until(()=>leader.mail.some(m=>m.kind==='peek'),'inspect answered')
@@ -221,14 +228,14 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   leader.send({op:'travel',zone:24})
   await until(()=>team.every(g=>g.frame.prep?.id===24),'call reached the party')
   for(const g of team.slice(1))g.party('ready')
-  await until(()=>team.every(g=>g.frame.zone===24&&g.frame.units.filter(q=>q.player).length===7),'entered together',8000)
+  await until(()=>team.every(g=>g.frame.zone===24&&g.frame.units.filter(q=>q.player).length===PARTY_MAX),'entered together',8000)
   const last=team.at(-1),old=last.id
   last.cut()
   await until(()=>leader.frame.peers.find(a=>a.id===old)?.away,'preserved instance')
   await last.resume()
   assert.equal(last.id,old);assert.equal(last.frame.zone,24)
   assert.equal(leader.frame.scene,last.frame.scene)
-  console.log('Seven entered the raid on one call; reconnect restored the live instance')
+  console.log('The full party entered the raid on one call; reconnect restored the live instance')
   for(const g of team)g.send({op:'return'})
   await until(()=>team.every(g=>g.frame.zone===8),'back in port')
 
