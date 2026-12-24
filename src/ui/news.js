@@ -22,15 +22,16 @@ export function newsPanel(v){
  const list=v.newsList||[],pad=v.app.pad,k=pad?1:.76,W=pad?1200:912,H=pad?714:548,g=v.g
  const {x,y,w,h}=v.shell('公告','',W,H),n=list[v.newsAt]||list[0],top=y+(pad?98:90),foot=y+h-k*110
  if(!n){v.center('现在没有新公告',x+w/2,y+h/2,k*28,antique);return}
- const lw=k*318,row=k*110,X=x+k*34+lw+k*36,L=x+w-k*38-X
- list.slice(0,5).forEach((q,i)=>{
+ // Five notices are closer together than four, and still end above the foot.
+ const lw=k*318,shown=list.slice(0,5),row=Math.min(k*110,(foot-top-k*8)/shown.length-k*10),r=row/(k*110),X=x+k*34+lw+k*36,L=x+w-k*38-X
+ shown.forEach((q,i)=>{
   const Y=top+i*(row+k*10),on=q===n,event=q.kind==='活动'
   const hot=v.action('news'+i,q.title,x+k*34,Y,lw,row,()=>{v.newsAt=i})
   trim(g,x+k*34,Y,lw,row,on?gold:hot?ivory:'#4d4233',on?horiz(g,x+k*34,lw,'#5b422b','#2b211a'):'#0d0f1399',6,on?1.8:1.1)
-  trim(g,x+k*50,Y+k*18,k*62,k*30,event?'#e0604f':'#7d6a4b',event?'#6e1f1c':'#2a241c',4,1)
-  v.center(q.kind,x+k*81,Y+k*34,k*20,event?'#ffd9c9':antique,0,ui,600)
-  v.text(q.when||'',x+k*124,Y+k*34,k*19,dim,'left',ui,500,0,lw-k*106)
-  v.text(q.title,x+k*50,Y+k*77,k*27,on?gold:ivory,'left',serif,600,1,lw-k*32)
+  trim(g,x+k*50,Y+k*18*r*r,k*62,k*30,event?'#e0604f':'#7d6a4b',event?'#6e1f1c':'#2a241c',4,1)
+  v.center(q.kind,x+k*81,Y+k*(18*r*r+16),k*20,event?'#ffd9c9':antique,0,ui,600)
+  v.text(q.when||'',x+k*124,Y+k*(18*r*r+16),k*19,dim,'left',ui,500,0,lw-k*106)
+  v.text(q.title,x+k*50,Y+k*(77*r+1-r),k*27,on?gold:ivory,'left',serif,600,1,lw-k*32)
  })
  let Y=top
  if(n.image){

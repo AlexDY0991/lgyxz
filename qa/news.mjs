@@ -39,6 +39,10 @@ try{
   // The next visit.
   await page.close();page=await open(ctx);await tap('venture')
   await page.waitForFunction(()=>qaGame.ui.panel==='news',null,{timeout:8000})
+  // Every notice in the list ends above the tick box, and a finger can hit it.
+  const low=await page.evaluate(()=>{const v=qaGame.ui,rows=v.areas.filter(a=>/^news\d$/.test(a.id)),foot=v.areas.find(a=>a.id==='newsQuiet').y
+   return {n:rows.length,over:rows.filter(a=>a.y+a.h>foot).length,h:Math.min(...rows.map(a=>a.h*v.scale))}})
+  assert.ok(low.n===Math.min(5,await page.evaluate(()=>qaGame.ui.newsList.length))&&!low.over&&low.h>40,name+' notice list '+JSON.stringify(low))
   if(out){await page.waitForTimeout(900);await page.screenshot({path:out+'/news-'+name+'.png'});if(await page.evaluate(()=>qaGame.ui.newsList.length>1)){await tap('news1');await page.screenshot({path:out+'/news-'+name+'2.png'})}}
   await tap('newsOk');assert.equal(await panel(),'')
   // Back and forth in one visit: once is enough.
