@@ -66,7 +66,7 @@ export function annalsTab(v,x,y,w,h){
  v.text(shut?'还没有开放':'在哪里能找到',X,Y,k*31,shut?dim:gold,'left',serif,600,2,L-k*130)
  v.text('已找到 '+pages(p)+' / '+annals.length,X+L,Y,k*21,dim,'right',number,500)
  score(g,X,Y+k*28,L)
- v.para(shut&&a.id<8?'这一页在坠星群岛上。等云海退潮，那里开放以后就能找到。':a.where,X,Y+k*72,L,k*25,pale,k*40,ui,4)
+ v.para(shut?a.id<8?'这一页在坠星群岛上。等云海退潮，那里开放以后就能找到。':'这一页被人撕走了，还没有人见过它。':a.where,X,Y+k*72,L,k*25,pale,k*40,ui,4)
  if(shut||!v.frame||!z)return
  const at=spot(a),ok=a.ready?a.ready(p):true
  v.button('annalGo',here?'带我过去':z.dungeon?'查看副本':'前往'+z.name,X+L-k*330,y+h-k*78,k*330,k*78,()=>{

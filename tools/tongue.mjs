@@ -31,7 +31,7 @@ export function collect(){
  const found=new Map()
  const add=(raw,file)=>{
   for(const p of pieces(raw))for(let s of p.split(CUT)){
-   s=s.trim().replace(/^(\{\}[\s，。：:、]*)+(?=\{\})/,'')
+   s=s.trim().replace(/\{\d\}/g,'{}').replace(/^(\{\}[\s，。：:、]*)+(?=\{\})/,'')
    if(!HAN.test(s))continue
    // Gear names come as lists of single words.
    for(const q of file==='src/gear.js'&&/^\p{Script=Han}+( \p{Script=Han}+)+$/u.test(s)?s.split(' '):[s])if(!found.has(q))found.set(q,file)

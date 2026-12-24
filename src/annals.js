@@ -6,7 +6,7 @@ import {level} from './loot.js'
 import {zones,closed} from './world.js'
 
 // `scout` lifts the lock while a region is being tried out (?isles).
-const later=scout=>!scout&&closed.has('P3')
+const later=scout=>!scout&&closed.has('P3'),last=scout=>!scout&&closed.has('P5')
 /** npc: the service point that tells it. ready: when they will. read: a lore
  * stone that counts as the page. where: how to find it. */
 export const annals=[
@@ -31,7 +31,9 @@ export const annals=[
  {id:7,title:'重来的那一晚',by:'失钟镇',zone:43,later,
   line:'镇上的人第二次见到你，说了和第一次一模一样的话。',gist:'借来的时辰用完，就把同一晚从头再过一遍。',
   where:'26 级以后，去失钟镇打败无名更夫。'},
- {id:8,title:'撕掉的第八页',by:'',later:()=>true,line:'',gist:'',where:'这一页被人撕走了，还没有人见过它。'}
+ {id:8,title:'撕掉的第八页',by:'第五座钟楼',zone:67,later:last,
+  line:'一人敲第十三下，是借。八人同敲，是还。',gist:'借来的时间能还，只是要八口钟一起敲。可是画上只有七个人。',
+  where:'40 级以后，去第五座钟楼打败沙时守。'}
 ]
 export const page=n=>annals[n-1]
 export const known=(p,a)=>!!p&&(p.seen.includes('page:'+a.id)||!!a.read&&p.seen.includes(a.read))

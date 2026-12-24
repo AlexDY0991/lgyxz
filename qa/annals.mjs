@@ -25,7 +25,6 @@ const talk=(w,p,zone,id)=>{
   assert(a.where)
   if(a.npc)assert(spot(a)&&NPCS[a.npc],a.title)
   if(a.read)assert(zones[a.zone].points.some(b=>b.id===a.read),a.title)
-  if(a.id===8)continue
   assert(a.line&&a.gist&&a.by);assert(a.line.split(/[。？！]/).filter(Boolean).length<=3,a.title)
   assert(existsSync(new URL('../public/annal'+a.id+'.webp',import.meta.url)))
  }
@@ -42,7 +41,7 @@ const talk=(w,p,zone,id)=>{
  p.data.wins[3]=1;assert.equal(talk(w,p,8,'reforge')[0].page,4)
  // Pages of the closed islands are not told yet.
  p.data.xp=required(20);assert.equal(talk(w,p,8,'reforge')[0].kind,'open')
- assert.equal(pages(p.data),3);assert.equal(!!waiting(annals[4]),closed.has('P3'))
+ assert.equal(pages(p.data),3);assert.equal(!!waiting(annals[4]),closed.has('P3'));assert.equal(!!waiting(annals[7]),closed.has('P5'))
  const saved=readProfile(JSON.parse(JSON.stringify(p.data)))
  assert.equal(pages(saved),3)
 }

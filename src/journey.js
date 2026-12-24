@@ -536,7 +536,7 @@ export class Journey extends Encounters {
      bonusGroups.add(key)
      for(const rank of [1,2])this.gearDrop(p,boss,crew,rank,result.prize.lv)
     }
-    if(this.z.region==='S3'&&learnPage(p.data,annals[6]))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
+    const leaf={S3:6,M6:7}[this.z.region];if(leaf&&learnPage(p.data,annals[leaf]))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
     for(const key of ['stone','forgeStone'])this.world.distribution.material(this,boss,p,key,result[key])
     result.gem=this.gem(p,boss,this.z.party?'raid':'solo')
     this.updateLevel(p,before);(p.deeds??=[]).push({k:'dungeon'})

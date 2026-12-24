@@ -61,7 +61,10 @@
 借来的时辰用完，就把同一晚从头再过一遍。	When the borrowed hour runs out, the same night begins again.
 26 级以后，去失钟镇打败无名更夫。	From level 26, defeat the Nameless Watchman in Lostbell Town.
 撕掉的第八页	The Torn Eighth Page
-这一页被人撕走了，还没有人见过它。	Someone tore this page out. No one has seen it yet.
+第五座钟楼	The Fifth Bell Tower
+一人敲第十三下，是借。八人同敲，是还。	Struck by one, the thirteenth stroke borrows. Struck by eight, it gives back.
+借来的时间能还，只是要八口钟一起敲。可是画上只有七个人。	Borrowed time can be returned, but only if eight bells are struck together. Yet there are only seven people in the picture.
+40 级以后，去第五座钟楼打败沙时守。	From level 40, defeat the Keeper of Sands in the Fifth Bell Tower.
 大潮那晚我六岁，跟着我爹的船出了海。回来的时候，镇子不见了。	I was six on the night of the great tide, out at sea on my father's boat. When we came back, the town was gone.
 镇子我找着了，门也在那儿。可我都八十了，我娘还是三十岁。	I found the town, and the door is still there. But I am eighty now, and my mother is still thirty.
 往北沿着白石道走，就是失钟镇的门。你要是进去，替我看看我娘。	Follow the white stone road north to the gate of Lostbell Town. If you go in, look in on my mother for me.
@@ -95,6 +98,36 @@
 全员	Everyone
 三人	Three together
 
+# src/boons.js
+磨刃	Whetstone
+伤害提高 8%	Damage +8%
+热汤	Hot Broth
+最大生命提高 10%	Max Health +10%
+披甲	Extra Plating
+受到的伤害降低 6%	Damage taken -6%
+急流	Rapids
+技能冷却缩短 6%	Skill cooldowns -6%
+鹰眼	Hawkeye
+暴击率提高 6%	Crit Chance +6%
+重锤	Heavy Hammer
+暴击伤害提高 20%	Crit Damage +20%
+回春	Second Spring
+击败敌人时回复 3% 生命	Recover 3% health for each foe defeated
+余音	Aftertone
+每 5 秒响一声，对身边敌人造成 70% 伤害	A toll every 5 seconds deals 70% damage around you
+冰心	Icy Heart
+技能命中的敌人减速，自己对减速的敌人伤害提高 8%	Skills slow what they hit, and you deal 8% more to slowed foes
+护钟	Defend
+每一波、每一层开始时，获得 20% 生命的护盾	At the start of each wave or floor, gain a shield of 20% health
+猎首	Headhunter
+对精英和首领伤害提高 14%	Damage to elites and bosses +14%
+连鸣	Ringing Blows
+普通攻击有 20% 几率再打出 60% 伤害	Basic attacks have a 20% chance to strike again for 60% damage
+轻风	Light Wind
+移速提高 8%，翻滚恢复加快 15%	Move Speed +8%, rolls recover 15% faster
+不息	Unresting
+倒下后原地站起来一次	Get back up on the spot once
+
 # src/cinema.js
 过场动画 {}	Cutscene {}
 跳过	Skip
@@ -107,6 +140,7 @@
 # src/client.js
 浏览器存档不可用，请用导入与导出功能保留进度。	This browser cannot save. Please keep your progress with Export and Import.
 显卡环境中断。已保留进度，请刷新浏览器或降低画质后重试。	The graphics driver stopped. Your progress is safe. Please refresh, or lower the quality and try again.
+没有打开，请检查网络后再试。	Could not open. Please check your network and try again.
 英文没有下载成功，请检查网络后再试	English could not be downloaded. Check your connection and try again
 自动保存不可用，请在 Esc 菜单导出进度。	Autosave is not available. Please export your progress from the Esc menu.
 无法载入场景。请在启用硬件加速的新版浏览器中打开，确认支持 WebGL 2 并检查游戏资源。	The scene could not be loaded. Please use a recent browser with hardware acceleration and WebGL 2.
@@ -119,10 +153,13 @@
 眩晕	Stunned
 破韧	Broken
 打断	Interrupted
+借时	Borrowed Time
 漂亮收场	Nice finish
 闪避	Dodge
 替你挡	Guarded
+余温	Afterglow
 誓约已满	Oath ready
+不倒	Unfallen
 羁绊	Bond
 盾击	Shield Bash
 手感已满	Hot hand
@@ -131,6 +168,7 @@
 血药已用尽	Out of potions
 云冠港红绫处补给	Restock at Hongling's in Cloudcrown Harbor
 附近没有敌人	No enemies nearby
+沙时	Sandhour
 冻结	Frozen
 永冬风暴	Endless Winter
 静默	Silenced
@@ -150,6 +188,96 @@
 # src/core.js
 {} 人	{} player[s]
 
+# src/court.js
+石碑动了	The stele is moving
+站在旁边别离开，人越多走得越快	Stay beside it. More people push it faster
+石碑立住了。背面还有一行小字：“我说过‘不’。声音太小了。”	The stele stands. On its back, in small letters: “I did say no. Not loud enough.”
+守碑的石像醒了	The stone guardian wakes
+有人拦路	Someone bars the way
+打退他们，再接着推	Beat them back, then keep pushing
+第一张票：“我改主意了。”	The first ballot: “I changed my mind.”
+第二张票：“我也是。”	The second ballot: “So did I.”
+第三张票：“早该有人先说的。”	The third ballot: “Someone should have said it sooner.”
+{}暗了	{} went dark
+再站一会儿	Stand there a little longer
+唱票人不认这个结果	The Teller does not accept the result
+一	1
+二	2
+三	3
+四	4
+五	5
+星图已经走完了	The star chart is complete
+看着地上，记住先后	Watch the floor and remember the order
+先清空星盘室里的影子	Clear the shadows from the Star Chamber first
+看星图	Study the chart
+先看完顺序	Watch the whole order first
+先到中间的星盘按 F 看顺序	Go to the disc in the middle and press F to see the order
+这颗已经亮了	This star is already lit
+点亮	Light
+顺序不对	Wrong order
+回到中间再看一遍	Go back to the middle and look again
+第 {} 段星图亮了	Part {} of the chart is lit
+还有 {} 段	{} to go
+星图连成一句话：“七口，不够。”	The stars spell out: “Seven are not enough.”
+数星的人回来了	The Star Counter is back
+按刚才的先后，走到星上按 F	Go to the stars in that order and press F
+击败 {}	Defeated {}
+他倒下，门就开了	The door opens when he falls
+击退增援	Beat the reinforcements
+全部打倒后出口开启	Defeat them all to open the exit
+石碑立住了	The stele stands
+有人被惊动了	Someone was disturbed
+推石碑上山	Push the stele uphill
+石碑被挡住了，先打倒旁边的敌人	The stele is blocked. Defeat the foes beside it
+站在石碑旁边它就会走，不用按键，人越多越快	It moves while you stand beside it. More people, more speed
+三张票都改过来了	All three ballots have changed
+有人不认这个结果	Someone does not accept it
+三座圆台一起亮	Light all three circles
+先打倒圆台上的敌人	Defeat the foes on the circle first
+站着别走，等它亮起来	Stay there until it lights up
+分头去站，一座亮 30 秒，三座要同时亮着	Split up. Each stays lit for 30 seconds, and all three must be lit at once
+星图走完了	The chart is complete
+有人回来了	Someone is back
+记住先后	Remember the order
+看着地上，数字亮起来的顺序就是要走的顺序	Watch the floor. The numbers show the order to follow
+按先后点亮星星	Light the stars in order
+每人记一颗，轮到了就按 F。忘了就回中间再看一遍	Each of you remember one star and press F on your turn. Forgot? Look again in the middle
+清空星盘室	Clear the Star Chamber
+还剩 {} 只	{} left
+清完就能看星图	Then you can study the chart
+走到中间的星盘按 F	Go to the disc in the middle and press F
+天平	The Scale
+两边站一样多的人，最多差一个	Same number on both sides, one more at most
+两边站平	Balance the sides
+站平了	Balanced
+他停了一下，集中攻击	He falters. Hit him now
+下一次都站进圈里	Everyone inside the circle next time
+歪了	It tipped
+下一次数一数两边的人	Count both sides next time
+同罪	Shared Guilt
+都站到{}的圈里，一起分担	Everyone into {}'s circle to share the blow
+分担住了	You held it together
+继续打	Keep attacking
+各罪	Each Alone
+散开，圈别叠在一起	Spread out. Do not overlap the circles
+六钟对敲	Six Bells
+站到两条线中间的空地上	Stand in the gaps between the lines
+他只点了{}一个人	He named {} alone
+所有人都站过去	Everyone, go and stand there
+判钟人：“总得有一个人来担。”	Bell Judge: “Someone has to bear it.”
+判词	The Verdict
+没有扛住	It was too much
+下一次谁都别落下	Leave nobody out next time
+判词裂开了	The verdict cracks
+趁现在集中攻击	Attack now
+判钟人：“……那天要是有一个人先停下来，就好了。”	Bell Judge: “…If only one of us had stopped first that day.”
+判词念到一半，停了。六口钟自己响了起来，这一次没有人敲。	The verdict breaks off halfway. The six bells ring by themselves, with nobody striking them.
+很远的地方，有第七口钟应了一声。	Far away, a seventh bell answers.
+先到中间的星盘互动 看顺序	Go to the disc in the middle and interact to see the order
+按刚才的先后，走到星上互动	Go to the stars in that order and interact
+每人记一颗，轮到了就互动。忘了就回中间再看一遍	Each of you remember one star and interact on your turn. Forgot? Look again in the middle
+走到中间的星盘互动	Go to the disc in the middle and interact
+
 # src/door.js
 浏览器未允许全屏，可使用系统全屏快捷键	The browser refused full screen. Use your system's full-screen shortcut.
 确认	OK
@@ -160,7 +288,6 @@
 金额（1 – {}）	Amount (1 – {})
 请输入 1 到 {} 之间的整数。	Please enter a whole number from 1 to {}.
 确定	OK
-没有打开，请检查网络后再试。	Could not open. Please check your network and try again.
 公告暂时打不开，请稍后再试	The notices cannot be opened right now. Please try later.
 创建角色	Create Character
 2–8 个字	2–8 characters
@@ -310,6 +437,177 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 {} 离开了范围	{} left the duel area
 时间到	Time is up
 
+# src/dune.js
+先跟着兜帽买主，走到钟库门前	First follow the Hooded Buyer to the vault door
+跟着兜帽买主走，别离太远。他停下来回头时，站到亮圈外面	Follow the Hooded Buyer without falling too far behind. When he stops to look back, stand outside the circle of light
+兜帽买主	Hooded Buyer
+兜帽买主往前走了	The Hooded Buyer moves on
+跟上，别离太远，也别贴太近	Keep up, not too far and not too close
+他又往前走了	He moves on again
+他看见你了	He has seen you
+又从上一个路口走来	He starts again from the last corner
+跟丢了	You lost him
+他又从上一个路口走来	He starts again from the last corner
+离得太远了	Too far away
+快跟上	Catch up
+他要回头了	He is about to look back
+站到亮圈外面	Stand outside the circle
+他钻进了钟库。门口的人拦住了你：“里面的东西，都有人订了。”	He slipped into the vault. The men at the door stop you: “Everything in there is already spoken for.”
+掮客挡在门前	The brokers block the way
+摊主们围了上来	The stallholders close in
+打退他们，再接着跟	Drive them off, then follow again
+又有人拦路	Someone is in the way again
+买主在前面等着	The buyer waits ahead
+跟着兜帽买主	Follow the Hooded Buyer
+他就在前面	He is just ahead
+打退拦路的人	Defeat those in the way
+清完以后他才会接着走	He moves on once they are cleared
+跟着兜帽买主{}	Follow the Hooded Buyer{}
+快退到亮圈外面	Out of the circle, quick
+别动，等他转回去	Hold still until he turns away
+太远了，快跟上	Too far, catch up
+跟在后面，别离太远，也别贴太近	Stay behind him, not too far and not too close
+三只沙漏还没有撑够时间	The three hourglasses have not held long enough yet
+三只沙漏一只都不能漏空。边打边轮流翻，撑过 {} 秒	None of the three hourglasses may run out. Fight and turn them in turn for {} seconds
+沙漏都停住了	The hourglasses have stopped
+翻沙漏	Turn the hourglass
+{}漏空了	The {} ran out
+时间倒退了 8 秒	Time jumps back 8 seconds
+三只沙漏一起停住了。架子上的小钟，一口接一口响了起来。	All three hourglasses stop. On the shelves, one little bell after another begins to ring.
+看库房的账房放下算盘：“谁把钟弄响的？”	The clerk of the vault puts down his abacus: “Who set the bells ringing?”
+翻动沙漏	Turning the hourglass
+走到沙漏旁按 F 翻一次，或者先清掉附近的敌人	Press F by the hourglass to turn it, or clear the foes nearby first
+撑住三只沙漏	Hold the three hourglasses
+{} 秒	{} s
+{}快漏空了	The {} is nearly empty
+过去按 F 翻一下	Go there and press F to turn it
+哪只快空了就去翻哪只，按 F	Turn whichever is nearly empty with F
+沙漏开始漏了	The hourglasses start to run
+一只都不能空	None may run out
+捡回你的小钟	Pick up your little bell
+生命上限变低了	Your maximum health is lower
+跑过去捡起来就恢复	Run over and pick it up to recover
+收钟人：“别急着走。你身上，还有一刻钟没卖给我。”	Bell Buyer: “Don't hurry off. You still have a quarter of an hour on you to sell me.”
+收钟人把背上的钟一口一口解下来：“都拿走吧。有几口……是替别人收的。”	The Bell Buyer takes the bells off his back one by one: “Take them all. A few of them… I was buying for someone else.”
+问他替谁收的，他摇头：“戴兜帽。每次来，都只看有没有同一个名字。”	Asked who, he shakes his head: “A man in a hood. Every time, he only looked for one name.”
+他要收走你的一口小钟	He wants to buy one of your little bells
+横着躲开这条线	Step aside from the line
+买你一刻	A Quarter Hour of You
+可打断	Can be interrupted
+一口小钟被收走了	One little bell was taken
+生命上限变低，跑过去捡回来	Your maximum health is lower. Run over and get it back
+小钟捡回来了	You got your little bell back
+生命上限恢复	Maximum health restored
+五口钟，四口在晃	Five bells, four of them swinging
+站到不动的那口旁边	Stand by the one that does not move
+摆摊	Setting Out His Stall
+哪一口是真的	Which one is real
+看仔细	Look closely
+真的那口一动不动	The real one does not move at all
+认出来了	You saw through it
+他愣了一下，集中攻击	He is taken aback. Everyone attack him
+他变成了三个	He became three
+背上有钟的那个才是真的	Only the one with bells on his back is real
+分身	Doubles
+钩子会把人拽过去	The hook pulls you in
+横着躲开	Step aside
+钩秤	Hook Scale
+算盘	Abacus
+三道闸口都要堵上	All three floodgates must be blocked
+到沙袋堆按 F 扛一袋，送到闸口。扛着的人不能出手，其他人护着他	Press F at the sandbag pile to lift one, then carry it to a gate. The carrier cannot attack, so the others guard them
+闸口都堵上了	The gates are blocked
+已经扛着一袋了	You already carry a bag
+送到闸口去	Take it to a gate
+扛沙袋	Lift a sandbag
+沙袋	Sandbag
+扛起了沙袋	You lift a sandbag
+送到最近的闸口，路上不能出手	Take it to the nearest gate. You cannot attack on the way
+先到沙袋堆扛一袋过来	Get a bag from the pile first
+闸口旁有敌人	There are foes by the gate
+让同伴先打退他们	Let your companions drive them off first
+堵闸口	Block the gate
+{}堵住了	The {} is blocked
+还剩 {} 道	{} gates to go
+沙停了。墙上那道最高的线，再也没有往上走。	The sand has stopped. The highest line on the wall climbs no further.
+有人从沙里爬了出来：“关了闸，时间就走了。你们知不知道？”	Someone crawls out of the sand: “Shut the gates and time moves on. Don't you know that?”
+堵住闸口	Block the gates
+先清掉闸口旁的敌人，再去扛沙袋	Clear the foes by the gates first, then carry sandbags
+扛着沙袋	Carrying a sandbag
+送到{}，还差 {} 袋	Take it to the {}, {} bag[s] to go
+扛一袋沙，或者护着{}	Carry a bag, or guard {}
+到沙袋堆按 F 扛一袋，送到闸口	Press F at the sandbag pile, then carry it to a gate
+沙面还没有平	The sand is not level yet
+两块踏板，哪边人多沙就往哪边流。让沙面停在中间绿色的一段里，一共 {} 秒	Two treadles: the sand flows to the side with more people. Keep it in the green part in the middle for {} seconds in all
+站在踏板上就行，不用按键	Just stand on a treadle, no key needed
+沙子开始流了	The sand begins to flow
+左右两边站人，让沙面停在绿色那段	Stand on both sides and keep the sand in the green part
+沙面平了，像一张很久没有人动过的纸。	The sand lies flat, like a sheet of paper no one has touched for years.
+称沙子的人抬起头：“平了？平了就没有下一回了。”	The one weighing the sand looks up: “Level? Once it is level, there is no next time.”
+清空平沙厅	Clear the Level Hall
+清完就开始平沙	Then you can level the sand
+让沙面停在中间	Keep the sand in the middle
+正好	Just right
+左右站一样多的人	Same number on both sides
+沙偏右了	The sand leans right
+左边多站一个人	One more on the left
+沙偏左了	The sand leans left
+右边多站一个人	One more on the right
+沙晶还没有收齐	Not all sand crystals are gathered yet
+晒到太阳会一直掉血。跟着柱子的影子走，把沿路的沙晶收齐	The sun burns you the whole time. Move with the shadow of the pillar and gather every sand crystal on the way
+太阳出来了	The sun comes out
+跟着影子走，一路收沙晶	Follow the shadow and gather sand crystals
+沙晶 {}	Sand crystals {}
+影子停下来了。沙晶拼成半只沙漏，里面一粒沙也没有。	The shadow has stopped. The crystals join into half an hourglass, without a grain of sand in it.
+柱子动了一下。那不是柱子，是一个站了很久的人。	The pillar moves. It is not a pillar. It is a man who has stood there for a very long time.
+清空日影厅	Clear the Shadow Hall
+趁太阳还没出来，先清完	Finish before the sun comes out
+收沙晶	Gather sand crystals
+跟着影子走，碰到沙晶就会收起来	Follow the shadow and touch the crystals to gather them
+晒到太阳了	You are in the sun
+快躲进影子	Get into the shadow
+最后一粒沙	The Last Grain of Sand
+全力打完，别再碰沙漏	Finish it, and leave the hourglass alone
+别再碰沙漏	Leave the hourglass alone
+沙时守：“再翻一次。就一次。求你们了。”	Keeper of Sands: “Turn it once more. Just once. I beg you.”
+沙漏亮起来的时候，站进圈里就行，不用按键	Stand in the circle when the hourglass lights up, no key needed
+{}翻动了沙漏	{} turned the hourglass
+沙时守恢复了生命	The Keeper of Sands recovers health
+沙时守把沙漏翻了过来：“还早呢。今天，还没有过去。”	The Keeper of Sands turns the hourglass over: “It is early yet. Today is not over.”
+最后一粒沙落了下去。没有响声，也没有别的事发生。只是，天慢慢暗了。	The last grain falls. There is no sound, and nothing else happens. Only the sky slowly grows dark.
+第四口、第五口钟一起响了。很多年来，沙海第一次有了晚上。	The fourth bell and the fifth ring out together. For the first time in years, night comes to the desert.
+倒放	Rewind
+三秒后会被拉回自己的影子里，落地马上走开	In three seconds you are pulled back to your own shadow. Move away as soon as you land
+快离开脚下的圈	Leave the circle under you
+离开影子	Leave your shadow
+流沙把人往中间拽	Quicksand pulls you to the middle
+朝外跑，或者翻滚	Run outward, or roll
+流沙	Quicksand
+三只沙漏一起漏	Three hourglasses run at once
+分头站进三个圈里	Split up and stand in the three circles
+三只沙漏	Three Hourglasses
+分头去守	Split up and hold them
+都守住了	All held
+漏空了 {} 只	{} ran out
+下一次三个人分头去	Next time three of you split up
+只有柱子的影子里晒不到	Only the shadow of the pillar is safe
+站进去	Stand in it
+日影	Sun and Shadow
+下一次早点躲进影子	Get into the shadow sooner next time
+躲过去了	You are safe
+接着打	Fight on
+走到沙漏旁互动 翻一次，或者先清掉附近的敌人	Tap Use by the hourglass to turn it, or clear the foes nearby first
+过去互动 翻一下	Go there and tap Use to turn it
+哪只快空了就去翻哪只，互动	Turn whichever is nearly empty with Use
+到沙袋堆互动 扛一袋，送到闸口。扛着的人不能出手，其他人护着他	Tap Use at the sandbag pile to lift one, then carry it to a gate. The carrier cannot attack, so the others guard them
+到沙袋堆互动 扛一袋，送到闸口	Tap Use at the sandbag pile, then carry it to a gate
+
+# src/echo.js
+小怪倒下时会炸开	Small foes explode when they fall
+首领出手更快	Bosses act faster
+血药效果降低三成	Health potions heal 30% less
+怪物生命 +{}%、伤害 +{}%	Monster health +{}%, damage +{}%
+金币星尘 +{}%，强化石 +{}，更容易出传说和套装	Gold and Stardust +{}%, Upgrade Stones +{}, better odds for Legendary and set gear
+
 # src/encounters.js
 苔团	Mossling
 针尾铃蜂	Needletail Bellbee
@@ -353,25 +651,33 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 空时钟罩	Bell of Empty Hours
 逆流幼龙	Backstream Drakeling
 守名人	Namekeeper
-狂暴	Frenzied
-生命低于一半后出手更快	Attacks faster below half health
-护盾	Shield
-每隔一阵张开护壳，破韧或等它收起	Raises a shell now and then. Break it or wait it out
-分裂	Splitting
-倒下后分成两只小的	Falls apart into two smaller ones
-迅捷	Swift
-跑得快，出手也快	Runs fast and strikes fast
-爆裂	Explosive
-倒下后原地爆炸，看见红圈就走开	Explodes when it falls. Leave the red circle
-吸血	Leech
-打中人会回血，躲开它的攻击	Heals when it hits. Dodge its attacks
-携宝	Treasure Bearer
-见人就跑，追上它有好东西	It runs from everyone. Catch it for a good reward
-一	1
-二	2
-三	3
-四	4
-五	5
+陪审影	Juror Shade
+执槌卫	Gavel Guard
+判钟人	The Bell Judge
+雪苔团	Snow Mossling
+霜狼	Frost Wolf
+雪蛾	Snow Moth
+冻住的旅人	Frozen Traveler
+挂钟人	Bell Hanger
+冰壳蟹	Iceshell Crab
+雪葬守卫	Snowgrave Guard
+冰脊鹿	Icespine Deer
+没退房的影子	Guest Who Never Left
+送葬人	Pallbearer
+雪夜掌柜	The Snowbound Innkeeper
+哑钟守	The Mute Keeper
+沙苔团	Sand Mossling
+沙狐	Sand Fox
+金沙虫	Golden Sandworm
+守沙人	Sand Warden
+买钟人	Bell Customer
+铜壳蟹	Bronzeshell Crab
+沙鳐	Sand Ray
+沙脊鹿	Sandspine Deer
+沙漏守卫	Hourglass Guard
+吆喝的影子	Hawking Shadow
+收钟人	The Bell Buyer
+沙时守	The Keeper of Sands
 六	6
 七	7
 八	8
@@ -381,8 +687,10 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 十二	12
 十三	13
 {} 出现了	{} has appeared
+护盾	Shield
+狂暴	Frenzied
+吸血	Leech
 演武	Practice
-可打断	Can be interrupted
 星蛾缝合	Moth Mending
 针雨	Needle Rain
 蓄势冲撞	Charging Up
@@ -467,7 +775,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 对着走	Counter-turning
 走针	Clock Hand
 针停了	The hand has stopped
-趁现在集中攻击	Attack now
 数着钟声	Count the strokes
 第十三下之前站进发光的空刻度	Reach the glowing empty mark before the thirteenth
 数钟	Counting
@@ -478,13 +785,15 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 第 {} 下	Stroke {}
 空刻度换位置了	The empty mark has moved
 点到了{}	{} was called
-准备打碎钟罩救人	Get ready to break the bell and free them
 点名	Roll Call
+准备打碎钟罩救人	Get ready to break the bell and free them
 打碎钟罩，把{}救出来	Break the bell and free {}
 你被关进了空时	You are locked in the empty hour
 等队友打碎钟罩	Wait for your party to break the bell
-{}被关起来了	{} is locked in
+被关起来了	is locked in
 打碎钟罩救人	Break the bell to free them
+钟罩碎了	The bell is broken
+人救出来了	They are free
 他停下来了	He has stopped
 守钟人：“名单上要是有你的朋友，你敲不敲？”	Keeper: “If a friend of yours were on the list, would you strike the bell?”
 他又举起了钟锤	He raises the bell hammer again
@@ -502,6 +811,58 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 
 # src/film.js
 第	No.
+
+# src/films/bells.js
+雪停过的傍晚	The Evening the Snow Stopped
+第三卷	Volume III
+这里的傍晚，停了很多年。	Here, one evening has lasted for years.
+雪一直下，没有停过。	The snow falls and falls, and never stops.
+灯都亮着，没有人出门。	Every lamp is lit. No one goes out.
+谁也想不起，昨天是什么样。	No one remembers what yesterday was like.
+有人把一口钟，埋进了雪里。	Someone buried a bell in the snow.
+霜钟雪岭	Frostbell Ridge
+雪下驿站	The Inn Under the Snow
+风雪路走到头，有一盏灯。	At the end of the blizzard road, a lamp.
+是一家不打烊的客栈。	An inn that never closes.
+掌柜	Innkeeper
+外头雪大，进来坐。	Heavy snow out there. Come in and sit.
+住店不收钱，只收时辰。	A bed costs no money here. Only hours.
+第四座钟楼	The Fourth Bell Tower
+树上挂着的，都是名字。	What hangs in the trees are names.
+风再大，也没有一口出声。	However hard the wind blows, none of them rings.
+很久以前，他说过一句“不”。	Long ago, he once said “no”.
+声音太小，没有人听见。	Too softly. Nobody heard.
+钟响雪停	The Bell Rings, the Snow Stops
+他始终没有开口。	To the end he did not say a word.
+大家替他，敲出了那一声。	So everyone rang it for him.
+雪停了。	The snow stopped.
+停了很多年的傍晚，过去了。	The evening that lasted for years was over.
+南边的雪化开，露出一片沙。	In the south the snow melted, and there was sand.
+第四声	The Fourth Bell
+沙海日落	Sunset over the Desert
+太阳落到这里，就不走了。	The sun sinks this far, and stays.
+影子，也停在原地。	The shadows stay where they are, too.
+沙漏翻过来，又翻过去。	The hourglass is turned, and turned again.
+谁也说不清，今天是哪天。	Nobody can say what day it is.
+集市上最贵的，是时辰。	The dearest thing at the bazaar is an hour.
+沉日沙海	Sunken Sun Desert
+沙漏集市	The Hourglass Bazaar
+入了夜，集市才开张。	The bazaar opens after dark.
+有人专收别人的小钟。	Someone here buys other people's little bells.
+丢掉的昨天，我都要。	The yesterdays you lost, I want them all.
+你身上，还有一刻钟。	You still have a quarter of an hour on you.
+沙子快要漏完的时候，	When the sand had almost run out,
+他把沙漏翻了过去。	he turned the hourglass over.
+同一个时辰，过了很多年。	One and the same hour, for years and years.
+再等一等。	Wait a little longer.
+第八页	Page Eight
+最后一粒沙，落下去了。	The last grain has fallen.
+第四声。	The fourth bell.
+第五声。	The fifth bell.
+一人敲第十三下，是借。	Struck by one, the thirteenth borrows.
+八人同敲，是还。	Struck by eight, it gives back.
+有个名字，被点了几千次。	One name was called thousands of times.
+墨迹糊住了，看不清。	The ink has run. No one can read it.
 
 # src/films/isles.js
 云海退潮	The Sea of Clouds Recedes
@@ -546,6 +907,295 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 有巨龙，吞掉了清晨。	A dragon has swallowed the morning.
 而有人，应声而来。	And someone answers the call.
 
+# src/frontier.js
+雪停在半空里。山那边，一直是同一个傍晚。	The snow hangs still in the air. Beyond the ridge it is always the same evening.
+太阳挂在沙丘上，很多年没有落下去。	The sun has hung over the dunes for years and never set.
+风雪路	The Blizzard Road
+三只火盆，一盏一盏引到驿站门口。风一来，就看谁还亮着。	Three braziers lead to the door of the inn, one after another. When the wind comes, look for the one still burning.
+山脚的火盆	brazier at the foot
+半山的火盆	brazier halfway up
+门前的火盆	brazier at the gate
+推开驿站的门	Push open the inn door
+雪里的木牌	Sign in the Snow
+木牌上写着：“风起的时候别赶路，找一盆火。”	The sign says: “Do not walk when the wind rises. Find a fire.”
+底下有人补了一句：“我赶了。” 字写到一半就断了。	Someone added below: “I walked.” The writing breaks off halfway.
+封门的雪客	The Snow Guest at the Gate
+驿站大堂	The Inn Hall
+四位客人趴在桌上睡着了，嘴里还念着今晚想喝的那一碗。	Four guests sleep with their heads on the tables, still murmuring about the bowl they wanted tonight.
+热姜汤	hot ginger soup
+羊肉面	mutton noodles
+甜酒酿	sweet rice wine
+苦药茶	bitter herb tea
+靠墙的客人	guest by the wall
+窗边的客人	guest by the window
+楼梯旁的客人	guest by the stairs
+火炉边的客人	guest by the stove
+走进后院	Go into the backyard
+摊开的账本	The Open Ledger
+每一行都写着同样的字：“住一晚，赊着。”	Every line says the same: “One night, on the tab.”
+翻到最后一页，日期还是同一天。	On the last page it is still the same date.
+不打烊的伙计	The Waiter Who Never Closes
+后院	The Backyard
+三只火炉，一本账。掌柜说，住进来的人都还没退房。	Three stoves and one ledger. The innkeeper says no one who came to stay has checked out yet.
+雪葬坡	Snowgrave Slope
+两道车辙并排往上。当年他一个人，来回拉了两趟。	Two sled tracks run uphill side by side. He was alone, and he went up twice.
+左边的雪橇	left sled
+右边的雪橇	right sled
+走进冰镜厅	Enter the Hall of Ice Mirrors
+车辙	Sled Tracks
+两道车辙，左边深，右边浅。	Two tracks. The left one deep, the right one shallow.
+左边拉的是钟。右边那趟，雪橇上只放了一把铲子。	The left one carried a bell. On the right sled there was only a shovel.
+雪葬人	The Snow Burier
+冰镜厅	The Hall of Ice Mirrors
+灯在这头，门在那头。中间隔着五面朝错了方向的镜子。	The lamp is here, the door is there. Between them stand five mirrors, each facing the wrong way.
+西边的冰镜	west mirror
+中间的冰镜	middle mirror
+北边的冰镜	north mirror
+东边的冰镜	east mirror
+南边的冰镜	south mirror
+打开冰门	Open the ice door
+灯座上的字	Words on the Lamp Stand
+“别点灯。灯一亮，他们就会来问我，那天为什么不说话。”	“Don't light the lamp. When it burns, they come and ask me why I said nothing that day.”
+灯是新点的。	The lamp was lit not long ago.
+擦镜子的人	The Mirror Cleaner
+挂钟庭	Bell-Tree Court
+七棵老松，挂满了小钟。风一吹，就有人在里面喊自己的名字。	Seven old pines full of little bells. When the wind blows, someone inside calls out their own name.
+西北的松树	northwest pine
+北边的松树	north pine
+东北的松树	northeast pine
+中间的松树	middle pine
+西边的松树	west pine
+东边的松树	east pine
+南边的松树	south pine
+走进第四座钟楼	Enter the Fourth Bell Tower
+没有刻字的小钟	A Bell Without a Name
+这一口没有名字，只刻着一个字：“不。”	There is no name on this one, only one word: “No.”
+刻得很轻，要侧着光才看得见。	It is cut so lightly that you only see it when the light falls from the side.
+摘钟的人	The Bell Picker
+哑钟之前	Before the Mute Bell
+他把那口钟背在身上，也把那句话背在身上。	He carries that bell on his back, and with it the word he once said.
+雪里的大钟	The Great Bell in the Snow
+夜市	Night Market
+什么都有价钱。最贵的，是别人刻了名字的小钟。	Everything has a price. The dearest are little bells with other people's names on them.
+钻进钟库的门	Slip through the vault door
+收摊的木牌	The Closing Sign
+“今日收：昨天一个，后天两个。	“Bought today: one yesterday, two days after tomorrow.
+明天不收，太多了，没人要。”	Not buying tomorrow. Too many of them, no demand.”
+替人开价的掮客	The Broker
+钟库	The Bell Vault
+架子上全是小钟。三只大沙漏压着它们，漏空了，就再也敲不响。	The shelves are full of little bells. Three great hourglasses hold them down. Once those run out, the bells never ring again.
+西边的沙漏	west hourglass
+北边的沙漏	north hourglass
+东边的沙漏	east hourglass
+走进收钟人的帐篷	Enter the Bell Buyer's tent
+钟上的价签	Price Tags
+每口钟上都拴着价签，写的不是钱：“换一个早晨。”“换他多说一句话。”	Every bell has a price tag, but not in money: “For one morning.” “For one more word from him.”
+有一张是空白的，只画了个问号。	One tag is blank, with only a question mark on it.
+看库房的账房	The Vault Clerk
+收钟人的帐篷	The Bell Buyer's Tent
+“别急着走。你身上，还有一刻钟没卖给我。”	“Don't hurry off. You still have a quarter of an hour on you to sell me.”
+沉沙庭	The Sunken Court
+沙从三道闸口往里灌。堵不住，楼上就再也听不见钟。	Sand pours in through three floodgates. If they are not blocked, no bell will ever be heard upstairs again.
+沙袋堆	sandbag pile
+西边的闸口	west gate
+北边的闸口	north gate
+东边的闸口	east gate
+走进平沙厅	Enter the Level Hall
+墙上的刻线	Lines on the Wall
+沙淹到哪一年，就刻一道线。最上面那道离屋顶只剩一掌宽。	One line for each year the sand reached. The highest is a hand's breadth below the ceiling.
+旁边写着：“再翻一次，就再翻一次。”	Next to it: “Turn it once more. Just once more.”
+不肯关闸的人	The One Who Won't Shut the Gates
+平沙厅	The Level Hall
+左边重，沙往左流；右边重，沙往右流。它只想停在中间。	Heavy on the left, the sand flows left. Heavy on the right, it flows right. All it wants is to rest in the middle.
+左边的踏板	left treadle
+右边的踏板	right treadle
+走进日影厅	Enter the Shadow Hall
+水平尺	The Level
+一把很长的水平尺，气泡停在正中间。	A very long level. Its bubble rests exactly in the middle.
+尺背上刻着：“平了就好。平了，就不用再翻。”	On its back: “Level is good. Once it is level, there is no need to turn it again.”
+称沙子的人	The Sand Weigher
+日影厅	The Shadow Hall
+影子在走，太阳没动。跟紧它。	The shadow moves, the sun does not. Stay close to it.
+走上最后一层	Climb to the top floor
+地上的影子	A Shadow on the Floor
+石板上画着一个人的影子，拉得很长。画的人写着：“他站在这儿等过。”	Someone has drawn a long shadow on the slabs and written: “He stood here and waited.”
+影子的脚边，还有半枚脚印。	By the feet of the shadow there is half a footprint.
+站成日晷的人	The Man Who Became a Sundial
+他把沙漏翻过来，再翻过来。只要不看见它漏完，今天就还没有过去。	He turns the hourglass over, and over again. As long as he does not see it run out, today is not over.
+守夜场	The Vigil Ground
+守夜战	Night Vigil
+钟在，夜就守得住。	While the bell stands, the night will hold.
+回响之塔	Tower of Echoes
+一层一声，数到听不见为止。	One toll for each floor. Count until you can hear no more.
+
+# src/frost.js
+三只火盆都要点着，还要打倒封门的雪客	Light all three braziers and defeat the Snow Guest at the gate
+清掉火盆旁的敌人，按 F 点火。风雪刮起来时，回到亮着的火盆旁边	Clear the foes by the brazier, then press F to light it. When the blizzard comes, go back to a burning brazier
+先打倒火盆旁的敌人	Defeat the foes by the brazier first
+点火	Light it
+火点着了	The fire is burning
+风雪快来了，记住火盆在哪	A blizzard is coming. Remember where the braziers are
+三只火盆都亮了	All three braziers burn
+驿站的灯也亮了	The lamp of the inn lights up too
+风雪来了	The blizzard is here
+快回到亮着的火盆旁边	Back to a burning brazier, quick
+点着火盆	Light the braziers
+先打倒{}旁边的敌人	Defeat the foes by the {} first
+走到{}旁边按 F{}	Go to the {} and press F{}
+，风雪来了就回到亮着的火旁边	; when the blizzard comes, go back to a fire that burns
+“冷……冷得牙都在抖。来一碗热的，多放姜。”	“C-cold… my teeth are chattering. A hot bowl, please, with lots of ginger.”
+“走了一天山路，饿坏了。要能吃饱的，多放葱。”	“A whole day on the mountain road, I'm starving. Something filling, with lots of scallions.”
+“今天是她的生日。要甜的，她爱吃甜的。”	“It's her birthday today. Something sweet. She likes sweet things.”
+“咳……咳……大夫说了，再苦也得喝完。”	“Cough… cough… the doctor said to drink it all, however bitter.”
+客人睁开了眼：“……外面，还在下雪？”	The guest opens their eyes: “…Is it still snowing out there?”
+客人喝了一口，忽然笑了：“我想起来了，我家就在山那边。”	The guest takes a sip and suddenly laughs: “I remember now. My home is just over the ridge.”
+客人捧着碗，眼泪掉了进去：“我让她等了多久？”	The guest holds the bowl, and tears drop into it: “How long have I made her wait?”
+客人站起来，朝你鞠了一躬：“多少钱？……哦，不用付了。该走了。”	The guest gets up and bows to you: “How much is it? …Oh, no need to pay any more. Time to go.”
+还有客人没醒	Some guests are still asleep
+去柜台端对应的那一碗	Get the right bowl from the counter
+清空大堂，听听四位客人想喝什么，再去柜台端来	Clear the hall, listen to what the four guests want to drink, then get it from the counter
+客人都醒了，不用再端了	Everyone is awake. No more bowls needed
+端起了{}	You take the {}
+送给想喝它的客人	Bring it to the guest who wants it
+先清空大堂里的影子	Clear the shadows from the hall first
+{}说梦话：{}	The {} talks in their sleep: {}
+放下碗	Put down the bowl
+不是这一碗	Not this bowl
+影子被惊动了	The shadows are roused
+伙计从后厨出来了：“都别走。谁让你们结账了？”	The waiter comes out of the kitchen: “Nobody leaves. Who said you could pay?”
+清空大堂	Clear the hall
+清完就能听清客人在说什么	Then you can hear what the guests say
+送对那一碗	Bring the right bowl
+手里端着{}	You carry the {}
+叫醒客人	Wake the guests
+走到{}身边按 F，听听他想喝什么	Go to the {} and press F to hear what they want
+去柜台端一碗	Get a bowl from the counter
+{}说：{}	The {} says: {}
+他抡起了长勺	He swings the long ladle
+绕到他身后	Get behind him
+抡勺	Ladle Swing
+离开脚下的圈	Leave the circle under you
+这几碗是滚烫的	These bowls are scalding hot
+上菜	Serving Up
+打断他	Interrupt him
+别让他关门	Don't let him close up
+打烊	Closing Time
+掌柜翻开账本：“住一晚，赊着。……你也住下吧。”	The innkeeper opens the ledger: “One night, on the tab. …You stay too.”
+掌柜合上账本，把每个人的名字都划掉了：“天亮了，都退房吧。”	The innkeeper closes the ledger and crosses out every name: “It's getting light. Check out, all of you.”
+账单落在脚下	A bill lands at your feet
+边打边挪，别挨满三张	Keep moving as you fight. Don't collect three
+记账	On the Tab
+第 {} 张	No. {}
+账单 {}	Bill {}
+三张账单叠在一起	Three bills stacked up
+冻住了	You are frozen
+两只火炉灭了	Two stoves went out
+跑到还亮着的那只旁边	Run to the one that still burns
+熄火	Fires Out
+去亮着的火炉旁	Go to the burning stove
+下一次早点往亮的那边跑	Head for the light sooner next time
+暖和过来了	You are warm again
+集中攻击	Everyone attack him
+雪墙推过来了	A wall of snow is coming
+看准缺口站进去	Find the gap and stand in it
+三更雪	Midnight Snow
+两辆雪橇都要推到山顶	Both sleds must reach the top
+分成两队，左右两辆雪橇一起往上推。站在旁边它就会走。雪崩来了，躲到大石头下面	Split into two teams and push the left and the right sled up together. A sled moves while you stand by it. When an avalanche comes, hide below a boulder
+站在雪橇旁边就能推动，不用按键	Stand by a sled to push it, no key needed
+雪橇动了	The sleds are moving
+另一边也要有人推，差太多会停下来等	The other side needs pushing too. If one gets too far ahead, it waits
+两辆雪橇都到了。车上那把铲子，柄已经磨细了一半。	Both sleds are up. The handle of the shovel on it is worn half through.
+这一辆到了	This one is up
+快去帮另一边	Go and help the other side
+雪葬人拄着铲子站了起来：“埋下去的东西，不许再挖出来。”	The Snow Burier rises, leaning on a shovel: “What is buried stays buried.”
+{}有人拦路	Someone blocks the {}
+右边	right side
+左边	left side
+推雪橇	Push the sleds
+左 {}%	Left {}%
+右 {}%	Right {}%
+雪橇被挡住了，先打倒旁边的敌人	The sled is blocked. Defeat the foes beside it first
+这边太快了	This side is too fast
+等一等另一边	Wait for the other side
+别离开，人越多走得越快	Stay close. The more of you, the faster it goes
+分成两队，站在雪橇旁边它就会走，不用按键	Split into two teams. A sled moves while you stand by it, no key needed
+雪崩	Avalanche
+躲到大石头下面	Hide below a boulder
+灯光还没有照到门上	The light does not reach the door yet
+碰一下冰镜，它就转一次。让灯光走过五面镜子，再照到门上	Each touch turns an ice mirror once. Lead the light over five mirrors and onto the door
+灯光已经照到门上了	The light already reaches the door
+转动冰镜	Turn the mirror
+灯光照到了门上。冰里慢慢显出一行字：“不。”	The light falls on the door. A word slowly appears in the ice: “No.”
+擦镜子的人回来了：“谁把灯点上的？他会听见的。”	The Mirror Cleaner is back: “Who lit the lamp? He will hear it.”
+把灯光引到门上	Lead the light to the door
+差最后一步	One last step
+让东边的冰镜对准门	Point the east mirror at the door
+按 F 转镜子，五面都要照到。光断在哪，就去转哪一面	Press F to turn a mirror. The light must pass all five. Wherever it breaks off, turn that one
+每个人都要让自己的钟响着	Everyone has to keep their own bell ringing
+树上的小钟刻着你们的名字。走近按 F 看是谁的，本人来敲才会响，大家的钟要同时响着	The little bells in the trees bear your names. Go close and press F to see whose it is. It only rings for its owner, and all of your bells must ring at the same time
+{}的钟停了	{}'s bell has stopped
+再敲一次	Ring it again
+大家的钟一起响了。树上每一口钟，都跟着响了起来。	All your bells ring together. And every other bell in the trees begins to ring with them.
+有人在树后面说话：“响成这样，他会难过的。”	Someone speaks from behind a tree: “All this ringing. It will make him sad.”
+钟都响起来了	All the bells are ringing
+先打倒树旁边的敌人	Defeat the foes by the tree first
+这棵树上的钟，名字被雪盖住了	Snow covers the name of the bell in this tree
+换一棵	Try another
+{}上，挂着{}的钟	The bell of {2} hangs in the {1}
+这是{}的钟	This bell is {}'s
+要他自己来敲	Only they can ring it
+敲自己的钟	Ring your own bell
+你的钟响了	Your bell rings
+能响 {} 秒	It rings for {} s
+{}的钟	The bell of {}
+大家的钟同时响	Everyone's bells at the same time
+你的钟还能响 {} 秒	Your bell rings for {} more s
+去帮别人找钟	Help the others find theirs
+去敲刻着你名字的那口钟	Go and ring the bell with your name on it
+走到松树旁按 F，看看这口钟刻着谁的名字	Go to a pine and press F to see whose name is on its bell
+冰棺	Ice Coffin
+准备打碎冰棺救人	Get ready to break the ice coffin and free them
+打碎冰棺，把{}救出来	Break the ice coffin and free {}
+你被冻住了	You are frozen
+等队友打碎冰棺	Wait for your party to break the ice coffin
+被冻住了	is frozen
+打碎冰棺救人	Break the ice coffin to free them
+冰棺碎了	The ice coffin is broken
+你出手了	You struck
+他听见了	He heard it
+静默圈里放不出技能	No skills inside the circle of silence
+走出圈再放	Step out of the circle first
+他举起手的时候，全队站到大钟旁边就行，不用按键	When he raises his hand, everyone goes to stand by the great bell, no key needed
+他没有说话，只把手指竖在嘴边。	He says nothing. He only puts a finger to his lips.
+雪停了。很多年来第一次，山里听见了风铃以外的声音。	The snow stops. For the first time in years, the mountains hear something besides wind chimes.
+他开口了，声音很哑：“……谢谢你们，替我说。”	He speaks, and his voice is hoarse: “…Thank you for saying it for me.”
+别出声	Not a sound
+停手，什么都别按	Stop. Press nothing
+停手	Hold still
+有人出手了	Someone struck
+下一次大家一起停	Next time, all stop together
+他放下了手	He lowers his hand
+把他带到圈外打	Lead him out of the circle
+换到另一边	Move to the other half
+半边场地要被雪盖住	Snow is about to cover half the ground
+站到亮着的另一半，再换回来	Stand on the lit half, then change back
+全队站到大钟旁边	Everyone to the great bell
+替他敲响它	Strike it for him
+雪里的大钟露出来了	The great bell in the snow is free
+都站过去	Everyone, go to it
+他举起了手	He raises his hand
+钟响了。那一声，听着像“不”。	The bell rings. It sounds like the word “no”.
+钟响了	The bell rings
+他停住了，集中攻击	He falters. Everyone attack him
+人没到齐	Not everyone was there
+下一次都站到大钟旁边	Next time, all go to the great bell
+清掉火盆旁的敌人，互动 点火。风雪刮起来时，回到亮着的火盆旁边	Clear the foes by the brazier, then tap Use to light it. When the blizzard comes, go back to a burning brazier
+走到{}旁边互动{}	Go to the {} and tap Use{}
+走到{}身边互动，听听他想喝什么	Go to the {} and tap Use to hear what they want
+互动 转镜子，五面都要照到。光断在哪，就去转哪一面	Tap Use to turn a mirror. The light must pass all five. Wherever it breaks off, turn that one
+树上的小钟刻着你们的名字。走近互动 看是谁的，本人来敲才会响，大家的钟要同时响着	The little bells in the trees bear your names. Go close and tap Use to see whose it is. It only rings for its owner, and all of your bells must ring at the same time
+走到松树旁互动，看看这口钟刻着谁的名字	Go to a pine and tap Use to see whose name is on its bell
+
 # src/game.js
 服务器人数已满，请稍后再试	The server is full. Please try again later.
 你已经在队伍里	You are already in a party
@@ -587,10 +1237,12 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 按 P 创建队伍	Press P to create a party
 先组队	Join a party first
 由队长发起召集	The leader starts the call
-这个副本最多 {} 人	At most {} players in this dungeon
+{}最多 {} 人	{} is for {} players at most
+这个副本	This dungeon
 先完成已有的召集	Finish the current call first
-{} 召集队伍前往{}	{} calls the party to {}
+{} 召集队伍前往{}{}	{} is calling a party for {}{}
 按 P 确认	Press P to confirm
+共鸣 {}	Resonance {}
 至少 {} 名 {} 级队员确认后才能出发	At least {} members of level {} must confirm first
 脱战 3 秒后可操作装备	Gear can be changed 3 seconds after combat
 这件物品正在交易中	This item is being traded
@@ -743,6 +1395,32 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 守夜长衣	Nightwatch Coat
 守夜护腕	Nightwatch Bracers
 守夜长靴	Nightwatch Longboots
+踏雪	Snowtread
+急速 +4%、移速 +4%	Haste +4%, Move Speed +4%
+普通攻击命中叠一层“踏雪”，最多 5 层，每层伤害 +3%，5 秒不出手就会消失。	Each basic attack that hits adds a stack of Snowtread, up to 5. Each stack adds 3% damage. They fade after 5 s without an attack.
+踏雪战刃	Snowtread Warblade
+踏雪战衣	Snowtread Jerkin
+踏雪护手	Snowtread Gloves
+踏雪长靴	Snowtread Boots
+炉火	Hearthfire
+最大生命 +4%、治疗加成 +8%	Max Health +4%, Healing +8%
+生命低于一半时，获得自身 10% 生命的护盾，下一次治疗或护盾提高 60%，10 秒一次。	Below half health, gain a shield of 10% of your health, and your next heal or shield is 60% stronger. Once every 10 s.
+炉火法杖	Hearthfire Staff
+炉火长袍	Hearthfire Robe
+炉火绒袖	Hearthfire Mittens
+炉火绒靴	Hearthfire Boots
+破韧 +15%	Break +15%
+打破敌人韧性后 6 秒内，全队对它的伤害提高 10%。	For 6 s after you Break a foe, your party deals 10% more damage to it.
+流沙战刃	Quicksand Warblade
+流沙战甲	Quicksand Armor
+流沙护腕	Quicksand Bracers
+流沙行靴	Quicksand Boots
+技能冷却缩短 5%	Skill cooldowns -5%
+每施放 4 次技能，下一次普通技能有一半几率不进入冷却。	After every 4 skills, your next normal skill has a 50% chance not to go on cooldown.
+沙时法杖	Sandhour Staff
+沙时长衣	Sandhour Robe
+沙时指套	Sandhour Fingers
+沙时云靴	Sandhour Slippers
 残像	Afterimage
 位移后 3 秒内，首个伤害技能在原地重演一击，造成 35% 伤害。8 秒一次。	Within 3 seconds of a movement skill, your first damage skill repeats on the spot for 35% damage. Once every 8 seconds.
 龙瞳	Dragon Eye
@@ -765,6 +1443,18 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 治疗自己或友方时，最近的敌人受到 65% 伤害。4 秒一次。	When you heal yourself or an ally, the nearest enemy takes 65% damage. Once every 4 seconds.
 棱光	Prism
 单次技能命中三个敌人后，追加一圈 90% 伤害。6 秒一次。	When one skill hits three enemies, deal another 90% around you. Once every 6 seconds.
+霜刻	Frostmark
+对生命低于 30% 的敌人，伤害提高 12%。	Damage to foes below 30% health +12%.
+回声	Echo
+翻滚躲开攻击后，下一个伤害技能提高 25% 伤害。6 秒一次。	After you roll out of an attack, your next damaging skill deals 25% more. Once every 6 s.
+一次受到超过 20% 生命的伤害时，伤害减半。18 秒一次。	A hit that would take over 20% of your health is halved. Once every 18 s.
+冰裂	Icebreak
+每第 6 次普通攻击附加 110% 范围伤害。	Every 6th basic attack adds 110% area damage.
+踏沙	Sandstride
+连续跑动 2 秒后，下一个技能的冷却缩短 1.2 秒。6 秒一次。	After running for 2 s, your next skill cools down 1.2 s sooner. Once every 6 s.
+两清	Settled
+击败敌人后 8 秒内伤害提高 5%，最多叠 3 层。	For 8 s after defeating a foe, damage +5%, up to 3 stacks.
+终极技能命中敌人后，三个普通技能的冷却各缩短 2 秒。10 秒一次。	When your ultimate hits, your three normal skills cool down 2 s sooner. Once every 10 s.
 引潮	Tidecaller
 远程命中时附加 50% 范围水花。6 秒一次。	Ranged hits add a 50% area splash. Once every 6 seconds.
 重甲	Plate
@@ -1045,7 +1735,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 永久注销	Delete forever
 
 # src/journey.js
-{} 秒	{} s
 根结还没有松开	The roots have not loosened yet
 三面镜子尚未回应	The three mirrors have not answered
 中央钟座仍在沉睡	The central bell still sleeps
@@ -1057,6 +1746,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 书办还拦在厅里	The clerk still blocks the hall
 齿轮还没有全部转起来	The gears are not all turning yet
 门上的钟面还暗着	The dial on the door is still dark
+石碑还没有推到门前	The stele is not at the gate yet
+三座圆台还没有一起亮	The three circles are not all lit yet
+星图还没有走完	The star chart is not complete yet
 石头唱：“雪停了，门开着。”	The stone sings: “The snow has stopped, the door is open.”
 石头唱：“天边白了，箭该走了。”	The stone sings: “The sky turns white, the arrow must fly.”
 石头唱：“最后一句，要大家一起唱。”	The stone sings: “The last line is for everyone to sing.”
@@ -1088,7 +1780,15 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 打倒守卫，20 秒内拉下东西两根操纵杆	Defeat the guards and pull the east and west levers within 20 seconds
 让三块石头唱完一首歌，叫醒最后一扇门	Let the three stones finish their song and wake the last door
 清掉守卫，到中央找第八守钟人	Clear the guards and find the Eighth Keeper at the center
+把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快	Push the broken stele up to the gate. It moves while you stand beside it, faster with more people
+分头站上三座圆台，让它们同时亮起来	Split up and stand on the three circles until all of them are lit at once
+到中间看星图，记住先后，再一颗一颗点亮	Study the chart in the middle, remember the order, then light the stars one by one
+清掉守卫，到中央唤醒判钟人	Clear the guards and wake the Bell Judge at the center
 铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”	Blacksmith: “This blade always wants one last blow… Hm, the one in your hand. Where did you get it?”
+清掉后院的影子，到中央叫住雪夜掌柜	Clear the shadows from the backyard and call out to the Snowbound Innkeeper at the center
+清掉守卫，到中央找哑钟守	Clear the guards and find the Mute Keeper at the center
+清掉帐篷里的影子，到中央找收钟人	Clear the shadows from the tent and find the Bell Buyer at the center
+清掉守卫，到中央找沙时守	Clear the guards and find the Keeper of Sands at the center
 暗纹	Dark Pattern
 走到演武甲胄旁试一招，或按 M 前往钟鸣原野。	Try a skill beside the Training Armor, or press M to go to the Chiming Fields.
 披风换色已取消	The cape recolor was canceled
@@ -1138,8 +1838,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 兽潮第 {}	Beast Tide, wave {}
 得到琥珀树脂	You got the Amber Resin
 按 2 抵挡重击	Press 2 to stop a heavy blow
-钟罩碎了	The bell is broken
-人救出来了	They are free
 显影墨水	Revealing Ink
 按 2 辨认真镜	Press 2 to find the true mirror
 拾取了一枚光种	You picked up a Light Seed
@@ -1147,7 +1845,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 {} 只	{} left
 击败了 {}	Defeated {}
 {} 秒后会再次出现	It returns in {} s
-击败 {}	Defeated {}
 洗炼石 ×1	Reforge Stone ×1
 +{} 经验	+{} XP
 巨鲸已平静	The whale is calm
@@ -1157,6 +1854,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 4 星尘	4 Stardust
 掉落 {}	Dropped {}
 更夫：“……替我去看看，天亮是什么样子。”	Watchman: “…Go and see what daybreak looks like for me.”
+共鸣 {} 首次通过{}	First clear of Resonance {}{}
+可以挑战共鸣 {}	Resonance {} is open
 《八钟志》补上了一页	A page was added to the Book of Eight Bells
 在手册里看	Read it in the handbook
 首领已倒下	The boss has fallen
@@ -1202,6 +1901,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 这场首领战的救援次数已用完	No revives left in this boss fight
 救援 {}	Revive {}
 发现	Discovered
+走到归钟人身边再归还	Go up to the Bell Returner first
+身上没有要归还的小钟	You carry no little bells to return
 探索 {}	Explored {}
 踏遍{}	Explored all of {}
 找到了全部 {} 处地点与宝箱	All {} places and chests found
@@ -1212,6 +1913,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 通路已打开	The way is open
 前进	Go on
 已经完成	Already done
+站在石碑旁边就能推动，不用按键	Just stand beside the stele to push it. No key needed
+站在圆台上别走，等它亮起来	Stay on the circle until it lights up
 先清空大厅里的影子	Clear the shadows from the hall first
 最后一行墨迹还没干	The last line of ink is still wet
 写的是你的名字	It is your name
@@ -1331,7 +2034,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 护送星灯	Escort the lantern
 跟紧星灯，打倒路上的镜仆	Stay with it and defeat the Mirror Servants on the way
 清理首领前的守卫	Clear the boss's guards
-还剩 {} 只	{} left
 清完才能唤醒首领	Clear them all to wake the boss
 挑战首领：{}	Boss: {}
 到中央标记处按 F 唤醒，准备好再开打	Press F at the central marker when you are ready
@@ -1342,7 +2044,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 它比普通精英硬得多，留着翻滚躲它的重击	Much tougher than a common elite. Save your roll for its heavy blow
 清理本层	Clear this floor
 清完小怪再对付 {}	Clear the rest before you fight {}
-全部打倒后出口开启	Defeat them all to open the exit
 再敲一次潮生家的门	Knock at Chaosheng's door once more
 再敲一次，听听她怎么说	Knock again and hear what she says
 敲响{}	Ring {}
@@ -1356,11 +2057,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 有人从大厅中央站了起来	Someone rose in the middle of the hall
 翻开点名册	Open the roll book
 走到左边长桌旁按 F	Press F by the long table on the left
-他倒下，门就开了	The door opens when he falls
-击退增援	Beat the reinforcements
 齿轮全部转起来了	All the gears are turning
 三段歌合在了一起	The three songs became one
-有人被惊动了	Someone was disturbed
 拉下另一根操纵杆	Pull the other lever
 时间到了齿轮会停，要重新拉	The gears stop when time runs out, and you must start over
 清掉操纵杆旁的守卫	Clear the guards by the levers
@@ -1566,6 +2264,13 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 还没有分配技能点	No skill points spent yet
 重置需要 {} 金	A reset costs {} gold
 技能点已全部返还	All skill points returned
+天赋「{}」{}	Talent “{}” {}
+还没有点过天赋	No talent points spent yet
+天赋点已全部返还	All talent points returned
+史诗以上的装备才能升阶	Only Epic or better gear can ascend
+现在的等级还不能升得更高	It cannot go higher at your level
+等级已变化，请重新确认消耗	Your level has changed. Please check the cost again
+升阶完成	Ascended
 需要 {} 颗洗炼石，打怪掉落	Needs {} Reforge Stone[s]. Monsters drop them
 洗炼完成	Reforged
 获得传说特效	Gained a legendary effect
@@ -1635,6 +2340,18 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 小曹：“停在半空的，不算刀。”	Xiaocao: “A blade that stops in the air is no blade.”
 萌萌：“可是，他们会想回家的呀。”	Mengmeng: “But they'll want to go home.”
 没有人答得上来。	Nobody has an answer.
+龙哥：“少来这套。人多，扛得动。”	Longge: “Spare me. There are enough of us to carry it.”
+卓行：“写上我的名字。往后排，还有他们的。”	Zhuo Xing: “Write my name down. And after it, all of theirs.”
+皓文：“一把剑挡不住，就多来几把。”	Hao Wen: “If one sword won't stop it, bring a few more.”
+崔敏：“疼的话，就往我这边站。”	Cui Min: “If it hurts, stand closer to me.”
+好帅：“独唱太累了，这一段大家一起来。”	Hao Shuai: “A solo is tiring. Everybody sings this part.”
+大柒：“都靠过来，挤一挤就不冷了。”	Da Qi: “Come closer. It isn't cold when we huddle.”
+茉莉：“我平时站得远，这次走近一点。”	Mo Li: “I usually stand far off. This time I'll come near.”
+璇儿：“一个人驮不动，那就一起驮。”	Xuan'er: “Too heavy for one? Then we carry it together.”
+乔乔：“盾够大，都到后面来。”	Qiao Qiao: “The shield is big enough. Get behind it, all of you.”
+小曹：“一起接，就只是一刀。”	Xiao Cao: “Taken together, it is only one cut.”
+萌萌：“大家手拉手，就不重啦！”	Meng Meng: “Hold hands, everyone, and it won't be heavy!”
+有人站了过去，接着又是一个。	Someone steps over. Then another.
 
 # src/nav.js
 入口不在步道上 {}	The entrance is off the path {}
@@ -1662,6 +2379,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 试飞员	Test Pilot
 飞行挑战	Flight Challenge
 失钟镇的人	Townsfolk of Lostbell
+归钟人阿禾	Ahe the Bell Returner
+归还小钟	Return little bells
+驼铃老沙	Old Sha of the Camel Bells
 
 # src/quests.js
 雪线上的脚印	Footprints on the Snowline
@@ -1703,6 +2423,42 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 八块石头，七个名字。守名人不许任何人靠近被凿平的那一块，可它自己每晚都跪在那里。	Eight stones, seven names. The Namekeeper lets no one near the stone that was chiseled flat, yet kneels there every night.
 替我们敲一次门	Knock Once for Us
 信上说，请替我们去敲一次门。门在钟楼脚下，门人还在。他问的第一句话是：“你们来了几个？”	The letter asks you to knock at a door for them. It is at the foot of the bell tower, and the doorman is still there. His first words are: “How many of you came?”
+雪停在半空	Snow in Mid-Air
+山路上的雪片悬着不落，伸手一碰就碎。归钟人说，先把大路清出来，别的事等天亮了再讲，虽然这里没有天亮。	The flakes on the mountain road hang in the air and break at a touch. The Bell Returner asks you to clear the main road first. The rest can wait for daybreak, although there is none here.
+树上的名字	Names in the Trees
+挂钟林里每棵树都挂着小钟，每口钟都有主人。影子正在一口一口往下摘，得赶在它们前头。	Every tree in the Bell Pines is hung with little bells, and every bell belongs to someone. The shadows are picking them one by one. Get there before they do.
+白鹿不认路	The White Stag Is Lost
+白鹿王每天沿着同一条脚印走一圈，走了很多年。它把每个挡在路上的人，都当成了多出来的一步。	Every day for years the White Stag King has walked one round in its own footprints. Whoever stands in the way is one step too many.
+湖面下有人	People Under the Lake
+冰下面站着一排人影，抬头看着上面。钓鱼的说，只要冰面上一打架，他们就会往旁边让一让。	A row of figures stands below the ice, looking up. The fisherman says they step aside a little whenever there is a fight above.
+冰下的钳子	Claws Under the Ice
+静湖的冰裂过一次，裂缝是圆的。守在裂缝边上的那只蟹，壳上结的冰比湖面还厚。	The ice of Still Lake cracked once, in a perfect circle. The crab that guards the crack wears a shell of ice thicker than the lake's.
+今晚客满	Full House Tonight
+雪下驿站的灯一直亮着，门口排了很长的队。排队的人你推我挤，可没有一个留下脚印。	The lamp of the Inn Under the Snow always burns, and a long line waits at the door. They push and shove, yet none of them leaves a footprint.
+叮，叮，叮	Tap, Tap, Tap
+修院里有人在敲冰，敲三下，停一下，再敲三下。他说冰里冻着一口钟，不许任何人帮忙。	Someone in the monastery taps at the ice: three taps, a pause, three more. He says a bell is frozen inside, and nobody is allowed to help.
+石桥两头	Both Ends of the Bridge
+蓝冰峡的石桥只有一尺多宽。两头的守卫都说桥那边是坏人，它们互相守了很多年，谁也没过去看过。	The stone bridge in Blue Ice Gorge is barely a foot wide. The guards at each end say the other side is bad. They have watched each other for years and never gone over to look.
+把钟埋下去的人	The One Who Buried the Bell
+他挖了很深的坑，又一锹一锹填平。问他埋了什么，他摇摇头，把手指竖在嘴边。	He dug a deep hole and filled it in again, spade by spade. Asked what he buried, he shakes his head and puts a finger to his lips.
+太阳不下山	The Sun Won't Set
+商队走到这里就停了，因为领队说等太阳落山再赶路。他们等了很久，骆驼都老了。	A caravan stopped here, because its leader said they would go on after sunset. They have waited so long that the camels have grown old.
+半座城	Half a City
+城只剩屋顶露在外面。屋顶上有人在补墙，一块砖，一抹泥，说等砌完就能住人了。	Only the roofs of the city are left above the sand. Up there someone mends a wall, a brick and a bit of clay at a time, and says people can live here once it is done.
+沙子底下的王	King Under the Sand
+流沙蟹王不追人，它只管把脚下的沙往下抽。站着不动的人，会发现自己越来越矮。	The Quicksand Crab King does not chase anyone. It just pulls the sand away from under your feet. Stand still, and you find yourself getting shorter and shorter.
+昨天的价钱	The Price of Yesterday
+泉水一口一枚铜钱，昨天一个一百枚。卖水的姑娘不肯涨价，讨价还价的影子就堵在台阶上不走。	A drink from the spring costs one copper, a yesterday costs a hundred. The girl who sells the water won't raise her price, so the haggling shadows block her steps.
+账对不上	The Books Don't Balance
+集市的账房说少了一天，要从每个人身上补回来。他算得很快，可他自己那一栏，一直是空的。	The bazaar's bookkeeper says one day is missing and wants it back from everyone. He counts fast, but the line with his own name has always been empty.
+长巷收摊	Closing Time in Long Lane
+集市长巷的摊子从来不收。摆出来的钟一口比一口小，最小的那口，上面刻着一个孩子的名字。	The stalls in the bazaar's long lane never close. The bells on them get smaller and smaller, and the smallest bears the name of a child.
+往回走的影子	The Shadow That Walks Back
+日晷的影子在倒着走。跟着它走的人，会先忘记今天，再忘记昨天，最后忘记自己为什么来。	The shadow of the sundial runs backward. Whoever follows it forgets today first, then yesterday, and in the end why they came.
+漏完的沙	Sand Run Out
+一地都是破沙漏，沙还在往外流。守在这里的东西把沙捧起来，再倒回去，从来没有倒满过一次。	Broken hourglasses everywhere, still leaking sand. The things that guard them scoop it up and pour it back, and have never once filled a glass.
+第五个守门的人	The Fifth Doorman
+门人问了和上一座钟楼一样的话：“你们来了几个？” 这一次他没等回答，先把沙漏翻了过来。	The doorman asks what was asked at the last tower: “How many of you are there?” This time he does not wait for an answer, but turns the hourglass over.
 清剿{}	Clear {}
 在{}一带打倒 {} 只怪物	Defeat {2} monsters around {1}
 讨伐{}	Hunt {}
@@ -1729,12 +2485,51 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 还没有胜场	No wins yet
 通过的关卡多者在前，关卡数相同时比总用时。在云冠港找试飞员参加	More cleared courses rank first, then the lower total time. Ask the test pilot in Cloudcrown Harbor
 还没有成绩	No results yet
+第 {} 层	Floor {}
+通过的最高一层。在守夜人的火堆进入	The highest floor cleared. Enter at the night watch's fire
+还没有人爬过塔	Nobody has climbed the tower yet
+{} 波	{} waves
+守住的最多波数。在守夜人的火堆进入	The most waves held. Enter at the night watch's fire
+还没有人守过夜	Nobody has kept vigil yet
 攻击力	Attack
 属性	Stats
 法术强度	Spell Power
 
 # src/records.js
 已注销	Deleted
+
+# src/returns.js
+石头跑进门，喊的第一句话是：“娘，我赶上晚饭了！”	Shitou runs through the door, and the first thing he shouts is: “Mama, I'm in time for supper!”
+老魏掀开锅盖，热气把眼镜全糊白了。他也不擦，就那么笑。	Old Wei lifts the lid, and the steam whitens his glasses. He does not wipe them. He just laughs.
+阿桃把新衣裳抖开，比了又比，说：“还是得等你回来试。”	Atao shakes out the new dress, holds it up again and again, and says: “I'll still wait for you to come and try it on.”
+船老大听见钟响，愣了一下，把桨放下了：“到岸了。”	The boatman hears the bell, stops for a moment and lays down his oar: “We're ashore.”
+小满想起了忘掉的那句词，大声念了出来，念得很慢。	Xiaoman remembers the line she had forgotten and reads it out loud, very slowly.
+掌灯的把最后一盏灯点亮，这才坐下，给自己倒了杯水。	The lamplighter lights the last lamp, sits down at last and pours himself a glass of water.
+老段卸下担子，数了数脚印：“一步都没多走。”	Old Duan puts down his load and counts his footprints: “Not one step too many.”
+木匠把椅子翻过来，在底下刻了日子。刻的是今天。	The carpenter turns the chair over and carves the date below. It is today's.
+冰敲开了。和尚蹲下去，喝到了那口水。	The ice breaks. The monk crouches down and gets his drink of water.
+姐妹俩同时闭了嘴，又同时开口：“你先说。”	Both sisters fall silent at the same time, and speak at the same time: “You first.”
+铁匠敲了三下桌子。屋里的人都听懂了，那是“谢谢”。	The blacksmith knocks on the table three times. Everyone in the room understands. It means “thank you”.
+有人握着他的手，把剩下的半个字写完了。	Someone takes his hand and helps him write the other half of the word.
+赶骆驼的终于唱对了一句。骆驼停下来，回头看他。	The camel driver finally gets a line right. The camel stops and looks back at him.
+阿贵找到了那枚钱，就在他自己的鞋里。	Agui finds the missing coin. It was in his own shoe.
+墙修好了。他在墙根种了一棵枣树，说明年就能吃。	The wall is done. He plants a date tree at its foot and says there will be fruit next year.
+姑娘的水卖完了。最后一碗，她留给了自己。	The girl's water is sold out. She kept the last bowl for herself.
+鱼咬钩了。老头看了看，又把它放了回去。	A fish bites. The old man looks at it and puts it back.
+醒木又响了一声：“——且听我，今日说完。”	The storyteller's block strikes again: “—and today, I will tell you the end.”
+老板揉揉鼻子，把铺子的窗全推开了。一条街都是香的。	The shopkeeper rubs his nose and opens every window. The whole street smells of spices.
+守桥的兵放下长枪，自己也过了一次桥。	The soldier who guards the bridge lays down his spear and crosses it himself, for once.
+瓶子吹成了，薄得能看见对面的人。对面的人也在看他。	The bottle is finished, so thin that you can see the person behind it. The person behind it is looking at him, too.
+学徒合上账本，在最后一页写：“两清。”	The apprentice closes the books and writes on the last page: “All settled.”
+影子动了。娘走出来，陪他看了一下午。	The shadow moves. Mama comes out and watches it with him all afternoon.
+阿禾把它贴在耳边，听了很久，只说：“这一口，先放我这儿。会有人来取的。”	Ahe holds it to her ear and listens for a long time. All she says is: “Let me keep this one. Someone will come for it.”
+强化石 ×6、洗炼石 ×4	Upgrade Stone ×6, Reforge Stone ×4
+史诗装备一件	One Epic item
+1500 金、20 星尘	1500 gold, 20 Stardust
+史诗装备一件、强化石 ×6	One Epic item, Upgrade Stone ×6
+强化石 ×12、洗炼石 ×8	Upgrade Stone ×12, Reforge Stone ×8
+传说装备一件	One Legendary item
+送回 {} 口	{} returned
 
 # src/saves.js
 存档格式损坏	The save file is damaged
@@ -1747,6 +2542,19 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 喷泉冻住了，镇上的人干脆把它当花盆，从雾沼那头扛回来一棵松树。	The fountain froze over, so the townsfolk made it a flowerpot and hauled in a pine from beyond the Mistmarsh.
 树顶那颗星是龙哥爬上去放的。他说，钟不走不要紧，灯得亮着。	Longge climbed up to put the star on top. The bell may stop, Longge said, but the lights must stay on.
 最底下挂着一张没有署名的卡片：“圣诞快乐，早点回家。”	At the very bottom hangs a card with no name: “Merry Christmas. Come home soon.”
+
+# src/signs.js
+生命低于一半后出手更快	Attacks faster below half health
+每隔一阵张开护壳，破韧或等它收起	Raises a shell now and then. Break it or wait it out
+分裂	Splitting
+倒下后分成两只小的	Falls apart into two smaller ones
+迅捷	Swift
+跑得快，出手也快	Runs fast and strikes fast
+爆裂	Explosive
+倒下后原地爆炸，看见红圈就走开	Explodes when it falls. Leave the red circle
+打中人会回血，躲开它的攻击	Heals when it hits. Dodge its attacks
+携宝	Treasure Bearer
+见人就跑，追上它有好东西	It runs from everyone. Catch it for a good reward
 
 # src/sky.js
 落日海岸	Sunset Coast
@@ -1832,6 +2640,47 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 请输入私信内容。	Please type a message.
 还没有私信，打个招呼吧。	No messages yet. Say hello.
 
+# src/stagecraft.js
+守着这一层的人来了	The guardian of this floor is here
+
+# src/talents.js
+打得更狠	Hit harder
+锋芒	Keen Edge
+造成的伤害提高 {}。	Your damage is increased by {}.
+破绽	Opening
+对破韧中的敌人，伤害提高 {}。	Damage to Broken foes is increased by {}.
+暴击率提高 {}。	Crit Chance is increased by {}.
+穷追	Pursuit
+对生命低于 30% 的敌人，伤害提高 {}。	Damage to foes below 30% health is increased by {}.
+终极技能的冷却缩短 {}。	The cooldown of your ultimate is reduced by {}.
+站得更久	Stand longer
+厚土	Deep Earth
+最大生命提高 {}。	Your maximum health is increased by {}.
+磐心	Heart of Stone
+受到的伤害降低 {}。	Damage taken is reduced by {}.
+轻身	Light Body
+翻滚次数恢复加快 {}。	Rolls recover {} faster.
+温酒	Warm Wine
+血药的效果提高 {}。	Health potions heal {} more.
+受到致命伤害时留住 1 点生命，并获得 {} 生命的护盾。两分钟一次。	A blow that would kill you leaves you at 1 health with a shield of {} health. Once every two minutes.
+同行	Together
+一起走得更远	Go further together
+并肩	Side by Side
+身边有同伴时，伤害提高 {}。	With a companion nearby, damage is increased by {}.
+扶持	Helping Hand
+治疗和护盾提高 {}。	Your heals and shields are {} stronger.
+快手	Quick Hands
+救起倒下的同伴，用时缩短 {}。	You revive companions {} faster.
+同气	One Breath
+有同伴倒下时，8 秒内受到的伤害降低 {}。	When a companion falls, you take {} less damage for 8 s.
+合鸣	In Harmony
+你打破敌人韧性后，全队 6 秒内伤害提高 {}。	After you Break a foe, your party deals {} more damage for 6 s.
+{} 级开放天赋	Talents open at level {}
+没有这个天赋	There is no such talent
+这个天赋已经点满	This talent is already full
+先点上一个：{}	First learn the one above: {}
+没有剩余的天赋点，升级可得	No talent points left. You get them by leveling up
+
 # src/touch.js
 原地复苏一次	Revive here once
 复苏并返回	Revive and return
@@ -1913,6 +2762,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 还没有开放	Not open yet
 在哪里能找到	Where to find it
 这一页在坠星群岛上。等云海退潮，那里开放以后就能找到。	This page is on the Fallen Star Isles. You can find it once the sea of clouds recedes and the isles open.
+这一页被人撕走了，还没有人见过它。	Someone tore this page out. No one has seen it yet.
 带我过去	Take me there
 查看副本	See the dungeon
 
@@ -2015,16 +2865,21 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 卖 {} 金	Sell for {} gold
 {} 卖 {} 金，卖掉后不能买回。	Sell {} for {} gold. It cannot be bought back.
 洗炼	Reforge
+升阶	Ascend
 宝石	Gems
 从背包选择	Choose from bag
 评分	Score
 请选择锻造装备	Choose gear to work on
 重置额外词条	Rerolls extra lines
 保留固定词条	Fixed lines stay
+一定成功	Always works
 成功率	Success rate
 洗炼后立即替换原有的额外词条。	Reforging replaces the extra lines at once.
+词条的种类和好坏不变，数值提高到新等级。	The kinds and quality of the lines stay the same. Their values rise to the new level.
 部位加成	Slot bonus
 换装保留	Kept when you change gear
+史诗、传说和套装才能升阶。	Only Epic, Legendary and set gear can ascend.
+已经是现在能升到的最高等级。	Already at the highest level open to you.
 请先解锁装备	Unlock the gear first
 洗炼结果无法撤销	Reforging cannot be undone
 失败消耗金币与材料，强化等级不变。	A failure uses up gold and materials. The level stays.
@@ -2073,6 +2928,70 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 下一步为角色取名	Next, name your character
 钟声从海底传来。	A bell rings from the bottom of the sea.
 
+# src/ui/beyond.js
+天赋	Talents
+可用天赋点	Talent points
+已点 {}	Spent {}
+满	Full
+现在	Now
+点上之后	After this point
+再点一次	Add a point
+已点满	Full
+重置天赋	Reset talents
+消耗 {} 金币，返还全部天赋点。	Costs {} gold and returns every talent point.
+场地中间有一口钟，怪从四面涌来，钟碎了就结束。守住 {} 波之后还能继续往下守。	A bell stands in the middle and monsters come from all sides. It is over when the bell breaks. After {} waves you can go on for as long as you hold.
+每两波选一次祝福	Choose a blessing every two waves
+击败敌人给钟蓄力，满了就去敲响它	Defeated foes charge the bell. When it is full, go and ring it
+一层一关往上爬：清场、撑住、追钟贼、精英，每 5 层一个首领。倒下就结束。	Climb floor by floor: clear it, hold out, chase the bell thief, beat the elites, and a boss every 5 floors. It is over when you fall.
+每过一层选一次祝福	Choose a blessing after every floor
+每 5 层第一次通过有奖励，每周重新开始	A reward for the first clear of every 5th floor, new each week
+守夜人的火堆	The Night Watch's Fire
+1–{} 人	1–{} players
+最好成绩	Best result
+守住 {} 波	{} waves held
+还没有守过夜	No vigil kept yet
+今天还有 {} 次完整奖励	{} full rewards left today
+今天的完整奖励已领完，再打奖励减少	No full rewards left today. More runs give less
+第 {} 层{}	Floor {}{}
+本周 第 {} 层	This week: floor {}
+还没有爬过塔	Not climbed yet
+下一份奖励在第 {} 层	Next reward at floor {}
+取消召集	Cancel Call
+取消确认	Take Back
+确认参加	I'm In
+立即出发	Leave Now
+等待队长	Waiting for leader
+{} 级开启	Opens at Lv {}
+单人进入	Enter Solo
+最多 {} 人	Up to {} players
+召集队伍	Call Party
+钟	Bell
+钟蓄满了	The bell is charged
+到钟旁敲响它	Go and ring it
+等同伴选择祝福	Waiting for the others to choose
+选一个祝福	Choose a blessing
+{} 秒后自动选	Picks by itself in {} s
+已有 ×{}	Owned ×{}
+爬到了第 {} 层	You reached floor {}
+守住了 {} 波	You held {} waves
+新纪录	New record
+今天的完整奖励已领完	No full rewards left today
+获得	You got
+这次没有奖励，再试一次吧	No reward this time. Try once more
+离开	Leave
+再来一次	Once Again
+已归还 {}	Returned {}
+身上带着 {} 口	Carrying {}
+未找到	Not found
+{} 口	{} bells
+刻着“{}”	It says “{}”
+还没有找到	Not found yet
+在「{}」的{}附近，靠近了才看得见。	Near {2} in {1}. You only see it up close.
+这次归还 {} 口	{} to return now
+归还 {} 口小钟	Return {} little bell[s]
+去营地找归钟人归还	Return them to Ahe or Old Sha in camp
+身上没有小钟	No little bells on you
+
 # src/ui/chart.js
 传送点	Portals
 出口	Exits
@@ -2103,7 +3022,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 ，到达后自动互动	, used on arrival
 追踪任务	Follow quest
 前往	Go
-{} 级开启	Opens at Lv {}
 继续探索	Keep exploring
 启程前往	Travel
 定位	Center
@@ -2168,7 +3086,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 我	Me
 托管	Bot
 伤害逐渐提高，治疗逐渐减弱	Damage keeps rising and healing keeps falling
-离开	Leave
 离开比赛	Leave the match
 机器人会接替你打完，这一场算你输。	A bot finishes the match for you. It counts as a loss.
 这一局平手	This round is a draw
@@ -2260,6 +3177,9 @@ H 隐藏界面	H: hide
 已选择掷骰	You rolled
 点击前往拾取或靠近互动	Tap to go and pick it up
 
+# src/ui/echo.js
+共鸣 关	Resonance off
+
 # src/ui/handheld.js
 招式书	Skill Book
 离港后恢复原配置	Your own setup returns when you leave
@@ -2347,16 +3267,11 @@ H 隐藏界面	H: hide
 掉落详情	Drop details
 演练人数	Practice size
 进入演练	Start Practice
+{}正在召集	{} is calling a party
+去看看	Have a look
 {} 人已确认	{} confirmed
-确认参加	I'm In
-取消召集	Cancel Call
-取消确认	Take Back
-立即出发	Leave Now
-等待队长	Waiting for leader
-单人进入	Enter Solo
 至少 3 人组队	Needs a party of 3
 至少 2 人组队	Needs a party of 2
-召集队伍	Call Party
 
 # src/ui/hud.js
 琥珀树脂	Amber Resin
@@ -2489,6 +3404,11 @@ O 好友	O for friends
 双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。	Two players share, and take turns lighting the altars. On the countdown, run into the gold circle to avoid the black sun.
 别走回头路，锣声响过再往里站。灯一盏盏灭的时候，跑到最后亮着的那盏下面。	Do not turn back, and stand where the gong has just rung. When the lamps go out, run under the last one still lit.
 跟着长针走，或者翻滚穿过。第十三下之前站进发光的空刻度，有人被关进钟罩就先去救。	Move with the long hand, or roll through it. Reach the glowing empty mark before the thirteenth stroke, and free anyone locked in a bell.
+推碑、踩圆台、点星星都要大家分头做。首领说“同罪”就聚到一起，说“各罪”就散开。	The stele, the circles and the stars all need you to split the work. Gather on “Shared Guilt”, spread out on “Each Alone”.
+风雪刮起来就回到亮着的火盆旁边。掌柜往你脚下贴账单时，边打边挪地方。	Go back to a burning brazier when the blizzard comes. When the innkeeper throws bills at your feet, keep moving as you fight.
+他竖起手指的时候，全队都别出手。写着自己名字的那口钟，只有自己敲得响。	When he raises a finger, nobody strikes. The bell with your name on it only rings for you.
+五口钟摆出来，站到不动的那口旁边。生命上限被收走时，跑过去把小钟捡回来。	Of the five bells, stand by the one that does not move. If your maximum health is taken, run and get your little bell back.
+倒放时会被拉回几秒前站的地方，马上离开。三只沙漏要三个人分头去守。	Rewind pulls you back to where you stood seconds ago. Move away at once. Split up for the three hourglasses.
 前往地图位置	Go to the map location
 敌群	Monsters
 已查看	Seen
@@ -2496,7 +3416,6 @@ O 好友	O for friends
 点击后前往，靠近时自动互动	Tap to go. It is used when you get close
 单人副本	Solo dungeon
 多人副本	Party dungeon
-1–{} 人	1–{} players
 ◆ 所在地	◆ You are here
 数字为准入等级	Numbers show the entry level
 金星	Gold star
@@ -2537,7 +3456,6 @@ O 好友	O for friends
 远行中	Far away
 同行名册	Travelers
 松开 Tab 关闭	Release Tab to close
-最多 {} 人	Up to {} players
 团队演练	Raid Practice
 还没有队伍	No party yet
 本地旅途	Local journey
@@ -2703,6 +3621,7 @@ Ctrl + 技能	Ctrl + skill
 已暂停	Paused
 继续旅程	Continue
 前往别处	Travel
+守夜战与回响之塔	Night Vigil and Tower of Echoes
 保管登录密钥	Keep your sign-in key
 导出本地存档	Export local save
 保存并回到标题	Save and Quit to Title
@@ -2909,6 +3828,10 @@ Ctrl + 技能	Ctrl + skill
 {}强化	Upgrade {}
 属性 +{}%	Stats +{}%
 强化等级随部位保留	The upgrade level stays with the slot
+升阶到 {} 级	Ascend to Lv {}
+词条的种类和好坏不变，数值提高到新等级。一定成功。	The kinds and quality of the lines stay the same. Their values rise to the new level. It always works.
+星尘 {}	Stardust {}
+强化石 {}	Upgrade Stones {}
 部位强化	Slot Upgrade
 每级提升 5% 数值属性，换装保留强化等级。	Each level adds 5% to the numbers. It stays when you change gear.
 强化上限 +{}	Up to +{}
@@ -2940,6 +3863,8 @@ Ctrl + 技能	Ctrl + skill
 取消交易	Cancel Trade
 可试用全部研修招式，离港时恢复原配装	Try every extra skill. Your own setup returns when you leave the harbor
 技能配置	Skill Setup
+天赋{}	Talents{}
+可点 {}	{} to spend
 {}的招式	Skills of {}
 前三格保留至少一招本职技能	Keep at least one class skill in the first three slots
 技能点 剩余 {}	Skill points left {}
@@ -2988,6 +3913,53 @@ Ctrl + 技能	Ctrl + skill
 3v3 匹配中	Searching for 3v3
 竞技场匹配中	Searching for a duel
 
+# src/vigil.js
+守阶人	Keeper of the Stairs
+踏沙的巨鹿	Giant Deer of the Sands
+倒数的守卫	Countdown Guard
+撞门的巨鹿	Gate-Ramming Deer
+念名字的人	Caller of Names
+找不到水的幼龙	Whelp That Found No Water
+清场	Clear
+撑住	Hold Out
+追钟贼	Chase the Bell Thief
+守夜的钟	The Vigil Bell
+{} 来了	{} is coming
+祝福「{}」	Blessing “{}”
+提前离开	Leave early
+获得 {}	You get {}
+第 {} 波	Wave {}
+钟碎了	The bell is broken
+十波都守住了	All ten waves held
+后面的每一波更难，奖励也更多	Each wave from here is harder and pays more
+钟快裂开了	The bell is about to crack
+先打围着钟的敌人	Fight the foes around the bell first
+钟还在蓄力	The bell is still charging
+再击败 {} 只	Defeat {} more
+敲钟	Ring the bell
+{} 敲响了守夜的钟	{} rang the vigil bell
+偷钟贼	Bell Thief
+第 {} 层首通奖励	First clear reward for floor {}
+钟贼跑掉了	The bell thief got away
+接应它的人来了	Its helpers are here
+准备	Get ready
+马上开始	Starting now
+准备第 {} 波	Get ready for wave {}
+{} 秒后开始	Starts in {} s
+还有 {} 只	{} left
+钟蓄满了，到钟旁按 F 敲响	The bell is charged. Go there and press F to ring it
+别让它们围着钟打	Keep them away from the bell
+准备第 {} 层	Get ready for floor {}
+打倒这一层的所有敌人	Defeat every foe on this floor
+打倒守层的首领	Defeat the boss of this floor
+撑住 {} 秒	Hold out for {} s
+时间到就算过关	You pass when time is up
+追上偷钟贼	Catch the bell thief
+跑掉了会换来两个更强的敌人	If it gets away, two stronger foes take its place
+打倒剩下的敌人	Defeat the foes that are left
+准备好就开始	Starts when you are ready
+钟蓄满了，到钟旁互动 敲响	The bell is charged. Go there and tap Use to ring it
+
 # src/wards.js
 禁言	Mute
 封号	Ban
@@ -2997,7 +3969,6 @@ Ctrl + 技能	Ctrl + skill
 
 # src/weather.js
 你的钟	Your bell
-{}的钟	The bell of {}
 {}级	Lv {}
 
 # src/wire.js
@@ -3189,6 +4160,48 @@ Ctrl + 技能	Ctrl + skill
 守着安静的人	The One Who Keeps the Quiet
 空刻度	The Empty Mark
 钟面上没有指针，也没有数字。只有一格，是空的。	The dial has no hands and no numbers. Only one mark, and it is empty.
+名字道	Road of Names
+七块石碑立在路边。第八块被凿平了名字，扔在山脚下。	Seven steles line the road. The eighth, its name chiselled flat, was dumped at the foot of the hill.
+断碑	Broken Stele
+推开投票厅的门	Open the Ballot Hall
+路边的石碑	Stele by the Road
+碑上刻着一位守钟人的名字。背面有人用指甲划了一行字：	It bears the name of a keeper. On the back someone scratched a line with a fingernail:
+“我还欠他一顿酒。他要是回来，记得告诉他。”	“I still owe him a drink. If he comes back, tell him.”
+凿下来的石屑	Chips of Stone
+石屑扫成了一小堆，没有人舍得丢。	The chips were swept into a small pile. Nobody could throw them away.
+拼一拼，还认得出最后一笔。	Put together, they still show the last stroke.
+守碑的石像	Stone Guardian
+投票厅	Ballot Hall
+七只票箱，七张票。那天晚上，没有一张写着“不”。	Seven urns, seven ballots. That night, not one of them said no.
+左边的圆台	Left Circle
+里边的圆台	Inner Circle
+右边的圆台	Right Circle
+推开星盘室的门	Open the Star Chamber
+七只票箱	Seven Urns
+票箱里各有一张纸条，字迹都不一样，写的是同一个字：“封。”	One slip in each urn, each in a different hand, all with the same word: “Seal.”
+第四只箱子里还压着第二张，揉成了一团：“我想改。来不及了。”	Under the slip in the fourth urn lies another, crumpled: “I want to change it. Too late.”
+唱票人	The Teller
+星盘室	Star Chamber
+他们在这里算过：少敲一下，天会不会塌。	Here they worked it out: would the sky fall with one stroke less?
+中间的星盘	Central Disc
+左上的星	Upper Left Star
+右上的星	Upper Right Star
+右边的星	Right Star
+下边的星	Lower Star
+左边的星	Left Star
+走上空椅子前的石台	Climb to the empty chair
+没算完的一页	Unfinished Page
+密密麻麻写满了算式，最后一行是：“八口一起敲，够。七口，不够。”	Crowded with sums. The last line reads: “Eight together are enough. Seven are not.”
+下面有人加了一句：“那我们还封不封？”没有人回答。	Someone added below: “Then do we still seal it?” Nobody answered.
+数星的人	The Star Counter
+空椅子	The Empty Chair
+椅子是留给第八个人的。那天晚上，他没有来。	The chair was kept for the eighth. That night, he did not come.
+空着的椅子	The Empty Chair
+椅背上没有名字。扶手很新，从来没有人坐过。	No name on its back. The arms look new. Nobody has ever sat here.
+椅子脚边放着一壶酒，封口还没动。有人那天晚上带来的。	A jug of wine stands by its foot, still sealed. Someone brought it that night.
+少了一口钟	A Missing Bell
+石架拆得干干净净，只剩两个柱脚。七个人宣判，这里只挂着六口钟。	The frame has been taken down to its two feet. Seven gave the verdict, but only six bells hang here.
+柱脚上刻着：“我把我那一口带走了。它说过的话，我不认。”	Carved on one of the feet: “I took mine with me. What it said, I do not accept.”
 回云冠港	Back to Cloudcrown Harbor
 沼水下面是一座城的屋顶。萤光一闪，就有东西在动。	Below the marsh lie the roofs of a city. When a glow flickers, something moves.
 旗还挂着，守军早没了。夜里有人在城头点火。	The banners still hang, but the garrison is long gone. At night someone lights fires on the wall.
@@ -3426,7 +4439,6 @@ Ctrl + 技能	Ctrl + skill
 全场焦点	Center Stage
 跃击指定区域，震出 340% 范围伤害并削韧 30，落点中心再加 80%。	Leap to an area for 340% area damage and 30 poise damage, plus 80% at the center.
 突入范围，中心增伤并削韧。	Jump in, hit hard at the center, wear down poise.
-再来一次	Once Again
 闪到 8 米内敌人的背后，造成 170% 伤害。对方处于破韧期时改为 260%，并返还一半冷却。	Appear behind an enemy within 8 m for 170% damage. If it is Broken, 260% instead, and half the cooldown returns.
 留到破韧再按，一次破韧能打出两下。	Save it for a Break and use it twice.
 抓准敌人出手时机，改为闪避奖励。	Reward for a dodge at the right moment.
@@ -3812,6 +4824,42 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 四位野外首领轮流出现，七处隐藏点藏着守钟人的信。	Four world bosses take turns, and seven hidden places keep letters from the keepers.
 参与战斗的人都有经验，同队每人加成 10%。	Everyone who fights gains XP, plus 10% for each party member.
 潮壳蟹、陨火虫、晶脊狼、星矿工、云鳐、溺钟人、昨日之影、铜晷守卫	Tideshell Crab, Meteor Beetle, Crystalspine Wolf, Star Miner, Cloud Ray, Drowned Bellman, Yesterday's Shadow, Bronze Sundial Guard
+31 级起	From Lv 31
+第八座钟楼里传来第十四下的那天，坠星群岛往北多出一条雪路。山里的雪停在半空，天一直是傍晚。第四位守钟人当年背着自己的钟，走进了这片山。	The day the fourteenth stroke came from the Eighth Bell Tower, a road of snow appeared north of the Fallen Star Isles. The snow hangs in mid-air there, and it is always evening. Long ago the fourth keeper walked into these mountains with a bell on his back.
+踏雪营	Snowtread Camp
+挂钟林	Bell Pines
+静湖	Still Lake
+蓝冰峡	Blue Ice Gorge
+旧修院	Old Monastery
+听风台	Listening Terrace
+31 级。归钟人阿禾在营火旁，等人把小钟带回来。	Lv 31. Ahe the Bell Returner waits by the fire for people to bring the little bells home.
+挂钟林与静湖	Bell Pines and Still Lake
+31–32 级。松树上挂满小钟，湖面冻得能走人。	Lv 31–32. Little bells hang in the pines, and the ice on the lake is thick enough to walk on.
+雪下驿站外	Outside the Inn
+33 级。山村里只有一间客栈还亮着灯。	Lv 33. In the whole village only one inn still has a light on.
+33–34 级。冰崖中间有一座石桥。	Lv 33–34. A stone bridge between two cliffs of ice.
+旧修院与听风台	Old Monastery and Listening Terrace
+34–35 级。修士还在敲冰，石头还在听钟。	Lv 34–35. The monk still taps at the ice, and the stones still listen for the bell.
+35 级。钟埋在雪里，没有响过。	Lv 35. A bell lies buried in the snow. It has never rung.
+四位野外首领轮流出现，七处隐藏点等人来翻。	Four world bosses take turns, and seven hidden places wait to be found.
+雪苔团、霜狼、冰壳蟹、雪蛾、挂钟人、冻住的旅人、冰脊鹿、雪葬守卫	Snow Mosslings, Frost Wolves, Iceshell Crabs, Snow Moths, Bell Hangers, Frozen Travelers, Icespine Deer, Snowgrave Guards
+36 级起	From Lv 36
+雪停以后，山南露出一片沙漠。太阳挂在沙丘上，很多年没有落下去。沙漏集市上什么都有价钱，最贵的是别人的小钟。	When the snow stopped, a desert came to light south of the mountains. The sun has hung over the dunes for years and never set. Everything has a price at the Hourglass Bazaar, and the dearest are other people's little bells.
+商队营	Caravan Camp
+埋城	Buried City
+月牙泉	Crescent Spring
+红岩峡	Red Rock Gorge
+沙漏坟场	Hourglass Graveyard
+大日晷	The Great Sundial
+36 级。驼铃老沙收留每一口走散的小钟。	Lv 36. Old Sha of the Camel Bells takes in every little bell that lost its way.
+36–37 级。城只剩上半截，下半截在沙里。	Lv 36–37. Only the upper half of the city is left. The lower half is in the sand.
+月牙泉与集市外	Crescent Spring and the Bazaar Gates
+37–38 级。水要用铜钱买，昨天要用命买。	Lv 37–38. Water is paid in copper, yesterday with your life.
+38 级。桥下面没有水，只有风。	Lv 38. There is no water below the bridge, only wind.
+38–39 级。一地破沙漏，沙还在往外流。	Lv 38–39. Broken hourglasses everywhere, still leaking sand.
+大日晷与第五座钟楼	The Great Sundial and the Fifth Bell Tower
+39–40 级。影子停在前一格，不肯再走。	Lv 39–40. The shadow stopped one mark early and will not move on.
+沙苔团、沙狐、铜壳蟹、金沙虫、买钟人、守沙人、沙脊鹿、沙漏守卫	Sand Mosslings, Sand Foxes, Bronzeshell Crabs, Golden Sandworms, Bell Customers, Sand Wardens, Sandspine Deer, Hourglass Guards
 8 级首访	First visit at Lv 8
 入门	Beginner
 把冲锋变成自己的破甲手段	Turn its charge into your way to break armor
@@ -3848,7 +4896,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 协作	Teamwork
 把点名潮线引向不同的钟	Lead the marked tide lines to different bells
 共鸣心铃	Resonant Heartbell
-护钟	Defend
 唤醒巨像	Wake the Colossus
 断桥校音	Tune the Broken Bridge
 灯鳐和铃蜂夹击进场者，清掉两个发声源。任意玩家可点亮地面钟座并获得一层隔音。	Lantern Rays and bellbees attack from both sides. Clear the two sources of noise. Anyone can light the floor bells for a layer of muffling.
@@ -3900,6 +4947,57 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 长针绕钟面转，靠近中心跟着走，或者翻滚穿过。数钟时盯住发光的空刻度，第十三下之前全队站进去。	The long hand turns around the dial. Walk with it near the center, or roll through. While it counts, watch the glowing empty mark and get everyone inside before the thirteenth.
 至少 3 人开本。掉胸甲和武器，八套套装都有机会。	At least 3 players. Drops chests and weapons, with a chance at all eight sets.
 一天该敲十二下。这里敲的是第十三下。	A day should have twelve strokes. Here, it strikes the thirteenth.
+七人庭	Court of Seven
+两边站平，挨打一起分担	Balance the sides, share the blows
+站在断碑旁边它就会往上走，人越多走得越快。旁边有敌人就推不动，半路还有人拦。	The stele climbs while you stand beside it, faster with more people. Foes next to it stop it, and an ambush waits half way.
+三座圆台	Three Circles
+分头站上三座圆台，站满会亮 30 秒。三座同时亮着，票就改过来了。	Split up and stand on the three circles. A full one stays lit for 30 seconds. Light all three at once and the ballots change.
+中间的星盘会按先后点亮几颗星，照着顺序走到星上按 F。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and press F. Three parts; it is easiest if each of you remembers one star.
+天平与同罪	Scale and Shared Guilt
+天平亮起时，左右两圈人数最多差一个。被点名“同罪”时全队站进他的圈，“各罪”时散开。	On the Scale, the two circles may differ by one hero at most. On “Shared Guilt” everyone enters the named hero's circle; on “Each Alone”, spread out.
+至少 3 人开本。武器、胸甲、护手、靴子都有机会掉套装。	Needs at least 3 heroes. Set weapons, chests, gloves and boots can all drop.
+七个人宣判，没有一个人先停下来。	Seven gave the verdict. Not one of them stopped first.
+33 级首访	First visit at Lv 33
+跟着火走，别站在同一个地方挨账单	Follow the fires, and don't stand still when the bills land
+点三只火盆	Light the Three Braziers
+清掉火盆旁的敌人，按 F 点火。风雪刮起来时，回到亮着的火盆旁边。	Clear the foes by the brazier, then press F to light it. When the blizzard comes, go back to a burning brazier.
+客人嘴里念着想喝的东西，听清楚，去柜台端那一碗送过去。送错会惊动影子。	The guests murmur what they want to drink. Listen, then bring them that bowl from the counter. A wrong bowl rouses the shadows.
+账单与熄火	Bills and Cold Stoves
+脚下会一张张落账单，边打边挪。三只火炉灭掉两只时，跑到还亮着的那只旁边。	Bills land at your feet, so keep moving as you fight. When two of the three stoves go out, run to the one that still burns.
+一排排雪从一头推到另一头，看准缺口站进去。	Walls of snow cross the yard from one end to the other. Find the gap and stand in it.
+住进来的人，都还没退房。	No one who came to stay has checked out yet.
+35 级	Lv 35
+该安静的时候，全队都别出手	When it is time to be quiet, nobody strikes
+两辆雪橇	Two Sleds
+分成两队，左右两辆一起往上推，差太多会停下来等。雪崩来时躲到大石头下面。	Split into two teams and push the left and the right sled up together. If one gets too far ahead, it waits. Hide below a boulder when an avalanche comes.
+引灯过镜	Light over the Mirrors
+碰一下冰镜转一次。让灯光走过五面镜子，照到门上。	Each touch turns an ice mirror once. Lead the light over five mirrors and onto the door.
+写着名字的钟	Bells with Your Names
+每个人在树上找刻着自己名字的那口，让大家的钟同时响着。	Each of you looks for the bell with your own name in the trees. Then keep all of them ringing at the same time.
+他竖起手指以后的几秒里，谁都别攻击、别放招。安静做到了，他会停手。	For a few seconds after he raises a finger, nobody attacks or casts. Stay quiet, and he stops.
+至少 3 人开本。被冰封住的人，要靠别人打碎冰救出来。	At least 3 players. Whoever is sealed in ice has to be broken out by the others.
+他那天说过一声“不”，没有人听见。	He once said “no”. Nobody heard it.
+37 级首访	First visit at Lv 37
+看清楚，哪一口是真的	Look closely: which one is real
+跟住兜帽买主	Follow the Hooded Buyer
+别离太远，也别站太近。他回头前脚下会亮一圈，站到圈外面去。	Don't fall behind, and don't get too close. Before he looks back a circle lights up at his feet. Stand outside it.
+翻三只沙漏	Turn Three Hourglasses
+三只沙漏一只都不能漏空，边打边轮流翻，撑过 75 秒。	None of the three hourglasses may run out. Fight and turn them in turn for 75 seconds.
+五口钟	Five Bells
+地上摆出五口钟，四口在晃，一口不动。站到不动的那口旁边才安全。	Five bells stand on the ground, four of them swinging, one quite still. Only the still one is safe.
+他会从你身上收走一口小钟，生命上限变低。跑过去捡回来就恢复。	He takes one of your little bells and lowers your maximum health. Run over and pick it up to recover.
+你身上，还有一刻钟没卖给我。	You still have a quarter of an hour on you to sell me.
+40 级	Lv 40
+记住自己站过哪里	Remember where you stood
+堵三道闸口	Block Three Floodgates
+到沙袋堆按 F 扛一袋，送到闸口。扛着的人不能出手，其他人护着他。	Press F at the sandbag pile to lift one, then carry it to a gate. The carrier cannot attack, so the others guard them.
+让沙停在中间	Keep the Sand in the Middle
+两块踏板，哪边人多沙就往哪边流。让沙面停在绿色的一段里。	Two treadles: the sand flows to the side with more people. Keep it in the green part.
+跟着影子走	Follow the Shadow
+晒到太阳会一直掉血。跟着柱子的影子走，把沿路的沙晶收齐。	The sun burns you the whole time. Move with the shadow of the pillar and gather every sand crystal on the way.
+倒放与沙漏	Rewind and Hourglasses
+至少 3 人开本。每一层都要分头做事，先说好谁去哪边。	At least 3 players. Every floor needs you in different places, so agree first on who goes where.
+只要不看见它漏完，今天就还没有过去。	As long as he does not see it run out, today is not over.
 试敲港钟，闪避木桩冲击，试完第一套连招	Ring the harbor bell, dodge the dummy's charge and try your first combo
 七人都可用，领基础六件	For all seven heroes. Gives six basic items
 修复三座风铃，击败铁背蟹和鸣风鹿	Repair three chimes, defeat the Crab and the Deer
@@ -3915,6 +5013,9 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 回云冠港演武场，交付最后一块钟片	Return to the Training Grounds in Cloudcrown Harbor and deliver the last bell shard
 开放满级掉落、两座团队本和双预设	Opens the highest loot, two raids and loadouts
 一人互动 校钟，其余清理偷钟的镜仆。连续两次校准即可启动巨像。	One player tunes the bell with Use while the others clear the Mirror Servants stealing it. Tune it twice in a row to start the colossus.
+中间的星盘会按先后点亮几颗星，照着顺序走到星上互动。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and interact. Three parts; it is easiest if each of you remembers one star.
+清掉火盆旁的敌人，互动 点火。风雪刮起来时，回到亮着的火盆旁边。	Clear the foes by the brazier, then tap Use to light it. When the blizzard comes, go back to a burning brazier.
+到沙袋堆互动 扛一袋，送到闸口。扛着的人不能出手，其他人护着他。	Tap Use at the sandbag pile to lift one, then carry it to a gate. The carrier cannot attack, so the others guard them.
 
 # src/maps/field.json
 旧驿道	Old Post Road
@@ -4018,6 +5119,172 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 星矿监工	Star Mine Overseer
 第八座钟楼的门人	Gatekeeper of the Eighth Belfry
 
+# src/maps/sands.json
+沙海大路	Desert Highway
+下城残街	Lower Town Ruins
+三岔路	Three-Way Fork
+泉西岸	West Bank
+泉阶	Spring Steps
+集市长巷	Long Lane
+环城路	Ring Road
+赤壁道	Red Cliff Trail
+东岔口	East Fork
+雪岭方向	To Frostbell Ridge
+晷阶	Sundial Steps
+北环路	North Ring Road
+商队营火	Caravan Campfire
+商队的木牌	The Caravan's Sign
+“水，一口一枚铜钱。	“Water: one copper a drink.
+昨天，一个一百。	Yesterday: a hundred each.
+明天，不卖。”	Tomorrow: not for sale.”
+旧城的墙	Wall of the Old City
+墙上刻满了日子，一天一道。刻到最后，换成了同一道反复描，描得比手指还深。	The wall is covered with days, one line for each. At the end the same line was drawn over and over, until it was deeper than a finger.
+日晷的底座	Foot of the Sundial
+“影子走到这里，就该回家了。”	“When the shadow gets here, it is time to go home.”
+字是新刻的。影子停在前面一格，已经很多年没有动过。	The words are freshly cut. The shadow stopped one mark before them and has not moved for years.
+沙漏里的字条	Note in the Hourglass
+字条夹在玻璃裂缝里：“他把沙漏翻过来的时候，我正要和她说再见。	A note stuck in a crack of the glass: “When he turned the hourglass over, I was just saying goodbye to her.
+于是我又和她说了一遍。后来又说了一遍。”	So I said it again. And later once more.”
+泉边的石头	Stone by the Spring
+石头上晾着一件披风，早就干透了。	A cloak is spread over the stone. It dried a long time ago.
+旁边写着：“帮我看着，我去去就回。” 字迹被太阳晒得快看不见了。	Beside it: “Watch this for me, I'll be right back.” The sun has almost bleached the words away.
+营地的旧货箱	Old Crate in Camp
+箱子里全是卖不出去的怀表，每一只都停在日落。	Full of pocket watches nobody would buy, every one of them stopped at sunset.
+断墙下	Below the Broken Wall
+墙根埋着一只陶罐，罐口用蜡封着，里面是晒干的花瓣。	A clay jar is buried at the foot of the wall, sealed with wax. Inside are dried petals.
+棕榈树下	Under the Palm
+树根缠着一只水囊，里面装的不是水，是沙。	A waterskin is caught in the roots. It holds no water, only sand.
+集市屋檐下	Under the Bazaar Eaves
+屋檐下挂着一串钥匙，每把都拴着小木牌，写着“替他留门”。	A bunch of keys hangs from the eaves, each with a little wooden tag: “Keep his door open.”
+碎玻璃堆	Heap of Broken Glass
+玻璃碴里埋着一枚金币，正反两面都是日落。	Among the shards lies a gold coin with a sunset on both sides.
+日晷背后	Behind the Sundial
+石缝里塞着一卷草图，画着八口钟的位置，其中两口用红笔圈了起来。	A roll of drawings in a crack of the stone shows where the eight bells are. Two of them are circled in red.
+红岩桥头	Red Rock Bridge
+桥墩上系着褪色的布条，数一数，正好是过桥没有回来的人数。	Faded strips of cloth are tied to the pier. Count them: one for everyone who crossed and did not come back.
+刻着“赶骆驼的”的小钟	Little Bell: “Camel Driver”
+里面有驼铃声，慢悠悠的。有人哼着歌，每一句都跑调。	Camel bells, slow and easy. Someone hums along, and not one line is in tune.
+赶骆驼的	Camel Driver
+刻着“数钱的阿贵”的小钟	Little Bell: “Agui Who Counts Coins”
+钟里哗啦啦响。有人叹气：“怎么又少一枚。”	Coins jingle inside. Someone sighs: “One short again?”
+数钱的阿贵	Agui Who Counts Coins
+刻着“修墙的人”的小钟	Little Bell: “Wall Mender”
+一块砖，一抹泥。有人拍拍手：“能住了。”	A brick, a dab of clay. Someone claps the dust off his hands: “Good enough to live in.”
+修墙的人	Wall Mender
+刻着“卖水的姑娘”的小钟	Little Bell: “Water Girl”
+里面有水声，还有人笑：“慢点喝，不收你钱。”	The sound of water, and a laugh: “Slowly now. It's on me.”
+卖水的姑娘	Water Girl
+刻着“钓鱼的老头”的小钟	Little Bell: “Old Fisherman”
+钟里半天没有声音。忽然有人压低嗓子：“别动，咬钩了。”	Nothing for a long while. Then a whisper: “Don't move, it's biting.”
+钓鱼的老头	Old Fisherman
+刻着“说书先生”的小钟	Little Bell: “Storyteller”
+醒木一拍：“欲知后事如何——” 后面没有了。	A block strikes the table: “And what happened then—” Then nothing more.
+说书先生	Storyteller
+刻着“香料铺老板”的小钟	Little Bell: “Spice Seller”
+里面有人打了个大喷嚏，接着一屋子人都笑了。	Someone sneezes loudly, and a whole room laughs.
+香料铺老板	Spice Seller
+刻着“守桥的兵”的小钟	Little Bell: “Bridge Soldier”
+有人在数过桥的人，数得很认真，一个也没漏。	Someone counts the people who cross the bridge, very carefully, leaving no one out.
+守桥的兵	Bridge Soldier
+刻着“吹玻璃的匠人”的小钟	Little Bell: “Glassblower”
+呼——。吹了很长一口气，然后小心翼翼地停住。	Whoo—. One very long breath, then a careful stop.
+吹玻璃的匠人	Glassblower
+刻着“记账的学徒”的小钟	Little Bell: “Bookkeeper's Apprentice”
+算盘响了一夜。天快亮时，有人说：“对上了。”	An abacus clicks all night. Just before dawn someone says: “It adds up.”
+记账的学徒	Bookkeeper's Apprentice
+刻着“看日头的孩子”的小钟	Little Bell: “Child Who Watches the Sun”
+“影子动了！娘，影子动了！”	“The shadow moved! Mama, the shadow moved!”
+看日头的孩子	Child Who Watches the Sun
+刻着“没有名字的钟”的小钟	Little Bell: “The Nameless Bell”
+钟身上的名字被人用沙子磨掉了。里面有人在轻轻哼歌，调子很熟，一时想不起是谁。	Someone rubbed the name away with sand. Inside, someone softly hums a tune you know well, but you can't remember whose it is.
+没有名字的钟	The Nameless Bell
+流沙蟹王	Quicksand Crab King
+集市的账房	The Bazaar's Bookkeeper
+倒走的日晷	Backward Sundial
+第五座钟楼的门人	Doorman of the Fifth Tower
+
+# src/maps/snow.json
+石板大路	Flagstone Highway
+林间空地	Forest Clearing
+岔路口	Crossroads
+旧栈桥	Old Jetty
+湖边小道	Lakeside Path
+驿站长街	Inn Street
+临崖道	Cliff Road
+冰崖石桥	Icecliff Bridge
+东关口	East Pass
+崖边小路	Ledge Path
+望雪阶	Snowview Steps
+踏雪营火	Snowtread Campfire
+路牌	Signpost
+路牌上写着三个地名，都被雪盖住了一半。最下面有人用炭笔添了一行：	Three place names, half covered with snow. At the bottom someone added a line in charcoal:
+“别等天黑。这里的天，一直没黑过。”	“Don't wait until dark. It has never been dark here.”
+挂满小钟的松树	Pine Full of Little Bells
+山里人把刻着自己名字的小钟挂在树上，再用雪盖好。	The people of the ridge hang the bells with their names in the trees and cover them with snow.
+“丢了的昨天都在里头。藏在这儿，谁也收不走。”	“All our lost yesterdays are in there. Hidden here, no one can take them.”
+翻倒的雪橇	Overturned Sled
+雪橇的绳子勒断了三根，车辙深得不像拉人，像拉着一口钟。	Three of its ropes have snapped. The tracks are too deep for people. It must have carried a bell.
+车辙往山上去，没有回来的。	The tracks lead up the mountain. None lead back.
+修士的记事	The Monk's Notes
+“第四位守钟人又来借铲子。他说要把一样东西埋得再深些。	“The fourth keeper came to borrow the shovel again. He wants to bury something deeper.
+我问埋什么，他说：一句我没说响的话。”	I asked what. He said: a word I did not say loud enough.”
+听风的石头	The Listening Stone
+把耳朵贴在石头上，能听见很远的钟声。	With an ear to the stone, you can hear a bell far, far away.
+数一数，总是停在同一个数上，再等多久，也没有下一声。	Count the strokes. They always stop at the same number. However long you wait, there is no next one.
+埋在雪里的木箱	Chest in the Snow
+箱子里是半袋盐和一双小孩的手套，手套里塞着一张纸条：“爹，雪停了就回家。”	Half a bag of salt and a pair of child's mittens. In the mittens is a note: “Papa, come home when the snow stops.”
+树洞	Hollow Tree
+树洞里塞着一只铁皮盒，盒盖上刻着：“给下一个走丢的人。” 里面是火石和干粮。	A tin box in the hollow says on its lid: “For the next one who gets lost.” Inside are flint and dry food.
+冰面下的灯笼	Lantern Under the Ice
+冰下冻着一盏灯笼，灯芯还亮着。凿开冰，火苗跳了一下，继续烧。	A lantern is frozen into the ice, its wick still burning. Break the ice, and the flame jumps once and burns on.
+驿站后巷	Behind the Inn
+墙角堆着没有送出去的信，每一封的日期都是同一天。	A heap of letters that were never sent lies in the corner. All of them bear the same date.
+修院的壁龛	Monastery Niche
+壁龛里供着一只断了的钟锤，底下压着几枚旧钱。	A broken bell clapper is kept in the niche, with a few old coins below it.
+挂在崖壁上的绳梯断了，绳头系着一只小布袋。	The rope ladder on the cliff has snapped. A little cloth bag is tied to its end.
+大钟背后	Behind the Great Bell
+雪里露出一截缆绳，磨得发亮。绑过它的人，手一定也磨破了。	A piece of rope sticks out of the snow, worn smooth. The hands that pulled it must have been worn raw, too.
+刻着“石头”的小钟	Little Bell: “Shitou”
+钟身冰凉，里面却有人在笑。笑声很小，像刚学会走路的孩子。	The bell is ice-cold, but someone is laughing inside, very quietly, like a child that just learned to walk.
+石头	Shitou
+刻着“老魏”的小钟	Little Bell: “Old Wei”
+敲一下，听见锅盖响，还有人喊：“趁热吃！”	Tap it, and you hear a pot lid, and someone shouts: “Eat while it's hot!”
+老魏	Old Wei
+刻着“阿桃”的小钟	Little Bell: “Atao”
+钟里传来剪子声，咔嚓，咔嚓，像在裁一件新衣裳。	Scissors inside, snip, snip, as if someone were cutting out a new dress.
+阿桃	Atao
+刻着“船老大”的小钟	Little Bell: “Boatman”
+里面有桨声。有人在数：“一，二，三，拉！”	The sound of oars. Someone counts: “One, two, three, pull!”
+船老大	Boatman
+刻着“小满”的小钟	Little Bell: “Xiaoman”
+钟里有人念书，念到一半忘了词，自己先乐了。	Someone is reciting, forgets a line halfway and starts to laugh.
+小满	Xiaoman
+刻着“掌灯的”的小钟	Little Bell: “Lamplighter”
+里面是划火柴的声音，接着有人松了口气：“亮了。”	A match is struck, then someone breathes out: “There. Light.”
+掌灯的	Lamplighter
+刻着“脚夫老段”的小钟	Little Bell: “Old Duan the Porter”
+钟里全是脚步声，走得很稳，一步也不乱。	Nothing but footsteps, steady ones, never a step out of time.
+脚夫老段	Old Duan the Porter
+刻着“木匠”的小钟	Little Bell: “Carpenter”
+刨子推过去，又推过来。有人吹了吹木屑，说：“正好。”	A plane slides forth and back. Someone blows away the shavings and says: “Perfect.”
+木匠	Carpenter
+刻着“敲冰的和尚”的小钟	Little Bell: “Ice-Tapping Monk”
+叮，叮，叮。停一下，再叮，叮，叮。	Tap, tap, tap. A pause. Then tap, tap, tap.
+敲冰的和尚	Ice-Tapping Monk
+刻着“双生姐妹”的小钟	Little Bell: “Twin Sisters”
+两个人在里面抢着说话，谁也不让谁。	Two people talk at the same time, and neither gives way.
+双生姐妹	Twin Sisters
+刻着“哑巴铁匠”的小钟	Little Bell: “Mute Blacksmith”
+钟里很安静。过了很久，有人轻轻敲了三下桌子。	It is quiet inside. After a long time, someone gently knocks on a table three times.
+哑巴铁匠	Mute Blacksmith
+刻着“没写完的名字”的小钟	Little Bell: “The Unfinished Name”
+只刻了一个偏旁，就停手了。里面有人在等，等得很有耐心。	Only the first few strokes are cut, then the hand stopped. Someone inside is waiting, very patiently.
+没写完的名字	The Unfinished Name
+雪林的白鹿王	White Stag King
+静湖冰蟹	Still Lake Ice Crab
+敲冰的修士	The Ice-Tapping Monk
+埋钟人	The One Who Buries Bells
+
 # index.html
 动作角色扮演游戏，方向键选择，回车确认。J 打开手册，Esc 返回。	Action role-playing game. Arrow keys to choose, Enter to confirm. J opens the handbook, Esc goes back.
 启动进度	Loading progress
@@ -4073,6 +5340,9 @@ Alex Chen 签名	Signature of Alex Chen
 自动前进。氮气充满后点一下冲刺	You move forward by yourself. When the nitro is full, tap it to dash
 
 # 只在运行时拼出来的话
+{}被关起来了	{} is locked in
+这个副本最多 {} 人	At most {} players in this dungeon
+{} 召集队伍前往{}	{} calls the party to {}
 白	White
 绿	Green
 蓝	Blue
@@ -4083,157 +5353,4 @@ Alex Chen 签名	Signature of Alex Chen
 本关排名第 {} 名	Rank {} on this course
 最好成绩仍排第 {} 名	Your best still ranks {}
 到达后自动互动	used on arrival
-石碑动了	The stele is moving
-站在旁边别离开，人越多走得越快	Stay beside it. More people push it faster
-石碑立住了。背面还有一行小字：“我说过‘不’。声音太小了。”	The stele stands. On its back, in small letters: “I did say no. Not loud enough.”
-守碑的石像醒了	The stone guardian wakes
-有人拦路	Someone bars the way
-打退他们，再接着推	Beat them back, then keep pushing
-第一张票：“我改主意了。”	The first ballot: “I changed my mind.”
-第二张票：“我也是。”	The second ballot: “So did I.”
-第三张票：“早该有人先说的。”	The third ballot: “Someone should have said it sooner.”
-{}暗了	{} went dark
-再站一会儿	Stand there a little longer
-唱票人不认这个结果	The Teller does not accept the result
-星图已经走完了	The star chart is complete
-看着地上，记住先后	Watch the floor and remember the order
-先清空星盘室里的影子	Clear the shadows from the Star Chamber first
-看星图	Study the chart
-先看完顺序	Watch the whole order first
-先到中间的星盘按 F 看顺序	Go to the disc in the middle and press F to see the order
-先到中间的星盘互动 看顺序	Go to the disc in the middle and interact to see the order
-这颗已经亮了	This star is already lit
-点亮	Light
-顺序不对	Wrong order
-回到中间再看一遍	Go back to the middle and look again
-第 {} 段星图亮了	Part {} of the chart is lit
-还有 {} 段	{} to go
-星图连成一句话：“七口，不够。”	The stars spell out: “Seven are not enough.”
-数星的人回来了	The Star Counter is back
-按刚才的先后，走到星上按 F	Go to the stars in that order and press F
-按刚才的先后，走到星上互动	Go to the stars in that order and interact
-石碑立住了	The stele stands
-推石碑上山	Push the stele uphill
-石碑被挡住了，先打倒旁边的敌人	The stele is blocked. Defeat the foes beside it
-站在石碑旁边它就会走，不用按键，人越多越快	It moves while you stand beside it. More people, more speed
-三张票都改过来了	All three ballots have changed
-有人不认这个结果	Someone does not accept it
-三座圆台一起亮	Light all three circles
-先打倒圆台上的敌人	Defeat the foes on the circle first
-站着别走，等它亮起来	Stay there until it lights up
-分头去站，一座亮 30 秒，三座要同时亮着	Split up. Each stays lit for 30 seconds, and all three must be lit at once
-星图走完了	The chart is complete
-有人回来了	Someone is back
-记住先后	Remember the order
-看着地上，数字亮起来的顺序就是要走的顺序	Watch the floor. The numbers show the order to follow
-按先后点亮星星	Light the stars in order
-每人记一颗，轮到了就按 F。忘了就回中间再看一遍	Each of you remember one star and press F on your turn. Forgot? Look again in the middle
-每人记一颗，轮到了就互动。忘了就回中间再看一遍	Each of you remember one star and interact on your turn. Forgot? Look again in the middle
-清空星盘室	Clear the Star Chamber
-清完就能看星图	Then you can study the chart
-走到中间的星盘按 F	Go to the disc in the middle and press F
-走到中间的星盘互动	Go to the disc in the middle and interact
-天平	The Scale
-两边站一样多的人，最多差一个	Same number on both sides, one more at most
-两边站平	Balance the sides
-站平了	Balanced
-他停了一下，集中攻击	He falters. Hit him now
-下一次都站进圈里	Everyone inside the circle next time
-歪了	It tipped
-下一次数一数两边的人	Count both sides next time
-同罪	Shared Guilt
-都站到{}的圈里，一起分担	Everyone into {}'s circle to share the blow
-分担住了	You held it together
-继续打	Keep attacking
-各罪	Each Alone
-散开，圈别叠在一起	Spread out. Do not overlap the circles
-六钟对敲	Six Bells
-站到两条线中间的空地上	Stand in the gaps between the lines
-他只点了{}一个人	He named {} alone
-所有人都站过去	Everyone, go and stand there
-判钟人：“总得有一个人来担。”	Bell Judge: “Someone has to bear it.”
-判词	The Verdict
-没有扛住	It was too much
-下一次谁都别落下	Leave nobody out next time
-判词裂开了	The verdict cracks
-判钟人：“……那天要是有一个人先停下来，就好了。”	Bell Judge: “…If only one of us had stopped first that day.”
-判词念到一半，停了。六口钟自己响了起来，这一次没有人敲。	The verdict breaks off halfway. The six bells ring by themselves, with nobody striking them.
-很远的地方，有第七口钟应了一声。	Far away, a seventh bell answers.
-陪审影	Juror Shade
-执槌卫	Gavel Guard
-判钟人	The Bell Judge
-石碑还没有推到门前	The stele is not at the gate yet
-三座圆台还没有一起亮	The three circles are not all lit yet
-星图还没有走完	The star chart is not complete yet
-把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快	Push the broken stele up to the gate. It moves while you stand beside it, faster with more people
-分头站上三座圆台，让它们同时亮起来	Split up and stand on the three circles until all of them are lit at once
-到中间看星图，记住先后，再一颗一颗点亮	Study the chart in the middle, remember the order, then light the stars one by one
-清掉守卫，到中央唤醒判钟人	Clear the guards and wake the Bell Judge at the center
-站在石碑旁边就能推动，不用按键	Just stand beside the stele to push it. No key needed
-站在圆台上别走，等它亮起来	Stay on the circle until it lights up
-龙哥：“少来这套。人多，扛得动。”	Longge: “Spare me. There are enough of us to carry it.”
-卓行：“写上我的名字。往后排，还有他们的。”	Zhuo Xing: “Write my name down. And after it, all of theirs.”
-皓文：“一把剑挡不住，就多来几把。”	Hao Wen: “If one sword won't stop it, bring a few more.”
-崔敏：“疼的话，就往我这边站。”	Cui Min: “If it hurts, stand closer to me.”
-好帅：“独唱太累了，这一段大家一起来。”	Hao Shuai: “A solo is tiring. Everybody sings this part.”
-大柒：“都靠过来，挤一挤就不冷了。”	Da Qi: “Come closer. It isn't cold when we huddle.”
-茉莉：“我平时站得远，这次走近一点。”	Mo Li: “I usually stand far off. This time I'll come near.”
-璇儿：“一个人驮不动，那就一起驮。”	Xuan'er: “Too heavy for one? Then we carry it together.”
-乔乔：“盾够大，都到后面来。”	Qiao Qiao: “The shield is big enough. Get behind it, all of you.”
-小曹：“一起接，就只是一刀。”	Xiao Cao: “Taken together, it is only one cut.”
-萌萌：“大家手拉手，就不重啦！”	Meng Meng: “Hold hands, everyone, and it won't be heavy!”
-有人站了过去，接着又是一个。	Someone steps over. Then another.
-推碑、踩圆台、点星星都要大家分头做。首领说“同罪”就聚到一起，说“各罪”就散开。	The stele, the circles and the stars all need you to split the work. Gather on “Shared Guilt”, spread out on “Each Alone”.
-名字道	Road of Names
-七块石碑立在路边。第八块被凿平了名字，扔在山脚下。	Seven steles line the road. The eighth, its name chiselled flat, was dumped at the foot of the hill.
-断碑	Broken Stele
-推开投票厅的门	Open the Ballot Hall
-路边的石碑	Stele by the Road
-碑上刻着一位守钟人的名字。背面有人用指甲划了一行字：	It bears the name of a keeper. On the back someone scratched a line with a fingernail:
-“我还欠他一顿酒。他要是回来，记得告诉他。”	“I still owe him a drink. If he comes back, tell him.”
-凿下来的石屑	Chips of Stone
-石屑扫成了一小堆，没有人舍得丢。	The chips were swept into a small pile. Nobody could throw them away.
-拼一拼，还认得出最后一笔。	Put together, they still show the last stroke.
-守碑的石像	Stone Guardian
-投票厅	Ballot Hall
-七只票箱，七张票。那天晚上，没有一张写着“不”。	Seven urns, seven ballots. That night, not one of them said no.
-左边的圆台	Left Circle
-里边的圆台	Inner Circle
-右边的圆台	Right Circle
-推开星盘室的门	Open the Star Chamber
-七只票箱	Seven Urns
-票箱里各有一张纸条，字迹都不一样，写的是同一个字：“封。”	One slip in each urn, each in a different hand, all with the same word: “Seal.”
-第四只箱子里还压着第二张，揉成了一团：“我想改。来不及了。”	Under the slip in the fourth urn lies another, crumpled: “I want to change it. Too late.”
-唱票人	The Teller
-星盘室	Star Chamber
-他们在这里算过：少敲一下，天会不会塌。	Here they worked it out: would the sky fall with one stroke less?
-中间的星盘	Central Disc
-左上的星	Upper Left Star
-右上的星	Upper Right Star
-右边的星	Right Star
-下边的星	Lower Star
-左边的星	Left Star
-走上空椅子前的石台	Climb to the empty chair
-没算完的一页	Unfinished Page
-密密麻麻写满了算式，最后一行是：“八口一起敲，够。七口，不够。”	Crowded with sums. The last line reads: “Eight together are enough. Seven are not.”
-下面有人加了一句：“那我们还封不封？”没有人回答。	Someone added below: “Then do we still seal it?” Nobody answered.
-数星的人	The Star Counter
-空椅子	The Empty Chair
-椅子是留给第八个人的。那天晚上，他没有来。	The chair was kept for the eighth. That night, he did not come.
-空着的椅子	The Empty Chair
-椅背上没有名字。扶手很新，从来没有人坐过。	No name on its back. The arms look new. Nobody has ever sat here.
-椅子脚边放着一壶酒，封口还没动。有人那天晚上带来的。	A jug of wine stands by its foot, still sealed. Someone brought it that night.
-少了一口钟	A Missing Bell
-石架拆得干干净净，只剩两个柱脚。七个人宣判，这里只挂着六口钟。	The frame has been taken down to its two feet. Seven gave the verdict, but only six bells hang here.
-柱脚上刻着：“我把我那一口带走了。它说过的话，我不认。”	Carved on one of the feet: “I took mine with me. What it said, I do not accept.”
-七人庭	Court of Seven
-两边站平，挨打一起分担	Balance the sides, share the blows
-站在断碑旁边它就会往上走，人越多走得越快。旁边有敌人就推不动，半路还有人拦。	The stele climbs while you stand beside it, faster with more people. Foes next to it stop it, and an ambush waits half way.
-三座圆台	Three Circles
-分头站上三座圆台，站满会亮 30 秒。三座同时亮着，票就改过来了。	Split up and stand on the three circles. A full one stays lit for 30 seconds. Light all three at once and the ballots change.
-中间的星盘会按先后点亮几颗星，照着顺序走到星上按 F。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and press F. Three parts; it is easiest if each of you remembers one star.
-中间的星盘会按先后点亮几颗星，照着顺序走到星上互动。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and interact. Three parts; it is easiest if each of you remembers one star.
-天平与同罪	Scale and Shared Guilt
-天平亮起时，左右两圈人数最多差一个。被点名“同罪”时全队站进他的圈，“各罪”时散开。	On the Scale, the two circles may differ by one hero at most. On “Shared Guilt” everyone enters the named hero's circle; on “Each Alone”, spread out.
-至少 3 人开本。武器、胸甲、护手、靴子都有机会掉套装。	Needs at least 3 heroes. Set weapons, chests, gloves and boots can all drop.
-七个人宣判，没有一个人先停下来。	Seven gave the verdict. Not one of them stopped first.
+{}被冻住了	{} is frozen

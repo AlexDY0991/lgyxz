@@ -6,8 +6,13 @@ const scores={
  port:{beat:.86,bass:[0,5,7,3,5,0,-2,0],top:[19,22,24,26,22,19,17,null,15,19,22,17,14,17,12,null]},
  wild:{beat:.77,bass:[0,-2,-5,-4,0,3,-2,-5],top:[19,null,17,14,12,14,19,null,24,22,19,15,17,null,14,12]},
  depth:{beat:.94,bass:[0,0,1,-2,-5,-5,-4,-2],top:[12,null,13,null,19,17,null,null,15,null,13,12,10,null,7,null]},
+ // The islands rock like a boat, the snow leaves long gaps, the desert walks.
+ isles:{beat:.82,bass:[0,0,5,3,-2,0,3,-4],top:[12,15,19,null,17,15,12,null,20,19,15,null,14,15,10,null]},
+ snow:{beat:1.02,bass:[0,-4,0,3,-4,-2,0,-5],top:[24,null,null,22,null,19,null,null,20,null,null,19,null,15,null,null]},
+ dune:{beat:.7,bass:[0,0,1,0,-2,-2,1,0],top:[12,13,16,13,12,null,10,null,17,16,13,16,12,null,13,null]},
  boss:{beat:.52,bass:[0,0,-2,1,0,-5,-4,-2],top:[12,19,15,14,10,17,13,20,12,24,22,17,20,15,17,14]}
 }
+const lands={P3:'isles',S3:'isles',M3:'isles',M4:'isles',P4:'snow',S4:'snow',M5:'snow',P5:'dune',S5:'dune',M6:'dune'}
 const note=n=>73.416*2**(n/12)
 export class Bells {
  constructor(){this.active=false;this.gates={};this.bar=0}
@@ -177,7 +182,7 @@ export class Bells {
    if(f.me.kind===1||f.me.kind===11)this.voice(2020,.17,.024,.037,'wind',880)
   }
   if(recorded)return
-  const name=f.boss?'boss':f.zone===8?'port':zone?.dungeon?'depth':'wild'
+  const name=f.boss?'boss':f.zone===8?'port':lands[zone?.region]||(zone?.dungeon?'depth':'wild')
   if(name!==this.theme){
    this.theme=name;this.bar=0;this.next=t
   }
@@ -189,7 +194,7 @@ export class Bells {
   if(!j){
    this.voice(root,beat*5,.083,at,'triangle',root*.998,beat*.52)
    this.voice(root*1.5,beat*5,.066,at,'sine',root*1.503,beat*.62)
-   this.voice(zone?.mood==='sea'?1060:380,beat*5,.047,at,'wind',boss?130:708,beat*1.2)
+   this.voice(zone?.mood==='sea'?1060:name==='snow'?1500:name==='dune'?620:380,beat*5,.047,at,'wind',boss?130:708,beat*1.2)
   }
   const line=top[i>>1]
   if(!(j%2)&&line!=null){
@@ -198,9 +203,9 @@ export class Bells {
    this.voice(pitch*2.006,beat*1.35,.012,at,'triangle',pitch*2,.059)
    if(name==='port'||i%8===0)this.chime(pitch,.019,at)
   }
-  if(boss||name==='depth'&&j===0){
+  if(boss||zone?.dungeon&&j===0){
    this.voice(j?112:154,.43,j?.075:.15,at,'sine',39)
    if(j===3)this.voice(590,.22,.076,at+beat*.5,'wind',150)
-  }else if(name==='wild'&&j===3)this.voice(root*3,.87,.025,at,'triangle',root*3.003)
+  }else if(!zone?.dungeon&&name!=='port'&&j===3)this.voice(root*3,.87,.025,at,'triangle',root*3.003)
  }
 }
