@@ -472,6 +472,7 @@ export class Game {
   if(c.op==='retry'&&g.run&&g.clear){
    this.travel(p,g.run.origin,g.run.training,g.run.size-1,g.run.echo);return
   }
+  if(c.op==='bells'){g.returnBells(p);return}
   if(c.op==='boon'){g.play?.pick?.(g,p,c.i);return}
   // 守夜战 and 回响之塔 put a hero back where the call came from.
   if(c.op==='return'&&g.z.trial){

@@ -20,6 +20,7 @@ import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
 import {frost} from './frost.js'
 import {dune,burstRobe} from './dune.js'
 import {vigil} from './vigil.js'
+import {giveBack,KEEPERS} from './returns.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -748,6 +749,14 @@ export class Journey extends Encounters {
    this.note(p,'发现 · '+s.name+'   '+this.exploreText(p),'g16','loot')
    this.exploreDone(p)
   }
+ }
+ /** 归还小钟, asked for beside a keeper. */
+ returnBells(p){
+  const k=this.points.find(b=>KEEPERS.includes(b.id)&&dst(p,b)<60)
+  if(!k)return this.note(p,'走到归钟人身边再归还')
+  const before=level(p.data),r=giveBack(p.data,this.rng)
+  if(!r)return this.note(p,'身上没有要归还的小钟')
+  this.fx('nova',k,{c:GOLD,r:46,flash:.35});p.mail.push({kind:'bells',result:r});this.updateLevel(p,before)
  }
  exploreText(p){const {got,all}=explored(this.z,p.data);return '探索 '+got+' / '+all}
  exploreDone(p){
