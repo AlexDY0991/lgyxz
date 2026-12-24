@@ -5,11 +5,12 @@ import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../vigil
 import {BOONS} from '../boons.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
 import {level} from '../loot.js'
+import {ORANGE,RED,PK_LV,CALM} from '../pk.js'
 import {zones} from '../world.js'
 import {either} from '../tongue.js'
 import {clamp,dst} from '../core.js'
 import {dot,line,lozenge,glowAt,shade} from '../ink.js'
-import {trim,vert,horiz,score,mark,coin,ivory,antique,gold,jade,danger,pale,dim,serif,ui,number} from './base.js'
+import {trim,vert,horiz,score,mark,coin,timer,ivory,antique,gold,jade,danger,pale,dim,serif,ui,number} from './base.js'
 
 // ---- 天赋 ------------------------------------------------------------------
 export function talentPage(v){
@@ -44,6 +45,36 @@ export function talentPage(v){
  v.button('talentUp',n>=TALENT_MAX?'已点满':either('点亮','Learn'),b,y+494,w,82,()=>v.gear({op:'talent',i:k}),true,false,!why)
  if(why&&n<TALENT_MAX)v.para(why,b+4,y+606,w-8,21,antique,28,ui,2)
  v.button('talentReset','重置天赋',b,y+636,w,62,()=>v.ask('重置天赋','消耗 '+talentReset(lv)+' 金币，返还全部天赋点。',()=>{v.back();v.gear({op:'talentReset'})}),false,false,talentUsed(list)>0&&p.gold>=talentReset(lv))
+}
+
+// ---- 野外 PK ---------------------------------------------------------------
+const law=[
+ ['攻击开关','关着：不会误伤别人，被打了也能还手。打开：招式会打到附近的玩家。队友永远打不到。'],
+ ['橙名','先动手打无辜的人，名字变橙 '+ORANGE+' 秒。这时谁都可以还手，不算错。'],
+ ['红名','击倒无辜的人就会红名，每次 '+RED/60+' 分钟。站在野外按正常速度消退，在安全区、云冠港和副本里要 4 倍时间。'],
+ ['掉东西','倒下可能掉背包、身上的装备和石头。上锁的装备不会掉。红名掉得更多，上锁也没用。'],
+ ['安全区','营地和路口附近不能动手。'+PK_LV+' 级以下的人受保护，刚站起来 '+CALM+' 秒内也不会挨打。']
+]
+export function feudPage(v){
+ const {x,y}=v.shell('野外 PK','',1240,724),g=v.g,k=v.frame.pk||{},p=v.profile,a=x+34,lw=440,ok=level(p)>=PK_LV
+ const name=k.red?['红名','#ff5a4e','还要 '+timer(k.red)+(k.safe||!k.wild?'  ·  在野外快 4 倍':'  ·  任何人都能攻击你')]:k.orange?['橙名','#ffae42','还有 '+k.orange+' 秒  ·  谁都可以还手']:['白名','#e9f2ee','没有人能随便攻击你而不受罚']
+ trim(g,a,y+96,lw,276,k.on?'#ff8a5c':'#766041',vert(g,y+96,276,k.on?'#3d211a':'#1c1d20','#101216'),6,k.on?2.4:1.3)
+ v.text('攻击开关',a+24,y+136,30,ivory,'left',serif,600,1)
+ v.text(k.on?'开':'关',a+lw-24,y+137,30,k.on?'#ff9a72':dim,'right',serif,700)
+ v.para(k.on?'你的招式会打到附近的其他玩家。':'不会误伤别人，也可以还手。',a+24,y+178,lw-48,22,pale,31,ui,2)
+ v.button('feudSwitch',!ok?PK_LV+' 级开启':k.on?'关掉':'打开',a+20,y+276,lw-40,78,()=>v.app.send({op:'pk',act:'switch',on:!k.on}),!k.on,false,ok)
+ trim(g,a,y+390,lw,112,'#5a4a36',vert(g,y+390,112,'#17181b','#0f1115'),6,1.3)
+ v.text('你的名字',a+24,y+424,22,dim);v.text(name[0],a+lw-24,y+424,28,name[1],'right',serif,700,1);v.text(name[2],a+24,y+468,21,antique,'left',ui,500,0,lw-48)
+ v.text('最近的交手',a,y+534,22,antique,'left',ui,600)
+ const list=k.fights||[]
+ if(!list.length)v.text('还没有和谁交过手',a,y+572,21,dim)
+ list.slice(0,3).forEach((q,i)=>{
+  const Y=y+572+i*40;v.text((q.win?'击倒 ':'败给 ')+q.name,a,Y,22,q.win?jade:danger,'left',ui,600,0,190)
+  v.text(q.lost.length?'掉落 '+q.lost.join('、'):'没有掉东西',a+202,Y,20,pale,'left',ui,400,0,lw-202)
+ })
+ const b=a+lw+36,w=x+1240-34-b
+ let Y=y+116
+ for(const [t,line] of law){v.text(t,b,Y,25,gold,'left',serif,600,1);Y+=36+v.para(line,b,Y+35,w,22,pale,31,ui,3)+15}
 }
 
 // ---- Where to tonight ------------------------------------------------------

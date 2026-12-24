@@ -1,6 +1,6 @@
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './quests.js'
-import {trialBar} from './nightdoor.js'
+import {trialBar,feudPill} from './nightdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
@@ -249,6 +249,7 @@ export class HUD extends Atlas {
   const w=this.W,g=this.g,zone=zones[f.zone]
   const b=f.units.find(q=>q.id===f.boss)
   if(this.app.settings.map)this.minimap(f,w-108,111,73)
+  feudPill(this,f,w-108,212)
   glowAt(g,'#050609',45,41,425,.66,189)
   this.text(zone.name,35,39,22.5,ivory,'left',serif,600,2.8,320,true)
   const goal=f.objective

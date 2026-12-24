@@ -5,6 +5,7 @@ import {later} from './later.js'
 import {level} from '../loot.js'
 import {talentLeft,TALENT_LV} from '../talents.js'
 import {closed} from '../world.js'
+import {timer} from './base.js'
 
 /** Whether level 31 content shows for this player: open, or a look round offline. */
 export const beyondOn=v=>!closed.has('P4')||!!v.app.scout&&!v.app.online
@@ -15,6 +16,16 @@ const door=(v,title,page)=>later(v,'beyond',title,1240,724,load)?.[page](v)
 export const talentDoor=v=>door(v,'天赋','talentPage')
 export const nightDoor=v=>door(v,'守夜人的火堆','nightPage')
 export const bellDoor=v=>door(v,'归还小钟','bellPage')
+export const feudDoor=v=>door(v,'野外 PK','feudPage')
+/** 野外 PK, under the small map: the switch, and red time still to run. */
+export function feudPill(v,f,x,y){
+ const k=f.pk
+ if(!k||!k.wild&&!k.red||f.boss)return
+ const pad=v.app.pad,w=pad?172:132,h=pad?60:28
+ v.button('feud',k.red?'红名 '+timer(k.red):k.orange?'橙名 '+k.orange+' 秒':k.on?'攻击 开':k.safe?'安全区':'攻击 关',x-w/2,y,w,h,()=>v.open('feud'),k.on)
+ const c=k.red?'#ff4f45':k.orange?'#ffae42':k.on?'#ff8a5c':''
+ if(c)v.rect(x-w/2+4,y+h-5,w-8,3,c)
+}
 let part
 /** Bell, floor, blessings and the result while one of the two modes runs. */
 export function trialBar(v,f){

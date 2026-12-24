@@ -61,6 +61,7 @@ export function readProfile(data){
  // Talents that do not add up are handed back as free points.
  if(talentsOk(data.talent,level(p)))p.talent=data.talent.slice()
  for(const id of dungeonIds)if(valid(data.echo?.[id],1,10))p.echo[id]=data.echo[id]
+ if(valid(data.evil,0,5400))p.evil=data.evil
  for(const k of ['tower','vigil'])if(all(data[k],4,v=>valid(v)))p[k]=data[k].slice()
  if(skyOk(data.sky))p.sky=data.sky.slice()
  p.daily=readDaily(data.daily);p.bounty=readBounty(data.bounty)

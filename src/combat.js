@@ -16,8 +16,9 @@ const CHASE_CELLS=24000
 export const at=v=>({x:v.x,y:v.y})
 export const playerColor=p=>heroes[p.hero-1]?.color||'#ffdd9b'
 export const has=(p,key)=>p?.stat?.gear.includes(key)
-// In three against three a hero whose player dropped out plays on by itself.
-export const live=p=>!!p&&!p.dead&&!p.gone&&(!p.disconnected||!!p.duel?.trio)
+// In three against three a hero whose player dropped out plays on by itself;
+// one who drops out of a fight in the wild stands there a moment (feud.js).
+export const live=p=>!!p&&!p.dead&&!p.gone&&(!p.disconnected||!!p.duel?.trio||!!p.caught)
 export const inside=(p,o,r)=>dst(p,o)<=r+(p.radius||0)
 export const unitsIn=(list,o,r)=>list.filter(t=>live(t)&&inside(t,o,r))
 export const within=(v,d)=>d>=0&&v<=d
@@ -104,17 +105,23 @@ export class Combat {
  /** Who this hero can hurt: the map's foes, or in a duel only the other side. */
  foes(p){
   const d=p?.duel
-  if(!d)return this.mobs
+  if(!d){
+   const more=this.brawl&&p?.player?this.world.feud.rivalsOf(p):null
+   return more?.length?this.mobs.concat(more):this.mobs
+  }
   return d.phase==='fight'?d.sides[1-p.side].filter(q=>q.scene===this):[]
  }
  /** Who this hero can help: duellists stand apart from everybody else. */
  friends(p){
   if(p?.duel)return p.duel.sides[p.side]
+  if(this.brawl&&p?.player)return this.players.filter(q=>!q.duel&&!this.world.feud.apart(p,q))
   return this.players.some(q=>q.duel)?this.players.filter(q=>!q.duel):this.players
  }
- rivals(p,v){return !!p.duel&&p.duel===v.duel&&p.side!==v.side&&p.duel.phase==='fight'}
+ rivals(p,v){return !!p.duel&&p.duel===v.duel&&p.side!==v.side&&p.duel.phase==='fight'||!!this.brawl&&this.world.feud.hostile(p,v)}
  /** Healing or shielding across a duel's border is never allowed. */
- parted(p,q){return p&&q&&p!==q&&!!(p.duel||q.duel)&&(p.duel!==q.duel||p.side!==q.side)}
+ parted(p,q){return p&&q&&p!==q&&(!!(p.duel||q.duel)&&(p.duel!==q.duel||p.side!==q.side)||!!this.brawl&&!!p.player&&!!q.player&&this.world.feud.apart(p,q))}
+ /** Share of healing and shields that counts while heroes fight each other. */
+ temper(p){return p.duel?TUNE.pvpHeal*this.world.duels.fade(p):this.brawl&&p.player&&this.world.feud.busy(p)?TUNE.pvpHeal:1}
  allies(p){return this.friends(p).concat(this.pets)}
  target(p,aim,range=175){
   return closest(this.foes(p),aim,33,v=>dst(v,p)<=range+v.radius)||
@@ -164,7 +171,7 @@ export class Combat {
  guard(owner,p,n,seconds,c=moon,mirror=false,frost=false){
   if(!live(p)||this.parted(owner,p))return
   if(owner.state?.warm>this.t){n*=1.6;owner.state.warm=0}
-  const amount=n*(1+(owner.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1)
+  const amount=n*(1+(owner.stat?.heal||0))*this.temper(p)
   if(p.ward&&p.shield>amount&&p.ward.end>this.t+.6)return
   if(p.ward)this.endWard(p)
   p.ward={owner,end:this.t+seconds,c,mirror,frost};p.shield=amount
@@ -180,7 +187,7 @@ export class Combat {
   if(!live(p)||this.parted(owner,p))return 0
   const weak=p.hp<p.mhp*.6
   if(!quiet&&owner?.state?.warm>this.t){n*=1.6;owner.state.warm=0}
-  const total=n*(1+(owner?.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1),amount=Math.min(total,p.mhp-p.hp)
+  const total=n*(1+(owner?.stat?.heal||0))*this.temper(p),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount;if(owner?.sum)owner.sum.healed+=amount
   // 合唱: half of what one singer is healed for reaches the other as well.
   const twin=!quiet&&!this.sung&&this.singer(p)
@@ -313,6 +320,7 @@ export class Combat {
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   if(v.player){
+   if(!p.duel)this.world.feud.struck(p,v)
    amount=this.hurt(v,p,0,{blow:amount*TUNE.pvp*this.world.duels.edge(p),physical:p.stat.main==='str'})
    if(!amount)return
    if(p.sum)p.sum.dealt+=amount

@@ -120,7 +120,7 @@ export class Journey extends Encounters {
    p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
   }
-  this.restock(p)
+  this.restock(p);this.world.feud?.arrive(p)
   if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
  }
  leave(p){
@@ -555,10 +555,11 @@ export class Journey extends Encounters {
   for(const q of this.friends(p))if(q!==p&&live(q)&&q.stat?.tal?.breath)q.state.breath={until:this.t+8,n:q.stat.tal.breath}
   p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
   this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
+  const felled=p.foeLast&&this.world.feud.fell(p)
   if(this.trial&&this.play.rise(this,p))return
   for(const v of this.pets)if(v.owner===p)this.removePet(v)
   if(!this.z.dungeon){
-   this.note(p,'倒下了 · 按 F 回到入口')
+   if(!felled)this.note(p,'倒下了 · 按 F 回到入口')
    return
   }
   if(!this.z.party&&!p.usedRevive){this.note(p,'按 F 用一次原地复苏 · 恢复 40% 生命');return}
@@ -647,7 +648,10 @@ export class Journey extends Encounters {
    }
    p.mail.push({kind:'open',which:'practice'});return
   }
-  if(b.kind==='gate'){this.world.travel(p,b.value);return}
+  if(b.kind==='gate'){
+   const no=this.world.feud?.held(p);if(no)return this.note(p,no,'g13')
+   this.world.travel(p,b.value);return
+  }
   if(b.kind==='exit'){
    if(!this.ready())return this.note(p,this.z.sweep?'本层还有敌人':strings[this.z.id])
    if(this.z.party&&!p.bot&&this.players.some(q=>!q.bot&&q.disconnected))return this.note(p,'有同伴在尝试重连')
@@ -710,7 +714,7 @@ export class Journey extends Encounters {
 
  interact(p,id){
   if(p.dead){
-   if(!this.z.dungeon){rest(p,this.t,true);p.x=this.z.spawn[0];p.y=this.z.spawn[1]}
+   if(!this.z.dungeon){rest(p,this.t,true);p.x=this.z.spawn[0];p.y=this.z.spawn[1];this.world.feud?.arrive(p)}
    else if(!this.z.party&&!p.usedRevive)this.revive(p)
    // Between bosses a fallen raider can walk back from the floor's entrance.
    else if(this.z.party&&!this.bossActive&&this.t-p.down>8){rest(p,this.t,true);[p.x,p.y]=this.z.spawn}
@@ -734,7 +738,7 @@ export class Journey extends Encounters {
  }
  closestPoint(p,r=38){
   const allies=this.players.filter(q=>q!==p&&q.dead&&!q.disconnected)
-  const available=[...this.drops.values()].filter(d=>!d.rolling&&d.team.includes(p.id)&&d.expires>this.world.time&&dst(p,d)<=r&&this.grid.clear(p,d))
+  const available=[...this.drops.values()].filter(d=>!d.rolling&&this.world.distribution.mine(d,p)&&d.expires>this.world.time&&dst(p,d)<=r&&this.grid.clear(p,d))
   if(available.length&&!allies.some(q=>dst(p,q)<=r))return available.sort((a,b)=>dst(a,p)-dst(b,p))[0]
   const list=allies.concat(this.visiblePoints(p))
   return list.filter(b=>dst(p,b)<=r&&!b.idle&&(!b.spent||b.repeat)).sort((u,v)=>(v.player?55:0)-(u.player?55:0)+(v.mark>this.t?20:0)-(u.mark>this.t?20:0)+dst(p,u)-dst(p,v))[0]

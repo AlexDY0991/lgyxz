@@ -321,7 +321,8 @@ export async function startHost(opts={}){
  // One shared world. Characters belong to an account (owner = digest of its
  // key); each account plays one character at a time.
  const clears=new Map() // run id -> clear waiting to be written
- const world=new Game({online:true,trio,tag:randomUUID(),onError:(e,z)=>reportError(e,'地图 '+z.z.id),paid:(p,run,result)=>{
+ // opts.wild: open 野外 PK before its release, for the tests (src/pk.js).
+ const world=new Game({online:true,trio,wild:!!opts.wild,tag:randomUUID(),onError:(e,z)=>reportError(e,'地图 '+z.z.id),paid:(p,run,result)=>{
   const m=members.get(p.tag)
   if(m)m.receipts.push({run:run.id,result})
   if(result.seconds>0){
@@ -693,7 +694,7 @@ export async function startHost(opts={}){
   await new Promise(yes=>web.close(yes))
   db.close()
  }
- return {url:baseUrl,share,close,port:bound,rebuildRanks}
+ return {url:baseUrl,share,close,port:bound,rebuildRanks,world}
 }
 if(process.argv[1]&&resolve(process.argv[1])===ownFile){
  const proc=await startHost()

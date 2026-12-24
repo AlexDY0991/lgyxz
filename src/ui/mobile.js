@@ -8,7 +8,7 @@ import {arc,dot,line,glowAt,shade} from '../ink.js'
 import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './quests.js'
-import {trialBar} from './nightdoor.js'
+import {trialBar,feudPill} from './nightdoor.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
@@ -97,7 +97,7 @@ export function mobileHUD(v,f){
   if(q.same)v.action('ally'+q.id,q.name,x-47,y-45,94,108,()=>a.ally(q.id))
  })
  if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show(zones[f.prep.id]?.trial?'night':'party'),true)
- if(!duel)banner(v,f,f.boss||f.prep?214:128)
+ if(!duel){banner(v,f,f.boss||f.prep?214:128);feudPill(v,f,r-83,f.elapsed?262:238)}
  waitingPill(v,f,w/2,f.boss?300:f.prep?214:28)
  {const from=l+400,to=r-216-(a.online?4:3)*82-46;surgePill(v,f,(from+to)/2,(f.prep?214:28)+(waits(f)?66:0),Math.min(350,to-from))}
  if(a.online){

@@ -10,6 +10,8 @@ import { TUNE } from './tune.js'
 import { echoStep } from './echo.js'
 import { TOWER,VIGIL,TRIAL_LV,trialMax } from './vigil.js'
 import { Duels } from './duel.js'
+import { Feud } from './feud.js'
+import { PK_OPEN } from './pk.js'
 
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER],layers)
 const finite=Number.isFinite
@@ -58,7 +60,7 @@ const packUnit=(u,t)=>{
 export {frameDt}
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false}={}){
   // preview: regions not open yet (world.js closed) can be visited, offline.
   this.preview=preview&&!online;this.gems=GEMS_OPEN||this.preview
   // With onError set (the server), a map that throws is contained; see tick.
@@ -70,6 +72,8 @@ export class Game {
   // One shared world online: many heroes, grouped into parties of up to 7.
   this.capacity=online?80:7;this.parties=new Map();this.trades=new Map()
   this.duels=new Duels(this,trio)
+  // Fights in the wild need other players: online, or to look at the page.
+  this.feud=new Feud(this,online?PK_OPEN||wild:this.preview)
   // Who owns a name is known outside the world: {taken(name), change(p,was)}.
   this.names={}
  }
@@ -93,7 +97,8 @@ export class Game {
  }
  disconnect(p){
   if(p.disconnected)return
-  p.disconnected=true;p.expires=this.time+60;p.route=null;p.input={};p.lock=0;p.speed=0
+  p.disconnected=true;p.expires=this.time+60;p.route=null;p.input={};p.lock=0;p.speed=0;p.pk=false
+  this.feud.dropped(p)
   this.withdraw(p)
  }
  withdraw(p){
@@ -199,16 +204,16 @@ export class Game {
   const t=this.partyOf(p)
   if(!t)return
   this.withdraw(p)
-  t.members=t.members.filter(id=>id!==p.id);p.party=0
+  t.members=t.members.filter(id=>id!==p.id);p.party=0;p.oldParty={id:t.id,until:this.time+30}
   if(!t.members.length){this.parties.delete(t.id);return}
   if(t.leader===p.id){t.leader=t.members[0];t.prep=null}
   if(t.members.length===1){
    const q=this.people.get(t.members[0])
-   if(q){q.party=0;this.tell(q,'队伍已解散')}
+   if(q){q.party=0;q.oldParty={id:t.id,until:this.time+30};this.tell(q,'队伍已解散')}
    this.parties.delete(t.id)
   }
  }
- resume(p){p.disconnected=false;p.expires=null;p.input={};p.invuln=p.scene.t+1.6}
+ resume(p){p.disconnected=p.caught=false;p.expires=null;p.input={};p.invuln=p.scene.t+1.6}
  remove(p){
   this.savePosition(p)
   this.leaveParty(p)
@@ -279,7 +284,7 @@ export class Game {
   const party=p&&this.partyOf(p),prep=party?.prep
   if(!prep||prep.host!==p.id)return
   const z=zones[prep.id],need=z.minLevel??levels[z.region],least=z.party?TUNE.raidMin:1
-  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&level(q.data)>=need)
+  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&!this.feud.held(q)&&level(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   const most=z.trial?trialMax(prep.id):crewMax(z.region)
   if(team.length>most){p.scene.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人');return}
@@ -457,6 +462,8 @@ export class Game {
    return
   }
   if(c.op==='duel'){this.duels.op(p,c);return}
+  if(c.op==='pk'){if(!p.dead&&!p.duel)this.feud.op(p,c);return}
+  if(c.op==='travel'||c.op==='return'){const no=this.feud.held(p);if(no)return g.note(p,no,'g13')}
   // Once a duel has begun only fighting is possible, until it ends or one yields.
   if(p.duel&&!['go','stop','attack','cast','roll','potion','party','inspect','ping'].includes(c.op)){
    if(c.op!=='use')g.note(p,'比试中不能这样做，可以先认输')
@@ -521,7 +528,7 @@ export class Game {
  }
  tick(dt=frameDt){
   this.frame++;this.time+=dt
-  this.distribution.tick();this.duels.tick()
+  this.distribution.tick();this.duels.tick();this.feud.tick()
   for(const party of this.parties.values()){
    const prep=party.prep
    if(!prep||this.time<=prep.until)continue
@@ -577,6 +584,7 @@ export class Game {
    const v=roster.find(u=>u.id===q.id)
    if(v){v.foe=true;v.aggressive=true}
   }
+  this.feud.paint(p,roster)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
    lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
@@ -599,7 +607,7 @@ export class Game {
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
-   surge:g.surgeView(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
+   surge:g.surgeView(p),pk:this.feud.view(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:!!(g.z.party&&g.players.filter(q=>!q.disconnected).length<2&&!g.clear),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }

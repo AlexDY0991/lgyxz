@@ -25,6 +25,7 @@ export function deeds(v,who){
  }
  // Also for somebody who has just left, having said something first.
  if(net&&!bot)list.push(['whoCare',info?.blocked?'已屏蔽 / 举报':'屏蔽 / 举报',()=>a.guard('care',{id:who.id,name:info?.name||who.name,...info}),true])
+ if(here&&f.pk?.wild&&!mate&&!bot)list.push(['whoStrike','攻击',()=>a.send({op:'pk',act:'strike',id:who.id}),true])
  if(here)list.push(['whoAlly',a.allyId===who.id?'取消辅助':'辅助目标',()=>a.ally(who.id),true])
  return list
 }

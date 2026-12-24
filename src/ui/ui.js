@@ -7,12 +7,12 @@ import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {newsPanel} from './news.js'
 import {jewelDoor} from './jewelcase.js'
-import {talentDoor,nightDoor,bellDoor} from './nightdoor.js'
+import {talentDoor,nightDoor,bellDoor,feudDoor} from './nightdoor.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',night:'nights',bells:'bells'}
+const pages={news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',night:'nights',bells:'bells',feud:'feuds'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -27,6 +27,7 @@ export class UI extends Panels {
  talents(){talentDoor(this)}
  nights(){nightDoor(this)}
  bells(){bellDoor(this)}
+ feuds(){feudDoor(this)}
  choose(){
   this.present('choose');super.choose()
  }
@@ -145,7 +146,7 @@ export class UI extends Panels {
   }
   if(home&&code==='KeyJ'&&!this.panel){this.open('codex');return true}
   if(this.screen!=='play')return false
-  const which={KeyB:'bag',KeyK:'skills',KeyM:'map',KeyP:'party',KeyJ:'codex',KeyC:'sheet',KeyL:'ranks',KeyN:'quests'}[code]
+  const which={KeyB:'bag',KeyK:'skills',KeyM:'map',KeyP:'party',KeyJ:'codex',KeyC:'sheet',KeyL:'ranks',KeyN:'quests',...this.frame?.pk&&{KeyZ:'feud'}}[code]
   if(which&&this.panel!=='confirm'){
    if(which==='sheet'&&this.peek){this.peek=null;if(this.panel==='sheet')return true}
    if(this.panel&&this.panel!==which)this.close()

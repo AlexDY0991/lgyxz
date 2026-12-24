@@ -5355,3 +5355,75 @@ Alex Chen 签名	Signature of Alex Chen
 到达后自动互动	used on arrival
 {}被冻住了	{} is frozen
 第 {} / {} 层	Floor {} / {}
+有人动手，交易取消	Someone attacked. The trade was cancelled
+你先动了手	You struck first
+{} 秒内名字变橙，谁都可以还手	Your name is orange for {} s. Anyone may hit back
+{} 正在攻击你	{} is attacking you
+可以还手，不会红名	Hit back freely, your name stays clean
+击倒了无辜的 {}	You defeated {}, who did nothing
+你红名了，任何人都能攻击你	Your name is red. Anyone can attack you
+击倒了 {}{}	You defeated {}{}
+（红名）	 (red name)
+被 {} 击倒{}{}	Defeated by {}{}{}
+没有掉东西	Nothing dropped
+掉落 {}	Dropped {}
+5 分钟内可以找对方报仇	You may take revenge within 5 min
+被 {} 击倒	Defeated by {}
+击倒 {}	Defeated {}
+红名	Red name
+{} 在{}击倒了 {}	{} defeated {2} at {1}
+没人捡走	Nobody took it
+{} 回到了你手里	{} is back in your bag
+{} 级以后才能攻击其他玩家	You can attack other players from level {}
+刚动过手	You just attacked
+{} 秒后才能关	You can switch it off in {} s
+攻击开关已打开	Attack mode is on
+你的招式会打到附近的其他玩家	Your skills now hit other players nearby
+攻击开关已关	Attack mode is off
+不会误伤其他玩家	You won't hit other players by accident
+对方不在这张地图	That player is not on this map
+这里不能动手	No fighting here
+对方不到 {} 级，受保护	Players below level {} are protected
+不能攻击队友，刚离队的人也要等 30 秒	You can't attack your party, or anyone who left it within 30 s
+对方在安全区里	That player is in a safe area
+你在安全区里，不能动手	You can't attack from a safe area
+对方刚到这里或刚站起来，等一会儿	That player has just arrived. Wait a moment
+对方比你低 {} 级以上，受保护	Players over {} levels below you are protected
+先打开攻击开关	Turn on attack mode first
+红名消退了	Your name is clean again
+刚和玩家交过手	You just fought a player
+{} 秒后才能离开	You can leave in {} s
+攻击开关	Attack Mode
+关着：不会误伤别人，被打了也能还手。打开：招式会打到附近的玩家。队友永远打不到。	Off: you hit nobody by accident and can still hit back. On: your skills hit players nearby. Your party is never hit.
+橙名	Orange name
+先动手打无辜的人，名字变橙 {} 秒。这时谁都可以还手，不算错。	Strike someone who did nothing and your name is orange for {} s. Anyone may hit you without blame.
+击倒无辜的人就会红名，每次 {} 分钟。站在野外按正常速度消退，在安全区、云冠港和副本里要 4 倍时间。	Defeat someone innocent and your name is red for {} min. It fades at normal speed in the wild, and 4 times slower in safe areas, Cloudcrown Harbor and dungeons.
+掉东西	Losing items
+倒下可能掉背包、身上的装备和石头。上锁的装备不会掉。红名掉得更多，上锁也没用。	When you fall, gear you carry or wear and stones may drop. Locked gear stays. A red name drops more, locked or not.
+安全区	Safe area
+营地和路口附近不能动手。{} 级以下的人受保护，刚站起来 {} 秒内也不会挨打。	No fighting near camps and gates. Players below level {} are protected, and so is anyone for {} s after getting up.
+野外 PK	Open World PvP
+还要 {}{}	{} to go{}
+在野外快 4 倍	4 times faster in the wild
+任何人都能攻击你	Anyone can attack you
+还有 {} 秒	{} s left
+谁都可以还手	Anyone may hit back
+白名	Clean name
+没有人能随便攻击你而不受罚	Whoever attacks you first pays for it
+开	On
+关	Off
+你的招式会打到附近的其他玩家。	Your skills hit other players nearby.
+不会误伤别人，也可以还手。	You hit nobody by accident and can still hit back.
+关掉	Turn Off
+打开	Turn On
+你的名字	Your name
+最近的交手	Recent fights
+还没有和谁交过手	No fights yet
+击倒	Defeated
+败给	Lost to
+败给 {}	Lost to {}
+红名 {}	Red {}
+橙名 {} 秒	Orange {} s
+攻击 开	Attack: On
+攻击 关	Attack: Off
+攻击	Attack
