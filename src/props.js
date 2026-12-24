@@ -132,6 +132,41 @@ function prototype(type){
   slab(0x8f8a83,[0,1.14,.115],[.36,.62,.03],[-.05,0,.02]);slab(0x55514e,[.02,1.2,.134],[.2,.34,.012],[-.05,0,.12])
   for(const j of [-1,1]){slab(gold,[0,.62+j*.17,0],[.7,.035,.28],[-.05,0,.02]);slab(wood,[j*.36,.62,-.1],[.07,.8,.07],[-.3,0,j*.08])}
   if(!ashen)for(const j of [-1,0,1])tip(light,[j*.2,.5,.155],[.035,.075,.02],true)
+ }else if(kind==='bowl'){ // a stool with one bowl of something hot
+  for(let i=0;i<4;i++)slab(wood,[.2*(i%2?1:-1),.22,.2*(i<2?1:-1)],[.06,.46,.06],[.09*(i<2?-1:1),0,.09*(i%2?1:-1)])
+  disk(0x6b4632,[0,.46,0],.34,.31,.075,14);disk(0x9a4b2c,[0,.57,0],.2,.115,.15,18);band(gold,[0,.645,0],.2,.016)
+  disk(0xffc98a,[0,.63,0],.178,.17,.014,18,true)
+  for(let i=0;i<3;i++)tip(ivory,[.07*Math.cos(i*2.1),.8+.09*i,.07*Math.sin(i*2.1)],[.022,.075,.022],true)
+ }else if(kind.startsWith('sleeper')){ // a guest asleep over the table; spent: awake, the bowl in both hands
+  const cloth=[0x2f4058,0x553626,0x5c2c3b,0x37482f][+kind.slice(-1)-1]||0x2f4058,up=ashen
+  disk(wood,[0,.16,0],.24,.27,.32,10)
+  part(new T.ConeGeometry(.33,.86,14),cloth,[0,.62,up?0:-.06],[up?0:-.36,0,0])
+  part(new T.SphereGeometry(.17,14,10),0x2a1c17,[0,up?1.06:.9,up?.01:-.27],[up?0:-.9,0,0],[1,1.08,1.05])
+  part(new T.SphereGeometry(.128,12,8),0xb98a69,[0,up?1.03:.84,up?.075:-.36])
+  for(const j of [-1,1])part(new T.CylinderGeometry(.052,.07,.42,8),cloth,[j*.17,up?.7:.66,up?.16:-.2],[up?-1.15:1.3,0,j*(up?-.4:.5)])
+  band(gold,[0,.88-(up?0:.08),up?0:-.12],.15,.018)
+  if(up){disk(0x9a4b2c,[0,.68,.36],.12,.07,.1,14);tip(0xffc98a,[0,.8,.36],[.03,.08,.03],true)}
+ }else if(kind==='sledge'){ // the load is small bells, tied down
+  for(const j of [-1,1]){slab(0x3d2a20,[j*.34,.07,0],[.075,.1,1.62]);slab(0x3d2a20,[j*.34,.2,-.86],[.075,.1,.34],[.8,0,0]);for(let i=-1;i<2;i++)slab(iron,[j*.34,.19,i*.5],[.05,.18,.05])}
+  for(let i=0;i<6;i++)slab(i%2?0x6b4a35:0x5d3f2d,[0,.3,-.62+i*.25],[.86,.06,.225],[0,.01*(i%3-1),0])
+  for(let i=0;i<8;i++){const x=-.24+(i%3)*.24,z=-.42+(i/3|0)*.4,y=.47+(i%2)*.05;disk(i%2?0xb4793d:bronze,[x,y,z],.06,.125,.24,12);band(gold,[x,y-.12,z],.12,.014);disk(gold,[x,y+.14,z],.022,.03,.05,8)}
+  for(const z of [-.24,.2])slab(0xb59a6d,[0,.6,z],[.82,.022,.045],[0,.05,0])
+  slab(0x7b573c,[.3,.56,.1],[.045,.045,1.5],[.12,.1,0]);slab(iron,[.36,.68,.86],[.24,.02,.28],[.12,.1,0])
+  if(!ashen)tip(hot,[-.38,.62,-.66],[.07,.12,.07],true)
+ }else if(kind==='iceglass'){
+  disk(iron,[0,.06,0],.36,.4,.12,12);disk(0x6d7d90,[0,.14,0],.26,.33,.07,12);pillar(.075,.17,.62)
+  slab(0x8ba0b5,[0,1.08,0],[.86,1.02,.06]);slab(0xcdeaff,[0,1.08,.034],[.74,.9,.012],undefined,!ashen)
+  for(const j of [-1,1]){slab(0x5b6b80,[j*.45,1.08,0],[.075,1.16,.11]);tip(0xbfe6ff,[j*.45,1.72,0],[.06,.17,.06])}
+  slab(0x5b6b80,[0,1.63,0],[.94,.08,.11]);slab(0x5b6b80,[0,.55,0],[.94,.08,.11]);tip(0xe6f7ff,[0,1.78,0],[.1,.2,.08],!ashen)
+  slab(0xffffff,[-.13,1.16,.045],[.05,.62,.008],[0,0,-.5],true)
+ }else if(kind==='hourglass'){
+  for(const y of [.07,1.63]){disk(bronze,[0,y,0],.44,.47,.11,18);band(gold,[0,y+.05,0],.44,.024)}
+  for(let i=0;i<4;i++){const a=i*tau/4+.4;pillar(.034,.1,1.6,.38*Math.cos(a),.38*Math.sin(a))}
+  for(const j of [-1,1])part(new T.CylinderGeometry(j>0?.3:.045,j>0?.045:.3,.68,18,1,true),0xf6dfae,[0,.85+j*.36,0],undefined,undefined,true)
+  disk(0xffc35c,[0,.27,0],.17,.27,.24,16,true);disk(0xffc35c,[0,1.22,0],.2,.09,.26,16,true);disk(0xffe0a0,[0,.72,0],.016,.016,.76,6,true)
+  tip(gold,[0,1.83,0],[.09,.2,.09])
+ }else if(kind==='sandbags'){
+  for(let r=0;r<4;r++)for(let i=0;i<5-r%2;i++){const x=(i-(4-r%2)/2)*.46,y=.13+r*.2,z=.05*((i+r)%2)-r*.06,a=.2*((i*7+r)%3-1),c=[0x5b4427,0x4d3920,0x66502f][(i+r)%3];part(new T.CapsuleGeometry(.14,.24,3,8),c,[x,y,z],[0,a,Math.PI/2],[.86,1,1.25]);slab(0x33251a,[x+.17*Math.cos(a),y+.02,z-.17*Math.sin(a)],[.03,.2,.3],[0,a,0])}
  }else if(kind==='timber'){
   slab(iron,[0,-.029,0],[.68,.098,2.23])
   for(let i=0;i<3;i++){
@@ -174,6 +209,14 @@ function propName(b){
  if(b.kind==='service'||b.kind==='story'||b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='practice')return null
  if(b.id==='seat'||b.id==='gear'||b.id==='eye'||b.id==='disc')return 'orb'
  if(/^(lever|hymn|notch|seat.|dot|chart)/.test(b.id))return null
+ // The snow and the sands: what the painting already shows needs nothing here.
+ if(/^(fire|pine|pile|plate|hour|snowbell|gong)/.test(b.id))return null
+ if(b.id.startsWith('guest'))return 'sleeper'+b.id.slice(-1)
+ if(b.id.startsWith('bowl'))return 'bowl'
+ if(b.id.startsWith('sled'))return 'sledge'
+ if(b.id.startsWith('sluice'))return b.spent?'sandbags':null
+ if(/^glass\d/.test(b.id))return 'iceglass'
+ if(/^glass[A-Z]/.test(b.id))return 'hourglass'
  if(b.id==='stele')return 'stele'
  if(b.id.startsWith('mirror'))return 'mirror'
  if(/^(folio|page)/.test(b.id))return 'book'
@@ -289,11 +332,13 @@ export class Fixtures {
    let off=b.spent||b.lit===false
    const q=this.get(b.id,kind+(off?':off':''))
    // The stele is pushed along: follow it smoothly between two updates.
-   if(kind==='stele'&&q.moved){q.visible=true;q.position.x+=(b.x/U-q.position.x)*.16;q.position.z+=(b.y/(S*U)-q.position.z)*.16;continue}
+   if((kind==='stele'||kind==='sledge')&&q.moved){q.visible=true;q.position.x+=(b.x/U-q.position.x)*.16;q.position.z+=(b.y/(S*U)-q.position.z)*.16;continue}
    q.moved=true;q.visible=true
-   q.position.set(b.x/U,kind==='star'?.19*Math.sin(t*2.75):.003,b.y/(S*U))
-   q.scale.setScalar(kind==='bell'&&b.kind==='mechanism'?1.26:kind==='column'?1.44:kind==='altar'?1.27:1)
-   q.rotation.y=kind==='star'?t*.92:kind==='mirror'?.08:-.346
+   const back=kind==='iceglass'?15:kind==='sandbags'?26:kind.startsWith('sleeper')?-2:0
+   q.position.set(b.x/U,kind==='star'?.19*Math.sin(t*2.75):.003,(b.y-back)/(S*U))
+   q.scale.setScalar(kind==='hourglass'?1.7:kind==='iceglass'?1.45:kind==='sandbags'?1.35:kind.startsWith('sleeper')||kind==='sledge'?1.25:kind==='bowl'?1.1:kind==='bell'&&b.kind==='mechanism'?1.26:kind==='column'?1.44:kind==='altar'?1.27:1)
+   if(b.face!==undefined){let d=(b.face-q.rotation.y)%tau;d-=tau*Math.round(d/tau);q.rotation.y=q.shown?q.rotation.y+d*.18:b.face;q.shown=true}
+   else q.rotation.y=kind==='star'?t*.92:kind==='mirror'?.08:kind==='sledge'?(b.id==='sledL'?-.26:.26):kind==='sandbags'?0:kind.startsWith('sleeper')?.5*(b.x<450?-1:1):-.346
   }
  }
 }

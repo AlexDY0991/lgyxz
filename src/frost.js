@@ -40,7 +40,7 @@ const road={
   if(!lit.length||g.ready()||!g.players.length||g.t<g.stormAt)return
   g.stormAt=g.t+17;g.storms=(g.storms||0)+1
   if(g.storms===1)g.announce('风雪来了 · 快回到亮着的火盆旁边','','title')
-  sweepAll(g,5.5,lit.map(k=>({...at(g.point(k)),r:58})),.3,ICE,()=>{for(const k of lit)g.fx('nova',g.point(k),{c:FIRE,r:58,flash:.15,shake:.5})})
+  sweepAll(g,5.5,lit.map(k=>({...at(g.point(k)),r:58})),.42,ICE,()=>{for(const k of lit)g.fx('nova',g.point(k),{c:FIRE,r:58,flash:.15,shake:.5})})
  },
  task(g,p,say){
   const left=fires.filter(k=>!g.flags[k]),n=3-left.length
@@ -232,7 +232,7 @@ function avalanche(g){
  if(!g.begun||g.ready()||g.t<g.stormAt)return
  g.stormAt=g.t+23;g.slid=(g.slid||0)+1
  if(g.slid===1)g.announce('雪崩 · 躲到大石头下面','','title')
- sweepAll(g,5,g.z.lees.map(l=>spot(l,{r:42})),.42,'#cfe6ff',()=>{for(const p of here(g))g.fx('smoke',p,{c:'#e8f4ff',r:60})})
+ sweepAll(g,5,g.z.lees.map(l=>spot(l,{r:42})),.52,'#cfe6ff',()=>{for(const p of here(g))g.fx('smoke',p,{c:'#e8f4ff',r:60})})
 }
 
 /* 冰镜厅: a lamp, a door, and five mirrors. A touch turns one of them. */
@@ -243,6 +243,9 @@ export function trace(face){
  const seen=['glass1'];let k='glass1'
  for(;;){const n=paths[k][face[k]];if(n==='door')return {seen,door:seen.length===5};if(seen.includes(n))return {seen,loop:n,door:false};seen.push(n);k=n}
 }
+/** Which way a mirror looks: at the glass its light goes to, and a little
+ * towards the camera, so that its face can be seen. */
+const turned=(g,b)=>{const k=paths[b.id][(g.face||{glass1:0,glass2:1,glass3:0,glass4:1,glass5:0})[b.id]],o=k==='door'?spot(g.z.lens):g.point(k);const x=o.x-b.x,y=(o.y-b.y)/.676,l=Math.hypot(x,y)||1;return Math.round(Math.atan2(x/l,y/l+.6)*100)/100}
 const mirrors={
  demands:['light','lensman'],wake:'lensman',locked:'灯光还没有照到门上',
  brief:'碰一下冰镜，它就转一次。让灯光走过五面镜子，再照到门上',
@@ -271,7 +274,7 @@ const mirrors={
   g.nextWave??=g.t+30
   if(g.t>g.nextWave&&(g.sent=g.sent||0)<4){g.nextWave=g.t+26;g.sent++;const p=pick(g,here(g))||g.players[0];wave(g,step(p,g.rng()*6.28,90),['mourner','snowmoth','frozen'],7)}
  },
- show:(g,p,b)=>b.id.startsWith('glass')?{marked:!g.flags.light&&trace(g.face||{glass1:0,glass2:1,glass3:0,glass4:1,glass5:0}).seen.includes(b.id),spent:!!g.flags.light}:null,
+ show:(g,p,b)=>b.id.startsWith('glass')?{face:turned(g,b),marked:!g.flags.light&&trace(g.face||{glass1:0,glass2:1,glass3:0,glass4:1,glass5:0}).seen.includes(b.id),spent:!!g.flags.light}:null,
  task(g,p,say){
   if(g.flags.light)return closing(g,p,say,true,'lensman')
   const n=g.lit||1,r=g.face&&trace(g.face),next=r?.seen.at(-1)||'glass1'

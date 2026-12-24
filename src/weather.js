@@ -14,6 +14,8 @@ const rnd=Math.random
 const life={number:1.04,hit:.26,cast:.32,slash:.35,bolt:.324,beam:.34,burst:.48,break:.55,smoke:.88,
  nova:.82,heal:.52,ward:.53,rise:1.17,shine:.75,shatter:.37,rush:.28,wings:.99,death:.68,
  meteor:.79,firework:1.98,loot:1.08,click:.47,fall:.8,ping:2.3,wave:.52}
+/** 风雪路: how high the baskets stand over the points beside them. */
+const BASKET={fire1:50,fire2:36,fire3:32}
 export class Details {
  constructor(canvas){
   this.canvas=canvas;this.g=canvas.getContext('2d')
@@ -228,6 +230,12 @@ export class Details {
   }
   if(h.hand)return this.clockHand(h,g,t)
   if(h.shape==='mark')return this.standing(h,g,f)
+  if(h.shape==='light')return this.lightBeam(h,g)
+  if(h.shape==='gauge')return this.sandLevel(h,g)
+  if(h.shape==='shade'){
+   g.save();g.translate(x,y);g.scale(1,S);const m=g.createRadialGradient(0,0,r*.3,0,0,r);m.addColorStop(0,'rgba(10,14,34,.72)');m.addColorStop(.8,'rgba(12,16,38,.6)');m.addColorStop(1,'rgba(12,16,38,0)')
+   dot(g,0,0,r,m);g.setLineDash([9,7]);g.lineDashOffset=-this.time*14;arc(g,r*.93,shade('#a9b8ff',.85),2.2);g.restore();return
+  }
   if(h.swing)this.pendulum(h,g,f)
   g.save();g.translate(x,y);g.scale(1,S)
   g.lineWidth=h.follow?1.61:1.19
@@ -282,6 +290,7 @@ export class Details {
  /** A place to stand on: a lit ring that fills up, one bead for each hero in
   * it, and the sign that belongs there. Nothing here hurts. */
  standing(h,g,f){
+  if(h.grain)return this.grain(h,g)
   const [x,y]=this.screen(h),s=this.scale,r=h.r*s,c=h.c,mine=this.me&&dst(this.me,h)<=h.r,k=h.end-h.start>1e5?h.k:f
   g.save();g.translate(x,y);g.scale(1,S)
   const grad=g.createRadialGradient(0,0,r*.2,0,0,r);grad.addColorStop(0,shade(c,h.on?.2:.06));grad.addColorStop(1,shade(c,h.on?.46:mine?.36:.24))
@@ -293,6 +302,43 @@ export class Details {
   if(big){const n=clamp(r*(h.label?.9:.5),20,h.label?54:34);g.font='700 '+n+'px '+textFace;g.lineWidth=n*.16;g.strokeText(own(big),x,y);g.fillText(own(big),x,y)}
   else for(let i=0;i<(h.n||0);i++)dot(g,x+(i-((h.n||0)-1)/2)*12,y+r*S*.62,4.2,'#fff3d6')
   g.restore()
+  if(h.bell)this.smallBell(g,x,y-4*s,(h.stall?9:6)*s,h.sway?sin(this.time*(6.5+h.sway)+h.x)*.34:0)
+  if(h.past){ // 倒放: the shape you left standing there
+   g.save();g.translate(x,y);g.globalAlpha=.62+.2*sin(this.time*8);g.fillStyle=shade(c,.85)
+   g.beginPath();g.ellipse(0,-11*s,4.6*s,9*s,0,0,tau);g.fill();dot(g,0,-23*s,3.7*s,shade(c,.95));g.restore()
+  }
+ }
+ /** A crystal of sand, waiting to be picked up. */
+ grain(h,g){
+  const [x,y]=this.screen(h),s=this.scale,b=y-(6+1.4*sin(this.time*3+h.x))*s,r=5.4*s
+  g.save();g.save();g.translate(x,y);g.scale(1,S);dot(g,0,0,r*.8,'rgba(5,6,12,.4)');g.restore()
+  g.shadowColor='#ffcf73';g.shadowBlur=11;poly(g,[x,b-r*1.3,x+r*.72,b,x,b+r,x-r*.72,b],'#ffe3a1');g.shadowBlur=0
+  poly(g,[x,b-r*1.3,x+r*.72,b,x,b],'#d99a3d');poly(g,[x,b+r,x-r*.72,b,x,b],'#f6c66d');g.restore()
+ }
+ smallBell(g,x,y,r,tilt){
+  g.save();g.translate(x,y-r*2.1);g.rotate(tilt)
+  g.beginPath();g.moveTo(-r*.3,0);g.bezierCurveTo(-r*.95,r*.35,-r*.7,r*1.5,-r*1.12,r*1.95);g.lineTo(r*1.12,r*1.95);g.bezierCurveTo(r*.7,r*1.5,r*.95,r*.35,r*.3,0);g.closePath()
+  const m=g.createLinearGradient(-r,0,r,0);m.addColorStop(0,'#8a5a22');m.addColorStop(.4,'#ffe09a');m.addColorStop(1,'#7a4a18');g.fillStyle=m;g.shadowColor='#1a0f06';g.shadowBlur=6;g.fill();g.shadowBlur=0
+  line(g,[-r*1.02,r*1.62,r*1.02,r*1.62],'#6b4217',1.6);g.translate(0,-r*.18);arc(g,r*.24,'#ffe0a0',2);g.translate(0,r*.18);dot(g,0,r*2.12,r*.22,'#5b3512');g.restore()
+ }
+ /** 冰镜厅: the lamp's light from mirror to mirror; cut: it runs in a ring. */
+ lightBeam(h,g){
+  const [x,y]=this.screen(h),[u,v]=this.screen(h.to),s=this.scale,k=.75+.12*sin(this.time*5)
+  g.save();g.globalCompositeOperation='lighter';g.lineCap='round'
+  for(const [w,a] of [[15,.1],[8,.2],[3.4,.62],[1.3,1]])line(g,[x,y,u,v],shade(w<2?'#ffffff':h.c,a*k),w*s*.62)
+  const d=Math.hypot(u-x,v-y)||1,p=wrap(this.time*150*s/1.5,d)/d;glowAt(g,h.c,x+(u-x)*p,y+(v-y)*p,7*s,.7)
+  glowAt(g,h.cut?FIRE:h.c,u,v,13*s,.55);g.restore()
+ }
+ /** 平沙厅: how the sand lies, on the wall where everybody can see it. */
+ sandLevel(h,g){
+  // Fixed near the top: wherever a hero stands, the wall can be read.
+  const s=Math.max(1,Math.min(1.5,this.H/520)),x=this.W*(this.mobile?.46:.5),y=(this.mobile?46:118)*s,w=Math.min(118*s,this.W*.15),t=9*s,good=Math.abs(h.k)<h.band
+  g.save();g.translate(x,y);g.lineJoin='round'
+  g.fillStyle='rgba(16,11,8,.86)';g.strokeStyle='#8d6a3c';g.lineWidth=2;g.beginPath();g.roundRect(-w-6,-t-4,2*w+12,2*t+8,8);g.fill();g.stroke()
+  g.fillStyle=shade(MINT,good?.62:.32);g.fillRect(-w*h.band,-t,2*w*h.band,2*t)
+  g.fillStyle='#e3b566';g.beginPath();g.moveTo(-w,t);g.lineTo(-w,t*.35+h.k*t*1.1);g.lineTo(w,t*.35-h.k*t*1.1);g.lineTo(w,t);g.closePath();g.fill()
+  const p=h.k*w;poly(g,[p-6*s,-t-7*s,p+6*s,-t-7*s,p,-t+3*s],good?MINT:'#ffb45c');line(g,[p,-t,p,t],good?'#eafff4':'#fff0cf',2.4)
+  g.fillStyle='rgba(16,11,8,.8)';g.fillRect(-w,t+7,2*w,4);g.fillStyle=MINT;g.fillRect(-w,t+7,2*w*h.held,4);g.restore()
  }
  /** 走针: a long bronze hand on the dial. The pale fan lies ahead of it, on
   * the ground it is about to cross. */
@@ -336,6 +382,9 @@ export class Details {
   if(z.type==='eclipse'||z.type==='ink')dot(g,0,0,r,shade('#1c0d21',.33+.34*f))
   else{glowAt(g,c,0,0,r*1.48,.21);dot(g,0,0,r,shade(c,.089))}
   rune(g,r,c,now*.33,z.type==='sanctuary'?12:8)
+  if(z.type==='mute'){ // no skills in here
+   dot(g,0,0,r,shade('#0b1626',.5));arc(g,r*.96,shade('#dcecff',.8),2.2);g.rotate(PI/4);line(g,[-r*.62,0,r*.62,0],shade('#dcecff',.5),r*.05);arc(g,r*.62,shade('#dcecff',.5),r*.05)
+  }
   if(['sanctuary','pack','eclipse','lantern','shade'].includes(z.type)){
    g.globalCompositeOperation='lighter';rune(g,r*.74,c,-now*.39,6)
    for(let i=0;i<6;i++){g.rotate(PI/3);arc(g,r*.55,shade(c,.23),1.05,.12,2.32);line(g,[-.84*r,0,0,r*.84],shade(c,.25),.85)}
@@ -354,7 +403,8 @@ export class Details {
   g.clearRect(0,0,w,h)
   if(!this.reduced)this.atmosphere(g,view)
   g.save();g.globalCompositeOperation='lighter'
-  for(const [x,y,r=14,,calm] of view.fires||this.zone.fire||[]){
+  const lit=(frame.points||[]).filter(b=>b.spent&&BASKET[b.id]).map(b=>[b.x,b.y-BASKET[b.id],24])
+  for(const [x,y,r=14,,calm] of [...view.fires||this.zone.fire||[],...lit]){
    if(calm)continue
    const [u,v]=view.screen(x,y)
    if(u<-65||u>w+65||v<-60||v>h+136)continue
@@ -749,7 +799,7 @@ export class Details {
    g.restore()
    }
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe))text((u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.bot&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe||u.folk))text((u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':''),x,Y-11,u.player?u.foe?'#ff9a7a':'#d8ebe5':tone,size)
   }
  }
 }

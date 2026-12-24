@@ -393,7 +393,7 @@ add(51,'空椅子','ice',[671,506],{
 frontier({add,zones,pt,still,lore,box,pack,boss,go,role,chief})
 // The way over to the islands, and from there to the snow, shows once they are open.
 if(!closed.has('P3'))zones[5].points.push(gate('isles','坠星群岛',736,107,40))
-if(!closed.has('P4'))zones[40].points.push(gate('snow','霜钟雪岭',3410,520,52))
+if(!closed.has('P4'))zones[40].points.push(gate('snow','霜钟雪岭',2790,446,52))
 
 /* Two more hunting grounds, reached through portals in the port (or the
  * map). Each opens at the bottom of its level band and has a road back. */
