@@ -1,13 +1,16 @@
-/** The four films of the islands (src/films/isles.js): each plays by itself the
- * first time, never twice, the last one only after the dice are done. Played
- * offline with ?isles while level 30 is closed.
+/** The films of the islands (src/films/isles.js) and of the snow and the desert
+ * (src/films/bells.js): each plays by itself the first time, never twice, those
+ * after a last fight only when the dice are done. Played offline with ?isles
+ * while those levels are closed.
  *   node qa/tales.mjs [folder for screenshots] */
 import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {launch} from './browser.mjs'
 import {ebb,watch,keeper,dawn} from '../src/films/isles.js'
+import * as later from '../src/films/bells.js'
 import {LEVEL_CAP} from '../src/core.js'
-const reels={ebb,watch,keeper,dawn}
+const reels={ebb,watch,keeper,dawn,...later}
+assert.equal(Object.keys(reels).length,12)
 for(const [name,r] of Object.entries(reels)){
  let end=0;for(const s of r.shots){assert.ok(s.at<=end+.02,name+': a gap before '+s.at);end=Math.max(end,s.at+s.len)}
  assert.ok(Math.abs(end-r.length)<.05&&r.length<30,name+' ends at '+end)
@@ -38,7 +41,7 @@ try{
   if(shots){await page.waitForTimeout(3000);await page.screenshot({path:shots+'/game-'+name+'.png'})}
   if(quit){await page.locator('.cinema .skip').tap();await page.waitForFunction(()=>!qaGame.watching)}
  }
- const go=z=>page.evaluate(z=>{const w=qaGame.world,p=qaGame.actor;[43,47].includes(z)?w.begin([p],z,false):w.returnHome(p,z)},z)
+ const go=z=>page.evaluate(z=>{const w=qaGame.world,p=qaGame.actor;[43,47,56,60,63,67].includes(z)?w.begin([p],z,false):w.returnHome(p,z)},z)
  await open('&isles');await tap('venture');await tap('create');await tap('enter');await page.fill('#hero-name','看海');await page.tap('#accept')
  await page.waitForFunction(()=>qaGame.ui.screen==='roster');await tap('row0');await playing(1)
  assert.equal(await page.locator('.cinema').count(),0)
@@ -53,10 +56,17 @@ try{
  await page.evaluate(()=>{window.dice=false});await shown('dawn');await playing(47)
  assert.deepEqual(await page.evaluate(()=>Object.keys(qaGame.told).sort()),['dawn','ebb','keeper','watch'])
  // A look round with ?isles does not use up the real first time.
- assert.deepEqual(await page.evaluate(()=>['ebb','watch','keeper','dawn'].map(k=>qaGame.vault.get(k))),[null,null,null,null])
+ assert.deepEqual(await page.evaluate(()=>['ebb','watch','keeper','dawn','snow','eighth'].map(k=>qaGame.vault.get(k))),Array(6).fill(null))
  // Leaving before the dice are done: the film plays on the way out.
  await page.evaluate(()=>{delete qaGame.told.dawn;qaGame.coda=performance.now()+1e6});await go(8);await shown('dawn');await playing(8)
+ // The snow and the desert: on arrival, before each last fight, and after the two keepers.
+ for(const [z,name] of [[52,'snow'],[56,'inn'],[60,'mute'],[53,'dune'],[63,'peddler'],[67,'sands']]){await go(z);await shown(name);await playing(z)}
+ for(const [z,name] of [[60,'thaw'],[67,'eighth']]){
+  await go(8);await playing(8);await go(z);await playing(z);assert.equal(await page.locator('.cinema').count(),0,'not twice')
+  await page.evaluate(()=>{const g=qaGame.actor.scene;g.clear=true});await shown(name);await playing(z)
+ }
+ assert.equal(await page.evaluate(()=>Object.keys(qaGame.told).length),12)
  await open('&film=keeper');await page.locator('.cinema[aria-label="过场动画 第八守钟人"] .begin').waitFor({timeout:30000});await page.locator('.cinema .skip').tap()
  if(LEVEL_CAP<30){const {ui}=await page.evaluate(()=>({ui:qaGame.scout}));assert.equal(ui,false)}
- assert.deepEqual(errors,[]);console.log('PASS tales: four films, once each, after the dice, sound handed back')
+ assert.deepEqual(errors,[]);console.log('PASS tales: twelve films, once each, after the dice, sound handed back')
 }finally{await browser.close();await host.close()}

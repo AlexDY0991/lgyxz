@@ -2,7 +2,8 @@
  *   node tools/film.mjs stills out.jpg 1,4,8.5     a contact sheet
  *   node tools/film.mjs sound out.pcm             44.1 kHz stereo, 16 bit
  *   node tools/film.mjs video out.mp4 [fps]        the whole film with sound (needs ffmpeg)
- * A last word names the film: prologue (default), ebb, watch, keeper or dawn.
+ * A last word names the film: prologue (default), ebb, watch, keeper, dawn, snow,
+ * inn, mute, thaw, dune, peddler, sands or eighth.
  * TONGUE=en before the command draws it in English.
  */
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os'

@@ -10,6 +10,10 @@ const RIM=[['#8fbaff',150,-2.8,3.6,-2.6],['#6f9cf0',120,3,3.2,-2.8]]
 const poses={
  watch:{type:'watch',yaw:.42,sec:1.2,eye:[0,3.1,6.6],look:[0,1.32,0],fov:32,w:560,h:640,lights:[['#ffb45e',30,1.5,1.7,1.4],...RIM]},
  keeper:{type:'keeper',yaw:3.02,sec:1.2,eye:[0,3.3,7.4],look:[0,1.72,0],fov:36,w:640,h:720,lights:[...RIM,['#ffc46a',14,0,1,3]]},
+ host:{type:'host',yaw:.35,sec:1.2,eye:[0,3.0,6.4],look:[0,1.25,0],fov:32,w:560,h:640,lights:[['#ffb45e',34,1.6,1.7,1.6],...RIM]},
+ mute:{type:'mute',yaw:-.3,sec:1.2,eye:[0,3.2,7.2],look:[0,1.75,0],fov:40,w:640,h:720,lights:[...RIM,['#bfe3ff',18,.4,1.6,3]]},
+ peddler:{type:'buyer',yaw:.4,sec:1.2,eye:[0,3.1,7.0],look:[0,1.5,0],fov:36,w:640,h:720,lights:[['#ffb45e',30,1.6,2.2,1.8],['#7fe0c0',90,-2.8,3.4,-2.6],['#ff9a5c',90,3,3.2,-2.8]]},
+ sands:{type:'sands',yaw:-.35,sec:1.2,eye:[0,3.2,7.2],look:[0,1.9,0],fov:42,w:640,h:720,lights:[['#ffd08a',26,-1.2,1.9,2.4],['#ff9a4a',170,-3,3.4,-2.6],['#ffc27a',120,3,3.2,-2.8]]},
  keeperface:{type:'keeper',yaw:-.62,sec:1.2,eye:[0,3.3,7.4],look:[0,1.72,0],fov:36,w:640,h:720,lights:[...RIM,['#ffc46a',14,0,1,3]]}
 }
 const code=(await build({stdin:{resolveDir:root+'/src',contents:`

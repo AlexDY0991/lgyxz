@@ -8,15 +8,15 @@ import {playable,heroes} from '../core.js'
 import {sweep,motes,glowAt,shade,vert,px,out,sin,cos,PI,tau,smooth} from '../film.js'
 import {textFace} from '../ink.js'
 
-const NIGHT={gain:[.72,.82,1.06],lift:[.004,.010,.026]}
+export const NIGHT={gain:[.72,.82,1.06],lift:[.004,.010,.026]}
 /** Black at both ends, and a dip to black at every cut listed. */
-const veil=(length,cuts=[],into=1.2,outof=1.3)=>t=>{
+export const veil=(length,cuts=[],into=1.2,outof=1.3)=>t=>{
  if(t<into)return {a:1-smooth(t/into),c:'#000000'}
  if(t>length-outof)return {a:smooth((t-length+outof)/(outof-.1)),c:'#000000'}
  for(const at of cuts)if(Math.abs(t-at)<.45)return {a:1-Math.abs(t-at)/.45,c:'#000000'}
 }
 /** A cut-out from tools/actor.mjs, feet on a point of the painting. */
-const stand=(g,film,key,u,v,d,tall,{a=1,feet=.92,dark=.35}={})=>{
+export const stand=(g,film,key,u,v,d,tall,{a=1,feet=.92,dark=.35}={})=>{
  const im=film.cast?.get(key);if(!im||a<=0)return null
  const [x,y,s]=film.place(u,v,d),h=tall*s,w=h*im.width/im.height
  g.save();g.globalAlpha=a*.62
@@ -26,7 +26,7 @@ const stand=(g,film,key,u,v,d,tall,{a=1,feet=.92,dark=.35}={})=>{
  return [x-w/2,y-h*feet,w,h]
 }
 /** Rings of sound that open on the floor round a point of the painting. */
-const ripple=(g,film,u,v,d,s,{wide=.5,c='#ffd38c',n=3,flat=.42}={})=>{
+export const ripple=(g,film,u,v,d,s,{wide=.5,c='#ffd38c',n=3,flat=.42}={})=>{
  if(s<=0||s>2)return
  const [x,y,k]=film.place(u,v,d);g.save();g.globalCompositeOperation='lighter'
  for(let i=0;i<n;i++){const q=px((s-i*.15)/1.4);if(q<=0||q>=1)continue
@@ -34,14 +34,14 @@ const ripple=(g,film,u,v,d,s,{wide=.5,c='#ffd38c',n=3,flat=.42}={})=>{
  g.restore()
 }
 /** The sun of the old books: a disc with rays, which leaps a little at a stroke. */
-const disc=(g,x,y,r,t,beat=0,cold=0)=>{
+export const disc=(g,x,y,r,t,beat=0,cold=0)=>{
  g.save();g.globalCompositeOperation='lighter'
  glowAt(g,'#ff7030',x,y,r*(5.6+1.6*beat),(.6+.3*beat)*(1-.72*cold));glowAt(g,'#ffcf86',x,y,r*2.4,.8-.5*cold)
  for(let i=0;i<24;i++){const a=i*tau/24+t*.05,l=r*(i%2?1.75:2.25)*(1+.25*beat);g.beginPath();g.moveTo(x+cos(a-.05)*r*1.15,y+sin(a-.05)*r*1.15);g.lineTo(x+cos(a)*l,y+sin(a)*l);g.lineTo(x+cos(a+.05)*r*1.15,y+sin(a+.05)*r*1.15);g.fillStyle=shade('#ffd98a',.55*(1-.8*cold));g.fill()}
  g.globalCompositeOperation='source-over';g.beginPath();g.arc(x,y,r,0,tau);const d=g.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r);d.addColorStop(0,cold>.5?'#f3e4c8':'#fffbe6');d.addColorStop(1,cold>.5?'#a08a68':'#ffc65c');g.fillStyle=d;g.fill();g.restore()
 }
 /** The gold name a film ends on. */
-const title=(at,len,text,by)=>({at,len,text,by,size:.12,y:.83,gap:.4,pace:.06,gold:true,glow:'#ff9a3c'})
+export const title=(at,len,text,by)=>({at,len,text,by,size:.12,y:.83,gap:.4,pace:.06,gold:true,glow:'#ff9a3c'})
 
 // ---------------------------------------------------------------- 云海退潮
 // 好帅 sings three lines while the sun moves one notch at every stroke; at the
