@@ -1,11 +1,13 @@
 /** Signing in and entering must stay quick: the character list quietly gets the
  * map, the body and the shaders ready, so 进入 has next to nothing left to
- * build. Counts work, not seconds, so a slow machine gives the same answer. */
+ * build. Counts work, not seconds, so a slow machine gives the same answer.
+ * node qa/entry.mjs [hero] */
 import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {launch,execGame,enterOnline} from './browser.mjs'
 import {Guest} from './rooms.mjs'
 
+const me=+process.argv[2]||1
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0}),browser=await launch(),friends=[]
 const count=()=>{
  window.links=0
@@ -14,7 +16,7 @@ const count=()=>{
 }
 try{
  const c=await execGame(browser,host.url+'/?qa',852,393,count),errors=[]
- await enterOnline(c,'快进','试手',1)
+ await enterOnline(c,'快进','试手',1,me)
  const play=p=>p.waitForFunction(()=>qaGame.ui.screen==='play'&&!qaGame.loading,null,{timeout:45000})
  await play(c.page)
  const harbour=async(p,zone)=>{await p.evaluate(z=>{qaGame.vault.put('prologue',1);qaGame.send({op:'travel',zone:z})},zone);await p.waitForFunction(z=>qaGame.frame?.zone===z&&!qaGame.loading&&qaGame.ui.screen==='play',zone,{timeout:45000})}
@@ -30,14 +32,19 @@ try{
   await page.keyboard.press('Enter');await page.waitForFunction(()=>qaGame.ui.screen==='roster')
   return {page,asked}
  }
- const enter=async page=>{
-  if(await page.evaluate(()=>qaGame.ui.panel==='news')){await page.keyboard.press('Enter');await page.waitForFunction(()=>!qaGame.ui.panel)}
+ // The notice opens a moment after the list, once per page. Close it first:
+ // a key pressed just as it opens would go to the notice, not to 进入.
+ const enter=async (page,notice=true)=>{
+  if(notice){
+   await page.waitForFunction(()=>qaGame.ui.panel==='news'&&qaGame.ui.areas.some(a=>a.id==='newsOk'))
+   await page.keyboard.press('Enter');await page.waitForFunction(()=>!qaGame.ui.panel)
+  }
   await page.keyboard.press('Enter')
  }
  // 1. Rest a moment on the list, then enter.
  {
   const {page,asked}=await list()
-  await page.waitForFunction(()=>qaGame.engine?.staged==='8.1',null,{timeout:30000})
+  await page.waitForFunction(h=>qaGame.engine?.staged==='8.'+h,me,{timeout:30000})
   assert.equal(await page.evaluate(()=>qaGame.ui.screen),'roster','the list stays in front')
   const before=await page.evaluate(()=>links),maps=()=>asked.filter(u=>/\/map08\.|\/land08\./.test(u)).length,had=maps()
   assert.ok(before>=8,'nothing was made ready: '+before)
@@ -66,8 +73,8 @@ try{
   // 4. Out to the list and in again from another map.
   await harbour(page,1)
   await page.evaluate(()=>qaGame.toRoster());await page.waitForFunction(()=>qaGame.ui.screen==='roster')
-  await page.waitForFunction(()=>qaGame.engine?.staged==='1.1',null,{timeout:30000})
-  await enter(page);await play(page)
+  await page.waitForFunction(h=>qaGame.engine?.staged==='1.'+h,me,{timeout:30000})
+  await enter(page,false);await play(page)
   assert.deepEqual(await page.evaluate(()=>[qaGame.engine.zone.id,qaGame.engine.actors.has(qaGame.frame.me.id)]),[1,true])
   await page.close()
  }

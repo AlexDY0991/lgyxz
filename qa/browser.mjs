@@ -53,8 +53,9 @@ export const execGame=async(browser,url,W=1420,H=820,init=null)=>{
  const data=(k='hero0')=>page.evaluate(key=>JSON.parse(localStorage.getItem('longge.chimes.v3.'+key)),k)
  return {ctx,page,click,test,press,wait,errors,requests,w,h,data,scale}
 }
-/** On a world server's home screen: register, create a character, enter. */
-export async function enterOnline(c,account,role,hero=1){
+/** On a world server's home screen: register, create a character, enter.
+ * hero: its place on the creation page; body: a hero number, for any of them. */
+export async function enterOnline(c,account,role,hero=1,body=0){
  const {page,press,wait}=c
  for(let i=0;i<8&&!await page.locator('#acct-name').count();i++)await press('Enter')
  await page.waitForSelector('#acct-name',{timeout:20000})
@@ -66,7 +67,8 @@ export async function enterOnline(c,account,role,hero=1){
  await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'))
  await press('Enter');await screen('roster')  // character list (page opened with ?qa)
  await press('Enter');await screen('choose')  // create
- await press(String(hero));await press('Enter')
+ await press(String(hero));if(body)await page.evaluate(h=>{qaGame.ui.select=h},body)
+ await press('Enter')
  await page.fill('#hero-name',role)
  // A new player's prologue has its own test, qa/film.mjs.
  await page.evaluate(()=>{qaGame.shown=true})
