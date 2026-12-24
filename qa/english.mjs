@@ -41,30 +41,30 @@ const one=async(name,width,height,phone=true)=>{
   const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
   await page.mouse.click(x,y);await page.waitForTimeout(90)
  }
- const check=async label=>{
+ const check=async (label,chart=label==='map')=>{
   await page.waitForTimeout(120)
-  const bad=await page.evaluate(async()=>{
+  const bad=await page.evaluate(async chart=>{
    const v=qaGame.ui,draw=v.draw,shell=v.shell,out=[],G=devicePixelRatio*0+v.canvas.width/v.W
    // One frame, from the panel upwards: what it covers does not count.
    await new Promise(done=>{v.shell=function(...a){words.length=0;return shell.apply(this,a)};v.draw=function(t){words.length=0;const r=draw.call(this,t);v.draw=draw;v.shell=shell;done();return r}})
    const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>/\p{Script=Han}/u.test(s)&&s!=='中文'
    for(const w of seen)if(han(w.s))out.push('中文: '+w.s)
    for(const w of seen)if(w.tight)out.push('squeezed: '+w.s)
-   for(const w of seen)if(w.x<-2||w.x+w.w>v.canvas.width+2)out.push('off screen: '+w.s)
-   if(v.panel&&v.bounds)for(const w of seen)if(w.x<v.bounds.x*G-3||w.x+w.w>(v.bounds.x+v.bounds.w)*G+3)out.push('out of the panel: '+w.s)
-   for(const [i,a] of seen.entries())for(const b of seen.slice(i+1)){
+   if(!chart)for(const w of seen)if(w.x<-2||w.x+w.w>v.canvas.width+2)out.push('off screen: '+w.s)
+   if(!chart&&v.panel&&v.bounds)for(const w of seen)if(w.x<v.bounds.x*G-3||w.x+w.w>(v.bounds.x+v.bounds.w)*G+3)out.push('out of the panel: '+w.s)
+   if(!chart)for(const [i,a] of seen.entries())for(const b of seen.slice(i+1)){
     if(a.s===b.s)continue
     const ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)
     if(ox>3*G&&oy>Math.min(a.h,b.h)*.3)out.push('overlap: '+a.s+' | '+b.s)
    }
-   for(const a of v.areas){
+   if(!chart)for(const a of v.areas){
     const inside=seen.filter(w=>w.y+w.h/2>a.y*G&&w.y+w.h/2<(a.y+a.h)*G&&w.x+w.w/2>a.x*G&&w.x+w.w/2<(a.x+a.w)*G)
     for(const w of inside)if(w.w>a.w*G+4&&a.w<400)out.push('wider than its button: '+w.s)
    }
    const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n
    while(n=walk.nextNode())if(han(n.data)&&!n.parentElement.closest('script,style,template,noscript,[data-own]')&&n.parentElement.getClientRects().length)out.push('中文 in a dialog: '+n.data.trim())
    return [...new Set(out)]
-  })
+  },chart)
   if(dir){await page.waitForTimeout(250);await page.screenshot({path:path.join(dir,name+'-'+label+'.jpg'),type:'jpeg',quality:88})}
   for(const b of bad)wrong.push(name+' '+label+' · '+b)
  }

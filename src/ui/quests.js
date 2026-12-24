@@ -1,5 +1,6 @@
 /** 委托: today's three commissions with their chest, the open bounty, and the
  * beast tide when one is on. Same page on phones and desktops. */
+import {either} from '../tongue.js'
 import {clamp} from '../core.js'
 import {level,guideStep} from '../loot.js'
 import {DAILY,DAILY_FROM,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyPay,goalText,payText} from '../quests.js'
@@ -26,7 +27,7 @@ export function questPage(v){
    trim(g,l,Y,w,h,ok?'#3f6a55':'#5b4a34',vert(g,Y,h,ok?'#12211c':'#1f1c19','#0f1114'),6,1.3)
    glowAt(g,ok?'#4f9a77':'#8f6b42',l+52,Y+h/2,54,.22,44)
    mark(g,ok?'check':icons[q.k],l+52,Y+h/2,48,ok?jade:'#e1bd86',1.5)
-   v.text(name,l+104,Y+27,27,ok?'#b9d8c8':ivory,'left',serif,600,1,360)
+   v.text(name,l+104,Y+27,27,ok?'#b9d8c8':ivory,'left',serif,600,1,either(360,310))
    v.text(q.got+' / '+q.n,l+w-182,Y+28,23,ok?jade:gold,'right',number,600)
    v.text(hint,l+104,Y+58,21,pale,'left',ui,500,0,w-104-180)
    v.text(payText(dailyPay(d.lv)).join('  ·  '),l+104,Y+86,20,antique,'left',ui,500,0,w-104-180)
@@ -37,7 +38,7 @@ export function questPage(v){
   const Y=y+556,h=126
   trim(g,l,Y,w,h,d.all?'#3f6a55':'#a27a49',vert(g,Y,h,d.all?'#12211c':'#3a2a1d','#14110f'),6,1.6)
   glowAt(g,'#d28a45',l+52,Y+h/2,60,.3,50);mark(g,'bag',l+52,Y+h/2,50,d.all?jade:'#ffe1a1',1.5)
-  v.text('三个都完成，再得一份宝箱',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-130)
+  v.text('三个都完成，再得一份宝箱',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-either(130,245))
   v.text(payText(dailyChest(d.lv,gemsOn(v))).join('  ·  '),l+104,Y+82,21,pale,'left',ui,500,0,w-104-24)
   for(let i=0;i<DAILY;i++){const X=l+w-112+i*34;g.beginPath();g.arc(X,Y+30,11,0,7);g.fillStyle=i<done?'#8fdcb4':'#2b2620';g.fill();g.strokeStyle='#a98753';g.lineWidth=1.4;g.stroke()}
  }

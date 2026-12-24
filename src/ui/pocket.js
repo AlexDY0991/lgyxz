@@ -1,6 +1,7 @@
 /** Phone pages: the main menu, the handbook, the vendors and the spoils of a
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
+import {either} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,isRaid,crewText,clamp} from '../core.js'
 import {pityText,remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
@@ -115,7 +116,7 @@ export function handbook(v){
   .forEach(([name,rows],i)=>{
    const X=a+i*(half+44)
    title(v,name,X,y+122,half)
-   rows.forEach(([k,s],j)=>{const Y=y+188+j*62;v.text(k,X,Y,24,gold,'left',ui,600);v.text(s,X+128,Y,23,ivory,'left',ui,500,0,half-128)})
+   rows.forEach(([k,s],j)=>{const Y=y+188+j*62;v.text(k,X,Y,24,gold,'left',ui,600,0,122);v.text(s,X+128,Y,23,ivory,'left',ui,500,0,half-128)})
   })
   ;[['#ff9a55','橙红色区域','结算前躲开'],['#7fd8ff','青色读条','可以打断'],['#7fe3b4','青绿色区域','站进去受保护']].forEach(([c,k,s],i)=>{
    const X=a+i*(w/3)
@@ -143,7 +144,7 @@ export function handbook(v){
   v.rect(a,y+460,iw,248,vert(g,y+460,248,'#07090d00','#07090df5'));trim(g,a,y+184,iw,524,'#766041',null,6,1.3)
   v.text(d.boss,a+22,y+604,31,gold,'left',serif,600,2)
   v.text(levels[d.id]+' 级  ·  '+crewText(d.id),a+22,y+646,23,ivory)
-  v.text('尾王必掉史诗或传说',a+22,y+680,21,antique)
+  v.text('尾王必掉史诗或传说',a+22,y+680,21,antique,'left',ui,400,0,iw-40)
   d.nodes.forEach(([k,s],n)=>{
    const Y=y+204+n*130
    v.center(n+1,b+18,Y+2,25,gold,0,number);v.text(k,b+48,Y+1,26,ivory,'left',serif,600,1)
@@ -230,14 +231,14 @@ export function nameCard(v,x,y,w,h){
  for(const s of [-1,1]){lozenge(g,x+w/2+s*82*k,y+41*k,4*k,'#a4782f');line(g,[x+w/2+s*94*k,y+41*k,x+w/2+s*(w/2-26*k),y+41*k],'#a8844599',1.2)}
  v.center(name,x+w/2,y+h*.52,Math.min(58,340/Math.max(4,name.length))*k,'#33220f',3*k)
  line(g,[x+w*.18,y+h*.72,x+w*.82,y+h*.72],'#8a642788',1.4)
- v.center('云冠港名册 · 准予更名',x+w/2,y+h-38*k,16*k,'#7a5420',1)
+ v.center('云冠港名册 · 准予更名',x+w/2,y+h-38*k,16*k,'#7a5420',1,serif,600,w-150*k)
  dot(g,x+w-40*k,y+h-40*k,17*k,'#b2352c');v.center('红',x+w-40*k,y+h-40*k,17*k,'#ffe6cf')
 }
 export function vendorPage(v){
  const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
  const at=v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
- v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3)
- tabs(v,['toMed','equipmentShop','tier1','toCard','toSell'],['血药','优秀装备','精良装备','改名卡','卖装备'],at,x+140,y+4,720,i=>{if(i===4){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===3?'card':i>0;v.shopTier=i===2?1:0})
+ v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3,96)
+ tabs(v,['toMed','equipmentShop','tier1','toCard','toSell'],either(['血药','优秀装备','精良装备','改名卡','卖装备'],['Potion','Uncommon','Rare','Rename','Sell']),at,x+140,y+4,720,i=>{if(i===4){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===3?'card':i>0;v.shopTier=i===2?1:0})
  purse(v,coins(p),x+w-84,y+41)
  if(!at){
   const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430

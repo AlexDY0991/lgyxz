@@ -1,3 +1,4 @@
+import {either} from '../tongue.js'
 /** 排行榜 (L): level, gear score, single stats and dungeon times, top 50,
  * rebuilt by the host on a fixed clock. Click a character to see their gear.
  * A part of its own that arrives when first opened (see build.mjs); what the
@@ -114,7 +115,7 @@ function handheld(v,kit){
   const X=a+(two?i%2*(cw+10):0),Y=y+162+(two?i>>1:i)*(ch+10),on=q===board,mine=r?.mine?.[q.id]
   v.action('rank-'+q.id,q.label,X,Y,cw,ch,()=>pick(q.id))
   trim(g,X,Y,cw,ch,on?gold:'#4d4233',on?horiz(g,X,cw,'#5b422b','#2b211a'):'#0d0f1399',5,on?1.8:1.1)
-  v.text(q.label,X+16,Y+(two?28:ch/2+1),two?23:26,on?gold:ivory,'left',serif,600,.5,cw-28)
+  v.text(q.label,X+16,Y+(two?28:ch/2+1),two?23:26,on?gold:ivory,'left',serif,600,.5,cw-either(28,two?28:128))
   const s=mine&&mine.rank<=TOP?'第 '+mine.rank+' 名':'未上榜'
   if(two)v.text(s,X+16,Y+57,20,mine&&mine.rank<=TOP?jade:dim);else v.text(s,X+cw-16,Y+ch/2+1,21,mine&&mine.rank<=TOP?jade:dim,'right')
  })

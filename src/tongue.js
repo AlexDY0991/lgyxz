@@ -7,6 +7,8 @@ export const english=()=>!!globalThis.TONGUE
 export const tr=s=>globalThis.TONGUE?globalThis.TONGUE.tr(String(s)):s
 /** How many characters wide a label is, counted in Chinese ones. */
 export const span=s=>globalThis.TONGUE?globalThis.TONGUE.span(String(s)):s.length
+/** Where one word or one place has to differ between the two languages. */
+export const either=(zh,en)=>globalThis.TONGUE?en:zh
 /** What a player typed is never translated. */
 export const own=s=>globalThis.TONGUE?'\u2060'+s:s
 export async function speak(lang,Base){

@@ -1,3 +1,4 @@
+import {either} from '../tongue.js'
 import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
 import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
@@ -321,15 +322,15 @@ function forge(v,p,x,y,w){
  v.button('selectGear','从背包选择',mid-197,y+552,394,67,()=>openArmory(v,1,t?.uid,q.mode))
  title(v,'已装备',b,y+39,553,'评分  '+scoreOf(slots(p),p.up,p.inlay))
  slots(p).forEach((item,i)=>tile(v,item,'worn'+i,b+80*i,y+87,73,!!item&&item===t,item?()=>q.uid=item.uid:null,'+'+p.up[i]))
- v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim)
+ v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim,'left',ui,400,0,553)
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}
  const slot=t.slot,now=p.up[slot],u=now<MAX_UP?upCost(now+1):null
  const n=REROLL_STONES[t.rank],gg=rerollGold(t),hasResources=reroll?p.stone>=n&&p.gold>=gg:!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2]
  const max=!reroll&&!u
- v.text(reroll?'重置额外词条':slotNames[slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1)
- v.text(reroll?'保留固定词条':u?'成功率  '+u[3]+'%':'已满级',b+552,y+223,25,jade,'right')
+ v.text(reroll?'重置额外词条':slotNames[slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1,350)
+ v.text(reroll?'保留固定词条':u?'成功率  '+u[3]+'%':'已满级',b+552,y+223,25,jade,'right',ui,400,0,either(230,190))
  const boost=k=>Math.round(k*UP_STEP*100)+'%'
- v.text(reroll?'洗炼后立即替换原有的额外词条。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+271,22,pale)
+ v.text(reroll?'洗炼后立即替换原有的额外词条。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+271,22,pale,'left',ui,400,0,553)
  const costs=reroll?[['金币',gg,p.gold],['洗炼石',n,p.stone]]:!u?[]:[['金币',u[0],p.gold],['星尘',u[1],p.dust],['强化石',u[2],p.forgeStone]]
  costs.filter(q=>q[1]).forEach(([name,need,have],i)=>{
   const Y=y+336+i*62,icon={金币:'coin',星尘:'star'}[name]

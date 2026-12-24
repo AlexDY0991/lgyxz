@@ -1,5 +1,5 @@
 import {clamp,link,code,lerp,seedRng} from '../core.js'
-import {span} from '../tongue.js'
+import {span,either} from '../tongue.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
 export const ivory='#f4e8d0',antique='#dcc197',gold='#ecce92',dim='#ada495',dust='#8f8575',faint='#6e5a40',jade='#92cbbd',danger='#f18c71',pale='#c8c1b2'
 export const serif=textFace,ui=uiFace,latin='Cinzel,Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
@@ -296,7 +296,7 @@ export class Base {
    let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
    if(this.app.pad&&this.panel&&n.t<this.panelAt)continue
    if(inventory&&this.app.pad)size=20
-   const len=Math.min(compact?470:inventory?400:520,76+span(n.text)*size)
+   const len=Math.min(compact?470:inventory?400:either(520,700),76+span(n.text)*size*either(1,this.app.pad?1.25:1.06))
    const x=inventory?this.bounds.x+(compact?954:380):w/2
    const y=inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-i*37:h-(this.panel?68:162)-i*37-6*px(t)
    g.save();g.globalAlpha=alpha

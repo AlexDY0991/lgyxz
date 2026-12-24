@@ -1,6 +1,6 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {span,english,own} from '../tongue.js'
+import {span,english,own,either} from '../tongue.js'
 import {billing,heroes,skills,learned,clamp,lerp} from '../core.js'
 import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
@@ -89,7 +89,7 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
   emblem(g,x,y-104,.881,.91)
-  this.paintedTitle('龙哥传说',x,y,clamp(w*.064,80,99))
+  this.paintedTitle('龙哥传说',x,y,clamp(w*.064,80,99)*either(1,.74))
   const v=y+76
   for(let d of [-1,1]){
    g.save();g.translate(x,v);g.scale(d,1)
@@ -98,7 +98,7 @@ export class Atlas extends Base {
    poly(g,[142,0,169,-2.1,205,0,169,.91],'#d8b67ab3')
    g.restore()
   }
-  this.text('LEGENDS OF LONGGE',x+2,v,16.5,'#e0c697','center',latin,600,3.4,230,true)
+  this.text(either('LEGENDS OF LONGGE','THE THIRTEENTH CHIME'),x+2,v,either(16.5,15),'#e0c697','center',latin,600,either(3.4,1.8),230,true)
   if(this.app.mobile&&this.app.modal)return
   let p=y+Math.min(193,h*.227)
   const app=this.app
@@ -157,7 +157,7 @@ export class Atlas extends Base {
   this.air(false)
   this.iconButton('back','back','返回标题',left,51,()=>this.back(),40)
   this.text('选择角色',left+37,52,20,antique,'left',serif,600,2.8)
-  this.text((this.app.net?'账号 '+this.app.who+'   ·   ':'本机   ·   ')+list.length+' / 5 个角色   ·   仓库互通',left+163,53,14,dim)
+  this.text((this.app.net?'账号 '+this.app.who+'   ·   ':'本机   ·   ')+list.length+' / 5 个角色   ·   仓库互通',left+either(163,300),53,14,dim)
   const top=clamp(h*.17,112,170),cw=Math.min(440,w*.4),ch=Math.min(92,(h-top-190)/5-10)
   for(let i=0;i<5;i++){
    const r=list[i],y=top+i*(ch+12)
@@ -181,7 +181,7 @@ export class Atlas extends Base {
    this.image('face'+r.hero,left+8,y+8,fs,fs)
    g.restore()
    this.text(r.name,left+fs+26,y+ch*.36,22,sel?gold:ivory,'left',serif,700,1.5,cw-fs-120)
-   this.text(hero.name+'  ·  '+hero.job+'  ·  '+hero.role,left+fs+26,y+ch*.7,14,hero.color,'left',ui,500,.5,cw-fs-120)
+   this.text(either(hero.name+'  ·  '+hero.job+'  ·  '+hero.role,hero.name+'  ·  '+hero.role),left+fs+26,y+ch*.7,14,hero.color,'left',ui,500,.5,cw-fs-either(120,165))
    this.text(r.lv+' 级',left+cw-18,y+ch*.36,20,sel?gold:pale,'right',number,600)
    this.text(zones[r.zone]?.name||'',left+cw-18,y+ch*.7,13,dim,'right',ui,400,0,140)
   }
@@ -213,7 +213,7 @@ export class Atlas extends Base {
   this.air(false)
   this.iconButton('back','back','返回',left,51,()=>this.back(),40)
   this.text('创建角色',left+37,52,20,antique,'left',serif,600,2.8)
-  this.text('选择职业   ·   创建后职业不能更换',left+163,53,14,dim)
+  this.text('选择职业   ·   创建后职业不能更换',left+either(163,300),53,14,dim)
   const labelY=clamp(h*.192,145,211)
   this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
   this.paintedTitle(hero.name,left+72,labelY+66,65)
@@ -263,7 +263,7 @@ export class Atlas extends Base {
    if(active)lozenge(g,x+fw/2,bottom-29,6.1,ivory,'#ba8850')
    const tie=bonds.find(b=>b.heroes.includes(id)&&id!==this.select)
    if(tie){glowAt(g,tie.c,x+fw-7,bottom-22,12,.6);lozenge(g,x+fw-7,bottom-22,4.6,tie.c,'#3a2418')}
-   this.center(a.name,x+fw/2,bottom-29+fh+20,fw<70?14.5:16,active?gold:on?ivory:'#b6aea4',fw<70?1:2)
+   this.center(a.name,x+fw/2,bottom-29+fh+20,fw<70?14.5:16,active?gold:on?ivory:'#b6aea4',fw<70?1:2,serif,600,stepX-4)
   }
   this.button('enter','选定 '+hero.name,bx,bottom-9,301,58,()=>this.app.nameHero(this.select),true)
   if(bonds.length)this.text('羁绊  ·  '+bonds.map(b=>b.name+'（'+b.heroes.filter(h=>h!==this.select).map(h=>heroes[h-1].name).join('、')+'）').join('   '),bx+150,bottom-34,14,'#ffd0b0','center',ui,500,.5,360,true)

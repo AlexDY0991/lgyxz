@@ -1,4 +1,4 @@
-import {english,own} from '../tongue.js'
+import {english,own,either} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText} from '../core.js'
 import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
@@ -14,7 +14,7 @@ export function skillPage(v){
  const a=x+34,b=x+747,wide=499+more,left=pointsLeft(p),st=stats(p),hub=v.frame.zone===8
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
- v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+230,y+41,24,left?gold:dim,'left',ui,600)
+ v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+either(230,training?330:270),y+41,24,left?gold:dim,'left',ui,600)
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
  book.map(k=>skills[k]).concat(h.passiveSkill).forEach((s,i)=>{

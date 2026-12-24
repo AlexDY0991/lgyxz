@@ -67,10 +67,10 @@
 往北沿着白石道走，就是失钟镇的门。你要是进去，替我看看我娘。	Follow the white stone road north to the gate of Lostbell Town. If you go in, look in on my mother for me.
 
 # src/bonds.js
-父女同心	Father and Daughter
+父女同心	Father & Daughter
 护甲与魔抗 +15%	Armor and Magic Resist +15%
 伤害 +8%，治疗 +15%	Damage +8%, Healing +15%
-兄弟同心	Brothers in Arms
+兄弟同心	Brothers
 最大生命 +15%，护甲与魔抗 +20%	Max Health +15%, Armor and Magic Resist +20%
 伤害 +12%，暴击率 +5%	Damage +12%, Crit Chance +5%
 晨曲三重奏	Dawn Trio
@@ -270,7 +270,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 
 # src/drops.js
 待取区	pickup tray
-背包	bag
+背包	Bag
 {} 以 {} 点获得 {}{}	{} won {3}{4} with {2} points
 （同点抽签）	(tie broken by lot)
 弃	Pass
@@ -443,7 +443,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 去燃烧的日坛按 F，消耗光种保住它	Press F at the burning altar and spend a Light Seed to save it
 熄灭日坛	Snuff the Altar
 靠近亮坛的背光面，或打断吞光	Hide behind a lit altar, or interrupt the devouring
-黑日坠落	The Black Sun Falls
+黑日坠落	Black Sun
 吞光	Devour Light
 昨日之影走你刚走过的路	Yesterday's Shadow walks where you just walked
 往没去过的地方走	Go where you have not been
@@ -1191,7 +1191,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 这场首领战的救援次数已用完	No revives left in this boss fight
 救援 {}	Revive {}
 发现	Discovered
-探索 {}	Explore {}
+探索 {}	Explored {}
 踏遍{}	Explored all of {}
 找到了全部 {} 处地点与宝箱	All {} places and chests found
 150 金	150 gold
@@ -1429,7 +1429,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 九天露	Ninth Heaven Dew
 九天灵髓	Ninth Heaven Essence
 熟悉战斗：到演武场试招，或去钟鸣原野打一场	Get used to fighting: try your skills at the Training Grounds, or fight in the Chiming Fields
-修好钟鸣原野的三座钟铃，击败铁背蟹和鸣风鹿	Repair the three chimes in the Chiming Fields, then defeat the Ironback Crab and the Windsong Deer
+修好钟鸣原野的三座钟铃，击败铁背蟹和鸣风鹿	Repair the three chimes, then defeat the Ironback Crab and Windsong Deer
 通关副本「棘冠兽穴」	Clear the dungeon “Thornhorn Den”
 在坠星海崖点亮星灯，击败碎晶翼兽	Light the star lanterns on the Fallen Star Cliffs and defeat the Shardwing Beast
 通关副本「倒影书库」	Clear the dungeon “Mirror Archive”
@@ -1460,7 +1460,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 钟片 {}	Bell shards {}
 按角色定位与等级解锁	Unlocked by role and level
 已解锁	Unlocked
-{} 级解锁	Unlocks at Lv {}
+{} 级解锁	From Lv {}
 其他职业	Other classes
 仓库已满	The storage is full
 存入仓库	Stored
@@ -1494,7 +1494,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 取入背包	Moved to bag
 拆解 {}	Salvaged {}
 背包里没有可拆的{}装备	There is no {}gear to salvage in your bag
-拆解 {} 件	Salvaged {} item[s]
+拆解 {} 件	Salvage {}
 {} 星尘{}	{} Stardust{}
 {} 件上锁或使用中未拆	{} locked or in use, kept
 卖给红绫 {}	Sold {} to Hongling
@@ -1592,7 +1592,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 # src/npcs.js
 老铁	Old Tie
 铸匠	Smith
-强化	Upgrades
+强化	Upgrade
 洗炼师	Reforger
 洗炼词条	Reforging
 红绫	Hongling
@@ -1853,7 +1853,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 # src/ui/annals.js
 一二三四五六七八	12345678
 也就是说	In other words
-八钟志	Book of Eight Bells
+八钟志	Eight Bells
 第{}页	Page {}
 已经收进手册	Added to the handbook
 继续	Continue
@@ -1943,7 +1943,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 整理	Sort
 完成	Done
 一键换装	Best gear
-已是最佳	Already the best
+已是最佳	No upgrades
 待取装备	Pickup Tray
 背包装备	Bag
 选择装备查看详情	Choose an item to see its details
@@ -1969,8 +1969,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 从背包选择	Choose from bag
 评分	Score
 请选择锻造装备	Choose gear to work on
-重置额外词条	Rerolls the extra lines
-保留固定词条	Keeps the fixed lines
+重置额外词条	Rerolls extra lines
+保留固定词条	Fixed lines stay
 成功率	Success rate
 洗炼后立即替换原有的额外词条。	Reforging replaces the extra lines at once.
 部位加成	Slot bonus
@@ -2042,7 +2042,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 所在地	You are here
 开启	Opens
 怪物 {} 级	Monsters Lv {}
-公共区域	Public area
+公共区域	Open world
 探索 {}/{}	Explored {}/{}
 快捷地点	Quick places
 已到过的地点	Places you have visited
@@ -2056,7 +2056,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 {} 级开启	Opens at Lv {}
 继续探索	Keep exploring
 启程前往	Travel
-定位	Find me
+定位	Center
 
 # src/ui/colosseum.js
 黑日斗场	Black Sun Arena
@@ -2086,14 +2086,14 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 一对一	1v1
 三对三	3v3
 断旗校场	Broken Banner Grounds
-打倒对方三人赢一局，先赢两局获胜	Defeat all three opponents to win a round. Two rounds win
-倒下后观战	Watch after you fall
-这一局不能复活，下一局满血重来	No revives in a round. Everyone starts the next at full health
-固定 20 级，装备和加点不算，不能喝药	Level 20 for all. No gear, no skill points, no potions
-每局 {} 秒	{} seconds a round
-时间到，剩的人多的一队赢	When time is up, the larger team wins
-人不够也能开	Always enough players
-最多等 {} 秒，空位由机器人补上	After {} seconds bots fill the empty places
+打倒对方三人赢一局，先赢两局获胜	Defeat all three to win a round. Win two rounds
+倒下后观战	No revives
+这一局不能复活，下一局满血重来	Back at full health next round
+固定 20 级，装备和加点不算，不能喝药	Level 20. No gear, no potions
+每局 {} 秒	{} s a round
+时间到，剩的人多的一队赢	Then the larger team wins
+人不够也能开	Bots join in
+最多等 {} 秒，空位由机器人补上	After {} s they fill empty places
 对面三个都是真人时才记战绩	Only matches against three real players are recorded
 我这一队	My team
 最多 {} 人一起	Up to {} together
@@ -2529,9 +2529,9 @@ O 好友	O for friends
 返回战场	Back to the Field
 查看行装	See Gear
 再次挑战	Challenge Again
-返回云冠港	To Cloudcrown Harbor
+返回云冠港	To the harbor
 选择目的地	Choose a Destination
-云冠港的暮市	Evening Market of Cloudcrown
+云冠港的暮市	Evening market
 港湾烟花	Harbor Fireworks
 五束烟花在港口上空绽开，同一场景的伙伴都能看见。	Five fireworks over the harbor for everyone nearby to see.
 燃放	Light Them
@@ -2543,7 +2543,7 @@ O 好友	O for friends
 精良（蓝）	Rare (blue)
 2 条固定词条 + 2 条随机	2 fixed lines + 2 random
 10 级后出售	Sold from Lv 10
-现穿 {} {}级	Wearing {} Lv {}
+现穿 {} {}级	Worn {} Lv {}
 {} 尘	{} dust
 随身携带	Carried
 购买 1 瓶	Buy 1
@@ -2575,12 +2575,12 @@ O 好友	O for friends
 交谈、拾取或救援	Talk, pick up or revive
 头像	Portrait
 查看角色属性	See your stats
-队友头像	Party portrait
+队友头像	Ally icon
 选中治疗目标	Choose whom to heal
 战斗	Combat
 按住连续攻击	Hold to keep attacking
 技能	Skills
-点按自动选敌，拖动瞄准	Tap to aim automatically, drag to aim yourself
+点按自动选敌，拖动瞄准	Tap: auto aim. Drag: aim yourself
 取消施法	Cancel a skill
 拖出圆环后松开	Drag out of the circle and release
 翻滚	Roll
@@ -2641,7 +2641,7 @@ Ctrl + 技能	Ctrl + skill
 键盘移动	Keyboard
 鼠标移动	Mouse
 新手按键提示	Key hints for beginners
-头顶名字（角色与怪物）	Names overhead (characters and monsters)
+头顶名字（角色与怪物）	Names overhead
 恢复默认设置	Restore defaults
 守夜营地	Night Watch Camp
 联机世界	Online World
@@ -2674,7 +2674,7 @@ Ctrl + 技能	Ctrl + skill
 同意	Agree
 
 # src/ui/pocket.js
-队伍副本	Party Dungeons
+队伍副本	Dungeons
 设置	Settings
 导出存档	Export save
 切换角色	Switch character
@@ -2682,7 +2682,7 @@ Ctrl + 技能	Ctrl + skill
 旅程	Journey
 移动与互动	Moving and Using
 移动，推到外圈奔跑	Move. Push to the outer ring to run
-点地面	Tap the ground
+点地面	Tap ground
 自动寻路过去	Walk there automatically
 任务条	Quest bar
 前往当前目标	Go to the current target
@@ -2691,7 +2691,7 @@ Ctrl + 技能	Ctrl + skill
 拖出圆环再松手	Drag out of the circle and release
 沿朝向闪避，存两次	Dodge the way you face. Two charges
 回云冠港可以补给	Restock in Cloudcrown Harbor
-点玩家	Tap a player
+点玩家	Tap player
 交易、组队、切磋	Trade, party, duel
 橙红色区域	Orange-red area
 结算前躲开	Leave before it strikes
@@ -2708,8 +2708,8 @@ Ctrl + 技能	Ctrl + skill
 打开招式书	Open Skill Book
 五束烟花在港口上空绽开，同一场景的人都能看见。	Five fireworks over the harbor for everyone here to see.
 改 名 卡	RENAME CARD
-云冠港名册	Registry of Cloudcrown Harbor
-准予更名	Renaming approved
+云冠港名册	Cloudcrown Registry
+准予更名	Approved
 红	HL
 优秀装备	Uncommon gear
 精良装备	Rare gear
@@ -2746,7 +2746,7 @@ Ctrl + 技能	Ctrl + skill
 完成新手指引、升到 {} 级后开放。每天三个委托，奖励经验、金币和强化材料。	Opens after First Steps at level {}. Three quests a day give XP, gold and upgrade materials.
 正在领取今天的委托……	Getting today's quests…
 已完成	Done
-三个都完成，再得一份宝箱	Finish all three for an extra chest
+三个都完成，再得一份宝箱	Do all three for a chest
 悬赏	Bounties
 悬赏板上的纸条都揭完了。更高等级的悬赏会随新地图一起贴出来。	Every note on the board is taken. More bounties come with new maps.
 奖励	Reward
@@ -2781,7 +2781,7 @@ Ctrl + 技能	Ctrl + skill
 还没有通关记录	No clear yet
 下次刷新后上榜	Listed after the next update
 {} 更新	Updated {}
-未上榜	Not ranked
+未上榜	Unranked
 联机后可以查看排行榜	Go online to see the rankings
 正在读取榜单	Loading the ranking
 还没有人通关这个副本	No one has cleared this dungeon yet
@@ -2836,8 +2836,8 @@ Ctrl + 技能	Ctrl + skill
 取出…	Take…
 从仓库取出	Take out of the storage
 从仓库取金币到身上。	Take stored gold out.
-按品质拆解	Salvage by quality
-排除锁定、穿戴及预设装备	Leaves locked, worn and loadout gear alone
+按品质拆解	Salvage
+排除锁定、穿戴及预设装备	Skips locked and worn gear
 {}色	{}
 {}装备	{} gear
 白绿蓝紫橙	White Green Blue Purple Orange
@@ -3049,7 +3049,7 @@ Ctrl + 技能	Ctrl + skill
 北翼日坛	North Altar
 东翼日坛	East Altar
 推开王座大门	Push open the throne doors
-黑日王座	Throne of the Black Sun
+黑日王座	Black Sun Throne
 钟楼的影子抵达王座。让第二个人走进光圈，别让一个人独自承受龙息。	The shadow of the bell tower reaches the throne. Bring a second player into the circle. No one should take the dragonfire alone.
 西部日坛	West Altar
 东部日坛	East Altar
@@ -3077,7 +3077,7 @@ Ctrl + 技能	Ctrl + skill
 古龙的骸骨横在路上。骨缝里还冒着热气。	The bones of an ancient dragon lie across the way. Heat still rises from the cracks.
 骨翼守墓者	Bonewing Gravekeeper
 日殿前厅	Sun Hall Antechamber
-日纹在地上发烫。阶梯尽头，就是黑日王座。	Sun marks burn on the floor. At the end of the stairs stands the Throne of the Black Sun.
+日纹在地上发烫。阶梯尽头，就是黑日王座。	Sun marks burn on the floor. At the end of the stairs stands the Black Sun Throne.
 黑日祭司	Black Sun Priest
 沉水长街	The Sunken Street
 家家亮着灯，锅里正冒热气。这顿晚饭，他们吃了很多年。	Every house is lit and every pot steams. They have been eating this supper for many years.
@@ -3227,7 +3227,7 @@ Ctrl + 技能	Ctrl + skill
 开路	Clear the Way
 向前冲 6 米，造成 100% 伤害，嘲讽小怪 2 秒，对首领削韧 20。	Charge 6 m for 100% damage, taunt monsters for 2 seconds and deal 20 poise damage to bosses.
 沿路嘲讽，首领改扣韧性。	Taunts along the way. Bosses lose poise instead.
-龙翼壁垒	Dragonwing Bulwark
+龙翼壁垒	Dragonwing
 展开龙翼 5 秒，附近友方获得相当于自身生命上限 20% 的盾。收翼震荡 300%。	Spread dragon wings for 5 seconds. Nearby allies gain a shield worth 20% of your max health. Folding the wings deals 300%.
 群体盾，收翼追加一圈伤害。	A shield for everyone, and a burst at the end.
 都到我身后	Get Behind Me
@@ -3323,7 +3323,7 @@ Ctrl + 技能	Ctrl + skill
 潮汐自愈	Self-Healing Tides
 用星灯补充群体治疗，配合回春潮救急。	Star lantern for more group healing, Spring Tide for emergencies.
 双向浪潮	Tides Both Ways
-保留回春潮和雾幕，以折返潮和黑日补充单人输出。	Keep Spring Tide and Mist Veil. Returning Tide and Black Sun add damage when alone.
+保留回春潮和雾幕，以折返潮和黑日补充单人输出。	Keep Spring Tide and Mist Veil. Backtide and Black Sun add damage when alone.
 3 秒	3 s
 小孟	Xiaomeng
 映光牧师	Mirrorlight Priest
@@ -3342,7 +3342,7 @@ Ctrl + 技能	Ctrl + skill
 及时雨	Timely Rain
 为选中友方回复 180%，未选人时治疗自己。过量治疗的 50% 转成对最近敌人的伤害。	Heal a chosen ally, or yourself, for 180%. Half of any overhealing damages the nearest enemy.
 治疗兼顾伤害，改用溢出量结算。	Healing that turns the excess into damage.
-月下圣堂	Moonlit Sanctuary
+月下圣堂	Moon Chapel
 持续 5 秒，每秒治疗圈内友方 55% 并对敌人造成 65% 伤害。	For 5 seconds, heal allies in the circle for 55% and damage enemies for 65% every second.
 持续范围伤害和回复，治疗全队。	Lasting damage and healing for the whole party.
 三次普攻回血，自动照顾残血队友。	Every third attack heals whoever needs it most.
@@ -3361,7 +3361,7 @@ Ctrl + 技能	Ctrl + skill
 让影狼缠住近敌，自己转火远处施法者。	Let the wolf hold the near enemy and turn on the distant casters.
 留扑击打断，把替身放在增援路口。	Save Pounce to interrupt, and put the decoy where reinforcements arrive.
 这场戏，主角在你背后。	The star of this show is right behind you.
-追光扑击	Spotlight Pounce
+追光扑击	Spot Pounce
 影狼扑向目标造成 145% 伤害，打断并削韧 20。影狼不在时由星影完成。	The wolf pounces for 145% damage, interrupts and deals 20 poise damage. Without the wolf, a star shadow does it.
 指定目标突进，只有狼扑过去。	Only the wolf jumps at the target.
 替身登场	Enter the Decoy
@@ -3370,7 +3370,7 @@ Ctrl + 技能	Ctrl + skill
 换位	Trade Places
 与影狼交换位置，获得自身 12% 生命护盾 3 秒。狼缺席时向后闪 3 米。	Swap with the wolf and gain a shield worth 12% of your health for 3 seconds. Without it, step back 3 m.
 交换位置，和自己的狼互换。	Trades places with your own wolf.
-群星猎场	Hunting Ground of Stars
+群星猎场	Star Hunt
 展开星域 6 秒，狼影每秒对圈内敌人造成 60% 伤害，首击额外削韧 20。	For 6 seconds wolf shadows deal 60% damage every second in the area. The first hit deals 20 extra poise damage.
 狼在领域内追击，第一击削韧。	The wolf hunts inside. The first hit wears down poise.
 召唤物伴随攻击，仅保留一只狼。	Your wolf fights beside you. One at a time.
@@ -3382,7 +3382,7 @@ Ctrl + 技能	Ctrl + skill
 好帅	Haoshuai
 吟游诗人	Bard
 增益	Support
-采风	Gathering Songs
+采风	Song Hunt
 移动累计 8 米拾得一枚风景音符，最多 2 枚。每次伤害技能消耗 1 枚，追加 90% 并自疗 3% 生命。	Every 8 m you walk gives 1 note, up to 2. Each damage skill uses 1 to deal 90% more and restore 3% of your health.
 边走边弹。只剩一只怪时，余音会折回原目标。	Play as you walk. With one enemy left, the echo returns to it.
 用休止符打断读条，破韧后再开合奏。	Break casts with Rest, and play the finale after a Break.
@@ -3447,7 +3447,7 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 贯日之矢	Sunpiercer
 射出一支贯穿光矢，11 码直线上每个敌人受到 160% 伤害并减速 30%，持续 1.5 秒。	An arrow of light passes 11 m through every enemy for 160% damage and slows by 30% for 1.5 seconds.
 直线穿透，排成一列的怪一箭带走。	One arrow for a whole line of enemies.
-静默光阵	Circle of Silence
+静默光阵	Silent Circle
 在指定位置落下光阵，0.5 秒后 3.5 码内造成 110% 伤害，普通敌人眩晕 1.2 秒；首领改为削韧 20 点并打断可打断的读条。	After 0.5 seconds light falls on a spot for 110% damage within 3.5 m and stuns monsters for 1.2 seconds. Bosses take 20 poise damage and are interrupted.
 远程打断，预判首领读条。	A distant interrupt. Expect the cast.
 轻羽步	Featherstep
@@ -3480,7 +3480,7 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 珊瑚回响	Coral Echo
 在指定位置唤出 3 码珊瑚泉，持续 4 秒，每秒为范围内队友回复 35% 法强生命，对敌人造成 40% 伤害并减速 30%。	A 3 m coral spring for 4 seconds heals companions for 35% Spell Power, deals 40% to enemies and slows them by 30%, every second.
 铺一片持续治疗区，顺带减速。	A lasting healing area that also slows.
-深海安可	Deep Sea Encore
+深海安可	Deep Encore
 唱响安可：对 6 码内敌人造成 150% 伤害；10 码内所有队友立刻回复 160% 法强的生命，基础技能（Q/W/E）冷却缩短 4 秒，6 秒内伤害提高 10%。	Deal 150% within 6 m. Heal all companions within 10 m for 160% Spell Power, cut the cooldowns of Q, W and E by 4 seconds, and raise damage by 10% for 6 seconds.
 团战关键时刻全队回血，并让大家技能更快转好。	Heals the party at the key moment and brings skills back sooner.
 与 9 米内的一名队友连线 8 秒，先给两人各回复 90%。连线期间一人受到治疗，另一人也回复一半。	Link with a companion within 9 m for 8 seconds and heal both for 90%. While linked, half of any healing on one also goes to the other.
@@ -3500,16 +3500,16 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, sweep with E, and heal with the full bash.
 站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front, shield whoever needs it most with W, and raise the flower city with R.
 有我在，谁也别想碰你们。	Nobody touches you while I'm here.
-花盾猛击	Flower Shield Charge
+花盾猛击	Flower Charge
 举盾向前冲撞 4 码，路径上的敌人受到 120% 伤害并眩晕 0.8 秒；首领改为削韧 15 点。	Charge 4 m for 120% damage and stun for 0.8 seconds. Bosses take 15 poise damage instead.
 开团进场，顺手打断小怪。	Starts the fight and interrupts monsters.
-守护之誓	Oath of Protection
+守护之誓	Guardian Oath
 为自己和指定队友各套上 15% 乔乔最大生命的护盾，持续 4 秒，并嘲讽 4 码内的敌人 2 秒。	Shield yourself and a companion for 15% of Qiaoqiao's max health for 4 seconds, and taunt enemies within 4 m for 2 seconds.
 护住脆皮，同时把怪拉回自己身上。	Protects the fragile and pulls monsters back to you.
 山茶旋舞	Camellia Whirl
 挥盾旋扫 3 码，造成 110% 伤害并减速 40%，持续 2 秒；之后 2 秒自身受到伤害降低 40%。	Sweep 3 m for 110% damage and slow by 40% for 2 seconds. Then take 40% less damage for 2 seconds.
 近身清怪的同时减伤。	Clears what is close and protects you.
-不落花城	The City That Never Falls
+不落花城	Unfallen City
 在身边竖起花盾领域，3.5 码内造成 180% 伤害并嘲讽 2 秒；5 秒内领域中的队友受到伤害降低 30%，结束时再造成 150% 伤害。	Raise a field of flower shields: 180% damage within 3.5 m and a 2-second taunt. For 5 seconds companions inside take 30% less damage. It ends with another 150%.
 团战中撑起一片安全区。	A safe place in the middle of a fight.
 冲到 10 米内的队友身边。5 秒内对方受到的下一次重击减半，由自己承受。没有队友时，减半自己的下一次重击。	Rush to a companion within 10 m. The next heavy blow on them within 5 seconds is halved, and you take the rest. Without one, your own next heavy blow is halved.
@@ -3527,7 +3527,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 每第 3 次普攻命中追加 85% 伤害，并回复自身 4% 最大生命。	Every 3rd basic attack deals 85% more damage and restores 4% of your max health.
 穿插普攻，第三刀能帮你站稳前线。	Mix in basic attacks. The third one keeps you standing.
 掠火切进怪群，回风斩清场，靠三叠劲续战。	Dash in with Skimming Fire, clear with Whirlwind, and last with the third cut.
-从侧面切入，留断岳收割残血目标。	Come in from the side and save Mountain Splitter for weak targets.
+从侧面切入，留断岳收割残血目标。	Come in from the side and save Cliffsplitter for weak targets.
 看准了，第三刀。	Watch closely. Third cut.
 赤弧斩	Red Arc
 挥刀扫过前方 3.6 码，造成 150% 伤害。	Sweep 3.6 m in front of you for 150% damage.
@@ -3538,34 +3538,34 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 掠火	Skimming Fire
 向前突进 4.5 码，对沿途敌人造成 110% 伤害。	Dash 4.5 m for 110% damage to everyone on the way.
 穿过前排或突围。	Pass the front line or break out.
-断岳	Mountain Splitter
+断岳	Cliffsplitter
 向前方 5 码劈出重刀，造成 350% 伤害。生命低于 35% 的目标额外受到 150% 伤害。	A heavy cut 5 m forward for 350% damage. Targets below 35% health take 150% more.
 等目标残血再出手。	Wait until the target is weak.
 收刀蓄势 0.9 秒。其间挡下一次攻击并立刻反斩，造成 300% 伤害，冷却缩短 4 秒。没等到攻击也会斩出 140%。	Sheathe the blade for 0.9 seconds. Stop one attack and cut back at once for 300%, with 4 seconds off the cooldown. Without an attack, still cut for 140%.
 看准抬手再按，挡得住首领的普通攻击。	Press it as they strike. It even stops a boss's normal attack.
 赤锋追击	Red Pursuit
-掠火进场，回风斩减速，穿插普攻，断岳收尾。	Skimming Fire in, Whirlwind to slow, basic attacks between, Mountain Splitter to finish.
+掠火进场，回风斩减速，穿插普攻，断岳收尾。	Skimming Fire in, Whirlwind to slow, basic attacks between, Cliffsplitter to finish.
 背水反击	Back to the Water
 用回壳换突进，顶住爆发后靠普攻回血。	Shell instead of the dash. Survive the burst, then heal with basic attacks.
 3 刀	3 cuts
 萌萌	Mengmeng
 苗疆蛊灵师	Miao Spirit Caller
-月蝶相随	Moon Moth Companion
+月蝶相随	Moon Moth
 月蝶跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蝶阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after falling.
 先挂蝶印，月蝶会帮你持续追击。	Mark them first, and the moth keeps after them.
 蝶蛊点名，惑心铃挑起内斗，蝶护保命。	Mark with Moth Charm, turn them on each other with the Bell, and stay alive with Moth Guard.
-惑心铃打断小怪，蝶护救助队友，与龙哥同队激活父女同心。	Interrupt with the Bell and save companions with Moth Guard. With Longge you share Father and Daughter.
+惑心铃打断小怪，蝶护救助队友，与龙哥同队激活父女同心。	Interrupt with the Bell and save companions with Moth Guard. With Longge you share Father & Daughter.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
 蝶蛊	Moth Charm
 对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蝶对其造成双倍伤害。	110% damage within 2 m of a spot and a moth mark. Your moth deals double damage to marked targets for 5 seconds.
 给月蝶锁定的目标挂印。	Marks the target for your moth.
-惑心铃	Bewitching Bell
+惑心铃	Charm Bell
 迷惑指定地点 3 码内的普通怪物 2.5 秒，使其停手并向附近同类反击一次。精英和首领改为削韧 20 点。	Charm monsters within 3 m of a spot for 2.5 seconds. They stop and strike a neighbor once. Elites and bosses take 20 poise damage.
 打断怪物施法，单个敌人也会停手。	Interrupts casts, and stops a single enemy too.
 蝶护	Moth Guard
 为自己和选中的一名队友各恢复 90% 法强的生命，并获得 80% 法强的护盾，持续 4 秒。	You and a chosen companion are healed for 90% Spell Power and shielded for 80% for 4 seconds.
 护住前排，自己也能脱险。	Protects the front line and gets you out of trouble.
-月下蝶潮	Moonlit Swarm
+月下蝶潮	Moon Swarm
 召来蝶群，立即及之后每秒对指定地点 4 码内造成 90% 伤害，共 5 次。	A swarm deals 90% within 4 m of a spot at once and every second after, 5 times.
 等前排聚怪后再展开蝶阵。	Wait until the front line has gathered them.
 引路蝶	Guiding Moths
@@ -3579,11 +3579,11 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 2 秒内减伤 40%，结束反震 100%。	Take 40% less damage for 2 seconds, then strike back for 100%.
 脆皮补防御	Protection for fragile classes
 开启减伤后反击，改为结束时结算一次。	Less damage first, one counter at the end.
-风铃步	Windchime Step
+风铃步	Wind Step
 冲刺 4 米，在起点留铃，1 秒后对附近敌人造成 90% 伤害。	Dash 4 m and leave a bell. After 1 second it deals 90% damage around it.
 近战补位移	Mobility for melee
 短位移，将沿途伤害改为起点留铃。	A short dash that leaves a bell behind.
-引路星灯	Guiding Star Lantern
+引路星灯	Star Lantern
 放一盏灯照亮半径 3 米，4 秒后爆开治疗友方 120%，伤害敌人 100%。	A lantern lights 3 m around it. After 4 seconds it heals allies for 120% and deals 100% to enemies.
 单刷补恢复	Healing when alone
 一招兼顾伤害和治疗，改为放灯定时生效。	Healing and damage in one lantern.
@@ -3599,7 +3599,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 留下原地镜像，3 秒内复制下一个普通伤害技能的 45% 伤害，镜像不递归。	Leave a mirror image that copies your next basic damage skill within 3 seconds for 45% damage. Images do not copy each other.
 定点爆发	Burst on the spot
 残影也会施法，限制为一次普通技能。	The image casts too, once.
-折返潮	Returning Tide
+折返潮	Backtide
 推出一道直线潮水，去回各造成 105% 伤害。0.8 秒后默认沿原路返回。	A straight tide deals 105% going out and 105% coming back after 0.8 seconds.
 走位双命中	Hit twice by moving well
 去程和回程分开命中，戒指解锁转向。	Hits on the way out and on the way back.
@@ -3640,7 +3640,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 10–14 级。断钟守卫、矿坑怪群，斗场里是野外首领沙骨巨兽。	Lv 10–14. Broken Bell Guards and mine monsters. The Sandbone Behemoth, a world boss, waits in the pit.
 东南峡谷与钟楼高台	Southeast Gorge and Belltower Platform
 15–20 级。尖石峡谷的硬怪，高台上是 20 级野外首领钟楼守望者。	Lv 15–20. Tough monsters among the spires, and the level 20 world boss, the Belltower Watcher, on the platform.
-满级回访主要补风铃步、试聚怪路线，完整守铃事件另给 35 金和 1 星尘。	At the highest level, come back to learn Windchime Step and try new routes. The full chime event gives 35 gold and 1 Stardust.
+满级回访主要补风铃步、试聚怪路线，完整守铃事件另给 35 金和 1 星尘。	At the highest level, come back to learn Wind Step and try new routes. The full chime event gives 35 gold and 1 Stardust.
 铃亭参与者共享修复进度。造成伤害、有效治疗、承伤或修铃均计贡献。	Everyone at the pavilion shares its repair. Damage, healing, tanking and repairing all count.
 苔团、铃蜂、铁背蟹、鸣风鹿、伐木场工头、断钟守卫、沙骨巨兽、钟楼守望者	Mossling, Bellbee, Ironback Crab, Windsong Deer, Lumber Foreman, Broken Bell Guard, Sandbone Behemoth, Belltower Watcher
 11 级起	From Lv 11
@@ -3763,7 +3763,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 一天该敲十二下。这里敲的是第十三下。	A day should have twelve strokes. Here, it strikes the thirteenth.
 试敲港钟，闪避木桩冲击，试完第一套连招	Ring the harbor bell, dodge the dummy's charge and try your first combo
 七人都可用，领基础六件	For all seven heroes. Gives six basic items
-修复三座风铃，击败铁背蟹和鸣风鹿	Repair three chimes and defeat the Ironback Crab and the Windsong Deer
+修复三座风铃，击败铁背蟹和鸣风鹿	Repair three chimes, defeat the Crab and the Deer
 8 级开兽穴，解锁首招职业研修	Opens the Den at level 8 and your first extra skill
 引鹿破柱，击败棘冠兽	Lead the Stag into a pillar and defeat it
 蓝装自选，开启海崖	Choose a Rare item. Opens the cliffs
@@ -3886,9 +3886,10 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 此游戏需要 JavaScript。	This game needs JavaScript.
 
 # 只在运行时拼出来的话
-白	Common
-绿	Uncommon
-蓝	Rare
-紫	Epic
-橙	Legendary
+白	White
+绿	Green
+蓝	Blue
+紫	Purple
+橙	Orange
 {}与{}	{} and {}
+{} 金 {} 尘	{} gold {} dust

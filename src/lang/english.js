@@ -21,7 +21,7 @@ for(const l of table.split('\n')){
  const key=snug(zh)
  if(!zh.includes('{}')){if(!exact.has(key))exact.set(key,en);continue}
  const bits=key.split('{}'),fixed=bits.join('')
- shapes.push({bits,fixed,en,size:hans(fixed)*4+fixed.length})
+ shapes.push({bits,fixed,en,raw:zh.split('{}'),size:hans(fixed)*4+fixed.length})
 }
 {
  // Each phrase waits under its rarest character, so few are ever tried.
@@ -51,7 +51,8 @@ function phrase(s,deep){
   const tries=[];for(const c of new Set(key))for(const q of by.get(c)||[])if(q.bits.every(b=>!b||key.includes(b.trim())))tries.push(q)
   tries.sort((a,b)=>b.size-a.size)
   for(const q of tries.slice(0,14)){
-   const m=key.match(q.re||=new RegExp('^'+q.bits.map(escape).join('(.*?)')+'$','s'))
+   // As written first, spaces and all, which keeps two moving parts apart.
+   const m=s.trim().match(q.as||=new RegExp('^'+q.raw.map(b=>b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s'))||key.match(q.re||=new RegExp('^'+q.bits.map(escape).join('(.*?)')+'$','s'))
    if(!m)continue
    let left=0;const args=m.slice(1).map(a=>{const [e,n]=whole(a,deep+1);left+=n;return e})
    if(better([fill(q.en,args),left]))return best
@@ -106,20 +107,34 @@ function span(s){
  }
  return w
 }
-const P=CanvasRenderingContext2D.prototype,measure=P.measureText,sizeOf=font=>+(font.match(/([\d.]+)px/)?.[1]||16)
+const P=CanvasRenderingContext2D.prototype,plainly=P.measureText,plain=new Map()
+/** Small capitals cannot be read on a phone: below this size the title letters
+ * give way to the ordinary ones. */
+const READ=15.5
+const face=(g,always)=>{
+ const f=g.font;if(!f.includes('Cinzel'))return f
+ const t=g.getTransform(),size=sizeOf(f)*Math.hypot(t.a,t.b)/(g.canvas.id==='ui'?devicePixelRatio||1:1)
+ if(!always&&(size>=READ||!g.canvas.id))return f
+ let q=plain.get(f);if(!q){if(plain.size>400)plain.clear();plain.set(f,q=f.replace(/([\d.]+)px.*$/s,'$1px system-ui,-apple-system,"PingFang SC",sans-serif'))}
+ return q
+}
+const measure=function(s){const f=this.font,q=face(this);if(q===f)return plainly.call(this,s);this.font=q;const m=plainly.call(this,s);this.font=f;return m}
+const sizeOf=font=>+(font.match(/([\d.]+)px/)?.[1]||16)
 /** English takes more room than Chinese: first smaller, then narrower. */
 const draw=old=>function(s,x,y,max){
  s=String(s);const e=tr(s)
- if(e===s||s[0]===OWN)return max===undefined?old.call(this,e,x,y):old.call(this,e,x,y,max)
- const font=this.font,size=sizeOf(font),gap=parseFloat(this.letterSpacing)||0
+ const was=this.font;let font=face(this);if(font!==was)this.font=font
+ if(e===s||s[0]===OWN){if(max===undefined)old.call(this,e,x,y);else old.call(this,e,x,y,max);if(font!==was)this.font=was;return}
+ const size=sizeOf(font),gap=parseFloat(this.letterSpacing)||0
  let room=max??measure.call(this,s).width*1.55+size*1.2
  if(gap)this.letterSpacing=gap*.3+'px'
- const w=measure.call(this,e).width
+ let w=measure.call(this,e).width
+ if(room/w<.82){const q=face(this,true);if(q!==font){this.font=font=q;w=measure.call(this,e).width}}
  if(w>room){
   const k=Math.max(room/w,.7);this.font=font.replace(/([\d.]+)px/,(size*k).toFixed(2)+'px')
  }
  if(max===undefined)old.call(this,e,x,y);else old.call(this,e,x,y,max)
- this.font=font;if(gap)this.letterSpacing=gap+'px'
+ this.font=was;if(gap)this.letterSpacing=gap+'px'
 }
 /** Lines break between words. */
 function lines(str,width,size=15.5,font,weight=400){
@@ -152,7 +167,7 @@ function walk(n){
  element(n);for(const c of n.childNodes)walk(c)
 }
 export function start(Base){
- const old={fillText:P.fillText,strokeText:P.strokeText,measureText:P.measureText,lines:Base.prototype.lines,para:Base.prototype.para}
+ const old={fillText:P.fillText,strokeText:P.strokeText,measureText:plainly,lines:Base.prototype.lines,para:Base.prototype.para}
  P.fillText=draw(old.fillText);P.strokeText=draw(old.strokeText);P.measureText=function(s){return measure.call(this,tr(String(s)))}
  Base.prototype.lines=lines
  // A paragraph keeps to the height its Chinese has, by smaller type.

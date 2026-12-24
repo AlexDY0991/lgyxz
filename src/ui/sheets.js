@@ -1,4 +1,4 @@
-import {span} from '../tongue.js'
+import {span,either,english} from '../tongue.js'
 import {skillPage} from './handheld.js'
 import {drawArmory} from './armory.js'
 import {gemsOn} from './jewelcase.js'
@@ -73,7 +73,12 @@ export class Sheets extends HUD {
  divider(x,y,h){line(this.g,[x,y,x,y+h],vert(this.g,y,h,'#524532','#776244','#40382d'),.82)}
  heading(title,x,y,w,ref){
   this.text(title,x,y,18.75,gold,'left',serif,600,1.4,w-10)
-  if(ref)this.text(ref,x+w,y,13,dim,'right',ui,400,.18,w-140)
+  if(ref){
+   // The remark takes what the title leaves.
+   const g=this.g;g.save();g.font='600 '+18.75*(this.app.mobile?1.18:1)+'px '+serif;g.letterSpacing='1.4px'
+   const left=either(w-140,Math.min(w-140,w-g.measureText(title).width-14));g.restore()
+   if(left>44||!english())this.text(ref,x+w,y,13,dim,'right',ui,400,.18,left)
+  }
   line(this.g,[x,y+19,x+w,y+19],horiz(this.g,x,w,'#735f44','#433a30'),.98)
  }
  tabRow(opts,at,x,y,w,cb,base='tab',h=34){
@@ -92,7 +97,7 @@ export class Sheets extends HUD {
    const left=x-188+i*94
    if(icon)this.artIcon(icon,left-13,y-13,26)
    else mark(this.g,i===2?'coin':'star',left,y,19,c)
-   this.text(name,left+18,y-10,12.6,antique)
+   this.text(name,left+18,y-10,12.6,antique,'left',ui,400,0,74)
    this.text(coin(value),left+18,y+10,16,c,'left',number,600,.16,60)
    this.action('currency'+i,name,left-14,y-22,93,44,null,{title:name,detail:help},false)
   }
@@ -207,7 +212,7 @@ export class Sheets extends HUD {
   const st=stats(p)
   this.artIcon('face'+p.hero,ax,y+100,56,'#8b6c42')
   this.text(p.name||h.name,ax+70,y+116,22,ivory,'left',serif,600,1.2,230)
-  this.text(h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+70,y+145,13.6,antique)
+  this.text(h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+70,y+145,13.6,antique,'left',ui,400,0,either(300,240))
   // Hover any stat for what it does and where it comes from.
   for(let [i,[k,v,id,src,off,use]] of statRows(st).filter(r=>brief.includes(r[2])).entries()){
    const xx=ax+i%2*158,yy=y+180+22*(i>>1)
@@ -285,7 +290,7 @@ export class Sheets extends HUD {
    ranks.forEach((r,j)=>{
     const xx=bx+j*40,on=q.salv.includes(j),hot=this.action('salv'+j,r,xx,y+605,36,32,()=>{q.salv=on?q.salv.filter(v=>v!==j):[...q.salv,j].sort();q.sure=0},{title:'白绿蓝紫橙'[j]+'色 · '+r+'装备',detail:on?'已选中，再点取消':'点选加入一键拆解'})
     trim(g,xx,y+605,36,32,on?rarity[j]:hot?'#8d7350':'#4a3f33',on?rarity[j]+'2e':'#141416',3.5,on?1.4:1)
-    this.center('白绿蓝紫橙'[j],xx+18,y+621,15,on?rarity[j]:dim,0,serif,600)
+    this.center('白绿蓝紫橙'[j],xx+18,y+621,either(15,11),on?rarity[j]:dim,0,serif,600,34)
    })
    const risky=junk.some(t=>t.rank>=3),sure=q.sure===junk.length&&junk.length>0
    this.button('salvage',sure?'确认拆解 '+junk.length+' 件':'拆解 '+junk.length+' 件',bx+206,y+604,131,34,()=>{
@@ -313,8 +318,8 @@ export class Sheets extends HUD {
   const now=p.up[slot],u=now<MAX_UP?upCost(now+1):null
   const n=REROLL_STONES[rank],gg=rerollGold(t)
   line(g,[cx,y+397,cx+340,y+397],'#655139',1)
-  this.text(slotNames[slot]+'强化   +'+now+(u?'  →  +'+(now+1):'  ·  已满级'),cx,y+421,17,gold,'left',serif,600,.5,205)
-  this.text(u?'成功率  '+u[3]+'%':'属性 +'+Math.round(now*UP_STEP*100)+'%',cx+340,y+421,15,jade,'right')
+  this.text(slotNames[slot]+'强化   +'+now+(u?'  →  +'+(now+1):'  ·  已满级'),cx,y+421,17,gold,'left',serif,600,.5,either(205,212))
+  this.text(u?'成功率  '+u[3]+'%':'属性 +'+Math.round(now*UP_STEP*100)+'%',cx+340,y+421,15,jade,'right',ui,400,0,either(150,118))
   if(u){
    const costs=[['金币',u[0],p.gold],['星尘',u[1],p.dust],['强化石',u[2],p.forgeStone]]
    for(const [j,[name,need,have]] of costs.entries()){

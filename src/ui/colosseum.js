@@ -3,6 +3,7 @@
  * the end. A part of its own, see build.mjs: it borrows what the first screen
  * already carries from `kit` in versus.js. */
 export {default as trio} from '../trio.js'
+import {either} from '../tongue.js'
 import {WAIT,SIZE,LIMIT} from '../trio.js'
 
 /** People who could be invited from here: the party first, then this map. */
@@ -65,7 +66,7 @@ function triple(v,x,y,kit){
  v.rect(l,y+104,w,300,vert(g,y+104,300,'#0a0c1100','#0a0c1140','#06070bf2'))
  trim(g,l,y+104,w,300,'#7d6540',null,5,1.3)
  v.text('断旗校场',l+24,y+318,34,ivory,'left',serif,600,2)
- v.text('打倒对方三人赢一局，先赢两局获胜',l+24,y+364,23,gold)
+ v.text('打倒对方三人赢一局，先赢两局获胜',l+24,y+364,23,gold,'left',ui,400,0,w-48)
  ;[['倒下后观战','这一局不能复活，下一局满血重来'],['属性平衡','固定 20 级，装备和加点不算，不能喝药'],['每局 '+LIMIT+' 秒','时间到，剩的人多的一队赢'],['人不够也能开','最多等 '+WAIT+' 秒，空位由机器人补上']].forEach(([t,d],i)=>{
   const Y=y+436+i*47
   lozenge(g,l+10,Y,6,gold,'#8d5b35')
@@ -97,7 +98,7 @@ function triple(v,x,y,kit){
   v.para(led?'你在队伍里，由队长点开始匹配。':many?'队伍现在有 '+mates.length+' 人，3v3 最多 3 人一起。':'匹配时可以关掉这一页，继续打怪或逛街，找到人会自动进场。',r,y+390,rw,22,pale,32)
  }else v.para('匹配真人对手需要联机。没有联机也可以带两个机器人队友，和三个机器人打。',r,y+290,rw,23,pale,34)
  v.heading('和机器人打一场',r,y+552,rw,'马上开始，不记战绩')
- ;['普通','困难'].forEach((t,i)=>v.button('trioBots'+i,t,r+i*(rw/2+7),y+584,rw/2-7,78,()=>{v.trioHard=!!i;v.trioBots=true;send('coach',{hard:!!i})()},!net&&!i,false,go&&!wait))
+ ;[either('普通','Normal'),'困难'].forEach((t,i)=>v.button('trioBots'+i,t,r+i*(rw/2+7),y+584,rw/2-7,78,()=>{v.trioHard=!!i;v.trioBots=true;send('coach',{hard:!!i})()},!net&&!i,false,go&&!wait))
 }
 /** Six heads over the match: one's own side on the left. Tapping a friend
  * picks who is helped (or watched, after a fall); tapping a foe goes for them. */

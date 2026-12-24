@@ -1,4 +1,4 @@
-import {english,own} from '../tongue.js'
+import {english,own,either} from '../tongue.js'
 import {questPage} from './quests.js'
 import {arenaDoor} from './versus.js'
 import {rulesFor} from './jewelcase.js'
@@ -311,7 +311,7 @@ export class Panels extends RankBoard(Sheets) {
  }
  shop(){
   if(this.app.pad)return clothStall(this)
-  const p=this.profile,{x,y,w}=this.shell('帆布摊','云冠港的暮市',742,528)
+  const p=this.profile,{x,y,w}=this.shell('帆布摊',either('云冠港的暮市',''),742,528)
   this.currency(p,x+w-261,y+41)
   fireworkCard(this,x+38,y+108,w-76,270)
   this.heading('港湾烟花',x+38,y+407,w-76)
@@ -329,7 +329,7 @@ export class Panels extends RankBoard(Sheets) {
    const xx=x+38+i*132,yy=y+(tier?359:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
    const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
    this.artIcon(gearIcon(t),xx,yy,48,rarity[rank])
-   this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
+   if(english())this.para(gearName(t),xx+53,yy+6,77,12.5,ivory,15,ui,2,600);else this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
    this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
    this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
   }
@@ -421,7 +421,7 @@ export class Panels extends RankBoard(Sheets) {
    trim(g,a,y+214,399,277,faint)
    this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)
    this.text(r.theme,a,y+567,15.5,pale)
-   this.text((isRaid(i)?crewText(r.id):'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique)
+   this.text((isRaid(i)?crewText(r.id):'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique,'left',ui,400,0,405)
    let b=a+436
    for(let [n,[label,text]] of r.nodes.entries()){
     const yy=y+231+n*107
@@ -476,9 +476,9 @@ export class Panels extends RankBoard(Sheets) {
    ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
    ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶名字（角色与怪物）'],['sound','音乐与音效']
   ]
-  for(const [j,[id,label,names=['关闭','开启'],values=[false,true]]] of opts.entries()){
+  for(const [j,[id,label,names=either(['关闭','开启'],['Off','On']),values=[false,true]]] of opts.entries()){
    const yy=y+104+j*43
-   this.text(label,a,yy+15,16.9,ivory,'left',serif,600,1)
+   this.text(label,a,yy+15,16.9,ivory,'left',serif,600,1,b-a-12)
    this.tabRow(names,id==='lang'?+english():values.indexOf(s[id]),b,yy-4,ww,i=>id==='lang'?this.app.language(values[i]):this.app.setting(id,values[i]),'set'+id,35)
   }
   this.text('视野距离',a,y+549,16.9,ivory,'left',serif,600,1)
