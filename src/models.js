@@ -395,6 +395,44 @@ function trinket(b,h,t,g,fine=false){
   for(const [x,y,q] of [[.03,.44,.03],[-.03,.41,.025],[.015,.37,-.03]])oval(b,0xffffff,[x,y,q],[.018,.018,.018],z,'metal',8)
   return
  }
+ if(h===12&&fine){
+  // 小曹: a broad Miao sabre. Dark wrapped grip, bronze guard, red tassel.
+  const bronze=0xa98a58,wood=0x3a2018,red=0xb3261f
+  link(b,wood,[0,-.2,0],[0,.13,0],.021,.024,'leather')
+  for(const y of [-.15,-.09,.05,.1])pipe(b,bronze,.026,.026,.012,[0,y,0],[1,1,1],z,'metal',8)
+  oval(b,bronze,[0,-.225,0],[.034,.03,.034],z,'metal',8)
+  for(const [x,y] of [[0,-.33],[.02,-.31],[-.02,-.31]])link(b,red,[x*.4,-.24,0],[x,y-.06,.004],.012,.02,'cloth')
+  pipe(b,bronze,.02,.026,.03,[0,-.262,0],[1,1,1],z,'metal',8)
+  // A cupped guard whose ends turn towards the blade.
+  extrude(b,bronze,[[-.105,.13],[-.07,.115],[.07,.115],[.105,.13],[.125,.185],[.085,.165],[-.085,.165],[-.125,.185]],.05,[0,0,-.025])
+  lozenge(b,g,[0,.142,.03],[.022,.03,.012],z,'glow')
+  // Narrow at the guard, broadest near the end, the back clipped to a point.
+  extrude(b,0xc9ced8,[[-.04,.16],[.045,.16],[.055,.42],[.082,.72],[.108,.93],[.098,1.06],[.045,1.2],[-.004,1.02],[-.036,.86],[-.042,.5]],.02,[0,0,-.01])
+  extrude(b,0x6c727e,[[-.034,.17],[.004,.17],[.01,.5],[.022,.84],[-.014,.9],[-.028,.84],[-.034,.5]],.028,[0,0,-.014])
+  curve(b,g,[[.012,.2,.016],[.018,.5,.016],[.036,.8,.016],[.052,.98,.014]],.0055,'glow')
+  curve(b,g,[[.012,.2,-.016],[.018,.5,-.016],[.036,.8,-.016],[.052,.98,-.014]],.0055,'glow')
+  return
+ }
+ if(h===4&&fine){
+  // 崔敏: a gilded sceptre, a scallop between coral branches inside a ring.
+  const gold=0xc9a25a,coral=0xe58d86,pearl=0xf4ebe6,sea=0x8fd8e6
+  link(b,0xa9834a,[0,-.80,0],[0,.5,0],.014,.021);tip(b,gold,[0,-.78,0],[0,-.86,0],[0,-.93,0],.02)
+  for(const y of [-.7,-.16,.12,.34,.49])pipe(b,gold,.028,.028,.022,[0,y,0],[1,1,1],z,'metal',10)
+  for(const s of [0,PI])curve(b,gold,Array.from({length:9},(_,i)=>[.032*Math.cos(s+i*.9),.14+i*.042,.032*Math.sin(s+i*.9)]),.0065,'metal',18)
+  // A solid ring first: from the high camera it is what tells the staff apart.
+  ring(b,gold,[0,.75,-.012],.185,.021,z,[1,1,1],'cloth');ring(b,0xf0d08c,[0,.75,-.012],.147,.008,z,[1,1,1],'cloth')
+  for(let i=0;i<8;i++){const a=i*PI/4+.2;tip(b,gold,[.18*Math.cos(a),.75+.18*Math.sin(a),-.012],[.205*Math.cos(a),.75+.205*Math.sin(a),-.012],[.235*Math.cos(a),.75+.235*Math.sin(a),-.012],.014,'cloth')}
+  // Coral grows up past the ring on both sides.
+  for(const [x,y,q] of [[-.21,.86,.03],[-.13,.99,-.03],[.15,.97,.03],[.22,.82,-.03]]){
+   curve(b,coral,[[0,.5,0],[x*.95,.62,q],[x,y,q]],.021,'cloth')
+   for(const e of [.45,.7,-.4])link(b,coral,[x*.9,.64+(y-.64)*(.35+Math.abs(e)*.5),q],[x*(.9+e*.5)+.02*Math.sign(e),.64+(y-.64)*(.6+Math.abs(e)*.55),q+.02],.011,.005,'cloth')
+  }
+  // The scallop: ribs fan out from its foot, pearl over them.
+  for(let i=-4;i<=4;i++){const a=i*.27;tip(b,i%2?pearl:0xf0c9b2,[0,.64,.035],[.095*Math.sin(a),.64+.11*Math.cos(a),.055],[.135*Math.sin(a),.64+.165*Math.cos(a),.035],.031,'cloth')}
+  oval(b,g,[0,.65,.075],[.042,.042,.036],z,'glow',12)
+  for(const [x,y,r] of [[.055,.565,.026],[-.05,.555,.021]])oval(b,sea,[x,y,.03],[r,r,r],z,'glow',10)
+  return
+ }
  if(h===12){
   link(b,t,[0,-.19,0],[0,.15,0],.024,.026)
   link(b,t,[-.14,.105,0],[.14,.105,0],.026)

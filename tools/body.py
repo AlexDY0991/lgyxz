@@ -23,7 +23,9 @@ ap.add_argument('--waist', type=float, default=.655, help='腰线在身高的几
 ap.add_argument('--dark', type=float, default=95, help='头发颜色的亮度上限；浅色头发要改')
 ap.add_argument('--brown', action='store_true', help='头发是棕色、衣服是深蓝等冷色时用：按颜色冷暖认头发')
 ap.add_argument('--sleeve', action='store_true', help='宽袖盖住手腕时用：只有肤色的部分算手')
-ap.add_argument('--plan', help='按部件指定部位的角色：qiaoqiao、xuaner、longge（见 PLANS）')
+ap.add_argument('--plan', help='按部件指定部位的角色（见 PLANS）')
+ap.add_argument('--legs', type=float, help='裤子和衣摆连成一块时用：从身高的这个比例往下，只有连着裤脚的算腿')
+ap.add_argument('--forearm', action='store_true', help='袖口和手之间缺一截小臂时补上，接口处加一只金镯')
 ap.add_argument('--shift', type=float, default=0, help='模型没站在正中时，左右挪多少')
 ap.add_argument('--silver', type=float, default=0, help='浅肉色的盔甲往银白色调多少（0 到 1），脸部不动')
 ap.add_argument('--vivid', type=float, default=1, help='颜色更鲜明：1 不变，1.4 明显；深色盔甲在游戏镜头里发灰时用')
@@ -49,7 +51,23 @@ def longge(lo, hi):
     if lo[1] > .88: return 5                            # 眼镜、眼睛
     if lo[1] > .7: return 7
     return 3                                            # 腰前的垂片
-PLANS = {f.__name__: f for f in (qiaoqiao, xuaner, longge)}
+def xiaocao(lo, hi):
+    wide = max(hi[0], -lo[0])
+    if hi[1] - lo[1] > .5: return None
+    if hi[1] < .26: return 1                            # 靴子、护膝
+    if wide > .2: return 6 if hi[1] - lo[1] < .05 else 4 # 手串；小臂和手
+    if lo[1] > .7 and wide > .088: return 7             # 肩甲
+    if hi[1] > .9 or lo[1] > .86: return 5              # 头、头饰、耳铃
+    return 3 if hi[1] < .66 else 0                      # 腰间的铃；胸前的银片
+def cuimin(lo, hi):
+    wide = max(hi[0], -lo[0])
+    if lo[1] < .01: return 1                            # 裤子和靴子
+    if hi[1] - lo[1] > .5: return None
+    if wide > .19: return 4                             # 手
+    if lo[1] > .7 and wide > .1: return 7               # 贝壳肩甲
+    if lo[1] > .87: return 5                            # 五官、发饰
+    return 3 if lo[1] < .6 else 0                       # 流苏；腰扣
+PLANS = {f.__name__: f for f in (qiaoqiao, xuaner, longge, xiaocao, cuimin)}
 
 raw = open(a.src, 'rb').read()
 n = struct.unpack('<I', raw[12:16])[0]
@@ -115,16 +133,19 @@ rest = part == 0
 if a.plan: rest &= fixed < 0
 locks = rest & (shade < a.dark) & (pos[:, 1] > a.hair * tall)
 if a.brown: locks &= warm > 12
-if a.plan: locks[:] = False
+if a.plan and a.plan != 'cuimin': locks[:] = False
 part[locks & (pos[:, 2] < -.02)] = 2
 if a.brown: part[locks & (pos[:, 2] >= -.02) & (pos[:, 1] < .9 * tall)] = 5
+if a.plan == 'cuimin': part[(fixed < 0) & (part == 0) & (pos[:, 1] > .872 * tall)] = 5
 # 手臂：从指尖沿着网格往上找，找到快要连上身体（腋下）为止
 edge = np.concatenate([rep[tri[:, [0, 1]]], rep[tri[:, [1, 2]]], rep[tri[:, [2, 0]]]])
 spot = np.zeros((rep.max() + 1, 3)); spot[rep] = pos
+# 手和小臂是单独部件时（小曹、崔敏），从衣袖最外侧找起
+open_ = np.zeros(len(spot), bool); open_[rep[fixed < 0]] = True
 def reach(side, cut):
     ok = (spot[:, 1] < cut) & (spot[:, 0] * side > 0)
     e = edge[ok[edge].all(1)]; got = np.zeros(len(spot), bool)
-    got[np.argmax(np.where(spot[:, 1] > .3 * tall, spot[:, 0] * side, -9))] = True
+    got[np.argmax(np.where((spot[:, 1] > (.55 if a.plan == 'cuimin' else .3) * tall) & open_, spot[:, 0] * side, -9))] = True
     while True:
         more = got.copy(); more[e[got[e[:, 0]], 1]] = True; more[e[got[e[:, 1]], 0]] = True
         if (more == got).all(): return got
@@ -137,9 +158,19 @@ for side in (-1, 1):
         best = got; top = cut
     print('手臂', '左右'[side > 0], '腋下高度 %.3f' % top)
     part[best[rep] & (part == 0) & (fixed < 0)] = 4
+if a.plan == 'xiaocao':                             # 宽短袖，袖口比腰线还低
+    part[(fixed < 0) & (part == 0) & (np.abs(pos[:, 0]) > .1 * tall) & (pos[:, 1] > .63 * tall) & (pos[:, 1] < .71 * tall)] = 4
 skirt = rest & (part == 0) & (pos[:, 1] < a.waist * tall)
 if a.plan: skirt &= fixed < 0
 part[skirt] = 3
+if a.legs:
+    ok = np.zeros(len(spot), bool); ok[rep[skirt]] = True; ok &= spot[:, 1] < a.legs * tall
+    e = edge[ok[edge].all(1)]; got = ok & (spot[:, 1] < spot[ok, 1].min() + .05 * tall)
+    while True:
+        more = got.copy(); more[e[got[e[:, 0]], 1]] = True; more[e[got[e[:, 1]], 0]] = True
+        if (more == got).all(): break
+        got = more
+    part[got[rep] & skirt] = 1
 if a.plan == 'longge':
     # 腿和身体是一整块，披风也连在后背上：披风是背后的红布。
     part[skirt] = 1
@@ -153,6 +184,36 @@ if a.plan == 'longge':
         for u, w in ((0, 1), (1, 0)): np.add.at(near, edge[:, u], np.minimum(vote, 1)[edge[:, w]])
         part[(fixed < 0) & (part != 4)] = near.argmax(1)[rep][(fixed < 0) & (part != 4)]
 if a.sleeve: part[(part == 4) & ~((warm > 38) & (shade > 90))] = 6
+
+if a.forearm:
+    # 从手腕断口往袖子里接一段圆管，颜色取手腕的肤色；接口套一只镯子遮缝。
+    P, N, U, G, F = [pos], [nor], [uv], [part], [tri]; count = len(pos)
+    def tube(rings, near, tag, sides=10, closed=False):
+        # rings：每圈的圆心、半径、法线偏向；near：取哪个顶点的颜色
+        global count
+        axis = rings[-1][0] - rings[0][0] if not closed else closed
+        axis = axis / np.linalg.norm(axis); p = np.cross(axis, [0, 0, 1.]); p /= np.linalg.norm(p); q = np.cross(axis, p)
+        turn = np.arange(sides) * 2 * np.pi / sides; way = np.cos(turn)[:, None] * p + np.sin(turn)[:, None] * q
+        for c, r, tilt in rings:
+            P.append((c + way * r).astype(np.float32)); n = way + axis * tilt; N.append((n / np.linalg.norm(n, axis=1, keepdims=True)).astype(np.float32))
+            U.append(np.repeat(uv[near][None], sides, 0)); G.append(np.full(sides, tag, np.float32))
+        for i in range(len(rings) - 1):
+            for j in range(sides):
+                x, y = count + i * sides + j, count + i * sides + (j + 1) % sides
+                F.append(np.array([[x, y, x + sides], [y, y + sides, x + sides]]))
+        count += sides * len(rings)
+    gold = np.flatnonzero((fixed == 7)); gold = gold[np.argsort(np.abs(dye[gold] - [190, 150, 90]).sum(1))[0]]
+    for side in (-1, 1):
+        hand = np.flatnonzero((fixed == 4) & (pos[:, 0] * side > 0)); top = pos[hand, 1].max(); stump = hand[pos[hand, 1] > top - .02 * tall]
+        wrist = pos[stump].mean(0); cuff = np.flatnonzero((fixed < 0) & (part == 4) & (pos[:, 0] * side > 0)); low = pos[cuff, 1].min()
+        inside = pos[cuff[pos[cuff, 1] < low + .035 * tall]].mean(0); up = inside - wrist; up /= np.linalg.norm(up)
+        flat = pos[stump] - wrist; flat -= np.outer(flat @ up, up); r = np.linalg.norm(flat, axis=1).max() * .97
+        skin_ = stump[np.argmin(np.abs(dye[stump] - np.median(dye[stump], 0)).sum(1))]; far = np.linalg.norm(inside - wrist)
+        print('小臂', '左右'[side > 0], '手腕', wrist.round(3), '袖口', inside.round(3), '半径 %.3f' % r)
+        tube([(wrist + up * d, r * w, 0) for d, w in ((.004, 1), (far * .45, 1.06), (far * .9, 1.18), (far + .05, 1.25))], skin_, 4)
+        at_ = wrist + up * .012; b = .0055
+        tube([(at_ + up * b * np.sin(t), r * 1.06 + b * (1 + np.cos(t)) * .5, np.sin(t) * 1.4) for t in np.linspace(-np.pi / 2, np.pi / 2, 4)], gold, 6, 12)
+    pos, nor, uv, part, tri = np.concatenate(P), np.concatenate(N), np.concatenate(U).astype(np.float32), np.concatenate(G), np.concatenate(F)
 
 out = bytearray(); views = []; accs = []
 def put(data, target=None):
