@@ -67,12 +67,21 @@ assert.ok(price(0,4)[0]<=40,'the tutorial purchase stays affordable')
 for(const [i,s] of SETS.entries()){
  const h=s.heroes[0],set=[0,2,3,4].map(k=>makeItem(4,k,20,()=>.4,i,h)),wear=l=>sumGear(h,20,l,[]),plain=set.map(t=>({...t,set:-1}))
  const [x,y]=[wear(set.slice(0,2)),wear(plain.slice(0,2))]
- assert.ok(x.power>y.power||x.crit>y.crit||x.hp>y.hp||x.haste>y.haste||x.heal>y.heal||x.cdmg>y.cdmg,s.name);assert.deepEqual(wear(set).gear,[s.key])
+ assert.ok(x.power>y.power||x.crit>y.crit||x.hp>y.hp||x.haste>y.haste||x.heal>y.heal||x.cdmg>y.cdmg||x.brk>y.brk||x.cool>(y.cool||0),s.name);assert.deepEqual(wear(set).gear,[s.key])
 }
 const two=k=>({...makeItem(4,POWERS[k].slot,20,()=>.4,-1,1),power:k})
 assert.deepEqual(sumGear(2,20,[two('GB03'),two('GB03')].map(t=>({...t,kind:undefined})),[]).gear,['GB03'],'the same power counts once')
 
 // In a fight: each set and power does what its text says at least once.
+// What the plain round below does not bring about: a big blow, a dodge just in time, a long run.
+const provoke={
+ SD02:(g,q)=>{q.hp=q.mhp*.45;g.hurt(q,null,0,{blow:q.mhp*.1})},
+ GC01:(g,q,foe)=>{const blow=()=>{foe.hp=foe.mhp*.2;const h=foe.hp;q.stat.crit=0;g.hit(q,foe,1,null,'basic');return h-foe.hp},on=blow();q.stat.gear=q.stat.gear.filter(k=>k!=='GC01');return on>blow()*1.05},
+ GC02:(g,q)=>{q.roll=2;q.busy=0;q.dash=null;g.dodge(q,{x:q.x+50,y:q.y});g.hurt(q,null,.1,{})},
+ GC03:(g,q)=>{g.hurt(q,null,0,{blow:q.mhp*.8})},
+ GC05:(g,q,foe,run,go)=>{let n=0;run(2.6,()=>{q.invuln=g.t+1;go(n++%60<30?-1:1)});return q.state.stepped},
+ GC06:(g,q)=>{const n=g.mobs.find(m=>!m.dummy);const c={...n,id:g.world?.alloc?.()||99999,dead:false,gone:false,hp:1};g.mobs.push(c);g.kill(c,q)}
+}
 const seen={}
 for(const key of [...SETS.map(s=>s.key),...Object.keys(POWERS)]){
  const s=SETS.find(s=>s.key===key),p=POWERS[key],h=s?s.heroes.find(h=>playable.includes(h)):key==='GA03'?3:(p.heroes||[1]).find(h=>playable.includes(h))
@@ -81,13 +90,14 @@ for(const key of [...SETS.map(s=>s.key),...Object.keys(POWERS)]){
  const run=(sec,each)=>{for(let t=0;t<sec;t+=frameDt){each?.();w.tick()}}
  const foe=g.mobs.find(m=>!m.dummy);const near=()=>{q.stat.gear.includes(key)||q.stat.gear.push(key);Object.assign(foe,{x:q.x+16,y:q.y+3,hp:foe.mhp=1e7,aggro:q.id});q.invuln=0;for(const v of g.mobs)if(v!==foe&&!v.dummy)v.gone=v.dead=true}
  const before=()=>({hp:foe.hp,shield:q.shield,cool:{...q.cool}})
- const mark=()=>{if(q.cool[key]>0||q.state.blaze>g.t||q.state.zenith>g.t||q.state.vigil>g.t||q.state.roots||q.echo.some(e=>e.key===key)||foe.breakUsers.has(q.id)||foe.marks.get(q.id)?.total>0)fired++}
+ const mark=()=>{if(q.cool[key]>0||q.state.blaze>g.t||q.state.zenith>g.t||q.state.vigil>g.t||q.state.roots||q.echo.some(e=>e.key===key)||foe.breakUsers.has(q.id)||foe.marks.get(q.id)?.total>0||q.state.snow?.until>g.t||q.state.taps>0||q.state.settled?.until>g.t||q.state.sand>0||foe.loose>g.t)fired++}
  near()
  // One of everything a hero does.
  for(let r=0;r<6&&!fired;r++){
   near();mate.x=q.x-12;mate.y=q.y;mate.hp=mate.mhp*.4;q.hp=q.mhp*(r%2?.45:.9);q.busy=0;q.hold=null;q.dash=null;q.stun=0
   g.guard(q,q,20,.2);foe.slowUntil=g.t+4
   g.hurt(q,foe,.2,{physical:false});mark()
+  if(provoke[key]){q.shield=0;q.ward=null;q.invuln=0;q.hp=q.mhp;if(provoke[key](g,q,foe,run,mx=>w.send(q,{op:'input',mx,my:0,seq:q.seq=(q.seq||0)+1})))fired++;mark();near()}
   if(key==='GB02'){q.hp=q.mhp*.36;q.shield=0;q.ward=null;g.hurt(q,foe,.3)}mark()
   foe.cast={blue:true,at:g.t+2};g.stagger(q,foe,1,true);mark()
   if(r===1)g.fracture(q,foe)

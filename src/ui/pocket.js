@@ -9,6 +9,9 @@ import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
 import {annalsTab,fresh} from './annals.js'
 import {gemsOn,gemsWait,rulesFor} from './jewelcase.js'
+import {beyondOn,talentsWait} from './nightdoor.js'
+import {picker} from './echo.js'
+import {TRIAL_LV} from '../vigil.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
 
@@ -39,8 +42,8 @@ export function rail(v,id,labels,at,x,y,w,h,cb,gap=8){
 /** What waits for attention, looked up a couple of times a second. */
 export function reminders(v){
  const f=v.frame,p=v.profile
- if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0,gems:p&&!p.trial&&gemsOn(v)?gemsWait(p):0,help:fresh(p)}
- return {gems:v.remind.gems,help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.skill,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
+ if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0,talent:p&&!p.trial?talentsWait(v,p):0,gems:p&&!p.trial&&gemsOn(v)?gemsWait(p):0,help:fresh(p)}
+ return {gems:v.remind.gems,help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.skill+v.remind.talent,talents:v.remind.talent,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
 }
 export function badge(v,x,y,n){
  if(!n)return
@@ -71,13 +74,13 @@ export function campMenu(v){
  // Where to go.
  const open=id=>()=>v.open(id)
  const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],...(gemsOn(v)?[['jewels','gem','宝石',open('gems'),now.gems]]:[]),
-  ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],
+  ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],...beyondOn(v)&&(level(p)>=TRIAL_LV||a.scout)?[['night','bell','守夜',open('night')]]:[],
   ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
   ['help','book','手册',()=>{v.open('codex');if(now.help)v.page=7},now.help],['pref','gear','设置',open('settings')],
   net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
  const cols=5,tw=(4*198+33-44)/cols,half=407,th=152
  tiles.forEach(([id,icon,label,cb,n],i)=>{
-  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'
+  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'||id==='night'
   const on=v.action(id,label,X,Y,tw,th,cb)
   trim(g,X,Y,tw,th,on?gold:star?'#a27a49':'#4d4233',vert(g,Y,th,star?'#4a3322':'#22211f','#121317'),6,star?1.6:1.2)
   glowAt(g,star?'#d28a45':'#8f6b42',X+tw/2,Y+62,66,.2,52)
@@ -138,7 +141,7 @@ export function handbook(v){
   if(f?.objective)v.text('当前   '+f.objective.title,a,y+676,24,gold,'left',ui,600,0,w-350)
  }else if(t===3){
   const list=openDungeons(v.app.scout),which=list[v.entry]??0
-  chips('boss',list.map(i=>dungeons[i].name),Math.max(4,list.length),y+98)
+  picker(v,'boss',list.map(i=>dungeons[i].name),v.entry,a,y+98,w,66,i=>v.entry=i)
   const d=dungeons[which],iw=356,b=a+iw+30,W=w-iw-30
   v.image('map'+code(routes[d.id].at(-1)),a,y+184,iw,524,'cover',.5,.42)
   v.rect(a,y+460,iw,248,vert(g,y+460,248,'#07090d00','#07090df5'));trim(g,a,y+184,iw,524,'#766041',null,6,1.3)

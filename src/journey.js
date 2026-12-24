@@ -1095,6 +1095,7 @@ export class Journey extends Encounters {
   * floor of which dungeon, the player is on. */
  stage(p){
   const z=this.z
+  if(z.trial)return ''
   if(z.dungeon){
    const floors=routes[z.region].length
    return '副本「'+regions[z.region].name+'」  第 '+(z.index+1)+' / '+floors+' 层'

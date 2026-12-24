@@ -1,20 +1,20 @@
 /** 祝福: picked between two waves of 守夜战 and two floors of 回响之塔. They
  * last until that night or that climb is over. Pure data, shared. */
 export const BOONS={
- edge:{name:'磨刃',text:'伤害提高 8%',max:9,icon:'sk01'},
- flesh:{name:'热汤',text:'最大生命提高 10%',max:6,icon:'g05'},
- plate:{name:'披甲',text:'受到的伤害降低 6%',max:5,icon:'g02'},
- flow:{name:'急流',text:'技能冷却缩短 6%',max:4,icon:'g04'},
- eye:{name:'鹰眼',text:'暴击率提高 6%',max:5,icon:'g07'},
+ edge:{name:'磨刃',text:'伤害提高 8%',max:9,icon:'g46'},
+ flesh:{name:'热汤',text:'最大生命提高 10%',max:6,icon:'potion'},
+ plate:{name:'披甲',text:'受到的伤害降低 6%',max:5,icon:'g45'},
+ flow:{name:'急流',text:'技能冷却缩短 6%',max:4,icon:'g16'},
+ eye:{name:'鹰眼',text:'暴击率提高 6%',max:5,icon:'g14'},
  maul:{name:'重锤',text:'暴击伤害提高 20%',max:5,icon:'g20'},
- sip:{name:'回春',text:'击败敌人时回复 3% 生命',max:3,icon:'g10'},
- toll:{name:'余音',text:'每 5 秒响一声，对身边敌人造成 70% 伤害',max:4,icon:'g01'},
- rime:{name:'冰心',text:'技能命中的敌人减速，自己对减速的敌人伤害提高 8%',max:2,icon:'g11'},
+ sip:{name:'回春',text:'击败敌人时回复 3% 生命',max:3,icon:'seed'},
+ toll:{name:'余音',text:'每 5 秒响一声，对身边敌人造成 70% 伤害',max:4,icon:'g13'},
+ rime:{name:'冰心',text:'技能命中的敌人减速，自己对减速的敌人伤害提高 8%',max:2,icon:'g55'},
  ward:{name:'护钟',text:'每一波、每一层开始时，获得 20% 生命的护盾',max:3,icon:'g06'},
- hunt:{name:'猎首',text:'对精英和首领伤害提高 14%',max:4,icon:'g08'},
- twin:{name:'连鸣',text:'普通攻击有 20% 几率再打出 60% 伤害',max:4,icon:'g05'},
- wind:{name:'轻风',text:'移速提高 8%，翻滚恢复加快 15%',max:3,icon:'g09'},
- again:{name:'不息',text:'倒下后原地站起来一次',max:2,icon:'g13'}
+ hunt:{name:'猎首',text:'对精英和首领伤害提高 14%',max:4,icon:'g48'},
+ twin:{name:'连鸣',text:'普通攻击有 20% 几率再打出 60% 伤害',max:4,icon:'g28'},
+ wind:{name:'轻风',text:'移速提高 8%，翻滚恢复加快 15%',max:3,icon:'g10'},
+ again:{name:'不息',text:'倒下后原地站起来一次',max:2,icon:'g49'}
 }
 export const boonKeys=Object.keys(BOONS)
 /** Three to choose from; one that is full is not offered again. */

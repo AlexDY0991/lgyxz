@@ -1,0 +1,174 @@
+/** Pages of level 31 and up: talents, 守夜战 and 回响之塔 with what they draw
+ * over the world, and the twenty-four small bells. A part of its own. */
+import {PATHS,TALENTS,TALENT_LV,TALENT_MAX,talentBar,talentLeft,talentPoints,talentReset,talentUsed} from '../talents.js'
+import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../vigil.js'
+import {BOONS} from '../boons.js'
+import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
+import {level} from '../loot.js'
+import {zones} from '../world.js'
+import {clamp,dst} from '../core.js'
+import {dot,line,lozenge,glowAt,shade} from '../ink.js'
+import {trim,vert,horiz,score,mark,coin,ivory,antique,gold,jade,danger,pale,dim,serif,ui,number} from './base.js'
+
+// ---- 天赋 ------------------------------------------------------------------
+export function talentPage(v){
+ const {x,y}=v.shell('天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),list=p.talent,left=Math.max(0,talentLeft(lv,list)),a=x+34,cw=268
+ v.talentAt??=0
+ v.text('可用天赋点  '+left+'   ·   已点 '+talentUsed(list)+' / '+talentPoints(lv),x+190,y+41,24,left?gold:dim,'left',ui,600)
+ PATHS.forEach((path,i)=>{
+  const X=a+i*(cw+14)
+  v.rect(X,y+96,cw,54,horiz(g,X,cw,shade(path.c,.05),shade(path.c,.32),shade(path.c,.05)))
+  v.text(path.name,X+20,y+124,29,path.c,'left',serif,600,2)
+  v.text(path.line,X+cw-16,y+124,21,pale,'right')
+  path.list.forEach((t,j)=>{
+   const k=i*5+j,Y=y+164+j*108,n=list[k],open=!j||list[k-1]>0,sel=v.talentAt===k
+   if(j)line(g,[X+48,Y-14,X+48,Y],open?path.c:'#4b4132',3)
+   const on=v.action('talent'+k,t.name,X,Y,cw,94,()=>{v.talentAt=k})
+   trim(g,X,Y,cw,94,sel||on?gold:n?path.c:'#4d4233',vert(g,Y,94,n?shade(path.c,.24):'#1c1d20','#111317'),6,sel?2.4:1.3)
+   g.save();if(!open)g.globalAlpha*=.45
+   lozenge(g,X+48,Y+47,25,n?path.c:'#6a5a42',n?shade(path.c,.38):'#15161a')
+   v.center(n===TALENT_MAX?'满':String(n),X+48,Y+48,24,n?'#fff3dc':dim,0,number,700)
+   v.text(t.name,X+88,Y+33,26,n?ivory:open?antique:dim,'left',serif,600)
+   for(let q=0;q<TALENT_MAX;q++)trim(g,X+90+q*46,Y+59,38,11,q<n?null:'#5a4a36',q<n?path.c:'#0b0d11',2,1)
+   g.restore()
+   if(!open)mark(g,'lock',X+cw-32,Y+47,26,dim)
+  })
+ })
+ const k=v.talentAt,t=TALENTS[k],n=list[k],b=a+3*(cw+14)+10,w=x+1240-34-b,why=talentBar(list,k,lv),c=PATHS[t.path].c
+ v.rect(b,y+96,w,480,vert(g,y+96,480,shade(c,.12),'#0a0c1000'));v.rect(b,y+96,w,3,c)
+ v.text(t.name,b+22,y+140,34,c,'left',serif,600,2);v.text(n+' / '+TALENT_MAX,b+w-20,y+141,26,ivory,'right',number,600)
+ let Y=y+196
+ v.text(n?'现在':'点上之后',b+22,Y,21,dim);Y+=34+v.para(t.text(n||1),b+22,Y+34,w-44,24,ivory,35,ui,5)
+ if(n===1){Y+=22;v.text('再点一次',b+22,Y,21,dim);v.para(t.text(2),b+22,Y+34,w-44,24,jade,35,ui,5)}
+ v.button('talentUp',n>=TALENT_MAX?'已点满':'点亮',b,y+494,w,82,()=>v.gear({op:'talent',i:k}),true,false,!why)
+ if(why&&n<TALENT_MAX)v.para(why,b+4,y+606,w-8,21,antique,28,ui,2)
+ v.button('talentReset','重置天赋',b,y+636,w,62,()=>v.ask('重置天赋','消耗 '+talentReset(lv)+' 金币，返还全部天赋点。',()=>{v.back();v.gear({op:'talentReset'})}),false,false,talentUsed(list)>0&&p.gold>=talentReset(lv))
+}
+
+// ---- Where to tonight ------------------------------------------------------
+const say={
+ [VIGIL]:['守夜战','场地中间有一口钟，怪从四面涌来，钟碎了就结束。守住 '+WAVES+' 波之后还能继续往下守。','每两波选一次祝福 · 击败敌人给钟蓄力，满了就去敲响它'],
+ [TOWER]:['回响之塔','一层一关往上爬：清场、撑住、追钟贼、精英，每 5 层一个首领。倒下就结束。','每过一层选一次祝福 · 每 5 层第一次通过有奖励，每周重新开始']
+}
+export function nightPage(v){
+ const {x,y}=v.shell('守夜人的火堆','',1240,724),g=v.g,f=v.frame,p=v.profile,a=v.app,lv=level(p),now=Date.now(),ok=lv>=TRIAL_LV
+ const crew=a.online&&f.party?f.peers.filter(m=>!m.away&&!m.bot).length:1,leader=f.party?.leader===f.id,call=f.prep&&zones[f.prep.id]?.trial?f.prep:null
+ ;[VIGIL,TOWER].forEach((id,i)=>{
+  const w=572,X=x+34+i*(w+28),[name,what,how]=say[id],most=trialMax(id),there=call?.id===id
+  trim(g,X,y+96,w,594,there?gold:'#766041','#0d1117',6,there?2.4:1.3)
+  v.image('map'+id,X+3,y+99,w-6,204,'cover',.5,.5);v.rect(X+3,y+190,w-6,113,vert(g,y+190,113,'#0a0c1100','#0a0c11f2'))
+  v.text(name,X+22,y+272,36,ivory,'left',serif,600,2);v.text('1–'+most+' 人   ·   '+TRIAL_LV+' 级',X+w-22,y+274,23,ok?gold:danger,'right')
+  let Y=y+336;Y+=v.para(what,X+22,Y,w-44,23,pale,32,ui,3)+8;v.para(how,X+22,Y,w-44,21,antique,30,ui,2)
+  score(g,X+22,y+500,w-44)
+  if(id===VIGIL){const d=vigilOf(p,now),rest=Math.max(0,FULL-d[1]);v.text(d[2]?'最好成绩   守住 '+d[2]+' 波':'还没有守过夜',X+22,y+530,23,ivory);v.text(rest?'今天还有 '+rest+' 次完整奖励':'今天的完整奖励已领完，再打奖励减少',X+22,y+566,22,rest?jade:dim,'left',ui,500,0,w-44)}
+  else{const t=towerOf(p,now);v.text(t[2]?'最好成绩   第 '+t[2]+' 层'+(t[1]?'   ·   本周 第 '+t[1]+' 层':''):'还没有爬过塔',X+22,y+530,23,ivory,'left',ui,500,0,w-44);v.text('下一份奖励在第 '+(t[3]-t[3]%5+5)+' 层',X+22,y+566,22,jade)}
+  const Q=y+604,go=c=>v.propose(c)
+  if(there){
+   const mine=call.ready.includes(f.id),host=call.host===f.id
+   v.button('ready',mine?host?'取消召集':'取消确认':'确认参加',X+18,Q,mine?210:w-36,70,()=>mine?a.send({op:'unready'}):go({op:'party',act:'ready'}),!mine,false,ok)
+   if(mine)v.button('launch',host?'立即出发 · '+call.ready.length+' 人':'等待队长 · '+call.left+' 秒',X+240,Q,w-258,70,()=>go({op:'launch'}),true,false,host&&call.ready.length>=2)
+  }else if(!ok)v.button('night'+id,TRIAL_LV+' 级开启',X+18,Q,w-36,70,()=>{},false,false,false)
+  else{
+   const team=crew>=2,half=(w-48)/2
+   v.button('night'+id,'单人进入',X+18,Q,team?half:w-36,70,()=>go({op:'travel',zone:id,training:'solo'}),!team,false,!call)
+   if(team)v.button('nightCall'+id,crew>most?'最多 '+most+' 人':leader?'召集队伍':'由队长召集',X+30+half,Q,half,70,()=>go({op:'travel',zone:id}),true,false,leader&&crew<=most&&!call)
+  }
+ })
+}
+
+// ---- Over the world --------------------------------------------------------
+const picked=(v,id)=>()=>v.app.send(id)
+export function trialHud(v,f){
+ const s=f.trial,g=v.g,w=v.W,h=v.H,mid=w/2,pad=v.app.pad
+ if(s.over)return verdict(v,f,s.over)
+ const wide=pad?380:430,top=pad?30:30,night=f.zone===VIGIL
+ glowAt(g,'#040507',mid,top+24,wide*.8,.75,90)
+ if(!f.boss){
+  const o=f.objective
+  v.text(s.n?o.title+(s.phase==='rest'?' · '+o.hint:''):zones[f.zone].name,mid,top,25,gold,'center',ui,600,0,wide+50,true)
+  if(night){
+   const X=mid-wide/2,low=s.bell<35
+   trim(g,X-3,top+20,wide+6,20,s.struck?'#ff8f6a':'#a98753','#120d0ef0',4,s.struck?2.6:1.3)
+   v.rect(X,top+23,wide*s.bell/100,14,vert(g,top+23,14,low?'#ff9a76':'#ffe0a0',low?'#a3322a':'#a9752f'))
+   v.text('钟  '+s.bell+'%',mid,top+31,17,'#fff6e3','center',number,700,0,wide,true)
+   const full=s.charge>=1
+   v.rect(X,top+46,wide,6,'#0b0c0ee0');v.rect(X,top+46,wide*s.charge,6,full?'#fff1c4':'#7fb8d8')
+   if(full)v.text('钟蓄满了 · 到钟旁敲响它',mid,top+72,21,gold,'center',ui,600,0,wide+60,true)
+  }
+ }
+ const mine=Object.entries(s.have),z=pad?40:34
+ mine.forEach(([k,n],i)=>{
+  const X=mid-mine.length*(z+6)/2+i*(z+6),Y=f.boss?132:top+(night?s.charge>=1?94:68:24)
+  v.image(BOONS[k].icon,X,Y,z,z);trim(g,X,Y,z,z,'#a98753',null,3,1.2)
+  if(n>1)v.text(n,X+z-3,Y+z-7,18,'#fff','right',number,700,0,30,true)
+ })
+ if(s.phase!=='pick')return
+ if(!s.offer){if(s.wait)v.text('等同伴选择祝福 · '+s.left+' 秒',mid,h*.36,24,ivory,'center',ui,600,0,500,true);return}
+ // Three to choose from.
+ const cw=pad?284:260,ch=pad?270:240,gap=22,X0=mid-(3*cw+2*gap)/2,Y=h*.5-ch/2+(pad?14:0)
+ v.rect(X0-40,Y-74,3*cw+2*gap+80,ch+110,'#080a0dd8');v.rect(X0-40,Y-74,3*cw+2*gap+80,2,gold)
+ v.text('选一个祝福',mid-20,Y-38,30,gold,'right',serif,600,2,420,true);v.text(s.left+' 秒后自动选',mid+14,Y-37,22,pale,'left',ui,500,0,300,true)
+ s.offer.forEach((k,i)=>{
+  const b=BOONS[k],X=X0+i*(cw+gap),have=s.have[k]||0,on=v.action('boon'+i,b.name,X,Y,cw,ch,picked(v,{op:'boon',i}))
+  trim(g,X,Y,cw,ch,on?gold:'#a27a49',vert(g,Y,ch,on?'#5a3d28':'#33261c','#121317'),7,on?2.6:1.6)
+  v.artIcon(b.icon,X+cw/2-38,Y+20,76,gold)
+  v.center(b.name,X+cw/2,Y+126,29,ivory,2,serif,600,cw-20)
+  const lines=v.lines(b.text,cw-36,22);lines.slice(0,3).forEach((t,j)=>v.text(t,X+cw/2,Y+166+j*29,22,pale,'center',ui,500,0,cw-28))
+  if(have)v.text('已有 ×'+have,X+cw-12,Y+20,19,jade,'right',ui,600)
+ })
+}
+function verdict(v,f,r){
+ v.notes=[]
+ const g=v.g,w=760,h=470,x=v.W/2-w/2,y=v.H/2-h/2,tower=f.zone===TOWER
+ v.rect(0,0,v.W,v.H,'#05060899');trim(g,x,y,w,h,'#a27a49',vert(g,y,h,'#211b18f6','#0d0f13f8'),8,1.8)
+ glowAt(g,'#e9a94e',v.W/2,y+76,300,.28,90)
+ v.center(tower?'爬到了第 '+r.n+' 层':'守住了 '+r.n+' 波',v.W/2,y+70,44,r.n?gold:pale,3,serif,700,w-60)
+ v.center([r.why,r.best&&r.n?'新纪录':'',r.full===false?'今天的完整奖励已领完':''].filter(Boolean).join('   ·   '),v.W/2,y+124,23,r.best&&r.n?jade:antique,0,ui,500,w-60)
+ const pay=[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,'#a9c9ff'],['强化石',r.forge,'#9fdcff']].filter(q=>q[1])
+ pay.forEach(([name,n,c],i)=>{const X=x+w*(i+.5)/pay.length;v.center(name,X,y+184,22,dim,0,ui,500);v.center('+'+coin(n),X,y+222,32,c,0,number,600)})
+ const items=r.items||[]
+ items.slice(0,3).forEach((t,i)=>v.center('获得  '+t.name,v.W/2,y+270+i*33,24,t.rank===4?'#f5aa58':'#c99bf1',0,ui,600,w-60))
+ if(!pay.length&&!items.length)v.center('这次没有奖励，再试一次吧',v.W/2,y+230,24,pale,0,ui,500)
+ v.button('trialLeave','离开',x+40,y+h-98,220,70,()=>v.app.send({op:'return'}))
+ v.button('trialAgain','再来一次',x+280,y+h-98,w-320,70,()=>v.app.send({op:'retry'}),true)
+}
+
+// ---- 归还小钟 ----------------------------------------------------------------
+export function bellPage(v){
+ const {x,y}=v.shell('归还小钟','',1240,724),g=v.g,p=v.profile,f=v.frame,back=bellsBack(p),held=bellsHeld(p),told=v.bellsTold
+ if(told&&v.bellAt===undefined)v.bellAt=told.bells[0]
+ const at=BELLS.find(b=>b.id===v.bellAt)||held[0]||BELLS[0],a=x+34,cw=122,ch=112
+ v.text('已归还 '+back+' / '+BELLS.length+(held.length?'   ·   身上带着 '+held.length+' 口':''),x+246,y+41,24,held.length?gold:antique,'left',ui,600)
+ BELLS.forEach((b,i)=>{
+  const X=a+i%6*(cw+8),Y=y+98+(i/6|0)*(ch+8),n=bellState(p,b),sel=b===at
+  const on=v.action('bell'+i,b.name,X,Y,cw,ch,()=>{v.bellAt=b.id})
+  trim(g,X,Y,cw,ch,sel||on?gold:n===2?'#a98753':n?jade:'#3c362c',n===2?vert(g,Y,ch,'#3d2f1e','#15130f'):'#0e1115',5,sel?2.4:1.3)
+  g.save();if(!n)g.globalAlpha*=.22;v.image('g13',X+cw/2-31,Y+8,62,62);g.restore()
+  v.center(n?b.name:'未找到',X+cw/2,Y+90,19,n===2?gold:n?ivory:'#6d6456',0,ui,500,cw-8)
+  if(n===1)dot(g,X+cw-14,Y+14,6,jade)
+ })
+ // A present for every fourth one.
+ const line0=y+98+4*(ch+8)+34,W=6*(cw+8)-8
+ v.rect(a,line0,W,8,'#191613');v.rect(a,line0,W*back/BELLS.length,8,horiz(g,a,W,'#a57a3e','#ffdf9c'))
+ PRIZES.forEach(([what],i)=>{
+  const n=(i+1)*4,X=a+W*(i+1)/6-W/12,done=back>=n
+  lozenge(g,a+W*(i+1)/6-(i===5?6:0),line0+4,9,done?gold:antique,done?'#a26b3d':'#15161a')
+  v.center(n+' 口',X,line0+36,21,done?gold:antique,0,number,600)
+  v.center(what.split('、')[0],X,line0+64,18,done?jade:dim,0,ui,500,W/6-10)
+ })
+ const b=a+W+30,w=x+1240-34-b,n=bellState(p,at)
+ v.rect(b,y+98,w,470,vert(g,y+98,470,'#33261c99','#0a0c1000'));v.rect(b,y+98,w,3,'#a98753')
+ g.save();if(!n)g.globalAlpha*=.3;v.image('g13',b+w/2-62,y+118,124,124);g.restore()
+ v.center(n?'刻着“'+at.name+'”':'还没有找到',b+w/2,y+272,27,n?gold:dim,1,serif,600,w-20)
+ if(!n)v.para('在「'+zones[at.zone].name+'」的'+at.near+'附近，靠近了才看得见。',b+20,y+322,w-40,23,pale,34,ui,4)
+ else{
+  const used=v.para(at.text,b+20,y+322,w-40,23,ivory,34,ui,5)
+  if(n===2){score(g,b+20,y+330+used,w-40);v.para(at.last,b+20,y+366+used,w-40,23,'#ffdc9a',34,ui,5)}
+ }
+ if(told){
+  v.text('这次归还 '+told.bells.length+' 口',b+20,y+500,22,jade,'left',ui,600)
+  v.para([['经验',told.xp],['金币',told.gold],['星尘',told.dust],['强化石',told.forge],['洗炼石',told.stone]].filter(q=>q[1]).map(q=>q[0]+' +'+coin(q[1])).join('  '),b+20,y+530,w-40,20,ivory,27,ui,2)
+ }
+ const near=f.points.some(q=>/^keeper/.test(q.id)&&dst(q,f.me)<60)
+ v.button('giveBack',held.length?near?'归还 '+held.length+' 口小钟':'去营地找归钟人归还':'身上没有小钟',b,y+594,w,84,()=>v.app.send({op:'bells'}),true,false,near&&held.length>0)
+}

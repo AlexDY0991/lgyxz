@@ -8,6 +8,7 @@ import {arc,dot,line,glowAt,shade} from '../ink.js'
 import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './quests.js'
+import {trialBar} from './nightdoor.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
@@ -48,6 +49,7 @@ export function mobileHUD(v,f){
   v.rect(x+1,y+1,(len-2)*clamp(q.hp/q.mhp,0,1),11,horiz(g,x,len,'#a22d31','#f07555'))
   if(q.shield)v.rect(x,y+14,len*Math.min(1,q.shield/q.mhp),4,'#8cdafa')
  }
+ if(f.trial?.over)return trialBar(v,f)
  const duel=versusBar(v,f),now=reminders(v),shut=[]
  if(duel&&f.duel.trio){
   if(f.duel.phase==='over')return
@@ -76,7 +78,7 @@ export function mobileHUD(v,f){
  if(a.settings.map)v.minimap(f,r-83,108,80)
  v.text(zones[f.zone].name,r-83,217,21,gold,'center',serif,600,1,220,true)
  if(f.boss)v.bossBar(f,f.units.find(q=>q.id===f.boss))
- else if(f.objective&&!duel){
+ else if(f.objective&&!duel&&!f.trial){
   const o=f.objective,step=(o.step||'').split('  ·  ')[0].trim(),far=o.x!==undefined&&(o.zone===undefined||o.zone===f.zone)?Math.round(dst(p,o)/U):null
   v.rect(l,121,370,72,horiz(g,l,370,'#151214e6','#151214a0','#15121410'))
   v.rect(l,121,4,72,gold)
@@ -94,7 +96,7 @@ export function mobileHUD(v,f){
   v.text(q.dead?'救援':q.name,x,y+56,17.5,on?jade:ivory,'center',ui,500,0,95,true)
   if(q.same)v.action('ally'+q.id,q.name,x-47,y-45,94,108,()=>a.ally(q.id))
  })
- if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show('party'),true)
+ if(f.prep)button('prep','集结  '+f.prep.left+' 秒',w/2-104,148,208,57,show(zones[f.prep.id]?.trial?'night':'party'),true)
  if(!duel)banner(v,f,f.boss||f.prep?214:128)
  waitingPill(v,f,w/2,f.boss?300:f.prep?214:28)
  {const from=l+400,to=r-216-(a.online?4:3)*82-46;surgePill(v,f,(from+to)/2,(f.prep?214:28)+(waits(f)?66:0),Math.min(350,to-from))}
@@ -105,6 +107,7 @@ export function mobileHUD(v,f){
   mark(g,'chat',cx,cy+1,38,gold,1.45)
  }
  // The world's own labels keep clear of these corners.
+ if(f.trial)shut.push([w/2-215,0,430,f.trial.charge>=1?140:112])
  shut.push([0,0,l+390,205],[r-600,0,900,112],[r-190,0,400,240])
  if(a.engine)a.engine.detail.shut=shut.map(q=>q.map(n=>n*v.scale))
  if(p.dead||f.locked){
@@ -112,6 +115,7 @@ export function mobileHUD(v,f){
   v.rect(0,0,w,h,'#0a08096a')
   if(p.dead)button('revive','复苏',w/2-130,h/2+50,260,74,()=>a.send({op:'use'}),true)
   else v.center('等待队友重连',w/2,h/2,32,ivory)
+  trialBar(v,f)
   return
  }
  g.save();g.translate(stick.x,stick.y)
@@ -150,5 +154,6 @@ export function mobileHUD(v,f){
   button('touch-use',label,r-463,h-306,142,64,()=>a.send({op:'use',id}),true)
  }
  if(p.hold)v.meter(w/2,h*.69,235,clamp((f.t-p.hold.start)/(p.hold.end-p.hold.start),0,1),jade,p.hold.text)
+ trialBar(v,f)
  drawCard(v,f)
 }

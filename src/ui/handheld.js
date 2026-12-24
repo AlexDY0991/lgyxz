@@ -6,7 +6,9 @@ import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
-import {echoOf,echoPick,echoLines} from './echo.js'
+import {echoOf,echoPick,echoLines,picker} from './echo.js'
+import {talentsOn,talentsWait} from './nightdoor.js'
+import {badge} from './pocket.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
 export function skillPage(v){
@@ -16,6 +18,7 @@ export function skillPage(v){
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
  v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+either(230,training?330:270),y+41,24,left?gold:dim,'left',ui,600)
+ if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
  book.map(k=>skills[k]).concat(h.passiveSkill).forEach((s,i)=>{
@@ -190,10 +193,12 @@ export function partyPage(v,captions){
   row.forEach(([id,label,run,on],i)=>v.button(id,label,l+i*192,y+641,182,73,run,id==='makeParty',false,on))
   banner(v,f,y+14)
  }
- const ids=dungeonIds,reg=group?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
+ // A call for the night modes is answered on their own page.
+ const night=group&&zones[group.id]?.trial
+ const ids=dungeonIds,reg=group&&!night?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
  const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),ok=level(p)>=need,ready=group?.ready.includes(f.id)
- const open=openDungeons(v.app.scout),each=(w+8)/open.length
- open.forEach((q,j)=>v.button('dun'+j,dungeons[q].name,r+j*each,y+102,each-8,66,()=>{v.partyAt=ids[q];v.moreLoot=false},false,i===q,!group))
+ const open=openDungeons(v.app.scout)
+ picker(v,'dun',open.map(q=>dungeons[q].name),open.indexOf(i),r,y+102,w,66,j=>{v.partyAt=ids[open[j]];v.moreLoot=false},!group)
  v.image('map'+code(routes[reg].at(-1)),r,y+184,w,222,'cover',.5,.41)
  v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
@@ -216,7 +221,8 @@ export function partyPage(v,captions){
   const most=crewMax(reg),step=(w-103)/(most-1)
   for(let n=2;n<=most;n++)v.button('teamN'+(n-2),n+' 人',r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
   v.button('drill',ok?'进入演练':label,r,y+641,w,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
- }else if(group){
+ }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
+ else if(group){
   const host=group.host===f.id
   v.text(group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)

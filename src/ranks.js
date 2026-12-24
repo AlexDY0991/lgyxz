@@ -3,7 +3,7 @@
  * default) from the saved characters and recorded clears; players read the
  * latest snapshot. Pure data, shared by server and client. */
 import {heroes,dungeons,isRaid} from './core.js'
-import {openDungeons} from './world.js'
+import {openDungeons,closed} from './world.js'
 import {level,stats,slots} from './loot.js'
 import {scoreOf} from './gear.js'
 import {TRIO_OPEN} from './arena.js'
@@ -18,6 +18,8 @@ export const BOARDS=[
  {id:'score',label:'装备评分',group:'综合',get:c=>c.score,show:r=>int(r.v)},
  ...TRIO_OPEN?[{id:'trio',label:'3v3 胜场',group:'综合',least:1,get:c=>c.trio||0,show:r=>r.v+' 胜',note:'竞技场三对三的胜场，对面三人都是真人时计入',none:'还没有胜场'}]:[],
  ...SKY_OPEN?[{id:'sky',label:'飞行挑战',group:'综合',least:1,get:c=>skyScore(c.fly),show:r=>skyLine(r.v),note:'通过的关卡多者在前，关卡数相同时比总用时。在云冠港找试飞员参加',none:'还没有成绩'}]:[],
+ ...closed.has('P4')?[]:[{id:'tower',label:'回响之塔',group:'综合',least:1,get:c=>c.tower||0,show:r=>'第 '+r.v+' 层',note:'通过的最高一层。在守夜人的火堆进入',none:'还没有人爬过塔'},
+  {id:'vigil',label:'守夜战',group:'综合',least:1,get:c=>c.vigil||0,show:r=>r.v+' 波',note:'守住的最多波数。在守夜人的火堆进入',none:'还没有人守过夜'}],
  {id:'atk',label:'攻击力',group:'属性',get:c=>c.st.atk,show:r=>int(r.v)},
  {id:'mag',label:'法术强度',group:'属性',get:c=>c.st.mag,show:r=>int(r.v)},
  {id:'hp',label:'生命',group:'属性',get:c=>c.st.hp,show:r=>int(r.v)},
@@ -37,7 +39,7 @@ export const boardOf=id=>BOARDS.find(b=>b.id===id)
 /** One ranked character from a saved profile. */
 export function entry(p){
  const st=stats(p)
- return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best},trio:p.counts?.trioWin||0,fly:p.sky}
+ return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best},trio:p.counts?.trioWin||0,fly:p.sky,tower:p.tower?.[2]||0,vigil:p.vigil?.[2]||0}
 }
 const teamKey=team=>team.map(m=>m.name).sort().join('|')
 /** Every board from the characters and the clear records.

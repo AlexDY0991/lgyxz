@@ -1,5 +1,6 @@
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './quests.js'
+import {trialBar} from './nightdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
@@ -313,7 +314,7 @@ export class HUD extends Atlas {
   if(f.prep){
    const y=h-122,c=f.prep
    const text=zones[c.id].place+'  ·  '+c.ready.length+' 人就绪   '+c.left+'s     P'
-   this.button('prep',text,w-320,y,282,32,()=>this.open('party'),true)
+   this.button('prep',text,w-320,y,282,32,()=>this.open(zones[c.id]?.trial?'night':'party'),true)
   }
  }
  hud(){
@@ -327,6 +328,7 @@ export class HUD extends Atlas {
    if(this.app.settings.map)this.minimap(f,this.W-108,111,73)
    return
   }
+  if(f.trial?.over)return trialBar(this,f)
   this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20)
   const w=this.W,h=this.H,g=this.g
   if(f.me.dead||f.locked){
@@ -337,6 +339,7 @@ export class HUD extends Atlas {
    this.text(hint,w*.5,h*.38+44,16,gold,'center',ui,500,1.1,524,true)
   }
   if(this.tab)this.roster()
+  trialBar(this,f)
  }
 }
 

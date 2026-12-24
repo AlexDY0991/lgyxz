@@ -62,7 +62,7 @@ if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CH
 // 飞行挑战 is a game of its own (sky/); only the flying field knows its address.
 const sky=await packSky((name,data)=>publish(name,data),url)
 const extras={showreel:{js:filmSpell},'ui/airfield':{js:'globalThis.CHIME_FILES.skyfield='+JSON.stringify(url('sky/field.webp'))+';'}}
-const src=path.resolve('src'),partNames=['terrain','showreel','ui/jewels','ui/colosseum','ui/rankboard','ui/airfield','guard','lang/english','practice']
+const src=path.resolve('src'),partNames=['terrain','showreel','ui/jewels','ui/colosseum','ui/rankboard','ui/beyond','ui/airfield','guard','lang/english','practice']
 const parts={},lazy={name:'lazy-parts',setup(b){
  b.onResolve({filter:/^\./},args=>{
   const name=path.parse(args.path).name

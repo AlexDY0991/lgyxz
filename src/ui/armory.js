@@ -3,6 +3,7 @@ import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
 import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
+import {ASCEND_LV,ascend,ascendTo,ascendCost} from '../gear.js'
 import {gemsOn} from './jewelcase.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
 
@@ -294,10 +295,13 @@ function storage(v,p,x,y,w,wide){
  v.button('sell',hub?'卖 '+coin(sellGold(t))+' 金':'回港可卖',b+R*.74,y+578,R*.26,62,()=>v.ask('卖给红绫',gearName(t)+' 卖 '+coin(sellGold(t))+' 金，卖掉后不能买回。',()=>{v.back();v.gear({op:'sell',uids:[t.uid]})},'卖出'),false,false,hub&&!locked)
 }
 
+const risen=(t,to)=>{const c=structuredClone(t);ascend(c,to);return c}
 function forge(v,p,x,y,w){
- const q=v.armory,g=v.g,reroll=q.mode===1,b=x+w+57,mid=x+w/2
+ const q=v.armory,g=v.g,reroll=q.mode===1,rise=q.mode===2,b=x+w+57,mid=x+w/2
  const t=p.bag.find(t=>t.uid===q.uid&&t.page===0)
- tabs(v,'forgeTab',['强化','洗炼',...gemsOn(v)?['宝石']:[]],q.mode,x,y+3,w,i=>{if(i===2)return v.open('gems');q.mode=i;v.panelAt=v.time},70)
+ const kinds=[['强化',0],['洗炼',1],...level(p)>=ASCEND_LV?[['升阶',2]]:[],...gemsOn(v)?[['宝石',3]]:[]]
+ tabs(v,'forgeTab',kinds.map(k=>k[0]),kinds.findIndex(k=>k[1]===q.mode),x,y+3,w,i=>{const m=kinds[i][1];if(m===3)return v.open('gems');q.mode=m;v.panelAt=v.time},70)
+ const to=t&&rise?ascendTo(t,level(p)):0
  if(t){
   const wear=p.equip.includes(t.uid)
   const up=p.up[t.slot],c=rarity[t.rank]
@@ -305,7 +309,7 @@ function forge(v,p,x,y,w){
   v.artIcon(gearIcon(t),mid-60,y+96,120,c,true)
   v.center(gearName(t)+(up?'  +'+up:''),mid,y+252,31,c,2)
   v.center([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+298,23,pale,0,ui)
-  const now=affixLines(t,up,keys,p.hero),grows=!reroll&&up<MAX_UP,then=grows?affixLines(t,up+1,keys,p.hero):now
+  const now=affixLines(t,up,keys,p.hero),grows=!reroll&&!rise&&up<MAX_UP,then=grows?affixLines(t,up+1,keys,p.hero):rise&&to>t.lv?affixLines(risen(t,to),up,keys,p.hero):now
   const was=[...now.fixed,...now.extra],will=[...then.fixed,...then.extra],half=(w-24)/2
   was.forEach((text,i)=>{
    const X=x+i%2*(half+24),Y=y+374+(i>>1)*44,bonus=i>=now.fixed.length,change=will[i]!==text
@@ -313,7 +317,7 @@ function forge(v,p,x,y,w){
    v.text(text,X+14,Y+20,23,bonus?jade:ivory,'left',ui,500,0,half-(change?150:24))
    if(change)v.text('→  '+will[i].match(/[+-]?[\d.]+[^\d]*$/)?.[0],X+half-12,Y+20,23,gold,'right',number,600)
   })
-  if(!reroll)for(let i=0;i<MAX_UP;i++){
+  if(!reroll&&!rise)for(let i=0;i<MAX_UP;i++){
    // Fifteen steps; the ones that can fail are redder.
    const n=(w-14*6)/MAX_UP,X=x+i*(n+6),on=i<up,hard=upCost(i+1)[3]<100
    trim(g,X,y+350,n,11,on?null:hard?'#7a4332':'#5a4a36',on?hard?'#ff9a55':'#f0c778':'#0b0d11',2,1)
@@ -325,13 +329,14 @@ function forge(v,p,x,y,w){
  v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim,'left',ui,400,0,553)
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}
  const slot=t.slot,now=p.up[slot],u=now<MAX_UP?upCost(now+1):null
- const n=REROLL_STONES[t.rank],gg=rerollGold(t),hasResources=reroll?p.stone>=n&&p.gold>=gg:!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2]
- const max=!reroll&&!u
- v.text(reroll?'重置额外词条':slotNames[slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1,350)
- v.text(reroll?'保留固定词条':u?'成功率  '+u[3]+'%':'已满级',b+552,y+223,25,jade,'right',ui,400,0,either(230,190))
+ const bill=rise&&to>t.lv?ascendCost(t,to):[0,0,0]
+ const n=REROLL_STONES[t.rank],gg=rerollGold(t),hasResources=reroll?p.stone>=n&&p.gold>=gg:rise?to>t.lv&&bill[0]<=p.gold&&bill[1]<=p.dust&&bill[2]<=p.forgeStone:!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2]
+ const max=!reroll&&!rise&&!u
+ v.text(reroll?'重置额外词条':rise?to>t.lv?t.lv+' 级  →  '+to+' 级':t.lv+' 级':slotNames[slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1,350)
+ v.text(reroll?'保留固定词条':rise?to>t.lv?'一定成功':'':u?'成功率  '+u[3]+'%':'已满级',b+552,y+223,25,jade,'right',ui,400,0,either(230,190))
  const boost=k=>Math.round(k*UP_STEP*100)+'%'
- v.text(reroll?'洗炼后立即替换原有的额外词条。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+271,22,pale,'left',ui,400,0,553)
- const costs=reroll?[['金币',gg,p.gold],['洗炼石',n,p.stone]]:!u?[]:[['金币',u[0],p.gold],['星尘',u[1],p.dust],['强化石',u[2],p.forgeStone]]
+ v.text(reroll?'洗炼后立即替换原有的额外词条。':rise?'词条的种类和好坏不变，数值提高到新等级。':'部位加成  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     换装保留',b,y+271,22,pale,'left',ui,400,0,553)
+ const costs=reroll?[['金币',gg,p.gold],['洗炼石',n,p.stone]]:rise?[['金币',bill[0],p.gold],['星尘',bill[1],p.dust],['强化石',bill[2],p.forgeStone]]:!u?[]:[['金币',u[0],p.gold],['星尘',u[1],p.dust],['强化石',u[2],p.forgeStone]]
  costs.filter(q=>q[1]).forEach(([name,need,have],i)=>{
   const Y=y+336+i*62,icon={金币:'coin',星尘:'star'}[name]
   v.rect(b,Y-27,552,54,have>=need?'#090b10aa':'#3a141080')
@@ -339,13 +344,14 @@ function forge(v,p,x,y,w){
   v.text(name,b+62,Y,24,antique)
   v.text(coin(have)+'  /  '+coin(need),b+536,Y,23,have>=need?ivory:danger,'right',number,600)
  })
- const label=reroll?'洗炼':max?'已满级':'强化'
- const hint=reroll?(t.lock?'请先解锁装备':'洗炼结果无法撤销'):u?.[2]?'失败消耗金币与材料，强化等级不变。':''
+ const label=reroll?'洗炼':rise?'升阶':max?'已满级':'强化'
+ const hint=rise?to>t.lv?'':t.rank<3?'史诗、传说和套装才能升阶。':'已经是现在能升到的最高等级。':reroll?(t.lock?'请先解锁装备':'洗炼结果无法撤销'):u?.[2]?'失败消耗金币与材料，强化等级不变。':''
  v.text(hint,b,y+518,21,antique)
- v.button(reroll?'reroll':'upgrade',label,b,y+542,552,79,()=>{
+ v.button(reroll?'reroll':rise?'ascend':'upgrade',label,b,y+542,552,79,()=>{
   if(reroll){
    v.ask('确认洗炼','消耗 '+n+' 颗洗炼石与 '+gg+' 金币，重新生成「'+gearName(t)+'」的额外词条。',()=>{v.back();v.gear({op:'reroll',uid:t.uid})},'洗炼')
-  }else v.gear({op:'upgrade',i:slot,target:now+1})
+  }else if(rise)v.gear({op:'ascend',uid:t.uid,to})
+  else v.gear({op:'upgrade',i:slot,target:now+1})
  },true,false,hasResources&&!(reroll&&t.lock))
 }
 

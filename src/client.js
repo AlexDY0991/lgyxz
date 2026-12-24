@@ -192,7 +192,8 @@ export class Client extends Wire {
    else if(m.kind==='victory'){
     this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
    }
-   else if(m.kind==='open')this.service(m)
+   else if(m.kind==='open'){u.bellsTold=null;this.service(m)}
+   else if(m.kind==='bells'){u.bellsTold=m.result;u.bellAt=undefined;if(u.panel!=='bells')u.open('bells');this.cue('victory')}
    else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet');else if(this.pad)openArmory(u,0)}
    else if(m.kind==='duel'){u.duelEnd={...m,at:u.time};if(u.panel)u.close();this.cue(m.win?'victory':'shatter')}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}

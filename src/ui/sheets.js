@@ -1,7 +1,9 @@
 import {span,either,english} from '../tongue.js'
 import {skillPage} from './handheld.js'
 import {drawArmory} from './armory.js'
+import {ASCEND_LV,ascendTo,ascendCost} from '../gear.js'
 import {gemsOn} from './jewelcase.js'
+import {talentsOn,talentsWait} from './nightdoor.js'
 import {tradePage} from './deal.js'
 import {HUD} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
@@ -327,9 +329,15 @@ export class Sheets extends HUD {
     this.text(name+' '+need,cx+[0,128,240][j],y+451,14,have<need?danger:ivory,'left',ui,500,0,100)
    }
   }else this.text('强化等级随部位保留',cx,y+451,14,antique)
-  this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>this.gear({op:'upgrade',i:slot,target:now+1}),true,false,!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2],
+  const rises=level(p)>=ASCEND_LV
+  if(rises){
+   const to=ascendTo(t,level(p)),up=to>t.lv,bill=up?ascendCost(t,to):[0,0,0]
+   this.button('ascend','升阶',cx+262,y+473,78,40,()=>this.gear({op:'ascend',uid:t.uid,to}),false,false,up&&p.gold>=bill[0]&&p.dust>=bill[1]&&p.forgeStone>=bill[2],
+    {title:up?'升阶到 '+to+' 级':'升阶',detail:t.rank<3?'史诗、传说和套装才能升阶。':up?'词条的种类和好坏不变，数值提高到新等级。一定成功。':'已经是现在能升到的最高等级。',note:up?'金币 '+bill[0]+'    星尘 '+bill[1]+'    强化石 '+bill[2]:''})
+  }
+  this.button('upgrade',u?'强化':'已满级',cx,y+473,rises?84:162,40,()=>this.gear({op:'upgrade',i:slot,target:now+1}),true,false,!!u&&p.gold>=u[0]&&p.dust>=u[1]&&p.forgeStone>=u[2],
    {title:'部位强化',detail:'每级提升 5% 数值属性，换装保留强化等级。\n'+auraLine(p),note:'强化上限 +'+MAX_UP})
-  this.button('reroll','洗炼  '+n+' 石 · '+gg+' 金',cx+172,y+473,168,40,()=>this.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=n&&p.gold>=gg,
+  this.button('reroll','洗炼  '+n+' 石 · '+gg+' 金',cx+(rises?92:172),y+473,rises?162:168,40,()=>this.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=n&&p.gold>=gg,
    {title:'洗炼',detail:'重置额外词条及其数量，保留固定词条。',note:'洗炼石 '+p.stone+' / '+n+'    金币 '+gg})
   this.text(u?.[2]?'强化失败消耗材料与金币，等级不变。':'更换装备保留部位强化等级。',cx,y+532,13.2,dim)
   const reason=wear?'':wearError(p.hero,level(p),t)
@@ -464,6 +472,7 @@ export class Sheets extends HUD {
   const a=x+37,b=x+715,rw=393
   this.divider(b-26,y+101,567)
   const left=pointsLeft(p),st=stats(p)
+  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','天赋'+(n?'  ·  可点 '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
   this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'技能点 剩余 '+left+'   ·   每级伤害 +'+Math.round(SKILL_STEP*100)+'%  冷却 −'+Math.round(SKILL_CD*100)+'%')
   const entries=book.map(k=>skills[k]).concat([h.passiveSkill])
   for(let [j,s] of entries.entries()){
