@@ -65,6 +65,8 @@ export class Client extends Wire {
   startup(100)
   $('loading').hidden=true
   this.startLoop()
+  // Somebody with an account is about to play: fetch the 3D view meanwhile.
+  if(this.net&&this.who)setTimeout(()=>theatre().catch(()=>{}),900)
   if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
   if(this.vault.unreadable.length)this.ui.notice('浏览器存档不可用，请用导入与导出功能保留进度。')
   $('stage').addEventListener('webglcontextlost',e=>{
@@ -201,15 +203,12 @@ export class Client extends Wire {
   }
   progress(10)
   try{
-   if(!this.engine){
-    const {Theatre}=await theatre()
-    if(key!==this.revision)return
-    this.engine=new Theatre($('stage'),$('weather'))
-    this.resize()
-   }
+   await this.stage();if(key!==this.revision)return
    this.engine.targetWidth=this.settings.zoom;this.demoWidth()
    progress(30)
    await this.engine.setZone(this.wantedZone,f.me,fraction=>progress(30+fraction*65))
+   if(key!==this.revision)return
+   await this.engine.settle(this.frame,this.frame.me,()=>key===this.revision)
    if(key!==this.revision)return
    progress(100)
    this.ui.draw(this.clock)
@@ -225,6 +224,21 @@ export class Client extends Wire {
    this.home()
    this.error('无法载入场景。请在启用硬件加速的新版浏览器中打开，确认支持 WebGL 2 并检查游戏资源。')
   }
+ }
+ async stage(){
+  if(this.engine)return
+  const {Theatre}=await theatre()
+  if(!this.engine){this.engine=new Theatre($('stage'),$('weather'));this.resize()}
+ }
+ /** Whoever is picked on the character list gets their map and body ready in
+  * the background, half a second after the finger rests. */
+ prime(now){
+  const u=this.ui,row=u.screen==='roster'&&!this.watching&&u.rosterList?.[u.pickRow],key=row?row.hero+'.'+row.zone:''
+  if(key!==this.primed){this.primed=key;this.primeAt=now+450;return}
+  if(!key||now<this.primeAt)return
+  this.primeAt=1/0
+  const z=zones[row.zone],on=()=>this.primed===key&&!this.frame
+  if(z)this.stage().then(()=>on()&&this.engine.rehearse(z,row.hero,on)).catch(e=>console.warn('prime',e))
  }
  simulate(dt){
   const u=this.ui
@@ -296,7 +310,7 @@ export class Client extends Wire {
    this.lastTick=now;this.clock+=dt
    try{
     if(u.inGame){this.playTime+=dt;this.input()}
-    this.simulate(dt)
+    this.simulate(dt);this.prime(now)
     if(this.winAt&&now>=this.winAt&&this.frame?.rewards){
      this.winAt=0;u.close();u.open('victory')
     }

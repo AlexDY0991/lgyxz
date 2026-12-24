@@ -41,6 +41,8 @@ async function loadGround(name,report){
  try{return await texLoader.loadAsync(src)}
  finally{URL.revokeObjectURL(src)}
 }
+/** Lets the screen move before the next piece of work. */
+const breath=(ms=0)=>new Promise(r=>setTimeout(r,ms))
 const paint=`
 varying vec2 screen;
 uniform sampler2D image;
@@ -216,7 +218,7 @@ export class Theatre{
   this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
   this.ready=Promise.all(tags.map(loadT)).then(arr=>setFabric(arr))
   this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.shakeAt=0;this.push={x:0,y:0};this.strained=false
-  this.tiles=new Map();this.loading=0
+  this.tiles=new Map();this.loading=0;this.drawn=new WeakSet()
  }
  resize(W,H,dpr=1,q='high'){
   this.W=W;this.H=H;this.quality=q
@@ -225,12 +227,24 @@ export class Theatre{
   this.detail.resize(W,H,ratio)
   const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
- async setZone(z,focus,report){
+ async setZone(z,focus,report,quiet){
+  // Set ready behind the character list (rehearse): wait for the rest of it,
+  // then only step to where the hero stands.
+  const early=this.early
+  if(early?.z===z&&report){
+   this.early=null;early.report=report;report(early.got)
+   if(await early.done.then(()=>this.zone===z,()=>false)){
+    // Their pictures are normally here already; never wait long for them.
+    const folk=prepareTownsfolk(z,focus)
+    if(folk)await Promise.race([folk,new Promise(done=>setTimeout(done,150))])
+    this.look(focus);report(1);return
+   }
+  }else if(report)this.early=null
   const code0=++this.revision||1;this.revision=code0
   const art=code(z.art||z.id),[w,h]=sizeOf(z),big=w>MW||h>MH
   let base=0,map=0
-  const update=()=>report?.(base+map)
-  const ground=loadGround(big?'map'+art:'land'+art,report&&((fraction)=>{map=.65*fraction;update()}))
+  const tell=report||quiet,update=()=>tell?.(base+map)
+  const ground=loadGround(big?'map'+art:'land'+art,tell&&((fraction)=>{map=.65*fraction;update()}))
    .then(tex=>{map=.75;update();return tex})
   // Without its snow the harbour simply opens in everyday clothes.
   const flakes=wintry(z.id)?loadT('snow08').catch(()=>null):null
@@ -240,7 +254,7 @@ export class Theatre{
   const [tex]=await Promise.all([ground,this.ready.then(()=>{base=.2;update()})])
   if(folk&&code0===this.revision)await Promise.race([folk,new Promise(done=>setTimeout(done,150))])
   if(own)await Promise.race([own,new Promise(done=>setTimeout(done,2500))])
-  const snow=await flakes
+  const snow=await flakes;await breath()
   if(code0!==this.revision){tex.dispose();snow?.dispose();return}
   tex.flipY=false;tex.colorSpace=T.NoColorSpace;tex.anisotropy=4;tex.needsUpdate=true
   this.dropTiles()
@@ -249,11 +263,8 @@ export class Theatre{
   u.image.value=big?null:tex;u.overview.value=big?tex:null
   u.tiles.value.set(0,0,MW/w,MH/h);u.have.value.set(big?0:1,0,0,0);u.size.value.set(w,h)
   u.dynamics.value=dynamicTexture(z)
-  this.back.visible=true;this.zone=z;this.big=big;this.cx=focus.x;this.cy=focus.y-13;this.width=this.targetWidth;this.u.dim.value=z.dim||.99
-  if(big){
-   // Show the overview at once and fetch the tile underfoot first.
-   this.want(Math.floor(focus.x/MW),Math.floor(focus.y/MH),0)
-  }
+  this.back.visible=true;this.zone=z;this.big=big;this.u.dim.value=z.dim||.99
+  this.look(focus)
   this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=z.mood==='fire'?1:0
   const [key,sky,earth,intensity]=clearColors[z.mood||'sun']
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth);this.rim.color.setHex(z.mood==='fire'?0xff7840:0xc7dafe)
@@ -262,6 +273,85 @@ export class Theatre{
   addLight(z,this.fires,null,this.u.light.value)
   this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0;this.push.x=this.push.y=0;this.kicks.clear()
   report?.(1)
+ }
+ look(focus){
+  this.cx=focus.x;this.cy=focus.y-13;this.width=this.targetWidth
+  // Show the overview at once and fetch the tile underfoot first.
+  if(this.big)this.want(Math.floor(focus.x/MW),Math.floor(focus.y/MH),0)
+ }
+ /** While the player still looks at the character list: the map this hero
+  * stands on, their body and the shaders, so that 进入 has little left to do. */
+ async rehearse(z,hero,on){
+  const [x,y]=z.spawn,at={x,y,model:hero}
+  if(this.zone!==z){
+   const early=this.early={z,got:0}
+   early.done=this.setZone(z,at,null,f=>{early.got=f;early.report?.(f)})
+   await early.done
+  }else this.early={z,got:1,done:Promise.resolve()}
+  if(!on()||this.zone!==z)return
+  await askBody(hero);await breath()
+  if(!on()||this.zone!==z)return
+  if(this.understudy?.type!==hero||!current(this.understudy)){this.understudy?.dispose();this.understudy?.group.removeFromParent();this.understudy=this.cast({model:hero})}
+  this.understudy.group.position.set(x/U,.005,y/(U*S));await breath()
+  await this.settle({units:[],points:[]},at,on,true)
+  if(on())this.staged=z.id+'.'+hero
+ }
+ /** Everything the first frame would otherwise build in one go, in small
+  * pieces with the screen alive in between: bodies, shaders (the driver
+  * compiles them in the background) and pictures. The first draw after this
+  * finds it all ready. */
+ async settle(frame,focus,on=()=>true,early=false){
+  let mark=performance.now()
+  const rest=async()=>{
+   if(performance.now()-mark>9)await breath()
+   mark=performance.now();return on()
+  }
+  this.pan(focus.x,focus.y,0,0,0,true)
+  const near=frame.units.filter(e=>!e.gone&&this.sees(e))
+  // Friends whose bodies are on this phone already are dressed once, not twice.
+  await Promise.race([Promise.all(near.map(e=>askBody(e.model))),breath(400)]);if(!on())return
+  for(const e of near)if(!this.actors.has(e.id)){this.actors.set(e.id,this.cast(e));if(!await rest())return}
+  this.fixtures.paint(frame,this.clock);if(!await rest())return
+  const wait=this.gpu.compile(this.scene,this.cam),till=performance.now()+6000
+  const busy=()=>{for(const m of wait)if(this.gpu.properties.get(m).currentProgram?.isReady()===false)return true}
+  do{await breath(12);if(!on())return}while(busy()&&performance.now()<till)
+  const seen=new Set()
+  const load=async t=>{if(!t?.isTexture||t.isRenderTargetTexture||!t.image||seen.has(t))return true;seen.add(t);this.gpu.initTexture(t);return rest()}
+  for(const {value} of Object.values(this.u))if(!await load(value))return
+  for(const m of wait){
+   for(const v of Object.values(m))if(!await load(v))return
+   for(const v of Object.values(this.gpu.properties.get(m).uniforms||{}))if(!await load(v?.value))return
+  }
+  if(!early)return
+  // With time to spare: thumbnails nobody sees, one kind of thing at a time,
+  // because a graphics chip finishes a shader when it first draws with it.
+  const kinds=new Map(),all=this.scene.children.filter(c=>c.visible&&!c.isLight)
+  for(const c of all)c.traverse(o=>{
+   for(const m of [o.material||[]].flat()){const p=this.gpu.properties.get(m).currentProgram;if(p&&!this.drawn.has(p)){this.drawn.add(p);kinds.set(c,1)}}
+  })
+  if(!kinds.size)return
+  const shade=this.gpu.shadowMap,full=this.gpu.getViewport(new T.Vector4())
+  const thumb=only=>{
+   for(const c of all)c.visible=!only||c===only
+   shade.autoUpdate=!only;this.gpu.setViewport(0,0,16,16)
+   try{this.gpu.render(this.scene,this.cam)}finally{shade.autoUpdate=true;this.gpu.setViewport(full);for(const c of all)c.visible=true}
+  }
+  for(const c of kinds.keys()){await breath();if(!on()||!c.parent)return;thumb(c)}
+  // Shadows have shaders of their own.
+  await breath();if(on())thumb()
+ }
+ sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
+ /** Puts a body on the stage, or takes the one that has been waiting. */
+ cast(e){
+  let a=this.understudy
+  if(a?.type===e.model&&current(a)){this.understudy=null;return a}
+  askBody(e.model)
+  a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model);a.type=e.model;a.group=new T.Group()
+  a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
+  const extent=a.size*1.28
+  a.contact.scale.set(extent,extent*1.01,1)
+  a.contact.position.y=.022;a.group.add(a.contact,a.space);this.scene.add(a.group)
+  return a
  }
  /** Winter clothes for the harbour (season.js), or none. */
  dress(snow){
@@ -399,16 +489,11 @@ export class Theatre{
    let a=this.actors.get(e.id)
    if(e.gone)continue
    living.add(e.id)
-   let visible=e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120
-   if(!visible){if(a)a.group.visible=false;continue}
-   if(!a||a.type!==e.model||!current(a)){
-    askBody(e.model)
-    if(a){a.dispose();a.group.removeFromParent()}
-    a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model);a.type=e.model;a.group=new T.Group()
-    a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
-    const extent=a.size*1.28
-    a.contact.scale.set(extent,extent*1.01,1)
-    a.contact.position.y=.022;a.group.add(a.contact,a.space);this.scene.add(a.group);this.actors.set(e.id,a)
+   if(!this.sees(e)){if(a)a.group.visible=false;continue}
+   // Bodies that have just arrived go on one at a time, never all in one frame.
+   if(!a||a.type!==e.model||!current(a)&&this.clock>=(this.dressAt||0)){
+    if(a){this.dressAt=this.clock+.15;a.dispose();a.group.removeFromParent()}
+    a=this.cast(e);this.actors.set(e.id,a)
    }
    a.group.visible=true
    a.group.position.set(e.x/U,.005,e.y/(U*S))

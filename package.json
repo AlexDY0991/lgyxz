@@ -27,12 +27,13 @@
     "ios:kit": "node build.mjs && python3 ios/kit.py",
     "test:handheld": "node qa/handheld.mjs",
     "test:people": "node qa/people.mjs",
-    "test:panels":"node qa/panels.mjs && node qa/pages.mjs",
+    "test:panels": "node qa/panels.mjs && node qa/pages.mjs",
     "test:arena": "node qa/arena.mjs",
     "test:trio": "node qa/trio.mjs && node qa/trio-phone.mjs",
     "test:sky": "node qa/sky.mjs && node qa/sky-phone.mjs",
     "balance:trio": "node qa/trio-balance.mjs",
     "test:wards": "node qa/wards.mjs && node qa/wards-phone.mjs && node qa/wards-phone.mjs --small",
+    "test:entry": "node qa/entry.mjs",
     "test:knock": "node qa/knock.mjs",
     "test:bodies": "node qa/bodies.mjs"
   },
@@ -42,6 +43,7 @@
     "ws": "^8.23.3"
   },
   "devDependencies": {
+    "acorn": "^8.19.2",
     "playwright": "^1.62.1",
     "sharp": "^0.35.6"
   },

@@ -93,11 +93,12 @@ export function joints(r,k){
 function smooth(geometry,idx,wt,nb){
  const n=geometry.attributes.position.count,ix=geometry.index?.array
  if(!ix)return
- // Vertices split at UV seams share a position: treat them as one.
- const key=new Map(),rep=new Int32Array(n),pos=geometry.attributes.position
- for(let i=0;i<n;i++){const h=Math.round(pos.getX(i)*2e3)+','+Math.round(pos.getY(i)*2e3)+','+Math.round(pos.getZ(i)*2e3);if(!key.has(h))key.set(h,i);rep[i]=key.get(h)}
- const adj=Array.from({length:n},()=>new Set())
- for(let t=0;t<ix.length;t+=3)for(const [a,b] of [[0,1],[1,2],[2,0]]){const u=rep[ix[t+a]],w=rep[ix[t+b]];if(u!==w){adj[u].add(w);adj[w].add(u)}}
+ // Vertices split at UV seams share a position: treat them as one. Plain
+ // numbers and short lists: this runs while friends walk into view.
+ const key=new Map(),rep=new Int32Array(n),pos=geometry.attributes.position,at=v=>Math.round(v*2e3)+8192
+ for(let i=0;i<n;i++){const h=(at(pos.getX(i))*16384+at(pos.getY(i)))*16384+at(pos.getZ(i)),r=key.get(h)??i;if(r===i)key.set(h,i);rep[i]=r}
+ const adj=Array.from({length:n},()=>[]),join=(u,w)=>{if(!adj[u].includes(w))adj[u].push(w)}
+ for(let t=0;t<ix.length;t+=3)for(let e=0;e<3;e++){const u=rep[ix[t+e]],w=rep[ix[t+(e+1)%3]];if(u!==w){join(u,w);join(w,u)}}
  let W=new Float32Array(n*nb)
  for(let i=0;i<n;i++)for(let j=0;j<4;j++)if(wt[i*4+j])W[rep[i]*nb+idx[i*4+j]]+=wt[i*4+j]
  for(let i=0;i<n;i++)if(rep[i]===i){let s=0;for(let b=0;b<nb;b++)s+=W[i*nb+b];if(s>0)for(let b=0;b<nb;b++)W[i*nb+b]/=s}
@@ -105,10 +106,10 @@ function smooth(geometry,idx,wt,nb){
   const N=new Float32Array(W.length)
   for(let i=0;i<n;i++){
    if(rep[i]!==i)continue
-   const m=adj[i].size
-   for(let b=0;b<nb;b++)N[i*nb+b]=W[i*nb+b]*.5
-   if(!m){for(let b=0;b<nb;b++)N[i*nb+b]=W[i*nb+b];continue}
-   for(const u of adj[i])for(let b=0;b<nb;b++)N[i*nb+b]+=W[u*nb+b]*.5/m
+   const list=adj[i],m=list.length,o=i*nb
+   if(!m){for(let b=0;b<nb;b++)N[o+b]=W[o+b];continue}
+   for(let b=0;b<nb;b++)N[o+b]=W[o+b]*.5
+   for(let j=0;j<m;j++){const q=list[j]*nb;for(let b=0;b<nb;b++)N[o+b]+=W[q+b]*.5/m}
   }
   W=N
  }
