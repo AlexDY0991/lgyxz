@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {parse} from 'acorn'
 import {fileURLToPath} from 'node:url'
+import {touchHint} from '../src/touch.js'
 
 const root=fileURLToPath(new URL('..',import.meta.url)),HAN=/\p{Script=Han}/u
 export const FILE='src/lang/en.txt'
@@ -40,8 +41,10 @@ export function collect(){
  const js=[]
  const walk=d=>{for(const e of fs.readdirSync(path.join(root,d),{withFileTypes:true})){const p=d+'/'+e.name;if(e.isDirectory())walk(p);else if(p.endsWith('.js')&&!silent.test(p))js.push(p)}}
  walk('src')
- for(const f of [...js.sort(),'server.mjs']){
-  const tree=parse(read(f),{ecmaVersion:'latest',sourceType:'module',allowHashBang:true})
+ // The flying game is a page of its own. The neon signs of its city stay as they are.
+ const sky=['levels','main'].map(n=>'sky/game/js/'+n+'.js')
+ for(const f of [...js.sort(),'server.mjs','sky/pad.js',...sky]){
+  const tree=parse(read(f),{ecmaVersion:'latest',sourceType:f.startsWith('sky')?'script':'module',allowHashBang:true})
   const wordy=n=>n.type==='BinaryExpression'&&n.operator==='+'?wordy(n.left)||wordy(n.right):n.type==='TemplateLiteral'||n.type==='Literal'&&typeof n.value==='string'
   // One sentence, however many pieces it is glued together from.
   const glue=(n,later)=>{
@@ -80,6 +83,9 @@ export function collect(){
  go(JSON.parse(read(from)))
  for(from of fs.readdirSync(path.join(root,'src/maps')).filter(f=>f.endsWith('.json')).sort().map(f=>'src/maps/'+f))go(JSON.parse(read(from)))
  add(read('index.html').replace(/^[\s\S]*<body>/,'').replace(/<!--[\s\S]*?-->/g,''),'index.html')
+ for(const f of ['sky/game/page.html','sky/pad.html'])add(read(f).replace(/^[\s\S]*<body[^>]*>/,'').replace(/<!--[\s\S]*?-->/g,''),f)
+ // On a phone a key is a button: the same hints, reworded.
+ for(const [s,f] of [...found])if(touchHint(s)!==s&&!found.has(touchHint(s)))found.set(touchHint(s),f)
  return found
 }
 /** en.txt: 中文 <tab> English, one to a line; lines that start with # are headings. */
@@ -101,8 +107,8 @@ export function write(have,found=collect()){
  if(spare.length)s+='\n# 只在运行时拼出来的话\n'+spare.map(k=>k+'\t'+have.get(k)).join('\n')+'\n'
  fs.mkdirSync(path.dirname(path.join(root,FILE)),{recursive:true});fs.writeFileSync(path.join(root,FILE),s)
 }
-/** Written on the buttons that change the language, in the language itself. */
-const same=new Set(['中文'])
+/** The button that changes the language is in that language; the others only try out a font. */
+export const same=new Set(['中文','A0海','飞'])
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const found=collect(),have=table(),all=process.argv.includes('--all')
  if(process.argv.includes('--tidy')){

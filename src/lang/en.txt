@@ -40,7 +40,7 @@
 引水桥上的铭文	Inscription on the Aqueduct
 这里有七个人的名字。那第八个，被谁一点点凿掉了？	Seven names are written here. Who chiseled the eighth away, bit by bit?
 有人不想让大家记得第八位守钟人。	Someone does not want the Eighth Keeper to be remembered.
-在逆潮钟庭的引水桥上，读一读凿掉的铭文。	Read the chiseled inscription on the aqueduct in the Countertide Belfry.
+在逆潮钟庭的引水桥上，读一读凿掉的铭文。	Read the chiseled inscription on the aqueduct in the Tide Belfry.
 藏起来的清晨	The Hidden Morning
 石翁	Old Shi
 古龙不是在吃清晨，是在藏。你们想想，它在躲谁？	The dragon is not eating the morning. It is hiding it. So ask yourselves: hiding it from whom?
@@ -283,6 +283,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 背包已满，已放入待取区	Bag full. Moved to the pickup tray
 按 B 换上	Press B to equip
 拾取 {} {}{}	Picked up {} {}{}
+在行装中换上	Put it on in your Bag
 
 # src/duel.js
 现在不能应战	You cannot accept a duel now
@@ -492,6 +493,12 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 让开地上的长线，也可以把怪引过去	Step off the long line, or lure monsters onto it
 到鸣钟边按 F，赶在落星前击碎护壳	Press F at the great bell and break the shell before the stars fall
 群星拍岸	Starbreak Shore
+打断馆长，或到发亮的书页互动 封印	Interrupt the Curator, or tap Use at the glowing page to seal it
+到近镜互动 关镜，站在它的阴影内	Tap Use at the nearer mirror to shut it and stand in its shadow
+清理灯鳐，或接近失声的钟互动	Clear the Lantern Rays, or tap Use at the silent bell
+靠近救援	Go close and tap Use to revive
+去燃烧的日坛互动，消耗光种保住它	Tap Use at the burning altar and spend a light seed to save it
+到鸣钟边互动，赶在落星前击碎护壳	Tap Use at the ringing bell and break the shell before the star falls
 
 # src/film.js
 第	No.
@@ -623,6 +630,10 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 交易超时，已取消	The trade timed out
 这张地图出了问题，已送你回云冠港	This map had a problem. You were sent back to Cloudcrown Harbor
 再按一次放箭	Press again to release
+在队伍中邀请好友	Invite friends on the Party page
+在队伍中查看	See the Party page
+在队伍中创建队伍	Create a party on the Party page
+在队伍中确认	Confirm on the Party page
 
 # src/gear.js
 武器	Weapon
@@ -643,7 +654,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 致命伤害	Crit Damage
 生命	Health
 护甲	Armor
-魔抗	Magic Resist
+魔抗	Resist
 急速	Haste
 移速	Move Speed
 治疗加成	Healing
@@ -1418,6 +1429,45 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 刷怪、开遗箱，或按 M 去别处	Fight, open lost chests, or press M to travel
 召来负钟巨鲸	Call the Bellbearer Whale
 到海崖中央的大钟旁按 F	Press F by the great bell at the center of the cliffs
+走到演武甲胄旁试一招，或在旅图中前往钟鸣原野。	Try a skill at the training armor, or go to the Chiming Fields from the Map.
+有装备放在待取区，在行装中查看。	Some gear is on the Tray. See your Bag.
+在招式书中装配	Equip it in the Skill Book
+获得技能点，在招式书中分配	You gained skill points. Spend them in the Skill Book
+接下来刷怪升级，在旅图中看各地推荐等级	Now fight and level up. The Map shows the level for each place
+走到金色标记的路口，互动 通过	Go to the golden mark and tap Use to pass
+打开旅图，前往{}	Open the Map and go to {}
+使用道具抵挡重击	Use the item to block the heavy blow
+使用道具辨认真镜	Use the item to find the true mirror
+点击掉落物或靠近拾取	Tap the drop or walk over it
+复苏并返回入口	Revive at the entrance
+等队友救援，或 8 秒后复苏并返回本层入口	Wait for a companion, or revive at this floor's entrance after 8 seconds
+靠近目标再互动	Go closer, then tap Use
+打开旅图，选择{}	Open the Map and choose {}
+点击掉落物或靠近互动，点按任务查看结算	Tap the drop or go close and tap Use. Tap the quest to see the results
+复苏并返回入口复活	Revive at the entrance
+等队友靠近互动 救你	Wait for a companion to come and revive you
+走到灯座旁互动	Tap Use at the lamp stand
+到中央标记处互动 唤醒，准备好再开打	Tap Use at the central mark when you are ready to fight
+走到出口互动，进入下一层	Tap Use at the exit to reach the next floor
+先打倒门口的影子，再靠近互动	Defeat the shadow at the door, then go close and tap Use
+走到门口互动	Tap Use at the door
+走到左边长桌旁互动	Tap Use at the long table on the left
+互动 拉下，再在 20 秒内拉下另一根	Tap Use to pull it, then pull the other within 20 seconds
+先打倒石头前的守卫，再靠近互动	Defeat the guard at the stone, then go close and tap Use
+走到石头前互动	Tap Use at the stone
+走到发金光的镜子前互动	Tap Use at the mirror that shines gold
+使用墨水直接照亮真镜	Use the ink to light up the true mirror
+靠近树根互动	Tap Use near the roots
+先消灭镜仆，再靠近互动 校准	Defeat the Mirror Servant, then go close and tap Use to tune it
+先打倒附近的守卫，再靠近互动	Defeat the guards nearby, then go close and tap Use
+走到铃旁互动，守住它直到修好	Tap Use at the chime and guard it until it is repaired
+走到灯座旁互动，然后护送它	Tap Use at the lamp stand, then escort it
+打倒附近的怪，再靠近互动 启动	Defeat the monsters nearby, then go close and tap Use to start it
+到演武场互动 完成交付	Tap Use at the Training Grounds to deliver it
+在旅图中选地图，在队伍中召集同伴	Pick a place on the Map and gather companions on the Party page
+可以刷怪、重复守铃、找遗箱，或在旅图中去别处	Fight, guard the chimes again, look for chests, or travel from the Map
+刷怪、开遗箱，或在旅图中去别处	Fight, open chests, or travel from the Map
+到海崖中央的大钟旁互动	Tap Use at the great bell in the middle of the cliffs
 
 # src/loot.js
 赤露散	Red Dew Powder
@@ -1537,7 +1587,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 掉落 {}{}	Dropped {}{}
 洗炼石 ×{}{}	Reforge Stone ×{}{}
 保底套装	guaranteed set piece
-套装	set piece
+套装	Set piece
 强化石 ×{}	Upgrade Stone ×{}
 
 # src/manners.js
@@ -1700,8 +1750,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 
 # src/sky.js
 落日海岸	Sunset Coast
-红杉谷	Redwood Valley
-红岩峡谷	Red Rock Canyon
+红杉谷	Redwoods
+红岩峡谷	Red Canyon
 海湾大桥	Bay Bridge
 霓虹雨夜	Neon Rain
 雪岭之巅	Snow Peak
@@ -1745,7 +1795,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 尚未组队，消息未发送。	You have no party. The message was not sent.
 「{}」邀请你组队	“{}” invites you to a party
 进入联机世界后才能使用好友	Friends are available in the online world
-角色名或账号	Character or account name
+角色名或账号	Name or account
 选择一位好友开始聊天	Pick a friend to start a chat
 输入私信	Type a message
 私信内容	Private message
@@ -2208,6 +2258,7 @@ H 隐藏界面	H: hide
 需求	Roll
 {} 人已选	{} chose
 已选择掷骰	You rolled
+点击前往拾取或靠近互动	Tap to go and pick it up
 
 # src/ui/handheld.js
 招式书	Skill Book
@@ -2372,6 +2423,9 @@ O 好友	O for friends
 按 F 回入口	Press F to return to the entrance
 按 F 原地复苏一次	Press F to revive here once
 等待同伴救援或返回检查点	Wait for a companion or return to the checkpoint
+在暗坛互动 点亮，也可使用道具引导 1.3 秒远程救火。	Tap Use at a dark altar to light it, or use the item for 1.3 seconds to save the fire from afar.
+互动 回入口	Tap Use: to the entrance
+互动 原地复苏一次	Tap Use: revive here once
 
 # src/ui/jewels.js
 宝石跟着部位走，换装备不用重镶	Gems belong to the slot and stay when you change gear
@@ -3049,7 +3103,7 @@ Ctrl + 技能	Ctrl + skill
 北翼日坛	North Altar
 东翼日坛	East Altar
 推开王座大门	Push open the throne doors
-黑日王座	Black Sun Throne
+黑日王座	Black Throne
 钟楼的影子抵达王座。让第二个人走进光圈，别让一个人独自承受龙息。	The shadow of the bell tower reaches the throne. Bring a second player into the circle. No one should take the dragonfire alone.
 西部日坛	West Altar
 东部日坛	East Altar
@@ -3077,7 +3131,7 @@ Ctrl + 技能	Ctrl + skill
 古龙的骸骨横在路上。骨缝里还冒着热气。	The bones of an ancient dragon lie across the way. Heat still rises from the cracks.
 骨翼守墓者	Bonewing Gravekeeper
 日殿前厅	Sun Hall Antechamber
-日纹在地上发烫。阶梯尽头，就是黑日王座。	Sun marks burn on the floor. At the end of the stairs stands the Black Sun Throne.
+日纹在地上发烫。阶梯尽头，就是黑日王座。	Sun marks burn on the floor. At the end of the stairs stands the Black Throne.
 黑日祭司	Black Sun Priest
 沉水长街	The Sunken Street
 家家亮着灯，锅里正冒热气。这顿晚饭，他们吃了很多年。	Every house is lit and every pot steams. They have been eating this supper for many years.
@@ -3209,14 +3263,99 @@ Ctrl + 技能	Ctrl + skill
 登录或处理请求失败，请稍后重新连接。	Signing in failed. Please reconnect in a moment.
 存档	Save
 
+# sky/pad.js
+左边摇杆	Left stick
+左右转向，向上升高，向下降低	Steer left and right, push up to climb and down to dive
+氮气	Nitro
+充满后点一下冲刺	When full, tap once to dash
+漂移	Drift
+转弯时按住，充能更快	Hold in a turn to charge faster
+刹车	Brake
+按住减速。不按时一直前进	Hold to slow down. Otherwise you always move forward
+正在记录成绩…	Recording your time…
+本次成绩未能记入排行	This time could not be ranked
+{} 名	No. {}
+本关排名第	Rank on this course
+最好成绩仍排第	Best rank
+
+# sky/game/js/levels.js
+飞越围挡，钻过龙门架	Over the barriers, under the gantries
+倒木、横枝与巨杉之间	Fallen trunks, branches and giant redwoods
+岩拱低飞，当心滚石	Low under rock arches. Beware of boulders
+集装箱与摆动的吊装货物	Containers and swinging cargo
+激光栅栏会上下移动	Laser fences move up and down
+冰墙、冰窗和滚落的雪球	Ice walls, ice windows and rolling snowballs
+能量电池	Energy cell
+加速环	Boost ring
+减时 2 秒	2 s off
+曜石灰	Obsidian Gray
+星光银	Starlight Silver
+极地白	Polar White
+
+# sky/game/js/main.js
+第三人称	Third person
+引擎盖第一人称	First person
+电影低机位侧拍	Low side view
+海岸	Coast
+霓虹城市	Neon City
+雪岭	Snow Ridge
+落日余晖	Sunset
+白天	Day
+雪夜	Snowy night
+此浏览器未启用 WebGL2，无法运行。请用最新版 Chrome、Edge 或 Safari 打开，并开启硬件加速。	WebGL2 is not available. Please use the latest Chrome, Edge or Safari with hardware acceleration on.
+上方飞越	Flew over
+下方穿越	Flew under
+擦身超越	Close pass
+会车	Oncoming pass
+超越	Overtake
+碰撞，连击中断	Crash. Combo lost
+涡轮冲刺	Turbo dash
+航门充能	Gate charge
+拉升	Climb
+压低	Dive
+靠左	Keep left
+靠右	Keep right
+冲刺中	Dashing
+已充满	Full
+已充满，按 Shift	Full. Press Shift
+充能中	Charging
+护盾抵消撞击	Shield took the hit
+撞上障碍，减速	Hit an obstacle. Slowed
+穿窗而过	Through the window
+飞越障碍	Over the obstacle
+低空穿越	Low pass
+避开障碍	Dodged
+能量 +22	Energy +22
+护盾就绪	Shield ready
+用时 −2 秒	Time −2 s
+正在前往{}…	Flying to {}…
+{} 星	{} star[s]
+最佳 {} 秒	Best {} s
+{} 秒内冲线	Finish within {} s
+已获	Earned
+18 星	18 stars
+第 {} 关：{}。全程 {} 公里，{} 秒内三星。	Course {}: {}. {} km. Three stars within {} s.
+第 {} 关 {}	Course {} {}
+出发	Go
+第 {} 关通过	Course {} cleared
+秒	s
+距终点还有	To the finish:
+米	m
+{}第 {} 名，撞击 {} 次，拾取道具 {} 个	{}No. {}, {} crash[es], {} item[s] picked up
+新纪录，	New record.
+需要在 {} 秒内冲过终点线	Cross the finish line within {} s
+{} 秒内	Within {} s
+声音开	Sound on
+加载失败：{}	Loading failed: {}
+
 # src/design.json
 重装战士	Heavy Guardian
 承伤	Tanking
 反击	Counterattack
 说到做到	A Promise Kept
 用格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复自身 5% 生命。冷却 6 秒。	After you block or a shield absorbs damage, your next basic attack deals 80% more area damage and restores 5% of your health. 6-second cooldown.
-先吃准重击再反震，护盾换回血。	Take the heavy blow, then answer it. Shields win your health back.
-把冲锋路线上最危险的一击拦在队友身前。	Stop the most dangerous blow of every charge before it reaches your party.
+先吃准重击再反震，护盾换回血。	Take the heavy blow, then answer it. Shields heal you.
+把冲锋路线上最危险的一击拦在队友身前。	Stop the deadliest blow before it reaches your party.
 都往我后面站，这波算我的！	Everybody behind me. This one's on me!
 拍岸	Shorebreaker
 盾击前方扇区，造成 145% 伤害，减速 30% 持续 2 秒。	Bash the area in front of you for 145% damage and slow by 30% for 2 seconds.
@@ -3272,7 +3411,7 @@ Ctrl + 技能	Ctrl + skill
 疾袭斗士	Swift Fighter
 近战	Melee
 在敌人攻击判定前 0.35 秒内成功闪避，下次伤害技能追加 100%，并获自身 8% 生命护盾。冷却 6 秒。	Dodge within 0.35 seconds of a hit and your next damage skill deals 100% more, with a shield worth 8% of your health. 6-second cooldown.
-等怪出手再闪入侧后方，用连拳快速回血。	Wait for the attack, dodge to its side, and heal fast with your combo.
+等怪出手再闪入侧后方，用连拳快速回血。	Dodge the attack to its side and heal with your combo.
 切到施法者身边，打断后追击破绽。	Reach the casters, interrupt them and punish the opening.
 刚才那招，谁录下来了？	That last move. Did anyone record it?
 连台	Triple Combo
@@ -3301,8 +3440,8 @@ Ctrl + 技能	Ctrl + skill
 群体治疗	Group healing
 涓流	Trickle
 伤害技能命中敌人时，治疗身边 8 码内生命比例最低的一名受伤友方，回复 65% 法强的生命。每 3 秒触发一次。	When a damage skill hits, heal the most wounded ally within 8 m for 65% Spell Power. Once every 3 seconds.
-星砂清怪触发涓流，受伤后用回春潮自疗。	Clear with Star Sand to trigger Trickle, and heal yourself with Spring Tide.
-选中队友施放回春潮和雾幕。多人掉血时用万潮归心抬血。	Choose a companion for Spring Tide and Mist Veil. Use Homeward Tides when many are hurt.
+星砂清怪触发涓流，受伤后用回春潮自疗。	Clear with Star Sand and heal yourself with Spring Tide.
+选中队友施放回春潮和雾幕。多人掉血时用万潮归心抬血。	Spring Tide and Mist Veil for one, Homeward Tides for all.
 别怕，潮水会带你回家。	Don't be afraid. The tide will take you home.
 星砂	Star Sand
 投出星砂在目标处溅射 155% 伤害，中心目标多受 35%。	Throw star sand for 155% splash damage. The target in the center takes 35% more.
@@ -3330,7 +3469,7 @@ Ctrl + 技能	Ctrl + skill
 反伤	Reflect
 照应周全	All Taken Care Of
 每 3 次普攻放出一束镜光，对目标追加 90% 伤害，治疗附近缺血比例最高的友方 60%，含自己。	Every 3rd basic attack sends a mirror beam for 90% more damage and heals the most wounded ally nearby for 60%, you included.
-光棱打伤害顺带自疗，护盾破裂时清掉近身怪。	Deal damage with the prism and heal on the way. Breaking shields clear what comes close.
+光棱打伤害顺带自疗，护盾破裂时清掉近身怪。	Attack and heal with the prism. Breaking shields clear foes.
 治疗可以转成伤害，先保被点名的人。	Healing can turn into damage. Protect the marked player first.
 别慌，我都安排好了。	Don't panic. It's all arranged.
 折光	Refraction
@@ -3358,8 +3497,8 @@ Ctrl + 技能	Ctrl + skill
 牵制	Distraction
 最佳搭档	Best Partner
 常驻一只影狼，每 1.5 秒咬击目标造成 48% 伤害。倒下后 8 秒重聚。狼不占玩家席位。	A shadow wolf stays with you and bites every 1.5 seconds for 48% damage. It returns 8 seconds after falling.
-让影狼缠住近敌，自己转火远处施法者。	Let the wolf hold the near enemy and turn on the distant casters.
-留扑击打断，把替身放在增援路口。	Save Pounce to interrupt, and put the decoy where reinforcements arrive.
+让影狼缠住近敌，自己转火远处施法者。	The wolf holds the near enemy. You shoot distant casters.
+留扑击打断，把替身放在增援路口。	Save Pounce to interrupt. Put the decoy in the enemy's way.
 这场戏，主角在你背后。	The star of this show is right behind you.
 追光扑击	Spot Pounce
 影狼扑向目标造成 145% 伤害，打断并削韧 20。影狼不在时由星影完成。	The wolf pounces for 145% damage, interrupts and deals 20 poise damage. Without the wolf, a star shadow does it.
@@ -3414,7 +3553,7 @@ Ctrl + 技能	Ctrl + skill
 冰心护佑	Heart of Ice
 脱离受击 4 秒后凝成寒冰护盾，抵挡最大生命 12% 的伤害。护盾碎裂时冲击周围，造成 110% 伤害并减速 50%，持续 2 秒。冲击后 10 秒才会重新凝盾。	After 4 seconds without being hit, an ice shield absorbs 12% of your max health. When it shatters, it deals 110% around you and slows by 50% for 2 seconds. It returns 10 seconds later.
 Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears and slows. The shattering shield keeps enemies off you.
-冻结和暴风雪负责控场，让队友安心输出。	Hold the field with Freeze and Blizzard so your party can attack.
+冻结和暴风雪负责控场，让队友安心输出。	Hold the field with Freeze and Blizzard.
 别动，冻住就不疼了。	Hold still. Once you're frozen, it stops hurting.
 霜晶迸裂	Ice Burst
 在指定位置引爆冰晶，3 码内造成 150% 伤害并减速 45%，持续 2 秒。	Detonate ice at a spot for 150% damage within 3 m and slow by 45% for 2 seconds.
@@ -3469,7 +3608,7 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 浪花伴唱	Singing Waves
 8 码内的队友移速提高 10%。战斗中每 5 秒唱出一段浪花，为附近生命比例最低的队友回复 50% 法强的生命。	Companions within 8 m move 10% faster. In combat, every 5 seconds a wave heals the most wounded one for 50% Spell Power.
 Q 打怪的同时给自己回血，E 放脚下边打边站。	Q attacks and heals you. Stand in your own E.
-W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快转好。	W for the front line, E under the crowd, and R so that everyone's skills return sooner.
+W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快转好。	W for the front line, E under the crowd, R for faster skills.
 来，跟着我的节拍！	Come on, follow my beat!
 人鱼之歌	Mermaid's Song
 唱出一道 9 码音浪，沿途敌人受到 150% 伤害，经过的队友回复 50% 法强的生命。	A 9 m wave of sound deals 150% to enemies and heals companions it passes for 50% Spell Power.
@@ -3498,7 +3637,7 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 山茶誓约	Camellia Oath
 6 码内的其他队友受到的伤害降低 10%。乔乔每次受到伤害积 1 层誓约（最多 5 层），满层后下一次普攻变为盾击：造成 150% 伤害，嘲讽 3 码内敌人 2 秒，并回复 6% 最大生命。	Other companions within 6 m take 10% less damage. Every hit on Qiaoqiao adds 1 oath, up to 5. At 5, the next basic attack becomes a bash: 150% damage, a 2-second taunt within 3 m, and 6% max health restored.
 Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, sweep with E, and heal with the full bash.
-站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front, shield whoever needs it most with W, and raise the flower city with R.
+站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front. Shield others with W, raise the city with R.
 有我在，谁也别想碰你们。	Nobody touches you while I'm here.
 花盾猛击	Flower Charge
 举盾向前冲撞 4 码，路径上的敌人受到 120% 伤害并眩晕 0.8 秒；首领改为削韧 15 点。	Charge 4 m for 120% damage and stun for 0.8 seconds. Bosses take 15 poise damage instead.
@@ -3526,7 +3665,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 三叠劲	Three in a Row
 每第 3 次普攻命中追加 85% 伤害，并回复自身 4% 最大生命。	Every 3rd basic attack deals 85% more damage and restores 4% of your max health.
 穿插普攻，第三刀能帮你站稳前线。	Mix in basic attacks. The third one keeps you standing.
-掠火切进怪群，回风斩清场，靠三叠劲续战。	Dash in with Skimming Fire, clear with Whirlwind, and last with the third cut.
+掠火切进怪群，回风斩清场，靠三叠劲续战。	Dash in with Skimming Fire and clear with Whirlwind.
 从侧面切入，留断岳收割残血目标。	Come in from the side and save Cliffsplitter for weak targets.
 看准了，第三刀。	Watch closely. Third cut.
 赤弧斩	Red Arc
@@ -3553,8 +3692,8 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 月蝶相随	Moon Moth
 月蝶跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蝶阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after falling.
 先挂蝶印，月蝶会帮你持续追击。	Mark them first, and the moth keeps after them.
-蝶蛊点名，惑心铃挑起内斗，蝶护保命。	Mark with Moth Charm, turn them on each other with the Bell, and stay alive with Moth Guard.
-惑心铃打断小怪，蝶护救助队友，与龙哥同队激活父女同心。	Interrupt with the Bell and save companions with Moth Guard. With Longge you share Father & Daughter.
+蝶蛊点名，惑心铃挑起内斗，蝶护保命。	Mark with the Moth, confuse with the Bell, live by the Guard.
+惑心铃打断小怪，蝶护救助队友，与龙哥同队激活父女同心。	Interrupt with the Bell, save others with Moth Guard.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
 蝶蛊	Moth Charm
 对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蝶对其造成双倍伤害。	110% damage within 2 m of a spot and a moth mark. Your moth deals double damage to marked targets for 5 seconds.
@@ -3703,7 +3842,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 40% 血后两面镜子同时蓄光。先关近侧镜，再利用它投下的阴影避开远侧光束。	Below 40% health both mirrors charge up. Shut the nearer one and stand in its shadow to avoid the beam of the other.
 十五级首通送一件紫装。20 级回访启用暮星池和双镜。	The first clear at level 15 gives an Epic item. At level 20 the Duskstar loot and the twin mirrors open.
 馆长藏起了一天的记录，最后一页画着一轮黑日。	The Curator hid the records of one day. On the last page is a black sun.
-逆潮钟庭	Countertide Belfry
+逆潮钟庭	Tide Belfry
 20 级	Lv 20
 3–5 人	3–5 players
 协作	Teamwork
@@ -3775,6 +3914,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 回访野外，寻找装备	Go back to the fields for gear
 回云冠港演武场，交付最后一块钟片	Return to the Training Grounds in Cloudcrown Harbor and deliver the last bell shard
 开放满级掉落、两座团队本和双预设	Opens the highest loot, two raids and loadouts
+一人互动 校钟，其余清理偷钟的镜仆。连续两次校准即可启动巨像。	One player tunes the bell with Use while the others clear the Mirror Servants stealing it. Tune it twice in a row to start the colossus.
 
 # src/maps/field.json
 旧驿道	Old Post Road
@@ -3885,6 +4025,53 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 正在点亮港灯	Lighting the harbor lamps
 此游戏需要 JavaScript。	This game needs JavaScript.
 
+# sky/game/page.html
+Dream ST 无限海岸飞行游戏画面	Dream ST Endless Coast flight
+无限海岸	Endless Coast
+Alex Chen 签名	Signature of Alex Chen
+选择无限飞行的地图	Choose a map for the endless flight
+切换视角（C）	Change view (C)
+切换昼夜（N）	Day or night (N)
+声音开关（M）	Sound (M)
+全屏（F）	Full screen (F)
+暂停（P）	Pause (P)
+左转	Turn left
+右转	Turn right
+上升	Climb
+下降	Dive
+坐姿个人飞行器	Seated personal aircraft
+无限飞行	Endless Flight
+六张地图，没有终点	Six maps, no finish line
+关卡挑战	Courses
+六关，限时冲线	Six courses against the clock
+加速、刹车	Speed up, brake
+左右转向	Turn left and right
+氮气冲刺	Nitro dash
+上升、下降	Climb and dive
+切换视角	Change view
+游戏制作	Game by
+游戏内速度与氮气为艺术化设定，不代表产品参数。	Speed and nitro in the game are fictional and do not describe the product.
+无限飞行地图	Endless Flight Maps
+全屏	Full screen
+高度 米	Height m
+连击	Combo
+里程	Distance
+公里	km
+得分	Score
+返回首页	Back to start
+在限定时间内冲过终点线，用时越短星越多。	Cross the finish line in time. The faster you are, the more stars you get.
+下一关	Next course
+选择关卡	Courses
+继续飞行	Keep flying
+重新开始	Start again
+正在生成海岸线…	Building the coastline…
+一直停在这里？请用新版 Chrome、Edge 或 Safari 打开，并开启硬件加速。	Stuck here? Please use a recent Chrome, Edge or Safari with hardware acceleration on.
+
+# sky/pad.html
+返回龙哥传说	Back to Legends of Longge
+拖动摇杆：左右转向，上下升降	Drag the stick: left and right to turn, up and down to climb and dive
+自动前进。氮气充满后点一下冲刺	You move forward by yourself. When the nitro is full, tap it to dash
+
 # 只在运行时拼出来的话
 白	White
 绿	Green
@@ -3893,3 +4080,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 橙	Orange
 {}与{}	{} and {}
 {} 金 {} 尘	{} gold {} dust
+本关排名第 {} 名	Rank {} on this course
+最好成绩仍排第 {} 名	Your best still ranks {}
+到达后自动互动	used on arrival

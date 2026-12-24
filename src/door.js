@@ -62,6 +62,14 @@ export class Door {
   $('close-modal').onclick=$('cancel-modal').onclick=()=>this.closeModal()
   f.onsubmit=e=>{e.preventDefault();if(submit)submit(f)}
   layer.onpointerdown=e=>{if(e.target===layer)this.closeModal()}
+  // The tap that opened this on a phone may still end as a click on whatever
+  // has appeared under the finger: only a press that began in here counts.
+  layer.pressed=false
+  if(!layer.guarded){
+   layer.guarded=true
+   layer.addEventListener('pointerdown',()=>{layer.pressed=true},true)
+   layer.addEventListener('click',e=>{if(!layer.pressed&&e.detail){e.preventDefault();e.stopPropagation()}},true)
+  }
   if(!this.mobile)requestAnimationFrame(()=>{(f.querySelector('input:not([type=file])')||$('accept')||$('cancel-modal'))?.focus({preventScroll:true})})
  }
  /** Ask for a gold amount from 1 to max; quick buttons fill common values. */

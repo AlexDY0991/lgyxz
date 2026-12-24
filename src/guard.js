@@ -1,6 +1,7 @@
 /** Dialogs that keep the place civil and the player in charge: blocking and
  * reporting someone, closing the account, and the rules to read. A part of its
  * own (build.mjs), downloaded when first opened. */
+import {english} from './tongue.js'
 import {REASONS} from './manners.js'
 
 const $=id=>document.getElementById(id)
@@ -75,7 +76,7 @@ export async function rules(app,back){
  style()
  let sheet=''
  try{
-  const r=await fetch('/privacy');if(!r.ok)throw 0
+  const r=await fetch(english()?'/privacy-en':'/privacy');if(!r.ok)throw 0
   sheet=new DOMParser().parseFromString(await r.text(),'text/html').querySelector('main').innerHTML
  }catch{return app.say('没有打开，请检查网络后再试。')}
  app.dialog('隐私政策与社区守则','<div class="sheet" tabindex="0">'+sheet+'</div>',null,'','返回')

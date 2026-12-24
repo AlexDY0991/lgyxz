@@ -18,5 +18,7 @@ export async function speak(lang,Base){
  document.documentElement.lang=english()?'en':'zh-CN'
 }
 /** A phone set to another language starts in English; whoever already plays
- * here in Chinese keeps Chinese until they choose. */
-export const firstTongue=(saved,known)=>saved||(known||/^zh/i.test(navigator.language||'zh')?'zh':'en')
+ * here in Chinese keeps Chinese until they choose. A phone on Chinese time
+ * starts in Chinese whatever its language: the iPhone app may report English. */
+const near=()=>/^Asia\/(Shanghai|Urumqi|Hong_Kong|Macau|Taipei)|^PRC/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)
+export const firstTongue=(saved,known,home=near())=>saved||(known||home||/^zh/i.test(navigator.language||'zh')?'zh':'en')

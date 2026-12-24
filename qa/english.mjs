@@ -7,17 +7,11 @@ import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {geared} from './runs.mjs'
 import {makeItem} from '../src/gear.js'
-import {collect,table} from '../tools/tongue.mjs'
+import {startHost} from '../server.mjs'
+import {Guest,until} from './rooms.mjs'
+import {table} from '../tools/tongue.mjs'
 
 const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null,list=process.argv.includes('--list')
-// 1. Every phrase in the source has its English, with the same moving parts.
-const found=collect(),have=table(),holes=s=>(s.match(/\{\d?\}/g)||[]).length
-assert.deepEqual([...found.keys()].filter(k=>!have.has(k)&&k!=='中文'),[],'phrases without English: node tools/tongue.mjs')
-for(const [zh,en] of have){
- assert.ok(!/\p{Script=Han}/u.test(en),'still Chinese: '+en)
- assert.equal(holes(en),holes(zh),zh+' => '+en)
-}
-// 2. The pages.
 const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8,()=>.5,set,13),uid:900+slot})
 Object.assign(profile,{name:'Bell',gold:2600,dust:80,stone:9,forgeStone:4})
 const probe=()=>{
@@ -34,20 +28,14 @@ const probe=()=>{
 }
 const setup=lang=>"window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.lang',JSON.stringify('"+lang+"'));localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"));("+probe+")()"
 const browser=await launch(),wrong=[]
-const one=async(name,width,height,phone=true)=>{
- const c=await execGame(browser,pathToFileURL(path.resolve('build/龙哥英雄传-直接游玩.html')).href+'?qa',width,height,(phone?setup('en'):setup('en').replace('window.LONGGE_MOBILE=true;',''))),{page}=c
- const tap=async id=>{
-  await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:6000}).catch(()=>{throw Error(name+': no button '+id)})
-  const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
-  await page.mouse.click(x,y);await page.waitForTimeout(90)
- }
+const checker=(page,name)=>{
  const check=async (label,chart=label==='map')=>{
   await page.waitForTimeout(120)
   const bad=await page.evaluate(async chart=>{
    const v=qaGame.ui,draw=v.draw,shell=v.shell,out=[],G=devicePixelRatio*0+v.canvas.width/v.W
    // One frame, from the panel upwards: what it covers does not count.
    await new Promise(done=>{v.shell=function(...a){words.length=0;return shell.apply(this,a)};v.draw=function(t){words.length=0;const r=draw.call(this,t);v.draw=draw;v.shell=shell;done();return r}})
-   const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>/\p{Script=Han}/u.test(s)&&s!=='中文'
+   const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>/\p{Script=Han}/u.test(s)&&!/中文|远山|大家好|一起吗/.test(s)
    for(const w of seen)if(han(w.s))out.push('中文: '+w.s)
    for(const w of seen)if(w.tight)out.push('squeezed: '+w.s)
    if(!chart)for(const w of seen)if(w.x<-2||w.x+w.w>v.canvas.width+2)out.push('off screen: '+w.s)
@@ -65,9 +53,25 @@ const one=async(name,width,height,phone=true)=>{
    while(n=walk.nextNode())if(han(n.data)&&!n.parentElement.closest('script,style,template,noscript,[data-own]')&&n.parentElement.getClientRects().length)out.push('中文 in a dialog: '+n.data.trim())
    return [...new Set(out)]
   },chart)
+  // Whatever the dialogs hold stays inside them.
+  for(const w of await page.evaluate(()=>{
+   const box=document.getElementById('dialog');if(document.getElementById('veil').hidden||!box)return []
+   const b=box.getBoundingClientRect()
+   return [...box.querySelectorAll('button,label,b,p,small,h2,input')].filter(e=>{if(e.closest('.social>.rows'))return false;const q=e.getBoundingClientRect();return q.width&&(q.right>b.right+2||q.left<b.left-2||e.localName==='button'&&e.scrollWidth>e.clientWidth+2)}).map(e=>'too wide in a dialog: '+(e.textContent||e.placeholder))
+  }))bad.push(w)
   if(dir){await page.waitForTimeout(250);await page.screenshot({path:path.join(dir,name+'-'+label+'.jpg'),type:'jpeg',quality:88})}
   for(const b of bad)wrong.push(name+' '+label+' · '+b)
  }
+ return check
+}
+const one=async(name,width,height,phone=true)=>{
+ const c=await execGame(browser,pathToFileURL(path.resolve('build/龙哥英雄传-直接游玩.html')).href+'?qa',width,height,(phone?setup('en'):setup('en').replace('window.LONGGE_MOBILE=true;',''))),{page}=c
+ const tap=async id=>{
+  await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:6000}).catch(()=>{throw Error(name+': no button '+id)})
+  const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
+  await page.mouse.click(x,y);await page.waitForTimeout(90)
+ }
+ const check=checker(page,name)
  const open=async id=>{await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id)}
  await check('home');await tap('settings');await check('settings0');await page.evaluate(()=>qaGame.ui.close())
  await tap('venture');await check('roster');await tap('create');await check('choose');await page.evaluate(()=>qaGame.ui.back())
@@ -100,13 +104,75 @@ const one=async(name,width,height,phone=true)=>{
  assert.equal(c.errors.length,0,String(c.errors))
  const missed=await page.evaluate(()=>[...TONGUE.missed].slice(0,200));for(const m of missed)wrong.push(name+' never found · '+m)
  // Back to Chinese on the spot.
- await page.evaluate(()=>{qaGame.ui.close();return qaGame.language('zh')});await open('settings');await page.waitForTimeout(200)
- assert.ok(await page.evaluate(()=>{words.length=0;return new Promise(r=>setTimeout(()=>r(words.some(w=>w.s==='游戏设置')),200))}),'Chinese comes back')
+ await page.evaluate(()=>{qaGame.ui.close();return qaGame.language('zh')});await open('settings')
+ await page.waitForFunction(()=>words.slice(-400).some(w=>w.s==='游戏设置'),null,{timeout:6000}).catch(()=>{throw Error(name+': Chinese does not come back')})
  await c.ctx.close()
 }
+/** With others: whoever arrives with an English device is greeted in English. */
+const online=async()=>{
+ const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
+ try{
+  const name='online',ctx=await browser.newContext({viewport:{width:852,height:393},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'en-US'})
+  await ctx.addInitScript('('+probe+')()')
+  const page=await ctx.newPage(),errors=[],check=checker(page,name);page.setDefaultTimeout(12000)
+  page.on('pageerror',e=>errors.push(e.stack))
+  const register=async(account,key)=>assert.ok((await (await fetch(host.url+'/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'register',name:account,pass:'secret1',key})})).json()).ok)
+  const guest=async(hero,role,account)=>{const g=new Guest(host.url,hero,role);if(account)await register(account,g.key);return g.join()}
+  const [b,c,d]=[await guest(2,'远山','远山号'),await guest(4,'Willow','willow9'),await guest(7,'Stranger')]
+  const has=id=>page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:9000}).catch(()=>{throw Error(name+': no button '+id)})
+  const tap=async id=>{await has(id);const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await page.touchscreen.tap(x,y);await page.waitForTimeout(140)}
+  const shut=()=>page.waitForSelector('#veil',{state:'hidden'})
+  await page.goto(host.url+'/?qa');await has('venture')
+  assert.equal(await page.evaluate(()=>document.documentElement.lang),'en')
+  await tap('venture');await check('login');await page.tap('#acct-reset');await check('recover');await page.tap('#acct-login');await page.tap('#acct-new');await check('register')
+  await page.tap('#acct-rules');await page.waitForSelector('.paper .sheet');await check('rules');await page.tap('#cancel-modal');await page.waitForSelector('#acct-pass')
+  await page.fill('#acct-name','ab');await page.fill('#acct-pass','1');await page.tap('#accept');await check('register-wrong')
+  await page.fill('#acct-name','bell13');await page.fill('#acct-pass','secret1');await page.tap('#accept');await shut()
+  await check('welcome');await tap('venture');await tap('create');await tap('pick13');await tap('enter');await check('name')
+  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','Bell');await page.tap('#accept');await shut();await tap('row0')
+  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone)
+  await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
+  const me=await page.evaluate(()=>({id:qaGame.frame.id,x:qaGame.frame.me.x,y:qaGame.frame.me.y}))
+  const card=async g=>{await page.evaluate(id=>{const u=qaGame.frame.units.find(u=>u.id===id);qaGame.ui.openCard?qaGame.ui.openCard({id,name:u.name,hero:u.kind,lv:u.lv}):qaGame.openCard({id,name:u.name,hero:u.kind,lv:u.lv})},g.id);await page.waitForFunction(id=>qaGame.ui.card?.id===id&&qaGame.ui.card.info,g.id)}
+  await b.send({op:'go',x:me.x+42,y:me.y-4});await page.waitForTimeout(400)
+  c.send({op:'chat',text:'大家好'});await page.waitForFunction(()=>qaGame.chatLog.some(m=>m.from==='Willow'));await check('port')
+  // What people write is left alone.
+  assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#chatlog [data-own]')].some(e=>e.textContent==='大家好')))
+  await tap('touch-chat');await check('chat');await page.evaluate(()=>qaGame.closeChat());await page.waitForTimeout(200)
+  await card(b);await check('card',true);await tap('whoCare');await page.waitForSelector('.care');await check('report');await page.tap('#accept');await check('report-wrong');await page.tap('#close-modal');await shut()
+  await card(b);await tap('whoAdd');await until(()=>b.got.some(m=>m.type==='friendRequest'),'friend request');b.send({op:'friendAccept',name:'bell13'})
+  c.send({op:'friendAdd',name:'Bell'});await page.waitForFunction(()=>qaGame.friendData?.friends.length===1&&qaGame.friendData.incoming.length===1)
+  await page.evaluate(()=>{qaGame.ui.card=null;qaGame.friends()});await page.waitForSelector('.friend');await check('friends')
+  await page.tap('#around');await check('nearby');await page.tap('#requests');await check('requests');await page.tap('#my-friends')
+  await page.tap('[data-op=whisper]');await page.waitForSelector('#dm-who');b.send({op:'whisper',name:'bell13',text:'一起吗'});await page.waitForFunction(()=>document.querySelectorAll('#dm-log>div').length===1);await check('whisper')
+  await page.tap('#close-modal');await shut()
+  await tap('touch-party');await check('party-empty');d.party('invite',{id:me.id});await page.evaluate(()=>qaGame.ui.close());await has('inviteYes');await check('banner');await tap('inviteYes')
+  await page.waitForFunction(()=>qaGame.frame.party&&qaGame.frame.peers.length===2);await tap('touch-party');await check('party-two')
+  await tap('leaveParty');await has('yes');await check('confirm');await tap('yes');await page.waitForFunction(()=>!qaGame.frame.party);await page.evaluate(()=>qaGame.ui.close())
+  b.send({op:'trade',act:'ask',id:me.id});await page.waitForTimeout(500);await check('trade-ask')
+  await page.evaluate(id=>qaGame.send({op:'trade',act:'accept',id}),b.id);await page.waitForFunction(()=>qaGame.ui.panel==='trade').catch(()=>{});await check('trade');await page.evaluate(()=>qaGame.ui.back())
+  for(const id of ['arena','ranks','quests']){await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);await check('online-'+id)}
+  await page.evaluate(()=>{qaGame.ui.close();return qaGame.showNews()});await has('news4');for(let i=0;i<5;i++){await tap('news'+i);await check('news'+i)}
+  // The flying game is a page inside the page.
+  await page.evaluate(()=>{qaGame.ui.close();qaGame.ui.open('sky')});await page.waitForTimeout(500);await check('sky')
+  if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='takeoff'))){
+   await tap('takeoff');await page.waitForFunction(()=>globalThis.CHIME_SKY&&!document.querySelector('#sky .wait'),null,{timeout:30000})
+   const words=()=>page.evaluate(()=>{const d=document.querySelector('#sky iframe').contentDocument,w=d.createTreeWalker(d.body,4),out=[];let n;while(n=w.nextNode())if(/\p{Script=Han}/u.test(n.data)&&!n.parentElement.closest('script,style'))out.push('中文 in the flight: '+n.data.trim());return out})
+   for(const w of await words())wrong.push(name+' flight · '+w)
+   if(dir)await page.screenshot({path:path.join(dir,name+'-flight.jpg'),type:'jpeg',quality:88})
+   await page.evaluate(()=>CHIME_SKY.leave())
+  }
+  await page.evaluate(()=>qaGame.home());await tap('account');await check('account');await page.tap('#acct-close');await page.waitForSelector('.leave');await check('leave')
+  await page.fill('#bye-pass','secret1');await page.fill('#bye-word','delete');await page.tap('#accept');await shut();await page.waitForTimeout(300);await check('gone')
+  assert.deepEqual(errors,[])
+  const own=['远山','大家好','一起吗'];for(const m of await page.evaluate(()=>[...TONGUE.missed]))if(!own.some(o=>m.includes(o)))wrong.push(name+' never found · '+m)
+  await ctx.close()
+ }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,'online-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
+}
 try{
- await Promise.all([["phone",852,393],["desk",1336,790,false]].map(s=>one(...s)))
+ const only=process.argv[process.argv.indexOf('--only')+1]
+ await Promise.all([!process.argv.includes('--only')||only==='online'?online():0,...process.argv.includes('--only')&&only==='online'?[]:[["phone",852,393],["desk",1336,790,false]].map(s=>one(...s))])
  const all=[...new Set(wrong)]
  if(list)console.log(all.join('\n')+'\n'+all.length+' to mend')
- else{assert.deepEqual(all,[]);console.log('PASS English: '+have.size+' phrases, every page without Chinese, overlaps or squeezed words')}
+ else{assert.deepEqual(all,[]);console.log('PASS English: '+table().size+' phrases, every page without Chinese, overlaps or squeezed words')}
 }finally{await browser.close()}

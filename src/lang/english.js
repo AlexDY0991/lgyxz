@@ -10,7 +10,7 @@ const snug=s=>s.replace(/ *([\u3000-\u303f\u3400-\u9fff\uff00-\uffef“”…]) 
 const hans=s=>{let n=0;for(const c of s)if(HAN.test(c))n++;return n}
 const CUT=/(\s*[·\n]\s*|\s+\/\s+|\s{2,}|\t)/
 // Taken apart at the strongest marks first.
-const SOFT=[/([「」『』《》【】“”（）])/,/([。！？；]|…+)/,/(：)/,/(，)/,/([、 ])/]
+const SOFT=[/([「」『』《》【】“”（）[\]])/,/([。！？；]|…+)/,/(：)/,/(，)/,/([、 ])/]
 const latin={'，':', ','。':'. ','！':'! ','？':'? ','；':'; ','：':': ','、':', ','（':' (','）':') ','「':' “','」':'” ','『':' ‘','』':'’ ','《':' ','》':' ','【':' [','】':'] ','“':' “','”':'” ','　':' '}
 const neat=s=>s.replace(/ {2,}/g,' ').replace(/ ([,.!?;:)\]])/g,'$1').replace(/([(\[]) /g,'$1').trim()
 
@@ -54,13 +54,15 @@ function phrase(s,deep){
    // As written first, spaces and all, which keeps two moving parts apart.
    const m=s.trim().match(q.as||=new RegExp('^'+q.raw.map(b=>b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('(.*?)')+'$','s'))||key.match(q.re||=new RegExp('^'+q.bits.map(escape).join('(.*?)')+'$','s'))
    if(!m)continue
+   // 路人 is somebody's name, not “路 players”.
+   if(q.size<8&&m.slice(1).some(a=>HAN.test(a))&&!s.includes(' '))continue
    let left=0;const args=m.slice(1).map(a=>{const [e,n]=whole(a,deep+1);left+=n;return e})
    if(better([fill(q.en,args),left]))return best
   }
  }
  const two=pair(key);if(two)return [two,0]
  for(const mark of SOFT)if(mark.test(s.trim())){
-  let left=0;const out=s.trim().split(mark).map(b=>{if(!b)return '';if(latin[b])return latin[b];if(b===' '||b[0]==='…')return b;const [e,n]=phrase(b,deep+1);left+=n;return e})
+  let left=0;const out=s.trim().split(mark).map(b=>{if(!b)return '';if(latin[b])return latin[b];if(b===' '||b==='['||b===']'||b[0]==='…')return b;const [e,n]=phrase(b,deep+1);left+=n;return e})
   if(better([neat(out.join('')),left]))return best
  }
  return best
@@ -154,18 +156,37 @@ function lines(str,width,size=15.5,font,weight=400){
 
 const attrs=['placeholder','aria-label','title','alt','data-none'],swapped=new Map()
 const mine=n=>(n.nodeType===1?n:n.parentElement)?.closest('[data-own],script,style,template')
-function text(n){
- if(!HAN.test(n.data)||mine(n))return
- const zh=n.data,en=tr(zh);if(en!==zh){swapped.set(n,[zh,en]);n.data=en}
+function text(n,keep=true){
+ if(!HAN.test(n.data)&&!WIDE.test(n.data)||mine(n))return
+ const zh=n.data,en=zh.trim()==='：'?': ':tr(zh)+(n.nextSibling&&/[，。：；]$/.test(zh)?' ':'');if(en!==zh){if(keep)swapped.set(n,[zh,en]);n.data=en}
 }
-function element(n){
- for(const a of attrs){const zh=n.getAttribute(a);if(zh&&HAN.test(zh)&&!mine(n)){const en=tr(zh);if(en!==zh){const old=swapped.get(n)||{};old[a]=[zh,en];swapped.set(n,old);n.setAttribute(a,en)}}}
+function element(n,keep=true){
+ for(const a of attrs){const zh=n.getAttribute(a);if(zh&&HAN.test(zh)&&!mine(n)){const en=tr(zh);if(en!==zh){if(keep){const old=swapped.get(n)||{};old[a]=[zh,en];swapped.set(n,old)}n.setAttribute(a,en)}}}
 }
-function walk(n){
- if(n.nodeType===3)return text(n)
+function walk(n,keep=true){
+ if(n.nodeType===3)return text(n,keep)
  if(n.nodeType!==1||n.localName==='script'||n.localName==='style'||n.localName==='template')return
- element(n);for(const c of n.childNodes)walk(c)
+ element(n,keep);for(const c of n.childNodes)walk(c,keep)
 }
+/** English words are longer: the dialogs make room for them. */
+const CSS=`
+#dialog,#dialog h2,#dialog button{letter-spacing:.03em}
+.handheld .gate label input{padding-left:118px}
+.handheld.key-open .gate label input{padding-left:104px}
+#dialog #friend-tabs button{font-size:13.5px;letter-spacing:0;padding:0 4px;white-space:nowrap;font-family:system-ui,sans-serif}
+#dialog .friend button,#dialog #dm-acts button{padding:0 9px;font:600 13px system-ui,sans-serif;letter-spacing:0}
+#dialog #friend-add button,#dialog.social #accept{font:600 14px system-ui,sans-serif;letter-spacing:0;padding:0 12px}`
+const seen={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs}
+const watch=keep=>new MutationObserver(list=>{
+ for(const m of list){
+  if(m.type==='characterData')text(m.target,keep)
+  else if(m.type==='attributes')element(m.target,keep)
+  else m.addedNodes.forEach(n=>walk(n,keep))
+ }
+ if(swapped.size>900)for(const n of swapped.keys())if(!n.isConnected)swapped.delete(n)
+})
+/** The page inside a frame, such as the flying game: gone with the frame. */
+function dress(doc){watch(false).observe(doc,seen);if(doc.documentElement)walk(doc.documentElement,false)}
 export function start(Base){
  const old={fillText:P.fillText,strokeText:P.strokeText,measureText:plainly,lines:Base.prototype.lines,para:Base.prototype.para}
  P.fillText=draw(old.fillText);P.strokeText=draw(old.strokeText);P.measureText=function(s){return measure.call(this,tr(String(s)))}
@@ -181,18 +202,11 @@ export function start(Base){
   list.forEach((line,i)=>this.text(line,x,y+gap*k*i,size*k,c,'left',font,weight,0,width))
   return list.length*gap*k
  }
- const eye=new MutationObserver(list=>{
-  for(const m of list){
-   if(m.type==='characterData')text(m.target)
-   else if(m.type==='attributes')element(m.target)
-   else m.addedNodes.forEach(walk)
-  }
-  if(swapped.size>900)for(const n of swapped.keys())if(!n.isConnected)swapped.delete(n)
- })
+ const eye=watch(true),sheet=document.head.appendChild(document.createElement('style'));sheet.textContent=CSS.replace(/(^|\n)([#.])/g,'$1html[lang=en] $2')
  walk(document.body);const title=document.title;document.title='Legends of Longge'
- eye.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:attrs})
- return {tr,span,missed,stop(){
-  eye.disconnect();document.title=title
+ eye.observe(document.body,seen)
+ return {tr,span,missed,dress,stop(){
+  eye.disconnect();sheet.remove();document.title=title
   for(const [n,q] of swapped)if(n.isConnected){if(n.nodeType===3){if(n.data===q[1])n.data=q[0]}else for(const a in q)if(n.getAttribute(a)===q[a][1])n.setAttribute(a,q[a][0])}
   swapped.clear()
   P.fillText=old.fillText;P.strokeText=old.strokeText;P.measureText=old.measureText;Base.prototype.lines=old.lines;Base.prototype.para=old.para

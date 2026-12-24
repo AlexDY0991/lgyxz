@@ -76,7 +76,7 @@ function publicFile(req,res){
  let file,mime
  if(key==='/'||key==='/index.html'){file=resolve(build,'index.html');mime='text/html; charset=utf-8'}
  else if(key==='/news.json'){file=resolve(assets,'news.json');mime='application/json'}
- else if(key==='/privacy'||key==='/privacy.html'){file=resolve(assets,'privacy.html');mime='text/html; charset=utf-8'}
+ else if(/^\/privacy(-en)?(\.html)?$/.test(key)){file=resolve(assets,key.includes('-en')?'privacy-en.html':'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
  else if(/^\/public\/audio\/(?:[psm]\d|film\d|(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
  // The flying game (sky/): three files named by their content, plus pictures and fonts.

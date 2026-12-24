@@ -3,6 +3,7 @@
  * and the flight itself, which opens over the game. Same page on phones and
  * desktops; a part of its own (build.mjs) that borrows from the first screen
  * through `kit` in rankdoor.js. */
+import {english,either} from '../tongue.js'
 import {COURSES,SKY_TOP,starsOf,skyLine} from '../sky.js'
 const MEDAL=['#f3cd72','#d3d7de','#d79a68'],SHOW=5
 const secs=cs=>(cs/100).toFixed(2)+' 秒'
@@ -18,7 +19,7 @@ export function fieldPage(v,kit){
  if(field.who!==p.name){Object.assign(field,{at:0,page:0,who:p.name,asked:0});a.sky=null}
  const now=Date.now(),q=a.sky
  if(now-field.asked>(q?20000:4000)){field.asked=now;a.send({op:'sky',act:'board'})}
- v.text('乘 CoolFly Dream ST，飞六条航线',x+222,y+42,21,dim,'left',ui,500)
+ v.text('乘 CoolFly Dream ST，飞六条航线',x+either(222,290),y+42,21,dim,'left',ui,500)
  const L=372,l=x+34,H=80
  for(let i=0;i<7;i++){
   const Y=y+92+i*(H+7),on=field.at===i,m=q?.mine[i],c=COURSES[i-1]
@@ -131,7 +132,7 @@ function launch(v,kit,course){
   try{
    const r=await fetch(SKY_PAGE);if(!r.ok)throw new Error(r.status)
    const text=await r.text();if(over||mine!==tries)return
-   const d=frame.contentDocument;d.open();d.write(text);d.close()
+   const d=frame.contentDocument;d.open();globalThis.TONGUE?.dress(d);d.write(text);d.close();if(english())d.documentElement.lang='en'
   }catch(e){
    if(over)return
    console.warn('sky',e);line.textContent='没有打开，请检查网络后重试'

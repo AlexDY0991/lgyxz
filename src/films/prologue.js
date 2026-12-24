@@ -2,6 +2,7 @@
 import {heroes} from '../core.js'
 import {sweep,motes,glowAt,shade,vert,poly,px,out,sin,PI,smooth} from '../film.js'
 import {textFace} from '../ink.js'
+import {either} from '../tongue.js'
 
 const BEAT=.4878,CARD=3*BEAT                    // 123 beats a minute, as in m2
 // The first six shots are moving pictures (public/film, made from the same
@@ -89,11 +90,11 @@ export const prologue={
     {art:'hero1',cam:[.5,.45,1.2],blur:4.6,gain:[.34,.26,.26],bloom:.2,off:[0,0]},
     {art:'hero1',wait:0,take:.3,sway:1.1,fire:.6,bloom:.3,face:face[1],slide:(k,all)=>({mid:[.36-.06*(1-k),.5],box:[-.2,.76,.13,.05],cam:[.53,.255+.03*all,1.3-.14*all],off:[-.026+.052*all,.01],dolly:.08+.2*all})}],
    over(g,u,f){
-    const {W,H}=f,q=px((u-.2)/.4),s=H*.2,x=W*.795
+    const {W,H}=f,q=px((u-.2)/.4),s=H*either(.2,.15),x=W*.795
     motes(g,u+5,W,H,{n:60,rise:.2,a:1,seed:21})
     g.save();g.globalAlpha=q;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000';g.shadowBlur=16;g.font='600 '+s+'px '+textFace;g.letterSpacing=s*.12+'px'
     g.fillStyle=vert(g,H*.4,s,'#fffaf0','#efc987');g.fillText('龙哥',x+s*.06+(1-out(q))*60,H*.46)
-    g.font='600 '+s*.21+'px '+textFace;g.letterSpacing=s*.09+'px';g.fillStyle=heroes[0].color;g.fillText(heroes[0].role,x+s*.05,H*.61);g.restore()
+    g.font='600 '+s*either(.21,.3)+'px '+textFace;g.letterSpacing=s*.09+'px';g.fillStyle=heroes[0].color;g.fillText(heroes[0].role,x+s*.05,H*.61);g.restore()
    }},
   // Everyone, and the name.
   {at:WALL,len:END-WALL,ease:k=>k,panels:wall,over(g,u,f){
@@ -102,12 +103,12 @@ export const prologue={
     const low=g.createLinearGradient(0,H*.44,0,H*.8);low.addColorStop(0,'rgba(6,6,10,0)');low.addColorStop(1,'rgba(6,6,10,'+.9*q+')');g.fillStyle=low;g.fillRect(0,H*.44,W,H*.56)
     motes(g,u+30,W,H,{n:60,rise:.09,a:.9*q,seed:31})
     if(q<=0)return
-    const s=H*.2*(1.14-.14*out(px((u-1.1)/2.6))),y=H*.765
+    const name=either('龙哥传说','Legends of Longge'),s=H*either(.2,.125)*(1.14-.14*out(px((u-1.1)/2.6))),y=H*.765
     glowAt(g,'#ffb45e',W/2,y,W*.32*q,.3*q,H*.2)
     g.save();g.globalAlpha=q;g.textAlign='center';g.textBaseline='middle';g.font='800 '+s+'px '+textFace;g.letterSpacing=s*.08+'px'
-    g.shadowColor='#0a0806';g.shadowBlur=s*.3;g.shadowOffsetY=5;g.fillStyle='#201811';g.fillText('龙哥传说',W/2+s*.04,y+2)
-    g.shadowBlur=0;g.shadowOffsetY=0;g.lineWidth=s*.012;g.strokeStyle='#392a1b';g.strokeText('龙哥传说',W/2+s*.04,y+1)
-    g.fillStyle=vert(g,y-.46*s,.97*s,'#fcf2d3','#d8bd85','#ffefc5','#d3ad6d','#957546');g.fillText('龙哥传说',W/2+s*.04,y);g.restore()
+    g.shadowColor='#0a0806';g.shadowBlur=s*.3;g.shadowOffsetY=5;g.fillStyle='#201811';g.fillText(name,W/2+s*.04,y+2)
+    g.shadowBlur=0;g.shadowOffsetY=0;g.lineWidth=s*.012;g.strokeStyle='#392a1b';g.strokeText(name,W/2+s*.04,y+1)
+    g.fillStyle=vert(g,y-.46*s,.97*s,'#fcf2d3','#d8bd85','#ffefc5','#d3ad6d','#957546');g.fillText(name,W/2+s*.04,y);g.restore()
     // A light runs along the letters once.
     const r=px((u-2)/1.1);if(r>0&&r<1)glowAt(g,'#fff3cf',W*(.25+.5*r),y,s*.5,.5*sin(r*PI),s*.8)
   }}

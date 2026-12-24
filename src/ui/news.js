@@ -1,6 +1,7 @@
 /** 公告: what is on and what is new. The words live in public/news.json, apart
  * from the game, so a new notice needs no change here. The board opens by
  * itself when an account signs in, unless put away for the day. */
+import {english,either} from '../tongue.js'
 import {serif,ui,gold,ivory,antique,dim,pale,horiz,vert,trim,score} from './base.js'
 
 const key='longge.news'
@@ -18,8 +19,10 @@ export async function fetchNews(){
  const r=await fetch('/news.json',{cache:'no-cache'})
  return r.ok?current((await r.json()).items):[]
 }
+/** A notice carries its own English. */
+const read=n=>n&&english()&&n.en?{...n,...n.en}:n
 export function newsPanel(v){
- const list=v.newsList||[],pad=v.app.pad,k=pad?1:.76,W=pad?1200:912,H=pad?714:548,g=v.g
+ const list=(v.newsList||[]).map(read),pad=v.app.pad,k=pad?1:.76,W=pad?1200:912,H=pad?714:548,g=v.g
  const {x,y,w,h}=v.shell('公告','',W,H),n=list[v.newsAt]||list[0],top=y+(pad?98:90),foot=y+h-k*110
  if(!n){v.center('现在没有新公告',x+w/2,y+h/2,k*28,antique);return}
  // Five notices are closer together than four, and still end above the foot.
@@ -29,7 +32,7 @@ export function newsPanel(v){
   const hot=v.action('news'+i,q.title,x+k*34,Y,lw,row,()=>{v.newsAt=i})
   trim(g,x+k*34,Y,lw,row,on?gold:hot?ivory:'#4d4233',on?horiz(g,x+k*34,lw,'#5b422b','#2b211a'):'#0d0f1399',6,on?1.8:1.1)
   trim(g,x+k*50,Y+k*18*r*r,k*62,k*30,event?'#e0604f':'#7d6a4b',event?'#6e1f1c':'#2a241c',4,1)
-  v.center(q.kind,x+k*81,Y+k*(18*r*r+16),k*20,event?'#ffd9c9':antique,0,ui,600)
+  v.center(either(q.kind,event?'Event':'Update'),x+k*81,Y+k*(18*r*r+16),k*either(20,15),event?'#ffd9c9':antique,0,ui,600,k*58)
   v.text(q.when||'',x+k*124,Y+k*(18*r*r+16),k*19,dim,'left',ui,500,0,lw-k*106)
   v.text(q.title,x+k*50,Y+k*(77*r+1-r),k*27,on?gold:ivory,'left',serif,600,1,lw-k*32)
  })
@@ -45,8 +48,8 @@ export function newsPanel(v){
  for(const s of n.text.split('\n')){
   if(Y>foot-k*14)break
   if(!s){Y+=gap*.45;continue}
-  if(s.startsWith('——')){v.text(s.slice(2),X+L,Y,size,antique,'right',serif,500,1);Y+=gap;continue}
-  const m=s.match(/^([^：，。]{2,8})：(.+)$/)
+  if(/^—/.test(s)){v.text(s.replace(/^—+ ?/,''),X+L,Y,size,antique,'right',serif,500,1);Y+=gap;continue}
+  const m=s.match(either(/^([^：，。]{2,8})：(.+)$/,/^([^:,.]{2,14}): (.+)$/))
   if(m){v.text(m[1],X,Y,size,gold,'left',ui,600,0,k*128);Y+=v.para(m[2],X+k*138,Y,L-k*138,size,pale,gap,ui,2)+k*9}
   else Y+=v.para(s,X,Y,L,size,pale,gap,ui,4)
  }

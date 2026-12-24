@@ -6,6 +6,7 @@
  * film can be drawn at any second, and tools/film.mjs can save it as video.
  */
 import {link,clamp,lerp} from './core.js'
+import {tr} from './tongue.js'
 import {tau,PI,sin,cos,px,out,glowAt,shade,line,poly,star,lozenge,textFace} from './ink.js'
 import {vert} from './ui/base.js'
 
@@ -177,7 +178,7 @@ export class Film{
   const moving=this.reel.shots.filter(s=>s.clip),step=()=>progress?.(++done/(all.length+moving.length))
   const plate=this.reel.shots.find(s=>s.wall)?.wall;if(plate)this.wall=this.upload(await picture(link(plate)),true)
   this.cast=new Map(await Promise.all((this.reel.cast||[]).map(async k=>[k,await picture(link(k))])))
-  await document.fonts?.load('600 40px LonggeSerif','第').catch(()=>{})
+  await Promise.all([['LonggeSerif','第'],['Cinzel','A']].map(([f,s])=>document.fonts?.load('600 40px '+f,s))).catch(()=>{})
   // Moving shots are short videos; if one will not load, its painting plays.
   this.clips=new Map()
   await Promise.all(moving.map(async s=>{const c=await (this.reel.frames||footage)(s.clip);if(c)this.clips.set(s.clip,c);step()}))
@@ -274,12 +275,15 @@ export class Film{
 
 /** Type arrives letter by letter out of a soft glow, and leaves together. */
 export function caption(g,c,u,W,H){
- const size=H*(c.size||.062),gap=size*(c.gap??.26),end=px((c.len-u)/.5),chars=[...c.text]
- g.save();g.font='600 '+size+'px '+textFace;g.textBaseline='middle';g.textAlign='left'
- const w=chars.map(s=>g.measureText(s).width),full=w.reduce((a,b)=>a+b,0)+gap*(chars.length-1)
+ // English has three letters where Chinese has one: smaller, closer, faster.
+ const line=tr(c.text),latin=line!==c.text,chars=[...line],pace=(c.pace??.075)*(latin?Math.min(1,c.text.length*1.15/chars.length):1),end=px((c.len-u)/.5)
+ let size=H*(c.size||.062)*(latin?.86:1),gap=size*(latin?.05:c.gap??.26)
+ g.save();g.textBaseline='middle';g.textAlign='left';g.font='600 '+size+'px '+textFace
+ let w=chars.map(s=>g.measureText(s).width),full=w.reduce((a,b)=>a+b,0)+gap*(chars.length-1)
+ if(latin&&full>W*.88){const k=W*.88/full;size*=k;gap*=k;full*=k;w=w.map(n=>n*k);g.font='600 '+size+'px '+textFace}
  let x=W*(c.x??.5)-full/2;const y=H*(c.y??.8)
  for(const [i,s] of chars.entries()){
-  const k=smooth(px((u-i*(c.pace??.075))/.6))*end
+  const k=smooth(px((u-i*pace)/.6))*end
   if(k>0){
    g.globalAlpha=k;g.shadowColor=c.glow||'#000';g.shadowBlur=size*(.35+(1-k)*.7);g.shadowOffsetY=c.glow?0:1.5
    g.fillStyle=c.gold?vert(g,y-size/2,size,'#fff6da','#e9c98a','#b98a4d'):'#f3ead8'
@@ -289,7 +293,7 @@ export function caption(g,c,u,W,H){
   x+=w[i]+gap
  }
  // Who says it, small, over the line.
- if(c.by){g.globalAlpha=smooth(px(u/.5))*end*.9;g.font='600 '+size*.56+'px '+textFace;g.textAlign='center';g.fillStyle='#e6c88e';g.shadowColor='#000';g.shadowBlur=size*.3;g.fillText(c.by,W*(c.x??.5),y-size*1.12)}
+ if(c.by){g.globalAlpha=smooth(px(u/.5))*end*.9;g.font='600 '+size*(latin?.72:.56)+'px '+textFace;g.textAlign='center';g.fillStyle='#e6c88e';g.shadowColor='#000';g.shadowBlur=size*.3;g.fillText(c.by,W*(c.x??.5),y-size*1.12)}
  g.restore()
 }
 

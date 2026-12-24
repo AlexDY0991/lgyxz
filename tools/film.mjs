@@ -3,6 +3,7 @@
  *   node tools/film.mjs sound out.pcm             44.1 kHz stereo, 16 bit
  *   node tools/film.mjs video out.mp4 [fps]        the whole film with sound (needs ffmpeg)
  * A last word names the film: prologue (default), ebb, watch, keeper or dawn.
+ * TONGUE=en before the command draws it in English.
  */
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';import os from 'node:os'
 import {spawnSync} from 'node:child_process'
@@ -10,6 +11,7 @@ import {chromium} from 'playwright';import sharp from 'sharp';import {build} fro
 const root=path.resolve(import.meta.dirname,'..'),[,,mode='stills',out='film.jpg',arg='',name='prologue']=process.argv
 const code=(await build({stdin:{resolveDir:root+'/src',contents:`
 import {Film} from './film.js';import * as reels from './showreel.js';import {studio} from './films/score.js'
+${process.env.TONGUE==='en'?"import {speak} from './tongue.js';await speak('en',class{lines(){}para(){}})":''}
 let film;const reel=reels['${name}']
 const still=src=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=src})
 const frames=async key=>{const n=clips[key];if(!n)return null;const cache=new Map();return {at(t){const i=Math.max(0,Math.min(n-1,Math.floor(t*24)));return cache.get(i)},async ready(t){const i=Math.max(0,Math.min(n-1,Math.floor(t*24)));if(!cache.has(i)){if(cache.size>4)cache.clear();cache.set(i,await still('/clip/'+key+'/'+i+'.jpg'))}}}}
@@ -22,7 +24,7 @@ window.sound=async()=>{
  reel.score(studio(c,c.destination),0,{music,scene});const b=await c.startRendering(),n=b.length,a=new Int16Array(n*2);let top=0
  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<n;i++){top=Math.max(top,Math.abs(d[i]));a[i*2+ch]=Math.max(-1,Math.min(1,d[i]*.9))*32767}}
  const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return [btoa(s),top]}
-window.ready=true`},bundle:true,format:'esm',write:false})).outputFiles[0].text
+window.ready=true`},bundle:true,format:'esm',loader:{'.txt':'text'},write:false})).outputFiles[0].text
 // Clips are taken apart into frames, so a drawn second is always exact.
 const reelDir=fs.mkdtempSync(path.join(os.tmpdir(),'clips-')),clips={}
 for(const f of fs.existsSync(root+'/public/film')?fs.readdirSync(root+'/public/film'):[]){const k=path.parse(f).name;fs.mkdirSync(reelDir+'/'+k);if(!spawnSync('ffmpeg',['-v','error','-i',root+'/public/film/'+f,'-q:v','2','-start_number','0',reelDir+'/'+k+'/%d.jpg']).status)clips[k]=fs.readdirSync(reelDir+'/'+k).length}

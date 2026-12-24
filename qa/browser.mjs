@@ -12,6 +12,21 @@ const open=()=>chromium.launch({headless:true,...process.env.BROWSER_BIN||fs.exi
 export const launch=async()=>{
  const b=await open()
  for(const k of ['newContext','newPage']){const f=b[k].bind(b);b[k]=(o={})=>f({locale:'zh-CN',...o})}
+ // TONGUE=en node qa/arena.mjs: the same test with the game in English. It may
+ // stop where it reads Chinese; what it met without a translation is listed.
+ if(process.env.TONGUE==='en'){
+  const told=new Set(),f=b.newContext.bind(b)
+  b.newContext=async o=>{
+   const c=await f(o)
+   await c.exposeFunction('untold',list=>{for(const s of list)if(!told.has(s)){told.add(s);console.log('UNTOLD '+s)}})
+   await c.addInitScript(()=>{
+    if(self!==top)return
+    localStorage.setItem('longge.chimes.v3.lang','"en"');let n=0
+    setInterval(()=>{const m=globalThis.TONGUE?.missed;if(m&&m.size>n){untold([...m].slice(n));n=m.size}},300)
+   })
+   return c
+  }
+ }
  return b
 }
 export const execGame=async(browser,url,W=1420,H=820,init=null)=>{

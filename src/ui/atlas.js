@@ -89,7 +89,7 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
   emblem(g,x,y-104,.881,.91)
-  this.paintedTitle('龙哥传说',x,y,clamp(w*.064,80,99)*either(1,.74))
+  this.paintedTitle(either('龙哥传说','Legends of Longge'),x,y,clamp(w*.064,80,99)*either(1,.56))
   const v=y+76
   for(let d of [-1,1]){
    g.save();g.translate(x,v);g.scale(d,1)
@@ -219,8 +219,8 @@ export class Atlas extends Base {
   this.paintedTitle(hero.name,left+72,labelY+66,65)
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
   this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)
-  this.text('独行  ·  '+hero.solo,left,labelY+204,15.5,pale,'left',ui,400,0,480)
-  this.text('组队  ·  '+hero.team,left,labelY+232,15.5,pale,'left',ui,400,0,480)
+  this.text('独行  ·  '+hero.solo,left,labelY+204,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
+  this.text('组队  ·  '+hero.team,left,labelY+232,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
   let y=Math.max(labelY+263,(labelY+bottom)*.5-6)
   let list=[hero.passiveSkill,...hero.skills]
   const spells=spellButtons(this.app.settings.control)
