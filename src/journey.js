@@ -343,6 +343,7 @@ export class Journey extends Encounters {
   // The killing blow throws ordinary foes back before they fall.
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
+  if(attacker?.stat)this.spoils(attacker)
   if(e===this.boss){this.victory();return}
   if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
   if(e.kind==='standin')burstRobe(this,e)
@@ -539,6 +540,8 @@ export class Journey extends Encounters {
  down(p){
   if(p.dead||this.clear)return
   if(p.duel)return this.world.duels.fell(p)
+  // 同气: friends of the fallen brace themselves.
+  for(const q of this.friends(p))if(q!==p&&live(q)&&q.stat?.tal?.breath)q.state.breath={until:this.t+8,n:q.stat.tal.breath}
   p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
   this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
   for(const v of this.pets)if(v.owner===p)this.removePet(v)
@@ -708,7 +711,7 @@ export class Journey extends Encounters {
   if(b.player&&b.dead){
    // Only boss fights limit rescues.
    if(this.bossActive&&this.rescues<=0)return this.note(p,'这场首领战的救援次数已用完')
-   this.channel(p,'救援 '+b.name,2,()=>{
+   this.channel(p,'救援 '+b.name,2*(1-(p.stat.tal?.quick||0)),()=>{
     if(!b.dead||b.scene!==this)return
     if(!this.bossActive){this.revive(b);return}
     if(this.rescues>0){this.rescues--;this.revive(b)}

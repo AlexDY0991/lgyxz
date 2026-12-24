@@ -6,6 +6,7 @@ import { levelled,levelBook } from './arena.js'
 import { nav } from './world.js'
 import { follow } from './nav.js'
 import { bondsFor,applyBonds } from './bonds.js'
+import { applyBoons } from './boons.js'
 
 /** 晨星箭 draws this long, in seconds. */
 export const CHARGE=1.5
@@ -51,6 +52,7 @@ export function animate(u,pose,time,duration){
 export function setHero(p,refill=false){
  const old=p.mhp?p.hp/p.mhp:1
  p.hero=p.model=p.data.hero;p.stat=p.even?levelled(p.hero,p.even==='trio'):applyBonds(stats(p.data),p.bondList)
+ if(!p.even)applyBoons(p.stat,p.boons)
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
  p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data))]
@@ -72,7 +74,7 @@ export function rest(p,t,clear=false){
 const shift=(unit,target,d)=>dst(unit,target)<=d?at(target):step(unit,dir(unit,target),d)
 const ready=(u,key,t)=>!(u.cool[key]>t)
 const cd=(u,key,t,delay)=>u.cool[key]=t+delay
-const fire='#ff9b5e',sky='#99e6ff',wine='#f07b52',lilac='#dbbaff',moon='#ffe4a2',mint='#8ef6c9',dawn='#ffd98a',coral='#ff9fc0',rose='#ff9aa8'
+const GOLD='#ffd98a',fire='#ff9b5e',sky='#99e6ff',wine='#f07b52',lilac='#dbbaff',moon='#ffe4a2',mint='#8ef6c9',dawn='#ffd98a',coral='#ff9fc0',rose='#ff9aa8'
 
 /** Combat is authoritative in the room simulation. Renderers receive only
  * visual events, state readouts and the same telegraph geometry used for hits. */
@@ -161,6 +163,7 @@ export class Combat {
  }
  guard(owner,p,n,seconds,c=moon,mirror=false,frost=false){
   if(!live(p)||this.parted(owner,p))return
+  if(owner.state?.warm>this.t){n*=1.6;owner.state.warm=0}
   const amount=n*(1+(owner.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1)
   if(p.ward&&p.shield>amount&&p.ward.end>this.t+.6)return
   if(p.ward)this.endWard(p)
@@ -176,6 +179,7 @@ export class Combat {
  heal(owner,p,n,quiet=false){
   if(!live(p)||this.parted(owner,p))return 0
   const weak=p.hp<p.mhp*.6
+  if(!quiet&&owner?.state?.warm>this.t){n*=1.6;owner.state.warm=0}
   const total=n*(1+(owner?.stat?.heal||0))*(p.duel?TUNE.pvpHeal*this.world.duels.fade(p):1),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount;if(owner?.sum)owner.sum.healed+=amount
   // 合唱: half of what one singer is healed for reaches the other as well.
@@ -227,7 +231,33 @@ export class Combat {
   e.tough=0;e.breakCount=(e.breakCount||0)+1;e.stagger=this.t+time
   this.cancel(e);e.dash=null;e.lift=0;e.speed=0;e.pose=''
   this.fx('break',e,{c:sky,r:46,flash:.53,shake:1.5});this.fx('number',e,{text:'破韧',c:sky,style:'word'})
-  if(p)this.relic(p)
+  if(p?.stat){
+   this.relic(p)
+   if(has(p,'SD03')){e.loose=this.t+6;this.fx('ward',e,{c:'#e8b566',r:e.radius+16})}
+   if(p.stat.tal?.chime)for(const q of this.friends(p))if(live(q)&&q.state)q.state.chime={until:this.t+6,n:p.stat.tal.chime}
+  }
+ }
+ /** What a kill gives the one who made it. */
+ spoils(p){
+  const t=this.t,s=p.state
+  if(has(p,'GC06'))s.settled={n:Math.min(3,(s.settled?.until>t?s.settled.n:0)+1),until:t+8}
+  if(p.stat.bless?.sip)this.heal(null,p,p.mhp*p.stat.bless.sip,true)
+ }
+ /** Talents, sets, legendary effects and blessings that change how hard a blow lands. */
+ edge(p,v,broken){
+  const s=p.state,k=p.stat.tal,b=p.stat.bless,t=this.t,weak=v.hp<v.mhp*.3
+  let n=1
+  if(s.snow?.until>t)n*=1+.03*s.snow.n
+  if(s.settled?.until>t)n*=1+.05*s.settled.n
+  if(s.chime?.until>t)n*=1+s.chime.n
+  if(v.loose>t)n*=1.1
+  if(weak&&has(p,'GC01'))n*=1.12
+  if(k){
+   n*=(1+k.deal)*(broken?1+k.gap:1)*(weak?1+k.hunt:1)
+   if(k.side&&this.friends(p).some(q=>q!==p&&live(q)&&inside(q,p,10*U)))n*=1+k.side
+  }
+  if(b)n*=(1+b.edge)*(b.rime&&v.slowUntil>t?1+b.rime:1)
+  return n
  }
  relic(p){
   if(!has(p,'GR01')||!ready(p,'GR01',this.t))return
@@ -272,12 +302,14 @@ export class Combat {
   if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
   // 陨火: the first damaging skill soon after a roll hits harder throughout.
   if(ctx&&p.state.ember>this.t&&has(p,'SC01')){p.state.ember=0;ctx.boost=(ctx.boost||1)*1.4}
+  // 回声: the same for a roll that let a blow pass.
+  if(ctx&&p.state.dodged>this.t){p.state.dodged=0;ctx.boost=(ctx.boost||1)*1.25}
   if(ctx?.boost)ratio*=ctx.boost
   if(p.stat.boss&&(v.elite||v.boss||v.chief))ratio*=1+p.stat.boss
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)
+  let amount=ratio*p.stat.power*reach*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   if(v.player){
@@ -318,6 +350,18 @@ export class Combat {
   }
   if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;this.kill(v,p)}
   if(!direct)return amount
+  const t=this.t
+  if(!ctx){
+   if(has(p,'SD01'))p.state.snow={n:Math.min(5,(p.state.snow?.until>t?p.state.snow.n:0)+1),until:t+5}
+   if(has(p,'GC04')&&(p.state.taps=(p.state.taps||0)+1)>=6){p.state.taps=0;this.splash(p,v,32,1.1,sky)}
+   if(p.stat.bless?.twin&&live(v)&&this.rng()<p.stat.bless.twin)this.hit(p,v,.6,null,'followup')
+  }else{
+   if(p.stat.bless?.rime&&live(v))this.slowMob(v,.35,2)
+   if(ctx.ult&&first&&ctx.seen.size===1&&has(p,'GC07')&&ready(p,'GC07',t)){
+    cd(p,'GC07',t,10);for(const k of p.book.slice(0,3))if(p.cool[k]>t)p.cool[k]-=2
+    this.fx('number',p,{text:'借时',c:'#f0cf8a',style:'word',who:p.id})
+   }
+  }
   if(ctx){
    if(!ctx.bonusUsed&&ctx.bonus){
     ctx.bonusUsed=true;this.splash(p,v,32,ctx.bonus,playerColor(p))
@@ -350,6 +394,7 @@ export class Combat {
  hurt(p,e,ratio,props={}){
   const time=this.t
   if(!live(p)||p.invuln>time&&!props.must){
+   if(live(p)&&time-p.lastDash<=.36&&!props.dot&&has(p,'GC02')&&ready(p,'GC02',time)){cd(p,'GC02',time,6);p.state.dodged=time+4}
    if(live(p)&&p.hero===3&&time-p.lastDash<=.355&&ready(p,'pass',time)&&!props.dot){
     cd(p,'pass',time,6);p.state.final=true
     this.guard(p,p,p.mhp*.08,4,mint)
@@ -380,7 +425,11 @@ export class Combat {
   // A foe's hit is set by level; armor or resistance takes its share off.
   let damage=props.must?p.mhp*ratio:(blow??ratio*foeHit(L))*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
-  if(!props.must)damage*=this.cover(p)
+  if(!props.must){
+   damage*=this.cover(p)*(1-(p.stat?.tal?.ward||0))*(1-(p.stat?.bless?.plate||0))
+   if(p.state.breath?.until>time)damage*=1-p.state.breath.n
+   if(!blow)damage*=this.menace||1
+  }
   if(!props.must&&!props.dot&&!blow)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?(e?.boss?TUNE.hitRaid:TUNE.hitRaidTrash):TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv){const d=e.lv-p.stat.lv;damage*=clamp(1+(d>0?TUNE.gapIn:.07)*d,.6,2.2)}
@@ -395,6 +444,7 @@ export class Combat {
     this.hurt(g,e,ratio*.5,{...props,...blow?{blow:blow*.5}:{}});return
    }
   }
+  if(!props.must&&!props.dot&&damage>p.mhp*.2&&has(p,'GC03')&&ready(p,'GC03',time)){cd(p,'GC03',time,18);damage*=.5;this.fx('number',p,{text:'余温',c:'#ffb67a',style:'word',who:p.id})}
   const whole=damage
   if((block||p.shield>0)&&!props.must){
    if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
@@ -423,10 +473,15 @@ export class Combat {
    this.fx('number',p,{text:'−'+Math.round(damage),who:p.id,c:'#fc9179',style:'hurt'})
    this.fx('hit',p,{r:12,c:wine,who:p.id,shake:ratio>.2?.85:0})
   }
+  // 不倒: once in two minutes the last blow is not the last.
+  if(p.hp<=0&&p.stat?.tal?.stand&&!p.duel&&ready(p,'stand',time)){
+   cd(p,'stand',time,120);p.hp=1;this.guard(p,p,p.mhp*p.stat.tal.stand,5,GOLD);this.fx('number',p,{text:'不倒',c:GOLD,style:'word',who:p.id})
+  }
   if(p.hp<=0)this.down(p)
   else if(p.hp/p.mhp<.35&&has(p,'GB02')&&ready(p,'GB02',time)){
    this.guard(p,p,p.mhp*.16,4);cd(p,'GB02',time,40)
   }
+  if(!p.dead&&p.hp<p.mhp*.5&&has(p,'SD02')&&ready(p,'SD02',time)){cd(p,'SD02',time,10);this.guard(p,p,p.mhp*.1,5,'#ffb67a');p.state.warm=time+10}
   if(!props.dot&&!p.dead&&!(p.shield>0)&&has(p,'SA02')&&ready(p,'SA02',time)){cd(p,'SA02',time,10);this.guard(p,p,p.mhp*.08,5,'#d9b27a')}
   return whole
  }
@@ -563,7 +618,7 @@ export class Combat {
   if(this.run?.training)p.practicePotions--
   else{p.data.potions--;touch(p.data)}
   cd(p,'potion',this.t,POTION_CD)
-  this.heal(null,p,Math.round(p.mhp*remedy(p.stat.lv).percent/100))
+  this.heal(null,p,Math.round(p.mhp*remedy(p.stat.lv).percent/100*(1+(p.stat.tal?.wine||0))*(this.thin||1)))
  }
  /** Skill-specific behavior. All durations are seconds, positions are projected. */
  cast(p,index,aim){this.actor=p;try{this.perform(p,index,aim)}finally{this.actor=null}}
@@ -595,11 +650,17 @@ export class Combat {
    p.echo=p.echo.filter(e=>e.end>t&&!eligible.includes(e))
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
-  const duration=data.cd*(1-stat.haste)*(1-SKILL_CD*rank)
+  let duration=data.cd*(1-stat.haste)*(1-SKILL_CD*rank)*(1-(stat.cool||0))*(ult?1-(stat.tal?.ult||0):1)
+  if(p.state.stepped&&!ult){p.state.stepped=false;duration=Math.max(.5,duration-1.2);cd(p,'GC05',t,6)}
   // Skills that need somebody: a foe to mark, or a friend to go to.
   const foe=['H02X','H03X','H13X'].includes(key)?cursorTarget&&inside(cursorTarget,p,10*U)?cursorTarget:this.target(p,aim,10*U):null
   if(!foe&&['H02X','H03X','H13X'].includes(key)){cd(p,key,t,.6);this.note(p,'附近没有敌人',data.icon);return}
   const pal={H04X:10,H10X:9,H11X:10}[key],mate=pal?this.comrade(p,aim,pal*U):null
+  // 沙时: after four skills the next one may cost no time at all.
+  if(has(p,'SD04')){
+   if(p.state.sand>=4&&!ult){p.state.sand=0;if(this.rng()<.5){duration=.5;this.fx('number',p,{text:'沙时',c:'#f0cf8a',style:'word',who:p.id})}}
+   else p.state.sand=(p.state.sand||0)+1
+  }
   cd(p,key,t,duration)
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(ult&&has(p,'SB01'))p.state.zenith=t+8
@@ -1195,6 +1256,8 @@ export class Combat {
    }
   }
   p.speed=q.drive&&manual?lerpSpeed(p.speed,moved/dt):moved/dt
+  if(has(p,'GC05')&&!p.state.stepped){p.ran=p.speed>30?(p.ran||0)+dt:0;if(p.ran>=2&&ready(p,'GC05',t)){p.ran=0;p.state.stepped=true;this.fx('rise',p,{c:'#e8b566',r:16,who:p.id})}}
+  if(p.stat.bless?.toll&&!(p.tollAt>t)&&this.foes(p).some(v=>live(v)&&inside(v,p,3.2*U))){p.tollAt=t+5;this.splash(p,p,3.2*U,p.stat.bless.toll,GOLD)}
   if(moved){
    p.moveSum+=moved
    if(p.hero===7&&p.moveSum>=8*U){p.stack=Math.min(2,p.stack+1);p.moveSum-=8*U}

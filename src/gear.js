@@ -102,10 +102,23 @@ export const SETS=[
  {name:'陨火',stat:'str',bonus:{cdmg:12},from:26,two:'致命伤害 +12%',four:'翻滚后 3 秒内，第一个伤害技能提高 40% 伤害，5 秒一次。',key:'SC01',alt:0,heroes:[1,2,3,9,11,12],
   pieces:suit('陨火战刃','陨火战铠','陨火拳甲','陨火行靴',['g20','g08','g03','g04'])},
  {name:'守夜',stat:'int',life:.05,bonus:{haste:3},from:26,two:'最大生命 +5%、急速 +3%',four:'施放治疗或护盾后，自己和受益者伤害提高 8%，持续 4 秒。',key:'SC02',alt:1,heroes:[4,5,6,7,8,10,13],
-  pieces:suit('守夜法杖','守夜长衣','守夜护腕','守夜长靴',['g21','g02','g09','g10'])}
+  pieces:suit('守夜法杖','守夜长衣','守夜护腕','守夜长靴',['g21','g02','g09','g10'])},
+ // Sets of the 31-40 stage: two from the snow, two from the sands (only).
+ {name:'踏雪',stat:'str',bonus:{haste:4,speed:4},from:31,only:['S4','M5'],two:'急速 +4%、移速 +4%',four:'普通攻击命中叠一层“踏雪”，最多 5 层，每层伤害 +3%，5 秒不出手就会消失。',key:'SD01',alt:1,heroes:[1,2,3,9,11,12],
+  pieces:suit('踏雪战刃','踏雪战衣','踏雪护手','踏雪长靴',['g20','g02','g09','g10'])},
+ {name:'炉火',stat:'int',life:.04,bonus:{heal:8},from:31,only:['S4','M5'],two:'最大生命 +4%、治疗加成 +8%',four:'生命低于一半时，获得自身 10% 生命的护盾，下一次治疗或护盾提高 60%，10 秒一次。',key:'SD02',alt:1,heroes:[4,5,6,7,8,10,13],
+  pieces:suit('炉火法杖','炉火长袍','炉火绒袖','炉火绒靴',['g21','g08','g03','g04'])},
+ {name:'流沙',stat:'str',bonus:{brk:15},from:31,only:['S5','M6'],two:'破韧 +15%',four:'打破敌人韧性后 6 秒内，全队对它的伤害提高 10%。',key:'SD03',alt:0,heroes:[1,2,3,9,11,12],
+  pieces:suit('流沙战刃','流沙战甲','流沙护腕','流沙行靴',['g20','g08','g03','g04'])},
+ {name:'沙时',stat:'int',cool:.05,from:31,only:['S5','M6'],two:'技能冷却缩短 5%',four:'每施放 4 次技能，下一次普通技能有一半几率不进入冷却。',key:'SD04',alt:0,heroes:[4,5,6,7,8,10,13],
+  pieces:suit('沙时法杖','沙时长衣','沙时指套','沙时云靴',['g21','g02','g09','g10'])}
 ]
-/** The sets made with this hero in mind that a dungeon of level lv drops. */
-export const setsFor=(hero,lv=0)=>SETS.flatMap((s,i)=>(!hero||s.heroes.includes(hero))&&(s.from||0)<=lv?[i]:[])
+/** The sets made with this hero in mind that a dungeon drops. The dungeons of
+ * the 31-40 stage drop their own and no older ones; elsewhere the level lv decides. */
+export const setsFor=(hero,lv=0,place='')=>{
+ const own=SETS.some(s=>s.only?.includes(place))
+ return SETS.flatMap((s,i)=>(!hero||s.heroes.includes(hero))&&(own?s.only?.includes(place):!s.only&&(s.from||0)<=lv)?[i]:[])
+}
 /** Legendary powers: every orange piece outside a set carries one. The
  * combat rules behind each key live in combat.js. */
 const SHIELDS=[1,3,4,5,6,8,10,11,13],SLOWS=[1,2,4,8,9,10,11,12],HEALS=[3,4,5,7,10,13]
@@ -121,16 +134,24 @@ export const POWERS={
  GA01:{name:'棘心',slot:5,heroes:SLOWS,text:'命中被减速的敌人时，脚下生刺，造成 75% 范围伤害。5 秒一次。'},
  GB06:{name:'夜镜',slot:5,heroes:HEALS,text:'治疗自己或友方时，最近的敌人受到 65% 伤害。4 秒一次。'},
  GB01:{name:'棱光',slot:6,text:'单次技能命中三个敌人后，追加一圈 90% 伤害。6 秒一次。'},
+ // From level 31 on: one more for every slot.
+ GC01:{name:'霜刻',slot:0,from:31,text:'对生命低于 30% 的敌人，伤害提高 12%。'},
+ GC02:{name:'回声',slot:1,from:31,text:'翻滚躲开攻击后，下一个伤害技能提高 25% 伤害。6 秒一次。'},
+ GC03:{name:'余温',slot:2,from:31,text:'一次受到超过 20% 生命的伤害时，伤害减半。18 秒一次。'},
+ GC04:{name:'冰裂',slot:3,from:31,text:'每第 6 次普通攻击附加 110% 范围伤害。'},
+ GC05:{name:'踏沙',slot:4,from:31,text:'连续跑动 2 秒后，下一个技能的冷却缩短 1.2 秒。6 秒一次。'},
+ GC06:{name:'两清',slot:5,from:31,text:'击败敌人后 8 秒内伤害提高 5%，最多叠 3 层。'},
+ GC07:{name:'借时',slot:6,from:31,text:'终极技能命中敌人后，三个普通技能的冷却各缩短 2 秒。10 秒一次。'},
  GA05:{name:'引潮',slot:6,heroes:heroes.flatMap((h,i)=>h.reach>=6?[i+1]:[]),text:'远程命中时附加 50% 范围水花。6 秒一次。'}
 }
-export function pickPower(slot,hero,rng=Math.random){
- const fit=Object.keys(POWERS).filter(k=>POWERS[k].slot===slot&&(!hero||!POWERS[k].heroes||POWERS[k].heroes.includes(hero)))
+export function pickPower(slot,hero,rng=Math.random,lv=0){
+ const fit=Object.keys(POWERS).filter(k=>POWERS[k].slot===slot&&(POWERS[k].from||0)<=lv&&(!hero||!POWERS[k].heroes||POWERS[k].heroes.includes(hero)))
  return fit[Math.min(fit.length-1,Math.floor(rng()*fit.length))]
 }
 /** The set slots each dungeon drops: boots, gloves, chest, weapon; those of
  * the 21-30 stage drop two kinds each, 七人庭 all four. */
-export const SET_SLOT=[[4],[3],[2],[0],[4,3],[2,0],[4,3,2,0]]
-export const SET_CHANCE=[.06,.06,.10,.10,.10,.14,.14]
+export const SET_SLOT=[[4],[3],[2],[0],[4,3],[2,0],[4,3,2,0],[4,3],[4,3,2,0],[2,0],[4,3,2,0]]
+export const SET_CHANCE=[.06,.06,.10,.10,.10,.14,.14,.12,.16,.12,.16]
 /** So many clears of one dungeon without a set piece for this hero, and the next has one. */
 export const PITY=12
 const ICONS=['g17','g18','g22','g23','g24','g01','g05']
@@ -239,14 +260,14 @@ export function makeItem(rank,slot,lv,rng=Math.random,set=-1,hero=0){
  })
  const t={rank,slot,lv,required:lv,armor,set,alt,fx,ex:extras(rank,slot,lv,rng),lock:false}
  if(kind)t.kind=kind
- if(rank===4&&set<0)t.power=pickPower(slot,hero,rng)
+ if(rank===4&&set<0)t.power=pickPower(slot,hero,rng,lv)
  return t
 }
 /** Orange pieces from before powers existed gain one on their first reroll. */
 export const awaits=t=>t?.rank===4&&t.set<0&&!t.power
 export function rerollExtras(t,rng=Math.random,hero=0){
  t.ex=extras(t.rank,t.slot,t.lv,rng)
- if(awaits(t))t.power=pickPower(t.slot,hero,rng)
+ if(awaits(t))t.power=pickPower(t.slot,hero,rng,t.lv)
 }
 export function itemName(t){
  if(!t)return '空位'
@@ -335,7 +356,7 @@ export function sumGear(hero,lv,list,up,inlay){
   power:base.power+add.power,atk:base.atk+add.atk,mag:base.mag+add.mag,hp:Math.round(total('hp')),str:Math.round(add.str),int:Math.round(add.int),
   arm:Math.round(total('arm')),res:Math.round(total('res')),
   crit:Math.min(.6,total('crit')/100),cdmg:total('cdmg')/100,dodge:Math.min(.35,total('dodge')/100),
-  haste:Math.min(.3,total('haste')/100),pace:Math.min(.25,total('speed')/100),heal:total('heal')/100,
+  haste:Math.min(.3,total('haste')/100),cool:pairs.reduce((n,s)=>n+(s.cool||0),0),pace:Math.min(.25,total('speed')/100),heal:total('heal')/100,
   ten:Math.min(.6,total('ten')/100),leech:Math.min(.1,total('leech')/100),regen:total('regen'),boss:total('boss')/100,brk:total('brk')/100,roll:Math.min(.4,total('roll')/100)
  }
 }
@@ -376,6 +397,19 @@ export function gearScore(t,up=0){
 }
 /** A character's score: every worn piece with its slot's enhancement. */
 export const scoreOf=(list,up,inlay)=>list.reduce((s,t,i)=>s+(t?gearScore(t,up[i]||0)+gemScore(inlay,i):0),0)
+
+/** 升阶: a purple, orange or set piece is brought up to the level of its hero.
+ * Its lines keep their kind and their luck; only the level under them moves. */
+export const ASCEND_LV=25
+export const ascendTo=(t,lv)=>t.rank>=3&&lv>=ASCEND_LV?Math.max(t.lv,itemTier(lv)):t.lv
+export const ascendCost=(t,to)=>{
+ const steps=TIERS.indexOf(itemTier(to))-TIERS.indexOf(itemTier(t.lv)),k=t.set>=0||t.rank===4?1.6:1
+ return [Math.round(k*steps*(120+16*to)/10)*10,Math.round(k*steps*10),Math.round(k*steps*3)]
+}
+export function ascend(t,to){
+ const lift=([k,v])=>[k,k.startsWith('sk')?v:round(k,v*lineGrade(k,to)/lineGrade(k,t.lv))]
+ t.fx=t.fx.map(lift);t.ex=t.ex.map(lift);t.lv=to;t.required=itemTier(to)
+}
 
 /** Drop tables: chance per kill, then white/green/blue/purple/orange. */
 export const DROPS={

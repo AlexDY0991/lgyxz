@@ -5,6 +5,7 @@ import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,mig
 import {holesOk} from './gems.js'
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
+import {talentsOk} from './talents.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true,haptic:true})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -57,6 +58,10 @@ export function readProfile(data){
  // Skill points from older saves, or any that do not add up, are refunded.
  if(all(data.pts,4,(v,i)=>valid(v,0,SKILL_CAP[i]))&&data.pts.reduce((a,b)=>a+b,0)<=level(p)-1)p.pts=data.pts.slice()
  else p.pts=[0,0,0,0]
+ // Talents that do not add up are handed back as free points.
+ if(talentsOk(data.talent,level(p)))p.talent=data.talent.slice()
+ for(const id of dungeonIds)if(valid(data.echo?.[id],1,10))p.echo[id]=data.echo[id]
+ for(const k of ['tower','vigil'])if(all(data[k],4,v=>valid(v)))p[k]=data[k].slice()
  if(skyOk(data.sky))p.sky=data.sky.slice()
  p.daily=readDaily(data.daily);p.bounty=readBounty(data.bounty)
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]

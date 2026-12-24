@@ -4,8 +4,9 @@
  * server's own copy of a profile. All instance IDs are allocated there.
  */
 import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder} from './gear.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder,ascend,ascendTo,ascendCost} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
+import {applyTalents,noTalents,talentBar,talentUsed,talentReset,TALENTS} from './talents.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -83,13 +84,13 @@ export function stats(p){
  s.pts=(p.pts||[0,0,0,0]).slice()
  // Combat reads rank: points plus skill-level affixes, which may pass the cap.
  s.rank=s.skill.map((n,i)=>n+s.pts[i])
- return s
+ return applyTalents(s,p.talent)
 }
 export function createProfile(hero=1,trial=false,name=''){
  const p={version:4,gearV:2,v:1,hero,trial,name,
   xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),
-  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0,gems:noGems(),inlay:bareInlay()}
+  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0,talent:noTalents(),echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?MAX_LEVEL:1)
   // Practice heroes wear gear that suits them.
@@ -368,6 +369,27 @@ export function gearAction(p,c,rng=Math.random){
   if(!spend(p,g,0))return '重置需要 '+g+' 金'
   p.pts=[0,0,0,0];result='技能点已全部返还';break
  }
+ case 'talent':{
+  const why=talentBar(p.talent,i,level(p))
+  if(why)return why
+  p.talent[i]++;result='天赋「'+TALENTS[i].name+'」'+p.talent[i]+' / 2';break
+ }
+ case 'talentReset':{
+  if(!talentUsed(p.talent))return '还没有点过天赋'
+  const g=talentReset(level(p))
+  if(!spend(p,g,0))return '重置需要 '+g+' 金'
+  p.talent=noTalents();result='天赋点已全部返还';break
+ }
+ case 'ascend':{
+  if(!t)return
+  const to=ascendTo(t,level(p))
+  if(to<=t.lv)return t.rank<3?'史诗以上的装备才能升阶':'现在的等级还不能升得更高'
+  if(c.to!==undefined&&c.to!==to)return '等级已变化，请重新确认消耗'
+  const [g,d,n]=ascendCost(t,to)
+  if(p.forgeStone<n)return '需要 '+n+' 颗强化石'
+  if(!spend(p,g,d))return '金币或星尘不足'
+  p.forgeStone-=n;ascend(t,to);result='升阶完成 · '+gearName(t)+' · '+to+' 级';break
+ }
  case 'reroll':{
   // The 洗炼师 rerolls every extra line; fixed lines never change.
   if(!t)return
@@ -417,8 +439,9 @@ const pick=(list,rng)=>list[Math.min(list.length-1,Math.floor(rng()*list.length)
 /** The guaranteed piece: of the set this hero is furthest along with, and a
  * slot still missing where the dungeon has one. */
 function owed(p,i,ilv,floor,rng){
+ const place=dungeons[i].id
  const has=(s,k)=>p.bag.some(t=>t.set===s&&t.slot===k&&!wearError(p.hero,ilv,t))
- const options=setsFor(p.hero,floor).flatMap(s=>{
+ const options=setsFor(p.hero,floor,place).flatMap(s=>{
   const n=[0,2,3,4].filter(k=>has(s,k)).length
   return SET_SLOT[i].map(k=>({s,k,worth:(has(s,k)?0:10)+n}))
  })
@@ -448,8 +471,8 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true){
  const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
  const owner=finder(p.hero,rng)
  const dry=p.dry[d.id]||0,pity=dry>=PITY
- const rel=pity?owed(p,i,ilv,floor,rng):rng()<SET_CHANCE[i]?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor),rng),owner):null
- const mine=rel&&setsFor(p.hero,floor).includes(rel.set)&&!wearError(p.hero,ilv,rel)
+ const rel=pity?owed(p,i,ilv,floor,rng):rng()<SET_CHANCE[i]?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor,d.id),rng),owner):null
+ const mine=rel&&setsFor(p.hero,floor,d.id).includes(rel.set)&&!wearError(p.hero,ilv,rel)
  p.dry[d.id]=pity||mine&&alone?0:Math.min(PITY,dry+1)
  const forgeStone=rng()<table.forge?table.amount:0
  const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
