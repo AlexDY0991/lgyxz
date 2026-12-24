@@ -1,3 +1,4 @@
+import {span} from '../tongue.js'
 import {ivory,antique,gold,dim,pale,jade,serif,ui,vert,horiz,trim,score} from './base.js'
 import {playable,heroes,skills} from '../core.js'
 import {decks,reels} from '../playbill.js'
@@ -28,7 +29,7 @@ export function drawDemo(view,d){
  view.artIcon(S.icon,left,y+2,62,gold,true)
  view.text(S.name,left+80,y+13,26,gold,'left',serif,650,1.6,194,true)
  const desc=S.slot==='被动'?'常驻被动':(S.cd+' 秒冷却')
- view.text(desc,left+80+Math.min(S.name.length*28,196)+19,y+15,14,antique)
+ view.text(desc,left+80+Math.min(span(S.name)*28,196)+19,y+15,14,antique)
  view.para(S.detail,left+80,y+49,Math.min(601,W-left-614),15.4,pale,22,ui,3)
  const right=W-48,len=d.page.length,dx=63
  const ix=right-len*dx

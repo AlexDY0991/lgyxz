@@ -1,10 +1,11 @@
 import {forceWinter} from './season.js'
+import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
 import {touchHint} from './touch.js'
 import {Playbill,staged} from './playbill.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
-import {Media} from './ui/base.js'
+import {Media,Base} from './ui/base.js'
 import {Buzz,strained} from './impact.js'
 // Keep WebGL and models off the path to the first interactive title frame.
 const theatre=()=>import('./terrain.js')
@@ -39,7 +40,7 @@ export class Client extends Wire {
    viewport?.addEventListener('scroll',keyboard)
    keyboard()
   }
-  this.assets=new Media()
+  this.assets=new Media();this.lang=firstTongue(this.vault.get('lang'),this.who||this.vault.roster().length)
   this.ui=new UI(this,$('ui'),this.assets)
   this.ec=0;this.revision=0;this.dirty=false;this.queue=[];this.buzz=new Buzz()
   this.frame=null;this.previous=null;this.ui.trail=[];this.drawing=false
@@ -57,7 +58,7 @@ export class Client extends Wire {
  }
  async start(){
   this.resize();this.listen();startup(85)
-  await this.assets.start()
+  await Promise.all([this.assets.start(),this.lang==='en'&&Promise.race([speak('en',Base).catch(()=>{}),new Promise(r=>setTimeout(r,8000))])])
   this.ready=true;this.ui.present('home')
   if(globalThis.LONGGE_MOBILE){
    globalThis.longgeAtTitle=()=>this.ui.screen==='home'&&!this.modal&&!this.ui.panel&&!this.online&&!this.watching
@@ -82,6 +83,11 @@ export class Client extends Wire {
   this.ui.refresh();this.ui.notes=[];this.playTime=0
   this.receive(this.demo.advance(0))
   this.demoHash()
+ }
+ /** 中文 / English, at once and without leaving the world. */
+ async language(to){
+  this.lang=to;this.vault.put('lang',to)
+  try{await speak(to,Base)}catch{this.lang='zh';this.ui.notice('英文没有下载成功，请检查网络后再试')}
  }
  demoWidth(){
   const e=this.engine

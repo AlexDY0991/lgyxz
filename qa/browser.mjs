@@ -6,7 +6,14 @@ import {resolve} from 'node:path'
 import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
 const edge='/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge'
-export const launch=()=>chromium.launch({headless:true,...process.env.BROWSER_BIN||fs.existsSync(edge)?{executablePath:process.env.BROWSER_BIN||edge}:{},args:['--mute-audio','--no-default-browser-check','--enable-unsafe-swiftshader','--disable-background-networking','--disable-extensions']})
+const open=()=>chromium.launch({headless:true,...process.env.BROWSER_BIN||fs.existsSync(edge)?{executablePath:process.env.BROWSER_BIN||edge}:{},args:['--mute-audio','--no-default-browser-check','--enable-unsafe-swiftshader','--disable-background-networking','--disable-extensions']})
+/** The tests read Chinese; without this a new page would greet them in the
+ * language of the machine. qa/english.mjs asks for English by itself. */
+export const launch=async()=>{
+ const b=await open()
+ for(const k of ['newContext','newPage']){const f=b[k].bind(b);b[k]=(o={})=>f({locale:'zh-CN',...o})}
+ return b
+}
 export const execGame=async(browser,url,W=1420,H=820,init=null)=>{
  const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:1})
  if(init)await ctx.addInitScript(init)

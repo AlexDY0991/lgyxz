@@ -89,7 +89,7 @@ export class Social extends Door {
 #dm-compose input{flex:1}
 #dialog.social #accept{flex:none;width:auto;min-width:78px;font-size:16px}
 #friend-main.idle>*{display:none}
-#friend-main.idle::after{content:"选择一位好友开始聊天";margin:auto;color:#8d8475;font-size:15px}
+#friend-main.idle::after{content:attr(data-none);margin:auto;color:#8d8475;font-size:15px}
 .social #modal-msg{position:absolute;z-index:3;left:50%;bottom:66px;transform:translateX(-50%);max-width:80%;padding:7px 16px;background:#20150ff2;border:1px solid #9a6a45;border-radius:4px;font-size:14px;text-align:center}
 #dialog.invite{grid-template:minmax(0,1fr)/minmax(0,1fr);width:min(600px,96vw)}
 .invite aside{border:0}
@@ -240,9 +240,9 @@ export class Social extends Door {
   log.innerHTML=this.chatLog.slice(-count).map(m=>{
    const label=m.sys?'系统':m.party?'队伍':'世界'
    const cls=(m.sys?'sys':m.party?'pty':'')+(m.mine?' mine':'')
-   const who=m.sys?'':'<b'+(m.id!=null?' data-id="'+esc(m.id)+'"':'')+'>'+esc(m.from)+'</b>：'
+   const who=m.sys?'':'<b data-own'+(m.id!=null?' data-id="'+esc(m.id)+'"':'')+'>'+esc(m.from)+'</b>：'
    const pic=this.mobile&&this.typing&&!m.sys&&m.hero?'<img alt="" src="'+esc(link('face'+m.hero))+'">':''
-   return '<div class="'+cls+'" data-at="'+m.at+'">'+pic+'<span class="channel">['+label+']</span> '+who+esc(m.text)+'</div>'
+   return '<div class="'+cls+'" data-at="'+m.at+'">'+pic+'<span class="channel">['+label+']</span> '+who+(m.sys?esc(m.text):'<span data-own>'+esc(m.text)+'</span>')+'</div>'
   }).join('')
   if(this.typing&&this.mobile)log.scrollTop=this.followChat?log.scrollHeight:wasAt
   this.fadeChat()
@@ -311,7 +311,7 @@ export class Social extends Door {
    '<aside><nav id="friend-tabs"><button type="button" id="my-friends"></button><button type="button" id="requests"></button><button type="button" id="around"></button></nav>'+
    '<div id="friend-list"><p>正在读取…</p></div>'+
    '<div id="friend-add"><input id="friend-name" aria-label="角色名或账号" maxlength="16" autocomplete="off" spellcheck="false" placeholder="角色名或账号"><button type="button" id="friend-send">加好友</button></div></aside>'+
-   '<section id="friend-main" class="idle"><div id="dm-head"></div><div id="dm-log" role="log"></div>'+
+   '<section id="friend-main" class="idle" data-none="选择一位好友开始聊天"><div id="dm-head"></div><div id="dm-log" role="log"></div>'+
    '<div id="dm-compose"><input id="dm-text" maxlength="200" placeholder="输入私信" aria-label="私信内容" autocomplete="off"></div></section>',
    ()=>this.sendWhisper(),'发送','关闭')
   $('dialog').className='social';delete $('dialog').dataset.typing
@@ -338,8 +338,8 @@ export class Social extends Door {
  }
  friendAct(b){
   const {op,name,id}=b.dataset
-  if(b.dataset.ask&&b.textContent!=='确认删除'){
-   b.textContent='确认删除';this.say('删除好友将同时清除双方的私信记录。');return
+  if(b.dataset.ask&&!b.dataset.sure){
+   b.dataset.sure=1;b.textContent='确认删除';this.say('删除好友将同时清除双方的私信记录。');return
   }
   this.say('')
   if(op==='whisper')return this.openThread(name)
@@ -414,7 +414,7 @@ export class Social extends Door {
  showThread(){
   const box=$('dm-log')
   if(!box)return
-  box.innerHTML=this.thread.map(m=>'<div class="'+(m.mine?'mine':'')+'"><small>'+stamp(m.t)+'</small><span>'+esc(m.text)+'</span></div>').join('')||'<p>还没有私信，打个招呼吧。</p>'
+  box.innerHTML=this.thread.map(m=>'<div class="'+(m.mine?'mine':'')+'"><small>'+stamp(m.t)+'</small><span data-own>'+esc(m.text)+'</span></div>').join('')||'<p>还没有私信，打个招呼吧。</p>'
   box.scrollTop=box.scrollHeight
   this.readThread()
  }

@@ -1,3 +1,4 @@
+import {span} from '../tongue.js'
 import {level,required} from '../loot.js'
 import {reminders,badge} from './pocket.js'
 import {layout} from '../touch.js'
@@ -142,7 +143,7 @@ export function mobileHUD(v,f){
   const label=String(id).startsWith('loot:')?'拾取':typeof id==='number'?'救援':'互动'
   const where=label==='互动'?a.engine?.detail.nearName:''
   if(where){
-   const cx=r-392,len=Math.min(330,where.length*23+50)
+   const cx=r-392,len=Math.min(330,span(where)*23+50)
    v.rect(cx-len/2,h-344,len,34,horiz(g,cx-len/2,len,'#0a0c1000','#0a0c10d0','#0a0c10d0','#0a0c1000'))
    v.text(where,cx,h-327,22,gold,'center',ui,600,0,len-24,true)
   }

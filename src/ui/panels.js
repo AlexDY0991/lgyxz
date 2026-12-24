@@ -1,3 +1,4 @@
+import {english,own} from '../tongue.js'
 import {questPage} from './quests.js'
 import {arenaDoor} from './versus.js'
 import {rulesFor} from './jewelcase.js'
@@ -470,14 +471,15 @@ export class Panels extends RankBoard(Sheets) {
   const s=this.app.settings,{x,y,w}=this.shell('游戏设置','',790,694)
   const a=x+38,b=x+245,ww=w-282
   const opts=[
+   ['lang','语言',[own('中文'),'English'],['zh','en']],
    ['control','移动方式',['键盘移动  Q E R T','鼠标移动  Q W E R'],['wasd','mouse']],
    ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
    ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶名字（角色与怪物）'],['sound','音乐与音效']
   ]
   for(const [j,[id,label,names=['关闭','开启'],values=[false,true]]] of opts.entries()){
-   const yy=y+104+j*48
+   const yy=y+104+j*43
    this.text(label,a,yy+15,16.9,ivory,'left',serif,600,1)
-   this.tabRow(names,values.indexOf(s[id]),b,yy-4,ww,i=>this.app.setting(id,values[i]),'set'+id,35)
+   this.tabRow(names,id==='lang'?+english():values.indexOf(s[id]),b,yy-4,ww,i=>id==='lang'?this.app.language(values[i]):this.app.setting(id,values[i]),'set'+id,35)
   }
   this.text('视野距离',a,y+549,16.9,ivory,'left',serif,600,1)
   const steps=[277,352,440,535],near=steps.reduce((a,b)=>Math.abs(a-s.zoom)<=Math.abs(b-s.zoom)?a:b)

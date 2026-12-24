@@ -1,3 +1,4 @@
+import {english,own} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText} from '../core.js'
 import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
@@ -114,6 +115,9 @@ export function settingsPage(v){
   g.beginPath();g.roundRect(sx,Y+13,82,40,20);g.fillStyle=on?'#3f7a62':'#22211f';g.fill();g.strokeStyle=on?'#8fe0bb':'#5f5342';g.lineWidth=1.5;g.stroke()
   g.beginPath();g.arc(sx+(on?61:21),Y+33,15,0,Math.PI*2);g.fillStyle=on?'#eafff4':'#8d8475';g.fill()
  })
+ {const X=x+37+options.length%2*535,Y=y+104+(1+(options.length>>1))*84
+  v.text('语言',X,Y+34,25,ivory,'left',serif,600)
+  v.button('tongue',english()?own('中文'):'English',X+274,Y,198,66,()=>v.app.language(english()?'zh':'en'))}
  v.button('reset','恢复默认',x+37,y+597,252,72,()=>v.app.defaults())
  v.button('done','完成',x+765,y+597,280,72,()=>v.back(),true)
 }

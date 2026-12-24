@@ -1,3 +1,4 @@
+import {span} from '../tongue.js'
 import {gearName,gearIcon,ranks,rarity} from '../loot.js'
 import {fitsText,typeOf,powerText,POWERS,matter,affixLines,wearError,gearScore} from '../gear.js'
 import {clamp} from '../core.js'
@@ -51,7 +52,7 @@ export function ground(view,f){
   view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
   if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
-  const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+label.length*21:42+label.length*13
+  const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+span(label)*21:42+span(label)*13
   const right=reserved&&y>panelTop-140?view.W-349:view.W-5
   const left=clamp(x-w/2,5,right-w)
   let top=y+5

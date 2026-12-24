@@ -56,11 +56,11 @@ export function farewell(app,who){
  app.dialog('注销账号',
   '<p>账号「'+esc(who)+'」下的全部角色、装备、仓库、好友、私信和排行成绩将被永久删除，<b>无法恢复</b>。</p>'+
   '<div class="rows"><label>当前密码<input id="bye-pass" type="password" maxlength="64" autocomplete="current-password"></label>'+
-  '<label>输入「注销」二字确认<input id="bye-word" maxlength="4" autocomplete="off" spellcheck="false"></label></div>',
+  '<label>输入「注销」二字确认<input id="bye-word" maxlength="6" autocomplete="off" spellcheck="false"></label></div>',
   async()=>{
    const pass=$('bye-pass').value
    if(!pass)return app.say('请输入当前密码。')
-   if($('bye-word').value.trim()!=='注销')return app.say('请输入「注销」二字。')
+   if(!['注销','DELETE'].includes($('bye-word').value.trim().toUpperCase()))return app.say('请输入「注销」二字。')
    $('accept').disabled=true;app.say('正在注销…')
    const r=await app.post({op:'close',name:who,pass})
    if(!r.ok){if($('accept'))$('accept').disabled=false;return app.say(r.error)}

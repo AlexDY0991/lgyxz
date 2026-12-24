@@ -1,5 +1,6 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
+import {span,english,own} from '../tongue.js'
 import {billing,heroes,skills,learned,clamp,lerp} from '../core.js'
 import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
@@ -74,7 +75,7 @@ export class Atlas extends Base {
    const a=on?'#efd396':'#ab8b5f'
    score(g,x-w*.5,y-22,w,a);score(g,x-w*.5,y+22,w,a)
    for(let s of [-1,1]){
-    g.save();g.translate(x+s*(label.length*(primary?14.6:12)+22+(on?6:0)),y);g.scale(s,1)
+    g.save();g.translate(x+s*(span(label)*(primary?14.6:12)+22+(on?6:0)),y);g.scale(s,1)
     lozenge(g,0,0,4.6,c,shade(c,.62))
     line(g,[8,-3,13,0,8,3],a,.8);line(g,[11,0,42,0],horiz(g,11,31,a,shade(a,0)),.89)
     g.restore()
@@ -126,6 +127,9 @@ export class Atlas extends Base {
    this.iconButton('news','bell','公告',X+(m?84:46),Y,()=>app.showNews(),m?70:38)
   }
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
+  // Whoever needs the other language can read its name on the button.
+  const lw=app.mobile?136:92,lh=app.mobile?58:36
+  this.button('tongue',english()?own('中文'):'English',w-(this.safeR||0)-lw-(app.mobile?30:34),app.mobile?26:28,lw,lh,()=>app.language(english()?'zh':'en'))
   this.text('卷一   ·   不眠之城',w-47-(this.safeR||0),h-44,14,'#c8bea8','right',serif,500,3,320,true)
  }
  choose(){
@@ -229,7 +233,7 @@ export class Atlas extends Base {
   }
   const sp=list[this.selectedSkill||0]
   this.text(sp.name,left,y+114,21,gold,'left',serif,600,.4)
-  this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+sp.name.length*22+18,y+114,14,dim)
+  this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+span(sp.name)*22+18,y+114,14,dim)
   this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
   // Faces shrink to fit between the left margin and the 选定 button. Past
   // thirteen they would be too small to tap: twelve to a page, then 更多.

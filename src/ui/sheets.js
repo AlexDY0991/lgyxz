@@ -1,3 +1,4 @@
+import {span} from '../tongue.js'
 import {skillPage} from './handheld.js'
 import {drawArmory} from './armory.js'
 import {gemsOn} from './jewelcase.js'
@@ -65,7 +66,7 @@ export class Sheets extends HUD {
   sides(g,x,y,w,h)
   line(g,[x+26,y+76,x+w-26,y+76],horiz(g,x+15,w-30,'#b79a6b','#625139','#796446'),.87)
   this.text(title,x+35,y+40,26.5,ivory,'left',serif,600,3.46)
-  if(sub)this.text(sub,x+63+title.length*30,y+43,14.2,antique,'left',ui,400,.37,w-title.length*30-144)
+  if(sub)this.text(sub,x+63+span(title)*30,y+43,14.2,antique,'left',ui,400,.37,w-span(title)*30-144)
   this.iconButton('close','close','返回',x+w-38,y+39,()=>this.back(),this.app.pad?68:42)
   return this.bounds={x,y,w,h}
  }

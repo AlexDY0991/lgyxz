@@ -1,5 +1,6 @@
 /** The phone's map: it fills the screen, drags with one finger, zooms with
  * two, and a tap picks a place first and shows what it is. */
+import {span} from '../tongue.js'
 import {clamp,code,dst,sizeOf} from '../core.js'
 import {level} from '../loot.js'
 import {regions,routes,levels,zones,bands,packLevels,explored} from '../world.js'
@@ -89,7 +90,7 @@ function ground(v,z,here,list){
  }
  const boxes=[],goal=here&&f.objective,shown=c.pick
  const label=(q,color,size,force)=>{
-  const x=X(q.x),y=Y(q.y)+31,half=q.name.length*size/2+4
+  const x=X(q.x),y=Y(q.y)+31,half=span(q.name)*size/2+4
   if(!force&&boxes.some(b=>Math.abs(b.x-x)<b.half+half&&Math.abs(b.y-y)<27))return
   boxes.push({x,y,half});v.text(q.name,x,y,size,color,'center',serif,700,.5,undefined,true)
  }
@@ -99,7 +100,7 @@ function ground(v,z,here,list){
   if(q.kind==='site'){
    if(!q.known){dot(g,x,y,13,'#0b0a0bcc');v.text('?',x,y+1,22,'#e3cf9e','center',serif,700)}
    else if(q!==shown&&q.key!==shown?.key){
-    const size=22,half=q.name.length*size/2
+    const size=22,half=span(q.name)*size/2
     if(!boxes.some(b=>Math.abs(b.x-x)<b.half+half&&Math.abs(b.y-y)<27)){boxes.push({x,y,half});v.text(q.name,x,y,size,'#eadfc8','center',serif,700,.5,undefined,true)}
    }
    continue

@@ -1,0 +1,3894 @@
+# 英文词表：中文 <Tab> 英文。{} 是会变的部分；英文里要换顺序就写 {2} {1}。
+# [y|ies] 按前面的数字选单数或复数，[s] 等于 [|s]。
+# 改完运行 node tools/tongue.mjs 看还缺哪些。
+
+# src/accounts.js
+找不到用户「{}」。	No user named “{}” was found.
+不能添加自己。	You cannot add yourself.
+你们已经是好友了。	You are already friends.
+好友数量已达上限。	Your friend list is full.
+已和「{}」成为好友。	You and “{}” are now friends.
+已向「{}」发送好友申请。	Friend request sent to “{}”.
+请求格式不对。	Invalid request.
+尝试次数过多，请十分钟后再试。	Too many attempts. Please try again in ten minutes.
+用户名为 2–16 个汉字、字母、数字或下划线。	Usernames are 2–16 letters, digits, underscores or Chinese characters.
+密码需要 6–64 个字符。	Passwords are 6–64 characters.
+缺少有效的进度密钥。	A valid progress key is missing.
+这个用户名已被使用。	That username is taken.
+这份进度已绑定账号「{}」，请直接登录。	This progress already belongs to the account “{}”. Please sign in.
+这个网络一小时内注册的账号太多，请晚些再试。	Too many accounts were created from this network in the past hour. Please try later.
+密码不正确。	Wrong password.
+用户名或密码不正确。	Wrong username or password.
+这个账号尝试次数过多，请十分钟后再试。	Too many attempts on this account. Please try again in ten minutes.
+新密码需要 6–64 个字符。	The new password must be 6–64 characters.
+恢复密钥不正确。	Wrong recovery key.
+这个密钥没有绑定账号，可以直接注册。	No account uses this key. You can simply register.
+未知操作。	Unknown action.
+
+# src/annals.js
+钟推着太阳走	The Bell Moves the Sun
+钟楼巡守	Tower Warden
+太阳是被钟声推着走的。钟不走，天就不亮。	It is the bell that pushes the sun along. When the bell stops, day never breaks.
+钟敲一下，过一个时辰；敲满十二下，过完一天。	One stroke, one hour. Twelve strokes, and the day is done.
+去云冠港，找拿灯的钟楼巡守说话。	Go to Cloudcrown Harbor and talk to the lantern-bearing Tower Warden.
+八口钟，七页书	Eight Bells, Seven Pages
+书蕴	Shuyun
+世上有八座钟楼，八口一起敲，太阳才挪得动。《八钟志》该有八页，我这本只有七页。	There are eight bell towers in the world, and only all eight bells together can move the sun. The Book of Eight Bells should have eight pages. My copy has seven.
+八口钟、八位守钟人，少了一位。	Eight bells, eight keepers. One of them is missing.
+5 级以后，去云冠港记忆馆找书蕴。	From level 5, visit Shuyun at the Memory Hall in Cloudcrown Harbor.
+被凿掉的名字	The Chiseled Name
+引水桥上的铭文	Inscription on the Aqueduct
+这里有七个人的名字。那第八个，被谁一点点凿掉了？	Seven names are written here. Who chiseled the eighth away, bit by bit?
+有人不想让大家记得第八位守钟人。	Someone does not want the Eighth Keeper to be remembered.
+在逆潮钟庭的引水桥上，读一读凿掉的铭文。	Read the chiseled inscription on the aqueduct in the Countertide Belfry.
+藏起来的清晨	The Hidden Morning
+石翁	Old Shi
+古龙不是在吃清晨，是在藏。你们想想，它在躲谁？	The dragon is not eating the morning. It is hiding it. So ask yourselves: hiding it from whom?
+古龙不是祸首，它在护着清晨。	The dragon is not the culprit. It is protecting the morning.
+打败蚀日古龙以后，回云冠港找洗炼师石翁。	Defeat the Eclipse Dragon, then find Old Shi the reforger in Cloudcrown Harbor.
+第十三下	The Thirteenth Stroke
+潮生婆婆	Granny Chaosheng
+那晚的钟敲了十三下。多出来的那一下，是跟明天借的。	The bell struck thirteen that night. The extra stroke was borrowed from tomorrow.
+一天只够敲十二下，第十三下要从明天借。	A day has twelve strokes and no more. The thirteenth is borrowed from tomorrow.
+去坠星群岛的沉星滩，营火旁边找潮生婆婆。	Look for Granny Chaosheng by the campfire on Starfall Beach, in the Fallen Star Isles.
+刻着名字的小钟	The Little Named Bells
+贴着耳朵听。里面有人在笑，那是他丢掉的昨天。	Hold it to your ear. Someone is laughing inside. That is the yesterday he lost.
+被借走的时间没有丢，锁在刻着名字的小钟里。	Borrowed time is never lost. It is locked inside little bells with names on them.
+22 级以后，回云冠港找洗炼师石翁。	From level 22, return to Old Shi the reforger in Cloudcrown Harbor.
+重来的那一晚	The Night That Repeats
+失钟镇	Lostbell Town
+镇上的人第二次见到你，说了和第一次一模一样的话。	The townsfolk met you a second time and said exactly what they said the first.
+借来的时辰用完，就把同一晚从头再过一遍。	When the borrowed hour runs out, the same night begins again.
+26 级以后，去失钟镇打败无名更夫。	From level 26, defeat the Nameless Watchman in Lostbell Town.
+撕掉的第八页	The Torn Eighth Page
+这一页被人撕走了，还没有人见过它。	Someone tore this page out. No one has seen it yet.
+大潮那晚我六岁，跟着我爹的船出了海。回来的时候，镇子不见了。	I was six on the night of the great tide, out at sea on my father's boat. When we came back, the town was gone.
+镇子我找着了，门也在那儿。可我都八十了，我娘还是三十岁。	I found the town, and the door is still there. But I am eighty now, and my mother is still thirty.
+往北沿着白石道走，就是失钟镇的门。你要是进去，替我看看我娘。	Follow the white stone road north to the gate of Lostbell Town. If you go in, look in on my mother for me.
+
+# src/bonds.js
+父女同心	Father and Daughter
+护甲与魔抗 +15%	Armor and Magic Resist +15%
+伤害 +8%，治疗 +15%	Damage +8%, Healing +15%
+兄弟同心	Brothers in Arms
+最大生命 +15%，护甲与魔抗 +20%	Max Health +15%, Armor and Magic Resist +20%
+伤害 +12%，暴击率 +5%	Damage +12%, Crit Chance +5%
+晨曲三重奏	Dawn Trio
+伤害 +8%，技能急速 +5%	Damage +8%, Skill Haste +5%
+伤害 +8%，技能急速 +5%，治疗 +10%	Damage +8%, Skill Haste +5%, Healing +10%
+伤害 +15%，技能急速 +10%，魔抗 +15%	Damage +15%, Skill Haste +10%, Magic Resist +15%
+伤害 +15%，技能急速 +10%，暴击率 +5%	Damage +15%, Skill Haste +10%, Crit Chance +5%
+伤害 +15%，技能急速 +10%，治疗 +20%	Damage +15%, Skill Haste +10%, Healing +20%
+花与箭	Flower and Arrow
+暴击率 +8%，暴击伤害 +15%	Crit Chance +8%, Crit Damage +15%
+最大生命 +8%，护甲与魔抗 +20%	Max Health +8%, Armor and Magic Resist +20%
+四海同行	Fellow Travelers
+伤害 +6%，暴击率 +3%	Damage +6%, Crit Chance +3%
+治疗 +8%，技能急速 +3%	Healing +8%, Skill Haste +3%
+伤害 +6%，技能急速 +3%	Damage +6%, Skill Haste +3%
+伤害 +10%，暴击率 +4%	Damage +10%, Crit Chance +4%
+治疗 +14%，技能急速 +6%	Healing +14%, Skill Haste +6%
+伤害 +10%，技能急速 +6%	Damage +10%, Skill Haste +6%
+伤害 +15%，暴击率 +5%，最大生命 +8%	Damage +15%, Crit Chance +5%, Max Health +8%
+治疗 +20%，技能急速 +10%，最大生命 +8%	Healing +20%, Skill Haste +10%, Max Health +8%
+伤害 +15%，技能急速 +10%，最大生命 +8%	Damage +15%, Skill Haste +10%, Max Health +8%
+全员	Everyone
+三人	Three together
+
+# src/cinema.js
+过场动画 {}	Cutscene {}
+跳过	Skip
+正在载入	Loading
+正在载入 {}%	Loading {}%
+序章	Prologue
+（音乐与音效已关闭）	(music and sound are off)
+播放	Play
+
+# src/client.js
+浏览器存档不可用，请用导入与导出功能保留进度。	This browser cannot save. Please keep your progress with Export and Import.
+显卡环境中断。已保留进度，请刷新浏览器或降低画质后重试。	The graphics driver stopped. Your progress is safe. Please refresh, or lower the quality and try again.
+英文没有下载成功，请检查网络后再试	English could not be downloaded. Check your connection and try again
+自动保存不可用，请在 Esc 菜单导出进度。	Autosave is not available. Please export your progress from the Esc menu.
+无法载入场景。请在启用硬件加速的新版浏览器中打开，确认支持 WebGL 2 并检查游戏资源。	The scene could not be loaded. Please use a recent browser with hardware acceleration and WebGL 2.
+游戏出现意外。请刷新页面读取进度。{}	Something went wrong. Please refresh the page to load your progress. {}
+版本同步失败，请刷新游戏。	Version sync failed. Please refresh the game.
+未能打开游戏。{}	The game could not be opened. {}
+
+# src/combat.js
+抵抗	Resisted
+眩晕	Stunned
+破韧	Broken
+打断	Interrupted
+漂亮收场	Nice finish
+闪避	Dodge
+替你挡	Guarded
+誓约已满	Oath ready
+羁绊	Bond
+盾击	Shield Bash
+手感已满	Hot hand
+竞技场不能喝药	No potions in the arena
+演练补给已用尽	Practice supplies used up
+血药已用尽	Out of potions
+云冠港红绫处补给	Restock at Hongling's in Cloudcrown Harbor
+附近没有敌人	No enemies nearby
+冻结	Frozen
+永冬风暴	Endless Winter
+静默	Silenced
+迷惑	Charmed
+空位	Empty slot
+快板	Allegro
+慢板	Adagio
+收刀	Sheathed
+月蝶	Moon Moth
+影狼	Shadow Wolf
+替身	Decoy
+
+# src/controls.js
+辅助目标	Assist target
+取消辅助目标	Clear assist target
+
+# src/core.js
+{} 人	{} player[s]
+
+# src/door.js
+浏览器未允许全屏，可使用系统全屏快捷键	The browser refused full screen. Use your system's full-screen shortcut.
+确认	OK
+返回	Back
+关闭	Close
+金币不足	Not enough gold
+全部 {}	All {}
+金额（1 – {}）	Amount (1 – {})
+请输入 1 到 {} 之间的整数。	Please enter a whole number from 1 to {}.
+确定	OK
+没有打开，请检查网络后再试。	Could not open. Please check your network and try again.
+公告暂时打不开，请稍后再试	The notices cannot be opened right now. Please try later.
+创建角色	Create Character
+2–8 个字	2–8 characters
+职业创建后不能更改。名字以后可以在云冠港用改名卡更换。	The class cannot be changed later. The name can, with a Rename Card from Cloudcrown Harbor.
+角色名	Character name
+名字需要 2–8 个汉字、字母或数字。	Names are 2–8 letters, digits or Chinese characters.
+最多 {} 个角色。	At most {} characters.
+已经有叫「{}」的角色了。	You already have a character named “{}”.
+浏览器无法保存，请检查存储空间。	The browser could not save. Please check its storage.
+试玩角色不能改名	Trial characters cannot be renamed
+需要 {} 金，还差 {} 金	Costs {} gold. You are {} short.
+改名卡	Rename Card
+现在的名字：	Current name:
+。改名后好友、队伍和排行榜都会显示新名字。	. Friends, your party and the rankings will all show the new name.
+新名字	New name
+和现在的名字一样。	That is the name you have now.
+花 {} 金改名	Rename for {} gold
+删除角色	Delete Character
+删除后「{}」的等级、背包与装备都会消失，无法恢复。仓库里的东西会保留。	Deleting “{}” removes its levels, bag and gear for good. Items in the shared storage are kept.
+输入角色名确认	Type the character name to confirm
+请输入完整的角色名。	Please type the full character name.
+永久删除	Delete forever
+返回角色选择？	Return to character select?
+会保存进度，但这次副本会中断。	Your progress is saved, but this dungeon run will end.
+返回角色选择	Character select
+连不上游戏服务器，请检查网络。	Cannot reach the game server. Please check your network.
+登录	Sign In
+注册	Register
+2–16 个汉字、字母或数字	2–16 letters or digits
+至少 6 位	At least 6 characters
+LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Party page (P)
+用同一个账号，换电脑、换手机都能继续同一份进度。	One account keeps the same progress on every computer and phone.
+用户名	Username
+密码	Password
+隐私政策与社区守则	Privacy Policy and Community Rules
+同意并注册新账号	Agree and register
+忘记密码？用恢复密钥重设	Forgot your password? Reset it with a recovery key
+进度恢复密钥	Progress recovery key
+新密码	New password
+重设密码并登录	Reset and sign in
+重设密码	Reset Password
+注册账号	Register
+账号登录	Sign In
+恢复密钥	Recovery key
+密钥	Key
+账号	Account
+请输入账号	Enter your account
+请输入密码	Enter your password
+重设并登录	Reset and sign in
+创建账号	Create Account
+返回登录	Back to sign in
+忘记密码	Forgot password
+注册即同意《隐私政策与守则》	Registering means you agree to the Privacy Policy and Rules
+请粘贴完整的恢复密钥。	Please paste the complete recovery key.
+新密码至少 6 位。	The new password needs at least 6 characters.
+正在重设…	Resetting…
+密码已重设，欢迎回来，{}。	Password reset. Welcome back, {}.
+请输入用户名。	Please enter a username.
+密码至少 6 位。	The password needs at least 6 characters.
+正在注册…	Registering…
+注册成功，已登录「{}」	Registered. Signed in as “{}”
+请输入用户名和密码。	Please enter your username and password.
+正在登录…	Signing in…
+欢迎回来，{}	Welcome back, {}
+修改密码需要先输入当前密码。	Enter your current password to change it.
+当前密码	Current password
+在这台设备上退出登录	Sign out on this device
+注销账号	Delete Account
+正在修改…	Saving…
+密码已修改。	Password changed.
+修改密码	Change Password
+退出登录？	Sign out?
+这台设备将不再记住你的联机进度，之后可用用户名和密码重新登录。	This device will forget your online progress. You can sign in again with your username and password.
+已退出账号	Signed out
+退出登录	Sign out
+换设备时，打开同一个游戏服务器的好友联机，展开「换设备或恢复联机进度」，粘贴以下密钥。请勿把它发给队友。	On the new device, open online play on the same server, expand the recovery section and paste the key below. Do not share it with teammates.
+只在此设备上显示	Shown only on this device
+显示或隐藏	Show or hide
+已复制个人密钥，请妥善保管。	Key copied. Please keep it safe.
+请用系统复制快捷键保存密钥。	Please copy the key with your system's copy shortcut.
+复制密钥	Copy key
+已请求下载存档	Save file requested
+更换浏览器前请保存文件	Keep the file before you change browsers
+龙哥传说-{}-{}-{}.json	LegendsOfLongge-{}-{}-{}.json
+本地存档	Local Saves
+单机角色自动保存在当前浏览器。换浏览器或清理网站数据前，请逐个导出角色。	Offline characters are saved in this browser. Export each one before changing browsers or clearing site data.
+导入角色	Import character
+请选择导出的 JSON 存档文件。	Please choose an exported JSON save file.
+试炼存档已不再使用。	Trial saves are no longer used.
+已有 {} 个角色，请先删除一个。	You already have {} characters. Please delete one first.
+{} 级	Lv {}
+导入角色？	Import character?
+。将覆盖同名角色，原存档会先导出备份。	. The character with the same name will be replaced. A backup is exported first.
+已导入 {}	Imported {}
+暂时无法写入浏览器。	The browser cannot be written to right now.
+确认导入	Import
+无法验证这份存档，请使用游戏导出的完整文件。	This save could not be verified. Please use the complete exported file.
+检查存档	Check the save
+还没有角色	No characters yet
+导出 {}	Export {}
+钟声中断	The bell fell silent
+重新连接	Reconnect
+回到标题	Back to title
+返回标题？	Return to title?
+会保留已取得的进度，但本次副本将中断，队友可能需要重新集结。	Your progress is kept, but this dungeon run will end and your party may need to regroup.
+保存并退出	Save and quit
+
+# src/drops.js
+待取区	pickup tray
+背包	bag
+{} 以 {} 点获得 {}{}	{} won {3}{4} with {2} points
+（同点抽签）	(tie broken by lot)
+弃	Pass
+已入{}	Moved to your {}
+全员放弃	Everyone passed
+{} 留在原地，可自行拾取	{} was left on the ground for anyone to pick up
+请绕到物品旁边拾取	Walk around to the item to pick it up
+拾取 {} ×{}	Picked up {} ×{}
+现有 {} 颗	You have {}
+背包已满，已放入待取区	Bag full. Moved to the pickup tray
+按 B 换上	Press B to equip
+拾取 {} {}{}	Picked up {} {}{}
+
+# src/duel.js
+现在不能应战	You cannot accept a duel now
+正在比试中	Already in a duel
+正在交易中	Trading right now
+切磋要在云冠港进行	Duels are held in Cloudcrown Harbor
+先离开当前副本	Leave the dungeon first
+正在战斗中	In combat
+找不到这位玩家	That player cannot be found
+{} 正在比试中	{} is already in a duel
+要和对方都在云冠港	You must both be in Cloudcrown Harbor
+邀请你进竞技场	invites you to the arena
+想和你切磋	wants to spar with you
+已向 {}{}	{2} to {1}
+发出竞技场邀请	Arena invitation sent
+发出切磋邀请	Duel request sent
+邀请已失效	The invitation has expired
+{} 婉拒了比试	{} declined the duel
+{} 现在不能应战	{} cannot accept a duel now
+{} 认输	{} surrendered
+陪练 {}	Sparring {}
+{} 离开了	{} left
+离开了切磋范围，5 秒内不回来算认输	Left the duel area. Return within 5 seconds or you forfeit.
+{} 离开了范围	{} left the duel area
+时间到	Time is up
+
+# src/encounters.js
+苔团	Mossling
+针尾铃蜂	Needletail Bellbee
+失声巡守	Voiceless Patrol
+暮林狼	Duskwood Wolf
+铁背蟹	Ironback Crab
+鸣风鹿	Windsong Deer
+织星蛾	Starweaver Moth
+镜仆	Mirror Servant
+影书吏	Shadow Scribe
+碎晶翼兽	Shardwing Beast
+灯鳐	Lantern Ray
+棘胆狼王	Thornheart Wolf King
+覆根领主	Rootbound Lord
+守书镜仆	Bookkeeper Mirror
+逆潮咏者	Countertide Chanter
+抛锚人	The Anchorman
+龙侍	Dragon Attendant
+蚀日幼龙	Eclipse Drakeling
+吞火者	Fire Eater
+暮翼	Duskwing
+演武甲胄	Training Armor
+馆长的倒影	The Curator's Reflection
+荆冠鹿王	Thorncrown Stag
+无面馆长	Faceless Curator
+守钟巨像	Keeper Colossus
+蚀日古龙	Eclipse Dragon
+负钟巨鲸	Bellbearer Whale
+无名更夫	Nameless Watchman
+潮壳蟹	Tideshell Crab
+陨火虫	Meteor Beetle
+星矿工	Star Miner
+晶脊狼	Crystalspine Wolf
+溺钟人	Drowned Bellman
+昨日之影	Yesterday's Shadow
+引灯蛾	Lamplure Moth
+云鳐	Cloud Ray
+晶壳巨蟹	Crystal Colossus Crab
+铜晷守卫	Bronze Sundial Guard
+第八守钟人	The Eighth Keeper
+空时钟罩	Bell of Empty Hours
+逆流幼龙	Backstream Drakeling
+守名人	Namekeeper
+狂暴	Frenzied
+生命低于一半后出手更快	Attacks faster below half health
+护盾	Shield
+每隔一阵张开护壳，破韧或等它收起	Raises a shell now and then. Break it or wait it out
+分裂	Splitting
+倒下后分成两只小的	Falls apart into two smaller ones
+迅捷	Swift
+跑得快，出手也快	Runs fast and strikes fast
+爆裂	Explosive
+倒下后原地爆炸，看见红圈就走开	Explodes when it falls. Leave the red circle
+吸血	Leech
+打中人会回血，躲开它的攻击	Heals when it hits. Dodge its attacks
+携宝	Treasure Bearer
+见人就跑，追上它有好东西	It runs from everyone. Catch it for a good reward
+一	1
+二	2
+三	3
+四	4
+五	5
+六	6
+七	7
+八	8
+九	9
+十	10
+十一	11
+十二	12
+十三	13
+{} 出现了	{} has appeared
+演武	Practice
+可打断	Can be interrupted
+星蛾缝合	Moth Mending
+针雨	Needle Rain
+蓄势冲撞	Charging Up
+碎晶扇浪	Crystal Fan
+坠星	Fallen Star
+飞扑	Pounce
+劈击	Cleave
+逃跑	Flee
+后撤	Retreat
+召唤幼龙	Summon Drakelings
+突进	Charge
+{} 呼来了援手	{} called for help
+{} 狂怒了	{} is enraged
+旋锯横扫	Sawblade Sweep
+断钟回响	Broken Bell Echo
+沙暴	Sandstorm
+钟鸣震地	Bell Quake
+钟索	Bell Chain
+更夫：“别告诉他们。他们以为，明天会来。”	Watchman: “Don't tell them. They think tomorrow will come.”
+碎石坠落	Falling Rubble
+横扫	Sweep
+跑出落点	Leave the target area
+离开扇面，或在命中前闪避	Leave the cone, or dodge just before it lands
+空心回响	Hollow Echo
+碎光降落	Falling Shards
+靠近内圈安全区，或打断读条	Stay in the safe inner ring, or interrupt the cast
+离开脚下落点，蓝纹可打断	Move out of the marked spot. Blue casts can be interrupted
+折返冲锋	Returning Charge
+借第二根树柱破韧	Use the second pillar to break it
+保持红线穿过金柱，实线时横向闪避	Keep the red line through the gold pillar. Dodge sideways when it turns solid
+折角回身	Antler Turn
+荆棘冲锋	Thorn Charge
+撞柱成功	It hit the pillar
+趁破韧集中攻击	It is Broken. Attack now
+打断馆长，或到发亮的书页按 F 封印	Interrupt the Curator, or press F at the glowing page to seal it
+抄写	Transcribe
+墨刃	Ink Blade
+到近镜按 F 关镜，站在它的阴影内	Press F to shut the nearer mirror, then stand in its shadow
+双镜	Twin Mirrors
+昼夜相接	Day Meets Night
+被点名者让潮线穿过自己的钟，实线后闪避	If marked, line the tide up with your own bell, then dodge when it turns solid
+逆潮	Countertide
+校音	Tuning
+原路折返	The Tide Returns
+让开刚才的潮线	Leave the path the tide just took
+钟声共鸣	The Bells Resound
+集火停摆的巨像	Attack the stalled Colossus
+没敲响钟	The bell did not ring
+清理灯鳐，或接近失声的钟按 F	Clear the Lantern Rays, or press F near the silent bell
+两人站进金环分摊	Two players share the gold circle
+脆弱者退出	Players with Frailty stay out
+同烬龙息	Shared Dragonfire
+分摊	Share
+分摊成功	Shared
+离开上一轮接息的人	Anyone who shared last time, step out
+接息者倒地	The sharer has fallen
+靠近按 F 救援	Move close and press F to revive
+三座日坛熄灭	The three altars go dark
+去燃烧的日坛按 F，消耗光种保住它	Press F at the burning altar and spend a Light Seed to save it
+熄灭日坛	Snuff the Altar
+靠近亮坛的背光面，或打断吞光	Hide behind a lit altar, or interrupt the devouring
+黑日坠落	The Black Sun Falls
+吞光	Devour Light
+昨日之影走你刚走过的路	Yesterday's Shadow walks where you just walked
+往没去过的地方走	Go where you have not been
+锣声一圈圈往外走	The gong's sound spreads out ring by ring
+等它过去，再站进刚响过的地方	Let it pass, then stand where it just rang
+敲更	Night Watch
+第 {} 声	Stroke {}
+灯会一盏盏灭	The lamps go out one by one
+跑到最后还亮着的那盏灯下	Run to the last lamp still lit
+五更天	Fifth Watch
+灯要灭了	The lamps are going out
+天亮了一瞬	It was bright for a moment
+趁他停手集中攻击	He has stopped. Attack now
+就剩这一盏	Only this one is left
+快到{}下面	Hurry, under the {}
+两根针对着转	Two hands turn against each other
+翻滚穿过去	Roll through them
+跟着长针转，或者翻滚穿过它	Move with the long hand, or roll through it
+双针	Twin Hands
+对着走	Counter-turning
+走针	Clock Hand
+针停了	The hand has stopped
+趁现在集中攻击	Attack now
+数着钟声	Count the strokes
+第十三下之前站进发光的空刻度	Reach the glowing empty mark before the thirteenth
+数钟	Counting
+十三下	Thirteen strokes
+下一次早点站进空刻度	Get to the empty mark sooner next time
+全都站住了	Everyone held fast
+他停了一下	He stopped for a moment
+第 {} 下	Stroke {}
+空刻度换位置了	The empty mark has moved
+点到了{}	{} was called
+准备打碎钟罩救人	Get ready to break the bell and free them
+点名	Roll Call
+打碎钟罩，把{}救出来	Break the bell and free {}
+你被关进了空时	You are locked in the empty hour
+等队友打碎钟罩	Wait for your party to break the bell
+{}被关起来了	{} is locked in
+打碎钟罩救人	Break the bell to free them
+他停下来了	He has stopped
+守钟人：“名单上要是有你的朋友，你敲不敲？”	Keeper: “If a friend of yours were on the list, would you strike the bell?”
+他又举起了钟锤	He raises the bell hammer again
+这次有两根针	Two hands this time
+钟摆动了	The pendulum moves
+让开地上的长线，也可以把怪引过去	Step off the long line, or lure monsters onto it
+到鸣钟边按 F，赶在落星前击碎护壳	Press F at the great bell and break the shell before the stars fall
+群星拍岸	Starbreak Shore
+
+# src/film.js
+第	No.
+
+# src/films/isles.js
+云海退潮	The Sea of Clouds Recedes
+第二卷	Volume II
+好帅 唱	Haoshuai sings
+钟敲一下，太阳走一格。	The bell strikes once, the sun takes a step.
+敲满十二下，就过完一天。	Twelve strokes, and the day is done.
+有个人，多敲了一下。	Someone struck one more.
+那天早上，云海退了。	That morning, the sea of clouds drew back.
+底下，是一片沉了很久的岛。	Below lay islands that had long been sunk.
+有一座钟楼，地图上没有。	And a bell tower that was on no map.
+坠星群岛	The Fallen Star Isles
+更夫	Watchman
+家家亮着灯，饭刚端上桌。	Every house is lit. Supper has just been served.
+这一晚，已经过了很多年。	This night has lasted many years.
+有人每晚上楼，敲同一面锣。	Every night someone climbs up to strike the same gong.
+别告诉他们。	Don't tell them.
+他们以为，明天会来。	They think tomorrow will come.
+第八座钟楼	The Eighth Bell Tower
+浪，停在半空。	A wave, stopped in mid-air.
+它停在这里，很多年了。	It has hung there for many years.
+楼上的人，每晚都在数钟。	Upstairs, he counts the strokes every night.
+一下，又一下。他不敢停。	One, then another. He dares not stop.
+第十三下，他开始点名。	On the thirteenth, he calls the roll.
+第十四下	The Fourteenth Stroke
+潮水来了，没有人跑。	The tide came in, and no one ran.
+他们关好门，互相道了别。	They closed their doors and said goodbye.
+最后一个孩子，回头挥了挥手。	The last child turned and waved.
+天亮了，比从前都长。	Day broke, longer than ever before.
+茉莉射出今天的第一箭。	Moli looses the first arrow of the day.
+可是有一格，没有合上。	But one mark on the dial never closed.
+
+# src/films/prologue.js
+第十三声	The Thirteenth Chime
+龙哥	Longge
+龙哥传说	Legends of Longge
+暮色停在钟鸣原野，已经三天。	Dusk has hung over the Chiming Fields for three days.
+云冠港的大钟，再没走过一格。	The great bell of Cloudcrown has not moved since.
+可是今夜，风里传来——	Yet tonight, on the wind—
+第十三声钟鸣	The Thirteenth Chime
+那是守钟人的警告：抬头，看天。	A keeper's warning: look up at the sky.
+有巨龙，吞掉了清晨。	A dragon has swallowed the morning.
+而有人，应声而来。	And someone answers the call.
+
+# src/game.js
+服务器人数已满，请稍后再试	The server is full. Please try again later.
+你已经在队伍里	You are already in a party
+已创建队伍	Party created
+按 P 邀请好友	Press P to invite friends
+找不到在线的「{}」	No online player named “{}”
+{} 已经在别的队伍里	{} is already in another party
+只有队长可以邀请	Only the leader can invite
+队伍已满 {} 人	The party is full ({})
+{} 邀请你加入队伍	{} invites you to a party
+按 P 查看	Press P to see
+已邀请 {}	Invited {}
+邀请已过期	The invitation has expired
+队伍已满	The party is full
+{} 加入了队伍	{} joined the party
+请先离开现在的队伍	Leave your current party first
+对方队伍已满	Their party is full
+{} 申请加入你的队伍	{} asks to join your party
+已向 {} 申请入队	Asked {} to let you join
+申请已过期	The request has expired
+{} 没有通过入队申请	{} did not accept your request
+只有队长可以通过申请	Only the leader can accept requests
+已离开队伍	You left the party
+你被移出了队伍	You were removed from the party
+{} 离开了队伍	{} left the party
+{} 成为了队长	{} is now the leader
+队伍已解散	The party was disbanded
+同伴离开，已返回云冠港。	Your companions left. Back to Cloudcrown Harbor.
+人数变化	Party size changed
+重新集结	Regroup
+队伍重新集结	The party regroups
+已经在这里	You are already here
+{} 级可进入{}	Level {} to enter {2}
+由队长召集	Called by the leader
+也可以离队单人进入	Or leave the party and go alone
+本地可选择队友演练	Offline you can practice with companions
+正式掉落需真人组队	Real drops need a party of real players
+团队副本需要 {} 人以上组队	This raid needs a party of {} or more
+按 P 创建队伍	Press P to create a party
+先组队	Join a party first
+由队长发起召集	The leader starts the call
+这个副本最多 {} 人	At most {} players in this dungeon
+先完成已有的召集	Finish the current call first
+{} 召集队伍前往{}	{} calls the party to {}
+按 P 确认	Press P to confirm
+至少 {} 名 {} 级队员确认后才能出发	At least {} members of level {} must confirm first
+脱战 3 秒后可操作装备	Gear can be changed 3 seconds after combat
+这件物品正在交易中	This item is being traded
+只可在云冠港燃放	Only in Cloudcrown Harbor
+请前往云冠港补给	Go to Cloudcrown Harbor to restock
+回云冠港才能卖给红绫	Sell to Hongling in Cloudcrown Harbor
+装备商人在云冠港	The gear merchant is in Cloudcrown Harbor
+改名卡在云冠港的红绫那里买	Rename Cards are sold by Hongling in Cloudcrown Harbor
+交易时不能改名	You cannot rename during a trade
+「{}」已经被使用了	The name “{}” is taken
+回云冠港的记忆馆才能重置技能点	Skill points are reset at the Memory Hall in Cloudcrown Harbor
+仓库在云冠港	The storage is in Cloudcrown Harbor
+改名没有成功，金币已退回	The name was not changed. Your gold was returned
+体验角色不能交易	Trial characters cannot trade
+比试中不能交易	You cannot trade during a duel
+要在同一张地图才能交易	You must be on the same map to trade
+你正在交易中	You are already trading
+{} 正在和别人交易	{} is trading with someone else
+首领战中不能交易	No trading during a boss fight
+{} 发来交易请求	{} wants to trade
+已向 {} 发出交易请求	Trade request sent to {}
+交易请求已失效	The trade request has expired
+对方或你正在交易中	One of you is already trading
+{} 接受了交易	{} accepted the trade
+{} 拒绝了交易	{} declined the trade
+已装备、上锁或用于预设的物品不能交易	Equipped, locked or loadout items cannot be traded
+一次最多交易 {} 件	At most {} items per trade
+双方都锁定后才能确认	Both sides must lock before confirming
+交易完成	Trade complete
+{} 取消了交易	{} canceled the trade
+找不到这位玩家，对方可能已下线	Player not found. They may be offline
+比试中不能这样做，可以先认输	Not during a duel. You can surrender first
+召集结束	The call has ended
+至少 {} 人确认才能出发	At least {} players must confirm
+对方已离开，交易取消	The other player left. Trade canceled
+离开了地图，交易取消	Someone left the map. Trade canceled
+交易超时，已取消	The trade timed out
+这张地图出了问题，已送你回云冠港	This map had a problem. You were sent back to Cloudcrown Harbor
+再按一次放箭	Press again to release
+
+# src/gear.js
+武器	Weapon
+头盔	Helmet
+胸甲	Chest
+护手	Gloves
+鞋子	Boots
+项链	Necklace
+戒指	Ring
+普通	Common
+优秀	Uncommon
+精良	Rare
+史诗	Epic
+传说	Legendary
+力量	Strength
+智力	Intellect
+致命	Crit
+致命伤害	Crit Damage
+生命	Health
+护甲	Armor
+魔抗	Magic Resist
+急速	Haste
+移速	Move Speed
+治疗加成	Healing
+韧性	Tenacity
+生命回复	Health Regen
+首领克制	Boss Damage
+翻滚恢复	Roll Recovery
+1 号技能等级	Skill 1 level
+2 号技能等级	Skill 2 level
+3 号技能等级	Skill 3 level
+终极技能等级	Ultimate level
+每点力量 +1 攻击力、+{} 护甲。	Each point of Strength gives +1 Attack and +{} Armor.
+每点智力 +1 法术强度、+{} 魔抗。	Each point of Intellect gives +1 Spell Power and +{} Magic Resist.
+物理职业的技能伤害、治疗和护盾按攻击力计算。来自等级和力量。	Physical classes use Attack for skill damage, healing and shields. It comes from level and Strength.
+法术职业的技能伤害、治疗和护盾按法术强度计算。来自等级和智力。	Magic classes use Spell Power for skill damage, healing and shields. It comes from level and Intellect.
+技能按攻击力或法术强度计算，看职业。	Skills use Attack or Spell Power, depending on the class.
+暴击几率，所有伤害都能暴击。基础 5%，上限 60%。	Chance to crit. All damage can crit. Base 5%, up to 60%.
+暴击时的伤害倍数。基础 150%。	Damage multiplier of a crit. Base 150%.
+最大生命值。	Your maximum health.
+减少受到的物理伤害（近战、冲撞、飞扑）。怪物等级越高，同样护甲减得越少。	Reduces physical damage (melee, charges, pounces). It counts for less against higher-level monsters.
+减少受到的法术伤害（飞针、扇浪、坠星和首领技能）。	Reduces magic damage (needles, crystal fans, falling stars and boss skills).
+有几率完全躲开一次物理攻击。上限 35%。	Chance to avoid a physical attack completely. Up to 35%.
+缩短技能冷却。上限 30%。	Shortens skill cooldowns. Up to 30%.
+提高跑动速度。上限 25%。	Raises running speed. Up to 25%.
+提高自己施放的治疗和护盾。	Raises the healing and shields you give.
+缩短受到的眩晕和减速时间。上限 60%。首领的冲撞、横扫会把人撞晕。	Shortens stuns and slows on you. Up to 60%. Boss charges and sweeps can stun.
+造成伤害时按比例回复自身生命。上限 10%。	Returns part of the damage you deal as health. Up to 10%.
+每秒回复的生命，战斗中也有效。	Health restored every second, even in combat.
+对精英、小首领和首领造成的伤害提高。	Raises damage to elites, minibosses and bosses.
+削减敌人韧性的速度提高，更快打出破韧。	Wears down enemy poise faster, so they Break sooner.
+翻滚次数恢复得更快。上限 40%。	Rolls recover faster. Up to 40%.
+对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过技能点上限。	That skill gains 1 level: damage, healing and shields +8%, cooldown −2%. It can go past the skill point cap.
+潮钟	Tidebell
+力量 +8%	Strength +8%
+格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。	After you block or a shield absorbs damage, your next basic attack restores 4% of your health.
+潮钟战刃	Tidebell Warblade
+潮钟树甲	Tidebell Barkplate
+潮钟铃腕	Tidebell Wristguards
+潮钟风靴	Tidebell Windboots
+暮星	Duskstar
+智力 +8%	Intellect +8%
+打破敌人韧性时，额外引爆一次 120% 伤害。	Breaking an enemy sets off an extra 120% burst.
+暮星法杖	Duskstar Staff
+暮星鳞甲	Duskstar Scalemail
+暮星残手	Duskstar Gauntlets
+暮星逐靴	Duskstar Striders
+赤霄	Crimson Sky
+致命 +5%	Crit +5%
+造成暴击后 4 秒内，伤害提高 10%。	After a crit, deal 10% more damage for 4 seconds.
+赤霄战刃	Crimson Warblade
+赤霄战甲	Crimson Battleplate
+赤霄铁爪	Crimson Claws
+赤霄疾靴	Crimson Swiftboots
+山岳	Mountain
+最大生命 +8%	Max Health +8%
+受到攻击时，获得自身 8% 生命的护盾，持续 5 秒，每 10 秒一次。	When hit, gain a shield worth 8% of your health for 5 seconds. Once every 10 seconds.
+山岳战盾	Mountain Shield
+山岳重铠	Mountain Plate
+山岳铁拳	Mountain Fists
+山岳踏靴	Mountain Treads
+霜月	Frostmoon
+急速 +5%	Haste +5%
+施放终极技能后 8 秒内，伤害提高 15%。	For 8 seconds after your ultimate, deal 15% more damage.
+霜月法杖	Frostmoon Staff
+霜月长袍	Frostmoon Robe
+霜月指套	Frostmoon Wraps
+霜月云靴	Frostmoon Cloudboots
+春汐	Springtide
+治疗加成 +10%	Healing +10%
+治疗生命低于 60% 的友方时，附加其 6% 生命的护盾，持续 4 秒，每 6 秒一次。	Healing an ally below 60% health also gives a shield worth 6% of their health for 4 seconds. Once every 6 seconds.
+春汐法杖	Springtide Staff
+春汐羽衣	Springtide Plumes
+春汐绫袖	Springtide Sleeves
+春汐浪靴	Springtide Waveboots
+陨火	Meteorfire
+致命伤害 +12%	Crit Damage +12%
+翻滚后 3 秒内，第一个伤害技能提高 40% 伤害，5 秒一次。	Within 3 seconds of a roll, your first damage skill deals 40% more. Once every 5 seconds.
+陨火战刃	Meteorfire Warblade
+陨火战铠	Meteorfire Plate
+陨火拳甲	Meteorfire Knuckles
+陨火行靴	Meteorfire Boots
+守夜	Nightwatch
+最大生命 +5%、急速 +3%	Max Health +5%, Haste +3%
+施放治疗或护盾后，自己和受益者伤害提高 8%，持续 4 秒。	After you heal or shield, you and the target deal 8% more damage for 4 seconds.
+守夜法杖	Nightwatch Staff
+守夜长衣	Nightwatch Coat
+守夜护腕	Nightwatch Bracers
+守夜长靴	Nightwatch Longboots
+残像	Afterimage
+位移后 3 秒内，首个伤害技能在原地重演一击，造成 35% 伤害。8 秒一次。	Within 3 seconds of a movement skill, your first damage skill repeats on the spot for 35% damage. Once every 8 seconds.
+龙瞳	Dragon Eye
+命中破韧的敌人 3 秒后，补上这段时间自身直接伤害的 10%，最高 180%。每次破韧一次。	3 seconds after hitting a Broken enemy, deal 10% of the direct damage you dealt in that time, up to 180%. Once per Break.
+共鸣	Resonance
+打断或破韧时，自己和生命最低的队友各得 8% 生命的护盾，持续 4 秒。15 秒一次。	When you interrupt or Break, you and your weakest ally gain an 8% health shield for 4 seconds. Once every 15 seconds.
+碎钟	Shattered Bell
+自身护盾破裂或到期时，对周围敌人造成 80% 伤害。6 秒一次。	When your shield breaks or ends, deal 80% damage around you. Once every 6 seconds.
+暮鳞	Dusk Scale
+生命降到 35% 以下时，获得自身 16% 生命的护盾，持续 4 秒。40 秒一次。	Below 35% health, gain a shield worth 16% of your health for 4 seconds. Once every 40 seconds.
+铃鸣	Bellsong
+打断敌人后，冷却最长的普通技能缩短 1.5 秒。6 秒一次。	Interrupting an enemy cuts 1.5 seconds from your longest basic skill cooldown. Once every 6 seconds.
+追风	Windchaser
+翻滚后留下风道，经过的友方移速提高 20%，持续 2 秒。5 秒一次。	Rolling leaves a wind trail. Allies who pass gain 20% move speed for 2 seconds. Once every 5 seconds.
+逐星	Starchaser
+移动 6 米后，下一次普攻弹射到另一名敌人，造成 70% 伤害。4 秒一次。	After moving 6 m, your next basic attack bounces to another enemy for 70% damage. Once every 4 seconds.
+棘心	Thornheart
+命中被减速的敌人时，脚下生刺，造成 75% 范围伤害。5 秒一次。	Hitting a slowed enemy raises thorns for 75% area damage. Once every 5 seconds.
+夜镜	Night Mirror
+治疗自己或友方时，最近的敌人受到 65% 伤害。4 秒一次。	When you heal yourself or an ally, the nearest enemy takes 65% damage. Once every 4 seconds.
+棱光	Prism
+单次技能命中三个敌人后，追加一圈 90% 伤害。6 秒一次。	When one skill hits three enemies, deal another 90% around you. Once every 6 seconds.
+引潮	Tidecaller
+远程命中时附加 50% 范围水花。6 秒一次。	Ranged hits add a 50% area splash. Once every 6 seconds.
+重甲	Plate
+皮甲	Leathers
+布甲	Cloth
+战盾	War Shield
+长弓	Longbow
+利刃	Blade
+法杖	Staff
+乐器	Instrument
+锻铁	Wrought
+铁卫	Ironguard
+守城	Rampart
+磐石	Bedrock
+狮心	Lionheart
+龙骸	Dragonbone
+玄钢	Darksteel
+镇海	Seaquell
+烈阳	Blazing Sun
+千嶂	Thousand Peak
+雷狱	Thunderkeep
+不朽	Undying
+天阙	Skygate
+传世	Heirloom
+粗铁	Crude Iron
+戍边	Frontier
+铜墙	Bronzewall
+破阵	Linebreaker
+虎贲	Tigerguard
+炎铸	Fireforged
+寒铁	Coldiron
+苍鳞	Greyscale
+血誓	Bloodoath
+崩岳	Landslide
+裂霄	Skysplit
+永夜	Endless Night
+诸天	All-Heavens
+终焉	World's End
+盔	Helm
+铁手	Gauntlets
+战靴	Greaves
+猎风	Windhunt
+游侠	Ranger
+渡鸦	Raven
+追影	Shadowchase
+赤狼	Red Wolf
+夜刃	Nightblade
+疾风	Gale
+银狐	Silver Fox
+翎羽	Plumed
+幻豹	Phantom Panther
+惊雷	Thunderclap
+逐日	Sunchaser
+踏星	Starstride
+无痕	Traceless
+山行	Hillwalker
+林语	Woodsong
+灰隼	Grey Falcon
+伏击	Ambush
+荆棘	Thorn
+血牙	Bloodfang
+沙行	Sandwalker
+霜爪	Frostclaw
+蛇鳞	Serpent
+猎龙	Dragonhunt
+破空	Skypierce
+掠影	Fleeting
+星痕	Starmark
+弑神	Godslayer
+兜帽	Hood
+护腕	Bracers
+短靴	Shoes
+初星	First Star
+学徒	Apprentice
+流萤	Firefly
+云纹	Cloudweave
+月织	Moonwoven
+天穹	Skyvault
+霜羽	Frostfeather
+幻海	Mirage Sea
+琉璃	Crystal
+星河	Starriver
+天音	Skysong
+曜日	Radiant Sun
+太虚	Great Void
+归墟	Abyssal
+素麻	Plain Linen
+晨露	Morning Dew
+青岚	Green Mist
+风吟	Windsong
+潮音	Tidesong
+落霞	Sunset
+冰绡	Ice Silk
+紫电	Violet Bolt
+灵犀	Kindred
+梦华	Dreamlight
+玄光	Mystic Light
+九霄	Ninth Sky
+无相	Formless
+万象	Myriad
+发冠	Circlet
+法袍	Robe
+袖套	Sleeves
+云履	Slippers
+青铜	Bronze
+新兵	Recruit
+风铃	Windchime
+碧涛	Jade Wave
+破晓	Daybreak
+寒芒	Coldgleam
+沧澜	Surging Sea
+赤焰	Red Flame
+惊鸿	Swanflight
+雷鸣	Thunder
+龙吟	Dragonroar
+星陨	Starfall
+开天	Worldmaker
+生铁	Pig Iron
+旅人	Traveler
+潮生	Rising Tide
+霜语	Frostwhisper
+月蚀	Moon Eclipse
+裂空	Skyrend
+流火	Falling Fire
+深渊	Abyss
+幽冥	Netherworld
+苍穹	Firmament
+御风	Windrider
+斩月	Mooncleaver
+灭世	Worldender
+混元	Primal
+轻盾	Light Shield
+圣盾	Holy Shield
+短弓	Shortbow
+神弓	Divine Bow
+短刃	Shortblade
+战刃	Warblade
+狂刃	Fury Blade
+木杖	Wand
+圣杖	Holy Staff
+短琴	Lute
+竖琴	Harp
+天琴	Lyre
+旅人坠	Traveler's Pendant
+珊瑚坠	Coral Pendant
+银湾项链	Silverbay Necklace
+听潮坠	Tidelistener
+潮汐之心	Heart of Tides
+曙光圣链	Holy Chain of Dawn
+霜泪坠	Frosttear
+沧海明珠	Pearl of the Deep
+赤霞链	Red Dusk Chain
+千山佩	Thousand Hills
+雷音坠	Thundervoice
+龙魂链	Dragonsoul Chain
+星穹之心	Heart of the Stars
+永恒之心	Eternal Heart
+麻绳符	Rope Charm
+猎牙坠	Fang Pendant
+荆棘链	Thorn Chain
+鹰眼坠	Hawkeye
+狼王牙	Wolf King's Fang
+暗月链	Dark Moon Chain
+风暴之眼	Eye of the Storm
+深渊之瞳	Eye of the Abyss
+血玉坠	Blood Jade
+破军链	Armybreaker
+裂空坠	Skyrend Pendant
+屠龙坠	Dragonslayer
+天罚之证	Heaven's Verdict
+终焉之瞳	Eye of the End
+黄铜指环	Brass Ring
+海贝戒	Seashell Ring
+雾林戒	Mistwood Ring
+琥珀戒	Amber Ring
+镜湖指环	Mirrorlake Ring
+黑日之戒	Black Sun Ring
+寒霜戒	Frost Ring
+蓝潮戒	Blue Tide Ring
+赤金戒	Red Gold Ring
+山魂戒	Hillsoul Ring
+奔雷戒	Thunder Ring
+龙鳞戒	Dragonscale Ring
+星环	Star Ring
+万古指环	Ageless Ring
+铁线环	Wire Ring
+骨戒	Bone Ring
+藤蔓戒	Vine Ring
+双蛇戒	Twin Snake Ring
+月牙戒	Crescent Ring
+蚀心戒	Heartbane Ring
+流沙戒	Quicksand Ring
+海妖之戒	Siren's Ring
+焰心戒	Flameheart Ring
+碎岳戒	Hillcrusher Ring
+闪电环	Lightning Ring
+龙牙戒	Dragonfang Ring
+陨星戒	Meteor Ring
+无尽之戒	Endless Ring
+青铜短刃	Bronze Shortblade
+风铃长锋	Windchime Blade
+坠星之刃	Fallen Star Blade
+破晓圣锋	Daybreak Holy Blade
+旧制长锋	Old Pattern Blade
+仅可穿{}	Wears only {}
+仅可用{}	Uses only {}
+需 {} 级	Requires Lv {}
+{}职业适用	For {} classes
+适合 {}	Suits {}
+特效「{}」{}	Effect “{}” {}
+旧版传说装备：洗炼一次可获得传说特效。	Older legendary: reforge it once to gain a legendary effect.
+{} 技能 +{} 级	{} skill +{} level[s]
+终极	Ultimate
+键	key
+洗炼石	Reforge Stone
+洗炼装备，重新随机生成额外词条	Reforges gear and rerolls its extra lines
+强化石	Upgrade Stone
+强化至 +8 及以上时消耗。精英怪和副本首领掉落。	Needed from +8 on. Dropped by elites and dungeon bosses.
+镶在装备部位上，提高属性。20 级后在锻造里使用	Set into a gear slot for more stats. Used in Forge from level 20
+小怪	Monsters
+精英	Elites
+副本小首领	Dungeon miniboss
+单人副本尾王	Final boss, solo dungeon
+团队副本尾王	Final boss, raid
+尾王主掉落：史诗 {}	Final boss: Epic {}
+传说 {}（必带特效）	Legendary {} (always with an effect)
+套装{}：{}，适合本职业的更常见。连续 {} 次没出，下次必出	Set pieces{}: {}. Pieces for your class are more common. After {} runs without one, the next is certain
+两位小首领各必掉 1 件：优秀 20%	Each of the two minibosses drops 1 piece: Uncommon 20%
+精良 50%	Rare 50%
+史诗 25%	Epic 25%
+传说 5%	Legendary 5%
+洗炼石：小首领 1 颗，尾王 {} 颗；小怪 4%、精英 25%	Reforge Stones: 1 per miniboss, {} from the final boss; monsters 4%, elites 25%
+强化石：精英 {}，小首领 {}，尾王 {} 掉 {} 颗	Upgrade Stones: elites {}, minibosses {}, final boss {} for {}
+小怪 {} 掉装备，精英 35%。尾王另掉优秀、精良各 1 件。	Monsters {} to drop gear, elites 35%. The final boss also drops 1 Uncommon and 1 Rare.
+
+# src/gems.js
+红宝石	Ruby
+黄玉	Topaz
+紫晶	Amethyst
+蓝宝石	Sapphire
+翡翠	Emerald
+月长石	Moonstone
+{} 级{}	Lv {} {}
+需要 {} 金	Costs {} gold
+{} 级开放宝石镶嵌	Gem setting opens at level {}
+请先开前一个孔	Open the previous socket first
+这个部位强化到 +{} 才能开第三个孔	Upgrade this slot to +{} to open the third socket
+开孔成功	Socket opened
+同一部位不能镶两颗同种宝石	A slot cannot hold two gems of the same kind
+已镶嵌 {}	Set {}
+已取下 {}	Removed {}
+还需要 2 颗 {}	You need 2 more {}
+升级成功	Gem upgraded
+需要 3 颗 {}	You need 3 {}
+合成 {} ×{}	Combined into {} ×{}
+{} 换成 {}	{} changed into {}
+
+# src/guard.js
+举报「{}」	Report “{}”
+补充说明（选填）	Details (optional)
+补充说明	Details
+你已屏蔽这位玩家。	You have blocked this player.
+同时屏蔽对方	Also block this player
+屏蔽后不再看到对方的聊天，也不会收到对方的任何邀请。可在「好友」页解除。{}	You will no longer see their chat or get any invitation from them. Undo it on the Friends page. {}
+好友关系和私信记录会一并清除。	You will also stop being friends, and your messages will be cleared.
+请选择举报原因。	Please choose a reason.
+提交举报	Send Report
+解除屏蔽	Unblock
+只屏蔽	Only Block
+账号「{}」下的全部角色、装备、仓库、好友、私信和排行成绩将被永久删除，	All characters, gear, storage, friends, messages and rankings of the account “{}” will be deleted.
+无法恢复	This cannot be undone
+输入「注销」二字确认	Type DELETE to confirm
+请输入当前密码。	Please enter your current password.
+注销	DELETE
+请输入「注销」二字。	Please type DELETE.
+正在注销…	Deleting…
+账号已注销，全部数据已删除	Account deleted. All of its data is gone
+永久注销	Delete forever
+
+# src/journey.js
+{} 秒	{} s
+根结还没有松开	The roots have not loosened yet
+三面镜子尚未回应	The three mirrors have not answered
+中央钟座仍在沉睡	The central bell still sleeps
+两只钟还没有校准	The two bells are not tuned yet
+光种还没有聚齐	The Light Seeds are not all gathered
+日坛还没有复燃	The altars are not burning yet
+门上落着锁	The door is locked
+先把三户人家的门敲一遍	Knock at the three houses first
+书办还拦在厅里	The clerk still blocks the hall
+齿轮还没有全部转起来	The gears are not all turning yet
+门上的钟面还暗着	The dial on the door is still dark
+石头唱：“雪停了，门开着。”	The stone sings: “The snow has stopped, the door is open.”
+石头唱：“天边白了，箭该走了。”	The stone sings: “The sky turns white, the arrow must fly.”
+石头唱：“最后一句，要大家一起唱。”	The stone sings: “The last line is for everyone to sing.”
+铁匠：“炉子别灭，明早还要交一口钟。”	Blacksmith: “Keep the furnace going. There's a bell to deliver in the morning.”
+布店老板娘：“今晚潮气大，布先收了，明天再来。”	Draper: “The air is damp tonight, so the cloth stays in. Come back tomorrow.”
+潮生娘：“潮生跟她爹出海了，天黑就回。”	Chaosheng's mother: “She went out to sea with her father. They'll be back by dark.”
+清掉洞里的野兽，打倒荆牙狼王，根隙深处的路就会打开	Clear the beasts from the cave and defeat the Thornfang Wolf King to open the way into the roots
+沿兽径一路清过去，打倒惊角鹿首，前往兽王巢	Clear the beast trail, defeat the Startlehorn Chief, and go on to the Beast King's lair
+清空回廊，打倒典狱书灵，再登上覆页阶梯	Clear the corridor, defeat the Warden Tome, and climb the Turned-Page Stairs
+清空阅览室，打倒溺页咏者，前往藏书中庭	Clear the reading room, defeat the Drowned Chanter, and go on to the Archive Atrium
+清空前庭，打倒锈锚监工，前往淹没的引水桥	Clear the forecourt, defeat the Rustanchor Overseer, and go on to the Sunken Aqueduct
+清空熔间，打倒熔钟匠，进入逆潮大殿	Clear the foundry, defeat the Bellsmelter, and enter the Countertide Hall
+穿过龙冢，打倒骨翼守墓者，进入龙骨裂隙	Cross the dragon graves, defeat the Bonewing Gravekeeper, and enter the Dragonbone Rift
+清空前厅，打倒黑日祭司，登上王座阶梯	Clear the antechamber, defeat the Black Sun Priest, and climb the throne stairs
+解开西根结、破开树根、解开东根结，再穿过根门	Loosen the west knot, break the roots, loosen the east knot, then pass the root gate
+清掉守卫，到中央唤醒荆冠鹿王	Clear the guards and wake the Thorncrown Stag at the center
+取回东西两翼的残页，再从三面银镜里认出真镜	Bring back the torn pages from both wings, then find the true mirror among the three
+清掉守卫，到中央唤醒无面馆长	Clear the guards and wake the Faceless Curator at the center
+敲响两端的桥钟，唤醒中央钟座，再下到钟机房	Ring the bells at both ends of the bridge, wake the central bell, then go down to the engine room
+启动主传动轴，校准东西两只铜钟	Start the main shaft and tune the east and west bronze bells
+清掉守卫，到中央唤醒守钟巨像	Clear the guards and wake the Keeper Colossus at the center
+收集东西两颗光种，再进入日蚀长廊	Gather the east and west Light Seeds, then enter the Eclipse Gallery
+点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛	Light the west altar, restart the stone disc, then light the north and east altars together
+清掉守卫，到中央唤醒蚀日古龙	Clear the guards and wake the Eclipse Dragon at the center
+一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子	Knock at each house in turn — the smithy, the draper, Chaosheng's home — and ask what night it is
+清空大厅，翻开长桌上的点名册，再登上更楼	Clear the hall, open the roll book on the long table, then climb the watchtower
+清掉守卫，到中央叫住无名更夫	Clear the guards and call out to the Nameless Watchman at the center
+清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线	Clear the forecourt and defeat the Stopped Gatekeeper. Step off the long line when the pendulum swings
+打倒守卫，20 秒内拉下东西两根操纵杆	Defeat the guards and pull the east and west levers within 20 seconds
+让三块石头唱完一首歌，叫醒最后一扇门	Let the three stones finish their song and wake the last door
+清掉守卫，到中央找第八守钟人	Clear the guards and find the Eighth Keeper at the center
+铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”	Blacksmith: “This blade always wants one last blow… Hm, the one in your hand. Where did you get it?”
+暗纹	Dark Pattern
+走到演武甲胄旁试一招，或按 M 前往钟鸣原野。	Try a skill beside the Training Armor, or press M to go to the Chiming Fields.
+披风换色已取消	The cape recolor was canceled
+退回 {} 金、{} 星尘	{} gold and {} Stardust returned
+第 {}	Floor {}
+{} 层	{}
+有装备放在待取区，按 B 查看。	Gear is waiting in your pickup tray. Press B to see it.
+钟片已交付	The bell shards are delivered
+20 级可挑战团队副本	Raids open at level 20
+解锁「{}」	Unlocked “{}”
+按 K 装配	Press K to equip it
+升至 {} 级	You reached level {}
+获得技能点，按 K 分配	Skill point gained. Press K to spend it
+新手指引 {}	First Steps {}
+{} 经验	{} XP
+{} 金	{} gold
+新手指引完成	First Steps complete
+接下来刷怪升级，按 M 看各地推荐等级	Fight to level up. Press M to see the level of each area
+今日委托已更新	New daily quests
+打开菜单 → 委托	Open Menu → Quests
+新的悬赏	New bounty
+悬赏完成	Bounty complete
+委托完成 {}	Quest complete {}
+今日委托全部完成	All daily quests complete
+支援兽潮	Join the Beast Tide
+3 波	3 waves
+打倒全部怪物	Defeat every monster
+兽潮还有 {}到达	The Beast Tide arrives in {}
+世界事件	World Event
+悬赏「{}」	Bounty “{}”
+每日委托 {}	Daily Quest {}
+走到金色标记的路口，按 F 通过	Go to the crossing marked in gold and press F to pass
+按 M 打开地图，前往{}	Press M for the map and go to {}
+它刚被打倒，过一会儿会再出现	It was just defeated. It will be back in a while
+体型更大，名字是金色	It is larger, and its name is gold
+附近没有精英，边刷怪边等它出现	No elites nearby. Fight on until one appears
+兽潮	Beast Tide
+{} 级怪物正涌向{}	Level {} monsters are heading for {}
+{}的兽潮散去了	The Beast Tide at {} has scattered
+没能拦住	It was not stopped
+击退兽潮	Beast Tide beaten
+{}守住了	{} is safe
+参战 {} 人	{} fighter[s]
+兽潮头领	Tide Leader
+最后一波	Last wave
+兽潮头领现身	The Tide Leader has appeared
+兽潮第 {}	Beast Tide, wave {}
+得到琥珀树脂	You got the Amber Resin
+按 2 抵挡重击	Press 2 to stop a heavy blow
+钟罩碎了	The bell is broken
+人救出来了	They are free
+显影墨水	Revealing Ink
+按 2 辨认真镜	Press 2 to find the true mirror
+拾取了一枚光种	You picked up a Light Seed
+增援赶到	Reinforcements
+{} 只	{} left
+击败了 {}	Defeated {}
+{} 秒后会再次出现	It returns in {} s
+击败 {}	Defeated {}
+洗炼石 ×1	Reforge Stone ×1
++{} 经验	+{} XP
+巨鲸已平静	The whale is calm
+奖励尚在冷却	The reward is not ready yet
+鲸落湾	Whalefall Bay
+90 金	90 gold
+4 星尘	4 Stardust
+掉落 {}	Dropped {}
+更夫：“……替我去看看，天亮是什么样子。”	Watchman: “…Go and see what daybreak looks like for me.”
+《八钟志》补上了一页	A page was added to the Book of Eight Bells
+在手册里看	Read it in the handbook
+首领已倒下	The boss has fallen
+点击掉落物或靠近按 F 拾取	Tap the drops, or press F nearby to pick them up
+倒下了	has fallen
+按 F 回到入口	Press F to return to the entrance
+按 F 用一次原地复苏	Press F to revive here once
+恢复 40% 生命	Restores 40% health
+{} 倒下	{} has fallen
+等队友救援，或 8 秒后按 F 回到本层入口	Wait for your party, or press F after 8 seconds to return to the entrance of this floor
+全队倒下	The party has fallen
+3 秒后返回检查点	Back to the checkpoint in 3 seconds
+楼梯口留着血药	Potions were left at the stairs
+补到 {} 瓶	Restocked to {}
+先找齐东西两页	Find the east and west pages first
+真镜已经亮了	The true mirror is already lit
+墨水留着打馆长	Save the ink for the Curator
+墨水显影	Ink of Truth
+发金光的就是真镜	The one that shines gold is the true mirror
+显影	Reveal
+4 秒内看见真迹	See the truth for 4 seconds
+三座日坛都还亮着	All three altars are still lit
+远程救火	Save from afar
+本层还有敌人	There are still enemies on this floor
+有同伴在尝试重连	A companion is reconnecting
+只有你看得见	Only you can see it
+这里已经搜过了	Already searched
+隐藏宝箱	Hidden Chest
+{} 星尘	{} Stardust
+箱子已空	The chest is empty
+遗箱	Lost Chest
+32 金	32 gold
+2 星尘	2 Stardust
+遗箱已空	The lost chest is empty
+先击败守门的敌人	Defeat the guards first
+青铜钟片	Bronze Bell Shard
+20 金	20 gold
+1 星尘	1 Stardust
+先把三盏星灯送上观星台	Bring the three star lanterns to the observatory first
+云海平静	The sea of clouds is calm
+再等 {}	Wait {} more
+靠近目标再按 F	Move closer and press F again
+这场首领战的救援次数已用完	No revives left in this boss fight
+救援 {}	Revive {}
+发现	Discovered
+探索 {}	Explore {}
+踏遍{}	Explored all of {}
+找到了全部 {} 处地点与宝箱	All {} places and chests found
+150 金	150 gold
+8 星尘	8 Stardust
+真镜	True Mirror
+银镜	Silver Mirror
+通路已打开	The way is open
+前进	Go on
+已经完成	Already done
+先清空大厅里的影子	Clear the shadows from the hall first
+最后一行墨迹还没干	The last line of ink is still wet
+写的是你的名字	It is your name
+昨日的书办合上了名册	Yesterday's Clerk closed the book
+让覆根领主撞树根，或击倒它	Lure the Rootbound Lord into the roots, or defeat it
+消灭根结旁的狼王和守卫	Defeat the wolves and guards by the knot
+消灭这一翼的守书人	Defeat the bookkeepers of this wing
+三面银镜亮了	The three silver mirrors light up
+走近照一照，发金光的是真镜	Walk up to each. The one that shines gold is true
+这面是假的	This one is false
+去找发金光的那面	Find the one that shines gold
+先清除两处发声源	Clear the two sources of noise first
+先消灭逆潮咏者一行	Defeat the Countertide Chanters first
+隔音	Muffled
+抵消一次回波减速	Blocks one echo slow
+放倒看守传动轴的抛锚人	Defeat the Anchorman who guards the shaft
+先启动门口的传动轴	Start the shaft by the door first
+击退偷钟的镜仆	Drive off the servants stealing the bell
+校准铜钟	Tune the bronze bell
+在两侧拱桥上寻找光种	Look for the Light Seeds on the side arches
+消灭看守光种的翼兽和龙侍	Defeat the beasts and attendants guarding the Light Seed
+先消灭吞火者	Defeat the Fire Eaters first
+先击败西边的暮翼	Defeat the Duskwing in the west first
+先点西坛并启动石盘	Light the west altar and start the disc first
+击败高台上的暮翼和龙侍	Defeat the Duskwing and the attendants on the platform
+另一座坛需由同伴在 5 秒内点亮	A companion must light the other altar within 5 seconds
+换一位同伴点亮另一座日坛	Someone else must light the other altar
+把鹿王的冲锋引向树柱	Lure the Stag's charge into a pillar
+树柱正在长回	The pillar is growing back
+让潮线穿过亮钟	Run the tide line through the lit bell
+锁定后侧移	Step aside once it locks
+让携带光种的同伴点坛	Let whoever carries the Light Seed light the altar
+日坛重新燃起	The altar burns again
+他放下了钟锤。长街上的灯一盏一盏，跟着潮水走了。	He put down the hammer. One by one, the lamps of the long street left with the tide.
+他从你身边走过，说了一句话。只有你听见了。	He walked past and said something. Only you heard it.
+卓行好像听见了什么。“……没什么。风大。”	Zhuoxing seemed to hear something. “…Nothing. Just the wind.”
+钟面上那一格没有合上。远处传来了第十四下。	One mark on the dial never closed. Far away, a fourteenth stroke rang out.
+先打倒操纵杆旁的守卫	Defeat the guards by the lever first
+这根已经拉下了	This one is already down
+去拉另一根	Go for the other one
+拉动操纵杆	Pull the lever
+齿轮转起来了	The gears are turning
+20 秒内拉下另一根操纵杆	Pull the other lever within 20 seconds
+整层齿轮都转起来了	Every gear on the floor is turning
+拧发条的人来了	The Winder has come
+先打倒石头前的守卫	Defeat the guards by the stone first
+让石头唱歌	Let the stone sing
+歌声吵醒了守着安静的人	The song woke the one who keeps the quiet
+整条街又安静了	The street is quiet again
+去镇公所	Go to the Town Hall
+回潮生家，再敲一次门	Go back to Chaosheng's home and knock again
+已经敲过了	You already knocked here
+换一家	Try another house
+先打倒门口的影子	Defeat the shadows at the door first
+敲门	Knock
+一个字都没变	Not a word has changed
+这条街在重复同一晚	This street is living the same night again
+钟响了第十三下	The bell struck thirteen
+回潮生家再敲一次门	Knock at Chaosheng's home again
+照出来了	Found it
+金光这面就是真镜	The one that shines gold is the true mirror
+假的	False
+剩下那面就是真镜	The one that is left is the true mirror
+镜仆跳出来了，再照下一面	A Mirror Servant jumped out. Try the next one
+先守住正在修复的风铃	Defend the wind chime under repair first
+守护风铃	Defend the wind chime
+留在附近坚持 25 秒	Stay close for 25 seconds
+跟着星灯前往下一只灯座	Follow the star lantern to the next stand
+站在星灯附近，等它靠近灯座	Stay near the lantern until it reaches the stand
+先点亮海门的第一盏星灯	Light the first star lantern at the Sea Gate
+三盏星灯聚齐	All three lanterns are in place
+海崖中央可以召来巨鲸	The whale can be called from the center of the cliffs
+星灯出发	The lantern sets out
+别离它太远	Stay close to it
+先守住正在封印的星隙	Defend the rift being sealed first
+封住星隙	Seal the rift
+阻挡镜仆 18 秒	Hold off the Mirror Servants for 18 seconds
+萌萌摇了摇手铃：叮、叮——叮。	Mengmeng shook her bell: ding, ding—ding.
+钟楼里应了一声：当、当——当。	The tower answered: dong, dong—dong.
+钟楼深处响了三下：当、当——当。	Three strokes from deep in the tower: dong, dong—dong.
+齿轮又停了	The gears stopped again
+两根操纵杆要在 20 秒内都拉下	Both levers must go down within 20 seconds
+再次守住风铃	Defend the chime again
+35 金	35 gold
+修复风铃	Repair the wind chime
+封闭星隙	Seal the rift
+防守中断	The defense was broken off
+可以重新开启	You can start again
+星灯已回到海门	The lantern is back at the Sea Gate
+副本「{}」	Dungeon “{}”
+熟悉操作、商人和强化	Learn the controls, the merchant and upgrades
+主线已完成	The main story is complete
+可自由历练、组队挑战团队副本	Roam freely, or join a party for the raids
+主线 {}	Story {}
+竞技场	Arena
+切磋	Duel
+先打倒对方三人，赢两局获胜	Defeat all three opponents. Best of three rounds
+先把对方的生命打空的人获胜	Bring your opponent to zero health to win
+它们已被击退，稍后会再出现	They were driven off and will be back soon
+前往{}	Go to {}
+按 M 打开地图，选择{}	Press M for the map and choose {}
+本层已通关	This floor is clear
+点击掉落物或靠近按 F，按 G 查看结算	Tap the drops or press F nearby. Press G for the results
+全队倒下，退回检查点	The party fell. Back to the checkpoint
+{}后重来	Restarting in {}
+你倒下了	You have fallen
+按 F 回到入口复活	Press F to revive at the entrance
+等队友靠近按 F 救你	A companion can revive you with F
+按 F 原地复活	Press F to revive here
+躲开地上的橙红预警，打断青色读条	Leave the orange-red areas. Interrupt the teal casts
+守住风铃	Defend the chime
+守住星隙	Defend the rift
+站在标记旁别离开	Stay by the marker
+还剩 {}	{} left
+点亮下一盏星灯	Light the next star lantern
+走到灯座旁按 F	Go to the stand and press F
+护送星灯	Escort the lantern
+跟紧星灯，打倒路上的镜仆	Stay with it and defeat the Mirror Servants on the way
+清理首领前的守卫	Clear the boss's guards
+还剩 {} 只	{} left
+清完才能唤醒首领	Clear them all to wake the boss
+挑战首领：{}	Boss: {}
+到中央标记处按 F 唤醒，准备好再开打	Press F at the central marker when you are ready
+本层完成：{}	Floor complete: {}
+走到出口按 F，进入下一层	Go to the exit and press F for the next floor
+增援即将赶到	Reinforcements are coming
+最后一批敌人马上到，打倒后出口开启	The last enemies are on their way. Defeat them to open the exit
+它比普通精英硬得多，留着翻滚躲它的重击	Much tougher than a common elite. Save your roll for its heavy blow
+清理本层	Clear this floor
+清完小怪再对付 {}	Clear the rest before you fight {}
+全部打倒后出口开启	Defeat them all to open the exit
+再敲一次潮生家的门	Knock at Chaosheng's door once more
+再敲一次，听听她怎么说	Knock again and hear what she says
+敲响{}	Ring {}
+先打倒门口的影子，再靠近按 F	Defeat the shadows at the door, then press F nearby
+走到门口按 F	Go to the door and press F
+紫色脚印是你刚走过的路，别走回头路	The purple footprints are where you just walked. Do not turn back
+清空大厅	Clear the hall
+清完就能翻开长桌上的点名册	Then you can open the roll book on the long table
+最后一批影子马上到	The last shadows are coming
+名册合上了	The book closed
+有人从大厅中央站了起来	Someone rose in the middle of the hall
+翻开点名册	Open the roll book
+走到左边长桌旁按 F	Press F by the long table on the left
+他倒下，门就开了	The door opens when he falls
+击退增援	Beat the reinforcements
+齿轮全部转起来了	All the gears are turning
+三段歌合在了一起	The three songs became one
+有人被惊动了	Someone was disturbed
+拉下另一根操纵杆	Pull the other lever
+时间到了齿轮会停，要重新拉	The gears stop when time runs out, and you must start over
+清掉操纵杆旁的守卫	Clear the guards by the levers
+两边都清完再拉，20 秒内要拉下两根	Clear both sides first. Both levers must go down within 20 seconds
+拉下操纵杆	Pull the lever
+按 F 拉下，再在 20 秒内拉下另一根	Press F, then pull the other one within 20 seconds
+先打倒石头前的守卫，再靠近按 F	Defeat the guards by the stone, then press F nearby
+走到石头前按 F	Go to the stone and press F
+增援还在赶来，全部打倒后出口开启	More are on their way. Defeat them all to open the exit
+翻开发金光的真镜	Open the golden mirror
+走到发金光的镜子前按 F	Press F in front of the mirror that shines gold
+走近银镜照一照	Look into the silver mirrors
+{}蓝光的还没照过，发金光的就是真镜	{} Blue ones are still untried. The gold one is true
+按 2 用墨水直接照亮真镜	Press 2 to light the true mirror with ink
+破开树根{}	Break the roots {}
+引领主冲锋撞树根，或直接击败它	Lure the Lord's charge into the roots, or defeat it
+解开	Loosen
+取回	Recover
+敲响	Ring
+唤醒	Wake
+启动	Start
+收集	Collect
+翻开	Open
+点燃	Light
+破除树根封印	Break the root seal
+两人分头，同时按下两座日坛	Split up and light both altars together
+靠近树根按 F	Press F near the roots
+先消灭镜仆，再靠近按 F 校准	Defeat the Mirror Servants, then press F to tune
+先打倒附近的守卫，再靠近按 F	Defeat the guards nearby, then press F
+攒够 {} 金再买装备{}	Save {} gold for new gear {}
+打怪会掉金币，现在有 {} 金	Monsters drop gold. You have {} gold
+前往{}刷怪	Go fight at {}
+刷怪升到 {} 级	Reach level {}
+同级怪经验最多，精英给五倍；组队有经验加成	Monsters of your level give the most XP, elites five times as much. Parties earn a bonus
+到演武场试招	Try your skills at the Training Grounds
+港口西北角，打一下训练木桩	In the northwest of the harbor. Hit a training dummy
+击退苔团	Beat the Mosslings
+沿路往东北走，打倒 2 只苔团	Follow the road northeast and defeat 2 Mosslings
+清理石桥	Clear the stone bridge
+到东边的石桥，打赢一场战斗	Go to the stone bridge in the east and win a fight
+修复{}{}	Repair {}{}
+走到铃旁按 F，守住它直到修好	Press F at the chime and defend it until it is repaired
+击败铁背蟹	Defeat the Ironback Crab
+它缩进壳里时打不动，等它出壳再打	It cannot be hurt inside its shell. Wait until it comes out
+击败鸣风鹿	Defeat the Windsong Deer
+引它冲锋撞上墙会晕住，趁机输出	Make it charge into a wall to stun it, then attack
+通关副本：棘冠兽穴	Clear the dungeon: Thornhorn Den
+点亮海门的星灯	Light the star lantern at the Sea Gate
+走到灯座旁按 F，然后护送它	Press F at the stand, then escort it
+击败碎晶翼兽	Defeat the Shardwing Beast
+在金色标记处，先清小怪再集中打它	At the gold marker. Clear the rest first, then focus on it
+通关副本：倒影书库	Clear the dungeon: Mirror Archive
+封住{}	Seal {}
+打倒附近的怪，再靠近按 F 启动	Defeat the monsters nearby, then press F
+回云冠港交付钟片	Bring the bell shards back to Cloudcrown Harbor
+交付最后一块钟片	Deliver the last bell shard
+到演武场按 F 完成交付	Press F at the Training Grounds to deliver it
+长夜狩猎	Long Night Hunt
+怪物更强，掉落更多；传送口通往下一层	Stronger monsters, better drops. The portals lead further down
+最深的一层，精英掉史诗的机会更高	The deepest floor. Elites drop Epics more often
+云冠港集结	Gather at Cloudcrown Harbor
+按 M 选地图，按 P 召集同伴	Press M to choose a map, P to gather your party
+原野巡游	Roam the Fields
+可以刷怪、重复守铃、找遗箱，或按 M 去别处	Fight, defend the chimes again, look for chests, or press M to travel
+自由历练	Roam Freely
+刷怪、开遗箱，或按 M 去别处	Fight, open lost chests, or press M to travel
+召来负钟巨鲸	Call the Bellbearer Whale
+到海崖中央的大钟旁按 F	Press F by the great bell at the center of the cliffs
+
+# src/loot.js
+赤露散	Red Dew Powder
+赤露饮	Red Dew Draught
+赤露丹	Red Dew Pill
+赤露灵髓	Red Dew Essence
+碧落散	Azure Fall Powder
+碧落丹	Azure Fall Pill
+九天露	Ninth Heaven Dew
+九天灵髓	Ninth Heaven Essence
+熟悉战斗：到演武场试招，或去钟鸣原野打一场	Get used to fighting: try your skills at the Training Grounds, or fight in the Chiming Fields
+修好钟鸣原野的三座钟铃，击败铁背蟹和鸣风鹿	Repair the three chimes in the Chiming Fields, then defeat the Ironback Crab and the Windsong Deer
+通关副本「棘冠兽穴」	Clear the dungeon “Thornhorn Den”
+在坠星海崖点亮星灯，击败碎晶翼兽	Light the star lanterns on the Fallen Star Cliffs and defeat the Shardwing Beast
+通关副本「倒影书库」	Clear the dungeon “Mirror Archive”
+封住坠星海崖的两处星隙	Seal the two rifts on the Fallen Star Cliffs
+回云冠港，到演武场交付最后一块钟片	Return to Cloudcrown Harbor and deliver the last bell shard at the Training Grounds
+冰辉	Frostglow
+金焰	Goldflame
+全身 +10 点亮冰辉，+15 点亮金焰	All slots at +10 light Frostglow, at +15 Goldflame
+现在最低 +{}	Lowest slot now +{}
+冰辉已点亮	Frostglow is lit
+全身 +15 换成金焰	All slots at +15 turn it into Goldflame
+金焰已点亮	Goldflame is lit
+施放 3 次技能	Use a skill 3 times
+使用任意主动技能	Any active skill counts
+翻滚一次	Roll once
+翻滚期间可躲避伤害	You take no damage while rolling
+击败 10 只怪物	Defeat 10 monsters
+精英怪提供额外经验	Elites give extra XP
+购买 1 件装备	Buy 1 piece of gear
+前往云冠港寻找红绫	Find Hongling in Cloudcrown Harbor
+换上新装备	Put on new gear
+在行装中更换装备	Change gear on the Gear page
+在铸匠铺强化一次	Upgrade once at the smithy
+更换装备保留部位强化等级	Upgrade levels stay with the slot when you change gear
+升至 5 级	Reach level 5
+组队击杀可获得经验加成	Fighting in a party gives bonus XP
+{} 金{}	{} gold{}
+钟片 {}	Bell shards {}
+按角色定位与等级解锁	Unlocked by role and level
+已解锁	Unlocked
+{} 级解锁	Unlocks at Lv {}
+其他职业	Other classes
+仓库已满	The storage is full
+存入仓库	Stored
+背包已满	The bag is full
+取出	Taken out
+存入 {} 金	Stored {} gold
+仓库金币不足	Not enough gold in the storage
+取出 {} 金	Took out {} gold
+选中的装备已上锁或正在使用	The chosen gear is locked or in use
+存入仓库 {} 件{}	Stored {} item[s]{}
+{} 件未存（上锁、使用中或仓库已满）	{} not stored (locked, in use or storage full)
+取出 {} 件{}	Took out {} item[s]{}
+选中的装备已上锁	The chosen gear is locked
+拆解仓库里 {} 件	Salvaged {} stored item[s]
+卖出仓库里 {} 件	Sold {} stored item[s]
+{} 件	{} item[s]
+已上锁	Locked
+仓库已整理	Storage sorted
+装备已上锁	This gear is locked
+请先卸下	Take it off first
+预设正在使用	Used in a loadout
+请选已解锁招式，保留本职普通技，终极技放末格	Choose unlocked skills, keep one basic skill of your class, and put the ultimate in the last slot
+已装配新招式	New skills equipped
+20 级后开放双预设	Loadouts open at level 20
+已记下这套招式和装备	Skills and gear saved
+预设已清空	Loadout cleared
+预设装备不在背包里	Some gear of this loadout is not in your bag
+已换上整套预设	Loadout equipped
+已装备 {}	Equipped {}
+已卸下 {}	Took off {}
+取入背包	Moved to bag
+拆解 {}	Salvaged {}
+背包里没有可拆的{}装备	There is no {}gear to salvage in your bag
+拆解 {} 件	Salvaged {} item[s]
+{} 星尘{}	{} Stardust{}
+{} 件上锁或使用中未拆	{} locked or in use, kept
+卖给红绫 {}	Sold {} to Hongling
+{} 件上锁或使用中未卖	{} locked or in use, kept
+背包已整理	Bag sorted
+已强化至顶级	Already at the highest upgrade
+强化等级已变化，请重新确认消耗	The upgrade level changed. Please check the cost again
+需要 {} 颗强化石	Needs {} Upgrade Stone[s]
+精英和副本首领掉落	Dropped by elites and dungeon bosses
+金币或星尘不足	Not enough gold or Stardust
+强化失败	Upgrade failed
+材料已消耗	The materials were used up
+强化成功	Upgrade successful
+全身 +{}，点亮{}	All slots +{}. {} is lit
+没有剩余技能点，升级可得	No skill points left. Level up for more
+终极技能最高 5 级	The ultimate goes up to level 5
+普通技能最高 10 级	Basic skills go up to level 10
+技能升到 {} 级	Skill raised to level {}
+还没有分配技能点	No skill points spent yet
+重置需要 {} 金	A reset costs {} gold
+技能点已全部返还	All skill points returned
+需要 {} 颗洗炼石，打怪掉落	Needs {} Reforge Stone[s]. Monsters drop them
+洗炼完成	Reforged
+获得传说特效	Gained a legendary effect
+披风换色已取消，花费已退回	The cape recolor was canceled and refunded
+10 级后出售精良装备	Rare gear is sold from level 10
+背包已满，先拆解一些	The bag is full. Salvage something first
+已购买	Bought
+血药已满	You already carry the maximum
+名字需要 2–8 个汉字、字母或数字	Names are 2–8 letters, digits or Chinese characters
+和现在的名字一样	That is the name you have now
+改名成功	Name changed
+现在叫「{}」	You are now “{}”
+需要 75 金	Costs 75 gold
+庆典烟花	Fireworks
+套装保底：下次必出本职业的	Set guarantee: the next run drops one for your class
+套装保底：已打 {}	Set guarantee: {} so far
+{} 次	{} run[s]
+第 {} 胜	Win {}
+掉落 {}{}	Dropped {}{}
+洗炼石 ×{}{}	Reforge Stone ×{}{}
+保底套装	guaranteed set piece
+套装	set piece
+强化石 ×{}	Upgrade Stone ×{}
+
+# src/manners.js
+辱骂骚扰	Harassment
+色情低俗	Sexual content
+广告诈骗	Ads or scams
+作弊外挂	Cheating
+名字不当	Bad name
+其他	Other
+
+# src/moments.js
+有个声音说：“留下来，就停在这里。”	A voice says: “Stay. Let it all stop here.”
+城墙上站满了人，一个不少。古龙倒下的那一晚，谁也没提要走。	The walls are full of people, no one missing. On the night the dragon fell, nobody spoke of leaving.
+“天亮还得有人去开城门。”你把酒放下，“这波算我的。”	“Someone has to open the gates at dawn.” You put down your cup. “This one's on me.”
+球已经出手，还在半空。所有人都抬着头。	The ball has left your hand and hangs in the air. Everyone is looking up.
+“让它落下来吧。”你说，“进不进，都得看。”	“Let it come down,” you say. “In or out, we have to see.”
+满场都在喊你的名字，一声比一声高。	The whole crowd is calling your name, louder each time.
+“喊得好听。”你笑了笑，“可下一招，我还没出呢。”	“Sounds good.” You smile. “But I haven't made my next move yet.”
+潮水退了，每扇门后都有人。今晚，每个人都到家了。	The tide has gone out, and there is someone behind every door. Tonight everyone is home.
+“别怕，潮水会带你们回家。”你轻声说，“可我还没送完呢。”	“Don't be afraid. The tide will take you home,” you say softly. “But I'm not done yet.”
+窗里没有人，只有一片好风景。	No one is in the window. Only a lovely view.
+你看了一会儿，拨了一下弦：“风景不错。走吧。”	You look for a while, then pluck a string. “Nice view. Let's go.”
+外面下着雪，窗里亮着灯。今晚谁也不用出门。	Snow outside, a lamp inside. No one has to go out tonight.
+“冻住就不疼了……”你说到一半停下来，自己把灯吹灭了。	“Once you're frozen it stops hurting…” You break off and blow out the lamp yourself.
+弓已经拉满，天边刚有一线白。箭还没离弦。	The bow is drawn, and the sky shows its first white line. The arrow has not flown.
+“全港都在等这一箭。”你松开了手指。	“The whole harbor is waiting for this one.” You let go.
+唱到最后一句，全场跟着你一起唱。	At the last line, the whole crowd sings along.
+“这首唱完，才有下一首。”你替他们收了尾音。	“Finish this song, and there can be a next one.” You close the last note for them.
+山茶花开了满城，一片也没有落。	Camellias bloom all over the city. Not one has fallen.
+“花落了，我也还在。”你把盾背了起来。	“The flowers can fall. I'll still be here.” You shoulder your shield.
+第二刀已经收住，第三刀还没落下。心里一点声音也没有。	The second cut is done, the third has not come down. Your heart makes no sound at all.
+“停在半空的，不算刀。”你把刀收回了鞘。	“A blade that stops in the air is no blade.” You put it back in its sheath.
+爹爹回家了。门刚推开一半，你已经跑到了门口。	Daddy is home. The door is only half open, and you are already there.
+“不行呀。”你说，“门开一半，就抱不到爹爹啦。”	“No, no,” you say. “With the door half open, I can't hug Daddy.”
+窗里亮着灯，桌上摆着一副空碗筷。	A lamp in the window. One empty bowl on the table.
+龙哥张了张嘴，没接上话。	Longge opens his mouth, but finds no words.
+卓行：“我知道你想说什么……先停手。”	Zhuoxing: “I know what you want to say… Stop first.”
+皓文：“出手容易，难的是收住。”	Haowen: “Striking is easy. Holding back is hard.”
+崔敏：“我会送他们回家，不是把他们关起来。”	Cuimin: “I would see them home. I wouldn't lock them up.”
+好帅：“这段词我找了很多年，原来是这么来的。”	Haoshuai: “I looked for these words for years. So this is where they came from.”
+大柒：“冻住是不疼了，可也好不了。”	Daqi: “Frozen, it stops hurting. It never heals, either.”
+茉莉：“天总要亮的，箭也总要离弦。”	Moli: “Day has to break. An arrow has to fly.”
+璇儿：“一直停在这一句，歌就唱不完了。”	Xuan'er: “If you stay on this line, the song never ends.”
+乔乔：“盾是挡在前面的，不是用来关人的。”	Qiaoqiao: “A shield stands in front of people. It isn't for locking them in.”
+小曹：“停在半空的，不算刀。”	Xiaocao: “A blade that stops in the air is no blade.”
+萌萌：“可是，他们会想回家的呀。”	Mengmeng: “But they'll want to go home.”
+没有人答得上来。	Nobody has an answer.
+
+# src/nav.js
+入口不在步道上 {}	The entrance is off the path {}
+
+# src/npcs.js
+老铁	Old Tie
+铸匠	Smith
+强化	Upgrades
+洗炼师	Reforger
+洗炼词条	Reforging
+红绫	Hongling
+装备商人	Gear Merchant
+血药补给	Potions
+钱掌柜	Banker Qian
+仓库管理员	Storage Keeper
+记忆馆	Memory Hall
+技能与洗点	Skills and resets
+云帆船长	Captain Yunfan
+飞艇码头	Airship Dock
+副本	Dungeons
+小焰	Xiaoyan
+帆布摊	Canvas Stall
+地图与去处	Maps and travel
+凌空	Lingkong
+试飞员	Test Pilot
+飞行挑战	Flight Challenge
+失钟镇的人	Townsfolk of Lostbell
+
+# src/quests.js
+雪线上的脚印	Footprints on the Snowline
+木屋的猎人说，北坡的狼群这几天一直往南看，像是在等什么人下山。先把它们赶回林子里。	The hunter at the cabin says the wolves on the north slope keep staring south, as if waiting for someone to come down. Drive them back into the woods.
+停转的风车	The Windmill That Stopped
+风车三天没转了，磨坊主听见叶片里有铃声。把盘踞在农庄的怪物清掉，让他敢去看一眼。	The windmill has not turned for three days, and the miller hears a bell among its sails. Clear the monsters from the farm so he dares to look.
+工头还在上工	The Foreman Still Works
+伐木场早就停工了，可每到傍晚，旋锯还会响。那位工头不知道钟已经敲过，还在催大家干活。	The lumber camp closed long ago, yet the saw still runs at dusk. The foreman does not know the bell has struck, and keeps calling everyone to work.
+挑硬的打	Pick the Tough Ones
+守夜人在悬赏板上钉了张新纸条：最近有些怪物身上带着异样的力量，见到就别放过。	The night watch pinned a new note on the board: some monsters lately carry a strange power. Don't let any of them go.
+断钟不该再响	A Broken Bell Should Not Ring
+断成两半的钟，昨夜又响了一声。守在那里的东西把回声当成了命令。等它一圈圈的回响过去，再靠近。	The bell that split in two rang again last night, and the things that guard it took the echo for an order. Let the rings pass, then move in.
+第七班的矿灯	The Seventh Shift's Lamp
+废弃矿场里还有一盏灯亮着。第七班的家属托人来问，能不能把路清出来，让他们进去看看。	One lamp still burns in the abandoned mine. The families of the seventh shift ask whether someone can clear the way so they can look.
+熔渣坡的火种	Embers on Slag Slope
+熔渣坡的地面还是烫的。有人看见书吏在那里抄写火焰的形状，抄完一页，就多一只怪物。	The ground on Slag Slope is still hot. Someone saw a scribe there, copying the shapes of the flames. With every page there is one more monster.
+骨头记得路	Bones Remember the Road
+沙骨巨兽死过一次，又自己走了回来。它一抬脚，脚下的沙就往下陷，看见红圈就赶紧挪开。	The Sandbone Behemoth died once, and walked back on its own. When it lifts a foot the sand sinks below it. Move when you see the red circle.
+峡谷里的风铃	Wind Chimes in the Gorge
+枯树上那串小铃，风停了也在响。峡谷里的怪物都在往铃声那边聚，得有人先走进去。	The little bells on the dead tree ring even without wind. The monsters of the gorge gather at the sound. Someone has to go in first.
+尖石林的抄写员	The Copyist of Spire Wood
+尖石上刻满了名字，全是当年跟着军团开拔的人。抄写员每天擦掉一个，去拦住他们。	The spires are carved with the names of those who marched with the legion. The copyist rubs one out every day. Stop him.
+第十三响之后	After the Thirteenth Stroke
+铜牌上写着：“第十三响之后，换我守。”钟楼守望者守得太久，已经不记得要等谁来换班了。	The bronze plate reads: “After the thirteenth stroke, the watch is mine.” The Belltower Watcher has kept it so long that he no longer knows who should relieve him.
+只进不出的脚印	Footprints Only Lead In
+沉星滩上全是脚印，每一行都朝着雾里走。守夜人想在滩上搭个营地，先把潮壳蟹赶开。	Starfall Beach is covered with footprints, and every line of them leads into the mist. The night watch wants to camp there. Drive off the Tideshell Crabs first.
+掉下来的星	The Fallen Star
+陨星落地以后还在发热，虫子绕着它转，像在守灵。清出一条路，让人看看星星里到底装着什么。	The fallen star is still warm, and beetles circle it as if keeping vigil. Clear a path so people can see what is inside.
+潮水的主人	Master of the Tide
+鲸骨湾里住着一只大得不像话的蟹。云海退走那天它没来得及走，现在觉得整片海滩都欠它的。	An absurdly large crab lives in Whalebone Bay. It missed the tide on the day the clouds drew back, and now thinks the whole beach owes it.
+矿工挖出一口拇指大的钟，上面刻着他自己的名字。他没敢敲，可从那天起，矿坑里就没人下工了。	A miner dug up a bell the size of a thumb with his own name on it. He did not dare ring it. Since that day, no one in the pit has gone home.
+监工不认日落	The Overseer Knows No Sunset
+星矿监工说，天没黑就不算收工。这里的天已经很久没黑过了，得有人去替大家请个假。	The overseer of the star mine says work ends when it gets dark. It has not been dark here for a long time. Someone has to ask for the day off.
+灯笼长街	Lantern Street
+失钟镇外的灯笼每晚自己亮。影子从灯下走过，走的全是昨天的路。跟着它们走的人，没有一个回来吃早饭。	The lanterns outside Lostbell Town light themselves every night. Shadows walk below them on yesterday's roads. No one who followed them came back for breakfast.
+停摆的旧晷	The Stopped Sundial
+观星台上的铜晷早就停了，可它的影子还在转。守着它的东西把每个人都当成了走错的指针。	The bronze sundial at the observatory stopped long ago, but its shadow still turns. Its guards take everyone for a hand gone astray.
+第八块石头	The Eighth Stone
+八块石头，七个名字。守名人不许任何人靠近被凿平的那一块，可它自己每晚都跪在那里。	Eight stones, seven names. The Namekeeper lets no one near the stone that was chiseled flat, yet kneels there every night.
+替我们敲一次门	Knock Once for Us
+信上说，请替我们去敲一次门。门在钟楼脚下，门人还在。他问的第一句话是：“你们来了几个？”	The letter asks you to knock at a door for them. It is at the foot of the bell tower, and the doorman is still there. His first words are: “How many of you came?”
+清剿{}	Clear {}
+在{}一带打倒 {} 只怪物	Defeat {2} monsters around {1}
+讨伐{}	Hunt {}
+{} 级野外首领，建议组队	Level {} world boss. A party is recommended
+猎杀精英	Hunt Elites
+打倒 {} 只精英，带词缀的也算	Defeat {} elites. Those with special powers count too
+通关副本	Clear a Dungeon
+任意单人或团队副本一次	Any solo or party dungeon, once
+比试一场	Fight a Match
+切磋、竞技场、和机器人打都算，不论输赢	Duels, the arena and matches against bots all count, win or lose
+强化一次	Upgrade Once
+到云冠港找老铁，成败都算	Find Old Tie in Cloudcrown Harbor. Failures count too
+洗炼石 ×{}	Reforge Stone ×{}
+宝石 ×{}	Gem ×{}
+装备	Gear
+
+# src/ranks.js
+等级	Level
+综合	Overall
+装备评分	Gear Score
+3v3 胜场	3v3 Wins
+{} 胜	{} win[s]
+竞技场三对三的胜场，对面三人都是真人时计入	Wins in the 3v3 arena against three real players
+还没有胜场	No wins yet
+通过的关卡多者在前，关卡数相同时比总用时。在云冠港找试飞员参加	More cleared courses rank first, then the lower total time. Ask the test pilot in Cloudcrown Harbor
+还没有成绩	No results yet
+攻击力	Attack
+属性	Stats
+法术强度	Spell Power
+
+# src/records.js
+已注销	Deleted
+
+# src/saves.js
+存档格式损坏	The save file is damaged
+无法读取这份存档，请选择游戏导出的原始 JSON 文件。	This save cannot be read. Please choose the original JSON file exported by the game.
+仓库数据损坏	The storage data is damaged
+
+# src/season.js
+圣诞快乐。钟没响，灯先亮了。	Merry Christmas. The bell never rang, but the lights came on.
+圣诞树	Christmas Tree
+喷泉冻住了，镇上的人干脆把它当花盆，从雾沼那头扛回来一棵松树。	The fountain froze over, so the townsfolk made it a flowerpot and hauled in a pine from beyond the Mistmarsh.
+树顶那颗星是龙哥爬上去放的。他说，钟不走不要紧，灯得亮着。	Longge climbed up to put the star on top. The bell may stop, Longge said, but the lights must stay on.
+最底下挂着一张没有署名的卡片：“圣诞快乐，早点回家。”	At the very bottom hangs a card with no name: “Merry Christmas. Come home soon.”
+
+# src/sky.js
+落日海岸	Sunset Coast
+红杉谷	Redwood Valley
+红岩峡谷	Red Rock Canyon
+海湾大桥	Bay Bridge
+霓虹雨夜	Neon Rain
+雪岭之巅	Snow Peak
+{} 关	{} course[s]
+
+# src/social.js
+在线	Online
+队友	Party
+离线	Offline
+刚刚离线	Just left
+离线 {}	Offline for {}
+{} 分钟	{} min
+{} 小时	{} h
+{} 天	{} day[s]
+世界聊天	World chat
+/p 队伍聊天	/p for party chat
+说点什么，/p 开头发给队伍，Enter 发送	Say something. Start with /p for your party. Enter to send
+聊天内容	Chat message
+收起聊天	Close chat
+世界	World
+队伍	Party
+发送	Send
+邀请组队	Invite to Party
+输入角色名	Character name
+请输入角色名。	Please enter a character name.
+邀请	Invite
+已有队伍	In a party
+同一张地图	Same map
+好友	Friends
+附近没有可邀请的玩家，也没有在线好友。可在下方输入角色名邀请。	No one nearby to invite and no friends online. You can type a character name below.
+已邀请	Invited
+「{}」发来私信{}	“{}” sent you a message{}
+按 O 查看	Press O to read
+「{}」想加你为好友{}	“{}” wants to be your friend{}
+按 O 处理	Press O to answer
+系统	System
+发送至队伍	Message your party
+发送至世界	Message the world
+联机时才能聊天	Chat needs online play
+连接中断，消息未发送。	Connection lost. The message was not sent.
+尚未组队，消息未发送。	You have no party. The message was not sent.
+「{}」邀请你组队	“{}” invites you to a party
+进入联机世界后才能使用好友	Friends are available in the online world
+角色名或账号	Character or account name
+选择一位好友开始聊天	Pick a friend to start a chat
+输入私信	Type a message
+私信内容	Private message
+正在读取…	Loading…
+加好友	Add Friend
+请输入朋友的角色名或账号。	Please enter your friend's character or account name.
+确认删除	Confirm
+删除好友将同时清除双方的私信记录。	Removing a friend also clears your messages with each other.
+已申请	Sent
+好友 {}/{}	Friends {}/{}
+申请{}	Requests{}
+附近 {}	Nearby {}
+还没有好友。可在「附近」里添加身边的玩家，或在下方输入角色名。	No friends yet. Add someone from Nearby, or type a character name below.
+‹ 返回好友	‹ Back to friends
+解除	Unblock
+已屏蔽	Blocked
+没有屏蔽任何人。	You have not blocked anyone.
+资料	Info
+未组队	No party
+这张地图上没有其他玩家。	There are no other players on this map.
+拒绝	Decline
+接受	Accept
+账号 {}	Account {}
+想加你为好友	Wants to be your friend
+撤回	Cancel
+等待对方通过	Waiting for an answer
+暂无待处理的好友申请。	No friend requests.
+已屏蔽的玩家	Blocked players
+好友关系已解除，对话已关闭。	You are no longer friends. The conversation was closed.
+组队	Party
+举报	Report
+删除	Remove
+网络正在重连，请稍后再发。	Reconnecting. Please send it again in a moment.
+请输入私信内容。	Please type a message.
+还没有私信，打个招呼吧。	No messages yet. Say hello.
+
+# src/touch.js
+原地复苏一次	Revive here once
+复苏并返回	Revive and return
+原地复苏	Revive here
+救援	Revive
+拾取	Pick up
+互动	Use
+使用墨水	Use ink
+使用道具	Use item
+在队伍中	on the Party page
+在招式书中	in the skill book
+在行装中	on the Gear page
+打开旅图	Open the map
+在旅图中	on the map
+点按任务	Tap the quest
+
+# src/trade.js
+有物品已装备、上锁、用于预设或不在背包里，交易取消	Some items are equipped, locked, in a loadout or not in the bag. Trade canceled
+交易物品重复，交易取消	Duplicate items. Trade canceled
+金币不足，交易取消	Not enough gold. Trade canceled
+{}的背包放不下，交易取消	The bag of {} is full. Trade canceled
+对方	the other player
+
+# src/trio.js
+坦克	Tank
+输出	Damage
+治疗	Healer
+机器人 {}	Bot {}
+由队长开始 3v3 匹配	The leader starts 3v3 matchmaking
+3v3 最多 3 人一起，队伍现在有 {} 人	3v3 takes at most 3 together. Your party has {}
+队长开始了 3v3 匹配，找到对手就会进场	The leader started 3v3 matchmaking. You enter as soon as a match is found
+{} 取消了 3v3 匹配	{} canceled the 3v3 search
+{} 离开了，3v3 匹配已取消	{} left. The 3v3 search was canceled
+中途离开	Left early
+你离开了 3v3，机器人接替了你	You left the 3v3. A bot took your place
+
+# src/ui/airfield.js
+飞行挑战在联机时开放	The Flight Challenge needs online play
+登录账号、进入联机后，再来找凌空。	Sign in, go online, then come back to Lingkong.
+乘 CoolFly Dream ST，飞六条航线	Fly the CoolFly Dream ST along six courses
+总榜	Overall
+还没有飞完	Not finished yet
+六条航线合计	All six courses together
+第 {} 名	Rank {}
+全程 {} 米，躲开障碍，限时冲线	{} m. Avoid the obstacles and beat the clock
+三星 {} 秒	3 stars {} s
+二星 {} 秒	2 stars {} s
+一星 {} 秒	1 star {} s
+“飞机我调好了。海岸、红杉谷、	“The aircraft is ready. The coast, the redwoods,
+雪岭……你想先飞哪一条？”	the snow… Which one do you want to fly first?”
+超过一星时间，本次不计成绩	Slower than one star does not count
+飞完的航线越多，总榜越靠前	More finished courses rank higher
+飞这条航线	Fly this course
+开始飞行	Start flying
+正在读取排行	Loading the rankings
+还没有人飞完这条航线	No one has finished this course yet
+还没有人上榜，来飞第一个	No one is ranked yet. Be the first
+我的排名	My rank
+前 {} 名以外	Outside the top {}
+飞完一条就能上榜	Finish one course to be ranked
+凌空正在做起飞检查…	Lingkong is running the preflight checks…
+飞行已结束	The flight is over
+连接中断，飞行已结束	Connection lost. The flight is over
+连接断开，正在重新连接	Connection lost. Reconnecting
+队伍准备出发，请返回确认	Your party is about to leave. Please go back and confirm
+没有打开，请检查网络后重试	Could not open. Please check your network and try again
+重试	Try again
+
+# src/ui/annals.js
+一二三四五六七八	12345678
+也就是说	In other words
+八钟志	Book of Eight Bells
+第{}页	Page {}
+已经收进手册	Added to the handbook
+继续	Continue
+选好角色后，这里会记下你听来的事。	Once you have a character, the stories you hear are kept here.
+这一页还空着	This page is still blank
+已找到 {}	Found {}
+还没有开放	Not open yet
+在哪里能找到	Where to find it
+这一页在坠星群岛上。等云海退潮，那里开放以后就能找到。	This page is on the Fallen Star Isles. You can find it once the sea of clouds recedes and the isles open.
+带我过去	Take me there
+查看副本	See the dungeon
+
+# src/ui/answers.js
+拾取与掷骰	Loot and Rolls
+金币、星尘自动入账。装备和个人材料落地保留 5 分钟，靠近后可拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。	Gold and Stardust are added automatically. Gear and personal materials stay on the ground for 5 minutes; walk close to pick them up. In a party, everyone has 30 seconds to roll or pass on Epic and Legendary gear. The highest roll wins and ties are drawn by lot. No answer counts as a pass. Gear that everyone passes on, and Rare or lower, goes to whoever picks it up first.
+角色与仓库	Characters and Storage
+每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。	An account can have 5 characters. A character's class cannot be changed. The storage in Cloudcrown Harbor is shared by all characters of the account and holds gear and gold.
+共六套，每套 4 件，凑齐 2 件、4 件各有效果。力量职业可用潮钟、赤霄（输出）、山岳（守护），智力职业可用暮星、霜月（输出）、春汐（治疗）。兽穴掉鞋子、书库掉护手、钟庭掉胸甲、王座掉武器，六套都会出，适合你职业的更常见。同一个副本连续 12 次没出你能用的套装，下次必出一件，优先补你还缺的，直接归你、不用掷骰。副本页能看到打了几次。	There are six sets of 4 pieces, with bonuses at 2 and at 4. Strength classes use Tidebell, Crimson Sky (damage) and Mountain (guard). Intellect classes use Duskstar, Frostmoon (damage) and Springtide (healing). Boots drop in the Den, gloves in the Archive, chests in the Belfry and weapons at the Throne. Every set can drop, and those for your class are more common. After 12 runs of one dungeon without a piece you can use, the next is certain, starts with what you still lack, and is yours without a roll. The dungeon page shows your count.
+传说特效	Legendary Effects
+套装以外的橙色装备都带 1 条特效，例如命中减速敌人时脚下生刺。相同特效只算一次。旧的橙装没有特效，去洗炼师处洗炼一次就会获得。	Every orange item outside the sets has 1 effect, such as thorns when you hit a slowed enemy. The same effect counts once. Older orange items have none. Reforge them once to add it.
+武器类型	Weapon Types
+战盾：龙哥、乔乔。长弓：卓行、茉莉。利刃：皓文、小曹。法杖：崔敏、大柒、萌萌。乐器：好帅、璇儿。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Longge, Qiaoqiao. Longbow: Zhuoxing, Moli. Blade: Haowen, Xiaocao. Staff: Cuimin, Daqi, Mengmeng. Instrument: Haoshuai, Xuan'er. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
+装备词条	Gear Lines
+白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条。部位强化每级 +5%，上限 +15。从 +8 起消耗强化石，失败消耗金币与材料，等级不变。七个部位都到 +10，角色点亮冰辉；都到 +15，换成金焰，旁人也看得到。	Common to Rare gear has 2 fixed lines, Epic 3 and Legendary 4, plus random extra lines. Reforging rerolls the extra lines. Each slot upgrade adds 5%, up to +15. From +8 it takes Upgrade Stones. A failure uses up gold and materials but never lowers the level. With all seven slots at +10 your character shines with Frostglow, and at +15 with Goldflame. Others can see it too.
+背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。	When the bag is full, loot goes to the pickup tray. Locked, worn or loadout gear cannot be salvaged.
+同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」。	Bonds work in one party on one map. Longge + Mengmeng: Father and Daughter. Longge + Haowen: Brothers in Arms. Any two of Moli, Xuan'er and Daqi: Dawn Trio, stronger with all three. Moli + Qiaoqiao: Flower and Arrow.
+委托与悬赏	Quests and Bounties
+完成新手指引、升到 5 级后，每天有三个委托，北京时间零点更新，完成自动发奖，三个都完成再得一份宝箱。悬赏从 7 级开始，按等级一张一张往后开，每张只能做一次，多数固定给一件精良或史诗装备。在菜单 → 委托里点「前往」，会一直追踪到完成。	After First Steps and level 5 you get three quests a day. They renew at midnight Beijing time and pay out by themselves; finish all three for a chest. Bounties start at level 7 and open one by one with your level. Each can be done once, and most give a fixed Rare or Epic item. Tap Go in Menu → Quests to follow one until it is done.
+词缀精英	Elites with Powers
+野外 4 级以上的怪群，刷新时偶尔有一只带词缀的精英。狂暴：残血后出手更快。护盾：隔一阵张开护壳。分裂：倒下变两只小的。迅捷：又快又急。爆裂：倒下后原地爆炸。吸血：打中人会回血。携宝：不打人只会跑，追上它，金币和装备都多。	From level 4 on, monster groups in the fields sometimes bring an elite with a power. Frenzied: attacks faster at low health. Shield: raises a shell now and then. Splitting: falls into two smaller ones. Swift: quick in every way. Explosive: explodes where it falls. Leech: heals when it hits. Treasure Bearer: only runs. Catch it for plenty of gold and gear.
+钟鸣原野有人时，大约每十五分钟来一次兽潮，会提前四十秒通知地点和等级。一共三波，最后一波有头领。出过手的人都能领奖，参战的人越多，怪物也越多。四分钟内没打完，兽潮会散去，没有奖励。	When players are in the Chiming Fields, a Beast Tide comes about every fifteen minutes. Its place and level are announced forty seconds ahead. There are three waves, and a leader in the last. Everyone who fought is rewarded, and more fighters mean more monsters. If it is not beaten in four minutes, the tide scatters without a reward.
+宝石镶嵌	Gem Setting
+20 级开放，在菜单或锻造里打开。宝石镶在七个部位上，换装备时保留，取下免费。每个部位有三个孔：第一个免费，第二个花金币，第三个还要强化到 +10。同一部位不能镶两颗同种。三颗同级同种合成高一级，也可以花金币换种类。来自野外精英、副本首领和每日委托宝箱。	Opens at level 20 in the menu or in Forge. Gems sit in your seven gear slots, stay when you change gear, and can be removed for free. Each slot has three sockets: the first is free, the second costs gold, the third also needs +10. One slot cannot hold two gems of a kind. Three equal gems combine into the next level, and gold can change their kind. They come from field elites, dungeon bosses and the daily quest chest.
+
+# src/ui/armory.js
+角色	Character
+仓库	Storage
+锻造	Forge
+返回属性	Back to stats
+前往锻造	To the forge
+角色属性	Character Stats
+基础	Basic
+进阶	Advanced
+已满级	Max level
+经验	XP
+请求交易	Trade
+更换装备	Change gear
+招式配置	Skills
+评分 {}	Score {}
+已装备	Equipped
+待领取	Waiting
+换装预览	Preview
+评分变化	Score change
+2 件	2 pieces
+4 件	4 pieces
+当前装备	Current gear
+{}技能	{} skill
+新装备	New gear
+选中	Selected
+2 件 {}	2 pieces {}
+4 件 {}	4 pieces {}
+换上后	After the change
+属性没有变化	No stat changes
+批量管理	Select many
+已选	Selected
+按品质选择	Select by quality
+全选本页	Select page
+清空	Clear
+上锁	Lock
+解锁	Unlock
+拆解得 {} 星尘	Salvage for {} Stardust
+或	or
+卖得 {} 金{}	sell for {} gold{}
+{} 件用着或上锁	{} in use or locked
+确认拆解	Confirm Salvage
+将永久拆解 {} 件装备，获得 {} 星尘。	{} item[s] will be salvaged for good. You get {} Stardust.
+卖出 {} 件	Sell {}
+回港可卖	Sell in the harbor
+卖给红绫	Sell to Hongling
+卖出 {} 件装备，得 {} 金。{}卖掉后不能买回。	Sell {} item[s] for {} gold. {}They cannot be bought back.
+其中 {} 件是史诗或传说。	{} of them are Epic or Legendary.
+卖出	Sell
+共享仓库	Shared Storage
+云冠港	Cloudcrown Harbor
+回到云冠港后可存取	Available in Cloudcrown Harbor
+待取	Tray
+整理	Sort
+完成	Done
+一键换装	Best gear
+已是最佳	Already the best
+待取装备	Pickup Tray
+背包装备	Bag
+选择装备查看详情	Choose an item to see its details
+仓库暂无物品	The storage is empty
+暂无待取物品	Nothing to pick up
+背包为空	The bag is empty
+金币	Gold
+星尘	Stardust
+随身金币	Carried gold
+从背包存入	Store from bag
+金币 {}	Gold {}
+存入	Store
+{}金币	{} gold
+仓库余额	Stored gold
+领取	Take
+卸下	Take off
+拆解	Salvage
+{} 将被永久拆解，获得 {} 星尘。	{} will be salvaged for good. You get {} Stardust.
+卖 {} 金	Sell for {} gold
+{} 卖 {} 金，卖掉后不能买回。	Sell {} for {} gold. It cannot be bought back.
+洗炼	Reforge
+宝石	Gems
+从背包选择	Choose from bag
+评分	Score
+请选择锻造装备	Choose gear to work on
+重置额外词条	Rerolls the extra lines
+保留固定词条	Keeps the fixed lines
+成功率	Success rate
+洗炼后立即替换原有的额外词条。	Reforging replaces the extra lines at once.
+部位加成	Slot bonus
+换装保留	Kept when you change gear
+请先解锁装备	Unlock the gear first
+洗炼结果无法撤销	Reforging cannot be undone
+失败消耗金币与材料，强化等级不变。	A failure uses up gold and materials. The level stays.
+确认洗炼	Confirm Reforge
+消耗 {} 颗洗炼石与 {} 金币，重新生成「{}」的额外词条。	Use {} Reforge Stone[s] and {} gold to reroll the extra lines of “{}”.
+查看装备	See gear
+
+# src/ui/atlas.js
+专属被动	Passive
+{} 秒冷却	{} s cooldown
+单机游玩	Play Offline
+离线角色仅保存在本机	Offline characters stay on this device
+登录游戏	Sign In
+旅人手册	Traveler's Handbook
+角色进度随账号同步	Progress follows your account
+进入游戏	Enter Game
+账号管理	Account
+5 个本地角色	5 local characters
+账号仓库共享	shared account storage
+游戏设置	Settings
+静音	Mute
+开启声音	Sound on
+切换全屏	Full screen
+重看序章	Watch the prologue again
+公告	Notices
+导入与导出	Import and export
+卷一	Volume I
+不眠之城	The Sleepless City
+返回标题	Back to title
+选择角色	Choose a Character
+5 个角色	5 characters
+仓库互通	shared storage
+本机	This device
+创建新角色	New Character
+进入世界	Enter World
+暂无角色	No characters yet
+选择职业	Choose a Class
+创建后职业不能更换	The class cannot be changed later
+与	with
+独行	Solo
+被动	Passive
+同行旅人{}	Travel companion{}
+更多角色	More characters
+更多	More
+选定 {}	Choose {}
+下一步为角色取名	Next, name your character
+钟声从海底传来。	A bell rings from the bottom of the sea.
+
+# src/ui/chart.js
+传送点	Portals
+出口	Exits
+服务	Services
+练习	Practice
+首领	Boss
+宝箱	Chests
+任务地点	Quests
+见闻	Stories
+机关	Devices
+地点	Places
+未探索	Unexplored
+地图位置	Map location
+地图	Map
+旅图	Map
+这里	Here
+所在地	You are here
+开启	Opens
+怪物 {} 级	Monsters Lv {}
+公共区域	Public area
+探索 {}/{}	Explored {}/{}
+快捷地点	Quick places
+已到过的地点	Places you have visited
+走到附近就会记录在旅图上	Walk close to a place to record it on the map
+自动寻路到这里	Walk here automatically
+前往并攻击	Go and attack
+，已使用	, used
+，到达后自动互动	, used on arrival
+追踪任务	Follow quest
+前往	Go
+{} 级开启	Opens at Lv {}
+继续探索	Keep exploring
+启程前往	Travel
+定位	Find me
+
+# src/ui/colosseum.js
+黑日斗场	Black Sun Arena
+把对方的生命打空就获胜	Bring your opponent to zero health to win
+属性平衡	Equal stats
+双方固定 20 级，装备、强化、加点都不算	Both fight at level 20. Gear, upgrades and skill points do not count
+不能喝药	No potions
+只靠技能、普攻和翻滚	Only skills, basic attacks and rolls
+限时 2 分 30 秒	2 minutes 30 seconds
+时间到，剩余生命多的人获胜	When time is up, the healthier side wins
+战绩	Record
+{} 胜 {} 负	{} W {} L
+还没有战绩	No matches yet
+胜率 {}%	{}% won
+匹配中	Searching
+点按取消	Tap to cancel
+开始匹配	Find a Match
+和陪练打一场	Fight a sparring partner
+匹配真人对手需要联机。陪练会随机换职业，输赢不计入战绩。	Real opponents need online play. The sparring partner picks a random class, and the result is not recorded.
+邀请玩家	Invite a Player
+{} 人在附近	{} nearby
+附近没有其他玩家。也可以在地图、聊天或队伍里点对方的头像发出邀请。	No other players nearby. You can also invite someone from the map, the chat or your party.
+比试中	In a match
+第一局	Round 1
+第二局	Round 2
+第三局	Round 3
+一对一	1v1
+三对三	3v3
+断旗校场	Broken Banner Grounds
+打倒对方三人赢一局，先赢两局获胜	Defeat all three opponents to win a round. Two rounds win
+倒下后观战	Watch after you fall
+这一局不能复活，下一局满血重来	No revives in a round. Everyone starts the next at full health
+固定 20 级，装备和加点不算，不能喝药	Level 20 for all. No gear, no skill points, no potions
+每局 {} 秒	{} seconds a round
+时间到，剩的人多的一队赢	When time is up, the larger team wins
+人不够也能开	Always enough players
+最多等 {} 秒，空位由机器人补上	After {} seconds bots fill the empty places
+对面三个都是真人时才记战绩	Only matches against three real players are recorded
+我这一队	My team
+最多 {} 人一起	Up to {} together
+由队长开始	Started by the leader
+{} 人一起	{} together
+组队后可以一起进	A party enters together
+真人或机器人	Player or bot
+机器人	Bot
+6 人	6 players
+再等 {} 秒，空位由机器人补上	{} s until bots fill the empty places
+马上进场	Enter Now
+取消匹配	Cancel Search
+{} 人一起匹配	{} searching together
+你在队伍里，由队长点开始匹配。	You are in a party. The leader starts the search.
+队伍现在有 {} 人，3v3 最多 3 人一起。	Your party has {} players. 3v3 takes at most 3.
+匹配时可以关掉这一页，继续打怪或逛街，找到人会自动进场。	You can close this page and keep playing. You enter as soon as a match is found.
+匹配真人对手需要联机。没有联机也可以带两个机器人队友，和三个机器人打。	Real opponents need online play. Offline you can fight three bots with two bot teammates.
+和机器人打一场	Fight Bots
+马上开始，不记战绩	Starts at once, not recorded
+困难	Hard
+倒下	Down
+我	Me
+托管	Bot
+伤害逐渐提高，治疗逐渐减弱	Damage keeps rising and healing keeps falling
+离开	Leave
+离开比赛	Leave the match
+机器人会接替你打完，这一场算你输。	A bot finishes the match for you. It counts as a loss.
+这一局平手	This round is a draw
+这一局赢了	You won this round
+这一局输了	You lost this round
+比分 {} : {}	Score {} : {}
+下一局马上开始	The next round is about to start
+先赢两局获胜	Two rounds win
+开始	Start
+你倒下了，下一局满血重来	You are down. You start the next round at full health
+正在看 {}{}	Watching {}{}
+，点上方队友头像可以换人	, tap a teammate above to switch
+胜利	Victory
+平局	Draw
+落败	Defeat
+用时 {}{}	Time {}{}
+有机器人，不记战绩	with bots, not recorded
+我方	My team
+伤害	Damage
+治疗和护盾	Healing and shields
+等队长再开一场	The leader starts the next one
+再打一场机器人	Fight bots again
+再来一场	Play again
+
+# src/ui/deal.js
+已确认	Confirmed
+已锁定	Locked
+选择中	Choosing
+清零	Clear
+放金币	Offer gold
+交易金币	Gold to trade
+交易	Trade
+放入物品	Add items
+双方锁定	Both lock
+核对并确认	Check and confirm
+我的背包	My bag
+点两下放入或取回	Double-tap to add or take back
+放入	Add
+点一件装备查看词条。	Tap an item to see its lines.
+穿戴中、上锁和预设里的装备不能交易。	Worn, locked and loadout gear cannot be traded.
+等待对方确认	Waiting for them to confirm
+请核对双方的物品和金币，确认后立即交换。	Please check the items and gold on both sides. They change hands as soon as both confirm.
+等待对方锁定	Waiting for them to lock
+任何一方改动，双方都要重新锁定。	After any change, both sides must lock again.
+取消	Cancel
+锁定	Lock
+等待对方	Waiting
+确认交易	Confirm Trade
+
+# src/ui/demo.js
+演武场	Training Grounds
+{} 位英雄	{} heroes
+{} 项技能	{} skills
+研修	Extra
+常驻被动	Always active
+专属	Own
+上一招	Previous
+暂停	Pause
+慢放	Slow
+正常速度	Normal speed
+下一招	Next
+空格 暂停	Space: pause
+R 重放	R: replay
+H 隐藏界面	H: hide
+
+# src/ui/drops.js
+个人掉落	Personal drop
+不占背包格	Takes no bag space
+掷骰中	Rolling
+队伍正在分配这件装备	The party is rolling for this item
+点击前往拾取或靠近按 F	Tap to go and pick it up, or press F nearby
+剩余 {} 秒	{} s left
+返回掷骰	Back to the roll
+评分 {}{}	Score {}{}
+特效「{}」	Effect “{}”
+还有 {} 件	{} more
+掷骰	Roll
+放弃	Pass
+{}，等待队友	{}, waiting for the party
+已掷骰	Rolled
+已放弃	Passed
+队伍分配	Party Roll
+待选 {} 件	{} to choose
+等待队友	Waiting for the party
+装备属性	Item stats
+最高点得装备，同点抽签。超时视为放弃。	The highest roll wins, ties are drawn by lot. No answer counts as a pass.
+需求	Roll
+{} 人已选	{} chose
+已选择掷骰	You rolled
+
+# src/ui/handheld.js
+招式书	Skill Book
+离港后恢复原配置	Your own setup returns when you leave
+可用技能点	Skill points
+招式选择	Choose Skills
+推荐搭配	Suggested
+我的预设	My Loadouts
+已装 {}	In slot {}
+可装配	Can equip
+载入	Load
+未解锁	Locked
+尚未保存	Nothing saved
+20 级解锁	Opens at Lv 20
+覆盖	Replace
+保存	Save
+覆盖预设	Replace Loadout
+将当前已生效的装备和招式保存到「{}」。	Save your current gear and skills to “{}”.
+使用	Use
+清除	Clear
+清除预设	Clear Loadout
+清除「{}」的装备和招式配置？	Clear the gear and skills of “{}”?
+英雄被动	Hero passive
+冷却 {} 秒	{} s cooldown
+终极技能	Ultimate
+普通技能	Basic skill
+装备 +{}	Gear +{}
+每升一级，伤害、治疗、护盾 +{}%，冷却 −{}%。	Each level: damage, healing and shields +{}%, cooldown −{}%.
+升级	Level up
+没有技能点	No skill points
+已装配	Equipped
+{}第 {} 格	{}Slot {}
+交换至	Swap to
+装配至	Put in
+换至第 {} 格	Move to slot {}
+恢复本职	Class skill
+结束试招	End trial
+重置技能点	Reset skill points
+消耗 {} 金币，返还已分配的技能点。	Spend {} gold to get your skill points back.
+开始试招	Try skills
+确认装配	Confirm Skills
+需保留本职招式	Keep one skill of your class
+渲染精度	Graphics
+流畅	Smooth
+均衡	Balanced
+精细	Fine
+视野距离	View distance
+近景	Close
+标准	Normal
+开阔	Wide
+远景	Far
+天气与镜头震动	Weather and camera shake
+小地图	Minimap
+战斗数值	Combat numbers
+脚下光圈	Ground rings
+头顶名字	Names overhead
+音乐与音效	Music and sound
+手机震动	Vibration
+语言	Language
+恢复默认	Restore defaults
+队长	Leader
+断线	Offline
+异地	Elsewhere
+世界招募	Recruit
+{} 秒后可再发	Again in {} s
+喊人来组队	Call for members
+野外刷怪	fighting in the fields
+招募队友：{}，{}/{} 人。点我的名字可申请入队	Looking for members: {}, {}/{}. Tap my name to ask to join
+已在世界频道发出招募	Your call was posted in world chat
+队伍与副本	Party and Dungeons
+副本演练	Dungeon Practice
+我的队伍	My Party
+本地冒险	Local Adventure
+测速中	Measuring
+转让队长	Make leader
+移出	Remove
+选中队员	Select a member
+同图队友每人 +10% 经验，最多 +40%	Each party member on the map adds 10% XP, up to 40%
+可在右侧选择副本单人挑战或带随行演练	Choose a dungeon on the right to go alone or practice with companions
+离开队伍	Leave party
+确定退出当前队伍？	Leave this party?
+创建队伍	Create Party
+团队	Raid
+团队副本	Raid
+普通副本	Dungeon
+掉落详情	Drop details
+演练人数	Practice size
+进入演练	Start Practice
+{} 人已确认	{} confirmed
+确认参加	I'm In
+取消召集	Cancel Call
+取消确认	Take Back
+立即出发	Leave Now
+等待队长	Waiting for leader
+单人进入	Enter Solo
+至少 3 人组队	Needs a party of 3
+至少 2 人组队	Needs a party of 2
+召集队伍	Call Party
+
+# src/ui/hud.js
+琥珀树脂	Amber Resin
+获得 25% 生命护盾，持续 4 秒。	A shield worth 25% of your health for 4 seconds.
+照亮真镜或真身，持续 4 秒。	Lights the true mirror or the true body for 4 seconds.
+光种	Light Seed
+在暗坛按 F 点亮，也可按 2 引导 1.3 秒远程救火。	Press F at a dark altar to light it, or press 2 and channel 1.3 seconds from afar.
+自动抵消一次回波减速。	Blocks one echo slow by itself.
+反震就绪	Counter ready
+树甲生效	Barkskin active
+招架	Parry
+格挡	Block
+立盾	Tower Shield
+合唱	Chorus
+合奏	Ensemble
+旅歌	Travel Song
+回壳	Shell
+重演就绪	Replay ready
+角色状态	Character status
+生命 {}	Health {}
+护盾 {}	Shield {}
+下一级还需 {} 经验	{} XP to the next level
+等级已达上限	Highest level reached
+打开背包与强化	Open bag and upgrades
+恢复 {}% 最大生命	Restores {}% of max health
+冷却 {} 秒。{}	{} s cooldown. {}
+演练专用补给。	Practice supplies.
+红绫处购买。	Sold by Hongling.
+顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。分摊与点坛仍须配合。	Dash 3 m the way you are moving, safe for 0.35 seconds. Two charges. Sharing and lighting altars still need your party.
+空格	Space
+两次充能	2 charges
+药剂	Potion
+本场道具	Dungeon item
+左键移动和攻击	Left click to move and attack
+Q W E R 施法	Q W E R skills
+空格闪避	Space to roll
+F 互动	F to use
+WASD 移动	WASD to move
+左键攻击	Left click to attack
+Shift 奔跑	Shift to run
+F 互动{}	F to use{}
+Enter 聊天	Enter to chat
+O 好友	O for friends
+展开地图	Open the map
+演练	Practice
+伤害提高 25%	Damage +25%
+指引目标	Guide target
+锁定 {} 为辅助目标	Support {}
+随行	Companion
+整备中	Getting ready
+招式	Skills
+委托	Quests
+排行榜	Rankings
+手册	Handbook
+选项	Options
+好友与私信	Friends and messages
+{} 请求交易	{} wants to trade
+应战	Accept
+邀你进竞技场	Arena invitation
+{} 人就绪	{} ready
+等待同伴重连	Waiting for a companion to reconnect
+暂时倒下	Down for now
+副本已暂停，预留席位 60 秒	Paused. The place is kept for 60 seconds
+按 F 回入口	Press F to return to the entrance
+按 F 原地复苏一次	Press F to revive here once
+等待同伴救援或返回检查点	Wait for a companion or return to the checkpoint
+
+# src/ui/jewels.js
+宝石跟着部位走，换装备不用重镶	Gems belong to the slot and stay when you change gear
+试玩角色不能镶嵌宝石	Trial characters cannot set gems
+{} 级开放	Opens at Lv {}
+没有装备，宝石不生效	No gear here, so the gems do nothing
+宝石加成	Gem Bonus
+还没有镶宝石。精英怪、副本首领和每日委托宝箱会给。	No gems set yet. Elites, dungeon bosses and the daily chest give them.
+{} 换成哪一种？	Change {} into which kind?
+每颗 {} 金	{} gold each
+拥有 {} 颗{}	You have {} {}
+已是最高级	Highest level
+3 颗合成 1 颗 {} 级，{} 金	3 combine into 1 of level {} for {} gold
+先开孔	Open the socket first
+{}已有同种	{} already has this kind
+换到	Swap into
+镶到	Set into
+合成 {} 颗	Combine {}
+合成	Combine
+换种类	Change kind
+再用 2 颗同样的（现有 {}）和 {} 金，直接升级	Use 2 more of the same (you have {}) and {} gold to upgrade it here
+升到 {} 级	Upgrade to level {}
+取下（免费）	Remove (free)
+第 {} 个孔	Socket {}
+开孔后可以多镶一颗宝石，换装备也保留。	An open socket holds one more gem and stays when you change gear.
+需要 {} 金{}	Costs {} gold{}
+，并且{}强化到 +{}	, and {} at +{}
+请先开第二个孔	Open the second socket first
+{}强化到 +{} 后可开	Opens with {} at +{}
+开孔	Open Socket
+空孔	Empty
+点上面的宝石，再点“镶到{}”。	Tap a gem above, then tap “Set into {}”.
+同一个部位不能镶两颗同种宝石。	A slot cannot hold two gems of the same kind.
+
+# src/ui/later.js
+正在打开…	Opening…
+没有打开，请检查网络	Could not open. Please check your network
+
+# src/ui/mobile.js
+菜单	Menu
+{} 码	{} m
+前往目标	Go to target
+集结	Gather
+聊天	Chat
+复苏	Revive
+等待队友重连	Waiting for a companion to reconnect
+普攻	Attack
+松开取消	Release to cancel
+拖出圆环取消	Drag out of the circle to cancel
+
+# src/ui/news.js
+现在没有新公告	No notices right now
+今天不再弹出	Not again today
+知道了	Got it
+
+# src/ui/panels.js
+修好三座钟铃，越往东北怪物越强。地图上的问号是还没去过的地点，角落里还藏着只在近处才看得见的宝箱。	Repair the three chimes. Monsters get stronger toward the northeast. Question marks are places you have not visited, and some chests only show when you are close.
+近身时先把树脂留给自己。红线锁定后，带鹿王撞上树柱。	Up close, keep the resin for yourself. Once the red line locks, lead the Stag into a pillar.
+辨认真身，站进发亮的倒影。三面银镜走近照一照，发金光的是真镜。	Find the true body and stand in the glowing reflection. Walk up to the three mirrors. The one that shines gold is true.
+让潮线穿过自己的金钟。队友分别引开潮线，待实线出现时侧闪。	Run the tide line through your own gold bell. Lead the lines apart, and dodge when they turn solid.
+双人分摊，轮流补亮日坛。倒数时跑进金色光圈，躲开黑日。	Two players share, and take turns lighting the altars. On the countdown, run into the gold circle to avoid the black sun.
+别走回头路，锣声响过再往里站。灯一盏盏灭的时候，跑到最后亮着的那盏下面。	Do not turn back, and stand where the gong has just rung. When the lamps go out, run under the last one still lit.
+跟着长针走，或者翻滚穿过。第十三下之前站进发光的空刻度，有人被关进钟罩就先去救。	Move with the long hand, or roll through it. Reach the glowing empty mark before the thirteenth stroke, and free anyone locked in a bell.
+前往地图位置	Go to the map location
+敌群	Monsters
+已查看	Seen
+追击并使用普通攻击	Chase and use basic attacks
+点击后前往，靠近时自动互动	Tap to go. It is used when you get close
+单人副本	Solo dungeon
+多人副本	Party dungeon
+1–{} 人	1–{} players
+◆ 所在地	◆ You are here
+数字为准入等级	Numbers show the entry level
+金星	Gold star
+任务目标	Quest target
+红点	Red dot
+敌人	Enemy
+浅色	Light lines
+道路	Roads
+回到当前位置	Back to where you are
+{} 段	{} part[s]
+多人	Party
+单人挑战	Solo Challenge
+刷怪	Fight
+怪物 {}–{} 级	Monsters Lv {}–{}
+尾王战利品	Final Boss Loot
+装备和材料落地	Gear and materials drop on the ground
+组队紫橙装掷骰	Parties roll for Epic and Legendary gear
+掉落	Drops
+限参战队员分配，30 秒内选择	Only for those who fought. 30 seconds to choose
+本地演练不结算奖励	Local practice gives no rewards
+最快完成	Fastest clear
+此处可见	Visible here
+启程	Set out
+追踪当前任务	Follow the current quest
+离开{}？	Leave {}?
+离开会中断这次挑战。已获得的物品会保留，再进副本从入口开始。	Leaving ends this run. You keep what you have, and start from the entrance next time.
+离开副本	Leave Dungeon
+随行队友	Companions
+正在等候重连	Waiting to reconnect
+在同一地图	On the same map
+位于另一张地图	On another map
+自己	You
+断线 {}s	Offline {} s
+已倒下	Down
+发起人	Starter
+等待确认	Not confirmed
+同图	Same map
+远行中	Far away
+同行名册	Travelers
+松开 Tab 关闭	Release Tab to close
+最多 {} 人	Up to {} players
+团队演练	Raid Practice
+还没有队伍	No party yet
+本地旅途	Local journey
+同一地图内，每名队友提供 10% 经验加成，最高 40%。	Each party member on the same map adds 10% XP, up to 40%.
+{} 邀请你入队	{} invites you to a party
+加入	Join
+查看 {} 的装备	See the gear of {}
+好友 (O)	Friends (O)
+请先结束已有召集	Finish the current call first
+掉落与几率	Drops and Chances
+所有怪都可能掉任何品质，只是概率低	Any monster can drop any quality, just rarely
+含你自己	Including you
+进入副本	Enter Dungeon
+召集	Call
+{} 人确认	{} confirmed
+队员确认后立即出发，或等倒计时结束。全员确认会自动出发。	You leave as soon as everyone confirms, or when the countdown ends.
+队长正在召集。确认后，出发时会一起传送进副本。	The leader is calling. If you confirm, you travel to the dungeon together.
+{} 级才能参加	Needs level {}
+等待队长出发	Waiting for the leader
+需要 3 人以上队伍	Needs a party of 3 or more
+可单刷，也可组队	Solo or with a party
+全员确认后出发。首领强度和掉落数量随人数提升。	Starts when everyone confirms. More players mean a stronger boss and more drops.
+可单人挑战，或由队长召集团队。	Go alone, or let the leader call the party.
+可单人挑战或组队进入。	Alone or with a party.
+先组队（至少 3 人）	Join a party first (at least 3)
+演练完成	Practice Complete
+首次通关	First Clear
+钟片归位	Shard Recovered
+已击败	Defeated
+本地演练	Local practice
+本次掉落	Drops This Run
+正式挑战需联机组队，由队长发起召集。	The real challenge needs an online party. The leader starts the call.
+演练不产生掉落。	Practice gives no drops.
+套装部件	Set piece
+洗炼石 ×{}{}{}	Reforge Stone ×{}{}{}
+已入账	Added
+{} 金币	{} gold
+材料自己拾取	Pick up materials yourself
+装备拾取或掷骰	Pick up gear or roll for it
+最快 {}	Fastest {}
+场上还有 {} 件可拾取{}。离开副本前请拾取。	{} item[s] still on the ground{}. Pick them up before you leave.
+，{} 件分配中	, {} being rolled for
+返回战场	Back to the Field
+查看行装	See Gear
+再次挑战	Challenge Again
+返回云冠港	To Cloudcrown Harbor
+选择目的地	Choose a Destination
+云冠港的暮市	Evening Market of Cloudcrown
+港湾烟花	Harbor Fireworks
+五束烟花在港口上空绽开，同一场景的伙伴都能看见。	Five fireworks over the harbor for everyone nearby to see.
+燃放	Light Them
+75 金	75 gold
+装备、血药与改名卡	Gear, potions and Rename Cards
+卖装备换金币	Sell gear for gold
+优秀（绿）	Uncommon (green)
+2 条固定词条 + 1 条随机	2 fixed lines + 1 random
+精良（蓝）	Rare (blue)
+2 条固定词条 + 2 条随机	2 fixed lines + 2 random
+10 级后出售	Sold from Lv 10
+现穿 {} {}级	Wearing {} Lv {}
+{} 尘	{} dust
+随身携带	Carried
+购买 1 瓶	Buy 1
+补满	Fill up
+已满	Full
+买下马上使用	Used as soon as you buy it
+换一个新名字	Take a new name
+等级、装备、好友和排行榜成绩都不变	Level, gear, friends and rankings stay the same
+改名	Rename
+第十三响	The Thirteenth Chime
+云冠港编年记	Chronicle of Cloudcrown Harbor
+操作	Controls
+主线	Story
+战利品	Loot
+旅程记录	Travel Log
+钟敲了十三下	The bell struck thirteen
+第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。	On the twelfth stroke the sea flowed up into the sky. On the thirteenth, all of Cloudcrown Harbor left the ground. Everyone heard someone in the bell tower calling their own name.
+龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。	Longge stepped onto the wall and promised the whole city to bring the harbor back before dawn. Zhuoxing looked at the sky and swallowed the rest of a sentence.
+“可这已经是第三个黄昏了。”	“But this is already the third dusk.”
+查看操作	See the Controls
+前往主线	To the Story
+移动与交互	Moving and Using
+左摇杆	Left stick
+移动，推至外圈奔跑	Move. Push to the outer ring to run
+地面	Ground
+点按寻路	Tap to walk there
+任务	Quest
+追踪当前目标	Follow the current target
+交谈、拾取或救援	Talk, pick up or revive
+头像	Portrait
+查看角色属性	See your stats
+队友头像	Party portrait
+选中治疗目标	Choose whom to heal
+战斗	Combat
+按住连续攻击	Hold to keep attacking
+技能	Skills
+点按自动选敌，拖动瞄准	Tap to aim automatically, drag to aim yourself
+取消施法	Cancel a skill
+拖出圆环后松开	Drag out of the circle and release
+翻滚	Roll
+沿朝向闪避	Dodge the way you face
+血药	Potion
+恢复生命，回云冠港补给	Restores health. Restock in Cloudcrown Harbor
+行装	Gear
+更换装备、强化与洗炼	Change, upgrade and reforge gear
+左键	Left click
+点地面移动，按住跟随鼠标；点敌人追击	Click the ground to move, hold to follow the mouse, click an enemy to chase it
+移动，也可点击地面寻路	Move. You can also click the ground
+奔跑，奔跑时停止普攻	Run. You do not attack while running
+点敌人追击，按住连续攻击	Click an enemy to chase it, hold to keep attacking
+拾取装备、互动、救援或复苏	Pick up, use, or revive
+停步	Stop
+锁定最近敌人	Lock the nearest enemy
+按 X 取消追击，停止寻路	Press X to stop chasing and walking
+滚轮	Wheel
+拉近或拉远镜头	Move the camera closer or further
+前往当前目标或打开对应地图	Go to the current target or open its map
+Alt + 左键	Alt + left click
+在场上标记地点，提醒队友	Mark a spot for your party
+战斗与手册	Combat and Pages
+四格招式，指向目标施放	Four skills, cast at the pointer
+Ctrl + 技能	Ctrl + skill
+向鼠标方向精准施放	Cast exactly toward the mouse
+翻滚两次，每 6 秒恢复一次	Two rolls. One returns every 6 seconds
+副本道具	Dungeon item
+装备与强化	Gear and upgrades
+研修及重组招式	Learn and arrange skills
+旅图与传送	Map and travel
+组队与演练	Party and practice
+按住看同伴	Hold to see companions
+收起界面	Hide the interface
+返回或游戏菜单	Back or game menu
+橙红色预告在结算前可以躲开。青色读条可被打断。青绿色区域通常提供保护。	Orange-red areas can be left before they strike. Teal casts can be interrupted. Blue-green areas usually protect you.
+找齐钟片	Find the Bell Shards
+已取得 {}	You have {}
+冒险档 1–{} 级	Adventure Lv 1–{}
+钟鸣原野	Chiming Fields
+原野三铃	Three Chimes
+棘冠兽穴	Thornhorn Den
+坠星海崖	Fallen Star Cliffs
+倒影书库	Mirror Archive
+每个角色的等级、装备和招式各自独立，仓库在账号内共享。	Each character has its own level, gear and skills. The storage is shared across the account.
+追踪目标	Follow Target
+尾王必掉史诗或传说装备	The final boss always drops an Epic or Legendary item
+1 人	1 player
+职业研修在 8、15 级解锁，部分职业 20 级另有终极技{}。演武场可试用全部招式。	Extra class skills unlock at levels 8 and 15, and some classes gain another ultimate at 20{}. Try them all at the Training Grounds.
+，25 级领悟专属技	, and a mastery skill at 25
+上一页	Previous
+下一页	Next
+本地演练不产生掉落，不计入保底。	Local practice gives no drops and does not count toward the guarantee.
+在路上听见的第一声钟鸣，将被记在这里。	The first bell you hear on the road will be written down here.
+第 {} 页	Page {}
+共 {} 页	of {}
+移动方式	Movement
+键盘移动	Keyboard
+鼠标移动	Mouse
+新手按键提示	Key hints for beginners
+头顶名字（角色与怪物）	Names overhead (characters and monsters)
+恢复默认设置	Restore defaults
+守夜营地	Night Watch Camp
+联机世界	Online World
+战斗继续进行	The fight goes on
+已暂停	Paused
+继续旅程	Continue
+前往别处	Travel
+保管登录密钥	Keep your sign-in key
+导出本地存档	Export local save
+保存并回到标题	Save and Quit to Title
+离开副本从入口重来	You start again from the entrance
+进度自动保存在服务器上	Progress is saved on the server
+本机自动存档	Saved on this device
+档案残片	Archive Fragment
+收起	Close
+
+# src/ui/people.js
+需同图	Must share a map
+私信	Message
+已申请好友	Request sent
+通过好友申请	Accept request
+申请入队	Ask to join
+屏蔽	Block
+取消辅助	Stop supporting
+已离线	Offline
+队伍 {} 人	Party of {}
+{} 想和你交易	{} wants to trade
+{} 邀请你组队	{} invites you to a party
+还有 {} 条	{} more
+同意	Agree
+
+# src/ui/pocket.js
+队伍副本	Party Dungeons
+设置	Settings
+导出存档	Export save
+切换角色	Switch character
+规则	Rules
+旅程	Journey
+移动与互动	Moving and Using
+移动，推到外圈奔跑	Move. Push to the outer ring to run
+点地面	Tap the ground
+自动寻路过去	Walk there automatically
+任务条	Quest bar
+前往当前目标	Go to the current target
+交谈、拾取、救援	Talk, pick up, revive
+选为治疗目标	Choose whom to heal
+拖出圆环再松手	Drag out of the circle and release
+沿朝向闪避，存两次	Dodge the way you face. Two charges
+回云冠港可以补给	Restock in Cloudcrown Harbor
+点玩家	Tap a player
+交易、组队、切磋	Trade, party, duel
+橙红色区域	Orange-red area
+结算前躲开	Leave before it strikes
+青色读条	Teal cast
+可以打断	Can be interrupted
+青绿色区域	Blue-green area
+站进去受保护	Stand inside to be protected
+已完成 {}	{} done
+当前	Current
+尾王必掉史诗或传说	The final boss always drops Epic or Legendary
+已学会	Learned
+8、15 级解锁研修，部分职业 20 级另有终极技。{}	Extra skills unlock at levels 8 and 15, and some classes gain another ultimate at 20. {}
+25 级领悟专属技。	A mastery skill comes at 25.
+打开招式书	Open Skill Book
+五束烟花在港口上空绽开，同一场景的人都能看见。	Five fireworks over the harbor for everyone here to see.
+改 名 卡	RENAME CARD
+云冠港名册	Registry of Cloudcrown Harbor
+准予更名	Renaming approved
+红	HL
+优秀装备	Uncommon gear
+精良装备	Rare gear
+卖装备	Sell gear
+{} 级血药	Lv {} potion
+冷却 {} 秒，战斗中也能喝。竞技场里不能使用。	{} s cooldown, also in combat. Not allowed in the arena.
+买 1 瓶	Buy 1
+已经带满	Fully stocked
+买下马上使用，换一个新名字。等级、装备、好友和排行榜成绩都不变，大家会看到你的新名字。	Takes effect at once and gives you a new name. Level, gear, friends and rankings stay the same, and everyone sees the new name.
+现在的名字	Current name
+试玩角色	Trial character
+价格	Price
+买下并改名	Buy and Rename
+装备等级 {} 级，适合你的{}和{}。	Level {} gear, made for your {} and {}.
+每件带 2 条固定词条和 {} 条随机词条。	Each has 2 fixed lines and {} random line[s].
+可提升	Can upgrade
+身上	Worn
+空	Empty
+10 级开放	From Lv 10
+购买	Buy
+用时	Time
+个人最快	Personal best
+累计 {} 胜	{} win[s] in all
+演练没有掉落。正式挑战需要联机组队，由队长召集。	Practice gives no drops. The real challenge needs an online party called by its leader.
+场上还有 {} 件没捡{}，离开前记得拾取。	{} item[s] still on the ground{}. Pick them up before you leave.
+，{} 件在掷骰	, {} being rolled for
+返回拾取	Back to Loot
+查看背包	See Bag
+
+# src/ui/quests.js
+每日零点更新	Renewed at midnight, Beijing time
+每日委托	Daily Quests
+试玩角色没有委托，用正式角色进入游戏后开放。	Trial characters have no quests. They open for a real character.
+完成新手指引、升到 {} 级后开放。每天三个委托，奖励经验、金币和强化材料。	Opens after First Steps at level {}. Three quests a day give XP, gold and upgrade materials.
+正在领取今天的委托……	Getting today's quests…
+已完成	Done
+三个都完成，再得一份宝箱	Finish all three for an extra chest
+悬赏	Bounties
+悬赏板上的纸条都揭完了。更高等级的悬赏会随新地图一起贴出来。	Every note on the board is taken. More bounties come with new maps.
+奖励	Reward
+剩	Left:
+即将到达	Arriving soon
+{}/3 波	Wave {}/3
+
+# src/ui/rankboard.js
+早前记录	Earlier record
+{}月{}日	{}/{}
+联机时开放	Online only
+前 {} 名	Top {}
+每 {} 分钟刷新	Every {} min
+{} 更新，下次 {}	Updated {}, next {}
+按通关用时，从进入到击败尾王；同一队伍只记最好成绩	By clear time, from entering to defeating the final boss. Only the best run of a party counts
+已穿戴装备的评分之和（含强化）	Total score of worn gear, upgrades included
+只看数值大小	Compares the numbers only
+同级按经验	Same level: by XP
+角色面板上的数值，同值按装备评分	The value on the character page. Ties go by gear score
+名次	Rank
+日期	Date
+职业	Class
+排行榜只在联机世界里统计。	Rankings are kept in the online world only.
+正在读取排行榜…	Loading the rankings…
+还没有人通关这个副本。	No one has cleared this dungeon yet.
+还没有角色上榜。	No characters are ranked yet.
+{} 通关	Cleared {}
+榜单上线前的个人最好成绩	Personal best from before the rankings
+装备评分 {}	Gear score {}
+点击查看装备	Tap to see gear
+未进前 {}	Outside the top {}
+还没有通关记录	No clear yet
+下次刷新后上榜	Listed after the next update
+{} 更新	Updated {}
+未上榜	Not ranked
+联机后可以查看排行榜	Go online to see the rankings
+正在读取榜单	Loading the ranking
+还没有人通关这个副本	No one has cleared this dungeon yet
+还没有角色上榜	No characters are ranked yet
+还没有通关	Not cleared yet
+
+# src/ui/sheets.js
+套装「{}」	Set “{}”
+推荐装备	Suggested gear
+基础 {}	Base {}
+等级 {}	Level {}
+主属性	Main stat
+攻击力 +{}	Attack +{}
+护甲 +{}	Armor +{}
+法术强度 +{}	Spell Power +{}
+魔抗 +{}	Magic Resist +{}
+装备 +{}{}	Gear +{}{}
+{}/秒	{}/s
+技能等级	Skill levels
+装备上的技能等级词条，按技能栏顺序	Skill levels from gear, in the order of your skill bar
+购买装备、强化与洗炼	Buys, upgrades and reforges gear
+拆解装备获得，用于强化与购买精良装备	From salvaged gear. Used for upgrades and Rare gear
+正在使用	In use
+身上 {}{}	Worn {}{}
+，持平	, the same
+套装「{}」 {}	Set “{}” {}
+已选 {} 件	{} selected
+可跨页多选。	Across several pages if you like.
+已上锁、已装备或用于预设的物品无法拆解。	Locked, worn or loadout items cannot be salvaged.
+另有 {} 件	{} more
+清空选择	Clear selection
+确认卖出	Confirm sale
+回云冠港可以卖给红绫	Sell to Hongling in Cloudcrown Harbor
+再点一次确认，卖掉后不能买回。	Tap again to confirm. Sold items cannot be bought back.
+再点一次确认，拆掉的装备会永久消失。	Tap again to confirm. Salvaged gear is gone for good.
+仓库管理员在云冠港，回城后才能存取和拆解。	The Storage Keeper is in Cloudcrown Harbor. Return there to store, take out or salvage.
+{} 件上锁或正在使用，会留下。	{} locked or in use, kept.
+{} 技能等级	{} skill level
+「{}」套装	“{}” set
+这件	This one
+持平	The same
+差别	Difference
+全部属性	All stats
+详细属性	More stats
+按部位、品质、等级排好{}里的装备。	Sorts the gear in your {} by slot, quality and level.
+多选	Select
+点选多件装备，一次拆解、存取或上锁。	Choose several items to salvage, store or lock at once.
+仓库金币	Stored gold
+同账号所有角色共用	Shared by all characters of the account
+存入…	Store…
+把身上的金币存进仓库，同账号的角色都能取用。	Put carried gold into the storage for all characters of the account.
+取出…	Take…
+从仓库取出	Take out of the storage
+从仓库取金币到身上。	Take stored gold out.
+按品质拆解	Salvage by quality
+排除锁定、穿戴及预设装备	Leaves locked, worn and loadout gear alone
+{}色	{}
+{}装备	{} gear
+白绿蓝紫橙	White Green Blue Purple Orange
+已选中，再点取消	Selected. Tap to undo
+点选加入一键拆解	Tap to include
+确认拆解 {} 件	Salvage {}
+包含紫色或橙色装备，再点一次确认	Includes Epic or Legendary gear. Tap again to confirm
+可得 {} 星尘	Gives {} Stardust
+白1 绿2 蓝4 紫8 橙15	White 1, green 2, blue 4, purple 8, orange 15
+同账号角色共享仓库	Storage shared across the account
+仅限在云冠港存取	Only in Cloudcrown Harbor
+装备详情	Item Details
+选择仓库物品	Choose a stored item
+选择装备	Choose an item
+{}强化	Upgrade {}
+属性 +{}%	Stats +{}%
+强化等级随部位保留	The upgrade level stays with the slot
+部位强化	Slot Upgrade
+每级提升 5% 数值属性，换装保留强化等级。	Each level adds 5% to the numbers. It stays when you change gear.
+强化上限 +{}	Up to +{}
+{} 石	{} stone[s]
+重置额外词条及其数量，保留固定词条。	Rerolls the extra lines and their number. The fixed lines stay.
+洗炼石 {}	Reforge Stone {}
+强化失败消耗材料与金币，等级不变。	A failure uses up gold and materials. The level stays.
+更换装备保留部位强化等级。	The upgrade level stays when you change gear.
+卖	Sell
+卖掉后不能买回	Sold items cannot be bought back
+拆解后无法恢复	Salvaged gear is gone for good
+未分配技能点	Unspent skill points
+{}2 件 {}	{}2 pieces {}
+{}4 件 特效	{}4 pieces, effect
+未激活套装	No set active
+前往行装	To Gear
+交易对象	Trading with
+穿戴、上锁或预设中不可交易	Worn, locked or in a loadout
+双方确认后完成交易	The trade completes when both confirm
+未锁定	Not locked
+✓ 已确认交易	✓ Confirmed
+✓ 已锁定，等待确认	✓ Locked, not confirmed
+我给出	I give
+{} 给出	{} gives
+全部	All
+输入…	Enter…
+放上交易栏的金币数量，对方锁定前可以随时修改。	Gold you offer. You can change it until the other side locks.
+先放好物品和金币，点「锁定」。任何一边改动都会解除双方锁定。两边都锁定后，再各自点「确认交易」。	Add your items and gold, then tap Lock. Any change unlocks both sides. When both are locked, each taps Confirm Trade.
+取消交易	Cancel Trade
+可试用全部研修招式，离港时恢复原配装	Try every extra skill. Your own setup returns when you leave the harbor
+技能配置	Skill Setup
+{}的招式	Skills of {}
+前三格保留至少一招本职技能	Keep at least one class skill in the first three slots
+技能点 剩余 {}	Skill points left {}
+每级伤害 +{}%	Damage +{}% per level
+冷却 −{}%	Cooldown −{}%
+升级 {} 栏技能	Level up the {} skill
+这一栏的技能 +1 级：伤害、治疗、护盾 +{}%，冷却 −{}%。换技能时等级留在栏位上。	This slot +1 level: damage, healing and shields +{}%, cooldown −{}%. The level stays with the slot.
+剩余 {} 点	{} left
+本职招式	Class skills
+选中两招互换	Choose two skills to swap
+本职	Class
+已装	In use
+职业研修	Extra skills
+演武场试用	Try at the Training Grounds
+随等级解锁	Unlocked by level
+试用全部	Try All
+返还全部技能点，可以重新分配。	Returns every skill point so you can spend them again.
+只能在云冠港的记忆馆重置	Only at the Memory Hall in Cloudcrown Harbor
+带去试招	Take It for a Trial
+不可替换	Cannot be replaced
+职业研修按等级开放，演武场可以试用全部招式。	Extra skills unlock with your level. Try them all at the Training Grounds.
+装备与招式预设	Gear and Skill Loadouts
+保存已生效的配置	Saves the setup in use
+未保存	Not saved
+训练场的假人会持续恢复生命。试用期间不改写冒险存档。可以尝试下方两套搭配，再根据手感调整。	The training dummies heal all the time, and nothing you try here changes your save. Try the two setups below, then adjust them to taste.
+推荐	Suggested
+确认后生效	Applied when confirmed
+尚缺 {}	Missing {}
+
+# src/ui/ui.js
+通关结算	Results
+正在重连	Reconnecting
+保留当前位置 60 秒	Your place is kept for 60 seconds
+按 Esc 离开	Press Esc to leave
+
+# src/ui/versus.js
+正在比试	In a duel
+需在主城	City only
+认输	Surrender
+这场比试会算你输。	This match will count as a loss.
+击败	Defeated
+战平	Drew with
+不敌	Lost to
+用时 {} 秒	Time {} s
+剩余生命 {}%	Health left {}%
+3v3 匹配中	Searching for 3v3
+竞技场匹配中	Searching for a duel
+
+# src/wards.js
+禁言	Mute
+封号	Ban
+忽略	Ignore
+永久	permanently
+{} 月 {} 日 {}:{}	{}/{} {}:{} (UTC+8)
+
+# src/weather.js
+你的钟	Your bell
+{}的钟	The bell of {}
+{}级	Lv {}
+
+# src/wire.js
+连接中断，角色已安全保存	Connection lost. Your character is saved
+已重新连接	Reconnected
+欢迎，{}	Welcome, {}
+暂时无法进入游戏，请稍后再试。	You cannot enter the game right now. Please try later.
+没有连上，正在重试	Not connected yet. Trying again
+与服务器的连接已断开	The connection to the server was lost
+超过重连期限，已返回标题。重新进入会读取上次保存的进度。	The time to reconnect ran out, so you are back at the title. Enter again to load your last save.
+手机没有连上网络。请打开 Wi-Fi 或移动数据后重试。	Your phone is offline. Please turn on Wi-Fi or mobile data and try again.
+能打开网页，但进不了游戏。常见原因是当前 Wi-Fi、VPN 或代理拦截了游戏连接，请换成移动数据或关闭 VPN 后重试。	The page opens but the game cannot connect. Often the Wi-Fi, a VPN or a proxy blocks it. Please switch to mobile data or turn off the VPN.
+连不上游戏服务器。可能正在更新，请过一分钟重试；一直不行就换个网络。	Cannot reach the game server. It may be updating. Please try again in a minute, or use another network.
+
+# src/world.js
+旅人的遗箱	A Traveler's Chest
+唤醒首领	Wake the boss
+钟停在午夜，晨光却一直没散。	The clock stopped at midnight, yet the morning light never left.
+铸匠铺	Smithy
+装备与血药	Gear and Potions
+试飞场	Test Field
+1–20 级	Lv 1–20
+雾沼遗庭	Mistmarsh Ruins
+12 级	Lv 12
+断旗要塞	Broken Banner Fort
+16 级	Lv 16
+坏掉的日晷	The Broken Sundial
+泉水正从海面升起。鱼商指着飞过塔尖的鳕鱼，对你说，昨晚大钟多响了一声。	Spring water rises from the sea. The fishmonger points at the cod flying past the spire and says the great bell rang once too often last night.
+壁炉前的龙哥已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。	By the fireplace, Longge has promised the whole harbor to bring the city back before dawn. There is one small problem: dawn is not coming.
+暮色停了整整三天。风里又传来第十三声钟鸣。	Dusk has hung here for three whole days. The wind brings the thirteenth chime again.
+云海退了潮，露出一串浮岛。滩上的脚印，全是走进去的。	The sea of clouds receded and left a string of floating isles. All the footprints on the beach lead inland.
+云海之下，有东西正背着一座钟楼游来。	Below the sea of clouds, something swims closer with a bell tower on its back.
+返回原野	Back to the Fields
+第一盏	The First Lantern
+海门	Sea Gate
+第二盏	The Second Lantern
+北阶	North Steps
+第三盏	The Third Lantern
+星盘	Star Disc
+西侧星隙	West Rift
+东侧星隙	East Rift
+大鸣钟	The Great Bell
+召来巨鲸	Call the whale
+鲸歌	Whalesong
+东	E
+南	S
+荆棘根道	Thornroot Path
+从崖下的根隙进洞。三团绯红的荆棘正随心跳收缩。	You enter through a gap below the cliff. Three knots of crimson thorns tighten with your heartbeat.
+西根结	West Knot
+东根结	East Knot
+裂开的树根	The Split Root
+穿过根门	Pass the root gate
+兽王巢	The Beast King's Lair
+等鹿角压低，把你和鹿王之间的线延长到树柱。	Wait until the antlers drop, then stretch the line between you and the Stag to a pillar.
+西树柱	West Pillar
+北树柱	North Pillar
+东树柱	East Pillar
+折断的犄角	The Broken Horn
+鹿角深处藏着一小段血红的荆棘，往外生长。猎人们说，它原本也守着这里。	A blood-red thorn hides deep in the antler and grows outward. The hunters say the Stag once guarded this place too.
+覆页阶梯	Turned-Page Stairs
+一行字在烛光下慢慢浮出。三面镜子里，只有一面照得出真身。	A line of text rises slowly in the candlelight. Of the three mirrors, only one shows the true body.
+西翼残页	West Page
+东翼残页	East Page
+左	Left
+中	Middle
+右	Right
+进入藏书中庭	Enter the Archive Atrium
+藏书中庭	Archive Atrium
+镜面可以抄走法术，却抄不走落下的墨水。	A mirror can copy a spell, but not the ink that has fallen.
+封印书页	Seal the page
+暮镜	Dusk Mirror
+晨镜	Dawn Mirror
+淹没的引水桥	Sunken Aqueduct
+海水从残墙的豁口倒灌上来。西侧桥楼里传来两股相互干扰的低音。	Seawater pours in through the broken wall. Two low notes clash in the west bridge tower.
+西桥低音	West Bridge Bass
+断桥高音	Broken Bridge Treble
+中央钟座	Central Bell
+下到钟机房	Down to the engine room
+凿掉的铭文	The Chiseled Inscription
+钟机房	Bell Engine Room
+把断开的传动轴接回两座钟楼。校准时留意盗钟人。	Reconnect the broken shafts to the two towers. Watch for bell thieves while you tune.
+主传动轴	Main Shaft
+校准西侧铜钟	Tune the west bell
+校准东侧铜钟	Tune the east bell
+攀上钟庭	Climb to the Belfry
+逆潮大殿	Countertide Hall
+先让潮线穿过金钟，再横向闪避。半血后小心折返的回波。	Run the tide line through the gold bell first, then dodge sideways. Below half health, watch for the returning wave.
+落潮钟	Ebb Bell
+回汐钟	Flood Bell
+浮光钟	Glimmer Bell
+龙骨裂隙	Dragonbone Rift
+石门上的三只眼都闭着。城墙深处有龙侍在运送光种。	All three eyes on the stone door are shut. Deep in the walls, dragon attendants carry Light Seeds.
+西侧光种	West Light Seed
+东侧光种	East Light Seed
+裂隙之眼	Eye of the Rift
+进入日蚀长廊	Enter the Eclipse Gallery
+无名旧骨	Nameless Old Bones
+头骨内侧刻着一道日历，每刻都指向同一个时辰。巨龙困在了某个早已过去的清晨。	A calendar is carved inside the skull, and every mark points to the same hour. The dragon was caught in some morning long gone.
+日蚀长廊	Eclipse Gallery
+先找回火种。沿弧桥向西，塔下的日坛还在呼吸。	Find the fire first. Follow the arched bridge west. The altar below the tower is still breathing.
+重启石盘	Restart the stone disc
+西翼日坛	West Altar
+北翼日坛	North Altar
+东翼日坛	East Altar
+推开王座大门	Push open the throne doors
+黑日王座	Throne of the Black Sun
+钟楼的影子抵达王座。让第二个人走进光圈，别让一个人独自承受龙息。	The shadow of the bell tower reaches the throne. Bring a second player into the circle. No one should take the dragonfire alone.
+西部日坛	West Altar
+东部日坛	East Altar
+南部日坛	South Altar
+荆棘外洞	Outer Thorn Cave
+根须在头顶交缠。洞里的东西闻到了你的血。	Roots twist together overhead. The things in the cave have smelled your blood.
+根隙深处	Deep in the Roots
+荆牙狼王	Thornfang Wolf King
+兽径	Beast Trail
+鹿王的地盘到了。路上全是被拖行的痕迹。	This is the Stag's ground. Drag marks cover the whole path.
+惊角鹿首	Startlehorn Chief
+禁书回廊	Corridor of Banned Books
+书架倒成了墙。每面镜子里都有人在读书。	Fallen shelves have become walls. In every mirror someone is reading.
+典狱书灵	Warden Tome
+淹页阅览室	Flooded Reading Room
+水没过脚踝。漂着的书页上，字还在写。	The water covers your ankles. On the drifting pages, the words are still being written.
+溺页咏者	Drowned Chanter
+潮钟前庭	Tidebell Forecourt
+坠落的大钟还在响。潮水每涨一次，就有东西爬上岸。	The fallen bell is still ringing. With each tide, something climbs ashore.
+锈锚监工	Rustanchor Overseer
+铸钟熔间	Bell Foundry
+炉火没熄过。新铸的钟里，有一口在敲自己。	The furnace never went out. Among the new bells, one is striking itself.
+熔钟匠	Bellsmelter
+龙冢	Dragon Graves
+古龙的骸骨横在路上。骨缝里还冒着热气。	The bones of an ancient dragon lie across the way. Heat still rises from the cracks.
+骨翼守墓者	Bonewing Gravekeeper
+日殿前厅	Sun Hall Antechamber
+日纹在地上发烫。阶梯尽头，就是黑日王座。	Sun marks burn on the floor. At the end of the stairs stands the Throne of the Black Sun.
+黑日祭司	Black Sun Priest
+沉水长街	The Sunken Street
+家家亮着灯，锅里正冒热气。这顿晚饭，他们吃了很多年。	Every house is lit and every pot steams. They have been eating this supper for many years.
+铁匠铺的门	The smithy door
+布店的门	The draper's door
+潮生家的门	Chaosheng's door
+广场上的井	The well in the square
+井水里映着一轮月亮。	A moon shines in the water of the well.
+井沿上有人用指甲划道，划一晚，记一道。划到后来，整圈石头都划满了。	Someone has scratched the rim with a fingernail, one mark for every night. The marks go all the way around.
+亮着的窗	A lit window
+推开镇公所的门	Push open the Town Hall door
+镇公所	Town Hall
+长桌上摆满了饭菜。墙边挂着外套，外套的主人一个也不在。	The long table is covered with food. Coats hang on the wall, and none of their owners are here.
+点名册	The roll book
+没动过的晚饭	The untouched supper
+菜还是热的，筷子一双没动。	The food is still hot, and no one has touched it.
+每个位子前面都压着一张纸条，写的是同一句话：“等大家到齐了再吃。”	A note lies at every place, and they all say the same: “Wait until everyone is here.”
+登上更楼	Climb the watchtower
+昨日的书办	Yesterday's Clerk
+更楼	Watchtower
+五盏灯，一面锣。他把这一晚，敲了很多很多遍。	Five lamps and one gong. He has struck this night over and over again.
+西灯	West Lamp
+西北灯	Northwest Lamp
+东北灯	Northeast Lamp
+东灯	East Lamp
+南灯	South Lamp
+钟摆前庭	Pendulum Forecourt
+钟摆停在半空。它不动，这里就没有下一刻。	The pendulum hangs still. Until it moves, there is no next moment here.
+登上齿轮夹层	Up to the gear loft
+空着的壁龛	The empty niche
+墙上八个壁龛，七个挂着钟。第八个空着。	Eight niches in the wall, seven of them with bells. The eighth is empty.
+龛底刻着一行字，很旧：“他的那一口，他自己拿走了。”	An old line is carved at the bottom: “He took his own away himself.”
+旧钟模	Old bell molds
+铸钟用的泥模，一共八只，围成一圈。	Eight clay molds for casting bells, set in a circle.
+前七只里面刻着守钟人的名字。最后一只刻的是：“这一位没留名字，说了也没人信。”	The first seven bear the names of the keepers. The last one says: “This one left no name. You wouldn't believe it anyway.”
+停摆的门将	The Stopped Gatekeeper
+齿轮夹层	Gear Loft
+每一个齿轮都停在咬合的前一瞬。推一把，它们还记得怎么走。	Every gear stopped just before it met the next. Give them a push, and they still remember how to turn.
+东操纵杆	East Lever
+西操纵杆	West Lever
+推开静默回廊的门	Open the Silent Gallery
+悬着的油滴	The hanging drop of oil
+一滴油停在半空，刚从轴承上落下来。	A drop of oil hangs in the air, just fallen from the bearing.
+伸手去碰，它是凉的。它要落的那个地方，已经磨出了一个小坑。	It is cold to the touch. The spot where it should land is already worn into a small hollow.
+拧发条的人	The Winder
+静默回廊	Silent Gallery
+钟都裹着布。你开口说话，声音走不出三步。	The bells are wrapped in cloth. When you speak, your voice does not carry three steps.
+左边的石头	The stone on the left
+高处的石头	The stone up high
+右边的石头	The stone on the right
+登上空刻度	Climb to the empty mark
+没有词的石头	The stone without words
+四块石头，三块刻着歌词。这一块只刻了乐谱，词的地方是空的。	Of the four stones, three carry words. This one has only the notes, and the place for the words is blank.
+有人在底下用指甲划了一句：“等他们一起来唱。”	Someone scratched below with a fingernail: “Wait until they can sing it with me.”
+守着安静的人	The One Who Keeps the Quiet
+空刻度	The Empty Mark
+钟面上没有指针，也没有数字。只有一格，是空的。	The dial has no hands and no numbers. Only one mark, and it is empty.
+回云冠港	Back to Cloudcrown Harbor
+沼水下面是一座城的屋顶。萤光一闪，就有东西在动。	Below the marsh lie the roofs of a city. When a glow flickers, something moves.
+旗还挂着，守军早没了。夜里有人在城头点火。	The banners still hang, but the garrison is long gone. At night someone lights fires on the wall.
+暮色二层	Dusk, Floor 2
+长夜三层	Long Night, Floor 3
+通往{}	To {}
+回到{}	Back to {}
+暮色漫过来，熟悉的路上换了一批更凶的东西。	Dusk has washed over the familiar roads and brought something fiercer.
+天彻底黑了。这里的怪物只在长夜里出没。	It is completely dark. The monsters here only come out in the long night.
+三局两胜	Best of three
+
+# server.mjs
+发言太快了，稍等一下。	You are talking too fast. Please wait a moment.
+你还没有队伍。	You do not have a party.
+你因违反社区守则被禁言，{}	You are muted for breaking the community rules. {}
+如有疑问请联系我们。	If you have questions, please contact us.
+{} 解除。	Lifted {}.
+操作太频繁，请稍后再试。	Too many actions. Please try again later.
+已解除屏蔽。	Unblocked.
+找不到这位玩家。	That player cannot be found.
+举报太频繁，请稍后再试。	Too many reports. Please try again later.
+举报已提交	Report sent
+已经收到你的举报	We already have your report
+{}屏蔽名单已满，请先解除一些	{}Your block list is full. Please unblock someone first
+{}已屏蔽「{}」	{}“{}” is blocked
+{}，我们会尽快核实	{}. We will look into it soon
+注册账号后才能使用好友功能。	Register an account to use friends.
+只能与已添加的好友私信。	You can only message your friends.
+切换对话太快了，请稍后再试。	You are switching chats too fast. Please try again later.
+私信需要 1–200 个字符。	Messages are 1–200 characters.
+发送太快，请稍后再试。	You are sending too fast. Please try again later.
+你因违反社区守则被禁言{}	You are muted for breaking the community rules{}
+，{} 解除。	. Lifted {}.
+对方还没有注册账号。	That player has not registered an account.
+「{}」和你成为了好友。	You and “{}” are now friends.
+只能邀请好友。	You can only invite friends.
+对方现在不在线。	They are not online right now.
+来源不被允许。	This origin is not allowed.
+请求过大。	The request is too large.
+服务器暂时无法处理，请稍后再试。	The server cannot do this right now. Please try later.
+地图 {}	Map {}
+「{}」改名为「{}」	“{}” is now called “{}”
+你已屏蔽这位玩家	You have blocked this player
+对方暂不接受邀请	They are not accepting invitations
+你已屏蔽这位玩家，请先解除屏蔽。	You have blocked this player. Please unblock them first.
+对方暂不接受好友申请。	They are not accepting friend requests.
+这个账号已注销。	This account has been deleted.
+旅人{}	Traveler{}
+你的角色名违反社区守则，已改为「{}」。	Your character name broke the community rules and was changed to “{}”.
+你的禁言已解除。	You are no longer muted.
+你举报的内容已核实处理，感谢你的反馈。	We looked into your report and acted on it. Thank you for telling us.
+这个账号因违反社区守则已停用{}	This account was suspended for breaking the community rules{}
+，{} 恢复。	. It returns {}.
+「{}」在飞行挑战「{}」飞出 {} 秒，位列第一	“{}” flew {2} in {3} s and took first place
+找不到这个角色。	That character cannot be found.
+请刷新页面，使用最新版本登录。	Please refresh the page to use the latest version.
+此账号已在另一连接恢复。	This account was restored on another connection.
+这个账号已经在游戏中。	This account is already in the game.
+请选择职业。	Please choose a class.
+每个账号最多 5 个角色。	An account can have up to 5 characters.
+「{}」已经被使用了。	The name “{}” is taken.
+请输入完整的角色名确认删除。	Please type the full character name to confirm.
+请先退出这个角色。	Please leave this character first.
+这个账号已有角色在游戏中。	A character of this account is already in the game.
+服务器人数已满，请稍后再试。	The server is full. Please try again later.
+账号已在其他地方登录。	The account was signed in elsewhere.
+{} 进入了世界	{} entered the world
+操作过于频繁，请稍候重连。	Too many actions. Please reconnect in a moment.
+无法识别的消息。	The message was not understood.
+无法识别的操作。	The action was not understood.
+登录超时。	Sign-in timed out.
+登录或处理请求失败，请稍后重新连接。	Signing in failed. Please reconnect in a moment.
+存档	Save
+
+# src/design.json
+重装战士	Heavy Guardian
+承伤	Tanking
+反击	Counterattack
+说到做到	A Promise Kept
+用格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复自身 5% 生命。冷却 6 秒。	After you block or a shield absorbs damage, your next basic attack deals 80% more area damage and restores 5% of your health. 6-second cooldown.
+先吃准重击再反震，护盾换回血。	Take the heavy blow, then answer it. Shields win your health back.
+把冲锋路线上最危险的一击拦在队友身前。	Stop the most dangerous blow of every charge before it reaches your party.
+都往我后面站，这波算我的！	Everybody behind me. This one's on me!
+拍岸	Shorebreaker
+盾击前方扇区，造成 145% 伤害，减速 30% 持续 2 秒。	Bash the area in front of you for 145% damage and slow by 30% for 2 seconds.
+范围减速，改为立刻打出的扇形。	An instant cone that slows.
+这波算我的	This One's on Me
+格挡正面伤害 65%，持续 2 秒。结束时向周围反震 120%。	Block 65% of damage from the front for 2 seconds, then strike back around you for 120%.
+面向来袭方向举盾，结束反震。	Raise the shield toward the attack. It strikes back at the end.
+开路	Clear the Way
+向前冲 6 米，造成 100% 伤害，嘲讽小怪 2 秒，对首领削韧 20。	Charge 6 m for 100% damage, taunt monsters for 2 seconds and deal 20 poise damage to bosses.
+沿路嘲讽，首领改扣韧性。	Taunts along the way. Bosses lose poise instead.
+龙翼壁垒	Dragonwing Bulwark
+展开龙翼 5 秒，附近友方获得相当于自身生命上限 20% 的盾。收翼震荡 300%。	Spread dragon wings for 5 seconds. Nearby allies gain a shield worth 20% of your max health. Folding the wings deals 300%.
+群体盾，收翼追加一圈伤害。	A shield for everyone, and a burst at the end.
+都到我身后	Get Behind Me
+立起塔盾 3 秒，盾后 6 米内的所有人少受 45% 伤害，同时震伤面前 5 米内的敌人 120%，并嘲讽小怪。	Plant a tower shield for 3 seconds. Everyone within 6 m behind it takes 45% less damage. Enemies within 5 m in front take 120% and are taunted.
+盾立在地上不跟人走，站到盾后才算数。	The shield stays where you plant it. Stand behind it.
+普攻回血，改由成功格挡启动。	Basic attacks heal after a successful block.
+反震守线	Hold the Line
+靠盾和普攻续航，脚下放灯打持久战。	Long fights with shields and basic attacks, and a lantern at your feet.
+先手护队	Lead the Charge
+先冲到钟侧，举盾后侧移，扭转回潮补伤害。	Charge to the side of the bell, step aside behind the shield, and turn the Returning Tide for more damage.
+6 秒	6 s
+卓行	Zhuoxing
+逐潮射手	Tidechaser Archer
+远程	Ranged
+持续输出	Steady damage
+三分线外	Beyond the Arc
+距目标至少 6 米命中普攻积 1 层手感。满 3 层后下个伤害技能首次命中时额外迸发 100% 星光。	Basic attacks from at least 6 m build 1 stack. At 3 stacks your next damage skill bursts for an extra 100% on its first hit.
+保持距离，用减速和后撤争取输出时间。	Keep your distance. Slow and step back to buy time.
+持续打首领，预判控制落点投出三分。	Stay on the boss and lead the target with your three-pointer.
+你们拉住，我在这儿投一个。	You hold them. I'll shoot from here.
+穿云羽	Cloudpiercer
+三支光羽贯穿敌群，每支 75% 伤害。后两支命中同一目标时伤害减半。	Three feathers of light pass through enemies for 75% each. The second and third deal half to a target already hit.
+扇形多发，允许伤害衰减后叠中。	A spread of shots that can hit the same target, for less each time.
+补一帧	One More Frame
+4 秒内下一次伤害技能在原地重演一次，伤害为 40%。不复刻控制或其他触发。	Your next damage skill within 4 seconds repeats on the spot for 40% damage, without control or other effects.
+双重施法，改成手动记录下一招。	Records your next move and plays it again.
+撤步	Step Back
+后撤 4 米，留 3 秒霜痕，穿过的敌人减速 45%。	Step back 4 m and leave frost for 3 seconds that slows enemies by 45%.
+后撤减速，减速区留在原地。	A slowing area stays where you stood.
+压哨三分	Buzzer Beater
+向 10 米内抛出星球，0.9 秒后落地造成 320% 范围伤害，中心额外 120%。	Throw a star up to 10 m away. It lands after 0.9 seconds for 320% area damage, plus 120% at the center.
+高弧线落点，中心命中奖励更高。	A high arc. A hit in the center pays more.
+盯住一名敌人，造成 100% 伤害，并标记 6 秒。全队对被标记的敌人伤害提高 12%。	Mark an enemy for 6 seconds and deal 100% damage. The whole party deals 12% more damage to it.
+队伍越齐，这一招越值。	The larger the party, the better it gets.
+普攻积攒强化，奖励远距离站位。	Basic attacks build up a stronger shot and reward distance.
+外线续航	Outside Shooter
+星灯替换重演，撤步减速后站在外圈输出。	Star lantern instead of the replay. Slow with Step Back and shoot from the outside.
+压哨爆发	Last-Second Burst
+主动打断，攒满手感再重演三分。少了撤步要留闪避。	Interrupt, build full stacks, then replay the three-pointer. Without Step Back, save your roll.
+3 层	3 stacks
+皓文	Haowen
+疾袭斗士	Swift Fighter
+近战	Melee
+在敌人攻击判定前 0.35 秒内成功闪避，下次伤害技能追加 100%，并获自身 8% 生命护盾。冷却 6 秒。	Dodge within 0.35 seconds of a hit and your next damage skill deals 100% more, with a shield worth 8% of your health. 6-second cooldown.
+等怪出手再闪入侧后方，用连拳快速回血。	Wait for the attack, dodge to its side, and heal fast with your combo.
+切到施法者身边，打断后追击破绽。	Reach the casters, interrupt them and punish the opening.
+刚才那招，谁录下来了？	That last move. Did anyone record it?
+连台	Triple Combo
+三段近身拳各造成 65% 伤害，末拳命中回复自身 4% 生命。	Three close punches of 65% each. The last one restores 4% of your health.
+三段连击，末段改成回复。	Three hits, and the last one heals.
+架势	Stance
+摆出 0.8 秒招架。成功后抵消一次直击，反击 140%，打断并削韧 25。	Parry for 0.8 seconds. A success cancels one direct hit, counters for 140%, interrupts and deals 25 poise damage.
+短窗招架后反击，可断读条。	A short parry that also breaks casts.
+踏电	Lightning Step
+突进 5 米，沿路造成 105% 伤害。击倒小怪返还 3 秒冷却，每次限一回。	Dash 5 m for 105% damage. A kill returns 3 seconds of cooldown, once per cast.
+击倒后返还部分冷却，不连刷。	A kill returns part of the cooldown.
+全场焦点	Center Stage
+跃击指定区域，震出 340% 范围伤害并削韧 30，落点中心再加 80%。	Leap to an area for 340% area damage and 30 poise damage, plus 80% at the center.
+突入范围，中心增伤并削韧。	Jump in, hit hard at the center, wear down poise.
+再来一次	Once Again
+闪到 8 米内敌人的背后，造成 170% 伤害。对方处于破韧期时改为 260%，并返还一半冷却。	Appear behind an enemy within 8 m for 170% damage. If it is Broken, 260% instead, and half the cooldown returns.
+留到破韧再按，一次破韧能打出两下。	Save it for a Break and use it twice.
+抓准敌人出手时机，改为闪避奖励。	Reward for a dodge at the right moment.
+近身追猎	Close Pursuit
+棘角跃提供盾，落地连台，残像只复制伤害。	Thornleap gives a shield, land into the combo. The mirror only copies damage.
+连断两次	Double Interrupt
+架势接近身招，尖啸打远处读条，帮队友保命。	Stance for close moves, Shardscream for distant casts. Keeps your party alive.
+崔敏	Cuimin
+潮汐祭司	Tide Priest
+单体急救	Single-target rescue
+群体治疗	Group healing
+涓流	Trickle
+伤害技能命中敌人时，治疗身边 8 码内生命比例最低的一名受伤友方，回复 65% 法强的生命。每 3 秒触发一次。	When a damage skill hits, heal the most wounded ally within 8 m for 65% Spell Power. Once every 3 seconds.
+星砂清怪触发涓流，受伤后用回春潮自疗。	Clear with Star Sand to trigger Trickle, and heal yourself with Spring Tide.
+选中队友施放回春潮和雾幕。多人掉血时用万潮归心抬血。	Choose a companion for Spring Tide and Mist Veil. Use Homeward Tides when many are hurt.
+别怕，潮水会带你回家。	Don't be afraid. The tide will take you home.
+星砂	Star Sand
+投出星砂在目标处溅射 155% 伤害，中心目标多受 35%。	Throw star sand for 155% splash damage. The target in the center takes 35% more.
+命中溅射，强调中心落点。	A splash that rewards a centered hit.
+回春潮	Spring Tide
+治疗 8 码内的指定友方，回复 175% 法强的生命。未选中友方时治疗自己。潮水同时对其周围 3 码内的敌人造成 90% 伤害。	Heal a chosen ally within 8 m for 175% Spell Power, or yourself. The tide also deals 90% damage to enemies within 3 m of them.
+队友被围时用，单人也可以贴身反击。	For a surrounded companion, or as a close counter when alone.
+雾幕	Mist Veil
+为 8 码内的指定友方提供相当于 160% 法强的护盾，持续 4 秒，并在其脚下留下 3 秒减速雾区。未选中时保护自己。	Shield a chosen ally within 8 m, or yourself, for 160% Spell Power for 4 seconds, and leave a slowing mist for 3 seconds.
+在首领重击落下前开盾。	Cast it before the boss's heavy blow lands.
+万潮归心	Homeward Tides
+立即治疗 8 码内所有友方，回复 180% 法强的生命。随后每秒再治疗 45%，共 4 次。同时向前涌出两波潮水，各造成 130% 伤害，回浪定身小怪 1 秒，首领削韧 15 点。	Heal all allies within 8 m for 180% Spell Power, then 45% each second, 4 times. Two waves deal 130% each. The returning wave roots monsters for 1 second and deals 15 poise damage to bosses.
+站到队伍中央施放，让队友留在治疗范围内。	Cast it in the middle of your party and keep everyone inside.
+拉你一把	A Helping Hand
+把 10 米内的一名队友拉到身边，途中不受伤害，并回复 190%。没有队友时治疗自己。	Pull a companion within 10 m to your side. They take no damage on the way and are healed for 190%. Without one, heal yourself.
+不选人时，自动拉生命最低的队友。	Without a choice, it takes the most wounded companion.
+保持进攻就能照顾受伤的同伴，也能治疗自己。	Keep attacking and you look after the wounded, yourself included.
+潮汐自愈	Self-Healing Tides
+用星灯补充群体治疗，配合回春潮救急。	Star lantern for more group healing, Spring Tide for emergencies.
+双向浪潮	Tides Both Ways
+保留回春潮和雾幕，以折返潮和黑日补充单人输出。	Keep Spring Tide and Mist Veil. Returning Tide and Black Sun add damage when alone.
+3 秒	3 s
+小孟	Xiaomeng
+映光牧师	Mirrorlight Priest
+反伤	Reflect
+照应周全	All Taken Care Of
+每 3 次普攻放出一束镜光，对目标追加 90% 伤害，治疗附近缺血比例最高的友方 60%，含自己。	Every 3rd basic attack sends a mirror beam for 90% more damage and heals the most wounded ally nearby for 60%, you included.
+光棱打伤害顺带自疗，护盾破裂时清掉近身怪。	Deal damage with the prism and heal on the way. Breaking shields clear what comes close.
+治疗可以转成伤害，先保被点名的人。	Healing can turn into damage. Protect the marked player first.
+别慌，我都安排好了。	Don't panic. It's all arranged.
+折光	Refraction
+直线造成 145% 伤害，首个目标身后折射出两道 60% 的余光，同一目标只吃一次余光。	145% damage in a line. Behind the first target, two rays of 60% split off. A target takes only one ray.
+命中分束，余光限制单体叠伤。	Splits on the first hit.
+护心镜	Heart Mirror
+给自己或队友 180% 护盾，持续 4 秒。破裂或到期对周围造成 120% 伤害。	Shield yourself or an ally for 180% for 4 seconds. When it breaks or ends, it deals 120% around.
+护盾到时爆开，提前破盾也生效。	Bursts at the end, even when broken early.
+及时雨	Timely Rain
+为选中友方回复 180%，未选人时治疗自己。过量治疗的 50% 转成对最近敌人的伤害。	Heal a chosen ally, or yourself, for 180%. Half of any overhealing damages the nearest enemy.
+治疗兼顾伤害，改用溢出量结算。	Healing that turns the excess into damage.
+月下圣堂	Moonlit Sanctuary
+持续 5 秒，每秒治疗圈内友方 55% 并对敌人造成 65% 伤害。	For 5 seconds, heal allies in the circle for 55% and damage enemies for 65% every second.
+持续范围伤害和回复，治疗全队。	Lasting damage and healing for the whole party.
+三次普攻回血，自动照顾残血队友。	Every third attack heals whoever needs it most.
+镜光回路	Mirror Circuit
+镜像复制折光，护心镜吸收伤害，普攻自疗。	The mirror copies Refraction, Heart Mirror absorbs, basic attacks heal.
+护镜救场	Mirror Rescue
+换掉折光，负责打断和补盾，靠普攻与圣堂清怪。	Without Refraction: interrupt and shield, and clear with basic attacks and the Sanctuary.
+3 击	3 hits
+退役	Retired
+文举	Wenju
+星狼契灵师	Starwolf Binder
+召唤	Summoner
+牵制	Distraction
+最佳搭档	Best Partner
+常驻一只影狼，每 1.5 秒咬击目标造成 48% 伤害。倒下后 8 秒重聚。狼不占玩家席位。	A shadow wolf stays with you and bites every 1.5 seconds for 48% damage. It returns 8 seconds after falling.
+让影狼缠住近敌，自己转火远处施法者。	Let the wolf hold the near enemy and turn on the distant casters.
+留扑击打断，把替身放在增援路口。	Save Pounce to interrupt, and put the decoy where reinforcements arrive.
+这场戏，主角在你背后。	The star of this show is right behind you.
+追光扑击	Spotlight Pounce
+影狼扑向目标造成 145% 伤害，打断并削韧 20。影狼不在时由星影完成。	The wolf pounces for 145% damage, interrupts and deals 20 poise damage. Without the wolf, a star shadow does it.
+指定目标突进，只有狼扑过去。	Only the wolf jumps at the target.
+替身登场	Enter the Decoy
+放出 3 秒替身吸引小怪，到期爆开造成 115% 伤害。首领不会被强行改换目标。	A decoy draws monsters for 3 seconds, then bursts for 115% damage. Bosses are not forced to turn.
+分身吸怪并炸开，改为原地诱饵。	Draws monsters, then explodes.
+换位	Trade Places
+与影狼交换位置，获得自身 12% 生命护盾 3 秒。狼缺席时向后闪 3 米。	Swap with the wolf and gain a shield worth 12% of your health for 3 seconds. Without it, step back 3 m.
+交换位置，和自己的狼互换。	Trades places with your own wolf.
+群星猎场	Hunting Ground of Stars
+展开星域 6 秒，狼影每秒对圈内敌人造成 60% 伤害，首击额外削韧 20。	For 6 seconds wolf shadows deal 60% damage every second in the area. The first hit deals 20 extra poise damage.
+狼在领域内追击，第一击削韧。	The wolf hunts inside. The first hit wears down poise.
+召唤物伴随攻击，仅保留一只狼。	Your wolf fights beside you. One at a time.
+替身牵制	Decoy Play
+替身堵路，放灯照住自己和影狼，再指挥扑击。	Block the way with the decoy, light yourself and the wolf, then order the pounce.
+谢幕爆发	Final Curtain
+复制扑击只多一段伤害，换位躲线后等待黑日。	Copying Pounce adds one hit. Trade places to avoid the lines and wait for the Black Sun.
+1.5 秒	1.5 s
+好帅	Haoshuai
+吟游诗人	Bard
+增益	Support
+采风	Gathering Songs
+移动累计 8 米拾得一枚风景音符，最多 2 枚。每次伤害技能消耗 1 枚，追加 90% 并自疗 3% 生命。	Every 8 m you walk gives 1 note, up to 2. Each damage skill uses 1 to deal 90% more and restore 3% of your health.
+边走边弹。只剩一只怪时，余音会折回原目标。	Play as you walk. With one enemy left, the echo returns to it.
+用休止符打断读条，破韧后再开合奏。	Break casts with Rest, and play the finale after a Break.
+风景不错。走吧。	Nice view. Let's go.
+跳音	Staccato
+首击 135%，随后在敌人间弹跳两次，各 70%。没有新目标时余音折回一次，造成 60%。	135% damage, then two bounces of 70%. With no other target, the echo returns once for 60%.
+目标间弹跳，单体时仍有回音。	Bounces between enemies, and echoes on a single one.
+队伍移速提高 25% 持续 3 秒。在牧野多留一道风痕，在海崖多留星轨，效果等价。	The party moves 25% faster for 3 seconds and leaves a trail behind it.
+群体加速，尾迹随旅行地点变化。	Speeds everyone up. The trail changes with the land.
+休止符	Rest
+向前发出短促音爆，造成 110% 伤害，打断并削韧 30。	A short burst of sound for 110% damage. Interrupts and deals 30 poise damage.
+声波阻断施法，打掉首领韧性。	Breaks casts and wears down bosses.
+巡游终章	Grand Finale
+音浪爆发造成 270% 伤害，附近全队伤害提高 10%，持续 6 秒。同类增伤只取最高。	A burst of sound for 270% damage. The party nearby deals 10% more for 6 seconds. Only the strongest such effect counts.
+终章音浪，硬控制改成全队增伤。	A finale that strengthens everyone.
+换个调	Change of Tune
+换一支曲子，一直演奏。快板让 10 米内队友普攻加快 15%，切换时震伤 4 米内敌人 110%；慢板让他们少受 12% 伤害，切换时各给 70% 护盾。	Switch songs; it keeps playing. Allegro: companions within 10 m attack 15% faster, and switching deals 110% within 4 m. Adagio: they take 12% less damage, and switching gives each a 70% shield.
+平时快板，看到红圈再换慢板。	Allegro most of the time. Adagio when you see red circles.
+走动蓄力，转化为伤害和回复。	Walking builds damage and healing.
+巡游回声	Traveling Echo
+跑动拾音，回壳挡住近身攻势，靠跳音折返补伤害。	Gather notes on the run, stop close attacks with the Shell, and add damage with the bounces.
+节拍支援	On the Beat
+保留加速和打断，打出破韧后合奏，队友集中爆发。	Keep speed and interrupts. Play together after a Break and strike as one.
+8 米	8 m
+大柒	Daqi
+霜语法师	Frostwhisper Mage
+控制	Control
+范围	Area
+冰心护佑	Heart of Ice
+脱离受击 4 秒后凝成寒冰护盾，抵挡最大生命 12% 的伤害。护盾碎裂时冲击周围，造成 110% 伤害并减速 50%，持续 2 秒。冲击后 10 秒才会重新凝盾。	After 4 seconds without being hit, an ice shield absorbs 12% of your max health. When it shatters, it deals 110% around you and slows by 50% for 2 seconds. It returns 10 seconds later.
+Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears and slows. The shattering shield keeps enemies off you.
+冻结和暴风雪负责控场，让队友安心输出。	Hold the field with Freeze and Blizzard so your party can attack.
+别动，冻住就不疼了。	Hold still. Once you're frozen, it stops hurting.
+霜晶迸裂	Ice Burst
+在指定位置引爆冰晶，3 码内造成 150% 伤害并减速 45%，持续 2 秒。	Detonate ice at a spot for 150% damage within 3 m and slow by 45% for 2 seconds.
+主力清怪，几乎每次都能减速。	Your main clearing skill, and it always slows.
+寒狱封锁	Frozen Prison
+在指定位置留下寒霜，0.9 秒后冻结 3.2 码内的敌人 1.5 秒并造成 120% 伤害（首领改为削韧）。大柒对冻结中的敌人多造成 25% 伤害。	Leave frost at a spot. After 0.9 seconds it freezes enemies within 3.2 m for 1.5 seconds and deals 120% (poise damage to bosses). Daqi deals 25% more to frozen enemies.
+预判落点的控制，冻住后接 Q 和大招。	Lead the target, freeze it, then use Q and the ultimate.
+冰镜护身	Ice Mirror
+立刻凝成 18% 最大生命的寒冰护盾，2 秒内移速提高 30%。这层护盾碎裂时同样触发冰霜冲击。	Gain an ice shield worth 18% of max health and 30% move speed for 2 seconds. It also bursts when it shatters.
+被追时的保命和反打。	Saves you when chased, and strikes back.
+在指定位置降下 4 秒暴风雪，4 码内每 0.5 秒造成 35% 伤害并减速 50%。引导时不能移动，受到的伤害降低 40%；移动或闪避会提前结束。	A 4-second blizzard deals 35% every 0.5 seconds within 4 m and slows by 50%. You stand still and take 40% less damage. Moving or rolling ends it.
+站桩引导的大范围伤害，配合冻结打满。	Large area damage while you stand still. Best after a freeze.
+冰桥	Ice Bridge
+向前铺一条 9 米长的冰路，造成 90% 伤害，持续 5 秒。队友走在上面移速 +20%，敌人减速。	Lay a 9 m path of ice for 5 seconds that deals 90% damage. Companions on it move 20% faster, enemies are slowed.
+能追也能撤，铺在撤退的方向一样好用。	Good for a chase, and just as good for a retreat.
+不挨打时自带护盾，被近身时自动炸开减速。	A shield when you are not hit, and a burst when they get close.
+冰封控场	Deep Freeze
+冻结接暴风雪，护盾负责近身。	Freeze, then Blizzard. The shield handles what comes close.
+打断特化	Caster Breaker
+用研修的打断替换护身，专门处理首领读条。	Take an extra interrupt instead of Ice Mirror for boss casts.
+10 秒	10 s
+茉莉	Moli
+破晓弓手	Daybreak Archer
+破甲	Armor breaking
+晨光破魔	Morning Light
+普攻离目标越远伤害越高，8 码处多 40%。普攻命中首领或精英时额外削韧 4 点，并让其 3 秒内受到茉莉的伤害提高 10%。	Basic attacks deal more from further away, up to 40% more at 8 m. Against bosses and elites they deal 4 poise damage and make the target take 10% more from Moli for 3 seconds.
+先用 W 封住冲过来的怪，退到射程边缘再普攻。	Stop chargers with W, then shoot from the edge of your range.
+站最远的位置持续输出，R 开着时清怪也很快。	Shoot from as far as you can. With R on, you clear fast as well.
+光到了，箭就到了。	When the light arrives, so does the arrow.
+贯日之矢	Sunpiercer
+射出一支贯穿光矢，11 码直线上每个敌人受到 160% 伤害并减速 30%，持续 1.5 秒。	An arrow of light passes 11 m through every enemy for 160% damage and slows by 30% for 1.5 seconds.
+直线穿透，排成一列的怪一箭带走。	One arrow for a whole line of enemies.
+静默光阵	Circle of Silence
+在指定位置落下光阵，0.5 秒后 3.5 码内造成 110% 伤害，普通敌人眩晕 1.2 秒；首领改为削韧 20 点并打断可打断的读条。	After 0.5 seconds light falls on a spot for 110% damage within 3.5 m and stuns monsters for 1.2 seconds. Bosses take 20 poise damage and are interrupted.
+远程打断，预判首领读条。	A distant interrupt. Expect the cast.
+轻羽步	Featherstep
+向后轻跃 4 码，2.5 秒内移速提高 20%，下一次普攻必定暴击。	Leap back 4 m and move 20% faster for 2.5 seconds. Your next basic attack always crits.
+拉开距离顺手补一发暴击。	Gain distance and a sure crit.
+曙光领域	Field of Dawn
+展开 6 秒曙光领域：普攻射程增加 3 码、攻速提高 40%，每次普攻额外弹射附近 2 个敌人，各造成 55% 伤害。	For 6 seconds your basic attacks reach 3 m further, 40% faster, and bounce to 2 more enemies for 55% each.
+持续输出的爆发窗口，射程更远更安全。	Your best moment to attack: safer, further, faster.
+晨星箭	Morning Star Arrow
+蓄力 1.5 秒，再按一次可提前放箭。贯穿 12 米，造成 120% 至 340% 伤害。蓄满时打断并削韧 30。	Draw for 1.5 seconds, or press again to release early. Passes 12 m through enemies for 120% to 340%. A full draw interrupts and deals 30 poise damage.
+蓄力时能慢走，也能翻滚。被眩晕会断。	You can walk slowly and roll while drawing. A stun ends it.
+站得越远越疼，专门啃硬目标。	The further away, the harder it hits.
+破晓连射	Daybreak Volley
+减速后站在外圈，R 开启时疯狂普攻。	Slow them, stay outside, and shoot as fast as you can with R.
+穿甲猎首	Armor Hunter
+多一个打断，专门处理首领读条和破韧。	One more interrupt for boss casts and Breaks.
+璇儿	Xuan'er
+海歌者	Sea Singer
+浪花伴唱	Singing Waves
+8 码内的队友移速提高 10%。战斗中每 5 秒唱出一段浪花，为附近生命比例最低的队友回复 50% 法强的生命。	Companions within 8 m move 10% faster. In combat, every 5 seconds a wave heals the most wounded one for 50% Spell Power.
+Q 打怪的同时给自己回血，E 放脚下边打边站。	Q attacks and heals you. Stand in your own E.
+W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快转好。	W for the front line, E under the crowd, and R so that everyone's skills return sooner.
+来，跟着我的节拍！	Come on, follow my beat!
+人鱼之歌	Mermaid's Song
+唱出一道 9 码音浪，沿途敌人受到 150% 伤害，经过的队友回复 50% 法强的生命。	A 9 m wave of sound deals 150% to enemies and heals companions it passes for 50% Spell Power.
+输出与治疗一条线，站位越整齐越赚。	Damage and healing in one line.
+浪涌泡泡	Bubble
+为指定队友（没有则为自己）套上水泡，吸收 150% 法强的伤害，3 秒内移速提高 25%。	Put a bubble on a companion, or yourself, that absorbs 150% Spell Power and gives 25% move speed for 3 seconds.
+给被集火的人套盾，顺便帮他跑开。	Shields the one under attack and helps them run.
+珊瑚回响	Coral Echo
+在指定位置唤出 3 码珊瑚泉，持续 4 秒，每秒为范围内队友回复 35% 法强生命，对敌人造成 40% 伤害并减速 30%。	A 3 m coral spring for 4 seconds heals companions for 35% Spell Power, deals 40% to enemies and slows them by 30%, every second.
+铺一片持续治疗区，顺带减速。	A lasting healing area that also slows.
+深海安可	Deep Sea Encore
+唱响安可：对 6 码内敌人造成 150% 伤害；10 码内所有队友立刻回复 160% 法强的生命，基础技能（Q/W/E）冷却缩短 4 秒，6 秒内伤害提高 10%。	Deal 150% within 6 m. Heal all companions within 10 m for 160% Spell Power, cut the cooldowns of Q, W and E by 4 seconds, and raise damage by 10% for 6 seconds.
+团战关键时刻全队回血，并让大家技能更快转好。	Heals the party at the key moment and brings skills back sooner.
+与 9 米内的一名队友连线 8 秒，先给两人各回复 90%。连线期间一人受到治疗，另一人也回复一半。	Link with a companion within 9 m for 8 seconds and heal both for 90%. While linked, half of any healing on one also goes to the other.
+自己满血时，溢出的治疗照样传给对方。	Healing you do not need still reaches them.
+不用操作也在奶，跟着她跑得更快。	She heals even when idle. Follow her and run faster.
+海歌治疗	Sea Song Healing
+泡泡、泉水和安可全带，纯粹的奶妈。	Bubble, spring and encore: a pure healer.
+灯下合唱	Chorus by Lamplight
+用引路星灯换珊瑚泉，更集中的爆发治疗。	Star lantern instead of the spring for stronger healing at once.
+5 秒	5 s
+乔乔	Qiaoqiao
+誓约守卫	Oath Guardian
+守护	Guarding
+嘲讽	Taunt
+山茶誓约	Camellia Oath
+6 码内的其他队友受到的伤害降低 10%。乔乔每次受到伤害积 1 层誓约（最多 5 层），满层后下一次普攻变为盾击：造成 150% 伤害，嘲讽 3 码内敌人 2 秒，并回复 6% 最大生命。	Other companions within 6 m take 10% less damage. Every hit on Qiaoqiao adds 1 oath, up to 5. At 5, the next basic attack becomes a bash: 150% damage, a 2-second taunt within 3 m, and 6% max health restored.
+Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, sweep with E, and heal with the full bash.
+站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front, shield whoever needs it most with W, and raise the flower city with R.
+有我在，谁也别想碰你们。	Nobody touches you while I'm here.
+花盾猛击	Flower Shield Charge
+举盾向前冲撞 4 码，路径上的敌人受到 120% 伤害并眩晕 0.8 秒；首领改为削韧 15 点。	Charge 4 m for 120% damage and stun for 0.8 seconds. Bosses take 15 poise damage instead.
+开团进场，顺手打断小怪。	Starts the fight and interrupts monsters.
+守护之誓	Oath of Protection
+为自己和指定队友各套上 15% 乔乔最大生命的护盾，持续 4 秒，并嘲讽 4 码内的敌人 2 秒。	Shield yourself and a companion for 15% of Qiaoqiao's max health for 4 seconds, and taunt enemies within 4 m for 2 seconds.
+护住脆皮，同时把怪拉回自己身上。	Protects the fragile and pulls monsters back to you.
+山茶旋舞	Camellia Whirl
+挥盾旋扫 3 码，造成 110% 伤害并减速 40%，持续 2 秒；之后 2 秒自身受到伤害降低 40%。	Sweep 3 m for 110% damage and slow by 40% for 2 seconds. Then take 40% less damage for 2 seconds.
+近身清怪的同时减伤。	Clears what is close and protects you.
+不落花城	The City That Never Falls
+在身边竖起花盾领域，3.5 码内造成 180% 伤害并嘲讽 2 秒；5 秒内领域中的队友受到伤害降低 30%，结束时再造成 150% 伤害。	Raise a field of flower shields: 180% damage within 3.5 m and a 2-second taunt. For 5 seconds companions inside take 30% less damage. It ends with another 150%.
+团战中撑起一片安全区。	A safe place in the middle of a fight.
+冲到 10 米内的队友身边。5 秒内对方受到的下一次重击减半，由自己承受。没有队友时，减半自己的下一次重击。	Rush to a companion within 10 m. The next heavy blow on them within 5 seconds is halved, and you take the rest. Without one, your own next heavy blow is halved.
+超过最大生命 8% 的伤害才算重击。	Only damage above 8% of max health counts as heavy.
+站在队友身边就是一面墙，越挨打越能反击。	A wall for the party that hits back harder the more it takes.
+花城守护	Guardian of the Flower City
+冲锋、护盾、减伤全带，纯粹的前排。	Charge, shield and protection: a pure front line.
+回壳硬抗	Hard Shell
+用回壳换旋舞，更硬但少了范围伤害。	Shell instead of Whirl: tougher, with less area damage.
+5 层	5 stacks
+小曹	Xiaocao
+赤锋战士	Redblade Warrior
+连斩	Combo
+三叠劲	Three in a Row
+每第 3 次普攻命中追加 85% 伤害，并回复自身 4% 最大生命。	Every 3rd basic attack deals 85% more damage and restores 4% of your max health.
+穿插普攻，第三刀能帮你站稳前线。	Mix in basic attacks. The third one keeps you standing.
+掠火切进怪群，回风斩清场，靠三叠劲续战。	Dash in with Skimming Fire, clear with Whirlwind, and last with the third cut.
+从侧面切入，留断岳收割残血目标。	Come in from the side and save Mountain Splitter for weak targets.
+看准了，第三刀。	Watch closely. Third cut.
+赤弧斩	Red Arc
+挥刀扫过前方 3.6 码，造成 150% 伤害。	Sweep 3.6 m in front of you for 150% damage.
+把敌人聚在身前再出刀。	Bring them together first, then swing.
+回风斩	Whirlwind
+旋身连斩两次，每次对周围 3 码造成 85% 伤害，减速 35%，持续 2 秒。	Spin twice for 85% each within 3 m, slowing by 35% for 2 seconds.
+贴身压制，第二刀跟随自己移动。	Stay close. The second cut moves with you.
+掠火	Skimming Fire
+向前突进 4.5 码，对沿途敌人造成 110% 伤害。	Dash 4.5 m for 110% damage to everyone on the way.
+穿过前排或突围。	Pass the front line or break out.
+断岳	Mountain Splitter
+向前方 5 码劈出重刀，造成 350% 伤害。生命低于 35% 的目标额外受到 150% 伤害。	A heavy cut 5 m forward for 350% damage. Targets below 35% health take 150% more.
+等目标残血再出手。	Wait until the target is weak.
+收刀蓄势 0.9 秒。其间挡下一次攻击并立刻反斩，造成 300% 伤害，冷却缩短 4 秒。没等到攻击也会斩出 140%。	Sheathe the blade for 0.9 seconds. Stop one attack and cut back at once for 300%, with 4 seconds off the cooldown. Without an attack, still cut for 140%.
+看准抬手再按，挡得住首领的普通攻击。	Press it as they strike. It even stops a boss's normal attack.
+赤锋追击	Red Pursuit
+掠火进场，回风斩减速，穿插普攻，断岳收尾。	Skimming Fire in, Whirlwind to slow, basic attacks between, Mountain Splitter to finish.
+背水反击	Back to the Water
+用回壳换突进，顶住爆发后靠普攻回血。	Shell instead of the dash. Survive the burst, then heal with basic attacks.
+3 刀	3 cuts
+萌萌	Mengmeng
+苗疆蛊灵师	Miao Spirit Caller
+月蝶相随	Moon Moth Companion
+月蝶跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蝶阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after falling.
+先挂蝶印，月蝶会帮你持续追击。	Mark them first, and the moth keeps after them.
+蝶蛊点名，惑心铃挑起内斗，蝶护保命。	Mark with Moth Charm, turn them on each other with the Bell, and stay alive with Moth Guard.
+惑心铃打断小怪，蝶护救助队友，与龙哥同队激活父女同心。	Interrupt with the Bell and save companions with Moth Guard. With Longge you share Father and Daughter.
+爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
+蝶蛊	Moth Charm
+对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蝶对其造成双倍伤害。	110% damage within 2 m of a spot and a moth mark. Your moth deals double damage to marked targets for 5 seconds.
+给月蝶锁定的目标挂印。	Marks the target for your moth.
+惑心铃	Bewitching Bell
+迷惑指定地点 3 码内的普通怪物 2.5 秒，使其停手并向附近同类反击一次。精英和首领改为削韧 20 点。	Charm monsters within 3 m of a spot for 2.5 seconds. They stop and strike a neighbor once. Elites and bosses take 20 poise damage.
+打断怪物施法，单个敌人也会停手。	Interrupts casts, and stops a single enemy too.
+蝶护	Moth Guard
+为自己和选中的一名队友各恢复 90% 法强的生命，并获得 80% 法强的护盾，持续 4 秒。	You and a chosen companion are healed for 90% Spell Power and shielded for 80% for 4 seconds.
+护住前排，自己也能脱险。	Protects the front line and gets you out of trouble.
+月下蝶潮	Moonlit Swarm
+召来蝶群，立即及之后每秒对指定地点 4 码内造成 90% 伤害，共 5 次。	A swarm deals 90% within 4 m of a spot at once and every second after, 5 times.
+等前排聚怪后再展开蝶阵。	Wait until the front line has gathered them.
+引路蝶	Guiding Moths
+放出蝶群缠住一名敌人 6 秒，每秒造成 50% 伤害，并为附近生命最低的队友回复 30%。	Moths cling to an enemy for 6 seconds, deal 50% every second, and heal the weakest companion nearby for 30%.
+蝶群会给目标带上蝶印，月蝶一起追咬。	They also leave the moth mark, so your moon moth joins in.
+月蝶引蛊	Moonlit Lure
+蝶蛊标记，惑心铃留人，再放月下蝶潮。	Mark with the Charm, hold with the Bell, then call the Swarm.
+星灯济世	Healing Lantern
+以星灯替换蝶护，预判队友的位置做群体治疗。	Star lantern instead of Moth Guard. Heal where your companions will be.
+常驻	Always on
+2 秒内减伤 40%，结束反震 100%。	Take 40% less damage for 2 seconds, then strike back for 100%.
+脆皮补防御	Protection for fragile classes
+开启减伤后反击，改为结束时结算一次。	Less damage first, one counter at the end.
+风铃步	Windchime Step
+冲刺 4 米，在起点留铃，1 秒后对附近敌人造成 90% 伤害。	Dash 4 m and leave a bell. After 1 second it deals 90% damage around it.
+近战补位移	Mobility for melee
+短位移，将沿途伤害改为起点留铃。	A short dash that leaves a bell behind.
+引路星灯	Guiding Star Lantern
+放一盏灯照亮半径 3 米，4 秒后爆开治疗友方 120%，伤害敌人 100%。	A lantern lights 3 m around it. After 4 seconds it heals allies for 120% and deals 100% to enemies.
+单刷补恢复	Healing when alone
+一招兼顾伤害和治疗，改为放灯定时生效。	Healing and damage in one lantern.
+裂晶尖啸	Shardscream
+锥形音浪造成 100% 伤害，打断并削韧 25。	A cone of sound for 100% damage. Interrupts and deals 25 poise damage.
+小队补打断	An interrupt for the party
+锥形打断，额外提供可计量的削韧。	Interrupts in a cone and wears down poise.
+棘角跃	Thornleap
+跳向 5 米内地点，落地造成 125% 伤害并获得自身 8% 生命护盾 2 秒。	Jump up to 5 m for 125% damage and a shield worth 8% of your health for 2 seconds.
+越过荆棘	Over the thorns
+跳到目标点，落地提供自保盾。	Jump to a spot and land with a shield.
+镜像替身	Mirror Double
+留下原地镜像，3 秒内复制下一个普通伤害技能的 45% 伤害，镜像不递归。	Leave a mirror image that copies your next basic damage skill within 3 seconds for 45% damage. Images do not copy each other.
+定点爆发	Burst on the spot
+残影也会施法，限制为一次普通技能。	The image casts too, once.
+折返潮	Returning Tide
+推出一道直线潮水，去回各造成 105% 伤害。0.8 秒后默认沿原路返回。	A straight tide deals 105% going out and 105% coming back after 0.8 seconds.
+走位双命中	Hit twice by moving well
+去程和回程分开命中，戒指解锁转向。	Hits on the way out and on the way back.
+锁定 4 米圆区，1.5 秒后造成 380% 伤害。破韧期间额外 90%。	Lock a 4 m circle. After 1.5 seconds it takes 380% damage, plus 90% if Broken.
+破韧爆发	Burst after a Break
+延迟落点，奖励在破韧期释放。	A delayed strike that rewards a Break.
+公共主城	City
+1 级	Lv 1
+1–12 人	1–12 players
+钟楼多响了一声，海水向天上流。龙哥当众拍板，要在天亮前把浮到半空的城拉回来。第一个麻烦是，天早就该亮了。	The bell struck once too often and the sea flowed up into the sky. Longge decided on the spot to bring the floating city back before dawn. The first problem: it should have been dawn long ago.
+泉眼落地	Fountain Landing
+训练场	Training Grounds
+工坊	Workshop
+组队码头	Party Dock
+强化装备栏、拆解和定向改词条。先显示花费与更换前后差值。	Upgrade slots, salvage and reforge. Costs and differences are shown first.
+木桩提供小怪群、单体和打断三种练习，可试用未学招式，离开即还。	Dummies for groups, single targets and interrupts. Try skills you have not learned. Everything is restored when you leave.
+更换招式，保存单人和组队两套配置，查看职业研修。	Change skills, save a solo and a party setup, and see your extra skills.
+选副本、组队或输入邀请码。全员可看难度、心愿和个人奖励。	Choose a dungeon, gather a party or enter an invite code. Everyone sees the difficulty and rewards.
+旅册和庆典烟花。个人仓库与溢出装备在这里领取。	Travel log and fireworks. Your storage and overflow gear are here.
+回城试招，按职业与等级研修新招式。	Come back to try skills and learn new ones for your class and level.
+同队优先留在同一分线。七位朋友可以在泉边合影、试外观。	Party members stay together. Seven friends can take a picture by the fountain.
+无敌对怪物，训练假人不参与结算。	No monsters here. Training dummies give no rewards.
+公共野外	Open field
+暮色停了三天，第十三声钟鸣又从原野深处传来。南边林道是新手路，往北是雪营与逆风牧野，河东的红岩矿谷通向东南峡谷，峡谷尽头的钟楼高台由钟楼守望者把守。	Dusk has hung here for three days, and the thirteenth chime rings again from deep in the fields. New travelers take the wooded road in the south. North lie the snow camp and the windy pastures. The red rock mines east of the river lead to the southeast gorge, where the Belltower Watcher guards the platform at its end.
+林道	Wooded Road
+雪营	Snow Camp
+铃亭牧野	Chime Pastures
+红岩矿谷	Red Rock Mines
+东南峡谷	Southeast Gorge
+钟楼高台	Belltower Platform
+南林道与营火	South Road and Campfire
+1–4 级。苔团、铃蜂，守夜人营火可休整。	Lv 1–4. Mosslings and bellbees. Rest at the night watch's fire.
+雪营与伐木场	Snow Camp and Lumber Yard
+5–9 级。伐木场工头坐镇北边。	Lv 5–9. The Lumber Foreman rules the north.
+三座铃亭	Three Chime Pavilions
+5–9 级。连续守护三轮，每轮 25 秒，击败铁背蟹和鸣风鹿。	Lv 5–9. Defend three rounds of 25 seconds and defeat the Ironback Crab and the Windsong Deer.
+红岩矿谷与高台	Red Rock Mines and Platform
+10–14 级。断钟守卫、矿坑怪群，斗场里是野外首领沙骨巨兽。	Lv 10–14. Broken Bell Guards and mine monsters. The Sandbone Behemoth, a world boss, waits in the pit.
+东南峡谷与钟楼高台	Southeast Gorge and Belltower Platform
+15–20 级。尖石峡谷的硬怪，高台上是 20 级野外首领钟楼守望者。	Lv 15–20. Tough monsters among the spires, and the level 20 world boss, the Belltower Watcher, on the platform.
+满级回访主要补风铃步、试聚怪路线，完整守铃事件另给 35 金和 1 星尘。	At the highest level, come back to learn Windchime Step and try new routes. The full chime event gives 35 gold and 1 Stardust.
+铃亭参与者共享修复进度。造成伤害、有效治疗、承伤或修铃均计贡献。	Everyone at the pavilion shares its repair. Damage, healing, tanking and repairing all count.
+苔团、铃蜂、铁背蟹、鸣风鹿、伐木场工头、断钟守卫、沙骨巨兽、钟楼守望者	Mossling, Bellbee, Ironback Crab, Windsong Deer, Lumber Foreman, Broken Bell Guard, Sandbone Behemoth, Belltower Watcher
+11 级起	From Lv 11
+浮桥的断面还在播放昨天的倒影。把星灯送上观星台，就能看见背着一座钟楼游过云海的巨鲸。	The broken bridge still shows yesterday's reflection. Bring the star lanterns to the observatory and you will see a giant whale cross the sea of clouds with a bell tower on its back.
+观星台	Observatory
+裂晶岔路	Shardcrystal Fork
+断桥	Broken Bridge
+护送三盏星灯，接触光圈交接。落后会停灯，限时失败只退回最近的灯座。	Escort three star lanterns from circle to circle. They stop when you fall behind, and a failure only returns them to the last stand.
+镜仆投射扇面，星蛾治疗同伴。优先打断碎晶翼兽。	Mirror Servants attack in cones and star moths heal. Interrupt the Shardwing Beast first.
+断桥镜门	Mirror Gate at the Broken Bridge
+15 级可独入倒影书库。海崖第二组委托引导修桥和封两道星隙。	The Mirror Archive opens at level 15. The second set of quests on the cliffs repairs the bridge and seals two rifts.
+交付三盏星灯召来负钟巨鲸。分散躲落星，轮流点亮外侧鸣钟，击碎护壳。	Three star lanterns call the Bellbearer Whale. Spread out under the falling stars, light the outer bells in turn and break the shell.
+负钟巨鲸用最近 20 秒内有贡献的人数调整下一阶段的护壳。每个账号 15 分钟结算一次。	The next shell of the whale depends on how many took part in the last 20 seconds. One reward per account every 15 minutes.
+巨鲸允许 1–12 人，不组队也能一起打。触发靠玩家行动，随到随开。	1–12 players, with or without a party. Players start it whenever they like.
+星蛾、镜仆、碎晶翼兽、灯鳐、负钟巨鲸	Star Moth, Mirror Servant, Shardwing Beast, Lantern Ray, Bellbearer Whale
+21 级起	From Lv 21
+清晨回来的那天，海崖下的云海退了潮，露出一串浮岛。滩上全是脚印，每一行都只有走进去的。岛的尽头立着第八座钟楼，海图上从来没有它。	On the day the morning returned, the sea of clouds below the cliffs receded and left a string of floating isles. The beach is covered with footprints that all lead inland. At the end of the isles stands an eighth bell tower that no chart ever showed.
+沉星滩	Starfall Beach
+鲸骨湾	Whalebone Bay
+星矿坑	Star Mine
+倒悬瀑	Upside-Down Falls
+21–22 级。守夜人的新营地，滩上埋着坠下来的星。	Lv 21–22. The night watch's new camp, on a beach full of fallen stars.
+22–23 级。从巨鲸的肋骨下面走过去。	Lv 22–23. Walk below the ribs of the giant whale.
+24–25 级。紫色星晶越往下越亮，矿工还在上工。	Lv 24–25. The purple crystals glow brighter further down, and the miners are still at work.
+失钟镇外	Outside Lostbell Town
+26 级。镇子停在潮水来的前一刻。	Lv 26. The town stopped in the moment before the tide came in.
+观星台与名字石	Observatory and Name Stones
+27–28 级。八块石头，有一块被人凿平了。	Lv 27–28. Eight stones, one of them chiseled flat.
+29–30 级。钟还在走，只是没人听见。	Lv 29–30. The bell still moves, but no one hears it.
+四位野外首领轮流出现，七处隐藏点藏着守钟人的信。	Four world bosses take turns, and seven hidden places keep letters from the keepers.
+参与战斗的人都有经验，同队每人加成 10%。	Everyone who fights gains XP, plus 10% for each party member.
+潮壳蟹、陨火虫、晶脊狼、星矿工、云鳐、溺钟人、昨日之影、铜晷守卫	Tideshell Crab, Meteor Beetle, Crystalspine Wolf, Star Miner, Cloud Ray, Drowned Bellman, Yesterday's Shadow, Bronze Sundial Guard
+8 级首访	First visit at Lv 8
+入门	Beginner
+把冲锋变成自己的破甲手段	Turn its charge into your way to break armor
+根道	Root Path
+琥珀柱	Amber Pillars
+清根道	Clear the Root Path
+两群苔团守着根须，铃蜂从背后施放直线技能。打断或侧移都能通过。	Two groups of Mosslings guard the roots while bellbees shoot in lines from behind. Interrupt them or step aside.
+留住树柱	Save the Pillars
+精英铁背蟹先缩壳再冲锋。把它引到树根上开门，拾取一枚仅当局使用的树脂。	The elite Ironback Crab hides in its shell, then charges. Lead it into the roots to open the way, and take the resin for this run.
+看准再闪	Look, Then Dodge
+鹿王锁定 1.5 秒，红线变实后横向闪避。引它撞金色树柱，立刻破韧 5 秒。	The Stag locks on for 1.5 seconds. Dodge sideways when the red line turns solid. If it hits a golden pillar, it is Broken for 5 seconds.
+半血二连	Two in a Row
+生命低于 50% 时追加折返冲锋。第二次撞柱也算成功，三根柱用完后每 20 秒再长一根。	Below 50% health it charges back again. The second time into a pillar counts too. When all three are used up, one grows back every 20 seconds.
+八级首次结算蓝装一件。20 级回访启用潮钟池和二连冲锋。	The first clear at level 8 gives a Rare item. At level 20 the Tidebell loot and the double charge open.
+被荆棘刺穿的钟片里，传出第一段求救声。	From the bell shard pierced by thorns comes the first cry for help.
+15 级首访	First visit at Lv 15
+记住真身位置，决定何时交打断	Remember where the true body is, and choose when to interrupt
+阶梯	Stairs
+三面镜	Three Mirrors
+中庭	Atrium
+找出真页	Find the True Page
+镜仆和星蛾守着两本书，打断星蛾治疗，拾取仅当局有效的显影墨水。	Mirror Servants and star moths guard two books. Interrupt the healing and pick up the revealing ink for this run.
+辨认倒影	Tell the Reflections Apart
+三面立镜发蓝光，走近就能照。假镜熄灭并跳出一只镜仆，真镜发金光，翻开即可通过。墨水可直接照亮真镜。	The three mirrors glow blue. Walk up to look into them. A false one goes dark and releases a Mirror Servant, the true one shines gold and opens the way. Ink lights the true mirror directly.
+看准真身	Find the True Body
+馆长复制玩家上一次普通伤害技能。真身脚下有墨环，识破复制后可打断 2 秒读条。	The Curator copies the last basic damage skill a player used. The true body has a ring of ink at its feet. See through the copy and you can interrupt the 2-second cast.
+封住镜面	Close the Mirrors
+40% 血后两面镜子同时蓄光。先关近侧镜，再利用它投下的阴影避开远侧光束。	Below 40% health both mirrors charge up. Shut the nearer one and stand in its shadow to avoid the beam of the other.
+十五级首通送一件紫装。20 级回访启用暮星池和双镜。	The first clear at level 15 gives an Epic item. At level 20 the Duskstar loot and the twin mirrors open.
+馆长藏起了一天的记录，最后一页画着一轮黑日。	The Curator hid the records of one day. On the last page is a black sun.
+逆潮钟庭	Countertide Belfry
+20 级	Lv 20
+3–5 人	3–5 players
+协作	Teamwork
+把点名潮线引向不同的钟	Lead the marked tide lines to different bells
+共鸣心铃	Resonant Heartbell
+护钟	Defend
+唤醒巨像	Wake the Colossus
+断桥校音	Tune the Broken Bridge
+灯鳐和铃蜂夹击进场者，清掉两个发声源。任意玩家可点亮地面钟座并获得一层隔音。	Lantern Rays and bellbees attack from both sides. Clear the two sources of noise. Anyone can light the floor bells for a layer of muffling.
+护住钟座	Defend the Bell
+一人按 F 校钟，其余清理偷钟的镜仆。连续两次校准即可启动巨像。	One player presses F to tune while the others clear the servants stealing the bell. Two tunings in a row start the Colossus.
+分开引潮	Split the Tide
+2–3 人亮 1 口钟，4–5 人亮 2 口。被点名者先对准钟，锁线后侧移。	2–3 players light 1 bell, 4–5 light 2. If marked, line up with the bell first and step aside once it locks.
+潮线折返	The Tide Comes Back
+半血后潮线原路返回。全中令巨像停摆 5 秒。每漏一钟多一只灯鳐，停摆少 1 秒。	Below half health the lines return the way they came. If all hit, the Colossus stops for 5 seconds. Each missed bell adds a Lantern Ray and takes away 1 second.
+基础传说率 55%。额外独立判定共鸣心铃，8% 自然掉落，第 12 胜必得。	55% base chance of a Legendary. The Resonant Heartbell rolls separately at 8%, and is certain on the 12th win.
+钟声是守钟人发出的警告。它一直在提醒大家抬头看天。	The bell is a warning from the keeper. It has been telling everyone to look up at the sky.
+高难	Hard
+轮换分摊龙息，选择保留哪块安全地形	Take turns sharing the dragonfire, and choose which safe ground to keep
+暮光龙瞳	Twilight Dragon Eye
+裂隙	Rift
+三座日坛	Three Altars
+蚀日	Eclipse
+夺回光种	Take Back the Light Seeds
+击败碎晶翼兽与两组龙侍，任意一人拾起光种。走到日坛可交付，掉线时光种回到地面。	Defeat the Shardwing Beasts and two groups of attendants. Anyone can pick up a Light Seed and bring it to the altar. If they disconnect, it falls to the ground.
+留下退路	Keep a Way Out
+两座日坛冒火，玩家决定先护哪一座。2–3 人可顺序点亮，4 人以上需在 5 秒内分别完成。	Two altars burn, and you decide which to save first. 2–3 players may light them one after the other. With 4 or more, both must be lit within 5 seconds.
+轮流接息	Take Turns
+两人入圈分摊。4 人以上上轮两人都带脆弱。2–3 人仅主目标要轮换，搭档可继续分摊。	Two players share in the circle. With 4 or more, both who shared last carry Frailty. With 2–3, only the main target changes.
+低于 35% 生命时古龙吞光。站到亮坛背面躲冲击，再用打断或场地机关破韧，争取最后一轮输出。	Below 35% health the dragon devours the light. Hide behind a lit altar, then break it with interrupts or the devices for a last round of damage.
+基础传说率 55%。独立掉暮光龙瞳，10% 自然掉落，第 12 胜必得。	55% base chance of a Legendary. The Twilight Dragon Eye drops separately at 10%, and is certain on the 12th win.
+巨龙吐出被吞掉的清晨。港口迎来曙光，钟面却多出一个空刻度。	The dragon gives back the morning it swallowed. Dawn reaches the harbor, but the dial now has one empty mark more.
+26 级首访	First visit at Lv 26
+别走回头路，记住最后亮着的灯	Do not turn back, and remember the last lamp still lit
+长街	Long Street
+敲三户门	Three Doors
+铁匠铺、布店、潮生家，一户一户敲过去。第十三下钟响后，回潮生家再敲一次。	The smithy, the draper, Chaosheng's home: knock at each. After the thirteenth stroke, knock at Chaosheng's home again.
+别走回头路	Do Not Turn Back
+昨日之影会把你刚走过的路再走一遍，紫色脚印依次炸开。往没去过的地方走。	Yesterday's Shadow walks your path again, and the purple footprints burst one by one. Go where you have not been.
+听锣声	Listen to the Gong
+锣声一圈圈往外响，等它过去，站进刚响过的地方。半血后还会再响回来。第一声可以打断。	The sound of the gong spreads out in rings. Let it pass, then stand where it just rang. Below half health it returns. The first stroke can be interrupted.
+最后一盏灯	The Last Lamp
+35% 血后五盏灯一盏盏灭，跑到最后亮着的那盏下面。躲过去，他会停手几秒。	Below 35% health the five lamps go out one by one. Run under the last one still lit. If you make it, he stops for a few seconds.
+也可以组队进，人越多首领血越厚。	You can also come as a party. More players mean a tougher boss.
+镇上的人说，天黑了就该睡觉。	The townsfolk say: when it gets dark, you should sleep.
+30 级	Lv 30
+3–7 人	3–7 players
+跟着针走，数着钟站，别丢下任何一个人	Follow the hand, count the strokes, and leave no one behind
+让开钟摆	Out of the Pendulum's Way
+钟摆每隔一阵扫过大厅，地上会先亮一条长线。让开它，也可以把怪引到线上，让钟摆去砸。	The pendulum sweeps the hall now and then, and a long line shows where. Step off it, or lure monsters onto it.
+两根操纵杆	Two Levers
+先清掉两边的守卫，再在 20 秒内拉下东西两根操纵杆。分头去拉最省事。	Clear the guards on both sides, then pull the east and west levers within 20 seconds. It is easiest to split up.
+三块石头各唱一句，凑成一首歌，门就醒了。大柒、茉莉、璇儿在队里时，对应的那块一碰就响。	Three stones each sing a line. When they make one song, the door wakes. With Daqi, Moli or Xuan'er in the party, their stone sings at a touch.
+走针与数钟	Hand and Strokes
+长针绕钟面转，靠近中心跟着走，或者翻滚穿过。数钟时盯住发光的空刻度，第十三下之前全队站进去。	The long hand turns around the dial. Walk with it near the center, or roll through. While it counts, watch the glowing empty mark and get everyone inside before the thirteenth.
+至少 3 人开本。掉胸甲和武器，八套套装都有机会。	At least 3 players. Drops chests and weapons, with a chance at all eight sets.
+一天该敲十二下。这里敲的是第十三下。	A day should have twelve strokes. Here, it strikes the thirteenth.
+试敲港钟，闪避木桩冲击，试完第一套连招	Ring the harbor bell, dodge the dummy's charge and try your first combo
+七人都可用，领基础六件	For all seven heroes. Gives six basic items
+修复三座风铃，击败铁背蟹和鸣风鹿	Repair three chimes and defeat the Ironback Crab and the Windsong Deer
+8 级开兽穴，解锁首招职业研修	Opens the Den at level 8 and your first extra skill
+引鹿破柱，击败棘冠兽	Lead the Stag into a pillar and defeat it
+蓝装自选，开启海崖	Choose a Rare item. Opens the cliffs
+护送星灯去观星台，封闭两处裂隙	Escort the star lanterns to the observatory and seal two rifts
+15 级开书库，解锁第二招职业研修	Opens the Archive at level 15 and your second extra skill
+辨认倒影，击败馆长	Find the true reflection and defeat the Curator
+拿到第一件紫装	Your first Epic item
+修桥与驱散星雾，完成海崖第二组委托	Repair the bridge, clear the star mist and finish the second set of cliff quests
+回访野外，寻找装备	Go back to the fields for gear
+回云冠港演武场，交付最后一块钟片	Return to the Training Grounds in Cloudcrown Harbor and deliver the last bell shard
+开放满级掉落、两座团队本和双预设	Opens the highest loot, two raids and loadouts
+
+# src/maps/field.json
+旧驿道	Old Post Road
+守夜人营地	Night Watch Camp
+西南林地	Southwest Woods
+古石桥	Old Stone Bridge
+钟铃礼拜堂	Chapel of Bells
+月下石柱	Moonlit Pillars
+古树坡	Old Tree Slope
+溪谷瀑布	Valley Falls
+冰封湖	Frozen Lake
+伐木场	Lumber Camp
+原木坡	Log Slope
+林间木屋	Forest Cabin
+北坡松林	North Slope Pines
+风车农庄	Windmill Farm
+断钟遗址	Broken Bell Ruins
+东岸神龛	East Bank Shrine
+废弃矿场	Abandoned Mine
+熔渣坡	Slag Slope
+尖石林	Needle Rocks
+守夜人营火	Night Watch Campfire
+树根上的刻痕	Marks on the Roots
+每一道刻痕都是一次日出。数到一百二十七道时，它们突然停了。泥土里有只小钟，铁舌向上。	Each mark is a sunrise. At one hundred and twenty-seven they suddenly stop. A small bell lies in the earth, its iron tongue facing up.
+“听见自己喊救命，千万不要回头。”	“If you hear yourself calling for help, never look back.”
+西铃	West Bell
+溪谷	Valley
+北铃	North Bell
+风车	Windmill
+东铃	East Bell
+断钟	Broken Bell
+风车工的账册	The Miller's Ledger
+失踪者的名字旁都画了一只鹿头。军团最后一次开拔，没有带剑，只带了三根琥珀树柱。	A stag's head is drawn beside the name of each missing person. On its last march the legion took no swords, only three amber pillars.
+冰湖边的铁盒	The Iron Box by the Lake
+铁盒冻在冰沿上，盒盖内侧刻着一行小字：“湖底有钟声，别去数。”	The box is frozen to the edge of the ice. Inside the lid is a line of small writing: “There are bells under the lake. Do not count them.”
+瀑布下的石缝	The Crack Under the Falls
+石缝里塞着一卷油布，裹着几枚铜钱和半张地图。地图上的溪谷没有桥。	A roll of oilcloth holds a few coins and half a map. On the map, the valley has no bridge.
+林中石圈	The Stone Circle
+七块立石围成一圈，中间埋着旅人的口粮袋。袋口缝着守夜人的徽记。	Seven standing stones form a circle. A traveler's food bag is buried in the middle, sewn with the mark of the Night Watch.
+风车北边的田埂	The Bank North of the Windmill
+田埂下压着一只陶罐，罐里是磨坊主藏起来的工钱，还有一封没寄出的信。	A clay jar lies under the bank. It holds the miller's hidden wages and a letter that was never sent.
+矿道深处的木箱	The Crate Deep in the Mine
+木箱上写着“第七班	The crate is marked “Seventh Shift
+勿动”。箱里的矿灯还温着，像有人刚刚离开。	Do Not Touch”. The lamp inside is still warm, as if someone has only just left.
+峡谷尽头的枯树	The Dead Tree at the Canyon's End
+枯树的树洞里挂着一串小铃，风一吹就响。铃下压着一袋晒干的红崖砂。	Small bells hang in the hollow of the dead tree and ring in the wind. Under them is a bag of dried red sand from the cliffs.
+钟楼后的崖边	The Cliff Behind the Belfry
+崖边的石缝里卡着一截钟索，索头系着守望者的铜牌：“第十三响之后，换我守。”	A length of bell rope is stuck in the rock, tied to a watcher's brass tag: “After the thirteenth stroke, it is my watch.”
+伐木场工头	Lumber Camp Foreman
+断钟守卫	Broken Bell Guard
+沙骨巨兽	Sandbone Behemoth
+钟楼守望者	Belfry Watcher
+
+# src/maps/isles.json
+守夜人新营	New Night Watch Camp
+陨星洼	Meteor Hollow
+旧渡口	Old Ferry
+白石道	White Stone Road
+半沉街	Half-Sunken Street
+失钟镇门	Lostbell Town Gate
+望星阶	Stargazer Steps
+观星台废墟	Observatory Ruins
+名字石	Name Stone
+三岔石路	Stone Crossroads
+倒悬桥	Hanging Bridge
+矿坡	Mine Slope
+矿车道	Minecart Track
+悬木栈道	Hanging Boardwalk
+飞虹石桥	Rainbow Bridge
+沉星营火	Sunken Star Campfire
+滩上的脚印	Footprints on the Beach
+沙滩上全是脚印，大大小小，每一行都朝着雾里走。没有一行是走回来的。	The beach is covered in footprints, large and small. Every line walks into the fog. None walks back.
+最后面那行很浅，像是一个人边走边倒退，想把前面的都擦掉。	The last line is faint, as if someone walked backwards, trying to wipe out the ones before.
+肋骨上的刻字	Words on the Ribs
+渔民在鲸骨上刻了一句话：“它背着钟楼，是怕钟落了地。”	A fisherman cut these words into the whale bone: “It carries the belfry so that the bell will not fall.”
+再往下还有一行，刻得很新：“现在落地了。”	Below it is another line, freshly cut: “Now it has fallen.”
+失钟镇的告示	Notice in Lostbell Town
+“今夜子时有潮，请各家留在屋里，等第十三下钟响。”	“The tide comes at midnight. Stay indoors and wait for the thirteenth stroke.”
+告示下面盖着守钟人的印。八枚印，最后一枚被人抠掉了。	The bell keepers have put their seals below. There are eight, and the last has been scratched away.
+观星台的信	The Observatory Letter
+“名字是我们一起凿掉的。七个人，七把凿子，谁也没有先停。	“We cut the name away together. Seven people, seven chisels. No one stopped first.
+如果有人看见这封信，请替我们去敲一次门。”	If anyone finds this letter, please knock on the door once for us.”
+凿平的石头	The Smoothed Stone
+八块石头围成一圈，七块刻着名字。这一块被凿平了，凿痕的长短，刚好是两个字。	Eight stones form a circle and seven carry names. This one has been cut smooth. The marks are just long enough for one short name.
+把手放上去，石头是温的。	Put your hand on it. The stone is warm.
+陨星背后的浅坑	The Pit Behind the Meteor
+坑底埋着一只铁壶，壶身被星火烤成了紫色。摇一摇，里面全是小铜钱。	An iron kettle is buried here, burned purple by star fire. Shake it, and it is full of small coins.
+翻沉的渔船	The Overturned Boat
+船舱里压着一本渔账，最后一页写着：“今天网到一口钟，放回去了。”	A fishing log lies in the cabin. The last page says: “Caught a bell today. Put it back.”
+退潮后的石缝	The Crack at Low Tide
+石缝里卡着一枚守夜人的铜扣，扣子背面刻着半个名字。	A brass button of the Night Watch is stuck in the rock. Half a name is cut on its back.
+矿坑角落的工具箱	The Toolbox in the Mine
+箱子里没有工具，只有一口拇指大的小钟，钟身刻着挖到它的人的名字。	There are no tools inside, only a bell the size of a thumb, cut with the name of whoever dug it up.
+路边的石墩	The Roadside Stone
+石墩下压着一把钥匙和一张字条：“钥匙给你。门我已经找不到了。”	Under the stone are a key and a note: “The key is yours. I can no longer find the door.”
+星轨脚下	Under the Star Rings
+铜环脚下散落着星图的碎片，拼起来正好少了一颗星。	Pieces of a star map lie under the brass rings. Put together, exactly one star is missing.
+钟楼背阴处	The Shady Side of the Belfry
+墙根下放着七双磨破的手套，第八双还是新的。	Seven worn-out pairs of gloves lie by the wall. The eighth pair is still new.
+搁浅的潮主	Stranded Tide Lord
+星矿监工	Star Mine Overseer
+第八座钟楼的门人	Gatekeeper of the Eighth Belfry
+
+# index.html
+动作角色扮演游戏，方向键选择，回车确认。J 打开手册，Esc 返回。	Action role-playing game. Arrow keys to choose, Enter to confirm. J opens the handbook, Esc goes back.
+启动进度	Loading progress
+请旋转设备，横屏游玩	Please turn your device sideways
+正在点亮港灯	Lighting the harbor lamps
+此游戏需要 JavaScript。	This game needs JavaScript.
+
+# 只在运行时拼出来的话
+白	Common
+绿	Uncommon
+蓝	Rare
+紫	Epic
+橙	Legendary
+{}与{}	{} and {}

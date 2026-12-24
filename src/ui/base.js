@@ -1,4 +1,5 @@
 import {clamp,link,code,lerp,seedRng} from '../core.js'
+import {span} from '../tongue.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
 export const ivory='#f4e8d0',antique='#dcc197',gold='#ecce92',dim='#ada495',dust='#8f8575',faint='#6e5a40',jade='#92cbbd',danger='#f18c71',pale='#c8c1b2'
 export const serif=textFace,ui=uiFace,latin='Cinzel,Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
@@ -263,7 +264,7 @@ export class Base {
  tipDraw(){
   if(!this.tip)return
   const {title,line:subtitle,detail,icon,note}=this.tip,g=this.g
-  const w=detail?334:Math.min(358,Math.max(108,title.length*17+39))
+  const w=detail?334:Math.min(358,Math.max(108,span(title)*17+39))
   let a=detail?this.lines(detail,w-38,15.2):[]
   const h=(icon?83:51)+a.length*23+(note?37:0)+(subtitle&&!icon?21:0)
   let x=clamp(this.mouse.x+21,12,this.W-w-14),y=this.mouse.y-h-15
@@ -295,7 +296,7 @@ export class Base {
    let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
    if(this.app.pad&&this.panel&&n.t<this.panelAt)continue
    if(inventory&&this.app.pad)size=20
-   const len=Math.min(compact?470:inventory?400:520,76+n.text.length*size)
+   const len=Math.min(compact?470:inventory?400:520,76+span(n.text)*size)
    const x=inventory?this.bounds.x+(compact?954:380):w/2
    const y=inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-i*37:h-(this.panel?68:162)-i*37-6*px(t)
    g.save();g.globalAlpha=alpha

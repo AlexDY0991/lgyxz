@@ -3,6 +3,7 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {span,own} from './tongue.js'
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
@@ -616,7 +617,7 @@ export class Details {
   this.nearName=''
   const kept=[],room=(label,x,y,n)=>{
    if(!this.mobile)return true
-   const w=Array.from(label).length*n*.55+4,q=[x-w,y-n*.7,2*w,n*1.4]
+   const w=span(label)*n*.55+4,q=[x-w,y-n*.7,2*w,n*1.4]
    if([...this.shut||[],...kept].some(k=>q[0]<k[0]+k[2]&&q[0]+q[2]>k[0]&&q[1]<k[1]+k[3]&&q[1]+q[3]>k[1]))return false
    kept.push(q);return true
   }
@@ -654,7 +655,7 @@ export class Details {
     // Phones write the name over the action button instead.
     if(near&&this.mobile)this.nearName=tx
     else if(near&&(!b.marked||!b.owner)){
-     const len=tx.length*size+29
+     const len=span(tx)*size+29
      const px=clamp(x,60,W-60),py=clamp(pos-12,36,H-97)
      g.save();g.font='500 '+size+'px '+uiFace
      const grad=g.createLinearGradient(px-len,0,px+len,0)
@@ -689,11 +690,11 @@ export class Details {
      g.save();g.globalAlpha=clamp(left/500,0,1)
      g.font='500 '+(size+1)+'px '+uiFace
      if(bub.font!==g.font){
-      bub.font=g.font;bub.label=bub.text
+      bub.font=g.font;bub.label=own(bub.text)
       if(g.measureText(bub.label).width>260){
        const chars=Array.from(bub.text)
-       while(chars.length&&g.measureText(chars.join('')+'…').width>260)chars.pop()
-       bub.label=chars.join('')+'…'
+       while(chars.length&&g.measureText(own(chars.join('')+'…')).width>260)chars.pop()
+       bub.label=own(chars.join('')+'…')
       }
       bub.width=g.measureText(bub.label).width+18
      }
