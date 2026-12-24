@@ -40,6 +40,7 @@ export class Duels{
   case 'ask':{
    const q=w.people.get(id)
    if(!q||q===p||q.bot||q.disconnected)return this.say(p,'找不到这位玩家')
+   const no=w.barred?.(p,q);if(no)return this.say(p,no)
    const mine=this.busy(p,kind);if(mine)return this.say(p,mine)
    if(q.duel)return this.say(p,named(q)+' 正在比试中')
    if(kind==='spar'&&q.scene!==p.scene)return this.say(p,'要和对方都在云冠港')

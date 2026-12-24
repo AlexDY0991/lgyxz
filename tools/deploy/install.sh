@@ -175,6 +175,13 @@ curl -fsSL https://raw.githubusercontent.com/AlexDY0991/lgyxz/$BRANCH/tools/depl
 UPD
 chmod +x /usr/local/bin/longge-update
 
+# 查看和处理玩家举报：longge-reports（用法见 tools/deploy/reports.mjs）。
+cat > /usr/local/bin/longge-reports <<REP
+#!/usr/bin/env bash
+exec runuser -u longge -- "$NODEDIR/bin/node" --no-warnings "$APP/tools/deploy/reports.mjs" "$DATA/campaign.sqlite" "\$@"
+REP
+chmod +x /usr/local/bin/longge-reports
+
 systemctl daemon-reload
 systemctl enable -q longge
 if [ -n "$level_target$up_target" ]; then
@@ -221,4 +228,5 @@ else
 fi
 echo "  查看日志：journalctl -u longge -f"
 echo "  更新游戏：longge-update"
+echo "  处理举报：longge-reports"
 echo "  存档位置：$DATA/campaign.sqlite（每日自动备份到 $DATA/backups）"

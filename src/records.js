@@ -9,6 +9,8 @@ import {dirname} from 'node:path'
 import {successor} from './core.js'
 import {level} from './loot.js'
 import {readProfile,readBank} from './saves.js'
+/** Stands in for the name of someone who closed their account. */
+export const GONE='已注销'
 export const digest=key=>createHash('sha256').update('thirteenth-chime:room:v3:'+key).digest('hex')
 export class Records{
  constructor(file,now=Date.now){
@@ -85,6 +87,32 @@ export class Records{
   try{return row?readProfile(JSON.parse(row.profile)):null}catch{return null}
  }
  drop(owner,slot){this.heroDrop.run(owner,slot)}
+ /** 注销账号: everything kept about one account, in one go. Runs shared with
+  * others stay on the boards without the name; reports made by them stay
+  * without the sender, reports about them go. */
+ erase(owner,account){
+  const {db}=this,run=(sql,...v)=>db.prepare(sql).run(...v)
+  // Overwrite what is freed instead of only forgetting where it was.
+  db.exec('PRAGMA secure_delete=ON');db.exec('BEGIN IMMEDIATE')
+  try{
+   for(const {name} of this.heroes.all(owner))for(const r of this.clearNamed.all(JSON.stringify(name))){
+    const team=JSON.parse(r.team).map(m=>m.name===name?{...m,name:GONE}:m)
+    if(team.every(m=>m.name===GONE))run('DELETE FROM clear WHERE run=?',r.run)
+    else this.clearTeam.run(JSON.stringify(team),r.run)
+   }
+   run('DELETE FROM hero WHERE owner=?',owner);run('DELETE FROM bank WHERE owner=?',owner)
+   run('DELETE FROM receipt WHERE tag>=? AND tag<?',owner+'.',owner+'/')
+   run('DELETE FROM friend WHERE a=? OR b=?',account,account) // private messages go with it
+   run('DELETE FROM presence WHERE name=?',account)
+   run('DELETE FROM block WHERE owner=? OR target=?',owner,owner)
+   run('DELETE FROM verdict WHERE report IN (SELECT id FROM report WHERE target=?)',owner)
+   run('DELETE FROM report WHERE target=?',owner)
+   run("UPDATE report SET owner='',name=? WHERE owner=?",GONE,owner)
+   run('DELETE FROM penalty WHERE owner=?',owner)
+   run('DELETE FROM account WHERE owner=?',owner)
+   db.exec('COMMIT')
+  }catch(e){db.exec('ROLLBACK');throw e}finally{db.exec('PRAGMA secure_delete=OFF')}
+ }
  loadBank(owner){
   const row=this.bankGet.get(owner)
   try{return readBank(row?JSON.parse(row.data):null)}catch{return readBank(null)}

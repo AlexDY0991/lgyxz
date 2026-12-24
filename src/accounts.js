@@ -93,6 +93,7 @@ export class Accounts{
   this.dmTrim=q('DELETE FROM whisper WHERE thread=? AND id <= (SELECT id FROM whisper WHERE thread=? ORDER BY id DESC LIMIT 1 OFFSET 100)')
   this.dmList=q('SELECT id,sender=? mine,body text,sent t FROM whisper WHERE thread=? ORDER BY id DESC LIMIT 100')
   this.dmRead=q('UPDATE whisper SET unread=0 WHERE recipient=? AND sender=? AND id<=? AND unread=1')
+  this.latest=q('SELECT slot,name FROM hero WHERE owner=? ORDER BY updated DESC LIMIT 1')
   this.heroOwner=q('SELECT c.name,c.display FROM hero h JOIN account c ON c.owner=h.owner WHERE h.name=? COLLATE NOCASE')
   this.fIn=q('SELECT f.a name,c.display display,(SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,(SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind FROM friend f JOIN account c ON c.name=f.a WHERE f.b=? AND f.state=0')
   this.fOut=q('SELECT f.b name,c.display display,(SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,(SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=0')
@@ -125,6 +126,7 @@ export class Accounts{
   if(!row)return {state:'none',text:'找不到用户「'+cleanName(target)+'」。'}
   if(to===from)return {state:'none',text:'不能添加自己。'}
   if(this.areFriends(from,to))return {state:'none',text:'你们已经是好友了。'}
+  const no=this.refuse?.(from,to);if(no)return {state:'none',text:no}
   if(this.fCount.get(from).n>=200)return {state:'none',text:'好友数量已达上限。'}
   const t=this.now()
   if(this.fOne.get(to,from)?.state===0){
@@ -147,6 +149,7 @@ export class Accounts{
   if(this.addrs.blocked(addr))return no('尝试次数过多，请十分钟后再试。')
   if(c.op==='register'){
    if(!nameRE.test(name))return no('用户名为 2–16 个汉字、字母、数字或下划线。')
+   const bad=this.unfit?.(name);if(bad)return no(bad)
    if(!passOk(c.pass))return no('密码需要 6–64 个字符。')
    if(typeof c.key!=='string'||!secretRE.test(c.key))return no('缺少有效的进度密钥。')
    if(this.find.get(k))return no('这个用户名已被使用。')
@@ -161,13 +164,15 @@ export class Accounts{
    this.insert.run(k,name,digest(c.key),s.salt,s.iv,s.tag,s.box,t,t)
    return {ok:true,name}
   }
-  if(c.op==='login'||c.op==='password'){
-   if(!name||!passOk(c.pass))return no('用户名或密码不正确。')
+  if(c.op==='login'||c.op==='password'||c.op==='close'){
+   if(!name||!passOk(c.pass))return no(c.op==='close'?'密码不正确。':'用户名或密码不正确。')
    if(this.names.blocked(k))return no('这个账号尝试次数过多，请十分钟后再试。')
    const row=this.find.get(k)
    const key=row?await open(row,c.pass):null
-   if(!key){this.names.fail(k);this.addrs.fail(addr);return no('用户名或密码不正确。')}
+   if(!key){this.names.fail(k);this.addrs.fail(addr);return no(c.op==='close'?'密码不正确。':'用户名或密码不正确。')}
    this.names.clear(k)
+   // 注销账号: the host (server.mjs) takes everything of this account away.
+   if(c.op==='close'){this.erase(row);return {ok:true,name:row.display}}
    if(c.op==='password'){
     if(!passOk(c.next))return no('新密码需要 6–64 个字符。')
     const s=await seal(key,c.next)

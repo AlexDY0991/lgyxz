@@ -115,6 +115,7 @@ export class Game {
    const name=typeof c.name==='string'?c.name.trim().slice(0,16):''
    const q=[...this.people.values()].find(v=>!v.bot&&(v.id===c.id||name&&(v.alias===name||v.data.name===name)))
    if(!q||q===p)return say(p,name?'找不到在线的「'+name+'」':'找不到这位玩家')
+   const no=this.barred?.(p,q);if(no)return say(p,no)
    if(q.party)return say(p,q.alias+' 已经在别的队伍里')
    const party=t||this.makeParty(p)
    if(party.leader!==p.id)return say(p,'只有队长可以邀请')
@@ -141,6 +142,7 @@ export class Game {
   case 'apply':{
    const q=this.people.get(c.id),party=q&&this.partyOf(q),lead=party?this.people.get(party.leader):q
    if(!q||q===p||q.bot||!lead||lead.disconnected)return say(p,'找不到这位玩家')
+   const no=this.barred?.(p,lead);if(no)return say(p,no)
    if(t)return say(p,'请先离开现在的队伍')
    if(party?.members.length>=PARTY_MAX)return say(p,'对方队伍已满')
    lead.applies=(lead.applies||[]).filter(v=>v.id!==p.id&&now-v.at<60)
@@ -307,6 +309,7 @@ export class Game {
    if(p.trade)return g.note(p,'交易时不能改名')
    const name=cleanHeroName(c.name)
    if(name.toLowerCase()!==String(p.data.name).toLowerCase()&&this.names.taken?.(name))return g.note(p,'「'+name+'」已经被使用了')
+   const bad=this.names.unfit?.(name);if(bad)return g.note(p,bad)
   }
   if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
   if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankSell','bankLock','bankSort'].includes(c.op)){
@@ -348,6 +351,7 @@ export class Game {
   case 'ask':{
    const q=this.people.get(id)
    if(!q||q===p||q.bot||q.disconnected)return say(p,'找不到这位玩家')
+   const no=this.barred?.(p,q);if(no)return say(p,no)
    if(p.data.trial||q.data.trial)return say(p,'体验角色不能交易')
    if(p.duel||q.duel)return say(p,'比试中不能交易')
    if(q.scene!==p.scene)return say(p,'要在同一张地图才能交易')

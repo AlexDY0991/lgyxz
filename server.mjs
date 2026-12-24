@@ -15,9 +15,11 @@ import {Game,frameDt} from './src/game.js'
 import trio from './src/trio.js'
 import {createProfile} from './src/loot.js'
 import {playable,successor,PROTOCOL} from './src/core.js'
-import {Records,digest} from './src/records.js'
+import {Records,digest,GONE} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
+import {Words} from './src/words.js'
+import {Wards,REASONS,FOREVER,when} from './src/wards.js'
 import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
 import {level,touch} from './src/loot.js'
 import {SKY_OPEN,SKY_TOP,COURSES,judge,keep,skyBoards} from './src/sky.js'
@@ -121,6 +123,14 @@ export async function startHost(opts={}){
  const db=new Records(file),members=new Map()
  const accounts=new Accounts(db.db)
  const online=new Map() // account name -> member
+ const wards=new Wards(db.db),words=new Words()
+ // Everyone seen lately, by the number the players know them under, so that
+ // somebody who said something and left can still be reported or blocked.
+ const faces=new Map() // hero id -> {owner,slot,name,account,username,said}
+ const met=m=>{
+  faces.set(m.p.id,{owner:m.owner,slot:m.slot,name:m.display,account:m.account,username:m.account?m.username:'',said:[]})
+  if(faces.size>600)for(const id of faces.keys()){if(!memberOf(id))faces.delete(id);if(faces.size<=500)break}
+ }
  const clean=(t,form='NFKC')=>typeof t==='string'?t.normalize(form).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim():''
  const recent=(m,list,limit,ms)=>{
   const now=Date.now();while(list.length&&now-list[0]>ms)list.shift()
@@ -134,10 +144,23 @@ export async function startHost(opts={}){
   if(Date.now()-last<600||!recent(m,m.chatTimes,6,10000))return send(m.ws,{type:'chat',sys:true,text:'发言太快了，稍等一下。',t:Date.now()})
   const party=channel==='party'?world.partyOf(m.p):null
   if(channel==='party'&&!party)return send(m.ws,{type:'chat',sys:true,text:'你还没有队伍。',t:Date.now()})
-  const msg={type:'chat',id:m.p.id,from:m.display,hero:m.p.hero,text,t:Date.now(),party:!!party}
-  if(party){for(const q of world.mates(m.p))send(members.get(q.tag)?.ws,msg);return}
-  hall.chat.push(msg);if(hall.chat.length>24)hall.chat.shift()
-  for(const q of hall.people)send(q.ws,msg)
+  if(hushed(m))return
+  // Kept as it was typed, for a report; the others read it without the words.
+  const said=faces.get(m.p.id)?.said
+  if(said){said.push({t:Date.now(),text,party:party?.id||0});if(said.length>20)said.shift()}
+  const msg={type:'chat',id:m.p.id,from:m.display,hero:m.p.hero,text:words.mask(text),t:Date.now(),party:!!party}
+  if(party){for(const q of world.mates(m.p)){const r=members.get(q.tag);if(r&&!r.blocks.has(m.owner))send(r.ws,msg)}return}
+  tellAll(msg,m.owner)
+ }
+ /** To everyone who has not blocked the one it is about. */
+ const tellAll=(msg,owner='')=>{
+  hall.chat.push({owner,msg});if(hall.chat.length>24)hall.chat.shift()
+  for(const q of hall.people)if(!q.blocks.has(owner))send(q.ws,msg)
+ }
+ const hushed=m=>{
+  const t=wards.until(m.owner,'mute')
+  if(t)send(m.ws,{type:'chat',sys:true,text:'你因违反社区守则被禁言，'+(t>=FOREVER?'如有疑问请联系我们。':when(t)+' 解除。'),t:Date.now()})
+  return !!t
  }
  const friendList=m=>{
   const f=accounts.friends(m.account)
@@ -147,16 +170,69 @@ export async function startHost(opts={}){
     zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||(r.kind?successor(r.kind):0),lv:q?q.p.stat.lv:0}
   }
   send(m.ws,{type:'friends',account:m.username,now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display),
+   blocked:wards.blockList(m.owner).map(r=>({id:r.id,name:r.name,hero:r.kind?successor(r.kind):0})),
    roles:Object.fromEntries(f.incoming.concat(f.outgoing).map(r=>[r.display,{role:r.role||'',hero:r.kind?successor(r.kind):0}]))})
  }
  const memberOf=id=>{const p=world.people.get(id);return p&&members.get(p.tag)}
  /** What the card of another player shows. The account name goes to friends only. */
  const card=(m,id)=>{
   const q=Number.isInteger(id)?memberOf(id):null
-  if(!q?.ws)return send(m.ws,{type:'card',id,gone:true})
+  const seen=Number.isInteger(id)?faces.get(id):null,blocked=!!seen&&m.blocks.has(seen.owner)
+  if(!q?.ws)return send(m.ws,{type:'card',id,gone:true,blocked})
   const party=world.partyOf(q.p),friend=m.account&&q.account&&m!==q?accounts.relation(m.account,q.account):'none'
   send(m.ws,{type:'card',id,name:q.display,hero:q.p.hero,lv:q.p.stat.lv,score:rankEntry(q.p.data).score,zone:q.p.scene?.z.id||0,
-   party:party?.id||0,size:party?.members.length||0,friend,account:friend==='friend'?q.username:''})
+   party:party?.id||0,size:party?.members.length||0,friend,account:friend==='friend'?q.username:'',blocked})
+ }
+ /** Block, unblock and report. Someone is named by the number on their card,
+  * or by account when they are a friend or have asked to be one. */
+ const ward=(m,c)=>{
+  const tell=text=>send(m.ws,{type:'social',text})
+  if(!recent(m,m.wardTimes??=[],20,60000))return tell('操作太频繁，请稍后再试。')
+  const settled=()=>{m.blocks=wards.blocks(m.owner);if(m.account)friendList(m)}
+  if(c.op==='unblock'&&Number.isInteger(c.row)){
+   if(wards.bDrop.run(m.owner,c.row).changes)tell('已解除屏蔽。')
+   return settled()
+  }
+  let who=Number.isInteger(c.id)?faces.get(c.id):null
+  if(!who&&typeof c.name==='string'&&m.account){
+   const k=accountKey(c.name),row=accounts.relation(m.account,k)==='none'?null:accounts.find.get(k)
+   if(row){
+    const q=online.get(k),r=q?null:accounts.latest.get(row.owner)
+    who=q&&faces.get(q.p.id)||{owner:row.owner,slot:r?.slot??0,name:r?.name||row.display,account:k,username:row.display,said:[]}
+   }
+  }
+  if(!who||who.owner===m.owner)return tell('找不到这位玩家。')
+  if(c.op==='unblock'){
+   if(wards.bLift.run(m.owner,who.owner).changes)tell('已解除屏蔽。')
+   settled();return Number.isInteger(c.id)&&card(m,c.id)
+  }
+  let text=''
+  if(c.op==='report'){
+   if(!REASONS[c.why])return tell('请选择举报原因。')
+   // What this player could read of it: the world, their party, their own thread.
+   const said=who.said.filter(s=>!s.party||s.party===m.p.party).slice(-10).map(s=>({t:s.t,text:s.text,at:s.party?'队伍':'世界'}))
+   if(m.account&&who.account&&accounts.areFriends(m.account,who.account))
+    said.push(...accounts.history(m.account,who.account).filter(w=>!w.mine).slice(-10).map(w=>({t:w.t,text:w.text,at:'私信'})))
+   if(!recent(m,m.reportTimes??=[],6,600000))return tell('举报太频繁，请稍后再试。')
+   text=wards.report({owner:m.owner,name:m.display,target:who.owner,slot:who.slot,targetName:who.name,targetAccount:who.username,
+    reason:REASONS[c.why],note:clean(c.note).slice(0,100),said})?'举报已提交，我们会尽快核实处理。':'已经收到你对这位玩家的举报，我们会尽快核实处理。'
+  }
+  if(c.op==='block'||c.block===true){
+   if(!wards.block(m.owner,who.owner,who.slot,who.name))return tell(text+'屏蔽名单已满，请先解除一些。')
+   if(m.account&&who.account){
+    accounts.unfriend(m.account,who.account)
+    const q=online.get(who.account);if(q?.ws)friendList(q)
+   }
+   // What they asked for just now is off the table too.
+   const p=m.p,q=playing.get(who.owner)?.p,not=id=>v=>v.from!==id&&v.id!==id&&v.party!==id
+   if(q)for(const key of ['tradeAsks','duelAsks','applies'])if(p[key])p[key]=p[key].filter(not(q.id))
+   if(q?.party&&q.party!==p.party&&world.partyOf(q)?.leader===q.id)p.invites=(p.invites||[]).filter(not(q.party))
+   settled()
+   text+=(text?'同时':'')+'已屏蔽「'+who.name+'」，可在「好友」页下方解除。'
+   send(m.ws,{type:'blocked',id:c.id,name:who.name})
+  }
+  tell(text)
+  if(Number.isInteger(c.id))card(m,c.id)
  }
  const social=(m,c)=>{
   if(!m.account)return send(m.ws,{type:'social',text:'注册账号后才能使用好友功能。'})
@@ -178,7 +254,9 @@ export async function startHost(opts={}){
    const text=clean(c.text,'NFC')
    if(!text||text.length>200)return tell('私信需要 1–200 个字符。')
    if(!recent(m,m.dmTimes,10,10000))return tell('发送太快，请稍后再试。')
-   const msg=accounts.whisper(m.account,peer,text)
+   const quiet=wards.until(m.owner,'mute')
+   if(quiet)return tell('你因违反社区守则被禁言'+(quiet>=FOREVER?'。':'，'+when(quiet)+' 解除。'))
+   const msg=accounts.whisper(m.account,peer,words.mask(text))
    send(m.ws,{type:'whisper',name:display,mine:true,...msg})
    const q=online.get(peer)
    if(q?.ws){
@@ -267,16 +345,84 @@ export async function startHost(opts={}){
   }catch(e){reportError(e)}
  }
  // 改名卡: the database first, then everything that holds the old name.
- world.names={taken:name=>db.nameTaken(name),change:(p,was)=>{
+ world.names={taken:name=>db.nameTaken(name),unfit:name=>words.name(name),change:(p,was,quiet)=>{
   const m=members.get(p.tag)
   if(!m||!db.rename(m.owner,m.slot,was,p.data))return false
   const now=p.data.name
-  m.display=now
+  m.display=now;if(faces.has(p.id))faces.get(p.id).name=now
   for(const c of clears.values())for(const q of c.team)if(q.name===was)q.name=now
-  rebuildRanks();announce('「'+was+'」改名为「'+now+'」')
+  rebuildRanks();if(!quiet)announce('「'+was+'」改名为「'+now+'」',m.owner)
   for(const q of members.values())if(q.account)friendList(q)
   return true
  }}
+ world.barred=(p,q)=>{
+  const a=members.get(p.tag),b=members.get(q.tag)
+  return !a||!b?'':a.blocks.has(b.owner)?'你已屏蔽这位玩家':b.blocks.has(a.owner)?'对方暂不接受邀请':''
+ }
+ accounts.unfit=name=>words.name(name)
+ accounts.refuse=(a,b)=>{
+  const mine=accounts.find.get(a)?.owner,theirs=accounts.find.get(b)?.owner
+  return wards.hasBlocked(mine,theirs)?'你已屏蔽这位玩家，请先解除屏蔽。':wards.hasBlocked(theirs,mine)?'对方暂不接受好友申请。':''
+ }
+ /** Every connection of one owner, in the world or in the character list. */
+ const showOut=(owner,text)=>{
+  const m=playing.get(owner)
+  if(m){const ws=m.ws;if(ws)ws.member=null;retire(m);reject(ws,text)}
+  for(const ws of wss.clients)if(ws.session?.owner===owner)reject(ws,text)
+ }
+ // 注销账号: out of the world first, then out of the database and the boards.
+ accounts.erase=row=>{
+  const names=db.roster(row.owner).map(r=>r.name),near=accounts.friends(row.name)
+  showOut(row.owner,'这个账号已注销。')
+  for(const c of clears.values())for(const q of c.team)if(names.includes(q.name))q.name=GONE
+  db.erase(row.owner,row.name)
+  hall.chat=hall.chat.filter(e=>e.owner!==row.owner)
+  for(const [id,f] of faces)if(f.owner===row.owner)faces.delete(id)
+  rebuildRanks()
+  for(const f of [...near.friends,...near.incoming,...near.outgoing]){const q=online.get(f.name);if(q?.ws)friendList(q)}
+ }
+ /** 改名 as a decision: the reported name goes, whether they are here or not. */
+ const strip=(owner,slot,was)=>{
+  let name
+  do name='旅人'+(1000+Math.random()*9000|0);while(db.nameTaken(name))
+  const m=playing.get(owner)
+  if(m?.slot===slot){
+   const p=m.p
+   if(p.data.name!==was)return false
+   p.data.name=name
+   if(!world.names.change(p,was,true)){p.data.name=was;return false}
+   p.alias=name;touch(p.data)
+   send(m.ws,{type:'social',text:'你的角色名违反社区守则，已改为「'+name+'」。'});return true
+  }
+  const profile=db.loadHero(owner,slot)
+  if(profile?.name!==was)return false
+  profile.name=name
+  const ok=db.rename(owner,slot,was,profile);if(ok)rebuildRanks()
+  return ok
+ }
+ // Decisions on reports (tools/deploy/reports.mjs) and the operator's own
+ // words (words.txt beside the database) are picked up while the game runs.
+ const list=file===':memory:'?'':resolve(dirname(file),'words.txt');let listed=0
+ const review=()=>{
+  try{
+   if(list){
+    const at=existsSync(list)?statSync(list).mtimeMs:0
+    if(at!==listed){listed=at;words.more(at?readFileSync(list,'utf8'):'')}
+   }
+   for(let v;v=wards.vNext.get();wards.vDrop.run(v.id)){
+    const r=wards.rOne.get(v.report)
+    if(!r)continue
+    const until=v.hours>0?Date.now()+Math.round(v.hours*3600000):FOREVER,m=playing.get(r.target)
+    if(v.act==='mute'){wards.pPut.run(r.target,'mute',until);if(m)hushed(m)}
+    if(v.act==='ban'){wards.pPut.run(r.target,'ban',until);showOut(r.target,barredText(until))}
+    if(v.act==='rename')strip(r.target,r.slot,r.target_name)
+    if(v.act==='lift'){wards.pDrop.run(r.target);if(m)send(m.ws,{type:'social',text:'你的禁言已解除。'})}
+    const q=['mute','ban','rename'].includes(v.act)&&playing.get(r.owner)
+    if(q)send(q.ws,{type:'social',text:'你举报的内容已核实处理，感谢你的反馈。'})
+   }
+  }catch(e){reportError(e,'举报')}
+ }
+ const barredText=t=>'这个账号因违反社区守则已停用'+(t>=FOREVER?'。':'，'+when(t)+' 恢复。')
  const rankView=m=>{
   const name=m.p.data.name,mine={}
   for(const b of BOARDS){const r=ranks.index[b.id]?.get(name);if(r)mine[b.id]=r}
@@ -336,11 +482,7 @@ export async function startHost(opts={}){
   if(!db.commit(list.map(e=>({...e,tag:tagOf(e.owner,e.slot)}))))throw Error('Settlement already recorded')
   for(const {member:m} of list){m.version=m.p.data.v;m.receipts=[];m.saved=world.time;m.bankV=m.bank.v}
  }
- const announce=(text)=>{
-  const msg={type:'chat',sys:true,text,t:Date.now()}
-  hall.chat.push(msg);if(hall.chat.length>24)hall.chat.shift()
-  for(const q of hall.people)send(q.ws,msg)
- }
+ const announce=(text,owner)=>tellAll({type:'chat',sys:true,text,t:Date.now()},owner)
  const retire=(m,leave=true)=>{
   if(leave)world.remove(m.p)
   save([m],true)
@@ -365,7 +507,8 @@ export async function startHost(opts={}){
  const rosterOf=s=>({type:'roster',list:db.roster(s.owner),max:5,account:s.display})
  const hello=(ws,c)=>{
   if(c?.op!=='hello'||c.version!==PROTOCOL||typeof c.key!=='string'||!secretRE.test(c.key))return reject(ws,'请刷新页面，使用最新版本登录。')
-  const owner=digest(c.key),who=accounts.nameOf(c.key)
+  const owner=digest(c.key),who=accounts.nameOf(c.key),shut=wards.until(owner,'ban')
+  if(shut)return reject(ws,barredText(shut))
   ws.session={owner,account:who?.name||null,display:who?.display||'旅人'}
   clearTimeout(ws.authTimer)
   const m=playing.get(owner)
@@ -382,7 +525,7 @@ export async function startHost(opts={}){
  const attach=(ws,m,resumed=false)=>{
   m.ws=ws;m.received=-1;ws.member=m
   send(ws,{type:'welcome',base:share,id:m.p.id,account:m.account?m.username:null,name:m.p.data.name,resumed})
-  send(ws,{type:'chatlog',list:hall.chat.slice(-12)})
+  send(ws,{type:'chatlog',list:hall.chat.filter(e=>!m.blocks.has(e.owner)).slice(-12).map(e=>e.msg)})
   if(m.account){accounts.markSeen(m.account);friendList(m)}
   deliver(m)
  }
@@ -393,6 +536,7 @@ export async function startHost(opts={}){
    const name=cleanHeroName(c.name),list=db.roster(s.owner)
    if(!playable.includes(c.hero))return tell('请选择职业。')
    if(!nameRE.test(name))return tell('名字需要 2–8 个汉字、字母或数字。')
+   const bad=words.name(name);if(bad)return tell(bad)
    if(list.length>=5)return tell('每个账号最多 5 个角色。')
    if(db.nameTaken(name))return tell('「'+name+'」已经被使用了。')
    const slot=[0,1,2,3,4].find(i=>!list.some(r=>r.slot===i))
@@ -413,13 +557,13 @@ export async function startHost(opts={}){
    if(world.people.size>=world.capacity)return tell('服务器人数已满，请稍后再试。')
    const p=world.join(profile,profile.name),tag=tagOf(s.owner,c.slot)
    const m={p,tag,owner:s.owner,slot:c.slot,bank:db.loadBank(s.owner),bankV:-1,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
-    account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[],cardTimes:[]}
+    account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[],cardTimes:[],blocks:wards.blocks(s.owner)}
    p.tag=tag;p.bank=m.bank;m.bank.v=m.bank.v||0
    members.set(tag,m);playing.set(s.owner,m);hall.people.add(m)
    if(m.account){const old=online.get(m.account);if(old&&old!==m&&old.ws)reject(old.ws,'账号已在其他地方登录。');online.set(m.account,m)}
-   save([m],true)
+   met(m);save([m],true)
    attach(ws,m)
-   announce(m.display+' 进入了世界')
+   announce(m.display+' 进入了世界',m.owner)
   }
  }
  const deliver=m=>{
@@ -460,6 +604,7 @@ export async function startHost(opts={}){
    if(Date.now()-(m.peekAt||0)<600)return
    m.peekAt=Date.now();return rankPeek(m,c.name)
   }
+  if(['block','unblock','report'].includes(c.op))return ward(m,c)
   if(c.op==='card')return recent(m,m.cardTimes,20,10000)&&card(m,c.id)
   if(['friends','history','whisper','read','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
   if(c.op==='inspect'&&typeof c.name==='string'){
@@ -523,6 +668,8 @@ export async function startHost(opts={}){
  },13)
  rebuildRanks()
  const rankClock=setInterval(()=>{if(Date.now()>=ranks.next)rebuildRanks()},15000)
+ wards.tidy();review()
+ const reviewClock=setInterval(review,opts.reviewMs||3000),tidyClock=setInterval(()=>{try{wards.tidy()}catch(e){reportError(e,'举报')}},86400000)
  let step=0
  const pulse=setInterval(()=>{
   if(++step%6===0)for(const m of online.values())if(m.ws)accounts.markSeen(m.account)
@@ -537,7 +684,7 @@ export async function startHost(opts={}){
  let stopped=false
  const close=async()=>{
   if(stopped)return
-  stopped=true;clearInterval(sim);clearInterval(pulse);clearInterval(rankClock)
+  stopped=true;clearInterval(sim);clearInterval(pulse);clearInterval(rankClock);clearInterval(reviewClock);clearInterval(tidyClock)
   save(members.values(),true)
   for(const m of online.values())if(m.ws)accounts.markSeen(m.account)
   for(const ws of wss.clients){ws.member=null;clearTimeout(ws.authTimer);ws.terminate()}
