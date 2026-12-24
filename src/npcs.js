@@ -1,5 +1,5 @@
 /** Townsfolk of 云冠港 and the islands: one painted figure stands at each service, with a
- * name and what they do shown over their head. Images are public/npc1-10. */
+ * name and what they do shown over their head. Images are public/npc1-12. */
 export const NPCS={
  smith:{art:'npc1',name:'老铁',role:'铸匠 · 强化'},
  reforge:{art:'npc2',name:'石翁',role:'洗炼师 · 洗炼词条'},
@@ -12,7 +12,10 @@ export const NPCS={
  // Sits in the aircraft, so this picture is wide: size in world units.
  pilot:{art:'npc10',name:'凌空',role:'试飞员 · 飞行挑战',size:[5,2.16]},
  // On the islands, beside the camp fire.
- granny:{art:'npc9',name:'潮生婆婆',role:'失钟镇的人'}
+ granny:{art:'npc9',name:'潮生婆婆',role:'失钟镇的人'},
+ // On the two newer maps: they take the little bells home.
+ keeper4:{art:'npc11',name:'归钟人阿禾',role:'归还小钟'},
+ keeper5:{art:'npc12',name:'驼铃老沙',role:'归还小钟'}
 }
 /** How tall a figure stands, in world units (heroes are about 2). */
 export const NPC_HEIGHT=2.05

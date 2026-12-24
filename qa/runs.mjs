@@ -5,7 +5,6 @@ import { mainStat } from '../src/gear.js'
 import { LEVEL_CAP,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
-import { stand } from '../src/court.js'
 import { strict as assert } from 'node:assert'
 
 const report=process.argv.includes('--log')
@@ -94,12 +93,13 @@ export function play(hero,area,count=1,training=false,gear=kit){
    if(!guideStep(d)&&d.up[k]<MAX_UP&&d.forgeStone>=c[2]&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
   let way=null
+  if(g.hush&&time>=g.hush.from-.15&&time<=g.hush.until)return
   const through=p.roll>0&&g.meetHand(p)
   if(through){go(p,{op:'roll',...at(through)});return}
   for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}
   for(let h of g.threats){
    if(h.hand)continue
-   const place=stand(g,p,h,()=>true)
+   const place=g.stand(p,h,()=>true)
    if(place){way=at(place);continue}
    if(h.shape==='soak'){
     let lead=g.players.find(v=>v.id===h.follow),helper=g.players.find(v=>v.id!==h.follow&&live(v)&&(g.players.length<4||!g.lastSoak.includes(v.id)))
@@ -117,6 +117,15 @@ export function play(hero,area,count=1,training=false,gear=kit){
     const spot=step(p,h.to?dir(h,h.to)+Math.PI/2:dir(h,p)+.55,52)
     go(p,{op:'roll',...at(spot)});return
    }
+  }
+  // The scripted floors say where help is wanted, step by step.
+  const job=!way&&g.play?.errand?.(g,p,()=>true)
+  if(job){
+   const near=dst(p,job),foe=closest(g.mobs,p,job.use&&!p.load?120:60,m=>m.aggro&&!m.dummy&&g.grid.clear(p,m))
+   if(p.hold)return
+   if(job.use&&(!foe||p.load)){if(near>21)go(p,{op:'go',...at(job)});else go(p,{op:'use',id:job.use});return}
+   if(!job.use&&near>(job.hold??20)){go(p,{op:'go',...at(job)});return}
+   if(!job.use&&!foe){go(p,{op:'stop'});return}
   }
   // 星盘室: everyone remembers their own stars and waits on them.
   if(z===50&&g.chart?.mode==='walk'){

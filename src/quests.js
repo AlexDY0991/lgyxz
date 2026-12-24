@@ -1,7 +1,7 @@
 /** Things to do besides hunting: three daily commissions and a chain of
  * bounties from level 7 up. Both are made of the same small goals, and a
  * goal is finished by deeds the scene reports (journey.js deed()).
- *   site     beat n foes round a named place of 钟鸣原野 or 坠星群岛
+ *   site     beat n foes round a named place of a large open map
  *   elite    beat n elites, wherever they are
  *   boss     beat one field boss
  *   dungeon  clear any dungeon
@@ -14,7 +14,7 @@ import {LEVEL_CAP} from './core.js'
 import {GEM_LV} from './gems.js'
 
 // The large open fields. Place and pack ids are never shared between them.
-const fields=[zones[1],zones[40]],open=fields.filter(z=>!closed.has(z.region))
+const fields=[zones[1],zones[40],zones[52],zones[53]],open=fields.filter(z=>!closed.has(z.region))
 /** How far past a place's own edge a foe's den still counts as "there". */
 export const NEAR=210
 const places=fields.flatMap(z=>z.sites.map(s=>({...s,zone:z.id})))
@@ -93,7 +93,43 @@ const board=[
  {id:'b19',lv:29,title:'第八块石头',goal:{k:'site',ref:'names',n:22},gear:[2,3],
   text:'八块石头，七个名字。守名人不许任何人靠近被凿平的那一块，可它自己每晚都跪在那里。'},
  {id:'b20',lv:30,title:'替我们敲一次门',goal:{k:'boss',ref:'porter',n:1},gear:[3,6],
-  text:'信上说，请替我们去敲一次门。门在钟楼脚下，门人还在。他问的第一句话是：“你们来了几个？”'}
+  text:'信上说，请替我们去敲一次门。门在钟楼脚下，门人还在。他问的第一句话是：“你们来了几个？”'},
+ {id:'b21',lv:31,title:'雪停在半空',goal:{k:'site',ref:'snowroad',n:22},gear:[2,4],
+  text:'山路上的雪片悬着不落，伸手一碰就碎。归钟人说，先把大路清出来，别的事等天亮了再讲，虽然这里没有天亮。'},
+ {id:'b22',lv:31,title:'树上的名字',goal:{k:'site',ref:'woods',n:22},
+  text:'挂钟林里每棵树都挂着小钟，每口钟都有主人。影子正在一口一口往下摘，得赶在它们前头。'},
+ {id:'b23',lv:32,title:'白鹿不认路',goal:{k:'boss',ref:'whitestag',n:1},gear:[3,3],
+  text:'白鹿王每天沿着同一条脚印走一圈，走了很多年。它把每个挡在路上的人，都当成了多出来的一步。'},
+ {id:'b24',lv:32,title:'湖面下有人',goal:{k:'site',ref:'stilllake',n:24},gear:[2,1],
+  text:'冰下面站着一排人影，抬头看着上面。钓鱼的说，只要冰面上一打架，他们就会往旁边让一让。'},
+ {id:'b25',lv:33,title:'冰下的钳子',goal:{k:'boss',ref:'icemonarch',n:1},gear:[3,2],
+  text:'静湖的冰裂过一次，裂缝是圆的。守在裂缝边上的那只蟹，壳上结的冰比湖面还厚。'},
+ {id:'b26',lv:33,title:'今晚客满',goal:{k:'site',ref:'innyard',n:24},gear:[2,6],
+  text:'雪下驿站的灯一直亮着，门口排了很长的队。排队的人你推我挤，可没有一个留下脚印。'},
+ {id:'b27',lv:34,title:'叮，叮，叮',goal:{k:'boss',ref:'icemonk',n:1},gear:[3,5],
+  text:'修院里有人在敲冰，敲三下，停一下，再敲三下。他说冰里冻着一口钟，不许任何人帮忙。'},
+ {id:'b28',lv:34,title:'石桥两头',goal:{k:'site',ref:'icebridge',n:24},
+  text:'蓝冰峡的石桥只有一尺多宽。两头的守卫都说桥那边是坏人，它们互相守了很多年，谁也没过去看过。'},
+ {id:'b29',lv:35,title:'把钟埋下去的人',goal:{k:'boss',ref:'bellburier',n:1},gear:[3,0],
+  text:'他挖了很深的坑，又一锹一锹填平。问他埋了什么，他摇摇头，把手指竖在嘴边。'},
+ {id:'b30',lv:36,title:'太阳不下山',goal:{k:'site',ref:'sandway',n:24},gear:[2,4],
+  text:'商队走到这里就停了，因为领队说等太阳落山再赶路。他们等了很久，骆驼都老了。'},
+ {id:'b31',lv:36,title:'半座城',goal:{k:'site',ref:'oldcity',n:24},
+  text:'城只剩屋顶露在外面。屋顶上有人在补墙，一块砖，一抹泥，说等砌完就能住人了。'},
+ {id:'b32',lv:37,title:'沙子底下的王',goal:{k:'boss',ref:'quickcrab',n:1},gear:[3,1],
+  text:'流沙蟹王不追人，它只管把脚下的沙往下抽。站着不动的人，会发现自己越来越矮。'},
+ {id:'b33',lv:37,title:'昨天的价钱',goal:{k:'site',ref:'springstairs',n:24},gear:[2,2],
+  text:'泉水一口一枚铜钱，昨天一个一百枚。卖水的姑娘不肯涨价，讨价还价的影子就堵在台阶上不走。'},
+ {id:'b34',lv:38,title:'账对不上',goal:{k:'boss',ref:'ledger',n:1},gear:[3,6],
+  text:'集市的账房说少了一天，要从每个人身上补回来。他算得很快，可他自己那一栏，一直是空的。'},
+ {id:'b35',lv:38,title:'长巷收摊',goal:{k:'site',ref:'bazaarlane',n:26},
+  text:'集市长巷的摊子从来不收。摆出来的钟一口比一口小，最小的那口，上面刻着一个孩子的名字。'},
+ {id:'b36',lv:39,title:'往回走的影子',goal:{k:'boss',ref:'backdial',n:1},gear:[3,3],
+  text:'日晷的影子在倒着走。跟着它走的人，会先忘记今天，再忘记昨天，最后忘记自己为什么来。'},
+ {id:'b37',lv:39,title:'漏完的沙',goal:{k:'site',ref:'hourfield',n:28},gear:[2,5],
+  text:'一地都是破沙漏，沙还在往外流。守在这里的东西把沙捧起来，再倒回去，从来没有倒满过一次。'},
+ {id:'b38',lv:40,title:'第五个守门的人',goal:{k:'boss',ref:'fifthporter',n:1},gear:[3,4],
+  text:'门人问了和上一座钟楼一样的话：“你们来了几个？” 这一次他没等回答，先把沙漏翻了过来。'}
 ]
 /** Only what the open levels can reach; the rest waits with its map. */
 export const bounties=board.filter(b=>b.lv<=LEVEL_CAP)

@@ -467,8 +467,10 @@ export class Combat {
    }
   }
  }
+ /** Floors with a rule against striking say so here (journey.js). */
+ bars(){return false}
  basic(p,v){
-  if(p.attackAt>this.t||p.busy>this.t||!live(v))return
+  if(p.attackAt>this.t||p.busy>this.t||!live(v)||this.bars(p,'hit'))return
   p.a=dir(p,v)
   const ranged=p.stat.reach>=6,c=playerColor(p)
   let crit=this.rng()<p.stat.crit
@@ -570,7 +572,7 @@ export class Combat {
   if(!live(p)||p.busy>this.t||p.stun>this.t||p.dash||!Number.isInteger(index)||index<0||index>3)return
   if(p.duel&&p.duel.phase!=='fight')return
   const key=p.book[index],data=skills[key]
-  if(!data||!ready(p,key,this.t))return
+  if(!data||!ready(p,key,this.t)||this.bars(p,'cast'))return
   const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','H13E','B02','H04X','H07X','H10X','H11X'].includes(key)
   const here=at(p),target=this.target(p,aim,9*U),cursorTarget=closest(this.foes(p),aim,27)
   const aimAt=cursorTarget||(!aim.manual&&target)||aim

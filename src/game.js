@@ -20,6 +20,8 @@ const packUnit=(u,t)=>{
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
  if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
  if(u.player){v.player=true;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data);if(n)v.glow=n}
+ if(u.folk)v.folk=true
+ if(u.load)v.load=u.load.name
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
  if(u.bot)v.bot=true
  if(u.duel&&u.duel.phase!=='over')v.duel=u.duel.id
@@ -555,7 +557,7 @@ export class Game {
   // On a large map only what is near this hero is sent; heroes and the boss
   // always are. Small maps send everything, as before.
   const big=g.z.big,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
-  const actors=g.players.concat(g.pets,g.mobs).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
+  const actors=g.players.concat(g.pets,g.mobs,g.folk||[]).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
   // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.

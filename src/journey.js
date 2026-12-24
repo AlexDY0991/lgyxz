@@ -16,6 +16,8 @@ import {GEM_DROPS,GEM_LV,rawGem} from './gems.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 import {moment} from './moments.js'
 import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
+import {frost} from './frost.js'
+import {dune,burstRobe} from './dune.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -43,9 +45,19 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
 // The blade 小曹 carries is the one this smith has been one blow short of.
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
+// Floors from 54 up bring their whole script along (frost.js, dune.js).
+const plays={...frost,...dune}
+for(const [z,s] of Object.entries(plays)){
+ if(s.demands)demands[z]=s.demands
+ if(s.locked)strings[z]=s.locked
+ if(s.brief)briefs[z]=s.brief
+ if(s.wake)wakes[z]=s.wake
+}
+Object.assign(briefs,{56:'清掉后院的影子，到中央叫住雪夜掌柜',60:'清掉守卫，到中央找哑钟守',63:'清掉帐篷里的影子，到中央找收钟人',67:'清掉守卫，到中央找沙时守'})
 export class Journey extends Encounters {
  constructor(world,z,run=null){
   super(world,z)
+  this.play=plays[z.id]
   this.run=run;this.size=run?.size||1;this.high=run?.high||false
   this.drops=new Map()
   this.points=z.points.map(copy);this.flags={};this.rescues=Math.ceil(this.size/2)
@@ -332,7 +344,8 @@ export class Journey extends Encounters {
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(e===this.boss){this.victory();return}
-  if(e.jar){this.unjar(e);this.announce('钟罩碎了 · 人救出来了');return}
+  if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
+  if(e.kind==='standin')burstRobe(this,e)
   const z=this.z
   if(e.affix)this.lastWord(e)
   if(e.kind==='thorn')this.openRoot()
@@ -491,6 +504,7 @@ export class Journey extends Encounters {
   if(this.z.id===43)this.after(2.6,()=>this.announce('更夫：“……替我去看看，天亮是什么样子。”','','learn'))
   if(this.z.id===47)this.farewell()
   if(this.z.id===51)silence(this)
+  this.play?.end?.(this)
   const idx=dungeons.findIndex(d=>d.id===this.z.region)
   const seconds=Math.round(run.elapsed)
   const crew=this.players.filter(q=>!q.bot)
@@ -558,6 +572,7 @@ export class Journey extends Encounters {
    Object.assign(e,e.home,{hp:e.mhp,cast:null,animEnd:0,dash:null,aggro:0,stagger:0,stun:0,tough:e.mtough,attackAt:this.t+1.85})
    e.threat.clear()
   }
+  this.play?.restart?.(this)
   for(const p of this.players){
    const [x,y]=this.z.spawn
    rest(p,this.t,true);p.usedRevive=false
@@ -749,7 +764,8 @@ export class Journey extends Encounters {
     spent=b.lit===false||this.truth&&!real;marked=!spent;cold=marked&&!real;name=real?'真镜':'银镜'
    }
    const allow=!!(b.id.startsWith('bell')||b.id.startsWith('rift')||b.id==='light1'||b.kind==='story')
-   return {...b,name,tale:b.kind==='service'&&!!tale(p.data,b.id,this.world.preview)||undefined,spent:!!spent,clear,marked,cold,repeat:allow}
+   const own=this.play?.show?.(this,p,b)
+   return {...b,name,tale:b.kind==='service'&&!!tale(p.data,b.id,this.world.preview)||undefined,spent:!!spent,clear,marked,cold,repeat:allow,...own}
   })
  }
  completion(id){
@@ -772,6 +788,7 @@ export class Journey extends Encounters {
  mechanism(p,b){
   const id=b.id,z=this.z.id,t=this.t
   if(z===41)return this.knock(p,b)
+  if(this.play?.use&&(!this.flags[id]||this.bossActive)&&this.play.use(this,p,b)!==false)return
   if(b.id==='notch')return
   if(this.flags[id]===true)return this.note(p,'已经完成')
   if(z===45)return this.lever(p,b)
@@ -999,6 +1016,7 @@ export class Journey extends Encounters {
   this.announce('封住星隙 · 阻挡镜仆 18 秒')
  }
  tickScript(dt){
+  if(this.play?.tick&&!this.clear)this.play.tick(this,dt)
   if(this.z.swing)this.pendulum()
   if(this.z.track)haul(this,dt)
   if(this.z.id===49)votes(this,dt)
@@ -1083,6 +1101,8 @@ export class Journey extends Encounters {
    return g('你倒下了',this.z.party?'等队友靠近按 F 救你':'按 F 原地复活')
   }
   if(this.bossActive){
+   const own=this.play?.task?.(this,p,g)
+   if(own)return own
    const mark=this.points.find(q=>q.mark>this.t&&(!q.owner||q.owner===p.id))
    return g('击败 '+this.boss.name,this.advice||'躲开地上的橙红预警，打断青色读条',mark||this.boss)
   }
@@ -1122,6 +1142,7 @@ export class Journey extends Encounters {
     return g('翻开点名册','走到左边长桌旁按 F','ledger')
    }
    if(z===48||z===49||z===50)return courtTask(this,p,g)
+   if(this.play?.task)return this.play.task(this,p,g)
    if(z===45||z===46){
     const chief=this.mobs.find(v=>live(v)&&v.chief),keys=demands[z].slice(0,-1),left=keys.filter(k=>!this.flags[k])
     if(chief)return g('击败 '+chief.name,'他倒下，门就开了',chief)
@@ -1252,7 +1273,7 @@ export class Journey extends Encounters {
    if(through){p.input={};this.dodge(p,through);return}
    for(let h of this.threats){
     if(h.hand)continue
-    const spot=stand(this,p,h)
+    const spot=this.stand(p,h)
     if(spot){where=spot;special=true;continue}
     if(h.shape==='soak'){
      const lead=this.players.find(v=>v.id===h.follow)
@@ -1283,6 +1304,14 @@ export class Journey extends Encounters {
     if(b){where=b;special=true;if(dst(p,b)<29)this.interact(p,b.id)}
    }
   }
+  // On the scripted floors they lend a hand wherever one is missing.
+  if(!special&&!dead){
+   const job=this.play?.errand?.(this,p,q=>q.bot),near=job&&dst(p,job)
+   if(job&&(near>(job.hold??20)||!target)){
+    if(job.use&&near<30&&!p.hold&&!(target&&!p.load)){this.interact(p,job.use);p.input={};return}
+    if(near<205||p.load){where=job;special=near>(job.hold??20)&&(!target||!job.use||!!p.load)}
+   }
+  }
   p.input={run:special}
   if(!p.route?.length||this.t>p.botMove||special){
    p.route=dst(p,where)>10?this.grid.path(p,where):null;p.botMove=this.t+.42
@@ -1305,6 +1334,10 @@ export class Journey extends Encounters {
   v.sleepCheck=this.t+.5
   return v.sleeping=!this.players.some(p=>live(p)&&dst(p,v)<WAKE)
  }
+ /** Where one of these marks wants a hero the computer runs. */
+ stand(p,h,auto=q=>q.bot){return this.play?.stand?.(this,p,h,auto)||stand(this,p,h,auto)}
+ /** Does this floor hold the blow back? (combat.js asks) */
+ bars(p,how){return !!this.play?.bars?.(this,p,how)}
  separate(){
   const actors=this.mobs.filter(live).concat(this.players.filter(live))
   for(let i=0;i<actors.length;i++){
@@ -1378,5 +1411,5 @@ const huntingGround=(lv,here)=>{
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }
-const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫',47:'第八守钟人',51:'判钟人'})[id]
+const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫',47:'第八守钟人',51:'判钟人',56:'雪夜掌柜',60:'哑钟守',63:'收钟人',67:'沙时守'})[id]
 

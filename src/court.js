@@ -3,15 +3,7 @@
  * Every function takes the scene; journey.js and encounters.js call them. */
 import {dir,dst,step} from './core.js'
 import {live,at,closest,inside} from './combat.js'
-
-const GOLD='#ffcb78',SKY='#77def6',RED='#f26041',PALE='#cfe0ff'
-const here=g=>g.players.filter(p=>live(p)&&!p.disconnected)
-const named=p=>p.alias||p.name
-const foes=(g,o,r)=>g.mobs.some(v=>live(v)&&!v.dummy&&dst(v,o)<r)
-/** A place to stand on, painted on the floor. k: how full, n: heroes in it. */
-const mark=(g,o,r,c,more)=>({id:g.id(),source:0,start:g.t,end:g.t+1e6,shape:'mark',support:true,...at(o),r,c,k:0,...more})
-const keep=(g,h)=>{if(!g.threats.includes(h))g.threats.push(h);return h}
-const drop=(g,list)=>{g.threats=g.threats.filter(h=>!list.includes(h))}
+import {here,named,foes,mark,keep,drop,GOLD,SKY,RED,PALE} from './stagecraft.js'
 
 /** 名字道: the broken stele moves while somebody walks beside it, faster with
  * more hands. Foes next to it stop it, and half way up an ambush waits. */

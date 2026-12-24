@@ -456,6 +456,7 @@ export class Encounters extends Combat {
   }
   this.fx('nova',b,{c:auras[originNames[z.id]==='wyrm'?3:1],r:67,flash:.55,shake:1.4})
   this.announce(b.name,'','title')
+  this.play?.meet?.(this)
   if(z.id===43)this.after(2,()=>{if(live(b))this.announce('更夫：“别告诉他们。他们以为，明天会来。”','','learn')})
  }
  resetEntityState(){
@@ -473,12 +474,13 @@ export class Encounters extends Combat {
   if(id===43)this.light(this.points.filter(p=>p.kind==='mechanism'&&!p.lit))
   if(id===47)this.point('notch').mark=0
   if(t<e.attackAt){
-   if((id===4||id===6||id===7||id===43||id===47||id===51)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
+   if((id===4||id===6||id===7||id===43||id===47||id===51||this.play)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
    else e.speed=0
    return
   }
   e.speed=0;e.a=dir(e,target)
   const index=e.step++%4,low=e.hp/e.mhp<.5
+  if(this.play?.turn?.(this,e,target))return
   if(id===4&&(index===0||index===2||e.rebound)){
    this.stagCharge(e,target);return
   }
@@ -811,22 +813,26 @@ export class Encounters extends Combat {
   if(crew.length<2)return false
   const pool=crew.filter(p=>p.id!==e.called),who=pool[Math.floor(this.rng()*pool.length)]
   e.called=who.id
-  this.advice='点到了'+(who.alias||who.name)+' · 准备打碎钟罩救人'
-  this.wind(e,1.8,'点名 · '+(who.alias||who.name),false,[disk(who,24,{follow:who.id,freeze:this.t+1.8,support:true,c:'#9fc4ff'})],marks=>{
+  const w=this.jarWords()
+  this.advice='点到了'+(who.alias||who.name)+' · '+w.lead
+  this.wind(e,1.8,w.call+' · '+(who.alias||who.name),false,[disk(who,24,{follow:who.id,freeze:this.t+1.8,support:true,c:w.c})],marks=>{
    const p=this.players.find(q=>q.id===marks[0].follow&&live(q))
    if(p&&this.players.some(q=>q!==p&&live(q)))this.encase(e,p)
   },2.4)
   return true
  }
+ /** Shut in a bell, or in ice: the same thing in other words. */
+ jarWords(){return this.play?.jar||{c:'#9fc4ff',call:'点名',lead:'准备打碎钟罩救人',hint:'打碎钟罩，把{0}救出来',self:'你被关进了空时 · 等队友打碎钟罩',all:'被关起来了 · 打碎钟罩救人',free:'钟罩碎了 · 人救出来了'}}
  encase(e,p){
+  const w=this.jarWords()
   const j=this.spawn('jar',p,'adds'),n=this.players.filter(live).length
   // About four seconds of work for everybody who is still outside.
   j.mhp=j.hp=Math.max(1,Math.round(e.mhp*TUNE.jar*(n-1)/n))
   Object.assign(j,{jar:p.id,until:this.t+10,next:this.t+1,radius:12,elite:true,aggro:p.id,tough:0,mtough:0},at(p))
   p.jar=j.id;p.stun=p.invuln=j.until;p.hold=null;p.dash=null;p.route=null;p.lock=0;p.speed=0
-  this.fx('nova',p,{c:'#9fc4ff',r:34,flash:.35,shake:.7})
-  this.advice='打碎钟罩，把'+(p.alias||p.name)+'救出来'
-  for(const q of this.players)if(!q.bot)this.note(q,q===p?'你被关进了空时 · 等队友打碎钟罩':(p.alias||p.name)+'被关起来了 · 打碎钟罩救人','g13')
+  this.fx('nova',p,{c:w.c,r:34,flash:.35,shake:.7})
+  this.advice=w.hint.replace('{0}',p.alias||p.name)
+  for(const q of this.players)if(!q.bot)this.note(q,q===p?w.self:(p.alias||p.name)+w.all,'g13')
  }
  tickJar(j){
   const p=this.players.find(q=>q.id===j.jar)
