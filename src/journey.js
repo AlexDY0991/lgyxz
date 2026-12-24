@@ -259,7 +259,7 @@ export class Journey extends Encounters {
   * level suits a hero on the map. Three waves, a champion leading the last;
   * everyone who fought is paid. */
  tickSurge(){
-  if(this.z.id!==1&&this.z.id!==40)return
+  if(![1,40,52,53].includes(this.z.id))return
   const t=this.t,crowd=this.players.filter(p=>!p.bot&&!p.disconnected)
   let s=this.surge
   if(!s){
@@ -294,7 +294,7 @@ export class Journey extends Encounters {
  surgeWave(){
   const s=this.surge,n=++s.wave,lv=s.lv
   const near=Math.max(1,this.players.filter(p=>!p.bot&&live(p)&&dst(p,s)<330).length)
-  const pool=lv<8?['hound','moss','bee']:lv<13?['hound','soldier','bee']:lv<17?['soldier','mirror','scribe']:lv<21?['acolyte','drake','mirror']:lv<26?['shard','miner','shell']:['echoes','drowned','shard']
+  const pool=lv<8?['hound','moss','bee']:lv<13?['hound','soldier','bee']:lv<17?['soldier','mirror','scribe']:lv<21?['acolyte','drake','mirror']:lv<26?['shard','miner','shell']:lv<31?['echoes','drowned','shard']:lv<36?['frostwolf','frozen','hanger']:['fennec','sander','buyer']
   const many=Math.min(12,3+Math.ceil(near*1.5))
   for(let i=0;i<many;i++){
    const e=this.spawn(pool[i%pool.length],step(s,i*6.28/many+n,52+18*(i%2)),'surge',.8)
@@ -1362,7 +1362,7 @@ const extra={18:'w18',19:'w19'}
 const roads=(z,to)=>{
  if(extra[to]&&z!==8)return roads(z,8)
  if(extra[z])return 'home'
- return ({1:{8:'port',5:'sea',20:'root'},5:{1:'road',8:'home',22:'archive',40:'isles'},40:{8:'port',5:'sea'},8:{1:'camp',5:'camp',...extra}})[z]?.[to]||null
+ return ({1:{8:'port',5:'sea',20:'root'},5:{1:'road',8:'home',22:'archive',40:'isles'},40:{8:'port',5:'sea',52:'snow'},52:{8:'port',40:'isles',53:'sands',54:'inn',57:'belfry4'},53:{8:'port',52:'snow',61:'market',64:'belfry5'},8:{1:'camp',5:'camp',...extra}})[z]?.[to]||null
 }
 const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
 /** The gate to take from zone z toward zone to, layers included. */
@@ -1374,7 +1374,7 @@ const gateTo=(z,to)=>{
 const huntingGround=(lv,here)=>{
  const need=id=>zones[id].minLevel??(floor(id)>1?bands[id][0]:levels[zones[id].region])
  const miss=id=>{const [a,b]=bands[id];return lv<a||lv>b?99:Math.abs(lv-(a+b)/2)}
- const open=[1,5,18,19,40,...layers].filter(id=>lv>=need(id)&&!closed.has(zones[id].region))
+ const open=[1,5,18,19,40,52,53,...layers].filter(id=>lv>=need(id)&&!closed.has(zones[id].region))
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }

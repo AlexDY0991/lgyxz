@@ -3,10 +3,12 @@ import { areas, dungeons, LEVEL_CAP } from './core.js'
 import field from './maps/field.json' with { type: 'json' }
 import isles from './maps/isles.json' with { type: 'json' }
 import {SKY_OPEN} from './sky.js'
-export const routes={P0:[8],P1:[1],P2:[5,18,19],P3:[40],S1:[20,9,21,4],S2:[22,10,23,6],S3:[41,42,43],M1:[24,11,13,25,3],M2:[26,12,14,27,7],M3:[44,45,46,47],M4:[48,49,50,51]}
-export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,S3:26,M1:20,M2:20,M3:30,M4:30}
+import {frontier} from './frontier.js'
+export const routes={P0:[8],P1:[1],P2:[5,18,19],P3:[40],S1:[20,9,21,4],S2:[22,10,23,6],S3:[41,42,43],M1:[24,11,13,25,3],M2:[26,12,14,27,7],M3:[44,45,46,47],M4:[48,49,50,51],
+ P4:[52],P5:[53],S4:[54,55,56],M5:[57,58,59,60],S5:[61,62,63],M6:[64,65,66,67]}
+export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,S3:26,M1:20,M2:20,M3:30,M4:30,P4:31,S4:33,M5:35,P5:36,S5:37,M6:40}
 /** Level band of each hunting ground. Packs nearer the entrance are lower. */
-export const bands={1:[1,20],5:[11,20],18:[12,17],19:[16,20],40:[21,30]}
+export const bands={1:[1,20],5:[11,20],18:[12,17],19:[16,20],40:[21,30],52:[31,35],53:[36,40]}
 /** Regions built for levels that are not open yet. Nobody can travel there
  * unless the game was started for a look around (Game preview, ?isles). */
 export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP))
@@ -388,8 +390,10 @@ add(51,'空椅子','ice',[671,506],{
  center:[456,262],packs:[pack('foyer',640,420,'gavel','juror','juror','verger')]
 })
 
-// The way over to the islands shows once they are open.
+frontier({add,zones,pt,still,lore,box,pack,boss,go,role,chief})
+// The way over to the islands, and from there to the snow, shows once they are open.
 if(!closed.has('P3'))zones[5].points.push(gate('isles','坠星群岛',736,107,40))
+if(!closed.has('P4'))zones[40].points.push(gate('snow','霜钟雪岭',3410,520,52))
 
 /* Two more hunting grounds, reached through portals in the port (or the
  * map). Each opens at the bottom of its level band and has a road back. */

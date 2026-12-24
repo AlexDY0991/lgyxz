@@ -10,7 +10,7 @@ import {forgedSurface} from './surface.js'
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { bodyFor, joints, skin } from './bodies.js'
-import {manner} from './core.js'
+import {manner,shape} from './core.js'
 const v=(...a)=>new T.Vector3(...a), col=c=>new T.Color(c), PI=Math.PI, half=PI/2
 const z=[0,0,0], whiteGold=0xf4d79a, gilt=0x916636, darkgold=0x76512d, black=0x17151b, steel=0x565765, silver=0xadb0ac, raw=0x2f2021
 const palettes=[null,
@@ -840,7 +840,7 @@ function creatureDetails(h,neck,hips,body,rise,s,mat,isHart,drake,accent){
  }
 }
 function engraving(root,hips,body,head,type,shade,glow){
- const titan=type==='warden',keeper=type==='keeper'||type==='judge',watch=type==='watch'||keeper,mage=type==='curator',crab=type==='crab'
+ const titan=type==='warden',keeper=!!robes[type],watch=type==='watch'||type==='host'||keeper,mage=type==='curator',crab=type==='crab'
  if(crab){
   for(let s of [-1,1]){
    for(let j=0;j<6;j++){
@@ -966,11 +966,15 @@ function makeJar(){
  ring(head,gilt,[0,1.83,0],.12,.03);lozenge(head,ice,[0,1.83,0],[.05,.09,.05],z,'glow')
  return freezeParts(root)
 }
+/** The hooded ones: armour, light, robe and lining of each. */
+const robes={keeper:[0x111725,0xffd98a,0x0c111d,0x6e4a1c],judge:[0x5b574f,0xbfe3ff,0x77736a,0x23304a],
+ mute:[0x3c4d5a,0xbfeaff,0x8fa6b5,0x2c4256],buyer:[0x2b1c2c,0xff9d5c,0x35203a,0x7a4a24],bare:[0x2b1c2c,0xff9d5c,0x35203a,0x7a4a24],sands:[0x6a4a24,0xffc35a,0x8a6432,0x4a2a16]}
 function makeFoe(type){
  if(type==='jar')return makeJar()
- const judge=type==='judge',titan=type==='warden',keeper=type==='keeper'||judge,watch=type==='watch'||keeper,mage=watch||['curator','scribe','wisp'].includes(type),beetle=type==='crab'
- const dark=judge?0x5b574f:keeper?0x111725:watch?0x2c3849:titan?0x494138:mage?0x32283b:beetle?0x5f2822:0x333338
- const a=titan?0x68eaff:judge?0xbfe3ff:keeper?0xffd98a:watch?0xffb45e:mage?0xc590ff:beetle?0xffae47:0xfb7843
+ const judge=type==='judge',mute=type==='mute',buyer=type==='buyer',bare=type==='bare',sands=type==='sands',host=type==='host',titan=type==='warden'
+ const garb=robes[type],keeper=!!garb,watch=type==='watch'||host||keeper,mage=watch||['curator','scribe','wisp'].includes(type),beetle=type==='crab'
+ const dark=garb?garb[0]:host?0x4a2f22:watch?0x2c3849:titan?0x494138:mage?0x32283b:beetle?0x5f2822:0x333338
+ const a=titan?0x68eaff:garb?garb[1]:watch?0xffb45e:mage?0xc590ff:beetle?0xffae47:0xfb7843
  const root=bone(null,'base'),hips=bone(root,'hips',0,titan?.71:.76,0),body=bone(hips,'chest',0,.147,0)
  const head=bone(body,'neck',0,.457,.051)
  if(beetle){
@@ -1002,7 +1006,7 @@ function makeFoe(type){
   if(keeper){
    // A deep hood: nobody has seen the face. A dial with one hour missing
    // stands behind him, and a child's hand bell hangs from the belt.
-   const cloth=judge?0x77736a:0x0c111d,lining=judge?0x23304a:0x6e4a1c
+   const [,,cloth,lining]=garb
    latheShell(head,cloth,[[.36,.03],[.33,.12],[.24,.21,.22],[.08,.235,.25],[-.06,.25,.25],[-.2,.36,.31]],'cloth',20,.05)
    tip(head,cloth,[0,.3,-.04],[0,.36,-.17],[0,.27,-.3],.1,'cloth')
    oval(head,0x020204,[0,.075,.165],[.15,.19,.115],z,'cloth',14)
@@ -1021,9 +1025,35 @@ function makeFoe(type){
     link(body,darkgold,[x*.42,.42+(y-.42)*.42,-.3],[x*.86,.42+(y-.42)*.86,-.32],.02,.014)
     oval(body,0xd9d4c4,[x,y,-.31],[.1,.135,.05],turn,'metal',12);ring(body,gilt,[x,y,-.31],.115,.013,turn,[.9,1.2,1])
     for(const k of [-1,1]){const c=Math.cos(turn[2]),n=Math.sin(turn[2]);oval(body,0x0a0d14,[x+k*.038*c-.02*n,y+k*.038*n+.02*c,-.262],[.02,.011,.012],turn)}
-   }else for(let i=0;i<2;i++)ring(body,i?gilt:darkgold,[0,.5,-.34],i?.56:.7,i?.014:.026)
-   if(!judge)for(let i=1;i<13;i++){const t=half+i*TAU/13,c=Math.cos(t),n=Math.sin(t);link(body,i%3?gilt:a,[c*.56,.5+n*.56,-.34],[c*.7,.5+n*.7,-.34],.02,.02,i%3?'metal':'glow')}
+   }else if(mute){
+    // The bell he carried off the court, roped to his back and full of snow.
+    latheShell(body,0x5f7686,[[.98,.05],[.94,.17],[.78,.24],[.42,.3],[.12,.37],[.04,.41]].map(([y,r])=>[y,r,r,-.5]),'metal',20,.01)
+    ring(body,gilt,[0,.08,-.5],.41,.03,[half,0,0]);ring(body,a,[0,.42,-.5],.305,.012,[half,0,0],[1,1,1],'glow')
+    ring(body,0xe8f2f8,[0,.93,-.5],.15,.05,[half,0,0],[1,1,1],'cloth')
+    for(const k of [-1,1])curve(body,0x6b5236,[[k*.12,.9,-.5],[k*.3,.62,-.2],[k*.24,.36,.24],[k*.1,.02,.38]],.02,'leather')
+   }else if(buyer){
+    // A pedlar's frame behind him, every peg of it hung with somebody's bell.
+    for(const k of [-1,1])link(body,0x4a3522,[k*.34,-.2,-.34],[k*.52,1.12,-.36],.026,.02,'leather')
+    for(let j=0;j<3;j++){
+     const y=.24+j*.38,w=.42+j*.05
+     link(body,0x4a3522,[-w,y,-.35],[w,y,-.35],.02,.02,'leather')
+     for(let i=0;i<4;i++){const x=(i-1.5)*w*.52;pipe(body,(i+j)%3?gilt:0x8d98a4,.026,.075,.13,[x,y-.12,-.35]);oval(body,(i+j)%4?darkgold:a,[x,y-.2,-.35],[.022,.022,.022],z,(i+j)%4?'metal':'glow')}
+    }
+   }else if(sands){
+    // An hourglass as tall as he is; the sand in it has almost run out.
+    for(const y of [-.12,1.2])ring(body,gilt,[0,y,-.42],.36,.035,[half,0,0])
+    for(let i=0;i<4;i++){const t=i*PI/2+PI/4;link(body,darkgold,[Math.cos(t)*.34,-.12,-.42+Math.sin(t)*.34],[Math.cos(t)*.34,1.2,-.42+Math.sin(t)*.34],.018,.018)}
+    pipe(body,0xb7cdd2,.29,.03,.6,[0,.86,-.42],[1,1,1],z,'mesh',16);pipe(body,0xb7cdd2,.03,.29,.6,[0,.22,-.42],[1,1,1],z,'mesh',16)
+    pipe(body,a,.17,.03,.3,[0,.7,-.42],[1,1,1],z,'glow',14);pipe(body,a,.02,.25,.2,[0,.0,-.42],[1,1,1],z,'glow',14)
+   }else if(!bare)for(let i=0;i<2;i++)ring(body,i?gilt:darkgold,[0,.5,-.34],i?.56:.7,i?.014:.026)
+   if(type==='keeper')for(let i=1;i<13;i++){const t=half+i*TAU/13,c=Math.cos(t),n=Math.sin(t);link(body,i%3?gilt:a,[c*.56,.5+n*.56,-.34],[c*.7,.5+n*.7,-.34],.02,.02,i%3?'metal':'glow')}
    pipe(hips,gilt,.016,.07,.11,[.27,-.1,.24]);oval(hips,gilt,[.27,-.17,.24],[.02,.02,.02],z,'metal')
+  }else if(host){
+   // An innkeeper: a round fur cap, a beard full of frost and an apron.
+   oval(head,0x5b4636,[0,.235,-.01],[.21,.115,.215],z,'hair',14);ring(head,0xd8cdb8,[0,.175,0],.19,.05,[half,0,0],[1,1.05,1],'hair')
+   for(let i=0;i<5;i++)tip(head,0xe9eef2,[(i-2)*.045,-.02,.15],[(i-2)*.06,-.13,.21],[(i-2)*.035,-.3+Math.abs(i-2)*.05,.17],.05,'hair')
+   extrude(hips,0xc9bfa6,[[-.17,.12],[.17,.12],[.25,-.5],[-.25,-.5]],.018,[0,0,.34],[-.12,0,0],'cloth')
+   ring(body,0xd8cdb8,[0,.36,0],.27,.07,[half,0,0],[1,.8,1],'hair')
   }else if(watch){latheShell(head,0x7a6138,[[.40,.012],[.345,.10],[.255,.27],[.185,.43],[.165,.425]],'cloth',22,.02);ring(head,0x3a2c1a,[0,.262,0],.262,.012,[half,0,0])}
   else tip(head,dark,[0,.126,0],[0,.27,-.036],[0,.33,-.148],.126,mage?'cloth':'metal')
   if(!keeper)oval(head,0x12111a,[0,.067,.123],[.113,.135,.076])
@@ -1049,6 +1079,18 @@ function makeFoe(type){
      for(const k of [-1,1])link(hand,darkgold,[h,.6,0],[h+k*.12,.27,0],.007,.007)
      pipe(hand,gilt,.15,.09,.05,[h,.25,0]);ring(hand,darkgold,[h,.275,0],.15,.013,[half,0,0])
     }
+   }else if(mute){
+    // A clapper without its bell.
+    link(hand,0x7d93a3,[0,.55,0],[0,.8,0],.03,.05);lozenge(hand,0x8aa3b4,[0,.9,0],[.13,.17,.13],z,'metal',1);ring(hand,a,[0,.78,0],.1,.014,[half,0,0],[1,1,1],'glow')
+   }else if(buyer||bare){
+    // A crook with one bell on it, still ringing.
+    curve(hand,0x4a3522,[[0,.55,0],[0,.76,.02],[.1,.86,.02],[.22,.8,.02],[.23,.72,.02]],.02,'leather')
+    pipe(hand,gilt,.03,.1,.17,[.23,.6,.02]);oval(hand,a,[.23,.49,.02],[.035,.035,.035],z,'glow')
+   }else if(sands){
+    // The little glass he turns over whenever it runs dry.
+    for(const h of [.58,.98])ring(hand,gilt,[0,h,0],.13,.02,[half,0,0])
+    pipe(hand,a,.1,.012,.19,[0,.875,0],[1,1,1],z,'glow',12);pipe(hand,a,.012,.1,.19,[0,.685,0],[1,1,1],z,'glow',12)
+    for(let i=0;i<3;i++){const t=i*TAU/3;link(hand,darkgold,[Math.cos(t)*.125,.58,Math.sin(t)*.125],[Math.cos(t)*.125,.98,Math.sin(t)*.125],.012,.012)}
    }else if(keeper){
     // The hammer of the eighth bell.
     pipe(hand,0x5d4a2c,.15,.15,.58,[0,.66,0],[1,1,1],[half,0,0],'metal',14)
@@ -1064,7 +1106,10 @@ function makeFoe(type){
    lozenge(hand,a,[0,.626,0],[.071,.137,.071],z,'glow')
    ring(hand,gilt,[0,.62,0],.128,.014)}
   }
-  if(watch&&!keeper&&s<0){pipe(hand,0xb08a3e,.20,.20,.035,[0,-.17,.09],[1,1,1],[half,0,0],'metal',18);oval(hand,0xd9b25c,[0,-.17,.12],[.06,.06,.03],z,'metal')}
+  if(host&&s<0){
+   // The ledger every guest is written into.
+   piece(hand,new T.BoxGeometry(.3,.38,.07),0x5a1f1a,[-.02,-.15,.12],[-.5,0,.1],[1,1,1],'leather');piece(hand,new T.BoxGeometry(.26,.34,.075),0xe6dcc2,[-.02,-.148,.125],[-.5,0,.1],[1,1,1],'cloth')
+  }else if(watch&&!keeper&&s<0){pipe(hand,0xb08a3e,.20,.20,.035,[0,-.17,.09],[1,1,1],[half,0,0],'metal',18);oval(hand,0xd9b25c,[0,-.17,.12],[.06,.06,.03],z,'metal')}
   const leg=bone(hips,'thigh'+k,s*.111,0,0),calf=bone(leg,'calf'+k,0,-.355,0)
   if(!titan){
    pipe(leg,dark,.101,.082,.333,[0,-.163,0],[1,1,1],z,'leather')
@@ -1082,7 +1127,7 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12}
+const mobScale={whale:2.53,ray:1.08,moon:.76,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
@@ -1098,6 +1143,22 @@ function lit(shader,light,edge=3.1){
    float pale=smoothstep(.12,.6,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)));
    gl_FragColor.rgb=mix(gl_FragColor.rgb+aura.rgb*glow,mix(gl_FragColor.rgb,pow(aura.rgb,vec3(1.35))*1.25,min(.85,glow*1.15)),pale);
   }`)
+}
+/** The same shape in other weather: dark tone, light tone, colour of its light,
+ * how much of the old colour is left, and how much frost or dust lies on it. */
+const coats={
+ ice:[0x1c3a52,0xb9e2f2,0x9be9ff,.16,.55],rime:[0x5c6f7c,0xf2f7fa,0xcfeaff,.2,.8],
+ sand:[0x5a3d1e,0xe9c98c,0xffb347,.22,.35],brass:[0x4a2c12,0xd79a4a,0xff8a3c,.18,.12],night:[0x15101f,0x6d5a86,0xff9d5c,.25,0]
+}
+function dyed(shader,coat){
+ const [lo,hi,glow,keep,dust]=coat
+ Object.assign(shader.uniforms,{coatLo:{value:col(lo)},coatHi:{value:col(hi)},coatGlow:{value:col(glow)},coatAmt:{value:new T.Vector2(keep,dust)}})
+ shader.fragmentShader='uniform vec3 coatLo,coatHi,coatGlow;uniform vec2 coatAmt;\n'+shader.fragmentShader.replace('float roughnessFactor=',`
+   float coatLum=dot(diffuseColor.rgb,vec3(.3,.59,.11));
+   vec3 coatTone=mix(coatLo,coatHi,smoothstep(.0,.42,coatLum));
+   coatTone=mix(coatTone,coatHi*1.12,coatAmt.y*smoothstep(.34,.62,patina)*smoothstep(.15,.9,restPt.y));
+   diffuseColor.rgb=mix(mix(coatTone,diffuseColor.rgb,coatAmt.x),coatGlow,wisp);
+   float roughnessFactor=`)
 }
 const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -1118,7 +1179,8 @@ function drape(b,sec,move,stride,turn,loss){
 }
 /** False once a painted body has arrived for an actor still wearing the old one. */
 export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
-export function makeActor(type){
+export function makeActor(kind){
+ const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
@@ -1136,7 +1198,7 @@ export function makeActor(type){
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
  const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0}}:null
- const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=light?shader=>{mat.onBeforeCompile(shader);lit(shader,light)}:mat.onBeforeCompile
+ const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=light?shader=>{mat.onBeforeCompile(shader);lit(shader,light)}:coat?shader=>{mat.onBeforeCompile(shader);dyed(shader,coat)}:mat.onBeforeCompile
  const props=new T.SkinnedMesh(geo,bodyMat)
  props.add(root);root.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(skel)

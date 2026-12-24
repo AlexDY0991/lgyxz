@@ -32,7 +32,23 @@ export const beasts={
  keeper:['第八守钟人','keeper',1.12,0,'boss'],jar:['空时钟罩','jar',1,1,'slash'],
  upstream:['逆流幼龙','wyrm',.5,9.5,'fan',true],verger:['守名人','scribe',1.4,10.5,'arc',true],
  // 七人庭.
- juror:['陪审影','scribe',1.06,3.2,'line'],gavel:['执槌卫','warden',.64,11,'rush',true],judge:['判钟人','judge',1.12,0,'boss']
+ juror:['陪审影','scribe',1.06,3.2,'line'],gavel:['执槌卫','warden',.64,11,'rush',true],judge:['判钟人','judge',1.12,0,'boss'],
+ // 霜钟雪岭, 31-35. A model after the dot is the same shape in another coat.
+ snowmoss:['雪苔团','hound.rime',.8,1.9,'leap'],frostwolf:['霜狼','hound.ice',1.04,2.7,'leap'],
+ snowmoth:['雪蛾','moth.rime',1.32,2.3,'heal'],frozen:['冻住的旅人','soldier.ice',1.08,3.7,'slash'],
+ hanger:['挂钟人','scribe.rime',1.12,3.1,'line'],icecrab:['冰壳蟹','crab.ice',.9,3.7,'rush'],
+ burier:['雪葬守卫','warden.ice',.66,11,'rush',true],icelk:['冰脊鹿','elk.ice',1.3,10.5,'rush',true],
+ patron:['没退房的影子','soldier.night',1.06,3.5,'slash'],mourner:['送葬人','scribe.ice',1.14,3.3,'fan'],
+ host:['雪夜掌柜','host',1.12,0,'boss'],mute:['哑钟守','mute',1.12,0,'boss'],
+ // 沉日沙海, 36-40.
+ sandmoss:['沙苔团','hound.sand',.8,1.9,'leap'],fennec:['沙狐','hound.brass',.98,2.7,'leap'],
+ goldbug:['金沙虫','wisp.brass',1.12,2.1,'line'],sander:['守沙人','soldier.sand',1.1,3.9,'slash'],
+ buyer:['买钟人','scribe.night',1.12,3.2,'fan'],brasscrab:['铜壳蟹','crab.brass',.92,3.9,'rush'],
+ sandray:['沙鳐','ray.sand',.8,3.5,'arc'],dunelk:['沙脊鹿','elk.sand',1.3,10.8,'rush',true],
+ hourguard:['沙漏守卫','warden.brass',.68,11.4,'rush',true],hawker:['吆喝的影子','soldier.night',1.08,3.6,'slash'],
+ peddler:['收钟人','buyer',1.12,0,'boss'],sandman:['沙时守','sands',1.12,0,'boss'],
+ // 收钟人's two stand-ins: the same robe, no bells on the back.
+ standin:['收钟人','bare',1.12,4,'line'],hood:['兜帽买主','bare',1.02,1,'slash']
 }
 const auras=['#ffc37f','#9be0ff','#cb9dff','#f4785d']
 const red='#f26041',blue='#78d4fa',green='#80ebbb',amber='#ffb166'
@@ -42,7 +58,7 @@ const fan=(o,to,r,angle,extra={})=>({shape:'cone',...at(o),a:dir(o,to),r,angle,.
 const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
 const act=(m,sec)=>m.attackAt=sec
 const traits=['rage','ward','split','swift','burst','leech']
-const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper',51:'judge'}
+const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper',51:'judge',56:'host',60:'mute',63:'peddler',67:'sandman'}
 const tolls=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
 
 /** Field bosses: a signature skill on its own clock, help called at health
@@ -54,8 +70,9 @@ export const fieldBoss={
  past:{first:2.5,cd:8,calls:[]},
  toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3}
 }
-/** Who answers a field boss's call out on the islands (zone 40). */
-const isleHelp={hound:'miner',iron:'dial',spike:'crystal',drake:'skiff',acolyte:'echoes'}
+/** Who answers a field boss's call out on the newer maps. */
+const help={40:{hound:'miner',iron:'dial',spike:'crystal',drake:'skiff',acolyte:'echoes'},
+ 52:{hound:'frostwolf',iron:'burier',spike:'icelk',drake:'snowmoth',acolyte:'frozen'},53:{hound:'fennec',iron:'hourguard',spike:'dunelk',drake:'sandray',acolyte:'sander'}}
 export {affixes}
 export class Encounters extends Combat {
  spawn(kind,spot,group,scale=1){
@@ -371,7 +388,7 @@ export class Encounters extends Combat {
    c.done=true
    this.announce(e.name+' 呼来了援手','','info')
    const from=this.mobs.length
-   this.addWave(e,this.z.id===40?c[1].map(k=>isleHelp[k]):c[1],e.group)
+   this.addWave(e,help[this.z.id]?c[1].map(k=>help[this.z.id][k]):c[1],e.group)
    for(const m of this.mobs.slice(from))m.calledBy=e.id
   }
   if(def.rage&&!e.rage&&e.hp<e.mhp*def.rage){

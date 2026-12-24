@@ -12,9 +12,9 @@ export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'
  * number (docs/等级与装备规划.md lists the rest). */
 export const LEVEL_CAP=20,LEVEL_MAX=60
 /** How many heroes one dungeon takes (by region id), and the largest party.
- * Five for everything up to level 26; the two level 30 raids take seven, and
- * parties grow with it. */
-export const crewMax=id=>id==='M3'||id==='M4'?7:5
+ * Five for everything up to level 26; every raid from level 30 on takes seven,
+ * and parties grow with it. */
+export const crewMax=id=>id[0]==='M'&&+id[1]>2?7:5
 export const PARTY_MAX=LEVEL_CAP<30?5:7
 /** "3–5 人": the crew a dungeon asks for, as every page writes it. */
 export const crewText=id=>(id[0]==='M'?'3–':'1–')+crewMax(id)+' 人'
@@ -45,6 +45,8 @@ export const angleDist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))
 export const polar=(a,d)=>({x:Math.sin(a)*d,y:Math.cos(a)*d*S})
 export const near=(a,b,r)=>dst(a,b)<=r
 export const step=(p,a,d)=>({x:p.x+Math.sin(a)*d,y:p.y+Math.cos(a)*d*S})
+/** The shape of a creature without its coat: 'crab.ice' is a crab. */
+export const shape=m=>typeof m==='string'?m.split('.')[0]:m
 export const code=n=>String(n).padStart(2,'0')
 export const charIndex=person=>Number(person.id.slice(1))
 export const seedRng=seed=>()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}

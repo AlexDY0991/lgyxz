@@ -8,7 +8,7 @@ import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
 import {handAt,affixes} from './signs.js'
-import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
+import {S,U,clamp,lerp,dir,dst,seedRng,heroes,shape} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random
 const life={number:1.04,hit:.26,cast:.32,slash:.35,bolt:.324,beam:.34,burst:.48,break:.55,smoke:.88,
@@ -434,7 +434,7 @@ export class Details {
    glowAt(g,c,x+cos(b)*17*s,y+4*s+sin(b)*9*s,5*s,.7);star(g,x+cos(b)*17*s,y+4*s+sin(b)*9*s,2.4*s,shade(c,.95),b)
   }
   if(u.boss){
-   const c=({warden:ICE,whale:ICE,curator:LILAC,wyrm:FIRE})[u.model]||GOLD
+   const c=({warden:ICE,whale:ICE,curator:LILAC,wyrm:FIRE,mute:ICE})[shape(u.model)]||GOLD
    glowAt(g,c,x,y-s*9,s*21,.103)
    if(u.cast)glowAt(g,u.cast.blue?ICE:c,x,y-s*6,s*(14+u.phase*13),.065+.28*u.phase)
   }
@@ -694,7 +694,7 @@ export class Details {
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56})[u.model]||29
+   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52})[shape(u.model)]||29
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)
