@@ -1712,7 +1712,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 通关副本	Clear a Dungeon
 任意单人或团队副本一次	Any solo or party dungeon, once
 比试一场	Fight a Match
-切磋、竞技场、和机器人打都算，不论输赢	Duels, the arena and matches against bots all count, win or lose
+切磋、竞技场、和机器人打都算，不论输赢	Any duel or arena match counts, win or lose
 强化一次	Upgrade Once
 到云冠港找老铁，成败都算	Find Old Tie in Cloudcrown Harbor. Failures count too
 洗炼石 ×{}	Reforge Stone ×{}

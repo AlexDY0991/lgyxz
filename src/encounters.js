@@ -4,6 +4,7 @@ import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
 import {TUNE} from './tune.js'
 import {answer,vow} from './moments.js'
+import {affixes,handAt} from './signs.js'
 import {weigh,verdict,bells,bear,headcount} from './court.js'
 
 // name, model, size, health per recommended power, archetype, elite
@@ -40,28 +41,8 @@ const bar=(o,to,r,extra={})=>({shape:'line',...at(o),to:at(to),r,...extra})
 const fan=(o,to,r,angle,extra={})=>({shape:'cone',...at(o),a:dir(o,to),r,angle,...extra})
 const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
 const act=(m,sec)=>m.attackAt=sec
-/** Champions of the open field: now and then one ordinary foe of a pack comes
- * back stronger, with one trait of its own. hp is its toughness on the scale
- * of beasts above. 携宝 never fights: it runs, and carries the best loot. */
-export const affixes={
- rage:{name:'狂暴',c:'#ff6a4a',hp:13,hint:'生命低于一半后出手更快'},
- ward:{name:'护盾',c:'#8cdafa',hp:11,hint:'每隔一阵张开护壳，破韧或等它收起'},
- split:{name:'分裂',c:'#b7e07a',hp:10.5,hint:'倒下后分成两只小的'},
- swift:{name:'迅捷',c:'#ffe07a',hp:11,hint:'跑得快，出手也快'},
- burst:{name:'爆裂',c:'#ff9a4a',hp:12,hint:'倒下后原地爆炸，看见红圈就走开'},
- leech:{name:'吸血',c:'#e0507a',hp:12,hint:'打中人会回血，躲开它的攻击'},
- hoard:{name:'携宝',c:'#ffd96a',hp:8,hint:'见人就跑，追上它有好东西'}
-}
 const traits=['rage','ward','split','swift','burst','leech']
 const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper',51:'judge'}
-/** Where a clock hand lies at time t: from just off the pivot to the rim of the
- * painted dial. The server strikes with it and the screen draws it. */
-export function handAt(h,t){
- const {a,w,at:from,rim:[cx,cy,rx,ry]}=h.hand,o={x:h.hand.x,y:h.hand.y},b=a+w*Math.max(0,t-from)
- const dx=Math.sin(b),dy=Math.cos(b)*S,ux=(o.x-cx)/rx,uy=(o.y-cy)/ry,vx=dx/rx,vy=dy/ry
- const A=vx*vx+vy*vy,B=ux*vx+uy*vy,len=(-B+Math.sqrt(B*B-A*(ux*ux+uy*uy-1)))/A
- return {a:b,...step(o,b,14),to:step(o,b,len)}
-}
 const tolls=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
 
 /** Field bosses: a signature skill on its own clock, help called at health
@@ -75,6 +56,7 @@ export const fieldBoss={
 }
 /** Who answers a field boss's call out on the islands (zone 40). */
 const isleHelp={hound:'miner',iron:'dial',spike:'crystal',drake:'skiff',acolyte:'echoes'}
+export {affixes}
 export class Encounters extends Combat {
  spawn(kind,spot,group,scale=1){
   const [name,model,size,hp,style,elite]=beasts[kind]

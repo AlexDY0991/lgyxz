@@ -3,14 +3,11 @@
  * No browser storage, no room connection and no permanent rewards.
  */
 import {Game,frameDt} from './game.js'
-import {playable,heroes,learned,mastery,skills,dir,step,seedRng} from './core.js'
+import {playable,skills,dir,step,seedRng} from './core.js'
+import {decks,reels,staged} from './reels.js'
 import {createProfile} from './loot.js'
 
-export const decks=playable.map(n=>[heroes[n-1].passiveSkill,...heroes[n-1].skills,...mastery(heroes[n-1])].map(sk=>sk.id))
-decks.push(learned.map(s=>s.id))
-export const reels=decks.flat()
-/** Own skills can be rehearsed by link before their level opens. */
-export const staged=key=>reels.includes(key)||key?.[3]==='X'&&!!skills[key]
+export {decks,reels,staged} from './reels.js'
 const hold={H12P:4,H13P:4,H13W:3.6,H13R:5.4,H09P:4.6,H09R:3.6,H10P:3.6,H10E:4.6,H10R:3,H11P:3.4,H11R:5.6,H08P:6,H08W:3,H08R:5.2,H01P:3,H01W:3.3,H01R:6.56,H02P:5.42,H02R:3.25,H02E:4,H04R:5.1,H04E:4,H05P:4.6,H05R:6.24,
  H05W:5.61,H06W:4.56,H06P:4.2,H06R:7.21,H07P:4.5,H07W:4.3,H07R:7.05,F01:3.44,F02:2.89,F03:5.68,B04:3.36,
  H01X:3.6,H02X:4,H04X:2.8,H07X:5,H08X:4.4,H09X:3.2,H10X:4.6,H11X:3.4,H13X:5}

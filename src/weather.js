@@ -7,7 +7,7 @@ import {span,own} from './tongue.js'
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
-import {handAt,affixes} from './encounters.js'
+import {handAt,affixes} from './signs.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 const rnd=Math.random

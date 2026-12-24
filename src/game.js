@@ -4,7 +4,7 @@ import { level,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAM
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import {GEMS_OPEN} from './gems.js'
-import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax } from './core.js'
+import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { Duels } from './duel.js'
@@ -51,7 +51,7 @@ const packUnit=(u,t)=>{
  if(u.cast)v.cast={text:u.cast.name,start:u.cast.from,end:u.cast.end,blue:u.cast.blue}
  return v
 }
-export const frameDt=1/30
+export {frameDt}
 export const prepLimit=30
 export class Game {
  constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio}={}){

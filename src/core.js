@@ -2,6 +2,8 @@ import design from './design.json' with {type:'json'}
 export const {heroes,learned,areas,dungeons}=design
 // IDs stay stable across saves, assets and network frames.
 export const PROTOCOL=8
+/** One step of the world, in seconds. */
+export const frameDt=1/30
 /** Dungeons are numbered by their place in the list (saves count wins that
  * way), so new ones go last. S are solo, M are raids. */
 export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'

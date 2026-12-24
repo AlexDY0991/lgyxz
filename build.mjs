@@ -62,14 +62,42 @@ if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CH
 // 飞行挑战 is a game of its own (sky/); only the flying field knows its address.
 const sky=await packSky((name,data)=>publish(name,data),url)
 const extras={showreel:{js:filmSpell},'ui/airfield':{js:'globalThis.CHIME_FILES.skyfield='+JSON.stringify(url('sky/field.webp'))+';'}}
-const parts={}
-for(const name of ['terrain','showreel','ui/jewels','ui/colosseum','ui/rankboard','ui/airfield','guard','lang/english'])parts[path.basename(name)]=(await build({...browser,entryPoints:['src/'+name+'.js'],banner:extras[name]||{},define:{SKY_PAGE:JSON.stringify(sky)},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
-const client=await build({...browser,format:'iife',plugins:[slimDesign,{
- name:'lazy-parts',
- setup(b){
-  b.onResolve({filter:/^\.\/(lang\/)?(terrain|showreel|jewels|colosseum|rankboard|airfield|guard|english)\.js$/},args=>args.kind==='dynamic-import'?{path:'/'+path.basename(parts[path.parse(args.path).name].path),external:true}:undefined)
+const src=path.resolve('src'),partNames=['terrain','showreel','ui/jewels','ui/colosseum','ui/rankboard','ui/airfield','guard','lang/english','practice']
+const parts={},lazy={name:'lazy-parts',setup(b){
+ b.onResolve({filter:/^\./},args=>{
+  const name=path.parse(args.path).name
+  if(args.kind==='dynamic-import'&&partNames.some(n=>path.basename(n)===name))return {path:'/'+path.basename(parts[name]?.path||args.path),external:true}
+ })
+}}
+// A part does not carry its own copy of what the first screen already has: the
+// first script leaves those modules on globalThis.CHIME_KIT and the part reads
+// them there, so it is smaller and both sides see the same objects.
+const draft=await build({...browser,format:'iife',plugins:[slimDesign,lazy],metafile:true})
+const shared=new Set(Object.keys(draft.metafile.inputs).map(f=>path.resolve(f)).filter(f=>f.startsWith(src+path.sep)))
+const isShared=args=>{const to=path.resolve(args.resolveDir,args.path);return args.kind!=='entry-point'&&shared.has(to)&&path.relative(src,to)}
+const outline=await build({...browser,entryPoints:partNames.map(n=>'src/'+n+'.js'),define:{SKY_PAGE:'""'},format:'esm',outdir:'build',metafile:true,logLevel:'silent',
+ plugins:[{name:'outline',setup(b){b.onResolve({filter:/^\./},args=>isShared(args)?{path:args.path,external:true}:undefined)}}]})
+const wanted={}
+for(const f of Object.keys(outline.metafile.inputs).filter(f=>f.startsWith('src/')&&f.endsWith('.js')))
+ for(const [,names,from] of fs.readFileSync(f,'utf8').matchAll(/^(?:import|export)\s+([^'"]*?)\s+from\s+['"](\.[^'"]+)['"]/gm)){
+  const file=isShared({path:from,resolveDir:path.resolve(path.dirname(f))})
+  if(!file)continue
+  const [,whole,braces='']=names.match(/^([\w$]+)?\s*,?\s*(?:\{([^}]*)\})?$/)||[]
+  if(!whole&&!braces)throw new Error('看不懂的引用：'+f+' '+names)
+  const list=wanted[file]??=new Set()
+  if(whole)list.add('default')
+  for(const n of braces.split(','))if(n.trim())list.add(n.trim().split(/\s+as\s+/)[0])
  }
-}]})
+const fromKit={name:'from-kit',setup(b){
+ b.onResolve({filter:/^\./},args=>{const file=isShared(args);return file?{path:file,namespace:'kit'}:undefined})
+ b.onLoad({filter:/./,namespace:'kit'},args=>({contents:'const m=globalThis.CHIME_KIT['+JSON.stringify(args.path)+'];'+[...wanted[args.path]].map(n=>n==='default'?'export default m.default;':'export const '+n+'=m.'+n+';').join('')}))
+}}
+for(const name of partNames)parts[path.basename(name)]=(await build({...browser,plugins:[fromKit,slimDesign],entryPoints:['src/'+name+'.js'],banner:extras[name]||{},define:{SKY_PAGE:JSON.stringify(sky)},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
+const kits=Object.entries(wanted).map(([file,names],i)=>({file,i,names:[...names]}))
+const {entryPoints,...page}=browser
+const client=await build({...page,format:'iife',plugins:[slimDesign,lazy],stdin:{resolveDir:'.',sourcefile:'first.js',contents:
+ kits.map(k=>'import {'+k.names.map(n=>n+' as '+n+'_'+k.i).join()+'} from '+JSON.stringify('./src/'+k.file)+';').join('\n')+
+ '\nglobalThis.CHIME_KIT={'+kits.map(k=>JSON.stringify(k.file)+':{'+k.names.map(n=>n+':'+n+'_'+k.i).join()+'}').join()+'}\nimport "./src/main.js"'}})
 const script=spell+'\n'+client.outputFiles[0].text
 const revision=stamp(web+script)
 // Publish immutable dependencies before the HTML and versioned entry point.

@@ -2,16 +2,15 @@ import {forceWinter} from './season.js'
 import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
 import {touchHint} from './touch.js'
-import {Playbill,staged} from './playbill.js'
+import {staged} from './reels.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media,Base} from './ui/base.js'
 import {Buzz,strained} from './impact.js'
 // Keep WebGL and models off the path to the first interactive title frame.
 const theatre=()=>import('./terrain.js')
-import {Game,frameDt} from './game.js'
 import {zones} from './world.js'
-import {clamp,dst,lerp} from './core.js'
+import {clamp,dst,lerp,frameDt} from './core.js'
 const $=id=>document.getElementById(id)
 function startup(percent){
  const bar=$('startup')
@@ -68,6 +67,8 @@ export class Client extends Wire {
   this.startLoop()
   // Somebody with an account is about to play: fetch the 3D view meanwhile.
   if(this.net&&this.who)setTimeout(()=>theatre().catch(()=>{}),900)
+  // Nobody to connect to: the game itself runs here.
+  if(!this.net)this.practice().catch(()=>{})
   if(location.hash.startsWith('#demo='))this.rehearse(location.hash.slice(6))
   if(this.vault.unreadable.length)this.ui.notice('浏览器存档不可用，请用导入与导出功能保留进度。')
   $('stage').addEventListener('webglcontextlost',e=>{
@@ -79,11 +80,17 @@ export class Client extends Wire {
   if(!staged(key))return
   if(!this.demo&&(this.online||this.actor))return
   if(this.demo){this.demo.reset(key);this.resetReel();return}
-  this.demo=new Playbill(key)
-  this.ui.refresh();this.ui.notes=[];this.playTime=0
-  this.receive(this.demo.advance(0))
-  this.demoHash()
+  const wait=this.revision
+  this.practice().then(({Playbill})=>{
+   if(this.demo||this.online||this.actor||wait!==this.revision)return
+   this.demo=new Playbill(key)
+   this.ui.refresh();this.ui.notes=[];this.playTime=0
+   this.receive(this.demo.advance(0))
+   this.demoHash()
+  },()=>this.error('没有打开，请检查网络后再试。'))
  }
+ /** The game without a server (src/practice.js), fetched once. */
+ async practice(){return this.sim??=await import('./practice.js')}
  /** 中文 / English, at once and without leaving the world. */
  async language(to){
   this.lang=to;this.vault.put('lang',to)
@@ -132,7 +139,12 @@ export class Client extends Wire {
  enter(slot){
   const p=this.vault.heroes[slot]
   if(!p)return
-  this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new Game({preview:this.scout})
+  if(!this.sim){
+   const wait=++this.revision;this.ui.present('loading')
+   this.practice().then(()=>{if(wait===this.revision&&!this.online)this.enter(slot)},()=>{if(wait===this.revision){this.home();this.error('没有打开，请检查网络后再试。')}})
+   return
+  }
+  this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new this.sim.Game({preview:this.scout})
   this.world.names={taken:name=>this.vault.heroes.some((h,i)=>h&&i!==slot&&String(h.name).toLowerCase()===name.toLowerCase())}
   this.actor=this.world.join(p)
   this.vault.bank.v||=0;this.actor.bank=this.vault.bank;this.bankSaved=this.vault.bank.v

@@ -1,7 +1,7 @@
 import {span} from '../tongue.js'
 import {ivory,antique,gold,dim,pale,jade,serif,ui,vert,horiz,trim,score} from './base.js'
 import {playable,heroes,skills} from '../core.js'
-import {decks,reels} from '../playbill.js'
+import {decks,reels} from '../reels.js'
 import {spellButtons} from './atlas.js'
 export function drawDemo(view,d){
  if(d.clean)return
