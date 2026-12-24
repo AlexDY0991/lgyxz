@@ -66,6 +66,7 @@ export class Social extends Door {
 .friend .who small{display:block;font-size:12.5px;color:#9a9184;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .friend:not(.off) .who small{color:#8fcbb2}
 #dialog .friend button,#dialog #dm-acts button{flex:none;width:auto;min-height:38px;padding:0 13px;font-size:14px;letter-spacing:.03em;border-radius:3px;white-space:nowrap}
+#dialog .shut{width:100%;border:0;background:none;color:#a99a82;font:500 14px system-ui,"PingFang SC",sans-serif;letter-spacing:.03em;min-height:46px}
 #friend-add{flex:none;display:flex;gap:8px;padding:8px 10px;border-top:1px solid #5d4a32}
 #friend-add input{flex:1}
 #dialog #friend-add button{flex:none;width:auto;padding:0 14px;font-size:15px}
@@ -76,7 +77,7 @@ export class Social extends Door {
 #dm-who b{display:block;font:600 16px/1.3 system-ui,"PingFang SC",sans-serif;color:#ffe9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-status{font-size:12.5px;line-height:1.3;color:#8fcbb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-acts{display:flex;gap:7px}
-#dialog #dm-acts [data-ask]{color:#c79a86;border-color:#5b4034;background:none}
+#dialog #dm-acts :is([data-ask],[data-op=care]){color:#c79a86;border-color:#5b4034;background:none}
 #dm-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 16px;user-select:text;-webkit-user-select:text}
 #dm-log>p{text-align:center;padding-top:24px}
 #dm-log>div{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:11px}
@@ -86,7 +87,7 @@ export class Social extends Door {
 #dm-log .mine span{background:#5a4128;color:#ffefcf;border-radius:13px 3px 13px 13px}
 #dm-compose{flex:none;display:flex;gap:8px;padding:8px 12px;border-top:1px solid #5d4a32;background:#0d1015}
 #dm-compose input{flex:1}
-#dialog #accept{flex:none;width:auto;min-width:78px;font-size:16px}
+#dialog.social #accept{flex:none;width:auto;min-width:78px;font-size:16px}
 #friend-main.idle>*{display:none}
 #friend-main.idle::after{content:"选择一位好友开始聊天";margin:auto;color:#8d8475;font-size:15px}
 .social #modal-msg{position:absolute;z-index:3;left:50%;bottom:66px;transform:translateX(-50%);max-width:80%;padding:7px 16px;background:#20150ff2;border:1px solid #9a6a45;border-radius:4px;font-size:14px;text-align:center}
@@ -95,7 +96,7 @@ export class Social extends Door {
 .invite #friend-tabs{padding-left:52px;padding-right:52px}
 #dialog.invite #friend-tabs button.active{background:none;box-shadow:none;font-size:18px;letter-spacing:.14em}
 .invite #friend-main{display:none}
-@media(max-width:620px){#dialog.social{grid-template-columns:minmax(0,42%) minmax(0,1fr)}#dm-acts [data-op=inspect]{display:none}}
+@media(max-width:620px){#dialog.social{grid-template-columns:minmax(0,42%) minmax(0,1fr)}}@media(max-width:760px){#dm-acts [data-op=inspect]{display:none}}
 .handheld #dialog.social{width:100%;height:calc(var(--vh) - 12px);max-height:none}
 .handheld #dialog.invite{width:min(620px,100%)}
 /* The keyboard leaves about a third of a phone screen: show only what is being typed into. */
@@ -149,8 +150,8 @@ export class Social extends Door {
   const f=this.frame
   return f?f.units.filter(u=>u.player&&!u.bot&&!u.away&&u.id!==f.id&&!f.peers.some(m=>m.id===u.id)):[]
  }
- personRow(u,actions,note=''){
-  return '<div class="friend">'+face(u.hero||u.kind,u.name,true)+'<span class="who"><b>'+esc(u.name)+(u.lv?'<em>'+u.lv+' 级</em>':'')+'</b><small>'+esc(note)+'</small></span>'+actions+'</div>'
+ personRow(u,actions,note='',on=true){
+  return '<div class="friend'+(on?'':' off')+'">'+face(u.hero||u.kind,u.name,on)+'<span class="who"><b>'+esc(u.name)+(u.lv?'<em>'+u.lv+' 级</em>':'')+'</b><small>'+esc(note)+'</small></span>'+actions+'</div>'
  }
  /** Pick from the people around and the friends online, or type a name. */
  invitePlayer(){
@@ -180,7 +181,7 @@ export class Social extends Door {
  }
  /** Called for every server message; returns true when it was a social one. */
  social(m){
-  if(!['chat','chatlog','friends','whisper','history','social','friendRequest','invite','card'].includes(m.type))return false
+  if(!['chat','chatlog','friends','whisper','history','social','friendRequest','invite','card','blocked'].includes(m.type))return false
   this.socialSetup()
   switch(m.type){
   case 'chat':this.addChat(m);return true
@@ -213,6 +214,9 @@ export class Social extends Door {
    this.ui.notice('「'+m.from+'」想加你为好友'+(this.mobile?'':' · 按 O 处理'))
    return true
   case 'invite':this.invited(m);return true
+  case 'blocked':
+   this.chatLog=this.chatLog.filter(x=>x.id==null||x.id!==m.id);this.bubbles.delete(m.id);this.renderChat()
+   return true
   case 'card':
    if(this.ui.card?.id===m.id)this.ui.card.info=m
    if(this.ui.partyPick===m.id)this.ui.partyInfo=m
@@ -339,6 +343,9 @@ export class Social extends Door {
   }
   this.say('')
   if(op==='whisper')return this.openThread(name)
+  if(op==='blocked'||op==='list'){this.friendTab=op;return this.renderFriends()}
+  if(op==='unblock')return this.send({op,row:Number(id)})
+  if(op==='care')return this.guard('care',{account:name,name:b.dataset.role,friend:'friend'})
   if(op==='card'){
    const u=this.frame?.units.find(u=>u.id===Number(id))
    this.closeModal();if(u)this.openCard({id:u.id,name:u.name,hero:u.kind,lv:u.lv})
@@ -364,11 +371,13 @@ export class Social extends Door {
   if(tab==='list')html=list.map(f=>'<button type="button" class="friend'+(f.online?'':' off')+(f.name===this.peer?' active':'')+'" data-op="whisper" data-name="'+esc(f.name)+'">'+
     face(f.hero,f.role||f.name,f.online)+'<span class="who"><b>'+esc(f.role||f.name)+(f.lv?'<em>'+f.lv+' 级</em>':'')+'</b><small>'+esc((f.online?'在线 · ':'')+presence(f,d.now)+' · '+f.name)+'</small></span>'+badge(f.unread)+'</button>').join('')||
    '<p>还没有好友。可在「附近」里添加身边的玩家，或在下方输入角色名。</p>'
+  else if(tab==='blocked')html=btn('list',{},'‹ 返回好友','shut')+(d.blocked.map(b=>this.personRow(b,btn('unblock',{id:b.id},'解除'),'已屏蔽',false)).join('')||'<p>没有屏蔽任何人。</p>')
   else if(tab==='near')html=near.map(u=>this.personRow(u,btn('card',{id:u.id},'资料')+(d.friends.some(f=>f.id===u.id)?'':btn('nearAdd',{id:u.id},'加好友','go')),u.party?'已有队伍':'未组队')).join('')||
    '<p>这张地图上没有其他玩家。</p>'
   else html=d.incoming.map(n=>this.personRow({name:role(n).role||n,hero:role(n).hero},btn('friendRemove',{name:n},'拒绝')+btn('friendAccept',{name:n},'接受','go'),'账号 '+n+' · 想加你为好友')).join('')+
     d.outgoing.map(n=>this.personRow({name:role(n).role||n,hero:role(n).hero},btn('friendRemove',{name:n},'撤回'),'等待对方通过 · '+n)).join('')||
    '<p>暂无待处理的好友申请。</p>'
+  if(tab==='list'&&d.blocked?.length)html+=btn('blocked',{},'已屏蔽的玩家  '+d.blocked.length+'  ›','shut')
   if(box.innerHTML!==html&&box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html}
   this.renderPeer(d)
  }
@@ -382,7 +391,7 @@ export class Social extends Door {
   }
   const head=$('dm-head')
   const html=face(f.hero,f.role||f.name,f.online)+'<div id="dm-who"><b>'+esc(f.role||f.name)+'</b><p id="dm-status">'+esc(presence(f,d.now))+'</p></div><div id="dm-acts">'+
-   (f.online?btn('inspect',{name:f.name},'装备')+(f.mate?'':btn('invite',{name:f.name},'组队')):'')+btn('friendRemove',{name:f.name,ask:1},'删除')+'</div>'
+   (f.online?btn('inspect',{name:f.name},'装备')+(f.mate?'':btn('invite',{name:f.name},'组队')):'')+btn('care',{name:f.name,role:f.role||f.name},'举报')+btn('friendRemove',{name:f.name,ask:1},'删除')+'</div>'
   if(head.dataset.html!==html){head.innerHTML=html;head.dataset.html=html}
  }
  openThread(name){

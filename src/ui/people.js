@@ -23,6 +23,8 @@ export function deeds(v,who){
   else if(party&&!mine)list.push(['whoApply','申请入队',()=>a.send({op:'party',act:'apply',id:who.id}),true])
   else list.push(['whoInvite',party?'已有队伍':'邀请组队',()=>a.send({op:'party',act:'invite',id:who.id}),!party&&lead&&f.peers.filter(p=>!p.bot).length<7])
  }
+ // Also for somebody who has just left, having said something first.
+ if(net&&!bot)list.push(['whoCare',info?.blocked?'已屏蔽 / 举报':'屏蔽 / 举报',()=>a.guard('care',{id:who.id,name:info?.name||who.name,...info}),true])
  if(here)list.push(['whoAlly',a.allyId===who.id?'取消辅助':'辅助目标',()=>a.ally(who.id),true])
  return list
 }

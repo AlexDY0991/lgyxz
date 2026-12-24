@@ -4,7 +4,7 @@
  *
  * Decisions are made outside the running game (tools/deploy/reports.mjs) and
  * wait in `verdict`; the host carries them out a few seconds later. */
-export const REASONS=['辱骂骚扰','色情低俗','广告诈骗','作弊外挂','名字不当','其他']
+export {REASONS} from './manners.js'
 const DAY=86400000
 export const KEEP=90*DAY,BLOCKS=200
 export const FOREVER=8.64e15

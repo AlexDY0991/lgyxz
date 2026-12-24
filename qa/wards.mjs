@@ -64,7 +64,7 @@ try{
  b.send({op:'party',act:'invite',id:c.id});await until(()=>c.frame.invites?.length,'invited');c.party('accept',{party:c.frame.invites[0].party})
  await until(()=>b.frame.party&&b.frame.party.id===c.frame.party?.id,'party')
  await talk(b,{op:'chat',text:'只给队伍的话',channel:'party'});await wait(c,m=>m.type==='chat'&&m.party,'party line')
- a.send({op:'report',id:b.id,why:9});await social(a,/选择举报原因/)
+ for(const why of [9,-1,'length',null])a.send({op:'report',id:b.id,why});await until(()=>a.got.filter(m=>m.type==='social'&&/选择举报原因/.test(m.text)).length===4,'reasons only')
  a.send({op:'report',id:b.id,why:0,note:'一直骂人\u202e'});await social(a,/举报已提交/)
  a.send({op:'report',id:b.id,why:0});await social(a,/已经收到/)
  a.send({op:'report',id:a.id,why:0});await social(a,/找不到这位玩家/)
@@ -100,7 +100,7 @@ try{
  A.send({op:'unblock',row:last(A,'friends').blocked[0].id});await social(A,/已解除屏蔽/)
  await talk(B,{op:'chat',text:'又见面了'});await wait(A,m=>m.type==='chat'&&m.text==='又见面了','heard again')
  // Blocked from the card and lifted from the card; report and block in one go.
- C.send({op:'report',id:B.id,why:4,block:true});await social(C,/举报已提交.*同时已屏蔽/);await until(()=>last(C,'friends').blocked.length===1,'blocked by report')
+ C.send({op:'report',id:B.id,why:4,block:true});await social(C,/举报已提交，已屏蔽「老鬼」/);await until(()=>last(C,'friends').blocked.length===1,'blocked by report')
  C.send({op:'unblock',id:B.id});await until(()=>last(C,'friends').blocked.length===0&&last(C,'card')?.blocked===false,'lifted from the card')
  // Somebody who said it and left can still be reported.
  const d=await enter(7,'一阵风','风号');await talk(d,{op:'chat',text:'操你妈，走了'});await wait(A,m=>m.id===d.id&&m.type==='chat'&&m.text==='***,走了','gone soon')

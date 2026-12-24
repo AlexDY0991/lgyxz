@@ -44,10 +44,10 @@ try{
   }
  })
  // The 3D view, the prologue a new player is about to see, and the pages
- // nobody has opened yet: gems, arena, rankings and the flying field.
- const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,6)
- const closed=['gemTurn','trioQueue','rankNext','takeoff'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
- assert.equal(new Set(closed).size,4)
+ // nobody has opened yet: gems, arena, rankings, the flying field and the reporting dialogs.
+ const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,7)
+ const closed=['gemTurn','trioQueue','rankNext','takeoff','care-note'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
+ assert.equal(new Set(closed).size,5)
  const named=new Set(all.filter(f=>!closed.includes(f)))
  // The flying game itself comes with a tap on its own button.
  assert.ok(!/\/sky-[A-F0-9]{8}/.test(String(entry)))

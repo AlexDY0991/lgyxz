@@ -208,17 +208,17 @@ export async function startHost(opts={}){
   }
   let text=''
   if(c.op==='report'){
-   if(!REASONS[c.why])return tell('请选择举报原因。')
+   if(!Number.isInteger(c.why)||!REASONS[c.why])return tell('请选择举报原因。')
    // What this player could read of it: the world, their party, their own thread.
    const said=who.said.filter(s=>!s.party||s.party===m.p.party).slice(-10).map(s=>({t:s.t,text:s.text,at:s.party?'队伍':'世界'}))
    if(m.account&&who.account&&accounts.areFriends(m.account,who.account))
     said.push(...accounts.history(m.account,who.account).filter(w=>!w.mine).slice(-10).map(w=>({t:w.t,text:w.text,at:'私信'})))
    if(!recent(m,m.reportTimes??=[],6,600000))return tell('举报太频繁，请稍后再试。')
    text=wards.report({owner:m.owner,name:m.display,target:who.owner,slot:who.slot,targetName:who.name,targetAccount:who.username,
-    reason:REASONS[c.why],note:clean(c.note).slice(0,100),said})?'举报已提交，我们会尽快核实处理。':'已经收到你对这位玩家的举报，我们会尽快核实处理。'
+    reason:REASONS[c.why],note:clean(c.note).slice(0,100),said})?'举报已提交':'已经收到你的举报'
   }
   if(c.op==='block'||c.block===true){
-   if(!wards.block(m.owner,who.owner,who.slot,who.name))return tell(text+'屏蔽名单已满，请先解除一些。')
+   if(!wards.block(m.owner,who.owner,who.slot,who.name))return tell(text+(text?'，':'')+'屏蔽名单已满，请先解除一些')
    if(m.account&&who.account){
     accounts.unfriend(m.account,who.account)
     const q=online.get(who.account);if(q?.ws)friendList(q)
@@ -228,10 +228,10 @@ export async function startHost(opts={}){
    if(q)for(const key of ['tradeAsks','duelAsks','applies'])if(p[key])p[key]=p[key].filter(not(q.id))
    if(q?.party&&q.party!==p.party&&world.partyOf(q)?.leader===q.id)p.invites=(p.invites||[]).filter(not(q.party))
    settled()
-   text+=(text?'同时':'')+'已屏蔽「'+who.name+'」，可在「好友」页下方解除。'
-   send(m.ws,{type:'blocked',id:c.id,name:who.name})
+   text+=(text?'，':'')+'已屏蔽「'+who.name+'」'
+   send(m.ws,{type:'blocked',id:c.id??q?.id,name:who.name})
   }
-  tell(text)
+  tell(c.op==='report'&&!c.block?text+'，我们会尽快核实':text)
   if(Number.isInteger(c.id))card(m,c.id)
  }
  const social=(m,c)=>{

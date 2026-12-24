@@ -76,6 +76,11 @@ export class Door {
   },'确定')
   for(const b of document.querySelectorAll('#dialog .quick button'))b.onclick=()=>{$('amount').value=b.dataset.n;$('amount').focus()}
  }
+ /** Blocking and reporting, closing the account, the rules: src/guard.js,
+  * which arrives when first opened. */
+ guard(page,...rest){
+  import('./guard.js').then(m=>m[page](this,...rest),()=>this.say('没有打开，请检查网络后再试。'))
+ }
  say(str){if($('modal-msg'))$('modal-msg').textContent=str;else this.ui.notice(str)}
  closeModal(){
   this.modal=false;$('veil').hidden=true;$('dialog').innerHTML=''
@@ -212,13 +217,14 @@ export class Door {
    '<p>用同一个账号，换电脑、换手机都能继续同一份进度。</p>'+
    '<label>用户名<input id="acct-name" maxlength="16" autocomplete="username" spellcheck="false" placeholder="2–16 个汉字、字母或数字"></label>'+
    '<label>密码<input id="acct-pass" type="password" maxlength="64" autocomplete="current-password" placeholder="至少 6 位"></label>'+
-   '<button type="button" id="acct-new">注册新账号</button>'+
+   '<div class="rows"><button type="button" id="acct-rules">隐私政策与社区守则</button><button type="button" id="acct-new">同意并注册新账号</button></div>'+
    '<details><summary>忘记密码？用恢复密钥重设</summary>'+
    '<label>进度恢复密钥<input id="acct-key" type="password" autocomplete="off" placeholder="LG- 开头，可在游戏内 P 队伍页查看"></label>'+
    '<label>新密码<input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label>'+
    '<button type="button" id="acct-reset">重设密码并登录</button></details>',
    ()=>this.signIn(),'登录')
   $('acct-new').onclick=()=>this.register()
+  $('acct-rules').onclick=()=>this.guard('rules',()=>this.account())
   $('acct-reset').onclick=()=>this.recover()
  }
  mobileAccount(mode,name=''){
@@ -238,6 +244,10 @@ export class Door {
   f.insertAdjacentHTML('beforeend','<div class="gate-links">'+(signup||reset?
    '<button type="button" id="acct-login">返回登录</button>':
    '<button type="button" id="acct-new">注册账号</button><button type="button" id="acct-reset">忘记密码</button>')+'</div>')
+  if(signup){
+   $('acct-login').insertAdjacentHTML('afterend','<button type="button" id="acct-rules">注册即同意《隐私政策与守则》</button>')
+   $('acct-rules').onclick=()=>this.guard('rules',()=>this.mobileAccount('register',inputs[0].value))
+  }
   if(signup||reset)$('acct-login').onclick=()=>this.mobileAccount('login',reset?name:inputs[0].value)
   else{
    $('acct-new').onclick=()=>this.mobileAccount('register',inputs[0].value)
@@ -284,9 +294,10 @@ export class Door {
  accountMenu(who){
   this.dialog('账号  '+who,
    '<p>修改密码需要先输入当前密码。</p>'+
-   '<label>当前密码<input id="acct-pass" type="password" maxlength="64" autocomplete="current-password"></label>'+
-   '<label>新密码<input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label>'+
-   '<button type="button" id="acct-out">在这台设备上退出登录</button>',
+   '<div class="rows"><label>当前密码<input id="acct-pass" type="password" maxlength="64" autocomplete="current-password"></label>'+
+   '<label>新密码<input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label></div>'+
+   '<button type="button" id="acct-out">在这台设备上退出登录</button>'+
+   '<div class="rows"><button type="button" id="acct-rules">隐私政策与社区守则</button><button type="button" id="acct-close">注销账号</button></div>',
    async()=>{
     const pass=$('acct-pass').value,next=$('acct-next').value
     if(next.length<6)return this.say('新密码至少 6 位。')
@@ -296,6 +307,8 @@ export class Door {
     if(!r.ok)return this.say(r.error)
     this.say('密码已修改。')
    },'修改密码')
+  $('acct-rules').onclick=()=>this.guard('rules',()=>this.accountMenu(who))
+  $('acct-close').onclick=()=>this.guard('farewell',who)
   $('acct-out').onclick=()=>{
    this.closeModal()
    this.ui.ask('退出登录？','这台设备将不再记住你的联机进度，之后可用用户名和密码重新登录。',()=>{

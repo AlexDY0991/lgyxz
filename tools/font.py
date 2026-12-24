@@ -11,8 +11,9 @@ from fontTools.ttLib import TTFont
 files = sys.argv[1]
 out = 'public/fonts/serif.woff2'
 old = {c for c in TTFont(out).getBestCmap()}
+# The word filter is never shown, so its letters stay out of the font.
 text = ''.join(open(p, encoding='utf8').read() for p in
-    glob.glob('src/**/*.js', recursive=True) + glob.glob('src/**/*.json', recursive=True) + ['public/news.json', 'index.html', 'server.mjs'])
+    sorted(set(glob.glob('src/**/*.js', recursive=True)) - {'src/words.js'}) + glob.glob('src/**/*.json', recursive=True) + ['public/news.json', 'index.html', 'server.mjs'])
 want = old | {ord(c) for c in text if 0x2e80 < ord(c) < 0xffff}
 print('new:', ''.join(sorted(chr(c) for c in want - old)))
 tmp = tempfile.mkdtemp()
