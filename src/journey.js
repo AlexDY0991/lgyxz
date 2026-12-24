@@ -12,12 +12,14 @@ import {Encounters,affixes} from './encounters.js'
 import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
+import {echoHit,ECHO_MAX} from './echo.js'
 import {GEM_DROPS,GEM_LV,rawGem} from './gems.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 import {moment} from './moments.js'
 import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
 import {frost} from './frost.js'
 import {dune,burstRobe} from './dune.js'
+import {vigil} from './vigil.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -46,7 +48,7 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
 // Floors from 54 up bring their whole script along (frost.js, dune.js).
-const plays={...frost,...dune}
+const plays={...frost,...dune,...vigil}
 for(const [z,s] of Object.entries(plays)){
  if(s.demands)demands[z]=s.demands
  if(s.locked)strings[z]=s.locked
@@ -59,6 +61,8 @@ export class Journey extends Encounters {
   super(world,z)
   this.play=plays[z.id]
   this.run=run;this.size=run?.size||1;this.high=run?.high||false
+  // 共鸣: every step makes the whole run harder.
+  this.echo=run?.echo||0;if(this.echo){this.menace=echoHit(this.echo);if(this.echo>=9)this.thin=.7}
   this.drops=new Map()
   this.points=z.points.map(copy);this.flags={};this.rescues=Math.ceil(this.size/2)
   this.init=world.alloc();this.choices=0;this.bossActive=false;this.advice='';this.clear=false;this.emptyAt=0
@@ -110,7 +114,7 @@ export class Journey extends Encounters {
    delete p.data.refund;touch(p.data)
    this.note(p,'披风换色已取消 · 退回 '+gold+' 金、'+dust+' 星尘','','loot')
   }
-  if(this.z.dungeon&&!this.z.arena&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
+  if(this.z.dungeon&&!this.z.arena&&!this.z.trial&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
   if(!this.z.dungeon){
    p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
@@ -119,6 +123,7 @@ export class Journey extends Encounters {
   if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
  }
  leave(p){
+  this.play?.quit?.(this,p)
   this.players=this.players.filter(q=>q!==p)
   this.pets=this.pets.filter(q=>q.owner!==p)
   this.pending=this.pending.filter(q=>q.owner!==p)
@@ -348,14 +353,17 @@ export class Journey extends Encounters {
   if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
   if(e.kind==='standin')burstRobe(this,e)
   const z=this.z
+  this.play?.fallen?.(this,e,attacker)
   if(e.affix)this.lastWord(e)
+  else if(this.echo>=3&&!e.elite&&!e.chief)this.ember(e)
   if(e.kind==='thorn')this.openRoot()
   if(e.kind==='librarian')for(const q of this.players)if(!q.extra){q.extra=1;this.note(q,'显影墨水 · 按 2 辨认真镜','ink','loot')}
   if(e.kind==='acolyte'&&z.id===7){
    const q=closest(this.players,e,Infinity,v=>v.extra<this.seedCap())
    if(q){q.extra++;this.note(q,'拾取了一枚光种','seed','loot')}
   }
-  if(e.chief)this.chiefDown(e)
+  if(e.chief&&this.trial)this.fx('nova',e,{c:GOLD,r:58,flash:.4,shake:1.1})
+  else if(e.chief)this.chiefDown(e)
   if(e.chief)this.calm=true
   const pack=z.dungeon&&z.packs.find(g=>g.id===e.group)
   if(pack&&!this.groupAlive(e.group)){
@@ -375,6 +383,7 @@ export class Journey extends Encounters {
     })
    }
   }
+  if(this.trial)return
   if(wakes[z.id]&&e.chief)this.completion(wakes[z.id])
   if(z.dungeon){
    // Dungeon trash pays no experience or coin, but can drop gear and stones.
@@ -516,7 +525,8 @@ export class Journey extends Encounters {
    let result={idx,training:true,seconds}
    if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2)
+    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo)
+    if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
     for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)
     // Two lower-quality pieces per party add to the burst without multiplying rare rewards.
@@ -544,6 +554,7 @@ export class Journey extends Encounters {
   for(const q of this.friends(p))if(q!==p&&live(q)&&q.stat?.tal?.breath)q.state.breath={until:this.t+8,n:q.stat.tal.breath}
   p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
   this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
+  if(this.trial&&this.play.rise(this,p))return
   for(const v of this.pets)if(v.owner===p)this.removePet(v)
   if(!this.z.dungeon){
    this.note(p,'倒下了 · 按 F 回到入口')
@@ -561,6 +572,7 @@ export class Journey extends Encounters {
   this.fx('rise',p,{who:p.id,r:34,c:MINT,flash:.3})
  }
  wipe(why){
+  if(this.trial)return this.play.fail(this,why)
   if(this.reviveAt||this.clear)return
   this.announce(why+' · 3 秒后返回检查点','','title')
   this.reviveAt=this.t+3
@@ -1097,6 +1109,7 @@ export class Journey extends Encounters {
   }
   // With a gate here, the marker shows it; otherwise the map takes you there.
   const travel=(key,z2,txt)=>g(txt||'前往'+placeText(z2),key?'走到金色标记的路口，按 F 通过':'按 M 打开地图，选择'+placeText(z2),key,z2)
+  if(this.z.trial)return this.play.task(this,p,g)
   if(this.clear)return g('本层已通关','点击掉落物或靠近按 F，按 G 查看结算')
   if(this.reviveAt)return g('全队倒下，退回检查点',seconds(this.reviveAt-this.t)+'后重来')
   if(p.dead){

@@ -3,6 +3,7 @@ import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat
 import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
 import {TUNE} from './tune.js'
+import {echoHp,echoLift} from './echo.js'
 import {answer,vow} from './moments.js'
 import {affixes,handAt} from './signs.js'
 import {weigh,verdict,bells,bear,headcount} from './court.js'
@@ -87,7 +88,7 @@ export class Encounters extends Combat {
   // Raid approach floors are meant to be a long, shared grind.
   const z=this.z
   const grind=(z.sweep&&z.party?1.4:1)*(!z.dungeon?TUNE.fieldHp:z.party?TUNE.raidTrash:TUNE.soloTrash)
-  const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind))
+  const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind*this.swell(lv)))
   const tough=elite?35:0
   const v={id:this.id(),foe:true,lv,name,group,model,kind,style,elite:!!elite,scale:size,
    ...loc,a:this.rng()*6.28,radius:elite?11:kind==='moss'?5:7,scene:this,
@@ -95,6 +96,13 @@ export class Encounters extends Combat {
    attackAt:this.t+1.05,step:0,aggro:0,tags:new Map(),threat:new Map(),marks:new Map(),breakUsers:new Map()}
   this.mobs.push(v)
   return v
+ }
+ /** 共鸣 lifts foes to the heroes' level and past it. */
+ swell(lv){return this.play?.swell?this.play.swell(this,lv):this.echo?echoHp(this.echo)*echoLift(this.z.region,lv):1}
+ /** From the third step on an ordinary foe bursts when it falls. */
+ ember(e){
+  const h={id:this.id(),source:e.id,start:this.t,end:this.t+1.1,c:red,...disk(e,26)}
+  this.threats.push(h);this.after(1.1,()=>this.harmful(e,[h],.07))
  }
  /** Light seeds each hero may carry in the 蚀日古龙 fight. Three altars
   * need about four seeds between them, so small parties carry more each. */
@@ -188,6 +196,7 @@ export class Encounters extends Combat {
   e.speed=0
   if(e.affix==='swift')wait*=.65
   if(e.mad){duration*=.82;wait*=.55}
+  if(e.boss&&this.echo>=6){duration*=.9;wait*=.7}
   const t=this.t,until=t+duration
   const refs=marks.map(h=>({
     id:this.id(),source:e.id,start:t,end:until,c:interrupt?blue:red,...h
@@ -245,6 +254,7 @@ export class Encounters extends Combat {
    }
    e.speed=0;return
   }
+  if(e.prey&&!(e.tauntEnd>this.t)&&this.play?.hunt?.(this,e,dt))return
   const friends=this.allies()
   let target
   if(e.tauntEnd>this.t&&!e.boss)target=friends.find(u=>u.id===e.taunt&&live(u))
@@ -257,7 +267,8 @@ export class Encounters extends Combat {
      let a=(e.threat.get(q.id)||0)/(35+dst(q,e))*.32+(q.hero===1||q.hero===11?.8:0)+76/(35+dst(q,e))
      if(a>score){score=a;target=q}
     }
-   }else if(previous&&dst(e,previous)<248&&dst(e,e.home)<238)target=previous
+   }else if(previous&&(e.free||dst(e,previous)<248&&dst(e,e.home)<238))target=previous
+   if(!target&&e.free)target=closest(this.players,e,Infinity)
    if(!target&&dst(e,e.home)<213){
     target=closest(this.players,e,e.elite?91:77,u=>this.grid.clear(e,u))
    }
@@ -440,7 +451,7 @@ export class Encounters extends Combat {
   const size=1+.75*Math.max(0,(z.party?Math.max(n,TUNE.raidMin):n)-1)
   const initial=publicBoss?6900:d.hp
   const adjust=(publicBoss||this.high||z.party?1:z.id===4?.45:.68)*(publicBoss?1:z.party?TUNE.raidBoss:TUNE.soloBoss)
-  b.mhp=b.hp=Math.round(initial*size*adjust)
+  b.mhp=b.hp=Math.round(initial*size*adjust*this.swell(this.mobLevel()))
   b.boss=true;b.aggro=p.id;b.radius=z.id===7||z.id===5?24:z.id===3?19:15
   b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,n-2)
   b.a=dir(b,p);b.attackAt=this.t+1.5;b.round=0

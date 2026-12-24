@@ -9,6 +9,7 @@ import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
 import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
+import {echoOf,echoPick,echoLines} from './echo.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -234,18 +235,20 @@ export class Panels extends RankBoard(Sheets) {
   this.rect(b,y+150,l,150,vert(this.g,y+150,150,'#17161900','#0c0c1166','#08080bec'))
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
   this.text(need+' 级    /    '+crewText(region),b+l-19,y+270,14,antique,'right')
-  this.para(captions[idx+1],b,y+330,l,15.5,ivory,24,ui,2)
+  const echo=echoOf(this,p,idx,group),hard=echoLines(echo)
+  echoPick(this,p,idx,group,b+l-182,y+158,172,38,16,echo?gold:ivory)
+  this.para(hard?hard[0]:captions[idx+1],b,y+330,l,15.5,hard?danger:ivory,24,ui,2)
   const info=dropInfo(idx,raid)
   this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
-  this.text(info[0],b,y+386,13.6,gold,'left',ui,500,0,l)
+  this.text(hard?hard[1]:info[0],b,y+386,13.6,gold,'left',ui,500,0,l)
   this.text(info[1].split('，')[0]+'   ·   '+pityText(p,idx)+'   ·   掉落详情',b,y+410,13.2,antique,'left',ui,400,0,l)
   const ok=level(p)>=need,mine=group?.ready.includes(f.id)
   if(!net){
    if(raid){
     this.heading('演练人数',b,y+440,l,'含你自己')
     this.tabRow(Array.from({length:crewMax(region)-1},(_,j)=>j+2+' 人'),this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
-    this.button('drill',ok?'进入演练':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1}),true,false,ok)
-   }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid}),true,false,ok)
+    this.button('drill',ok?'进入演练':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1,echo}),true,false,ok)
+   }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
    return
   }
   if(group){
@@ -264,10 +267,10 @@ export class Panels extends RankBoard(Sheets) {
   this.para(raid?'全员确认后出发。首领强度和掉落数量随人数提升。':f.party&&crew>=2?'可单人挑战，或由队长召集团队。':'可单人挑战或组队进入。',b,y+484,l,14.8,pale,23,ui,3)
   if(f.party&&crew>=(raid?3:2)){
    const half=raid?l:(l-10)/2
-   if(!raid)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo'}),false,false,ok)
-   this.button('call',!ok?need+' 级开启':lead?'召集队伍':'由队长召集',raid?b:b+half+10,y+597,half,47,()=>this.propose({op:'travel',zone:zid}),true,false,lead&&ok)
+   if(!raid)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo',echo}),false,false,ok)
+   this.button('call',!ok?need+' 级开启':lead?'召集队伍':'由队长召集',raid?b:b+half+10,y+597,half,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,lead&&ok)
   }else if(raid)this.button('call','先组队（至少 3 人）',b,y+597,l,47,()=>{},true,false,false)
-  else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid}),true,false,ok)
+  else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
  }
  victory(){
   const f=this.frame,p=this.profile,r=f.rewards
@@ -302,8 +305,8 @@ export class Panels extends RankBoard(Sheets) {
   const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length
   if(unclaimed||rolling)this.text('场上还有 '+unclaimed+' 件可拾取'+(rolling?'，'+rolling+' 件分配中':'')+'。离开副本前请拾取。',b,y+346,14.5,gold)
   this.button('loot',unclaimed||rolling?'返回战场':'查看行装',a,y+473,153,48,()=>unclaimed||rolling?this.close():this.open('bag'))
-  this.button('retry',r.idx>=2&&!r.training?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
-   if(r.idx>=2&&!r.training){this.open('party');this.partyAt=d.id}
+  this.button('retry',isRaid(r.idx)&&!r.training?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
+   if(isRaid(r.idx)&&!r.training){this.open('party');this.partyAt=d.id}
    else this.propose({op:'retry'})
   })
   this.button('toHub','返回云冠港',a+330,y+473,169,48,()=>this.propose({op:'return'}))

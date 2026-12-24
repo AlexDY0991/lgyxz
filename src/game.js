@@ -7,9 +7,11 @@ import {GEMS_OPEN} from './gems.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
+import { echoStep } from './echo.js'
+import { TOWER,VIGIL,TRIAL_LV,trialMax } from './vigil.js'
 import { Duels } from './duel.js'
 
-const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19],layers)
+const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER],layers)
 const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
 const xy=(v,p)=>{const [w,h]=sizeOf(p.scene?.z);return {x:limited(v?.x,0,w,p.x),y:limited(v?.y,0,h,p.y),manual:!!v?.manual}}
@@ -238,7 +240,7 @@ export class Game {
  returnHome(p,id=8){
   this.detach(p);this.scene(id).enter(p)
  }
- travel(p,id,training=false,bots=2){
+ travel(p,id,training=false,bots=2,echo=0){
   if(!allowed.includes(id))return
   const g=p.scene,z=zones[id]
   if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
@@ -248,8 +250,9 @@ export class Game {
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
   const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1
+  echo=echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
   // Solo dungeons can still be run together: a party leader calls the party.
-  if(!z.party&&(training==='solo'||crew<2||!this.online)){this.begin([p],id,false);return}
+  if(!z.party&&(training==='solo'||crew<2||!this.online)){this.begin([p],id,false,echo);return}
   if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
    const others=[],n=Math.round(limited(bots,1,crewMax(z.region)-1,2))
@@ -257,33 +260,35 @@ export class Game {
     if(i===p.hero||others.length>=n)continue
     others.push(player(this.alloc(),createProfile(i,true),true))
    }
-   this.begin([p,...others],id,true)
+   this.begin([p,...others],id,true,echo)
    return
   }
   if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人组队')
   if(!party||party.members.length<(z.party?TUNE.raidMin:2))return g.note(p,z.party?'团队副本需要 '+TUNE.raidMin+' 人以上组队 · 按 P 创建队伍':'先组队 · 按 P 创建队伍')
   if(party.leader!==p.id)return g.note(p,'由队长发起召集')
-  if(crew>crewMax(z.region))return g.note(p,'这个副本最多 '+crewMax(z.region)+' 人')
+  const most=z.trial?trialMax(id):crewMax(z.region)
+  if(crew>most)return g.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人')
   if(party.prep&&party.prep.id!==id)return g.note(p,'先完成已有的召集')
-  if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id}
+  if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id,echo}
   for(const q of this.mates(p)){
    if(q===p||q.disconnected)continue
-   q.scene.note(q,(p.alias||p.name)+' 召集队伍前往'+z.place+' · 按 P 确认','g13')
+   q.scene.note(q,(p.alias||p.name)+' 召集队伍前往'+z.place+(echo?' · 共鸣 '+echo:'')+' · 按 P 确认','g13')
   }
  }
  launch(p){
   const party=p&&this.partyOf(p),prep=party?.prep
   if(!prep||prep.host!==p.id)return
-  const z=zones[prep.id],need=levels[z.region],least=z.party?TUNE.raidMin:1
+  const z=zones[prep.id],need=z.minLevel??levels[z.region],least=z.party?TUNE.raidMin:1
   const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&level(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
-  if(team.length>crewMax(z.region)){p.scene.note(p,'这个副本最多 '+crewMax(z.region)+' 人');return}
+  const most=z.trial?trialMax(prep.id):crewMax(z.region)
+  if(team.length>most){p.scene.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人');return}
   party.prep=null
-  this.begin(team,prep.id,false)
+  this.begin(team,prep.id,false,prep.echo)
  }
- begin(members,id,training){
+ begin(members,id,training,echo=0){
   const z=zones[id]
-  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0}
+  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0,echo}
   const g=this.scene(id,run)
   for(const q of members){if(q.scene){this.savePosition(q);this.detach(q)}g.enter(q)}
  }
@@ -459,13 +464,19 @@ export class Game {
   }
   if(c.op==='travel'){
    if(this.online&&this.time<(p.canTravel??0))return
-   this.travel(p,c.zone,c.training,c.bots);p.canTravel=this.time+.3;return
+   this.travel(p,c.zone,c.training,c.bots,c.echo);p.canTravel=this.time+.3;return
   }
   if(c.op==='launch'){this.launch(p);return}
   if(c.op==='party'){this.partyOp(p,c);return}
   if(c.op==='unready'){this.withdraw(p);return}
   if(c.op==='retry'&&g.run&&g.clear){
-   this.travel(p,g.run.origin,g.run.training,g.run.size-1);return
+   this.travel(p,g.run.origin,g.run.training,g.run.size-1,g.run.echo);return
+  }
+  if(c.op==='boon'){g.play?.pick?.(g,p,c.i);return}
+  // 守夜战 and 回响之塔 put a hero back where the call came from.
+  if(c.op==='return'&&g.z.trial){
+   const at=p.data.pos,z=zones[at?.zone],ok=z&&!z.dungeon&&(!closed.has(z.region)||this.preview)
+   this.detach(p);this.scene(ok?at.zone:8).enter(p,ok&&(!z.big||at.m===1)?at:null);return
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
   if(c.op==='lootVote'){this.distribution.vote(p,c.id,c.choice);return}
@@ -583,7 +594,7 @@ export class Game {
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:p.duel?undefined:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:big?g.fields.filter(near):g.fields,threats:big?g.threats.filter(near):g.threats,rescues:g.rescues,
-   clear:g.clear,rewards:p.rewards,training:g.run?.training,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
+   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo||undefined,trial:g.z.trial?g.play.view(g,p):undefined,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),

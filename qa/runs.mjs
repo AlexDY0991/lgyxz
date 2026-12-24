@@ -5,6 +5,8 @@ import { mainStat } from '../src/gear.js'
 import { LEVEL_CAP,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
+import { VIGIL,TOWER } from '../src/vigil.js'
+import { plain } from '../src/boons.js'
 import { strict as assert } from 'node:assert'
 
 const report=process.argv.includes('--log')
@@ -49,7 +51,9 @@ export function play(hero,area,count=1,training=false,gear=kit){
    for(const q of all.slice(1))go(q,{op:'party',act:'ready'})
   }else go(p,{op:'travel',zone:id,training,bots:count-1})
  }
- if(!normal)start(routes[area][0])
+ // night: 守夜战, climb: 回响之塔. They end by falling, so how far counts.
+ const trial={night:VIGIL,climb:TOWER}[area]
+ if(!normal)start(trial??routes[area][0])
  let deaths=0,zPrev=0,gPrev='',logAt=0,done=false,time=0,summary={},changes=0,battle=0,checks=0
  let goalEnabled=true
  function pilot(p,idx){
@@ -60,6 +64,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
    if(normal){go(p,{op:'travel',zone:level(d)>=11?5:1});return}
    return
   }
+  if(p.offer)go(p,{op:'boon',i:p.offer.indexOf(plain(p.offer))})
   if(p.hold||g.reviveAt||p.dash)return
   if(!p.bot){
    for(const d of g.drops.values()){
@@ -200,18 +205,19 @@ export function play(hero,area,count=1,training=false,gear=kit){
  }
  const r={hero:heroes[hero-1].name,area,count,training,done,seconds:w.time|0,battle:battle|0,deaths,
   ending:p.scene.z.id,at:[p.x|0,p.y|0],dead:p.dead,reviveAt:p.scene.reviveAt,boss:p.scene.bossActive,hp:p.hp|0,guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
+ if(trial)r.reached=p.scene.trial?.done||0
  if(!done&&report)console.log('failed',r,p.data.tasks,p.scene.flags,p.scene.mobs.filter(live).map(t=>[t.group,t.name,t.hp|0,t.x|0,t.y|0]).slice(0,14))
  return r
 }
 if(process.argv[1]?.endsWith('/runs.mjs')){
  const [area='S1',name='1',count='1']=process.argv.slice(2)
  const output=[]
- for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3','M4']:[]):[area]){
+ for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3','M4']:[],LEVEL_CAP>=40?['S4','S5','M5','M6']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
-   let n=a.startsWith('M')?Math.max(3,Number(count)):1
+   let n=a.startsWith('M')?Math.max(3,Number(count)):a==='night'||a==='climb'?Number(count):1
    let r=play(h,a,n,process.argv.includes('--bots'))
    output.push(r)
-   console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.done?'':r.ending+' '+r.at+' '+r.guide)
+   console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.reached===undefined?'':'reached '+r.reached,r.done?'':r.ending+' '+r.at+' '+r.guide)
   }
  }
  if(output.some(r=>!r.done))process.exitCode=1

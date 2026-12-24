@@ -6,6 +6,7 @@
 import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder,ascend,ascendTo,ascendCost} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
+import {echoPay} from './echo.js'
 import {applyTalents,noTalents,talentBar,talentUsed,talentReset,TALENTS} from './talents.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
@@ -457,25 +458,28 @@ export const pityText=(p,i)=>{
  * a separate roll may add this dungeon's set piece, plus reroll stones.
  * alone: nobody to share with. A team throws dice for the set piece, so there
  * the count towards the guarantee keeps running. */
-export function settle(p,i,rng=Math.random,seconds=0,alone=true){
+export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0){
  const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
- const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1
- if(!q)grant(p,0,d.gold,d.dust)
+ const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1,pay=echoPay(echo)
+ const gold=Math.round(d.gold*pay.share),dust=Math.round(d.dust*pay.share)
+ if(!q)grant(p,0,gold,dust)
  // A repeat clear below the cap is worth about two minutes of hunting.
  let xp=q?.xp||0
  if(!q&&lv<MAX_LEVEL){xp=killXp(lv)*25;grant(p,xp)}
  p.wins[i]++
  const best=p.best[d.id]
  if(seconds&&(!best||seconds<best))p.best[d.id]=Math.ceil(seconds)
- const ilv=Math.max(lv,floor)
- const prize=makeItem(rollRank(table,rng),Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
+ // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
+ const ilv=Math.max(echo?lv:Math.min(lv,Math.max(30,floor+9)),floor)
+ const rank=rollRank(table,rng),prize=makeItem(echo&&rank===3&&rng()<pay.orange?4:rank,Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
  const owner=finder(p.hero,rng)
  const dry=p.dry[d.id]||0,pity=dry>=PITY
- const rel=pity?owed(p,i,ilv,floor,rng):rng()<SET_CHANCE[i]?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor,d.id),rng),owner):null
+ const rel=pity?owed(p,i,ilv,floor,rng):rng()<SET_CHANCE[i]*pay.set?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor,d.id),rng),owner):null
  const mine=rel&&setsFor(p.hero,floor,d.id).includes(rel.set)&&!wearError(p.hero,ilv,rel)
  p.dry[d.id]=pity||mine&&alone?0:Math.min(PITY,dry+1)
- const forgeStone=rng()<table.forge?table.amount:0
- const gain={idx:i,first,xp,gold:d.gold,dust:d.dust,stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
- record(p,d.name+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?(pity?' · 保底套装 ':' · 套装 ')+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
+ const forgeStone=(rng()<table.forge?table.amount:0)+pay.forge
+ const step=echo>(p.echo[d.id]||0);if(step)p.echo[d.id]=echo
+ const gain={idx:i,first,xp,gold,dust,...(echo?{echo,step}:{}),stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
+ record(p,d.name+(echo?' · 共鸣 '+echo:'')+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?(pity?' · 保底套装 ':' · 套装 ')+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
  return gain
 }

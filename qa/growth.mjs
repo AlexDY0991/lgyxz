@@ -127,7 +127,7 @@ const which=n=>SETS.findIndex(s=>s.name===n)
 }
 { // 霜刻, 余温, 两清, 回声, 冰裂, 借时, 踏沙.
  let {p,s}=fight(1,d=>give(d,'GC01')),e=foe(s,p);const a=blow(s,p,e);e.hp=e.mhp*.29;assert.ok(Math.abs(blow(s,p,e)/a-1.12)<.01)
- ;({p,s}=fight(1,d=>give(d,'GC03')));p.invuln=0;p.hp=p.mhp;s.hurt(p,null,0,{blow:p.mhp*.4});assert.ok(Math.abs((p.mhp-p.hp)/p.mhp-.2)<.01);s.hurt(p,null,0,{blow:p.mhp*.4});assert.ok(Math.abs((p.mhp-p.hp)/p.mhp-.6)<.01)
+ ;({p,s}=fight(1,d=>give(d,'GC03')));p.invuln=0;p.hp=p.mhp;const loss=()=>{const h=p.hp;s.hurt(p,null,0,{blow:p.mhp*.4});return h-p.hp};const soft=loss();assert.ok(Math.abs(loss()/soft-2)<.01)
  ;({p,s}=fight(1,d=>give(d,'GC06')));e=foe(s,p);const b=blow(s,p,e);for(let i=0;i<4;i++)s.kill(foe(s,p,10),p);assert.equal(p.state.settled.n,3);assert.ok(Math.abs(blow(s,p,e)/b-1.15)<.01)
  ;({p,s}=fight(1,d=>give(d,'GC02')));s.dodge(p,{x:p.x+50,y:p.y});s.hurt(p,null,.1,{});assert.ok(p.state.dodged>s.t)
  ;({p,s}=fight(1,d=>give(d,'GC04')));e=foe(s,p);for(let i=0;i<5;i++)blow(s,p,e);let hp=e.hp;blow(s,p,e);const six=hp-e.hp;hp=e.hp;blow(s,p,e);assert.ok(six>(hp-e.hp)*1.8)

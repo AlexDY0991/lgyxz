@@ -318,7 +318,7 @@ export function spoilsPage(v,r){
  }
  const left=f.drops?.filter(q=>!q.rolling).length||0,rolling=f.rolls?.length||0
  if(left||rolling)v.text('场上还有 '+left+' 件没捡'+(rolling?'，'+rolling+' 件在掷骰':'')+'，离开前记得拾取。',b,y+546,23,gold,'left',ui,600,0,W)
- const raid=r.idx>=2&&!r.training,next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2,each=(w-68+12)/4,B=y+602
+ const raid=isRaid(r.idx)&&!r.training,next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2,each=(w-68+12)/4,B=y+602
  v.button('loot',left||rolling?'返回拾取':'查看背包',a,B,each-12,86,()=>left||rolling?v.close():v.open('bag'))
  v.button('retry',raid?'重新集结':'再次挑战',a+each,B,each-12,86,()=>{if(raid){v.open('party');v.partyAt=d.id}else v.propose({op:'retry'})})
  v.button('toHub','返回云冠港',a+2*each,B,each-12,86,()=>v.propose({op:'return'}))
