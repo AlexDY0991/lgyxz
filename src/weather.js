@@ -227,6 +227,7 @@ export class Details {
    return
   }
   if(h.hand)return this.clockHand(h,g,t)
+  if(h.shape==='mark')return this.standing(h,g,f)
   if(h.swing)this.pendulum(h,g,f)
   g.save();g.translate(x,y);g.scale(1,S)
   g.lineWidth=h.follow?1.61:1.19
@@ -276,6 +277,21 @@ export class Details {
    g.rotate(-h.a);g.fillStyle=shade('#e6d6ff',.5+.45*f)
    for(const i of [-1,1]){g.beginPath();g.ellipse(i*r*.22,i*r*.2,r*.13,r*.27,0,0,tau);g.fill()}
   }
+  g.restore()
+ }
+ /** A place to stand on: a lit ring that fills up, one bead for each hero in
+  * it, and the sign that belongs there. Nothing here hurts. */
+ standing(h,g,f){
+  const [x,y]=this.screen(h),s=this.scale,r=h.r*s,c=h.c,mine=this.me&&dst(this.me,h)<=h.r,k=h.end-h.start>1e5?h.k:f
+  g.save();g.translate(x,y);g.scale(1,S)
+  const grad=g.createRadialGradient(0,0,r*.2,0,0,r);grad.addColorStop(0,shade(c,h.on?.2:.06));grad.addColorStop(1,shade(c,h.on?.46:mine?.36:.24))
+  dot(g,0,0,r,grad);arc(g,r,shade(c,.8+.15*sin(this.time*6)),h.on||mine?2.4:1.5);rune(g,r*.86,c,this.time*.4,6)
+  if(k>0)arc(g,r*.93,shade('#fff3d0',.95),4,-PI/2,-PI/2+tau*Math.min(1,k))
+  g.restore()
+  g.save();g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='rgba(6,8,14,.85)';g.fillStyle='#fff3d6'
+  const big=h.label||(h.pan||h.share?String(h.n||0)+(h.need?' / '+h.need:''):'')
+  if(big){const n=clamp(r*(h.label?.9:.5),20,h.label?54:34);g.font='700 '+n+'px '+textFace;g.lineWidth=n*.16;g.strokeText(own(big),x,y);g.fillText(own(big),x,y)}
+  else for(let i=0;i<(h.n||0);i++)dot(g,x+(i-((h.n||0)-1)/2)*12,y+r*S*.62,4.2,'#fff3d6')
   g.restore()
  }
  /** 走针: a long bronze hand on the dial. The pale fan lies ahead of it, on
@@ -678,7 +694,7 @@ export class Details {
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,jar:36,whale:56})[u.model]||29
+   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56})[u.model]||29
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)

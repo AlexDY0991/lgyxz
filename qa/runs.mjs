@@ -5,6 +5,7 @@ import { mainStat } from '../src/gear.js'
 import { LEVEL_CAP,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
+import { stand } from '../src/court.js'
 import { strict as assert } from 'node:assert'
 
 const report=process.argv.includes('--log')
@@ -98,6 +99,8 @@ export function play(hero,area,count=1,training=false,gear=kit){
   for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}
   for(let h of g.threats){
    if(h.hand)continue
+   const place=stand(g,p,h,()=>true)
+   if(place){way=at(place);continue}
    if(h.shape==='soak'){
     let lead=g.players.find(v=>v.id===h.follow),helper=g.players.find(v=>v.id!==h.follow&&live(v)&&(g.players.length<4||!g.lastSoak.includes(v.id)))
     if(p===lead&&helper)way=helper
@@ -113,6 +116,15 @@ export function play(hero,area,count=1,training=false,gear=kit){
    else if(expose(p,h)&&h.end-time<=.26&&p.roll>0&&h.end>time){
     const spot=step(p,h.to?dir(h,h.to)+Math.PI/2:dir(h,p)+.55,52)
     go(p,{op:'roll',...at(spot)});return
+   }
+  }
+  // 星盘室: everyone remembers their own stars and waits on them.
+  if(z===50&&g.chart?.mode==='walk'){
+   const c=g.chart,k=c.order.findIndex((_,i)=>i>=c.k&&i%all.length===idx)
+   if(k>=0){
+    const s=g.point(c.order[k])
+    if(dst(p,s)>14)go(p,{op:'go',...at(s)});else if(k===c.k)go(p,{op:'use',id:s.id})
+    return
    }
   }
   let v=closest(g.mobs,p,106,m=>m.aggro&&!m.dummy&&g.grid.clear(p,m))
@@ -185,7 +197,7 @@ export function play(hero,area,count=1,training=false,gear=kit){
 if(process.argv[1]?.endsWith('/runs.mjs')){
  const [area='S1',name='1',count='1']=process.argv.slice(2)
  const output=[]
- for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3']:[]):[area]){
+ for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3','M4']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
    let n=a.startsWith('M')?Math.max(3,Number(count)):1
    let r=play(h,a,n,process.argv.includes('--bots'))

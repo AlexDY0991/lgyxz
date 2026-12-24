@@ -123,6 +123,15 @@ function prototype(type){
    band(bronze,[0,.281+.071*i,0],.309,.019,[1.43,.02,.17])
   }
   if(!ashen)tip(hot,[0,1.029,0],[.168,.486,.171],true)
+ }else if(kind==='stele'){
+  // A standing stone on a sled of logs; the name on it has been chiselled flat.
+  for(let i=-1;i<2;i++)part(new T.CylinderGeometry(.085,.085,.92,10),wood,[0,.085,i*.29],[0,0,Math.PI/2])
+  for(const j of [-1,1])slab(0x4a3226,[j*.31,.2,0],[.13,.1,.98])
+  slab(iron,[0,.27,0],[.78,.05,.5]);slab(0x6d6a68,[0,.95,0],[.66,1.34,.24],[-.05,0,.02])
+  part(new T.CylinderGeometry(.33,.33,.24,16,1,false,-Math.PI/2,Math.PI),0x6d6a68,[0,1.6,-.035],[Math.PI/2-.05,0,0],[1,1,1.1])
+  slab(0x8f8a83,[0,1.14,.115],[.36,.62,.03],[-.05,0,.02]);slab(0x55514e,[.02,1.2,.134],[.2,.34,.012],[-.05,0,.12])
+  for(const j of [-1,1]){slab(gold,[0,.62+j*.17,0],[.7,.035,.28],[-.05,0,.02]);slab(wood,[j*.36,.62,-.1],[.07,.8,.07],[-.3,0,j*.08])}
+  if(!ashen)for(const j of [-1,0,1])tip(light,[j*.2,.5,.155],[.035,.075,.02],true)
  }else if(kind==='timber'){
   slab(iron,[0,-.029,0],[.68,.098,2.23])
   for(let i=0;i<3;i++){
@@ -164,7 +173,8 @@ function propName(b){
  if(b.kind==='chest')return 'chest'
  if(b.kind==='service'||b.kind==='story'||b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='practice')return null
  if(b.id==='seat'||b.id==='gear'||b.id==='eye'||b.id==='disc')return 'orb'
- if(/^(lever|hymn|notch)/.test(b.id))return null
+ if(/^(lever|hymn|notch|seat.|dot|chart)/.test(b.id))return null
+ if(b.id==='stele')return 'stele'
  if(b.id.startsWith('mirror'))return 'mirror'
  if(/^(folio|page)/.test(b.id))return 'book'
  if(/^(tune|bell|wave|chime|sound)/.test(b.id)||b.id==='whale')return 'bell'
@@ -278,7 +288,9 @@ export class Fixtures {
    if(!kind)continue
    let off=b.spent||b.lit===false
    const q=this.get(b.id,kind+(off?':off':''))
-   q.visible=true
+   // The stele is pushed along: follow it smoothly between two updates.
+   if(kind==='stele'&&q.moved){q.visible=true;q.position.x+=(b.x/U-q.position.x)*.16;q.position.z+=(b.y/(S*U)-q.position.z)*.16;continue}
+   q.moved=true;q.visible=true
    q.position.set(b.x/U,kind==='star'?.19*Math.sin(t*2.75):.003,b.y/(S*U))
    q.scale.setScalar(kind==='bell'&&b.kind==='mechanism'?1.26:kind==='column'?1.44:kind==='altar'?1.27:1)
    q.rotation.y=kind==='star'?t*.92:kind==='mirror'?.08:-.346

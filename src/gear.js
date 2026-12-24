@@ -128,9 +128,9 @@ export function pickPower(slot,hero,rng=Math.random){
  return fit[Math.min(fit.length-1,Math.floor(rng()*fit.length))]
 }
 /** The set slots each dungeon drops: boots, gloves, chest, weapon; those of
- * the 21-30 stage drop two kinds each. */
-export const SET_SLOT=[[4],[3],[2],[0],[4,3],[2,0]]
-export const SET_CHANCE=[.06,.06,.10,.10,.10,.14]
+ * the 21-30 stage drop two kinds each, 七人庭 all four. */
+export const SET_SLOT=[[4],[3],[2],[0],[4,3],[2,0],[4,3,2,0]]
+export const SET_CHANCE=[.06,.06,.10,.10,.10,.14,.14]
 /** So many clears of one dungeon without a set piece for this hero, and the next has one. */
 export const PITY=12
 const ICONS=['g17','g18','g22','g23','g24','g01','g05']

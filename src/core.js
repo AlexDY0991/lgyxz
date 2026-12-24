@@ -10,9 +10,9 @@ export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'
  * number (docs/等级与装备规划.md lists the rest). */
 export const LEVEL_CAP=20,LEVEL_MAX=60
 /** How many heroes one dungeon takes (by region id), and the largest party.
- * Five for everything up to level 26; the level 30 raid takes seven, and
+ * Five for everything up to level 26; the two level 30 raids take seven, and
  * parties grow with it. */
-export const crewMax=id=>id==='M3'?7:5
+export const crewMax=id=>id==='M3'||id==='M4'?7:5
 export const PARTY_MAX=LEVEL_CAP<30?5:7
 /** "3–5 人": the crew a dungeon asks for, as every page writes it. */
 export const crewText=id=>(id[0]==='M'?'3–':'1–')+crewMax(id)+' 人'

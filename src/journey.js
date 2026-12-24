@@ -15,16 +15,17 @@ import {TUNE} from './tune.js'
 import {GEM_DROPS,GEM_LV,rawGem} from './gems.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 import {moment} from './moments.js'
+import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
 const flag=(p,s)=>p.data.tasks.includes(s)
 const copy=p=>({...p,...at(p)})
 const seconds=t=>Math.ceil(Math.max(0,t))+' 秒'
-const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃',41:'门上落着锁 · 先把三户人家的门敲一遍',42:'书办还拦在厅里',45:'齿轮还没有全部转起来',46:'门上的钟面还暗着'}
-const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE'],41:['doorSmith','doorCloth','doorHome','again'],42:['ledger','clerk'],45:['leverE','leverW','winder'],46:['hymn1','hymn2','hymn3','hush']}
+const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中央钟座仍在沉睡',13:'两只钟还没有校准',12:'光种还没有聚齐',14:'日坛还没有复燃',41:'门上落着锁 · 先把三户人家的门敲一遍',42:'书办还拦在厅里',45:'齿轮还没有全部转起来',46:'门上的钟面还暗着',48:'石碑还没有推到门前',49:'三座圆台还没有一起亮',50:'星图还没有走完'}
+const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE'],41:['doorSmith','doorCloth','doorHome','again'],42:['ledger','clerk'],45:['leverE','leverW','winder'],46:['hymn1','hymn2','hymn3','hush'],48:['stele','porter'],49:['seatW','seatN','seatE','teller'],50:['chart1','chart2','chart3','reader']}
 // Floors where the lieutenant shows up late: the flag his fall sets.
-const wakes={42:'clerk',45:'winder',46:'hush'}
+const wakes={42:'clerk',45:'winder',46:'hush',48:'porter',49:'teller',50:'reader'}
 // The song of 大柒, 茉莉 and 璇儿 opens the last door. Each stone knows a line,
 // and answers its own singer at once.
 const songs={hymn1:[8,'石头唱：“雪停了，门开着。”'],hymn2:[9,'石头唱：“天边白了，箭该走了。”'],hymn3:[10,'石头唱：“最后一句，要大家一起唱。”']}
@@ -37,7 +38,8 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
  12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙',
  41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫',
- 44:'清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线',45:'打倒守卫，20 秒内拉下东西两根操纵杆',46:'让三块石头唱完一首歌，叫醒最后一扇门',47:'清掉守卫，到中央找第八守钟人'}
+ 44:'清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线',45:'打倒守卫，20 秒内拉下东西两根操纵杆',46:'让三块石头唱完一首歌，叫醒最后一扇门',47:'清掉守卫，到中央找第八守钟人',
+ 48:'把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快',49:'分头站上三座圆台，让它们同时亮起来',50:'到中间看星图，记住先后，再一颗一颗点亮',51:'清掉守卫，到中央唤醒判钟人'}
 // The blade 小曹 carries is the one this smith has been one blow short of.
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
@@ -488,6 +490,7 @@ export class Journey extends Encounters {
   run.paid=true
   if(this.z.id===43)this.after(2.6,()=>this.announce('更夫：“……替我去看看，天亮是什么样子。”','','learn'))
   if(this.z.id===47)this.farewell()
+  if(this.z.id===51)silence(this)
   const idx=dungeons.findIndex(d=>d.id===this.z.region)
   const seconds=Math.round(run.elapsed)
   const crew=this.players.filter(q=>!q.bot)
@@ -703,7 +706,7 @@ export class Journey extends Encounters {
   const available=[...this.drops.values()].filter(d=>!d.rolling&&d.team.includes(p.id)&&d.expires>this.world.time&&dst(p,d)<=r&&this.grid.clear(p,d))
   if(available.length&&!allies.some(q=>dst(p,q)<=r))return available.sort((a,b)=>dst(a,p)-dst(b,p))[0]
   const list=allies.concat(this.visiblePoints(p))
-  return list.filter(b=>dst(p,b)<=r&&(!b.spent||b.repeat)).sort((u,v)=>(v.player?55:0)-(u.player?55:0)+(v.mark>this.t?20:0)-(u.mark>this.t?20:0)+dst(p,u)-dst(p,v))[0]
+  return list.filter(b=>dst(p,b)<=r&&!b.idle&&(!b.spent||b.repeat)).sort((u,v)=>(v.player?55:0)-(u.player?55:0)+(v.mark>this.t?20:0)-(u.mark>this.t?20:0)+dst(p,u)-dst(p,v))[0]
  }
  /** Walking into a named place of a big map counts toward its exploration. */
  explore(p){
@@ -773,6 +776,9 @@ export class Journey extends Encounters {
   if(this.flags[id]===true)return this.note(p,'已经完成')
   if(z===45)return this.lever(p,b)
   if(z===46)return this.hymn(p,b)
+  if(z===48)return this.note(p,'站在石碑旁边就能推动，不用按键')
+  if(z===49)return this.note(p,'站在圆台上别走，等它亮起来')
+  if(z===50)return stars(this,p,b)
   if(z===42){
    if(this.mobs.some(live)||this.pendingWaves>0)return this.note(p,'先清空大厅里的影子')
    this.completion(id)
@@ -994,6 +1000,8 @@ export class Journey extends Encounters {
  }
  tickScript(dt){
   if(this.z.swing)this.pendulum()
+  if(this.z.track)haul(this,dt)
+  if(this.z.id===49)votes(this,dt)
   if(this.z.id===44&&!this.greeted&&this.t-this.spawnTime>3.5&&this.players.length){
    this.greeted=true
    this.announce(this.players.some(p=>p.hero===13)?'萌萌摇了摇手铃：叮、叮——叮。  钟楼里应了一声：当、当——当。':'钟楼深处响了三下：当、当——当。','','learn')
@@ -1113,6 +1121,7 @@ export class Journey extends Encounters {
     if(this.flags.ledger)return g('名册合上了','有人从大厅中央站了起来',null)
     return g('翻开点名册','走到左边长桌旁按 F','ledger')
    }
+   if(z===48||z===49||z===50)return courtTask(this,p,g)
    if(z===45||z===46){
     const chief=this.mobs.find(v=>live(v)&&v.chief),keys=demands[z].slice(0,-1),left=keys.filter(k=>!this.flags[k])
     if(chief)return g('击败 '+chief.name,'他倒下，门就开了',chief)
@@ -1243,6 +1252,8 @@ export class Journey extends Encounters {
    if(through){p.input={};this.dodge(p,through);return}
    for(let h of this.threats){
     if(h.hand)continue
+    const spot=stand(this,p,h)
+    if(spot){where=spot;special=true;continue}
     if(h.shape==='soak'){
      const lead=this.players.find(v=>v.id===h.follow)
      if(!lead)continue
@@ -1367,5 +1378,5 @@ const huntingGround=(lv,here)=>{
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }
-const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫',47:'第八守钟人'})[id]
+const beastName=id=>({4:'荆冠鹿王',6:'无面馆长',3:'守钟巨像',7:'蚀日古龙',43:'无名更夫',47:'第八守钟人',51:'判钟人'})[id]
 

@@ -4083,3 +4083,157 @@ Alex Chen 签名	Signature of Alex Chen
 本关排名第 {} 名	Rank {} on this course
 最好成绩仍排第 {} 名	Your best still ranks {}
 到达后自动互动	used on arrival
+石碑动了	The stele is moving
+站在旁边别离开，人越多走得越快	Stay beside it. More people push it faster
+石碑立住了。背面还有一行小字：“我说过‘不’。声音太小了。”	The stele stands. On its back, in small letters: “I did say no. Not loud enough.”
+守碑的石像醒了	The stone guardian wakes
+有人拦路	Someone bars the way
+打退他们，再接着推	Beat them back, then keep pushing
+第一张票：“我改主意了。”	The first ballot: “I changed my mind.”
+第二张票：“我也是。”	The second ballot: “So did I.”
+第三张票：“早该有人先说的。”	The third ballot: “Someone should have said it sooner.”
+{}暗了	{} went dark
+再站一会儿	Stand there a little longer
+唱票人不认这个结果	The Teller does not accept the result
+星图已经走完了	The star chart is complete
+看着地上，记住先后	Watch the floor and remember the order
+先清空星盘室里的影子	Clear the shadows from the Star Chamber first
+看星图	Study the chart
+先看完顺序	Watch the whole order first
+先到中间的星盘按 F 看顺序	Go to the disc in the middle and press F to see the order
+先到中间的星盘互动 看顺序	Go to the disc in the middle and interact to see the order
+这颗已经亮了	This star is already lit
+点亮	Light
+顺序不对	Wrong order
+回到中间再看一遍	Go back to the middle and look again
+第 {} 段星图亮了	Part {} of the chart is lit
+还有 {} 段	{} to go
+星图连成一句话：“七口，不够。”	The stars spell out: “Seven are not enough.”
+数星的人回来了	The Star Counter is back
+按刚才的先后，走到星上按 F	Go to the stars in that order and press F
+按刚才的先后，走到星上互动	Go to the stars in that order and interact
+石碑立住了	The stele stands
+推石碑上山	Push the stele uphill
+石碑被挡住了，先打倒旁边的敌人	The stele is blocked. Defeat the foes beside it
+站在石碑旁边它就会走，不用按键，人越多越快	It moves while you stand beside it. More people, more speed
+三张票都改过来了	All three ballots have changed
+有人不认这个结果	Someone does not accept it
+三座圆台一起亮	Light all three circles
+先打倒圆台上的敌人	Defeat the foes on the circle first
+站着别走，等它亮起来	Stay there until it lights up
+分头去站，一座亮 30 秒，三座要同时亮着	Split up. Each stays lit for 30 seconds, and all three must be lit at once
+星图走完了	The chart is complete
+有人回来了	Someone is back
+记住先后	Remember the order
+看着地上，数字亮起来的顺序就是要走的顺序	Watch the floor. The numbers show the order to follow
+按先后点亮星星	Light the stars in order
+每人记一颗，轮到了就按 F。忘了就回中间再看一遍	Each of you remember one star and press F on your turn. Forgot? Look again in the middle
+每人记一颗，轮到了就互动。忘了就回中间再看一遍	Each of you remember one star and interact on your turn. Forgot? Look again in the middle
+清空星盘室	Clear the Star Chamber
+清完就能看星图	Then you can study the chart
+走到中间的星盘按 F	Go to the disc in the middle and press F
+走到中间的星盘互动	Go to the disc in the middle and interact
+天平	The Scale
+两边站一样多的人，最多差一个	Same number on both sides, one more at most
+两边站平	Balance the sides
+站平了	Balanced
+他停了一下，集中攻击	He falters. Hit him now
+下一次都站进圈里	Everyone inside the circle next time
+歪了	It tipped
+下一次数一数两边的人	Count both sides next time
+同罪	Shared Guilt
+都站到{}的圈里，一起分担	Everyone into {}'s circle to share the blow
+分担住了	You held it together
+继续打	Keep attacking
+各罪	Each Alone
+散开，圈别叠在一起	Spread out. Do not overlap the circles
+六钟对敲	Six Bells
+站到两条线中间的空地上	Stand in the gaps between the lines
+他只点了{}一个人	He named {} alone
+所有人都站过去	Everyone, go and stand there
+判钟人：“总得有一个人来担。”	Bell Judge: “Someone has to bear it.”
+判词	The Verdict
+没有扛住	It was too much
+下一次谁都别落下	Leave nobody out next time
+判词裂开了	The verdict cracks
+判钟人：“……那天要是有一个人先停下来，就好了。”	Bell Judge: “…If only one of us had stopped first that day.”
+判词念到一半，停了。六口钟自己响了起来，这一次没有人敲。	The verdict breaks off halfway. The six bells ring by themselves, with nobody striking them.
+很远的地方，有第七口钟应了一声。	Far away, a seventh bell answers.
+陪审影	Juror Shade
+执槌卫	Gavel Guard
+判钟人	The Bell Judge
+石碑还没有推到门前	The stele is not at the gate yet
+三座圆台还没有一起亮	The three circles are not all lit yet
+星图还没有走完	The star chart is not complete yet
+把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快	Push the broken stele up to the gate. It moves while you stand beside it, faster with more people
+分头站上三座圆台，让它们同时亮起来	Split up and stand on the three circles until all of them are lit at once
+到中间看星图，记住先后，再一颗一颗点亮	Study the chart in the middle, remember the order, then light the stars one by one
+清掉守卫，到中央唤醒判钟人	Clear the guards and wake the Bell Judge at the center
+站在石碑旁边就能推动，不用按键	Just stand beside the stele to push it. No key needed
+站在圆台上别走，等它亮起来	Stay on the circle until it lights up
+龙哥：“少来这套。人多，扛得动。”	Longge: “Spare me. There are enough of us to carry it.”
+卓行：“写上我的名字。往后排，还有他们的。”	Zhuo Xing: “Write my name down. And after it, all of theirs.”
+皓文：“一把剑挡不住，就多来几把。”	Hao Wen: “If one sword won't stop it, bring a few more.”
+崔敏：“疼的话，就往我这边站。”	Cui Min: “If it hurts, stand closer to me.”
+好帅：“独唱太累了，这一段大家一起来。”	Hao Shuai: “A solo is tiring. Everybody sings this part.”
+大柒：“都靠过来，挤一挤就不冷了。”	Da Qi: “Come closer. It isn't cold when we huddle.”
+茉莉：“我平时站得远，这次走近一点。”	Mo Li: “I usually stand far off. This time I'll come near.”
+璇儿：“一个人驮不动，那就一起驮。”	Xuan'er: “Too heavy for one? Then we carry it together.”
+乔乔：“盾够大，都到后面来。”	Qiao Qiao: “The shield is big enough. Get behind it, all of you.”
+小曹：“一起接，就只是一刀。”	Xiao Cao: “Taken together, it is only one cut.”
+萌萌：“大家手拉手，就不重啦！”	Meng Meng: “Hold hands, everyone, and it won't be heavy!”
+有人站了过去，接着又是一个。	Someone steps over. Then another.
+推碑、踩圆台、点星星都要大家分头做。首领说“同罪”就聚到一起，说“各罪”就散开。	The stele, the circles and the stars all need you to split the work. Gather on “Shared Guilt”, spread out on “Each Alone”.
+名字道	Road of Names
+七块石碑立在路边。第八块被凿平了名字，扔在山脚下。	Seven steles line the road. The eighth, its name chiselled flat, was dumped at the foot of the hill.
+断碑	Broken Stele
+推开投票厅的门	Open the Ballot Hall
+路边的石碑	Stele by the Road
+碑上刻着一位守钟人的名字。背面有人用指甲划了一行字：	It bears the name of a keeper. On the back someone scratched a line with a fingernail:
+“我还欠他一顿酒。他要是回来，记得告诉他。”	“I still owe him a drink. If he comes back, tell him.”
+凿下来的石屑	Chips of Stone
+石屑扫成了一小堆，没有人舍得丢。	The chips were swept into a small pile. Nobody could throw them away.
+拼一拼，还认得出最后一笔。	Put together, they still show the last stroke.
+守碑的石像	Stone Guardian
+投票厅	Ballot Hall
+七只票箱，七张票。那天晚上，没有一张写着“不”。	Seven urns, seven ballots. That night, not one of them said no.
+左边的圆台	Left Circle
+里边的圆台	Inner Circle
+右边的圆台	Right Circle
+推开星盘室的门	Open the Star Chamber
+七只票箱	Seven Urns
+票箱里各有一张纸条，字迹都不一样，写的是同一个字：“封。”	One slip in each urn, each in a different hand, all with the same word: “Seal.”
+第四只箱子里还压着第二张，揉成了一团：“我想改。来不及了。”	Under the slip in the fourth urn lies another, crumpled: “I want to change it. Too late.”
+唱票人	The Teller
+星盘室	Star Chamber
+他们在这里算过：少敲一下，天会不会塌。	Here they worked it out: would the sky fall with one stroke less?
+中间的星盘	Central Disc
+左上的星	Upper Left Star
+右上的星	Upper Right Star
+右边的星	Right Star
+下边的星	Lower Star
+左边的星	Left Star
+走上空椅子前的石台	Climb to the empty chair
+没算完的一页	Unfinished Page
+密密麻麻写满了算式，最后一行是：“八口一起敲，够。七口，不够。”	Crowded with sums. The last line reads: “Eight together are enough. Seven are not.”
+下面有人加了一句：“那我们还封不封？”没有人回答。	Someone added below: “Then do we still seal it?” Nobody answered.
+数星的人	The Star Counter
+空椅子	The Empty Chair
+椅子是留给第八个人的。那天晚上，他没有来。	The chair was kept for the eighth. That night, he did not come.
+空着的椅子	The Empty Chair
+椅背上没有名字。扶手很新，从来没有人坐过。	No name on its back. The arms look new. Nobody has ever sat here.
+椅子脚边放着一壶酒，封口还没动。有人那天晚上带来的。	A jug of wine stands by its foot, still sealed. Someone brought it that night.
+少了一口钟	A Missing Bell
+石架拆得干干净净，只剩两个柱脚。七个人宣判，这里只挂着六口钟。	The frame has been taken down to its two feet. Seven gave the verdict, but only six bells hang here.
+柱脚上刻着：“我把我那一口带走了。它说过的话，我不认。”	Carved on one of the feet: “I took mine with me. What it said, I do not accept.”
+七人庭	Court of Seven
+两边站平，挨打一起分担	Balance the sides, share the blows
+站在断碑旁边它就会往上走，人越多走得越快。旁边有敌人就推不动，半路还有人拦。	The stele climbs while you stand beside it, faster with more people. Foes next to it stop it, and an ambush waits half way.
+三座圆台	Three Circles
+分头站上三座圆台，站满会亮 30 秒。三座同时亮着，票就改过来了。	Split up and stand on the three circles. A full one stays lit for 30 seconds. Light all three at once and the ballots change.
+中间的星盘会按先后点亮几颗星，照着顺序走到星上按 F。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and press F. Three parts; it is easiest if each of you remembers one star.
+中间的星盘会按先后点亮几颗星，照着顺序走到星上互动。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and interact. Three parts; it is easiest if each of you remembers one star.
+天平与同罪	Scale and Shared Guilt
+天平亮起时，左右两圈人数最多差一个。被点名“同罪”时全队站进他的圈，“各罪”时散开。	On the Scale, the two circles may differ by one hero at most. On “Shared Guilt” everyone enters the named hero's circle; on “Each Alone”, spread out.
+至少 3 人开本。武器、胸甲、护手、靴子都有机会掉套装。	Needs at least 3 heroes. Set weapons, chests, gloves and boots can all drop.
+七个人宣判，没有一个人先停下来。	Seven gave the verdict. Not one of them stopped first.

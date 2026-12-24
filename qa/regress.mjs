@@ -33,7 +33,7 @@ const run=(w,sec)=>{for(let i=0;i<sec*30;i++){w.tick();w.flush()}}
  for(const p of team.slice(5))w.leaveParty(p)
  party.prep.ready=team.slice(0,5).map(p=>p.id);w.launch(lead)
  assert.equal(lead.scene.z.id,24);assert.equal(lead.scene.players.length,5)
- assert.deepEqual(['S1','S2','M1','M2','S3','M3'].map(crewMax),[5,5,5,5,5,7])
+ assert.deepEqual(['S1','S2','M1','M2','S3','M3','M4'].map(crewMax),[5,5,5,5,5,7,7])
  // Practice with companions fills the same number.
  const o=new Game(),q=join(o,1,'独');o.travel(q,24,true,6);assert.equal(q.scene.players.length,5)
 }

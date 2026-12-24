@@ -3,7 +3,8 @@ import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat
 import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
 import {TUNE} from './tune.js'
-import {answer} from './moments.js'
+import {answer,vow} from './moments.js'
+import {weigh,verdict,bells,bear,headcount} from './court.js'
 
 // name, model, size, health per recommended power, archetype, elite
 export const beasts={
@@ -28,7 +29,9 @@ export const beasts={
  lantern:['引灯蛾','moth',1.34,2.3,'heal'],skiff:['云鳐','ray',.72,3.3,'arc'],
  crystal:['晶壳巨蟹','crab',1.5,9.5,'rush',true],dial:['铜晷守卫','warden',.66,11,'rush',true],
  keeper:['第八守钟人','keeper',1.12,0,'boss'],jar:['空时钟罩','jar',1,1,'slash'],
- upstream:['逆流幼龙','wyrm',.5,9.5,'fan',true],verger:['守名人','scribe',1.4,10.5,'arc',true]
+ upstream:['逆流幼龙','wyrm',.5,9.5,'fan',true],verger:['守名人','scribe',1.4,10.5,'arc',true],
+ // 七人庭.
+ juror:['陪审影','scribe',1.06,3.2,'line'],gavel:['执槌卫','warden',.64,11,'rush',true],judge:['判钟人','judge',1.12,0,'boss']
 }
 const auras=['#ffc37f','#9be0ff','#cb9dff','#f4785d']
 const red='#f26041',blue='#78d4fa',green='#80ebbb',amber='#ffb166'
@@ -50,7 +53,7 @@ export const affixes={
  hoard:{name:'携宝',c:'#ffd96a',hp:8,hint:'见人就跑，追上它有好东西'}
 }
 const traits=['rage','ward','split','swift','burst','leech']
-const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper'}
+const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper',51:'judge'}
 /** Where a clock hand lies at time t: from just off the pivot to the rim of the
  * painted dial. The server strikes with it and the screen draws it. */
 export function handAt(h,t){
@@ -204,6 +207,7 @@ export class Encounters extends Combat {
  tickCast(e){
   for(const h of e.cast.refs){
    if(h.hand){this.sweepHand(e,h);continue}
+   if(h.pan||h.share)headcount(this,h)
    if(!h.follow||this.t>=h.freeze)continue
    let p=this.players.find(q=>q.id===h.follow&&live(q))
    if(!p){
@@ -470,7 +474,7 @@ export class Encounters extends Combat {
   if(id===43)this.light(this.points.filter(p=>p.kind==='mechanism'&&!p.lit))
   if(id===47)this.point('notch').mark=0
   if(t<e.attackAt){
-   if((id===4||id===6||id===7||id===43||id===47)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
+   if((id===4||id===6||id===7||id===43||id===47||id===51)&&dst(e,target)>53&&dst(target,e.home)<208&&t<e.attackAt-.12)this.chase(e,target,22,dt,43)
    else e.speed=0
    return
   }
@@ -502,6 +506,14 @@ export class Encounters extends Combat {
    if(turn===0){this.hands(e);return}
    if(turn===2){this.count(e);return}
    if(turn===4&&this.rollCall(e))return
+  }
+  if(id===51){
+   // Below 30% he names one hero for all of it, once.
+   if(!e.bore&&e.hp<e.mhp*.3){e.step=0;bear(this,e,vow);return}
+   const turn=(e.step-1)%6
+   if(turn===0){weigh(this,e);return}
+   if(turn===2){verdict(this,e);return}
+   if(turn===4){bells(this,e);return}
   }
   if(id===5&&index%2===0){this.whaleSong(e);return}
   if(index===1){
