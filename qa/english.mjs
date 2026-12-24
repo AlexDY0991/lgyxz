@@ -34,6 +34,8 @@ const checker=(page,name)=>{
   const bad=await page.evaluate(async chart=>{
    const v=qaGame.ui,draw=v.draw,shell=v.shell,out=[],G=devicePixelRatio*0+v.canvas.width/v.W
    // One frame, from the panel upwards: what it covers does not count.
+   // Nor do the messages that pass over a page; they are read on the play screen.
+   if(v.panel)v.notes=[]
    await new Promise(done=>{v.shell=function(...a){words.length=0;return shell.apply(this,a)};v.draw=function(t){words.length=0;const r=draw.call(this,t);v.draw=draw;v.shell=shell;done();return r}})
    const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>/\p{Script=Han}/u.test(s)&&!/中文|远山|大家好|一起吗/.test(s)
    for(const w of seen)if(han(w.s))out.push('中文: '+w.s)
@@ -59,7 +61,7 @@ const checker=(page,name)=>{
    const b=box.getBoundingClientRect()
    return [...box.querySelectorAll('button,label,b,p,small,h2,input')].filter(e=>{if(e.closest('.social>.rows'))return false;const q=e.getBoundingClientRect();return q.width&&(q.right>b.right+2||q.left<b.left-2||e.localName==='button'&&e.scrollWidth>e.clientWidth+2)}).map(e=>'too wide in a dialog: '+(e.textContent||e.placeholder))
   }))bad.push(w)
-  if(dir){await page.waitForTimeout(250);await page.screenshot({path:path.join(dir,name+'-'+label+'.jpg'),type:'jpeg',quality:88})}
+  if(dir){await page.waitForTimeout(250);await page.screenshot({path:path.join(dir,name+'-'+label+'.jpg'),type:'jpeg',quality:88,timeout:40000})}
   for(const b of bad)wrong.push(name+' '+label+' · '+b)
  }
  return check
@@ -112,7 +114,7 @@ const one=async(name,width,height,phone=true)=>{
 const online=async()=>{
  const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
  try{
-  const name='online',ctx=await browser.newContext({viewport:{width:852,height:393},deviceScaleFactor:1,isMobile:true,hasTouch:true,locale:'en-US'})
+  const name='online',ctx=await browser.newContext({viewport:{width:852,height:393},deviceScaleFactor:dir?2:1,isMobile:true,hasTouch:true,locale:'en-US'})
   await ctx.addInitScript('('+probe+')()')
   const page=await ctx.newPage(),errors=[],check=checker(page,name);page.setDefaultTimeout(12000)
   page.on('pageerror',e=>errors.push(e.stack))
@@ -159,7 +161,7 @@ const online=async()=>{
    await tap('takeoff');await page.waitForFunction(()=>globalThis.CHIME_SKY&&!document.querySelector('#sky .wait'),null,{timeout:30000})
    const words=()=>page.evaluate(()=>{const d=document.querySelector('#sky iframe').contentDocument,w=d.createTreeWalker(d.body,4),out=[];let n;while(n=w.nextNode())if(/\p{Script=Han}/u.test(n.data)&&!n.parentElement.closest('script,style'))out.push('中文 in the flight: '+n.data.trim());return out})
    for(const w of await words())wrong.push(name+' flight · '+w)
-   if(dir)await page.screenshot({path:path.join(dir,name+'-flight.jpg'),type:'jpeg',quality:88})
+   if(dir)await page.screenshot({path:path.join(dir,name+'-flight.jpg'),type:'jpeg',quality:88,timeout:90000})
    await page.evaluate(()=>CHIME_SKY.leave())
   }
   await page.evaluate(()=>qaGame.home());await tap('account');await check('account');await page.tap('#acct-close');await page.waitForSelector('.leave');await check('leave')

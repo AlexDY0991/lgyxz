@@ -30,7 +30,7 @@ export const launch=async()=>{
  return b
 }
 export const execGame=async(browser,url,W=1420,H=820,init=null)=>{
- const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:1})
+ const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:Number(process.env.SHARP)||1})
  if(init)await ctx.addInitScript(init)
  const page=await ctx.newPage()
  const errors=[],requests=[]
