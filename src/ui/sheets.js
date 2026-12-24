@@ -508,8 +508,10 @@ export class Sheets extends HUD {
    const locked=!open
    if(locked){this.rect(xx+2,yy+3,50,50,'#0c0d14a1');mark(g,'lock',xx+27,yy+28,20,ivory)}
    const markText=s.slot==='终极'||s.id===h.skills[3].id?'终极':number===1?'本职':'研修'
-   this.text(s.name,xx+64,yy+15,16,locked?dim:ivory,'left',serif,600,.08,w-73)
-   this.text(inUse?'已装  '+keys[at]:locked?studyHint(p,s.id):markText,xx+64,yy+41,13.2,inUse?jade:dim)
+   // A narrow card gives a two-word name two rows.
+   const rows=english()&&w<150?this.lines(s.name,w-72,13.6,serif,600).slice(0,2):[s.name],two=rows.length>1
+   rows.forEach((row,i)=>this.text(row,xx+64,yy+(two?8:15)+i*16,two?13.6:16,locked?dim:ivory,'left',serif,600,.08,w-73))
+   this.text(inUse?'已装  '+keys[at]:locked?studyHint(p,s.id):markText,xx+64,yy+(two?46:41),13.2,inUse?jade:dim)
   }
   kin.forEach((s,j)=>tile(s,j,a+j*wide,y+331,1,wide))
   this.heading('职业研修',a,y+428,617,training?'演武场试用':h.role+'  ·  随等级解锁')

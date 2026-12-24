@@ -257,20 +257,21 @@ export class HUD extends Atlas {
    line(g,[34,61,265,61],horiz(g,34,231,'#e7c487b6','#96745100'),.91)
    lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
    this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
-   this.text(goal.hint,56,106,13.56,'#d3cdc1','left',ui,400,.2,284,true)
-   if(goal.step)this.text(goal.step,41,131,12.2,'#b79c76','left',ui,400,.2,300,true)
+   const rows=this.lines(goal.hint,262,13.56).slice(0,3),down=(rows.length-1)*18;this.goalDown=down
+   rows.forEach((row,i)=>this.text(row,56,106+i*18,13.56,'#d3cdc1','left',ui,400,.2,310,true))
+   if(goal.step)this.text(goal.step,41,131+down,12.2,'#b79c76','left',ui,400,.2,300,true)
   }
   if(b)this.bossBar(f,b)
   // Every party mate: health live on this map, the map's name elsewhere.
   const peers=f.peers.filter(q=>q.id!==f.id).sort((a,b)=>b.same-a.same)
-  const y=b?75:goal?.step?163:145
+  const y=b?75:(goal?.step?163:145)+(goal?this.goalDown||0:0)
   for(let [i,m] of peers.entries()){
    const yy=y+39*i,far=!m.same
    const hot=!far&&this.action('ally'+m.id,'锁定 '+m.name+' 为辅助目标',28,yy-14,147,36,()=>this.app.ally(m.id))
    g.save();if(far)g.globalAlpha=.55
    g.beginPath();g.arc(44,yy+1,14.5,0,tau);g.clip();this.image('face'+m.hero,29,yy-14,30,30);g.restore()
    g.save();g.translate(44,yy+1);arc(g,15,hot?gold:faint,1.16);g.restore()
-   this.text(m.name+(m.bot?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:far?dim:ivory,'left',ui,500,0,118,true)
+   this.text(m.name+(m.bot?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:far?dim:ivory,'left',ui,500,0,103,true)
    this.text(m.lv+'',190,yy-5,11.5,far?faint:antique,'right',number,600,0,24,true)
    if(far){this.text(zones[m.zone]?.name||'整备中',65,yy+9,11.5,faint,'left',ui,400,0,125,true);continue}
    this.rect(65,yy+5,95,4.7,'#08090cce')

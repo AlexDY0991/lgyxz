@@ -8,7 +8,7 @@ const HAN=/\p{Script=Han}/u,WIDE=/[\u3000-\u303f\uff00-\uffef]/,OWN='\u2060'
 // Spaces next to a Chinese character are only spacing.
 const snug=s=>s.replace(/ *([\u3000-\u303f\u3400-\u9fff\uff00-\uffef“”…]) */g,'$1')
 const hans=s=>{let n=0;for(const c of s)if(HAN.test(c))n++;return n}
-const CUT=/(\s*[·\n]\s*|\s+\/\s+|\s{2,}|\t)/
+const CUT=/(\s*[·\n]\s*|\s+\/\s+(?!(?:\d+|\{\}) 层)|\s{2,}|\t)/
 // Taken apart at the strongest marks first.
 const SOFT=[/([「」『』《》【】“”（）[\]])/,/([。！？；]|…+)/,/(：)/,/(，)/,/([、 ])/]
 const latin={'，':', ','。':'. ','！':'! ','？':'? ','；':'; ','：':': ','、':', ','（':' (','）':') ','「':' “','」':'” ','『':' ‘','』':'’ ','《':' ','》':' ','【':' [','】':'] ','“':' “','”':'” ','　':' '}

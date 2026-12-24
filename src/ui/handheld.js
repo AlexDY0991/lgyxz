@@ -40,7 +40,7 @@ export function skillPage(v){
    if(q.view===s.id)v.rect(X-2,Y-2,164,row-5,horiz(v.g,X,164,'#9a714450','#805d361a'))
    v.artIcon(s.icon,X,Y+(tight?2:7),pic,inUse>=0?gold:dim,q.view===s.id)
    if(!ok){v.rect(X,Y+(tight?2:7),pic,pic,'#090b1399');mark(v.g,'lock',X+pic/2,Y+(tight?28:37),27,ivory)}
-   v.text(s.name,X+67,Y+(tight?15:24),21,ok?ivory:dim,'left',ui,500,0,92)
+   v.text(s.name,X+67,Y+(tight?15:24),21,ok?ivory:dim,'left',ui,500,0,98)
    v.text(inUse>=0?'已装 '+(inUse+1):ok?(s.slot==='终极'?'终极':'可装配'):studyHint(p,s.id),X+67,Y+(tight?43:55),19,inUse>=0?jade:antique,'left',ui,500,0,90)
   })
  }else if(tab===1){
@@ -217,9 +217,9 @@ export function partyPage(v,captions){
  }
  const label=need+' 级开启',go=c=>v.propose(c)
  if(!net&&raid){
-  v.text('演练人数',r,y+602,22,antique)
+  v.text('演练人数',r,y+602,22,antique,'left',ui,400,0,102)
   const most=crewMax(reg),step=(w-103)/(most-1)
-  for(let n=2;n<=most;n++)v.button('teamN'+(n-2),n+' 人',r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
+  for(let n=2;n<=most;n++)v.button('teamN'+(n-2),either(n+' 人',''+n),r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
   v.button('drill',ok?'进入演练':label,r,y+641,w,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
  }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
  else if(group){

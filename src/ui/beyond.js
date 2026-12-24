@@ -6,6 +6,7 @@ import {BOONS} from '../boons.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
 import {level} from '../loot.js'
 import {zones} from '../world.js'
+import {either} from '../tongue.js'
 import {clamp,dst} from '../core.js'
 import {dot,line,lozenge,glowAt,shade} from '../ink.js'
 import {trim,vert,horiz,score,mark,coin,ivory,antique,gold,jade,danger,pale,dim,serif,ui,number} from './base.js'
@@ -18,8 +19,8 @@ export function talentPage(v){
  PATHS.forEach((path,i)=>{
   const X=a+i*(cw+14)
   v.rect(X,y+96,cw,54,horiz(g,X,cw,shade(path.c,.05),shade(path.c,.32),shade(path.c,.05)))
-  v.text(path.name,X+20,y+124,29,path.c,'left',serif,600,2)
-  v.text(path.line,X+cw-16,y+124,21,pale,'right')
+  v.text(path.name,X+16,y+124,either(29,24),path.c,'left',serif,600,either(2,0),either(90,128))
+  v.text(path.line,X+cw-14,y+124,either(21,18),pale,'right',ui,400,0,either(150,106))
   path.list.forEach((t,j)=>{
    const k=i*5+j,Y=y+164+j*108,n=list[k],open=!j||list[k-1]>0,sel=v.talentAt===k
    if(j)line(g,[X+48,Y-14,X+48,Y],open?path.c:'#4b4132',3)
@@ -40,7 +41,7 @@ export function talentPage(v){
  let Y=y+196
  v.text(n?'现在':'点上之后',b+22,Y,21,dim);Y+=34+v.para(t.text(n||1),b+22,Y+34,w-44,24,ivory,35,ui,5)
  if(n===1){Y+=22;v.text('再点一次',b+22,Y,21,dim);v.para(t.text(2),b+22,Y+34,w-44,24,jade,35,ui,5)}
- v.button('talentUp',n>=TALENT_MAX?'已点满':'点亮',b,y+494,w,82,()=>v.gear({op:'talent',i:k}),true,false,!why)
+ v.button('talentUp',n>=TALENT_MAX?'已点满':either('点亮','Learn'),b,y+494,w,82,()=>v.gear({op:'talent',i:k}),true,false,!why)
  if(why&&n<TALENT_MAX)v.para(why,b+4,y+606,w-8,21,antique,28,ui,2)
  v.button('talentReset','重置天赋',b,y+636,w,62,()=>v.ask('重置天赋','消耗 '+talentReset(lv)+' 金币，返还全部天赋点。',()=>{v.back();v.gear({op:'talentReset'})}),false,false,talentUsed(list)>0&&p.gold>=talentReset(lv))
 }
@@ -138,7 +139,7 @@ export function bellPage(v){
  const {x,y}=v.shell('归还小钟','',1240,724),g=v.g,p=v.profile,f=v.frame,back=bellsBack(p),held=bellsHeld(p),told=v.bellsTold
  if(told&&v.bellAt===undefined)v.bellAt=told.bells[0]
  const at=BELLS.find(b=>b.id===v.bellAt)||held[0]||BELLS[0],a=x+34,cw=122,ch=112
- v.text('已归还 '+back+' / '+BELLS.length+(held.length?'   ·   身上带着 '+held.length+' 口':''),x+246,y+41,24,held.length?gold:antique,'left',ui,600)
+ v.text('已归还 '+back+' / '+BELLS.length+(held.length?'   ·   身上带着 '+held.length+' 口':''),x+either(246,330),y+41,24,held.length?gold:antique,'left',ui,600)
  BELLS.forEach((b,i)=>{
   const X=a+i%6*(cw+8),Y=y+98+(i/6|0)*(ch+8),n=bellState(p,b),sel=b===at
   const on=v.action('bell'+i,b.name,X,Y,cw,ch,()=>{v.bellAt=b.id})
@@ -154,7 +155,7 @@ export function bellPage(v){
   const n=(i+1)*4,X=a+W*(i+1)/6-W/12,done=back>=n
   lozenge(g,a+W*(i+1)/6-(i===5?6:0),line0+4,9,done?gold:antique,done?'#a26b3d':'#15161a')
   v.center(n+' 口',X,line0+36,21,done?gold:antique,0,number,600)
-  v.center(what.split('、')[0],X,line0+64,18,done?jade:dim,0,ui,500,W/6-10)
+  v.lines(what.split('、')[0],W/6-14,17).slice(0,2).forEach((row,i)=>v.center(row,X,line0+62+i*22,17,done?jade:dim,0,ui,500,W/6-8))
  })
  const b=a+W+30,w=x+1240-34-b,n=bellState(p,at)
  v.rect(b,y+98,w,470,vert(g,y+98,470,'#33261c99','#0a0c1000'));v.rect(b,y+98,w,3,'#a98753')

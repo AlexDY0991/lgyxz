@@ -1,6 +1,6 @@
 /** The English game, page by page: no Chinese left on the screen, no words on
  * top of each other, none running out of its button or its panel.
- *   node qa/english.mjs [--shots dir] [--list] */
+ *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later] */
 import {strict as assert} from 'node:assert'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -10,6 +10,7 @@ import {makeItem} from '../src/gear.js'
 import {startHost} from '../server.mjs'
 import {Guest,until} from './rooms.mjs'
 import {table} from '../tools/tongue.mjs'
+import {routes} from '../src/world.js'
 
 const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null,list=process.argv.includes('--list')
 const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8,()=>.5,set,13),uid:900+slot})
@@ -110,6 +111,37 @@ const one=async(name,width,height,phone=true)=>{
  await page.waitForFunction(()=>words.slice(-400).some(w=>w.s==='游戏设置'),null,{timeout:6000}).catch(()=>{throw Error(name+': Chinese does not come back')})
  await c.ctx.close()
 }
+/** What is built but not open yet: every floor of the snow and the desert, and
+ * the pages that come with them, on a look round with ?isles. */
+const later=async(name,width,height,phone=true)=>{
+ const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
+ try{
+  const ctx=await browser.newContext(phone?{viewport:{width,height},deviceScaleFactor:dir?2:1,isMobile:true,hasTouch:true}:{viewport:{width,height}}),page=await ctx.newPage(),errors=[],check=checker(page,name)
+  page.on('pageerror',e=>errors.push(e.stack));await page.addInitScript('globalThis.LONGGE_OFFLINE=true;'+(phone?setup('en'):setup('en').replace('window.LONGGE_MOBILE=true;','')))
+  const has=id=>page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:9000}).catch(()=>{throw Error(name+': no button '+id)})
+  const tap=async id=>{await has(id);const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await page.mouse.click(x,y);await page.waitForTimeout(110)}
+  await page.goto(host.url+'/?qa&isles');await tap('venture');await tap('row0');if(!phone)await page.keyboard.press('Enter')
+  const playing=z=>page.waitForFunction(z=>qaGame.ui.screen==='play'&&!qaGame.loading&&qaGame.frame?.zone===z,z,{timeout:25000})
+  await playing(await page.evaluate(()=>new Promise(r=>{const t=setInterval(()=>{if(qaGame.frame){clearInterval(t);r(qaGame.frame.zone)}},50)})))
+  await page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]});qaGame.engine.draw=()=>{};const p=qaGame.actor,d=p.data;d.xp=9e9;d.gold=80000;d.dust=5000;d.forgeStone=300;d.seen.push(...[1,2,3,4,5,6,7,8].map(n=>'page:'+n));p.scene.updateLevel(p,1)})
+  const open=async(id,then)=>{await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);if(await page.evaluate(()=>qaGame.ui.panel))await check(then||id)}
+  for(const z of [52,53]){await page.evaluate(z=>qaGame.world.returnHome(qaGame.actor,z),z);await playing(z);await page.waitForTimeout(900);await check('zone'+z);await open('map','map');await page.evaluate(()=>qaGame.ui.close())}
+  for(const id of ['talents','night','bells','quests','sheet','bag','skills','ranks','camp'])await open(id)
+  await page.evaluate(()=>{qaGame.actor.data.talent=qaGame.actor.data.talent.map((n,i)=>i<3?2:0)});await open('talents','talents-spent')
+  await open('codex');await tap('codex'+await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^codex\d$/.test(a.id)).length-1));if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='annal7'))){await tap('annal7');await check('page8')}
+  for(const k of ['S4','M5','S5','M6']){await page.evaluate(i=>{qaGame.ui.close();qaGame.ui.partyAt=i;qaGame.ui.open('party')},k);await page.waitForTimeout(200);await check('party-'+k)}
+  for(const k of ['S4','M5','S5','M6'])for(const z of routes[k]){
+   await page.evaluate(([z,from])=>{const w=qaGame.world,p=qaGame.actor;qaGame.ui.close();if(p.scene.run?.origin!==from){if(p.scene.run)w.returnHome(p,1);w.travel(p,from,true,3)}
+    if(from!==z){const g=p.scene,next=w.scene(z,g.run);for(const q of [...g.players]){g.leave(q);next.enter(q)}w.scenes.delete(g)}},[z,routes[k][0]])
+   await playing(z);await page.waitForTimeout(700);await check('zone'+z)
+   // The device of the floor under way, with its words on screen.
+   await page.evaluate(()=>{const g=qaGame.actor.scene;for(const u of [...g.mobs])if(!u.boss&&!u.dead){u.hp=1;g.hit(qaGame.actor,u,9)}g.drops.clear()});await page.waitForTimeout(900);await check('zone'+z+'-clear')
+  }
+  for(const z of [68,69]){await page.evaluate(z=>{const w=qaGame.world,p=qaGame.actor;w.returnHome(p,52);w.travel(p,z,true,0)},z);await playing(z);await page.waitForTimeout(900);await check('zone'+z)}
+  assert.deepEqual(errors,[]);for(const m of await page.evaluate(()=>[...TONGUE.missed]))wrong.push(name+' never found · '+m)
+  await ctx.close()
+ }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,name+'-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
+}
 /** With others: whoever arrives with an English device is greeted in English. */
 const online=async()=>{
  const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
@@ -172,8 +204,8 @@ const online=async()=>{
  }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,'online-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
 }
 try{
- const only=process.argv[process.argv.indexOf('--only')+1]
- await Promise.all([!process.argv.includes('--only')||only==='online'?online():0,...process.argv.includes('--only')&&only==='online'?[]:[["phone",852,393],["desk",1336,790,false]].map(s=>one(...s))])
+ const at=process.argv.indexOf('--only'),only=at>0?process.argv[at+1]:'',run=k=>!only||only===k
+ await Promise.all([run('online')&&online(),run('pages')&&one('phone',852,393),run('pages')&&one('desk',1336,790,false),run('later')&&later('later',852,393),run('later')&&later('later-desk',1366,768,false)])
  const all=[...new Set(wrong)]
  if(list)console.log(all.join('\n')+'\n'+all.length+' to mend')
  else{assert.deepEqual(all,[]);console.log('PASS English: '+table().size+' phrases, every page without Chinese, overlaps or squeezed words')}

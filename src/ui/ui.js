@@ -177,7 +177,7 @@ export class UI extends Panels {
      const n=zones[this.frame.zone],x=this.W/2,y=this.H*.214
      this.text(n.name,x,y,31.4,ivory,'center',serif,600,6,511,true)
      score(g,x-137,y+31,274,gold)
-     this.text(wintry(n.id)?winter.line:n.subtitle,x,y+56,15.6,antique,'center',ui,400,1.26,650,true)
+     this.lines(wintry(n.id)?winter.line:n.subtitle,620,17).slice(0,2).forEach((row,i)=>this.text(row,x,y+56+i*24,15.6,antique,'center',ui,400,1.26,650,true))
      g.restore()
     }
     if(this.frame.clear&&this.frame.rewards)this.button('result','通关结算',this.W/2-87,31,174,40,()=>this.open('victory'),true)

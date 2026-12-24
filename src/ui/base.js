@@ -292,17 +292,20 @@ export class Base {
   // Keep feedback off the inventory controls and their material costs.
   const compact=this.app.pad&&(this.panel==='bag'||this.panel==='sheet')
   const inventory=this.panel==='bag'||compact
-  for(const [i,n] of this.notes.slice(inventory||this.app.pad&&this.panel?-1:-3).reverse().entries()){
+  let rise=0
+  for(const n of this.notes.slice(inventory||this.app.pad&&this.panel?-1:-3).reverse()){
    let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
    if(this.app.pad&&this.panel&&n.t<this.panelAt)continue
    if(inventory&&this.app.pad)size=20
    const len=Math.min(compact?470:inventory?400:either(520,700),76+span(n.text)*size*either(1,this.app.pad?1.25:1.06))
    const x=inventory?this.bounds.x+(compact?954:380):w/2
-   const y=inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-i*37:h-(this.panel?68:162)-i*37-6*px(t)
+   const rows=n.mode==='brief'?this.lines(n.text,len-46,size,ui,500).slice(0,3):[n.text],step=size*1.42,tall=34+(rows.length-1)*step
+   const y=(inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-rise:h-(this.panel?68:162)-rise-6*px(t))-(rows.length-1)*step
+   rise+=tall+3
    g.save();g.globalAlpha=alpha
-   this.rect(x-len/2-20,y-17,len+40,34,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))
+   this.rect(x-len/2-20,y-17,len+40,tall,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))
    if(n.icon)this.artIcon(n.icon,x-len/2+14,y-13,26)
-   this.text(n.text,x+(n.icon?10:0),y,size,n.mode==='loot'?jade:n.mode==='level'||n.mode==='learn'?gold:ivory,'center',ui,500,0,len-46,true)
+   rows.forEach((row,i)=>this.text(row,x+(n.icon?10:0),y+i*step,size,n.mode==='loot'?jade:n.mode==='level'||n.mode==='learn'?gold:ivory,'center',ui,500,0,len-46,true))
    g.restore()
   }
  }

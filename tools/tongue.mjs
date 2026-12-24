@@ -18,7 +18,7 @@ const silent=/^src\/(words|lang\/)/
 /** Compared or searched with, not shown. */
 const tests=new Set(['includes','startsWith','endsWith','indexOf','split','match','matchAll','test','getItem','setItem','has','get'])
 /** The same cuts as src/lang/tongue.js makes before it looks a phrase up. */
-export const CUT=/\s*[·\n]\s*|\s+\/\s+|\s{2,}|\t/
+export const CUT=/\s*[·\n]\s*|\s+\/\s+(?!(?:\d+|\{\}) 层)|\s{2,}|\t/
 
 function pieces(html){
  // Text between tags, and the attributes a player can see or hear.

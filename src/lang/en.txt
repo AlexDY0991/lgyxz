@@ -61,7 +61,7 @@
 借来的时辰用完，就把同一晚从头再过一遍。	When the borrowed hour runs out, the same night begins again.
 26 级以后，去失钟镇打败无名更夫。	From level 26, defeat the Nameless Watchman in Lostbell Town.
 撕掉的第八页	The Torn Eighth Page
-第五座钟楼	The Fifth Bell Tower
+第五座钟楼	Fifth Bell Tower
 一人敲第十三下，是借。八人同敲，是还。	Struck by one, the thirteenth stroke borrows. Struck by eight, it gives back.
 借来的时间能还，只是要八口钟一起敲。可是画上只有七个人。	Borrowed time can be returned, but only if eight bells are struck together. Yet there are only seven people in the picture.
 40 级以后，去第五座钟楼打败沙时守。	From level 40, defeat the Keeper of Sands in the Fifth Bell Tower.
@@ -664,8 +664,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 冰脊鹿	Icespine Deer
 没退房的影子	Guest Who Never Left
 送葬人	Pallbearer
-雪夜掌柜	The Snowbound Innkeeper
-哑钟守	The Mute Keeper
+雪夜掌柜	Snowbound Innkeeper
+哑钟守	Mute Keeper
 沙苔团	Sand Mossling
 沙狐	Sand Fox
 金沙虫	Golden Sandworm
@@ -676,8 +676,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 沙脊鹿	Sandspine Deer
 沙漏守卫	Hourglass Guard
 吆喝的影子	Hawking Shadow
-收钟人	The Bell Buyer
-沙时守	The Keeper of Sands
+收钟人	Bell Buyer
+沙时守	Keeper of Sands
 六	6
 七	7
 八	8
@@ -821,13 +821,13 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 谁也想不起，昨天是什么样。	No one remembers what yesterday was like.
 有人把一口钟，埋进了雪里。	Someone buried a bell in the snow.
 霜钟雪岭	Frostbell Ridge
-雪下驿站	The Inn Under the Snow
+雪下驿站	Snowbound Inn
 风雪路走到头，有一盏灯。	At the end of the blizzard road, a lamp.
 是一家不打烊的客栈。	An inn that never closes.
 掌柜	Innkeeper
 外头雪大，进来坐。	Heavy snow out there. Come in and sit.
 住店不收钱，只收时辰。	A bed costs no money here. Only hours.
-第四座钟楼	The Fourth Bell Tower
+第四座钟楼	Fourth Bell Tower
 树上挂着的，都是名字。	What hangs in the trees are names.
 风再大，也没有一口出声。	However hard the wind blows, none of them rings.
 很久以前，他说过一句“不”。	Long ago, he once said “no”.
@@ -846,7 +846,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 谁也说不清，今天是哪天。	Nobody can say what day it is.
 集市上最贵的，是时辰。	The dearest thing at the bazaar is an hour.
 沉日沙海	Sunken Sun Desert
-沙漏集市	The Hourglass Bazaar
+沙漏集市	Hourglass Bazaar
 入了夜，集市才开张。	The bazaar opens after dark.
 有人专收别人的小钟。	Someone here buys other people's little bells.
 丢掉的昨天，我都要。	The yesterdays you lost, I want them all.
@@ -855,7 +855,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 他把沙漏翻了过去。	he turned the hourglass over.
 同一个时辰，过了很多年。	One and the same hour, for years and years.
 再等一等。	Wait a little longer.
-第八页	Page Eight
+第八页	Page 8
 最后一粒沙，落下去了。	The last grain has fallen.
 第四声。	The fourth bell.
 第五声。	The fifth bell.
@@ -874,14 +874,14 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 那天早上，云海退了。	That morning, the sea of clouds drew back.
 底下，是一片沉了很久的岛。	Below lay islands that had long been sunk.
 有一座钟楼，地图上没有。	And a bell tower that was on no map.
-坠星群岛	The Fallen Star Isles
+坠星群岛	Fallen Star Isles
 更夫	Watchman
 家家亮着灯，饭刚端上桌。	Every house is lit. Supper has just been served.
 这一晚，已经过了很多年。	This night has lasted many years.
 有人每晚上楼，敲同一面锣。	Every night someone climbs up to strike the same gong.
 别告诉他们。	Don't tell them.
 他们以为，明天会来。	They think tomorrow will come.
-第八座钟楼	The Eighth Bell Tower
+第八座钟楼	Eighth Bell Tower
 浪，停在半空。	A wave, stopped in mid-air.
 它停在这里，很多年了。	It has hung there for many years.
 楼上的人，每晚都在数钟。	Upstairs, he counts the strokes every night.
@@ -2004,7 +2004,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 防守中断	The defense was broken off
 可以重新开启	You can start again
 星灯已回到海门	The lantern is back at the Sea Gate
-副本「{}」	Dungeon “{}”
+副本「{}」	{}
 熟悉操作、商人和强化	Learn the controls, the merchant and upgrades
 主线已完成	The main story is complete
 可自由历练、组队挑战团队副本	Roam freely, or join a party for the raids
@@ -2434,7 +2434,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 冰下的钳子	Claws Under the Ice
 静湖的冰裂过一次，裂缝是圆的。守在裂缝边上的那只蟹，壳上结的冰比湖面还厚。	The ice of Still Lake cracked once, in a perfect circle. The crab that guards the crack wears a shell of ice thicker than the lake's.
 今晚客满	Full House Tonight
-雪下驿站的灯一直亮着，门口排了很长的队。排队的人你推我挤，可没有一个留下脚印。	The lamp of the Inn Under the Snow always burns, and a long line waits at the door. They push and shove, yet none of them leaves a footprint.
+雪下驿站的灯一直亮着，门口排了很长的队。排队的人你推我挤，可没有一个留下脚印。	The lamp of the Snowbound Inn always burns, and a long line waits at the door. They push and shove, yet none of them leaves a footprint.
 叮，叮，叮	Tap, Tap, Tap
 修院里有人在敲冰，敲三下，停一下，再敲三下。他说冰里冻着一口钟，不许任何人帮忙。	Someone in the monastery taps at the ice: three taps, a pause, three more. He says a bell is frozen inside, and nobody is allowed to help.
 石桥两头	Both Ends of the Bridge
@@ -2664,7 +2664,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 血药的效果提高 {}。	Health potions heal {} more.
 受到致命伤害时留住 1 点生命，并获得 {} 生命的护盾。两分钟一次。	A blow that would kill you leaves you at 1 health with a shield of {} health. Once every two minutes.
 同行	Together
-一起走得更远	Go further together
+一起走得更远	Help your party
 并肩	Side by Side
 身边有同伴时，伤害提高 {}。	With a companion nearby, damage is increased by {}.
 扶持	Helping Hand
@@ -4719,7 +4719,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 月下蝶潮	Moon Swarm
 召来蝶群，立即及之后每秒对指定地点 4 码内造成 90% 伤害，共 5 次。	A swarm deals 90% within 4 m of a spot at once and every second after, 5 times.
 等前排聚怪后再展开蝶阵。	Wait until the front line has gathered them.
-引路蝶	Guiding Moths
+引路蝶	Guide Moths
 放出蝶群缠住一名敌人 6 秒，每秒造成 50% 伤害，并为附近生命最低的队友回复 30%。	Moths cling to an enemy for 6 seconds, deal 50% every second, and heal the weakest companion nearby for 30%.
 蝶群会给目标带上蝶印，月蝶一起追咬。	They also leave the moth mark, so your moon moth joins in.
 月蝶引蛊	Moonlit Lure
@@ -5354,3 +5354,4 @@ Alex Chen 签名	Signature of Alex Chen
 最好成绩仍排第 {} 名	Your best still ranks {}
 到达后自动互动	used on arrival
 {}被冻住了	{} is frozen
+第 {} / {} 层	Floor {} / {}
