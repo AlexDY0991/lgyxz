@@ -82,7 +82,7 @@ const one=async(name,width,height,phone=true)=>{
  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine)
  await page.waitForTimeout(700);await check('play')
  await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
- for(const id of ['camp','sheet','bag','skills','map','party','arena','quests','codex','settings','merchant','shop','practice','ranks','bank','duel']){
+ for(const id of ['camp','sheet','bag','skills','map','party','arena','quests','today','codex','settings','merchant','shop','practice','ranks','bank','duel']){
   await open(id);if(await page.evaluate(()=>qaGame.ui.panel))await check(id)
  }
  await open('codex')
@@ -126,7 +126,7 @@ const later=async(name,width,height,phone=true)=>{
   await page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]});qaGame.engine.draw=()=>{};const p=qaGame.actor,d=p.data;d.xp=9e9;d.gold=80000;d.dust=5000;d.forgeStone=300;d.seen.push(...[1,2,3,4,5,6,7,8].map(n=>'page:'+n));p.scene.updateLevel(p,1)})
   const open=async(id,then)=>{await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);if(await page.evaluate(()=>qaGame.ui.panel))await check(then||id)}
   for(const z of [52,53]){await page.evaluate(z=>qaGame.world.returnHome(qaGame.actor,z),z);await playing(z);await page.waitForTimeout(900);await check('zone'+z);await open('map','map');await page.evaluate(()=>qaGame.ui.close())}
-  for(const id of ['talents','night','bells','feud','quests','sheet','bag','skills','ranks','camp'])await open(id)
+  for(const id of ['talents','night','bells','feud','quests','today','sheet','bag','skills','ranks','camp'])await open(id)
   await page.evaluate(()=>{qaGame.actor.data.talent=qaGame.actor.data.talent.map((n,i)=>i<3?2:0)});await open('talents','talents-spent')
   await open('codex');await tap('codex'+await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^codex\d$/.test(a.id)).length-1));if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='annal7'))){await tap('annal7');await check('page8')}
   for(const k of ['S4','M5','S5','M6']){await page.evaluate(i=>{qaGame.ui.close();qaGame.ui.partyAt=i;qaGame.ui.open('party')},k);await page.waitForTimeout(200);await check('party-'+k)}
