@@ -27,8 +27,7 @@ export function todayRows(v,now=Date.now()){
   else add('bounty','map','悬赏',bounties.length-(b?bounties.length-bounties.indexOf(b):0)+' / '+bounties.length,b?'下一张 '+b.lv+' 级可以揭':'纸条都揭完了',null,true)}
  if(beyondOn(v)&&lv>=TRIAL_LV){
   const d=vigilOf(p,now),rest=Math.max(0,FULL-d[1]),t=towerOf(p,now),held=bellsHeld(p).length,back=bellsBack(p)
-  add('vigil','bell','守夜战',rest?'完整奖励 '+rest+' 次':'今天已领完','守住场地中间的钟  ·  1–5 人',panel('night'),!rest)
-  add('tower','star','回响之塔',t[1]?'本周 第 '+t[1]+' 层':'本周还没有爬','下一份奖励在第 '+(t[3]-t[3]%5+5)+' 层  ·  每周一重新开始',panel('night'))
+  add('night','bell','守夜战  ·  回响之塔',rest?'守夜战 完整奖励还有 '+rest+' 次':'守夜战 今天已领完',t[1]?'本周爬到第 '+t[1]+' 层，下一份奖励在第 '+(t[3]-t[3]%5+5)+' 层':'本周还没有爬塔，第 '+(t[3]-t[3]%5+5)+' 层有奖励',panel('night'))
   if(back<BELLS.length)add('bells','bell','归还小钟',back+' / '+BELLS.length,held?'身上有 '+held+' 口，去还给归钟人阿禾':'在雪岭和沙海里找到小钟，还给阿禾',panel('bells'))
  }
  {const fit=fieldBosses.filter(b=>open(b.zone)&&b.lv<=lv+1&&b.lv>=lv-8).sort((s,t)=>t.lv-s.lv||(t.zone===f.zone)-(s.zone===f.zone)).slice(0,beyondOn(v)&&lv>=TRIAL_LV?1:2)
@@ -37,6 +36,8 @@ export function todayRows(v,now=Date.now()){
   for(const i of [ids.find(isRaid),ids.find(i=>!isRaid(i))])if(i!==undefined)add('d'+i,'party',dungeons[i].name,isRaid(i)?'团队副本':'单人副本',pityText(p,i),()=>{v.partyAt=dungeonIds[i];v.open('party')})}
  add('arena','duel','竞技场',p.counts?.trioWin?'3v3 胜 '+p.counts.trioWin+' 场':'一对一  ·  3v3','人不够时由机器人补位，随时能开',panel('arena'))
  if(SKY_OPEN)add('fly','wind','飞行挑战','六条航线','在云冠港找凌空，和大家比分数',()=>a.follow('fly'))
+ // Eight fit the page. What gives least stays off it first.
+ for(const id of ['fly','f:','bells'])if(list.length>8){const i=list.findIndex(q=>q.id.startsWith(id));if(i>=0)list.splice(i,1)}
  return list.sort((s,t)=>s.done-t.done).slice(0,8)
 }
 export function todayPage(v){

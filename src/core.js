@@ -11,11 +11,15 @@ export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'
  * up to LEVEL_MAX, so opening more levels starts with raising the first
  * number (docs/等级与装备规划.md lists the rest). */
 export const LEVEL_CAP=20,LEVEL_MAX=60
+/** Regions (world.js `levels`: 'M3', 'S4', 'P5' …) that stay shut although the
+ * level for them is open, to let one update come out in several weeks
+ * (docs/更新时间规划.md). */
+export const LATER=[]
 /** How many heroes one dungeon takes (by region id), and the largest party.
  * Five for everything up to level 26; every raid from level 30 on takes seven,
  * and parties grow with it. */
 export const crewMax=id=>id[0]==='M'&&+id[1]>2?7:5
-export const PARTY_MAX=LEVEL_CAP<30?5:7
+export const PARTY_MAX=LEVEL_CAP<30||['M3','M4'].every(id=>LATER.includes(id))?5:7
 /** "3–5 人": the crew a dungeon asks for, as every page writes it. */
 export const crewText=id=>(id[0]==='M'?'3–':'1–')+crewMax(id)+' 人'
 /** Each hero's own extra skill (design.json `mastery`) opens at this level.

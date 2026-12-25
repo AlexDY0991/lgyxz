@@ -8,7 +8,7 @@ import {levelled,ARENA_LV,TRIO_OPEN} from '../src/arena.js'
 import {createProfile} from '../src/loot.js'
 import {live} from '../src/combat.js'
 import {readProfile} from '../src/saves.js'
-import {playable,heroes,seedRng,dst} from '../src/core.js'
+import {playable,heroes,seedRng,dst,LEVEL_CAP} from '../src/core.js'
 
 const now=()=>Date.UTC(2026,11,22,4)
 const world=(...hs)=>{
@@ -126,7 +126,7 @@ assert.ok(helped>=5,'heroes who heal or shield a friend '+helped)
  a.hp=Math.round(a.mhp*.4);const side=a.side,hp=a.hp;w.remove(a);run(w,.04)
  const q=d.sides[side].find(p=>p.hero===2&&p.bot);assert.ok(q&&q.hp<=hp+30&&q.scene===d.scene&&!d.sides[side].includes(a));assert.equal(d.sides[side].length,SIZE)
  // Leaving on purpose: home at once, a loss, the others play on.
- run(w,REST+3.5);op(w,b,'yield');assert.ok(!b.duel&&!b.dead);assert.equal(b.scene.z.id,1);assert.equal(result(b).win,false);assert.equal(b.stat.lv,20);assert.match(said(b),/机器人接替了你/)
+ run(w,REST+3.5);op(w,b,'yield');assert.ok(!b.duel&&!b.dead);assert.equal(b.scene.z.id,1);assert.equal(result(b).win,false);assert.equal(b.stat.lv,LEVEL_CAP);assert.match(said(b),/机器人接替了你/)
  run(w,.1);assert.ok(!w.duels.list.size,'with nobody left the match ends')
 }
 // Against people only: leaving counts as a loss, and the others are still ranked.

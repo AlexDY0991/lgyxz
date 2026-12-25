@@ -1,5 +1,5 @@
 import { Grid } from './nav.js'
-import { areas, dungeons, LEVEL_CAP } from './core.js'
+import { areas, dungeons, LEVEL_CAP, LATER } from './core.js'
 import field from './maps/field.json' with { type: 'json' }
 import isles from './maps/isles.json' with { type: 'json' }
 import {SKY_OPEN} from './sky.js'
@@ -11,7 +11,7 @@ export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,S3:26,M1:20,M2:20,M3:30,M4
 export const bands={1:[1,20],5:[11,20],18:[12,17],19:[16,20],40:[21,30],52:[31,35],53:[36,40]}
 /** Regions built for levels that are not open yet. Nobody can travel there
  * unless the game was started for a look around (Game preview, ?isles). */
-export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP))
+export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP||LATER.includes(k)))
 /** Dungeons to list, as their places in `dungeons`: solo ones first. Those of
  * a level that is not open yet stay out, unless scouting (?isles). */
 export const openDungeons=scout=>dungeons.map((d,i)=>i).filter(i=>scout||!closed.has(dungeons[i].id))

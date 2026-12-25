@@ -10,7 +10,7 @@ import {Guest,until} from './rooms.mjs'
 import {Records,digest} from '../src/records.js'
 import {createProfile,addItem,cap,required,slots} from '../src/loot.js'
 import {createSecret} from '../src/saves.js'
-import {openDungeons} from '../src/world.js'
+import {openDungeons,closed} from '../src/world.js'
 import {makeItem,gearScore,scoreOf,SETS} from '../src/gear.js'
 import {build,BOARDS,TOP,entry} from '../src/ranks.js'
 import {seedRng} from '../src/core.js'
@@ -43,7 +43,7 @@ assert.equal(older.boards.d2.length,0,'but not on team boards, where the team is
 assert.equal(build([{...fake('丁',20,1,1),best:{S1:250}}],[{dungeon:0,seconds:250,team:team('丁'),at:9}]).boards.d0[0].at,9,'a tie shows the dated clear')
 {const b=build([{...fake('胜者',20,1,1),trio:7},{...fake('常客',20,9,9),trio:2},{...fake('没赢过',20,5,5),trio:0}],[]);assert.deepEqual(b.boards.trio.map(r=>[r.name,r.v]),[['胜者',7],['常客',2]],'wins decide, and nobody without one is listed')
  const p=createProfile(1,false,'甲');assert.equal(entry(p).trio,0);p.counts.trioWin=3;assert.equal(entry(p).trio,3)}
-assert.equal(BOARDS.length,15+openDungeons().length,'one more for every open dungeon');assert(openDungeons().length>=4)
+assert.equal(BOARDS.length,(closed.has('P4')?15:17)+openDungeons().length,'one more for every open dungeon, two for the tower and the vigil');assert(openDungeons().length>=4)
 const many=build(Array.from({length:70},(_,i)=>fake('人'+i,1+i%20,i,i)),[])
 assert.equal(many.boards.score.length,TOP,'top 50 only');assert.equal(many.index.score.get('人0').rank,70,'rank kept past 50')
 

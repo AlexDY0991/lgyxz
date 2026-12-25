@@ -3,7 +3,7 @@
  * reconnecting, the shared warehouse and persistence across a restart.
  */
 import WebSocket from 'ws'
-import {PROTOCOL,PARTY_MAX,LEVEL_CAP} from '../src/core.js'
+import {PROTOCOL,PARTY_MAX,LEVEL_CAP,LATER} from '../src/core.js'
 import {startHost} from '../server.mjs'
 import {createSecret,readProfile} from '../src/saves.js'
 import {createProfile,cap} from '../src/loot.js'
@@ -145,7 +145,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   console.log('Shared warehouse moves gear between characters of one account')
 
   // Capped characters, one full party: five while the cap is below 30.
-  assert.equal(PARTY_MAX,LEVEL_CAP<30?5:7)
+  assert.equal(PARTY_MAX,LEVEL_CAP<30||LATER.includes('M3')&&LATER.includes('M4')?5:7)
   const team=[]
   for(let i=0;i<PARTY_MAX;i++)team.push(await new Guest(url,i+1,'',keys[i]).join())
   const leader=team[0]
@@ -222,18 +222,20 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   assert.equal(g5.id,id5);assert.equal(g5.frame.party?.id,leader.frame.party.id)
   await until(()=>!leader.frame.peers.find(a=>a.id===id5)?.away,'rejoined')
 
+  // A raid that takes the whole party: seven fit only those from level 30 on.
+  const RAID=PARTY_MAX>5?(LATER.includes('M3')?48:44):24
   // The leader calls the raid; everyone confirms and it starts by itself.
-  team[2].send({op:'travel',zone:24})
+  team[2].send({op:'travel',zone:RAID})
   await until(()=>team[2].noted(/由队长发起/),'only the leader calls')
-  leader.send({op:'travel',zone:24})
-  await until(()=>team.every(g=>g.frame.prep?.id===24),'call reached the party')
+  leader.send({op:'travel',zone:RAID})
+  await until(()=>team.every(g=>g.frame.prep?.id===RAID),'call reached the party')
   for(const g of team.slice(1))g.party('ready')
-  await until(()=>team.every(g=>g.frame.zone===24&&g.frame.units.filter(q=>q.player).length===PARTY_MAX),'entered together',8000)
+  await until(()=>team.every(g=>g.frame.zone===RAID&&g.frame.units.filter(q=>q.player).length===PARTY_MAX),'entered together',8000)
   const last=team.at(-1),old=last.id
   last.cut()
   await until(()=>leader.frame.peers.find(a=>a.id===old)?.away,'preserved instance')
   await last.resume()
-  assert.equal(last.id,old);assert.equal(last.frame.zone,24)
+  assert.equal(last.id,old);assert.equal(last.frame.zone,RAID)
   assert.equal(leader.frame.scene,last.frame.scene)
   console.log('The full party entered the raid on one call; reconnect restored the live instance')
   for(const g of team)g.send({op:'return'})
@@ -244,7 +246,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   await until(()=>leader.frame.peers.length===2,'party of two')
   // Raids need three: a party of two is turned away at the call.
   await new Promise(r=>setTimeout(r,450))  // so soon after going home the call would be throttled
-  leader.send({op:'travel',zone:24})
+  leader.send({op:'travel',zone:RAID})
   await until(()=>leader.noted(/团队副本需要 3 人/),'raid needs three')
   assert.ok(!leader.frame.prep)
   await new Promise(r=>setTimeout(r,450))  // travel calls are throttled

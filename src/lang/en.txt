@@ -5466,11 +5466,8 @@ Alex Chen 签名	Signature of Alex Chen
 明天零点换新的	New ones at midnight
 下一张 {} 级可以揭	Next one at level {}
 纸条都揭完了	All bounties taken
-完整奖励 {} 次	{} full reward[s] left
-今天已领完	Claimed for today
 守住场地中间的钟	Guard the bell in the middle
 1–5 人	1–5 players
-本周还没有爬	Not climbed this week
 每周一重新开始	Resets every Monday
 身上有 {} 口，去还给归钟人阿禾	You carry {}. Return them to Ahe
 在雪岭和沙海里找到小钟，还给阿禾	Find small bells in the snow and the desert for Ahe
@@ -5481,3 +5478,7 @@ Alex Chen 签名	Signature of Alex Chen
 六条航线	Six courses
 在云冠港找凌空，和大家比分数	Find Lingkong in Cloudcrown Harbor and beat the scores
 这一页出了点问题，已经关上了	That page had a problem and was closed
+守夜战 完整奖励还有 {} 次	Night Vigil: {} full reward[s] left
+守夜战 今天已领完	Night Vigil: claimed for today
+本周爬到第 {} 层，下一份奖励在第 {} 层	Tower: floor {} this week, next reward at floor {}
+本周还没有爬塔，第 {} 层有奖励	Tower: not climbed this week, reward at floor {}

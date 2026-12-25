@@ -13,7 +13,7 @@ d.tasks.push(...guide.map(g=>g.id));d.xp=9e9;p.scene.updateLevel(p,1);p.scene.pr
 v=page();rows=todayRows(v)
 const ids=rows.map(q=>q.id);assert.ok(rows.length>=6&&rows.length<=8);for(const id of ['daily','bounty','arena'])assert.ok(ids.includes(id),id)
 assert.ok(rows.every(q=>q.name&&q.state&&q.line&&(q.go||q.done)))
-if(MAX_LEVEL<31)assert.ok(!ids.some(id=>['vigil','tower','bells'].includes(id)),'nothing of what is not open yet')
+if(MAX_LEVEL<31)assert.ok(!ids.some(id=>['night','bells'].includes(id)),'nothing of what is not open yet')
 // Going after a field boss: the goal names it, and lets go once it is down.
 const boss=ids.find(id=>id.startsWith('f:'));assert.ok(boss)
 rows.find(q=>q.id===boss).go();assert.equal(v.app.went,boss)
