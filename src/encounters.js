@@ -206,7 +206,7 @@ export class Encounters extends Combat {
   const cast=e.cast={name,blue:interrupt,refs,from:this.t,end:until}
   this.after(duration,()=>{
    if(e.cast!==cast||!live(e))return
-   this.cancel(e)
+   this.cancel(e);e.swing={name,at:this.t}
    animate(e,'slam',this.t,.43)
    act(e,this.t+wait)
    resolve(refs)

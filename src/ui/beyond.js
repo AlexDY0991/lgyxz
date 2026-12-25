@@ -3,6 +3,7 @@
 import {PATHS,TALENTS,TALENT_LV,TALENT_MAX,talentBar,talentLeft,talentPoints,talentReset,talentUsed} from '../talents.js'
 import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../vigil.js'
 import {BOONS} from '../boons.js'
+export {todayPage} from './today.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
 import {level} from '../loot.js'
 import {ORANGE,RED,PK_LV,CALM} from '../pk.js'

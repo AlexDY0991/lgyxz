@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.mjs",
     "build": "node build.mjs",
-    "test": "node qa/gear.mjs && node qa/jewels.mjs rules && node qa/arsenal.mjs && node qa/potions.mjs && node qa/heroes.mjs && node qa/drops.mjs && node qa/bonds.mjs && node qa/ranks.mjs && node qa/sky.mjs && node qa/floors.mjs && node qa/annals.mjs && node qa/town.mjs && node qa/season.mjs && node qa/tower.mjs && node qa/court.mjs && node qa/frost.mjs && node qa/dune.mjs && node qa/growth.mjs && node qa/echo.mjs && node qa/vigil.mjs && node qa/returns.mjs && node qa/roster.mjs && node qa/path.mjs && node qa/bigmap.mjs && node qa/regress.mjs && node qa/quests.mjs && node qa/impact.mjs && node qa/pvp.mjs && node qa/feud.mjs && node qa/trio.mjs && node qa/rooms.mjs && node qa/rename.mjs && node qa/accounts.mjs && node qa/social.mjs && node qa/wards.mjs && node qa/tongue.mjs",
+    "test": "node qa/gear.mjs && node qa/jewels.mjs rules && node qa/arsenal.mjs && node qa/potions.mjs && node qa/heroes.mjs && node qa/drops.mjs && node qa/bonds.mjs && node qa/ranks.mjs && node qa/sky.mjs && node qa/floors.mjs && node qa/annals.mjs && node qa/town.mjs && node qa/season.mjs && node qa/tower.mjs && node qa/court.mjs && node qa/frost.mjs && node qa/dune.mjs && node qa/growth.mjs && node qa/echo.mjs && node qa/vigil.mjs && node qa/returns.mjs && node qa/roster.mjs && node qa/path.mjs && node qa/bigmap.mjs && node qa/regress.mjs && node qa/quests.mjs && node qa/impact.mjs && node qa/pvp.mjs && node qa/feud.mjs && node qa/fallen.mjs && node qa/today.mjs && node qa/trio.mjs && node qa/rooms.mjs && node qa/rename.mjs && node qa/accounts.mjs && node qa/social.mjs && node qa/wards.mjs && node qa/tongue.mjs",
     "test:film": "node qa/film.mjs",
     "test:tales": "node qa/tales.mjs",
     "test:jewels": "node qa/jewels.mjs",
@@ -28,6 +28,7 @@
     "test:handheld": "node qa/handheld.mjs",
     "test:people": "node qa/people.mjs",
     "test:panels": "node qa/panels.mjs && node qa/pages.mjs",
+    "test:ease": "node qa/ease.mjs",
     "test:feud": "node qa/feud.mjs && node qa/feud-phone.mjs",
     "test:arena": "node qa/arena.mjs",
     "test:trio": "node qa/trio.mjs && node qa/trio-phone.mjs",

@@ -233,7 +233,12 @@ export class Journey extends Encounters {
    return s?go('支援兽潮 · '+s.name,s.wave?'第 '+s.wave+' / 3 波  ·  打倒全部怪物':'兽潮还有 '+seconds(s.next-this.t)+'到达',closest(this.mobs.filter(v=>live(v)&&v.group==='surge'),p,300)||{x:s.x,y:s.y},z,'世界事件'):null
   }
   let goal,got,step
-  if(key==='b'){
+  if(key==='fly')return z===8?go('飞行挑战','和试飞员凌空对话',this.point('pilot'),8,'今日活动'):go('飞行挑战','按 M 打开地图，前往云冠港  ·  和试飞员凌空对话',null,8,'今日活动')
+  if(key.startsWith('f:')){
+   const b=fieldBosses.find(b=>b.id===key.slice(2))
+   if(!b||closed.has(zones[b.zone].region)&&!this.world.preview)return null
+   goal={k:'boss',ref:b.id,n:1};got=0;step='野外首领  ·  '+b.lv+' 级'
+  }else if(key==='b'){
    const b=bountyOpen(d)
    if(!b)return null
    goal=b.goal;got=d.bounty;step='悬赏「'+b.title+'」'
@@ -410,6 +415,7 @@ export class Journey extends Encounters {
     else if(z.sites&&(z.depth||1)===1)this.deed(q,{k:'site',x:e.home.x,y:e.home.y,zone:z.id})
     if(e.elite&&(e.lv||1)>=level(p)-6)this.deed(q,{k:'elite'})
     if(e.sig)this.deed(q,{k:'boss',ref:e.group})
+   if(q.focus==='f:'+e.group)q.focus=''
    }
    if(typeof e.kind==='string'&&['iron','wind','wing','ray'].includes(e.kind)){
     finish(p,e.kind)
@@ -555,18 +561,13 @@ export class Journey extends Encounters {
   for(const q of this.friends(p))if(q!==p&&live(q)&&q.stat?.tal?.breath)q.state.breath={until:this.t+8,n:q.stat.tal.breath}
   p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
   this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
-  const felled=p.foeLast&&this.world.feud.fell(p)
+  if(p.foeLast)this.world.feud.fell(p)
   if(this.trial&&this.play.rise(this,p))return
   for(const v of this.pets)if(v.owner===p)this.removePet(v)
-  if(!this.z.dungeon){
-   if(!felled)this.note(p,'倒下了 · 按 F 回到入口')
-   return
-  }
-  if(!this.z.party&&!p.usedRevive){this.note(p,'按 F 用一次原地复苏 · 恢复 40% 生命');return}
-  if(this.players.some(live)){
-   this.announce(p.name+' 倒下 · 靠近按 F 救援')
-   if(!this.bossActive)this.note(p,'等队友救援，或 8 秒后按 F 回到本层入口')
-  }else this.wipe('全队倒下')
+  // How to get up is on the fallen hero's own screen (src/fallen.js).
+  if(!this.z.dungeon||!this.z.party&&!p.usedRevive)return
+  if(this.players.some(live))this.announce(p.name+' 倒下 · 靠近按 F 救援')
+  else this.wipe('全队倒下')
  }
  revive(p){
   if(!p.dead)return

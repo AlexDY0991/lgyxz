@@ -6,6 +6,7 @@ import {level,guideStep} from '../loot.js'
 import {DAILY,DAILY_FROM,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyPay,goalText,payText} from '../quests.js'
 import {glowAt} from '../ink.js'
 import {gemsOn} from './jewelcase.js'
+import {questTabs} from './nightdoor.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui,number,timer} from './base.js'
 
 const icons={site:'map',elite:'skill',boss:'trophy',dungeon:'party',duel:'duel',forge:'anvil'}
@@ -17,6 +18,7 @@ function bar(v,x,y,w,got,n,done,count=true){
 export function questPage(v){
  const f=v.frame,a=v.app,p=v.profile,g=v.g,lv=level(p),{x,y}=v.shell('委托','每日零点更新',1240,724),l=x+34,w=664,r=l+w+30,rw=1240-68-w-30
  const d=p.daily,done=dailyDone(d)
+ questTabs(v,x,y,0)
  v.heading('每日委托',l,y+118,w,d?done+' / '+DAILY:'')
  if(!d){
   trim(g,l,y+142,w,150,'#4b4132','#0a0d1299',5)

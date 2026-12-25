@@ -12,6 +12,7 @@ import { TOWER,VIGIL,TRIAL_LV,trialMax } from './vigil.js'
 import { Duels } from './duel.js'
 import { Feud } from './feud.js'
 import { PK_OPEN } from './pk.js'
+import { fallView } from './fallen.js'
 
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER],layers)
 const finite=Number.isFinite
@@ -488,7 +489,7 @@ export class Game {
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
   if(c.op==='lootVote'){this.distribution.vote(p,c.id,c.choice);return}
-  if(c.op==='quest'){p.focus=typeof c.id==='string'?c.id.slice(0,8):'';return}
+  if(c.op==='quest'){p.focus=typeof c.id==='string'?c.id.slice(0,24):'';return}
   if(c.op==='use'){g.interact(p,c.id);return}
   if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}
   if(c.op==='inspect'){this.inspect(p,c.id);return}
@@ -586,7 +587,7 @@ export class Game {
   }
   this.feud.paint(p,roster)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
-   lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,
+   lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,fell:fallView(g,p),
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
   const party=this.partyOf(p)

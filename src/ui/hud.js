@@ -7,6 +7,7 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,sizeOf} from '../core.js'
 import {MAX_LEVEL,remedy,POTION_CD,MAX_POTIONS,level,required,gearName,rarity} from '../loot.js'
+import {fallenPage} from './fallen.js'
 import {zones,nav,regions,routes} from '../world.js'
 
 const chart=new Map()
@@ -333,13 +334,11 @@ export class HUD extends Atlas {
   if(f.trial?.over)return trialBar(this,f)
   this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20)
   const w=this.W,h=this.H,g=this.g
-  if(f.me.dead||f.locked){
-   const offline=f.locked,solo=!zones[f.zone].party
+  if(f.locked){
    this.rect(0,0,w,h,'#13090844')
-   this.text(offline?'等待同伴重连':'暂时倒下',w*.5,h*.38,33,ivory,'center',serif,700,4,444,true)
-   const hint=offline?'副本已暂停，预留席位 60 秒':!zones[f.zone].dungeon?'按 F 回入口':solo&&!f.me.used?'按 F 原地复苏一次':'等待同伴救援或返回检查点'
-   this.text(hint,w*.5,h*.38+44,16,gold,'center',ui,500,1.1,524,true)
-  }
+   this.text('等待同伴重连',w*.5,h*.38,33,ivory,'center',serif,700,4,444,true)
+   this.text('副本已暂停，预留席位 60 秒',w*.5,h*.38+44,16,gold,'center',ui,500,1.1,524,true)
+  }else if(f.me.dead)fallenPage(this,f)
   if(this.tab)this.roster()
   trialBar(this,f)
  }

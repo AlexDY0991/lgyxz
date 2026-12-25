@@ -601,6 +601,11 @@ export async function startHost(opts={}){
    m.rankAt=Date.now();if(!ranks.at)rebuildRanks();return send(m.ws,rankView(m))
   }
   if(c.op==='sky')return fly(m,c)
+  // A fault on a player's screen: what broke, never who it happened to.
+  if(c.op==='oops'){
+   if(recent(m,m.oopsTimes??=[],3,600000))console.log(JSON.stringify({oops:clean(String(c.text||'')).slice(0,600),t:new Date().toISOString()}))
+   return
+  }
   if(c.op==='rankPeek'){
    if(Date.now()-(m.peekAt||0)<600)return
    m.peekAt=Date.now();return rankPeek(m,c.name)

@@ -16,7 +16,12 @@ const door=(v,title,page)=>later(v,'beyond',title,1240,724,load)?.[page](v)
 export const talentDoor=v=>door(v,'天赋','talentPage')
 export const nightDoor=v=>door(v,'守夜人的火堆','nightPage')
 export const bellDoor=v=>door(v,'归还小钟','bellPage')
+export const todayDoor=v=>door(v,'今日活动','todayPage')
 export const feudDoor=v=>door(v,'野外 PK','feudPage')
+/** 委托 and 今日活动 share one place in the menu. */
+export function questTabs(v,x,y,at){
+ for(const [i,[id,label]] of [['quests','委托'],['today','今日活动']].entries())v.button('tab-'+id,label,x+620+i*232,y+13,222,58,()=>{if(i===at)return;v.panel=id;v.refresh()},i===at)
+}
 /** 野外 PK, under the small map: the switch, and red time still to run. */
 export function feudPill(v,f,x,y){
  const k=f.pk

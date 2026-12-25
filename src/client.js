@@ -318,6 +318,23 @@ export class Client extends Wire {
    this.lastPaint=now
   }
  }
+ /** A fault while drawing costs the player that page or that one picture, not
+  * the game. Only a fault that keeps coming back stops it. The server keeps the
+  * text of the first one, so it can be mended. */
+ stumble(e,now){
+  const u=this.ui,list=this.stumbles=(this.stumbles||[]).filter(t=>now-t<4000)
+  console.error(e)
+  if(!list.length&&this.online&&this.ws?.readyState===1)this.send({op:'oops',text:String(e?.stack||e).slice(0,600)})
+  list.push(now)
+  if(list.length>=12){
+   this.drawing=false;this.persist(true)
+   fatal('游戏出现意外。请刷新页面读取进度。'+(e?.message||''));return false
+  }
+  // Sizing the canvas again throws away whatever the fault left half set.
+  this.resize()
+  if(u.panel){u.close();u.notice('这一页出了点问题，已经关上了')}
+  return true
+ }
  startLoop(){
   if(this.drawing)return
   this.drawing=true;this.lastTick=0;this.lastPaint=0;this.clock=0
@@ -326,7 +343,7 @@ export class Client extends Wire {
    const u=this.ui
    // A film covers everything: leave the phone's strength to it.
    if(this.watching){this.lastTick=now;requestAnimationFrame(loop);return}
-   if(now-this.lastTick<(u.inGame?6:u.screen==='loading'||u.paused||this.modal?25:17)){requestAnimationFrame(loop);return}
+   if(now-this.lastTick<(u.inGame?this.settings.saver?30:6:u.screen==='loading'||u.paused||this.modal?25:17)){requestAnimationFrame(loop);return}
    const dt=Math.max(0,Math.min(.21,(now-(this.lastTick||now))/1000))
    this.lastTick=now;this.clock+=dt
    try{
@@ -340,11 +357,7 @@ export class Client extends Wire {
     u.draw(this.clock)
     if(globalThis.LONGGE_MOBILE&&!globalThis.LONGGE_READY)globalThis.LONGGE_READY=true
     u.canvas.style.cursor=u.moused||u.inGame&&(this.hover||this.hotPoint)?'pointer':u.inGame&&this.manual?'crosshair':'default'
-   }catch(e){
-    this.drawing=false;this.persist(true)
-    console.error(e);fatal('游戏出现意外。请刷新页面读取进度。'+(e.message||''))
-    return
-   }
+   }catch(e){if(!this.stumble(e,now))return}
    requestAnimationFrame(loop)
   }
   requestAnimationFrame(loop)

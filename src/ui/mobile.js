@@ -9,6 +9,8 @@ import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './quests.js'
 import {trialBar,feudPill} from './nightdoor.js'
+import {fallenPage} from './fallen.js'
+import {coach} from './coach.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
 
 function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
@@ -112,9 +114,8 @@ export function mobileHUD(v,f){
  if(a.engine)a.engine.detail.shut=shut.map(q=>q.map(n=>n*v.scale))
  if(p.dead||f.locked){
   if(duel)return
-  v.rect(0,0,w,h,'#0a08096a')
-  if(p.dead)button('revive','复苏',w/2-130,h/2+50,260,74,()=>a.send({op:'use'}),true)
-  else v.center('等待队友重连',w/2,h/2,32,ivory)
+  if(p.dead&&!f.locked)fallenPage(v,f,button)
+  else{v.rect(0,0,w,h,'#0a08096a');v.center('等待队友重连',w/2,h/2,32,ivory)}
   trialBar(v,f)
   return
  }
@@ -155,5 +156,6 @@ export function mobileHUD(v,f){
  }
  if(p.hold)v.meter(w/2,h*.69,235,clamp((f.t-p.hold.start)/(p.hold.end-p.hold.start),0,1),jade,p.hold.text)
  trialBar(v,f)
+ if(!duel&&!v.card)coach(v,f,buttons,l,r,!!f.path?.length)
  drawCard(v,f)
 }

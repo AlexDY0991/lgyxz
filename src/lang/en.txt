@@ -1865,7 +1865,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 按 F 用一次原地复苏	Press F to revive here once
 恢复 40% 生命	Restores 40% health
 {} 倒下	{} has fallen
-等队友救援，或 8 秒后按 F 回到本层入口	Wait for your party, or press F after 8 seconds to return to the entrance of this floor
 全队倒下	The party has fallen
 3 秒后返回检查点	Back to the checkpoint in 3 seconds
 楼梯口留着血药	Potions were left at the stairs
@@ -3235,7 +3234,6 @@ H 隐藏界面	H: hide
 战斗数值	Combat numbers
 脚下光圈	Ground rings
 头顶名字	Names overhead
-音乐与音效	Music and sound
 手机震动	Vibration
 语言	Language
 恢复默认	Restore defaults
@@ -3333,11 +3331,7 @@ O 好友	O for friends
 邀你进竞技场	Arena invitation
 {} 人就绪	{} ready
 等待同伴重连	Waiting for a companion to reconnect
-暂时倒下	Down for now
 副本已暂停，预留席位 60 秒	Paused. The place is kept for 60 seconds
-按 F 回入口	Press F to return to the entrance
-按 F 原地复苏一次	Press F to revive here once
-等待同伴救援或返回检查点	Wait for a companion or return to the checkpoint
 在暗坛互动 点亮，也可使用道具引导 1.3 秒远程救火。	Tap Use at a dark altar to light it, or use the item for 1.3 seconds to save the fire from afar.
 互动 回入口	Tap Use: to the entrance
 互动 原地复苏一次	Tap Use: revive here once
@@ -3673,6 +3667,7 @@ Ctrl + 技能	Ctrl + skill
 青绿色区域	Blue-green area
 站进去受保护	Stand inside to be protected
 已完成 {}	{} done
+已完成 {}/{}	{} of {} done
 当前	Current
 尾王必掉史诗或传说	The final boss always drops Epic or Legendary
 已学会	Learned
@@ -5427,3 +5422,62 @@ Alex Chen 签名	Signature of Alex Chen
 攻击 开	Attack: On
 攻击 关	Attack: Off
 攻击	Attack
+它比你高 {} 级	It is {} levels above you
+先去打和自己差不多的怪	fight foes near your own level first
+地上亮起圈或线就走开，来不及就翻滚	Walk out of circles and lines on the ground, or roll
+血少的时候记得喝血药	Drink a potion when your health is low
+血药用完了	Out of potions
+去云冠港找红绫补	Hongling in Cloudcrown Harbor sells more
+起来后回到这张地图的入口	You get up at the entrance of this map
+马上回到检查点，重新开始这一场	Back to the checkpoint in a moment to try again
+每层可以原地站起来一次，恢复 40% 生命	Once per floor you can get up right here with 40% health
+等队友靠近救援	Wait for a teammate to come and revive you
+等队友救援，{} 秒后也可以自己回到本层入口	Wait for a teammate, or go back to the floor entrance in {} s
+起来后回到本层入口	You get up at the entrance of this floor
+和试飞员凌空对话	Talk to Lingkong, the test pilot
+按 M 打开地图，前往云冠港	Press M and travel to Cloudcrown Harbor
+打开旅图，前往云冠港	Open the map and travel to Cloudcrown Harbor
+野外首领	Field Boss
+集合	Gather up
+救我	Help me
+开打	Let's go
+等一下	Wait
+打得好	Well done
+谢谢	Thanks
+点这里放招	Tap to use a skill
+点这里翻滚	Tap to roll
+打开背包，换上新买的	Open your bag and equip it
+按住不放，连续攻击	Hold to keep attacking
+点这里，自动走过去	Tap to walk there
+被 {} 的「{}」打倒	Defeated by {} with {}
+被 {} 打倒	Defeated by {}
+按 F	Press F
+起来	Get up
+全部点上	Use all
+升满	Max out
+声音	Sound
+背景音乐	Background music
+省电（30 帧）	Save power (30 fps)
+今日活动	Today
+新手指引	First steps
+完成指引、升到 {} 级后，这里会列出每天能做的事	Finish the first steps and reach level {} to see what each day offers
+还有 {} 到达	Arrives in {}
+一起打退三波怪物，人人有奖励	Beat three waves together. Everyone is rewarded
+明天零点换新的	New ones at midnight
+下一张 {} 级可以揭	Next one at level {}
+纸条都揭完了	All bounties taken
+完整奖励 {} 次	{} full reward[s] left
+今天已领完	Claimed for today
+守住场地中间的钟	Guard the bell in the middle
+1–5 人	1–5 players
+本周还没有爬	Not climbed this week
+每周一重新开始	Resets every Monday
+身上有 {} 口，去还给归钟人阿禾	You carry {}. Return them to Ahe
+在雪岭和沙海里找到小钟，还给阿禾	Find small bells in the snow and the desert for Ahe
+{}的野外首领	Field boss of {}
+必出一件装备	always drops gear
+3v3 胜 {} 场	{} 3v3 win[s]
+人不够时由机器人补位，随时能开	Bots fill empty places, so it always starts
+六条航线	Six courses
+在云冠港找凌空，和大家比分数	Find Lingkong in Cloudcrown Harbor and beat the scores
+这一页出了点问题，已经关上了	That page had a problem and was closed

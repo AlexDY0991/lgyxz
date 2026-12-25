@@ -7,6 +7,7 @@
 import {Door} from './door.js'
 import {heroes,link} from './core.js'
 import {zones} from './world.js'
+import {tr} from './tongue.js'
 
 const $=id=>document.getElementById(id)
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])
@@ -114,8 +115,12 @@ export class Social extends Door {
   if(this.mobile){
    const dock=document.createElement('section');dock.id='chatdock'
    const bar=document.createElement('div');bar.id='chatbar';bar.hidden=true
+   // A tap instead of typing, for when there is a fight on. The tap that opens
+   // the chat lands here too, a moment later: it says nothing.
+   const quick=document.createElement('div');quick.id='chatquick';quick.hidden=true
+   for(const word of ['集合','救我','开打','等一下','打得好','谢谢']){const b=document.createElement('button');b.type='button';b.textContent=word;b.onclick=()=>{if(performance.now()-this.chatAt>450)this.sendChat(tr(word))};quick.append(b)}
    bar.innerHTML='<button id="chat-world">世界</button><button id="chat-party">队伍</button><button id="chat-send">发送</button><button id="chat-close" aria-label="收起聊天">×</button>'
-   dock.append(log,bar);document.body.append(dock)
+   dock.append(log,quick,bar);document.body.append(dock)
    $('chat-send').before(line)
    for(const b of bar.querySelectorAll('button'))b.onpointerdown=e=>e.preventDefault()
    $('chat-world').onclick=()=>this.selectChannel(false)
@@ -264,18 +269,18 @@ export class Social extends Door {
  openChat(){
   if(!this.online)return this.ui.notice('联机时才能聊天')
   this.socialSetup()
-  this.release();this.typing=true;this.followChat=true
+  this.release();this.typing=true;this.followChat=true;this.chatAt=performance.now()
   const line=$('chatline');line.hidden=false
   if(this.mobile){
-   $('chatdock').classList.add('active');$('chatbar').hidden=false
-   this.selectChannel(!!this.partyChat)
+   $('chatdock').classList.add('active');$('chatbar').hidden=$('chatquick').hidden=false
+   this.selectChannel(this.partyChat??!!this.frame?.party)
   }else{line.value='';line.focus()}
   $('chatlog').classList.add('open');this.renderChat()
  }
  closeChat(){
   const line=$('chatline');if(!line)return
   this.typing=false;line.hidden=true;line.blur()
-  if(this.mobile){$('chatbar').hidden=true;$('chatdock').classList.remove('active')}
+  if(this.mobile){$('chatbar').hidden=$('chatquick').hidden=true;$('chatdock').classList.remove('active')}
   $('chatlog').classList.remove('open');this.renderChat()
   this.ui.canvas.focus({preventScroll:true})
  }

@@ -75,13 +75,14 @@ export class Soundtrack{
   const playing=ui.screen==='play'&&frame?.me&&!ui.app?.demo
   const menu=ui.screen==='home'||ui.screen==='roster'||ui.screen==='choose'
   const region=playing?zone?.region?.toLowerCase():menu?'p0':''
-  this.setTrack(region&&asset(region)?region:'')
+  const still=ui.app?.settings?.music===false
+  this.setTrack(!still&&region&&asset(region)?region:'')
   if(!playing&&this.line.startsWith('ult'))this.speak('')
   if(playing&&frame.me.kind!==this.hero){
    this.hero=frame.me.kind
    if(this.hero)this.buffer('ult'+this.hero)
   }
-  return !!this.track&&!this.failed
+  return still||!!this.track&&!this.failed
  }
  cast(e){
   if(!e.hero||!e.key)return

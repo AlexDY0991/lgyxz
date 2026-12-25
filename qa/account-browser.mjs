@@ -27,9 +27,15 @@ async function open(){
  await c.page.waitForSelector('#acct-name')
  return c
 }
+// Asking for a new account first and filling the form in after that works too.
+const early=async()=>{
+ const c=await open();await c.page.click('#acct-new');assert.match(await c.page.textContent('#accept'),/创建账号/)
+ await c.page.fill('#acct-name','先点注册');await c.page.fill('#acct-pass','chime13');await c.page.click('#accept');await signedIn(c.page);await c.page.context().close()
+}
 const snap=async(c,name)=>{if(shots)await c.page.screenshot({path:path.join(shots,name+'.png')})}
 const signedIn=page=>page.waitForFunction(()=>JSON.parse(localStorage.getItem('longge.chimes.v3.account'))&&document.getElementById('veil').hidden)
 try{
+ await early()
  // Browser A: register, then start the adventure from the home screen.
  const a=await open()
  await a.page.fill('#acct-name','龙哥');await a.page.fill('#acct-pass','chime13')

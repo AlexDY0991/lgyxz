@@ -77,7 +77,9 @@ export function skillPage(v){
   v.text('等级  '+lv+' / '+cap+(st.skill[at]?'     装备 +'+st.skill[at]:''),b,y+436,24,gold,'left',ui,600)
   for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+462,n,13,i<lv?null:'#5a4a36',i<lv?'#f0c778':'#0b0d11',2,1)
   v.para('每升一级，伤害、治疗、护盾 +'+Math.round(SKILL_STEP*100)+'%，冷却 −'+Math.round(SKILL_CD*100)+'%。',b,y+504,wide-16,21,pale,28,ui,2)
-  v.button('up'+at,lv>=cap?'已满级':left>0?'升级':'没有技能点',b+(swap?256:0),y+530,wide-16-(swap?256:0),67,()=>v.gear({op:'skillUp',i:at}),false,false,left>0&&lv<cap)
+  const many=left>1&&cap-lv>1,from=b+(swap?256:0),len=wide-16-(swap?256:0),one=many?Math.round(len*.6):len
+  v.button('up'+at,lv>=cap?'已满级':left>0?'升级':'没有技能点',from,y+530,one,67,()=>v.gear({op:'skillUp',i:at}),false,false,left>0&&lv<cap)
+  if(many)v.button('max'+at,cap-lv>left?'全部点上':'升满',from+one+8,y+530,len-one-8,67,()=>v.gear({op:'skillUp',i:at,all:true}))
  }else if(!passive){
   v.button('assign',!ok?studyHint(p,s.id):at===slot?'已装配':(at>=0?'交换至':'装配至')+'第 '+(slot+1)+' 格',b,y+525,wide-16,72,()=>{
    if(at>=0)book[at]=book[slot]
@@ -98,16 +100,16 @@ export function skillPage(v){
 }
 
 export function settingsPage(v){
- const {x,y}=v.shell('游戏设置','',1110,705),s=v.app.settings
+ const {x,y}=v.shell('游戏设置','',1110,762),s=v.app.settings
  const options=[
   ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
   ['zoom','视野距离',['近景','标准','开阔','远景'],[277,352,440,535]],
-  ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['ring','脚下光圈'],['names','头顶名字'],['sound','音乐与音效'],
+  ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['ring','脚下光圈'],['names','头顶名字'],['sound','声音'],['music','背景音乐'],['saver','省电（30 帧）'],
   // Safari on iPhone cannot vibrate; the switch only shows where it works.
   ...(canBuzz()?[['haptic','手机震动']]:[])
  ]
  options.forEach(([id,label,names=['关闭','开启'],values=[false,true]],i)=>{
-  const wide=i<2,X=x+37+(wide?0:i%2*535),Y=y+104+(wide?i:1+(i>>1))*84
+  const wide=i<2,X=x+37+(wide?0:i%2*535),Y=y+100+(wide?i:1+(i>>1))*78
   const width=(wide?812:289)/names.length
   v.text(label,X,Y+34,25,ivory,'left',serif,600)
   const val=id==='zoom'?values.reduce((a,b)=>Math.abs(a-s.zoom)<=Math.abs(b-s.zoom)?a:b):s[id]
@@ -119,11 +121,11 @@ export function settingsPage(v){
   g.beginPath();g.roundRect(sx,Y+13,82,40,20);g.fillStyle=on?'#3f7a62':'#22211f';g.fill();g.strokeStyle=on?'#8fe0bb':'#5f5342';g.lineWidth=1.5;g.stroke()
   g.beginPath();g.arc(sx+(on?61:21),Y+33,15,0,Math.PI*2);g.fillStyle=on?'#eafff4':'#8d8475';g.fill()
  })
- {const X=x+37+options.length%2*535,Y=y+104+(1+(options.length>>1))*84
+ {const X=x+37+options.length%2*535,Y=y+100+(1+(options.length>>1))*78
   v.text('语言',X,Y+34,25,ivory,'left',serif,600)
   v.button('tongue',english()?own('中文'):'English',X+274,Y,198,66,()=>v.app.language(english()?'zh':'en'))}
- v.button('reset','恢复默认',x+37,y+597,252,72,()=>v.app.defaults())
- v.button('done','完成',x+765,y+597,280,72,()=>v.back(),true)
+ v.button('reset','恢复默认',x+37,y+656,252,72,()=>v.app.defaults())
+ v.button('done','完成',x+765,y+656,280,72,()=>v.back(),true)
 }
 
 /** One of the places in the party. */

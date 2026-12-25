@@ -7,6 +7,7 @@ import { nav } from './world.js'
 import { follow } from './nav.js'
 import { bondsFor,applyBonds } from './bonds.js'
 import { applyBoons } from './boons.js'
+import { wound } from './fallen.js'
 
 /** 晨星箭 draws this long, in seconds. */
 export const CHARGE=1.5
@@ -485,7 +486,7 @@ export class Combat {
   if(p.hp<=0&&p.stat?.tal?.stand&&!p.duel&&ready(p,'stand',time)){
    cd(p,'stand',time,120);p.hp=1;this.guard(p,p,p.mhp*p.stat.tal.stand,5,GOLD);this.fx('number',p,{text:'不倒',c:GOLD,style:'word',who:p.id})
   }
-  if(p.hp<=0)this.down(p)
+  if(p.hp<=0){wound(this,p,e,props);this.down(p)}
   else if(p.hp/p.mhp<.35&&has(p,'GB02')&&ready(p,'GB02',time)){
    this.guard(p,p,p.mhp*.16,4);cd(p,'GB02',time,40)
   }

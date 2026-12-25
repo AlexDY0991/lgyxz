@@ -362,7 +362,7 @@ export function gearAction(p,c,rng=Math.random){
   if(!valid||i<0||i>3)return
   if(pointsLeft(p)<=0)return '没有剩余技能点，升级可得'
   if(p.pts[i]>=SKILL_CAP[i])return i===3?'终极技能最高 5 级':'普通技能最高 10 级'
-  p.pts[i]++;result='技能升到 '+(p.pts[i]+1)+' 级';break
+  p.pts[i]+=c.all===true?Math.min(pointsLeft(p),SKILL_CAP[i]-p.pts[i]):1;result='技能升到 '+(p.pts[i]+1)+' 级';break
  }
  case 'skillReset':{
   if(!p.pts.some(Boolean))return '还没有分配技能点'

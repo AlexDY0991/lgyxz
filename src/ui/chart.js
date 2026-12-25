@@ -139,12 +139,20 @@ export function travelMap(v,groups){
  v.rect(0,0,l+LEFT,v.H,horiz(g,0,l+LEFT,[0,'#080b10f5'],[.8,'#080b10e0'],[1,'#080b1000']))
  v.text('旅图',l+6,44,31,ivory,'left',serif,600,3)
  // Ten places or more go one to a line, with a rule between fields, solo and party.
+ // Past a dozen they come a chapter at a time: 1–20, 21–30, 31–40 and so on.
+ const chapter=id=>Math.max(0,Math.ceil(levels[id]/10)-2),many=groups.length>12,last=Math.max(...groups.map(chapter))
+ let head=92
+ if(many){
+  const at=c.chapter??chapter(z.region),each=(LEFT-6)/(last+1)
+  for(let i=0;i<=last;i++)v.button('chapter'+i,(i?i*10+11:1)+'–'+(i*10+20),l+i*each,72,each-6,60,()=>{c.chapter=i},false,i===at)
+  groups=groups.filter(id=>chapter(id)===at);head=152
+ }
  const slim=groups.length>8,cut=i=>i>0&&groups[i][0]!==groups[i-1][0],rule=16
- const pitch=slim?Math.min(72,(v.H-112-rule*2)/groups.length):Math.min(96,(v.H-98)/groups.length),tall=pitch-(slim?4:8),mid=pitch<88?-5:0
+ const pitch=slim?Math.min(72,(v.H-20-head-rule*2)/groups.length):Math.min(96,(v.H-6-head)/groups.length),tall=pitch-(slim?4:8),mid=pitch<88?-5:0
  let drop=0
  groups.forEach((id,i)=>{
-  if(slim&&cut(i)){drop+=rule;v.rect(l+20,92+i*pitch+drop-rule/2-3,LEFT-50,1,'#8d765155')}
-  const need=levels[id],Y=92+i*pitch+drop,on=z.region===id,open=level(p)>=need,home=zones[f.zone].region===id
+  if(slim&&cut(i)){drop+=rule;v.rect(l+20,head+i*pitch+drop-rule/2-3,LEFT-50,1,'#8d765155')}
+  const need=levels[id],Y=head+i*pitch+drop,on=z.region===id,open=level(p)>=need,home=zones[f.zone].region===id
   v.action('region'+id,regions[id].name,l,Y,LEFT-10,tall,()=>{v.mapAt=home?f.zone:routes[id][0]})
   if(on){v.rect(l,Y,LEFT-10,tall,horiz(g,l,LEFT-10,'#a9763dbb','#a9763d00'));v.rect(l,Y,4,tall,gold)}
   const tint=home?jade:open?antique:danger

@@ -69,6 +69,10 @@ button.go,a.go{color:#f9ecd0;background:linear-gradient(#483629,#2a1c17,#4d3326)
 .handheld #chatdock.active #chatlog{min-height:0;max-height:min(230px,calc(var(--vh) - 54px));overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;padding:4px calc(env(safe-area-inset-right) + 18px) 4px calc(env(safe-area-inset-left) + 18px);border-radius:0;background:#090e16df;font-size:14px;line-height:1.55}
 .handheld #chatbar{display:flex;align-items:center;gap:6px;flex:none;border-top:1px solid #877054;background:#101419;padding:5px calc(env(safe-area-inset-right) + 8px) max(5px,env(safe-area-inset-bottom)) calc(env(safe-area-inset-left) + 8px)}
 .handheld.key-open #chatbar{padding-bottom:5px}
+.handheld #chatquick{display:flex;gap:6px;flex:none;overflow-x:auto;background:#101419;padding:6px calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px)}
+.handheld #chatquick[hidden]{display:none}
+.handheld:not(.key-open) #chatquick{border-right:1px solid #877054}
+.handheld #chatquick button{flex:1 0 auto;width:auto;font:500 14px "PingFang SC",sans-serif;min-height:38px;padding:0 9px;letter-spacing:0;color:#e6d5b4;border:1px solid #554933;border-radius:19px;background:#1b1a19}
 /* With a hardware keyboard WebKit can overlay its input accessory without shrinking the viewport. */
 .ios-app:not(.key-open) #chatbar:focus-within{padding-bottom:clamp(5px,calc(var(--vh) - 220px),66px)}
 .handheld #chatbar button{font:500 15px "PingFang SC",sans-serif;width:auto;min-width:46px;min-height:42px;padding:0 11px;letter-spacing:0;border:1px solid #554933;border-radius:4px}

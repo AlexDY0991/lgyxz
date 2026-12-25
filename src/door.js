@@ -230,8 +230,13 @@ export class Door {
    '<label>进度恢复密钥<input id="acct-key" type="password" autocomplete="off" placeholder="LG- 开头，可在游戏内 P 队伍页查看"></label>'+
    '<label>新密码<input id="acct-next" type="password" maxlength="64" autocomplete="new-password" placeholder="至少 6 位"></label>'+
    '<button type="button" id="acct-reset">重设密码并登录</button></details>',
-   ()=>this.signIn(),'登录')
-  $('acct-new').onclick=()=>this.register()
+   ()=>signup?this.register():this.signIn(),'登录')
+  // Asked for a new account before filling anything in: the big button makes one.
+  let signup=false
+  $('acct-new').onclick=()=>{
+   if(!signup){const {name,pass}=this.fields();if(name.length<2||pass.length<6){signup=true;$('accept').textContent='创建账号'}}
+   this.register()
+  }
   $('acct-rules').onclick=()=>this.guard('rules',()=>this.account())
   $('acct-reset').onclick=()=>this.recover()
  }
