@@ -11,7 +11,8 @@ const maps={
 }
 let at={x:100,y:100}
 window.plates={
- async zone(name,x,y){at={x,y};await view.setZone(maps[name],at);view.draw(frame(x,y),at,1/60,true)},
+ resize(){view.resize(innerWidth,innerHeight,1,'normal')},
+ async zone(name,x,y){at={x,y};await view.setZone(maps[name]??name,at);view.draw(frame(x,y),at,1/60,true)},
  // Walk the camera to (x,y) over a few frames, then let pending tiles land.
  async go(x,y,frames=4){
   at={x,y}
@@ -28,7 +29,7 @@ window.plates={
  },
  state(){
   const u=view.u
-  return {x:view.x,y:view.y,scale:view.scale,big:view.big,loading:view.loading,
+  return {planks:[...view.fixtures.objects.values()].filter(o=>o.group==='timber').length,x:view.x,y:view.y,scale:view.scale,big:view.big,loading:view.loading,
    tiles:[...view.tiles.values()].map(t=>t.key.split('_').slice(1).join(',')+(t.tex?'':t.failed?'!':'…')).sort(),
    window:u.tiles.value.toArray(),have:u.have.value.toArray(),size:u.size.value.toArray(),
    fires:view.fires.map(f=>f[0]),overview:!!u.overview.value,image:!!u.image.value}

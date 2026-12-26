@@ -2,12 +2,14 @@
 // near the camera (at most six in memory), binds the four in view, falls back
 // to the overview for a missing tile, clamps the camera to the map's own size
 // and picks the eight fires nearest the view. A single-plate map is unchanged.
+import {zones} from '../src/world.js'
 import {build} from 'esbuild'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {chromium} from 'playwright'
 const code=(await build({entryPoints:['qa/plates-stage.js'],bundle:true,format:'iife',write:false,minify:true,charset:'utf8'})).outputFiles[0].text
 const url=name=>'data:image/webp;base64,'+readFileSync('public/'+name+'.webp').toString('base64')
 const files={map98:url('map01'),land01:url('land01'),map01:url('map01')}
+for(const k of ['map30','land30_2_1','land30_3_1'])files[k]=url(k)
 for(let i=0;i<4;i++)files['surface'+i]=url('surface'+i)
 // Tile (c,r) borrows plate 1 + c + 3r; tile 2,2 is left out on purpose.
 for(let r=0;r<3;r++)for(let c=0;c<3;c++)if(c+r<4)files['land98_'+c+'_'+r]=url('land'+String(1+c+3*r).padStart(2,'0'))
@@ -62,6 +64,19 @@ if(s.fires.length!==8||s.fires.includes(200))fail('fires not nearest '+JSON.stri
 await run(()=>plates.zone('small',450,300));s=await state()
 if(s.tiles.length||s.big||!s.have[0])fail('tiles left after leaving '+JSON.stringify(s))
 if(asked.land98_2_2>3)fail('missing tile asked '+asked.land98_2_2+' times')
+// Real field layers must load the same HD tiles as the map the grid describes.
+for(const id of [1,112,113]){
+ if(id===112){
+  await page.setViewportSize({width:844,height:390})
+  await run(()=>plates.resize())
+ }
+ await run(z=>plates.zone(z,2660,764),zones[id])
+ await run(()=>plates.settle(10000))
+ s=await state()
+ if(!s.overview||!s.planks||!s.tiles.includes('2,1')||!s.have.some(Boolean))fail('field '+id+' '+JSON.stringify(s))
+ if(shot)await page.screenshot({path:`build/field-${id}.jpg`,quality:90})
+}
+console.log('Field: desktop and phone viewports, all three layers load the mine road tiles and planks')
 if(errors.length)fail('page errors: '+errors.join(' | '))
 await browser.close()
 console.log('Plates: single plate unchanged; 3×3 map streams ≤'+most+' tiles, binds the view, overview for a missing tile, camera clamp, nearest fires PASS')

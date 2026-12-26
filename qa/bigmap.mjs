@@ -107,6 +107,26 @@ assert.ok(stop({x:1450,y:925},0,-3).y>870,'nor upstream of it')
 assert.ok(stop({x:2100,y:1350},0,3).y<1420,'cannot drop under the stone arch')
 assert.ok(stop({x:2100,y:1350},0,-3).y>1290,'nor into the water above the bridge')
 assert.ok(stop({x:2900,y:1720},-3,0).x>2620,'mine yard stops on the bank of the south river')
+// Landmarks that used to be walkable despite the painted obstacles.
+const solid={campBank:[2090,1690],campFire:[2150,1950],logs:[1980,1955],snowFence:[415,532],
+ snowFire:[346,608],cart:[2934,977],shaftWall:[3010,852],scaffold:[3327,1040],
+ cliff:[2520,1290],bridgeCrack:[2070,1280],grove:[499,2155],towerRock:[3531,213]}
+for(const [k,xy] of Object.entries(solid))assert(!f.open(...xy),k+' is solid')
+assert(stop({x:2150,y:2010},0,-3).y>=1980,'campfire stops movement')
+assert(stop({x:2934,y:1050},0,-3).y>=1005,'cart stops movement')
+assert(stop({x:2360,y:1330},3,0).x<2440,'shrine wall stops movement')
+for(const [x,y,u,v] of z1.walkways){
+ const a={x,y},b={x:u,y:v}
+ assert(f.clear(a,b)&&dst(walk(a,b),b)<4&&dst(walk(b,a),a)<4,'mine walkway open both ways')
+}
+// A pre-fix logout on the campfire restores on nearby ground in the same layer.
+for(const id of [1,112,113]){
+ const hero=createProfile(1,true,'旧驿道')
+ hero.pos={zone:id,x:2150,y:1950,m:1}
+ const game=new Game({online:true}),back=game.join(loadProfile(JSON.parse(JSON.stringify(hero))))
+ assert.equal(back.scene.z.id,id)
+ assert(back.scene.grid.open(back.x,back.y)&&dst(back,hero.pos)<70,'old position restored near camp')
+}
 // Every point and pack stands on ground connected to the entrance, and a route
 // from the entrance reaches the far corners.
 for(const q of [...z1.points,...z1.packs])assert.ok(f.open(q.x,q.y),'on ground: '+q.id)
