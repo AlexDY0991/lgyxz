@@ -313,10 +313,11 @@ export function spoilsPage(v,r){
    v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique)
   })
   const Y=y+(r.rel?448:330)
+  if(r.capped)v.text('已满级，装备与材料照常结算',a+20,y+549,21,jade,'left',ui,500,0,iw-40)
   if(!r.rel)v.text(pityText(p,r.idx),b,y+452,24,pale)
-  ;[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
+  ;[['怪群经验',r.mobXp,ivory],['通关经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
    const X=b+i*W/all.length
-   v.text(name,X,Y,21,dim);v.text('+'+coin(n),X,Y+36,29,c,'left',number,600)
+   v.text(name,X,Y,21,dim,'left',ui,500,0,W/all.length-4);v.text('+'+coin(n),X,Y+36,29,c,'left',number,600,0,W/all.length-4)
   })
  }
  const left=f.drops?.filter(q=>!q.rolling).length||0,rolling=f.rolls?.length||0

@@ -99,6 +99,12 @@ export class Journey extends Encounters {
   if(this.run?.training&&p.practiceRun!==this.run.id){
    p.practiceRun=this.run.id;p.practicePotions=MAX_POTIONS
   }
+  // Keep the entry rate through level-ups, floor changes and checkpoint retries.
+  if(this.run&&!this.run.training&&!p.bot&&['S1','S2','M1','M2'].includes(this.z.region)){
+   const ledger=this.run.xp??=new Map(),i=dungeons.findIndex(d=>d.id===this.z.region)
+   if(!ledger.has(p.id)&&(i>=2||p.data.quest&(1<<(2+i*2))))
+    ledger.set(p.id,{unit:killXp(level(p.data)),paid:0,packs:0,chiefs:0})
+  }
   p.loan=null;p.trail=[]
   Object.assign(p,this.grid.nearest(which.x,which.y))
   rest(p,this.t,!keepCD)
@@ -372,6 +378,7 @@ export class Journey extends Encounters {
   else if(e.chief)this.chiefDown(e)
   if(e.chief)this.calm=true
   const pack=z.dungeon&&z.packs.find(g=>g.id===e.group)
+  if(pack&&this.run?.xp&&(e.chief||!pack.chief&&!this.groupAlive(e.group)))this.packXp(e)
   if(pack&&!this.groupAlive(e.group)){
    // In a dungeon an ordinary pack calls one wave of reinforcements, which
    // runs straight at the heroes. A lieutenant's pack never does, and once
@@ -392,7 +399,7 @@ export class Journey extends Encounters {
   if(this.trial)return
   if(wakes[z.id]&&e.chief)this.completion(wakes[z.id])
   if(z.dungeon){
-   // Dungeon trash pays no experience or coin, but can drop gear and stones.
+   // Gear and stones are rolled per kill, separately from pack experience.
    const nearby=this.players.filter(q=>!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))
    if(!e.chief&&!this.run?.training)for(const q of nearby)this.loot(q,e,nearby)
    return
@@ -434,6 +441,27 @@ export class Journey extends Encounters {
     if(!this.groupAlive(group.id))this.spawnPack(group)
    }
    this.after(delay,refill)
+  }
+ }
+ // Of 25 ordinary kills, up to 6 come from packs, 4 from lieutenants.
+ // The boss pays the balance. Only original pack ids ever reach this hook.
+ packXp(e){
+  const run=this.run,key=this.z.id+'/'+e.group,seen=run.xpGroups??=new Set()
+  if(run.paid||seen.has(key))return
+  seen.add(key)
+  for(const q of this.players){
+   const track=run.xp.get(q.id)
+   if(!track||!live(q)||dst(q,e)>=157&&!(this.t-e.tags.get(q.id)<20))continue
+   const p=q.data,before=level(p),start=p.xp
+   if(before>=MAX_LEVEL)continue
+   if(e.chief?track.chiefs>=2:track.packs>=12)continue
+   if(e.chief)track.chiefs++
+   else track.packs++
+   grant(p,track.unit*(e.chief?2:.5))
+   const xp=p.xp-start
+   track.paid+=xp
+   this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
+   this.updateLevel(q,before)
   }
  }
  /** A lieutenant falls: a flash, coin and dust, and a piece of gear each. */
@@ -532,7 +560,7 @@ export class Journey extends Encounters {
    let result={idx,training:true,seconds}
    if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo)
+    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id))
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
     for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)

@@ -306,7 +306,8 @@ export class Panels extends RankBoard(Sheets) {
    }
    if(!rel)this.text(pityText(p,r.idx),b,y+262,14.5,pale)
    this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:'')+(r.gem?'     宝石 ×'+r.gem.count:''),b,y+318,15.2,jade)
-   this.text('已入账    '+(r.xp?r.xp+' 经验     ':'')+r.gold+' 金币     '+r.dust+' 星尘',b,y+395,16.3,gold)
+   this.text(r.capped?'已满级，装备与材料照常结算':'已入账',b,y+370,14,jade,'left',ui,500,0,448)
+   this.text((r.mobXp?'怪群经验 +'+r.mobXp+'  ':'')+(r.xp?'通关经验 +'+r.xp+'  ':'')+r.gold+' 金币  '+r.dust+' 星尘',b,y+395,16.3,gold,'left',ui,500,0,448)
    this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[r.solo?d.id+'Solo':d.id]??r.seconds),b,y+426,14,dim)
   }
   const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length

@@ -5499,3 +5499,8 @@ Alex Chen 签名	Signature of Alex Chen
 回到三秒前的金色足印	Return to your gold footprints from 3s ago
 错过足印	Missed the footprints
 独自承受龙息	Full breath damage
+已满级，装备与材料照常结算	Max level. Gear and materials still drop.
+怪群经验	Mob XP
+通关经验	Clear XP
+怪群经验 +{}	Mob XP +{}
+通关经验 +{}	Clear XP +{}
