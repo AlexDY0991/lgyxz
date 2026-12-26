@@ -298,12 +298,13 @@ export class Fixtures {
    const q=this.get('slab-post'+n,'column:off')
    q.position.set(x/U,0,y/(S*U));q.scale.set(2,2.3,2);q.rotation.y=n*1.3
   }
-  for(let [n,[x,y,ex,ey,width]] of (z.bridges||[]).entries()){
+  const bridges=z.bridges||[]
+  for(let [n,[x,y,ex,ey,width]] of [...bridges,...(z.walkways||[])].entries()){
    const dx=(ex-x)/U,dz=(ey-y)/(U*S),len=Math.hypot(dx,dz)
    const steps=Math.max(2,Math.ceil(len/.65)),angle=-Math.atan2(dz,dx)
    for(let i=0;i<steps;i++){
     const t=(i+.5)/steps
-    const q=this.get('slab'+n+'-'+i,z.id===11?'timber':'slab')
+    const q=this.get('slab'+n+'-'+i,z.id===11||n>=bridges.length?'timber':'slab')
     q.position.set(x/U+dx*t,.061*Math.sin(t*Math.PI),y/(U*S)+dz*t)
     q.rotation.set(0,angle,.036*Math.cos(t*Math.PI),'YXZ')
     q.scale.set(len/(steps*.684),1,width/(U*2.21))

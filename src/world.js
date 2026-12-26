@@ -439,7 +439,7 @@ export function addLayers(base,depth=3,step=4){
   const points=z.points.filter(b=>b.kind==='service'||b.kind==='chest').map(b=>({...b}))
   points.push({...gate('up','回到'+(d===2?z.name:hours[d-1][0]),ux,uy,layerId(base,d-1)),portal:true})
   if(down)points.push({...down,portal:true})
-  zones[id]={...z,id,name:z.name+' · '+label,mood,dim,art:base,depth:d,base,points,
+  zones[id]={...z,id,name:z.name+' · '+label,mood,dim,art:z.art??base,depth:d,base,points,
    subtitle:d===2?'暮色漫过来，熟悉的路上换了一批更凶的东西。':'天彻底黑了。这里的怪物只在长夜里出没。',
    packs:z.packs.map(g=>({...g,enemies:g.enemies.map(k=>sub[k]||k)})),packLevels:null,next:undefined}
   // Each layer is step levels harder, but never more than 4 above the cap.

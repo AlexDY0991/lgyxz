@@ -54,6 +54,13 @@ export class Grid {
   for(const [x,y,rx,ry=rx*S] of zone.holes||[]){
    paint(x-rx,y-ry,x+rx,y+ry,(a,b)=>((x-a)/rx)**2+((y-b)/ry)**2<1,0)
   }
+  // Walkways span otherwise solid rock. Inset the walkable deck to the
+  // inside of the rails, using the same projected coordinates as Fixtures.
+  for(const [x,y,u,v,width] of zone.walkways||[]){
+   const dx=u-x,dy=(v-y)/S,k=width*.4/Math.hypot(dx,dy)
+   const a=-dy*k,b=dx*k*S
+   fill([x+a,y+b,u+a,v+b,u-a,v-b,x-a,y-b],1)
+  }
   // Discard thin islands and exterior fragments disconnected from spawn.
   const first=key(...zone.spawn)
   if(!cells[first])throw new Error('入口不在步道上 '+zone.id)
@@ -87,10 +94,24 @@ export class Grid {
   }
   return this.center(best)
  }
- clear(a,b){
-  let dx=b.x-a.x,dy=b.y-a.y
-  const n=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/(N*.48))
-  for(let i=1;i<=n;i++)if(!this.open(a.x+dx*i/n,a.y+dy*i/n))return false
+ clear(a,b){return this.segment(a.x,a.y,b.x,b.y)}
+ /** Visit every cell crossed, even if the line only clips a corner between
+  * samples. At an exact corner require both side cells, just like A*. */
+ segment(x,y,u,v){
+  if(!this.open(x,y)||!this.open(u,v))return false
+  let i=Math.floor(x/N),j=Math.floor(y/N)
+  const endX=Math.floor(u/N),endY=Math.floor(v/N)
+  const sx=u>x?1:-1,sy=v>y?1:-1,dx=Math.abs(u-x),dy=Math.abs(v-y)
+  // Compare distances to the next grid lines as fractions of the segment.
+  // Cross-multiplication avoids division by zero on axis-aligned moves.
+  while(i!==endX||j!==endY){
+   const tx=i===endX?Infinity:Math.abs((sx>0?i+1:i)*N-x)*dy
+   const ty=j===endY?Infinity:Math.abs((sy>0?j+1:j)*N-y)*dx
+   if(tx===ty&&(!this.cells[j*this.W+i+sx]||!this.cells[(j+sy)*this.W+i]))return false
+   if(tx<=ty)i+=sx
+   if(ty<=tx)j+=sy
+   if(!this.cells[j*this.W+i])return false
+  }
   return true
  }
  /** Move in small increments, sliding along exposed edges. Returns actual distance. */
@@ -101,7 +122,7 @@ export class Grid {
   dx/=n;dy/=n
   for(let i=0;i<n;i++){
    const x2=pos.x+dx,y2=pos.y+dy
-   if(this.open(x2,y2)){pos.x=x2;pos.y=y2}
+   if(this.segment(pos.x,pos.y,x2,y2)){pos.x=x2;pos.y=y2}
    else if(slide&&Math.abs(dx)>1e-6&&this.open(x2,pos.y))pos.x=x2
    else if(slide&&Math.abs(dy)>1e-6&&this.open(pos.x,y2))pos.y=y2
    else if(!slide||!this.glance(pos,dx,dy))break
@@ -117,7 +138,7 @@ export class Grid {
    for(const side of [1,-1]){
     const ux=(dx*c-gy*s*side)*c,uy=(dx*s*side+gy*c)*c*S
     // Prefer the side that stays open further on, so a corner is not a dither.
-    if(this.open(pos.x+ux,pos.y+uy))ways.push([ux,uy,this.open(pos.x+ux*6,pos.y+uy*6)?2:1])
+    if(this.segment(pos.x,pos.y,pos.x+ux,pos.y+uy))ways.push([ux,uy,this.open(pos.x+ux*6,pos.y+uy*6)?2:1])
    }
    if(!ways.length)continue
    const [ux,uy]=ways.sort((a,b)=>b[2]-a[2])[0]
@@ -130,7 +151,7 @@ export class Grid {
    const sx=lx*side,sy=ly*side
    if(!this.open(pos.x+sx*k+fx,pos.y+(sy*k+fy)*S))continue
    const ux=sx*L*.5,uy=sy*L*.5*S
-   if(this.open(pos.x+ux,pos.y+uy)){pos.x+=ux;pos.y+=uy;return true}
+   if(this.segment(pos.x,pos.y,pos.x+ux,pos.y+uy)){pos.x+=ux;pos.y+=uy;return true}
   }
   return false
  }
