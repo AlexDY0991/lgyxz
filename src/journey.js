@@ -561,6 +561,7 @@ export class Journey extends Encounters {
    if(!run.training){
     const before=level(p.data)
     result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id))
+    if(soloRaid(this.z.region))result.entrants=run.size
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
     for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)

@@ -169,7 +169,7 @@ function recruit(v,x,y,w,open){
 }
 export function partyPage(v,captions){
  const f=v.frame,p=v.profile,a=v.app,net=a.online,group=f.prep,leader=f.party?.leader===f.id
- const {x,y}=v.shell(net?'队伍与副本':'副本演练','',1280,748)
+ const {x,y}=v.shell(net?'队伍与副本':'副本','',1280,748)
  const l=x+34,r=x+636,w=608
  const send=(act,data={})=>a.send({op:'party',act,...data})
  v.divider(r-24,y+105,606)
@@ -206,7 +206,7 @@ export function partyPage(v,captions){
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
  v.text(d.boss,r+21,y+344,32,ivory,'left',serif,600)
  v.text(need+' 级 · '+crewText(reg),r+21,y+383,22,ok?gold:danger)
- v.text(soloRaid(reg)?'按至少三人难度':raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
+ v.text(soloRaid(reg)?'三人难度起':raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
  const echo=echoOf(v,p,i,group),hard=echoLines(echo)
  echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
  v.action('dunDrops','掉落详情',r,y+410,w,210,()=>v.moreLoot=!v.moreLoot)
@@ -222,7 +222,7 @@ export function partyPage(v,captions){
   v.text('演练人数',r,y+602,22,antique,'left',ui,400,0,102)
   const most=crewMax(reg),step=(w-103)/(most-1)
   for(let n=2;n<=most;n++)v.button('teamN'+(n-2),either(n+' 人',''+n),r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
-  if(!required)v.button('solo',ok?'单人进入':label,r,y+641,280,73,()=>go({op:'travel',zone,echo}),true,false,ok)
+  if(!required)v.button('solo',ok?'正式单刷':label,r,y+641,280,73,()=>go({op:'travel',zone,echo}),true,false,ok)
   v.button('drill',ok?'进入演练':label,required?r:r+296,y+641,required?w:312,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
  }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
  else if(group){

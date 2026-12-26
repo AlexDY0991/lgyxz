@@ -613,7 +613,7 @@ export class Game {
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
    surge:g.surgeView(p),pk:this.feud.view(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
-   locked:!!(g.waiting()),
+   locked:g.waiting(),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }
 }

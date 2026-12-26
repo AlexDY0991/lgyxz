@@ -301,7 +301,7 @@ export function spoilsPage(v,r){
  v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600)
  const best=p.best[r.solo?d.id+'Solo':d.id]??r.seconds
  v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474,22,best>=r.seconds?jade:antique,'right')
- v.text(d.name+'  ·  '+f.peers.filter(q=>q.same).length+' 人',a+24,y+518,22,pale)
+ v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518,22,pale)
  title(v,r.training?'演练':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
  if(r.training)v.para('演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
  else{

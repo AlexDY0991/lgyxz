@@ -143,7 +143,7 @@ export class Panels extends RankBoard(Sheets) {
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
    this.text(pityText(p,index)+'   ·   掉落详情',cx,y+479,13.4,pale,'left',ui,400,0,248)
-   if(n.party)this.text(this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
+   if(n.party)this.text(soloRaid(n.region)?'单刷正常掉落，演练无奖励':this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
    const ex=n.sites&&explored(n,p)
@@ -252,7 +252,7 @@ export class Panels extends RankBoard(Sheets) {
    if(raid){
     this.heading('演练人数',b,y+440,l,'含你自己')
     this.tabRow(Array.from({length:crewMax(region)-1},(_,j)=>j+2+' 人'),this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
-    if(!required)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,228,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
+    if(!required)this.button('solo',ok?'正式单刷':need+' 级开启',b,y+597,228,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
     this.button('drill',ok?'进入演练':need+' 级开启',required?b:b+240,y+597,required?l:l-240,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1,echo}),true,false,ok)
    }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
    return
@@ -289,7 +289,7 @@ export class Panels extends RankBoard(Sheets) {
   this.image('map'+code(f.zone),a,y+104,298,335,'cover',.51,.42)
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
   this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2)
-  this.text('已击败    /    '+(f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
+  this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
   this.heading(r.training?'本地演练':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){

@@ -650,6 +650,7 @@ export class Encounters extends Combat {
    this.fx('beam',e,{to:at(lead),c:'#ff8533',flash:.65,r:16})
    this.fx('nova',lead,{c:amber,flash:.62,r:32,shake:1.05})
    if(solo?live(lead)&&dst(lead,h)<=h.r:ok.length>=2&&ok.includes(lead)){
+    if(solo)this.note(lead,'昨日之影 · 分摊成功','g13')
     const helper=solo?lead:ok.find(p=>p!==lead)
     this.lastSoak=solo?[]:[lead.id,...n>=4?[helper.id]:[]]
     for(const p of solo?[lead]:[lead,helper]){

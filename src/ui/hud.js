@@ -112,7 +112,7 @@ export class HUD extends Atlas {
   const keys=spellButtons(this.app.settings.control)
   const med=remedy(lv)
   const pot={icon:'potion',name:med.name+'  '+me.potion+' / '+MAX_POTIONS,cd:POTION_CD,detail:'恢复 '+med.percent+'% 最大生命 · 冷却 '+POTION_CD+' 秒。'+(f.training?'演练专用补给。':'云冠港 · 红绫处购买。')}
-  const dash={icon:'dodge',name:'闪避',cd:6,detail:'顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。分摊与点坛仍须配合。'}
+  const dash={icon:'dodge',name:'闪避',cd:6,detail:'顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。闪避不能代替分摊或点坛。'}
   list.push(dash,pot);keys.push('空格','1')
   if(extrasInfo&&(me.extra>0||me.insulated)){
    list.push({name:extrasInfo[1],icon:extrasInfo[0],detail:extrasInfo[2]})

@@ -3298,7 +3298,7 @@ H 隐藏界面	H: hide
 冷却 {} 秒。{}	{} s cooldown. {}
 演练专用补给。	Practice supplies.
 红绫处购买。	Sold by Hongling.
-顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。分摊与点坛仍须配合。	Dash 3 m the way you are moving, safe for 0.35 seconds. Two charges. Sharing and lighting altars still need your party.
+顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。闪避不能代替分摊或点坛。	Dash 3 m the way you are moving, safe for 0.35 seconds. Two charges. A dodge cannot replace sharing or lighting an altar.
 空格	Space
 两次充能	2 charges
 药剂	Potion
@@ -5482,7 +5482,7 @@ Alex Chen 签名	Signature of Alex Chen
 守夜战 今天已领完	Night Vigil: claimed for today
 本周爬到第 {} 层，下一份奖励在第 {} 层	Tower: floor {} this week, next reward at floor {}
 本周还没有爬塔，第 {} 层有奖励	Tower: not climbed this week, reward at floor {}
-按至少三人难度	Min. 3-player difficulty
+三人难度起	Min. 3-player difficulty
 一至三人按三人难度，四至五人难度递增。	1–3 face the same raid. Difficulty increases at 4 and 5.
 让潮线穿过自己的金钟，实线出现时侧闪。四人起分别引向两口钟。	Aim the tide through your bell. Dodge sideways when it locks. With 4 or more, line up both bells.
 返回副本页，选择正式挑战。	Return to Dungeons for a real run.
@@ -5504,3 +5504,5 @@ Alex Chen 签名	Signature of Alex Chen
 通关经验	Clear XP
 怪群经验 +{}	Mob XP +{}
 通关经验 +{}	Clear XP +{}
+正式单刷	Solo Run
+单刷正常掉落，演练无奖励	Full loot solo. No loot in practice.

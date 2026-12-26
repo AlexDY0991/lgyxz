@@ -64,7 +64,7 @@ for(const [id,hp,tough] of [['M1',[160875,209138,257400],135],['M2',[206250,2681
   const wins=p.data.wins[idx]
   s.kill(s.boss,p);s.victory()
   assert.equal(p.data.wins[idx],wins+1);assert(p.rewards.pity&&p.rewards.rel)
-  assert.equal(p.data.dry[id],0);assert.equal(!!p.rewards.solo,n===1)
+  assert.equal(p.data.dry[id],0);assert.equal(!!p.rewards.solo,n===1);assert.equal(p.rewards.entrants,n)
   assert.equal(readProfile(JSON.parse(JSON.stringify(p.data))).best[id+(n===1?'Solo':'')],p.rewards.seconds)
   if(n===1){w.send(p,{op:'retry'});assert.notEqual(p.scene.run,s.run);assert(p.scene.run.solo)}
  }
