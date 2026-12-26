@@ -1,0 +1,41 @@
+/** Run after npm run build. Use an isolated profile, no player saves. */
+import assert from 'node:assert/strict'
+import {pathToFileURL} from 'node:url'
+import {launch,execGame} from './browser.mjs'
+import {geared} from './runs.mjs'
+const browser=await launch()
+try{
+ for(const phone of [true,false])for(const lang of ['zh','en']){
+  const profile=geared(1,20,4,15),tag=(phone?'phone':'desktop')+'-'+lang
+  profile.pos={zone:8,x:450,y:350}
+  const init="localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'low',saver:true}));"+(phone?'window.LONGGE_MOBILE=true;':'')+
+   "localStorage.setItem('longge.chimes.v3.lang',JSON.stringify('"+lang+"'));localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"))"
+  const url=pathToFileURL('build/龙哥英雄传-直接游玩.html').href+'?qa'
+  const {ctx,page,test,click,wait}=await execGame(browser,url,phone?852:1420,phone?393:820,init)
+  page.setDefaultTimeout(90000)
+  const area=async id=>{
+   await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id)
+   const pos=await page.evaluate(id=>{const a=qaGame.ui.areas.find(a=>a.id===id);return [a.x+a.w/2,a.y+a.h/2]},id)
+   await click(...pos)
+  }
+  await area('venture');await area('row0');console.log('Entering',tag)
+  if(!phone)await page.keyboard.press('Enter')
+  await page.waitForFunction(()=>qaGame.ui.inGame)
+  await wait(600)
+  // As in qa/english.mjs, freeze 3D redraw while exercising the real UI.
+  await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
+  for(const [id,zone] of [['M1',24],['M2',26]]){
+   await page.evaluate(id=>{const u=qaGame.ui;u.close();u.partyAt=id;u.open('party')},id)
+   await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='drill'))
+   await test('raid-ui-'+tag+'-'+id)
+   await area('solo')
+   await page.waitForFunction(zone=>qaGame.frame.zone===zone&&!qaGame.loading,zone)
+   assert(await page.evaluate(()=>qaGame.actor.scene.run.solo&&!qaGame.frame.locked&&qaGame.actor.scene.players.length===1))
+   await page.evaluate(()=>qaGame.send({op:'return'}))
+   await page.waitForFunction(()=>qaGame.frame.zone===8&&!qaGame.loading)
+   await wait(500)
+  }
+  await test(null);await ctx.close()
+  console.log('PASS raid entry',tag)
+ }
+}finally{await browser.close()}
