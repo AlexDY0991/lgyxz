@@ -327,7 +327,7 @@ export async function startHost(opts={}){
   if(m)m.receipts.push({run:run.id,result})
   if(result.seconds>0){
    const c=clears.get(run.id)||{dungeon:result.idx,seconds:result.seconds,team:[]}
-   c.team.push({name:p.data.name,hero:p.hero,lv:level(p.data)})
+   c.team.push({...(run.solo?{solo:true}:{}),name:p.data.name,hero:p.hero,lv:level(p.data)})
    clears.set(run.id,c)
   }
  }})

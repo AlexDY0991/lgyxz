@@ -1,5 +1,5 @@
 /** Difficulty knobs. Health: dungeon trash and bosses, solo and raid. A raid
- * needs raidMin heroes to start and scales with the heroes there, never with
+ * scales with the heroes there, never with
  * fewer than raidMin (someone dropping out mid-run does not make it easier).
  * Aim: tank + healer + damage, playing well, can clear it with three.
  * Damage: how hard foes hit in each kind of place. Level gap: per level a

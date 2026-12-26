@@ -2,7 +2,7 @@
  * Event scripts and objective selection. Each public region lives once in
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
-import {dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {annals,tale,learnPage,granny} from './annals.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
@@ -532,7 +532,7 @@ export class Journey extends Encounters {
    let result={idx,training:true,seconds}
    if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo)
+    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo)
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
     for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)
@@ -1392,8 +1392,11 @@ export class Journey extends Encounters {
    }
   }
  }
+ waiting(){
+  return !!(this.run&&this.z.party&&!this.clear&&this.players.filter(p=>!p.disconnected).length<(soloRaid(this.z.region)&&this.players.length===1?1:2))
+ }
  tick(dt){
-  if(this.run&&this.z.party&&!this.clear&&this.players.filter(p=>!p.disconnected).length<2)return
+  if(this.waiting())return
   this.t+=dt
   if(this.run&&!this.clear&&!this.z.arena)this.run.elapsed+=dt
   if(this.reviveAt){if(this.t>=this.reviveAt)this.resetBoss();return}

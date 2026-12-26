@@ -458,7 +458,7 @@ export const pityText=(p,i)=>{
  * a separate roll may add this dungeon's set piece, plus reroll stones.
  * alone: nobody to share with. A team throws dice for the set piece, so there
  * the count towards the guarantee keeps running. */
-export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0){
+export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=false){
  const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1,pay=echoPay(echo)
  const gold=Math.round(d.gold*pay.share),dust=Math.round(d.dust*pay.share)
@@ -467,8 +467,8 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0){
  let xp=q?.xp||0
  if(!q&&lv<MAX_LEVEL){xp=killXp(lv)*25;grant(p,xp)}
  p.wins[i]++
- const best=p.best[d.id]
- if(seconds&&(!best||seconds<best))p.best[d.id]=Math.ceil(seconds)
+ const key=solo?d.id+'Solo':d.id,best=p.best[key]
+ if(seconds&&(!best||seconds<best))p.best[key]=Math.ceil(seconds)
  // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
  const ilv=Math.max(echo?lv:Math.min(lv,Math.max(30,floor+9)),floor)
  const rank=rollRank(table,rng),prize=makeItem(echo&&rank===3&&rng()<pay.orange?4:rank,Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
@@ -479,7 +479,7 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0){
  p.dry[d.id]=pity||mine&&alone?0:Math.min(PITY,dry+1)
  const forgeStone=(rng()<table.forge?table.amount:0)+pay.forge
  const step=echo>(p.echo[d.id]||0);if(step)p.echo[d.id]=echo
- const gain={idx:i,first,xp,gold,dust,...(echo?{echo,step}:{}),stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
+ const gain={idx:i,first,solo,xp,gold,dust,...(echo?{echo,step}:{}),stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
  record(p,d.name+(echo?' · 共鸣 '+echo:'')+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?(pity?' · 保底套装 ':' · 套装 ')+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
  return gain
 }

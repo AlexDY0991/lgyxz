@@ -2,7 +2,7 @@
  * The host rebuilds every board on a fixed clock (every 30 minutes by
  * default) from the saved characters and recorded clears; players read the
  * latest snapshot. Pure data, shared by server and client. */
-import {heroes,dungeons,isRaid} from './core.js'
+import {heroes,dungeons,isRaid,soloRaid} from './core.js'
 import {openDungeons,closed} from './world.js'
 import {level,stats,slots} from './loot.js'
 import {scoreOf} from './gear.js'
@@ -31,7 +31,10 @@ export const BOARDS=[
  {id:'dodge',label:'闪避',group:'属性',get:c=>c.st.dodge,show:r=>pct(r.v)},
  {id:'heal',label:'治疗加成',group:'属性',get:c=>c.st.heal,show:r=>pct(r.v)},
  {id:'boss',label:'首领克制',group:'属性',get:c=>c.st.boss,show:r=>pct(r.v)},
- ...openDungeons().map(i=>({id:'d'+i,label:dungeons[i].name,group:'副本',dungeon:i,party:isRaid(i),show:r=>clock(r.v)}))
+ ...openDungeons().flatMap(i=>{
+  const d=dungeons[i],board={id:'d'+i,label:d.name,group:'副本',dungeon:i,party:isRaid(i),show:r=>clock(r.v)}
+  return soloRaid(d.id)?[board,{...board,id:'solo'+i,label:d.name+' · 单人',solo:true}]:[board]
+ })
 ]
 export const clock=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')
 export const boardOf=id=>BOARDS.find(b=>b.id===id)
@@ -56,7 +59,7 @@ export function build(chars,clears){
    const earlier=b.party?[]:chars.filter(c=>c.best?.[dungeons[b.dungeon].id]>0)
     .map(c=>({dungeon:b.dungeon,seconds:c.best[dungeons[b.dungeon].id],team:[{name:c.name,hero:c.hero,lv:c.lv}],at:0}))
    for(const c of [...clears,...earlier]){
-    if(c.dungeon!==b.dungeon)continue
+    if(c.dungeon!==b.dungeon||!!b.solo!==!!c.team[0]?.solo)continue
     const k=teamKey(c.team),had=best.get(k)
     // On a tie the dated clear wins over the undated earlier record.
     if(!had||c.seconds<had.seconds||c.seconds===had.seconds&&c.at>0&&(!had.at||c.at<had.at))best.set(k,c)

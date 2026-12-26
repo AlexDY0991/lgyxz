@@ -1,4 +1,4 @@
-import {S,U,TWO,clamp,dir,dst,step,dungeons} from './core.js'
+import {S,U,TWO,clamp,dir,dst,step,dungeons,soloRaid} from './core.js'
 import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
 import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
@@ -444,16 +444,17 @@ export class Encounters extends Combat {
   if(!z.center&&z.id!==5||this.bossActive||this.clear)return
   const d=dungeons.find(d=>d.id===z.region)
   const n=this.players.filter(live).length
+  const strength=soloRaid(z.region)?Math.max(this.size,TUNE.raidMin):n
   const publicBoss=z.id===5
   let [x,y]=z.center||[553,351]
   const b=this.boss=this.spawn(originNames[z.id],{x,y},'chief')
   // A raid boss scales with the heroes there, never fewer than TUNE.raidMin.
-  const size=1+.75*Math.max(0,(z.party?Math.max(n,TUNE.raidMin):n)-1)
+  const size=1+.75*Math.max(0,(z.party?Math.max(strength,TUNE.raidMin):n)-1)
   const initial=publicBoss?6900:d.hp
   const adjust=(publicBoss||this.high||z.party?1:z.id===4?.45:.68)*(publicBoss?1:z.party?TUNE.raidBoss:TUNE.soloBoss)
   b.mhp=b.hp=Math.round(initial*size*adjust*this.swell(this.mobLevel()))
   b.boss=true;b.aggro=p.id;b.radius=z.id===7||z.id===5?24:z.id===3?19:15
-  b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,n-2)
+  b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,strength-2)
   b.a=dir(b,p);b.attackAt=this.t+1.5;b.round=0
   this.bossActive=true;this.pull=this.t;this.rescues=Math.ceil(n/2)
   this.resetEntityState()

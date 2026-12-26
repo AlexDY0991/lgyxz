@@ -38,7 +38,7 @@ function desk(v,kit){
  const rows=r?.boards?.[b.id]||[]
  const pages=Math.max(1,Math.ceil(rows.length/PER))
  v.rankPage=Math.min(v.rankPage||0,pages-1)
- v.text(b.label+(b.dungeon!==undefined?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
+ v.text(b.label+(b.dungeon!==undefined&&!b.solo?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
  v.text(b.dungeon!==undefined?'按通关用时，从进入到击败尾王；同一队伍只记最好成绩':b.note?b.note:b.id==='score'?'已穿戴装备的评分之和（含强化）· 只看数值大小':b.id==='lv'?'同级按经验':'角色面板上的数值，同值按装备评分',bx+tw,y+120,13,dim,'right',ui,400,0,tw-260)
  const hy=y+160,party=b.dungeon!==undefined
  const cols=party?[['名次',0],['队伍',70],['用时',tw-200],['日期',tw-90]]:[['名次',0],['角色',70],['职业',330],['等级',480],[b.id==='lv'?'装备评分':b.label,tw-10,'right']]

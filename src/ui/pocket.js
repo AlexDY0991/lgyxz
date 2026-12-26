@@ -299,11 +299,11 @@ export function spoilsPage(v,r){
  v.rect(a,y+300,iw,H-202,vert(g,y+300,H-202,'#05070800','#07090afa'));trim(g,a,y+98,iw,H,'#a27a49',null,6,1.6)
  v.text(d.boss,a+24,y+424,34,ivory,'left',serif,600,2)
  v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600)
- const best=p.best[d.id]??r.seconds
+ const best=p.best[r.solo?d.id+'Solo':d.id]??r.seconds
  v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474,22,best>=r.seconds?jade:antique,'right')
  v.text(d.name+'  ·  '+f.peers.filter(q=>q.same).length+' 人',a+24,y+518,22,pale)
  title(v,r.training?'演练':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
- if(r.training)v.para('演练没有掉落。正式挑战需要联机组队，由队长召集。',b,y+190,W,25,pale,40)
+ if(r.training)v.para('演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
  else{
   [r.prize,r.rel].filter(Boolean).forEach((t,i)=>{
    const Y=y+170+i*126,c=rarity[t.rank]
@@ -321,7 +321,7 @@ export function spoilsPage(v,r){
  }
  const left=f.drops?.filter(q=>!q.rolling).length||0,rolling=f.rolls?.length||0
  if(left||rolling)v.text('场上还有 '+left+' 件没捡'+(rolling?'，'+rolling+' 件在掷骰':'')+'，离开前记得拾取。',b,y+546,23,gold,'left',ui,600,0,W)
- const raid=isRaid(r.idx)&&!r.training,next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2,each=(w-68+12)/4,B=y+602
+ const raid=isRaid(r.idx)&&!r.training&&!r.solo,next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2,each=(w-68+12)/4,B=y+602
  v.button('loot',left||rolling?'返回拾取':'查看背包',a,B,each-12,86,()=>left||rolling?v.close():v.open('bag'))
  v.button('retry',raid?'重新集结':'再次挑战',a+each,B,each-12,86,()=>{if(raid){v.open('party');v.partyAt=d.id}else v.propose({op:'retry'})})
  v.button('toHub','返回云冠港',a+2*each,B,each-12,86,()=>v.propose({op:'return'}))

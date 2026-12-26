@@ -1,6 +1,6 @@
 import {english,own,either} from '../tongue.js'
 import {canBuzz} from '../impact.js'
-import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText} from '../core.js'
+import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
@@ -198,15 +198,15 @@ export function partyPage(v,captions){
  // A call for the night modes is answered on their own page.
  const night=group&&zones[group.id]?.trial
  const ids=dungeonIds,reg=group&&!night?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
- const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),ok=level(p)>=need,ready=group?.ready.includes(f.id)
+ const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),required=needsParty(reg),ok=level(p)>=need,ready=group?.ready.includes(f.id)
  const open=openDungeons(v.app.scout)
  picker(v,'dun',open.map(q=>dungeons[q].name),open.indexOf(i),r,y+102,w,66,j=>{v.partyAt=ids[open[j]];v.moreLoot=false},!group)
  v.image('map'+code(routes[reg].at(-1)),r,y+184,w,222,'cover',.5,.41)
  v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
  v.text(d.boss,r+21,y+344,32,ivory,'left',serif,600)
- v.text(need+' 级 · '+crewText(reg)+(raid?'团队':''),r+21,y+383,22,ok?gold:danger)
- v.text(raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
+ v.text(need+' 级 · '+crewText(reg),r+21,y+383,22,ok?gold:danger)
+ v.text(soloRaid(reg)?'按至少三人难度':raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
  const echo=echoOf(v,p,i,group),hard=echoLines(echo)
  echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
  v.action('dunDrops','掉落详情',r,y+410,w,210,()=>v.moreLoot=!v.moreLoot)
@@ -214,7 +214,7 @@ export function partyPage(v,captions){
  else{
   v.para(hard?hard[0]:captions[i+1],r,y+440,w,23,hard?danger:pale,32,ui,2)
   v.text(hard?hard[1]:dropInfo(i,raid)[0],r,y+519,22,gold,'left',ui,500,0,hard?430:410)
-  if(net||!raid)v.text(pityText(p,i),r,y+554,22,jade,'left',ui,500,0,410)
+  if(net||!required)v.text(pityText(p,i),r,y+554,22,jade,'left',ui,500,0,410)
   v.button('moreLoot','掉落详情',r+438,y+499,170,62,()=>v.moreLoot=true)
  }
  const label=need+' 级开启',go=c=>v.propose(c)
@@ -222,7 +222,8 @@ export function partyPage(v,captions){
   v.text('演练人数',r,y+602,22,antique,'left',ui,400,0,102)
   const most=crewMax(reg),step=(w-103)/(most-1)
   for(let n=2;n<=most;n++)v.button('teamN'+(n-2),either(n+' 人',''+n),r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
-  v.button('drill',ok?'进入演练':label,r,y+641,w,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
+  if(!required)v.button('solo',ok?'单人进入':label,r,y+641,280,73,()=>go({op:'travel',zone,echo}),true,false,ok)
+  v.button('drill',ok?'进入演练':label,required?r:r+296,y+641,required?w:312,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
  }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
  else if(group){
   const host=group.host===f.id
@@ -230,14 +231,14 @@ export function partyPage(v,captions){
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))
-   v.button('launch',host?'立即出发':'等待队长',r+288,y+641,320,73,()=>go({op:'launch'}),true,false,host&&group.ready.length>=(raid?3:1))
+   v.button('launch',host?'立即出发':'等待队长',r+288,y+641,320,73,()=>go({op:'launch'}),true,false,host&&group.ready.length>=(required?3:raid?2:1))
   }
  }else{
   const crew=net&&f.party?peers.filter(m=>!m.away).length:0,party=crew>=2
   if(!ok)v.button('lockedDungeon',label,r,y+641,w,73,()=>{},false,false,false)
   else{
-   if(!raid)v.button('solo','单人进入',r,y+641,party?280:w,73,()=>go({op:'travel',zone,echo,...(party?{training:'solo'}:{})}),!party)
-   if(raid||party)v.button('call',(raid?crew<3:!party)?(raid?'至少 3 人组队':'至少 2 人组队'):leader?'召集队伍':'由队长召集',raid?r:r+296,y+641,raid?w:312,73,()=>go({op:'travel',zone,echo}),true,false,(raid?crew>=3:party)&&leader)
+   if(!required)v.button('solo','单人进入',r,y+641,party?280:w,73,()=>go({op:'travel',zone,echo,...(party?{training:'solo'}:{})}),!party)
+   if(required||party)v.button('call',required&&crew<3?'至少 3 人组队':leader?'召集队伍':'由队长召集',required?r:r+296,y+641,required?w:312,73,()=>go({op:'travel',zone,echo}),true,false,(required?crew>=3:party)&&leader)
   }
  }
 }

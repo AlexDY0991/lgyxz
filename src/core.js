@@ -20,8 +20,10 @@ export const LATER=[]
  * and parties grow with it. */
 export const crewMax=id=>id[0]==='M'&&+id[1]>2?7:5
 export const PARTY_MAX=LEVEL_CAP<30||['M3','M4'].every(id=>LATER.includes(id))?5:7
-/** "3–5 人": the crew a dungeon asks for, as every page writes it. */
-export const crewText=id=>(id[0]==='M'?'3–':'1–')+crewMax(id)+' 人'
+// Admission is independent of the three-hero combat floor.
+export const soloRaid=id=>id==='M1'
+export const needsParty=id=>id[0]==='M'&&!soloRaid(id)
+export const crewText=id=>(needsParty(id)?'3–':'1–')+crewMax(id)+' 人'
 /** Each hero's own extra skill (design.json `mastery`) opens at this level.
  * Until the cap reaches it, books and lists leave it out; ?isles shows it. */
 export const MASTERY_LV=25,masteryOpen=LEVEL_CAP>=MASTERY_LV

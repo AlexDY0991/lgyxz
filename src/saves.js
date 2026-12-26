@@ -1,6 +1,6 @@
 import {skyOk} from './sky.js'
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
-import {successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
+import {soloRaid,successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
 import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {holesOk} from './gems.js'
 import {layers,zones} from './world.js'
@@ -102,6 +102,7 @@ export function readProfile(data){
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
  for(const id of dungeonIds){
   if(valid(data.best?.[id]))p.best[id]=data.best[id]
+  if(soloRaid(id)&&valid(data.best?.[id+'Solo']))p.best[id+'Solo']=data.best[id+'Solo']
   if(valid(data.dry?.[id],0,PITY))p.dry[id]=data.dry[id]
  }
  const pos=data.pos
