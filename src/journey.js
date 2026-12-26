@@ -41,7 +41,7 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  24:'清空前庭，打倒锈锚监工，前往淹没的引水桥',25:'清空熔间，打倒熔钟匠，进入逆潮大殿',26:'穿过龙冢，打倒骨翼守墓者，进入龙骨裂隙',27:'清空前厅，打倒黑日祭司，登上王座阶梯',
  9:'解开西根结、破开树根、解开东根结，再穿过根门',4:'清掉守卫，到中央唤醒荆冠鹿王',10:'取回东西两翼的残页，再从三面银镜里认出真镜',6:'清掉守卫，到中央唤醒无面馆长',
  11:'敲响两端的桥钟，唤醒中央钟座，再下到钟机房',13:'启动主传动轴，校准东西两只铜钟',3:'清掉守卫，到中央唤醒守钟巨像',
- 12:'收集东西两颗光种，再进入日蚀长廊',14:'点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛',7:'清掉守卫，到中央唤醒蚀日古龙',
+ 12:'收集东西两颗光种，再进入日蚀长廊',14:'先点西坛、重启石盘。北、东坛可依次点亮，四人起须分头在五秒内点亮',7:'清掉守卫，到中央唤醒蚀日古龙',
  41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫',
  44:'清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线',45:'打倒守卫，20 秒内拉下东西两根操纵杆',46:'让三块石头唱完一首歌，叫醒最后一扇门',47:'清掉守卫，到中央找第八守钟人',
  48:'把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快',49:'分头站上三座圆台，让它们同时亮起来',50:'到中间看星图，记住先后，再一颗一颗点亮',51:'清掉守卫，到中央唤醒判钟人'}
@@ -594,7 +594,7 @@ export class Journey extends Encounters {
   for(const p of this.players){
    const [x,y]=this.z.spawn
    rest(p,this.t,true);p.usedRevive=false
-   Object.assign(p,{x,y});this.restock(p)
+   Object.assign(p,{x,y});p.trail=[];this.restock(p)
   }
   this.resetEntityState()
  }
@@ -893,7 +893,7 @@ export class Journey extends Encounters {
    }
    if(!this.flags.disc||!this.flags.altarW)return this.note(p,'先点西坛并启动石盘')
    if(this.groupAlive('sunE'))return this.note(p,'击败高台上的暮翼和龙侍')
-   if(this.players.filter(live).length<4){this.completion(id);return}
+   if(this.size<4){this.completion(id);return}
    if(!this.sync||t>=this.sync.end){
     this.sync={id,who:p.id,end:t+5}
     this.announce('另一座坛需由同伴在 5 秒内点亮')
@@ -1410,6 +1410,10 @@ export class Journey extends Encounters {
    if(this.z.sites&&!q.bot&&!q.dead&&(this.world.frame+q.id)%10===0)this.explore(q)
    this.tickPlayer(q,dt)
    // Where everyone walked the last three seconds, for 昨日之影.
+   if(this.z.id===7&&this.run?.solo&&!this.clear){
+    q.trail.push({...at(q),t:this.t})
+    while(q.trail.length>1&&q.trail[1].t<=this.t-3)q.trail.shift()
+   }
    if((this.z.id===42||this.z.id===43)&&(this.world.frame+q.id)%4===0)q.trail=[...q.trail||[],at(q)].slice(-20)
   }
   for(let pet of this.pets)this.tickPet(pet,dt)

@@ -20,8 +20,8 @@ function enter(id,n){
  assert.equal(w.snapshot(p).locked,false)
  return {w,p,team}
 }
-const steps={11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR']}
-for(const [id,hp,tough] of [['M1',[160875,209138,257400],135]]){
+const steps={11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['altarW','disc','altarN','altarE']}
+for(const [id,hp,tough] of [['M1',[160875,209138,257400],135],['M2',[206250,268125,330000],155]]){
  const idx=dungeonIds.indexOf(id)
  let base
  for(const n of [3,1,2,4,5]){
@@ -43,7 +43,9 @@ for(const [id,hp,tough] of [['M1',[160875,209138,257400],135]]){
    tick(w,155)
    for(const k of steps[zone]||[]){
     const b=s.point(k)
-    p.x=b.x;p.y=b.y;s.mechanism(p,b);tick(w,75)
+    const user=k==='altarE'&&n>=4?team[1]:p
+    user.x=b.x;user.y=b.y;s.mechanism(user,b);tick(w,75)
+    if(k==='altarN')assert.equal(!!s.flags.altarN,n<4)
    }
    assert(s.ready(),zone+' ready');w.advance(s)
   }
@@ -70,3 +72,38 @@ for(const [id,hp,tough] of [['M1',[160875,209138,257400],135]]){
  assert.equal(boards['d'+idx][0].v,80);assert.equal(boards['solo'+idx][0].v,99)
  console.log('PASS',id,'1–5, floors, party loss, checkpoint, solo records, rewards')
 }
+
+// Resolve the real telegraph, including the hit and the checkpoint on failure.
+for(const mode of ['hit','miss','duo','left']){
+ const {w,p,team}=enter('M2',['duo','left'].includes(mode)?2:1)
+ w.begin(team,7,false)
+ const s=p.scene
+ for(const e of s.mobs)s.kill(e,p)
+ if(mode==='left')w.returnHome(team[1])
+ tick(w,30)
+ const old={x:p.x,y:p.y}
+ p.y-=90
+ tick(w,65)
+ s.summon(p)
+ const b=s.boss
+ s.soak(b)
+ const mark=b.cast.refs[0]
+ if(s.run.solo){
+  assert(mark.step&&!mark.follow);assert.equal(mark.y,old.y)
+  assert.equal(s.players.length,1)
+  if(mode==='hit')Object.assign(p,old)
+ }else{
+  assert.equal(mark.shape,'soak')
+  if(mode==='duo')Object.assign(team[1],{x:p.x,y:p.y})
+ }
+ tick(w,68)
+ if(mode==='hit'||mode==='duo'){
+  assert.match(s.advice,/分摊成功/)
+  assert(!p.dead&&p.hp<p.mhp)
+  assert(b.tough<=b.mtough-28&&b.tough>0) // gear can boost stagger
+ }else{
+  assert(p.dead&&s.reviveAt)
+  tick(w,93);assert(!p.dead&&!s.bossActive)
+ }
+}
+console.log('PASS shadow, miss, real partner, no shadow after teammate leaves')

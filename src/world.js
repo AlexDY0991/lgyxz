@@ -192,7 +192,7 @@ add(14,'日蚀长廊','fire',[701,538],{
  packs:[pack('outer',569,487,'drake','acolyte','moth'),pack('ridge',374,525,'acolyte','moth','hound','acolyte'),pack('west',168,450,'drake','drake','acolyte'),pack('arch',222,285,'drake','moth','acolyte'),pack('sunW',205,153,'sunwing','acolyte','drake','moth'),pack('key',271,402,'devour','acolyte','moth'),pack('inner',384,339,'acolyte','acolyte','drake'),pack('sunE',536,257,'sunwing','drake','drake','acolyte','moth')]
 })
 add(7,'黑日王座','fire',[293,519],{
- subtitle:'钟楼的影子抵达王座。让第二个人走进光圈，别让一个人独自承受龙息。',
+ subtitle:'龙息来时，独行者回到金色足印，组队则两人进圈分摊。',
  dim:.96,
  floors:[[179,561,296,391,274,354,205,303,249,248,346,198,423,222,454,209,469,171,533,190,522,227,591,246,653,302,583,436,478,408,420,389,348,554]],
  ways:[[28,283,509,355,400,453,334,585,309],[21,254,286,307,318,358,354],[17,274,241,128,199,72,181],[18,595,369,730,393,811,428],[26,496,226,490,188]],

@@ -639,26 +639,30 @@ export class Encounters extends Combat {
   const n=order.length
   const can=order.filter(p=>!this.lastSoak.includes(p.id))
   const lead=(can.length?can:order)[e.round%(can.length||n)],end=this.t+2.2
-  const h=disk(lead,32,{shape:'soak',c:'#ffb65c',follow:lead.id,freeze:end,need:2})
-  this.advice='两人站进金环分摊 · 脆弱者退出'
+  // A fixed footprint, never a unit. Only a run started alone gets one.
+  const solo=this.run?.solo,shadow=lead.trail?.[0]||lead
+  const h=solo?disk(shadow,32,{step:true,a:lead.a,c:'#ffb65c'}):
+   disk(lead,32,{shape:'soak',c:'#ffb65c',follow:lead.id,freeze:end,need:2})
+  this.advice=solo?'昨日之影 · 回到三秒前的金色足印':'两人站进金环分摊 · 脆弱者退出'
   this.wind(e,2.2,'同烬龙息',false,[h],marks=>{
    const group=unitsIn(order,marks[0],32)
    const ok=group.filter(p=>n<4&&p!==lead||!this.lastSoak.includes(p.id))
    this.fx('beam',e,{to:at(lead),c:'#ff8533',flash:.65,r:16})
    this.fx('nova',lead,{c:amber,flash:.62,r:32,shake:1.05})
-   if(ok.length>=2&&ok.includes(lead)){
-    const helper=ok.find(p=>p!==lead)
-    this.lastSoak=[lead.id,...n>=4?[helper.id]:[]]
-    for(const p of [lead,helper]){
+   if(solo?live(lead)&&dst(lead,h)<=h.r:ok.length>=2&&ok.includes(lead)){
+    const helper=solo?lead:ok.find(p=>p!==lead)
+    this.lastSoak=solo?[]:[lead.id,...n>=4?[helper.id]:[]]
+    for(const p of solo?[lead]:[lead,helper]){
      this.hurt(p,e,.40,{dot:true})
      if(n<=3)this.after(2,()=>this.heal(null,p,p.mhp*.20),p)
      this.fx('number',p,{text:'分摊',style:'word',c:amber})
     }
-    this.stagger(helper,e,28);this.advice='分摊成功 · 离开上一轮接息的人'
+    this.stagger(helper,e,28);this.advice=solo?'昨日之影 · 分摊成功':'分摊成功 · 离开上一轮接息的人'
    }else{
     this.lastSoak=[lead.id]
+    if(solo)this.note(lead,'错过足印 · 独自承受龙息','g13')
     this.hurt(lead,e,2,{must:true})
-    this.advice='接息者倒地 · 靠近按 F 救援'
+    this.advice=solo?'错过足印 · 独自承受龙息':'接息者倒地 · 靠近按 F 救援'
    }
    e.round++
   },2.21)

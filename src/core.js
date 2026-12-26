@@ -21,7 +21,7 @@ export const LATER=[]
 export const crewMax=id=>id[0]==='M'&&+id[1]>2?7:5
 export const PARTY_MAX=LEVEL_CAP<30||['M3','M4'].every(id=>LATER.includes(id))?5:7
 // Admission is independent of the three-hero combat floor.
-export const soloRaid=id=>id==='M1'
+export const soloRaid=id=>id==='M1'||id==='M2'
 export const needsParty=id=>id[0]==='M'&&!soloRaid(id)
 export const crewText=id=>(needsParty(id)?'3–':'1–')+crewMax(id)+' 人'
 /** Each hero's own extra skill (design.json `mastery`) opens at this level.
