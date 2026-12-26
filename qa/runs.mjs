@@ -2,7 +2,7 @@
 import { Game,frameDt } from '../src/game.js'
 import { createProfile,level,guideStep,better,MAX_UP,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
 import { mainStat } from '../src/gear.js'
-import { LEVEL_CAP,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
+import { LEVEL_CAP,soloRaid,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
 import { VIGIL,TOWER } from '../src/vigil.js'
@@ -106,6 +106,10 @@ export function play(hero,area,count=1,training=false,gear=kit){
    if(h.hand)continue
    const place=g.stand(p,h,()=>true)
    if(place){way=at(place);continue}
+   if(z===7&&h.step){
+    if(p.roll&&dst(p,h)>76){go(p,{op:'roll',...at(h)});return}
+    way=at(h);continue
+   }
    if(h.shape==='soak'){
     let lead=g.players.find(v=>v.id===h.follow),helper=g.players.find(v=>v.id!==h.follow&&live(v)&&(g.players.length<4||!g.lastSoak.includes(v.id)))
     if(p===lead&&helper)way=helper
@@ -142,6 +146,10 @@ export function play(hero,area,count=1,training=false,gear=kit){
    }
   }
   let v=closest(g.mobs,p,106,m=>m.aggro&&!m.dummy&&g.grid.clear(p,m))
+  if(z===7&&g.run.solo&&!way){
+   if(p.extra&&g.points.some(q=>q.kind==='mechanism'&&!q.lit)){go(p,{op:'extra'});return}
+   if(!p.extra)v=closest(g.mobs,p,Infinity,m=>m.kind==='acolyte')||v
+  }
   if(!v&&g.bossActive)v=b
   v=g.mobs.find(q=>live(q)&&q.jar&&q.jar!==p.id)||v
   if(!v&&Number.isInteger(goal.id))v=g.mobs.find(t=>t.id===goal.id&&live(t))
@@ -214,7 +222,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
  const output=[]
  for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3','M4']:[],LEVEL_CAP>=40?['S4','S5','M5','M6']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
-   let n=a.startsWith('M')?Math.max(3,Number(count)):a==='night'||a==='climb'?Number(count):1
+   let n=a.startsWith('M')?Math.max(soloRaid(a)?1:3,Number(count)):a==='night'||a==='climb'?Number(count):1
    let r=play(h,a,n,process.argv.includes('--bots'))
    output.push(r)
    console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.reached===undefined?'':'reached '+r.reached,r.done?'':r.ending+' '+r.at+' '+r.guide)

@@ -33,7 +33,7 @@ for(const [id,hp,tough] of [['M1',[160875,209138,257400],135],['M2',[206250,2681
   else assert(stats.every(([v],i)=>v>base[i][0]))
   if(n===1){
    w.disconnect(p);tick(w,30);assert.equal(floor.run.elapsed,0)
-   p.disconnected=false;floor.down(p);tick(w,95);assert(!p.dead&&floor.run.elapsed>3)
+   w.resume(p);floor.down(p);tick(w,95);assert(!p.dead&&floor.run.elapsed>3)
   }
   if(n===5)w.returnHome(team.at(-1))
   for(const zone of routes[id].slice(0,-1)){
@@ -66,7 +66,7 @@ for(const [id,hp,tough] of [['M1',[160875,209138,257400],135],['M2',[206250,2681
   assert.equal(p.data.wins[idx],wins+1);assert(p.rewards.pity&&p.rewards.rel)
   assert.equal(p.data.dry[id],0);assert.equal(!!p.rewards.solo,n===1)
   assert.equal(readProfile(JSON.parse(JSON.stringify(p.data))).best[id+(n===1?'Solo':'')],p.rewards.seconds)
-  if(n===1){w.travel(p,routes[id][0]);assert.notEqual(p.scene.run,s.run)}
+  if(n===1){w.send(p,{op:'retry'});assert.notEqual(p.scene.run,s.run);assert(p.scene.run.solo)}
  }
  const {boards}=build([], [true,false].map(solo=>({dungeon:idx,seconds:solo?99:80,team:[{name:'甲',...(solo?{solo}: {})}]})))
  assert.equal(boards['d'+idx][0].v,80);assert.equal(boards['solo'+idx][0].v,99)
@@ -107,3 +107,30 @@ for(const mode of ['hit','miss','duo','left']){
  }
 }
 console.log('PASS shadow, miss, real partner, no shadow after teammate leaves')
+
+// SQLite restart: reject a repeated receipt and keep the two best times apart.
+{
+ const {Records}=await import('../src/records.js')
+ const {mkdtempSync,rmSync}=await import('node:fs')
+ const {tmpdir}=await import('node:os')
+ const dir=mkdtempSync(tmpdir()+'/raid-'),file=dir+'/state.sqlite'
+ let db=new Records(file)
+ try{
+  const {w,p}=enter('M1',1),run=p.scene.run
+  p.data.best.M1=40
+  const last=w.scene(3,run)
+  p.scene.leave(p);last.enter(p)
+  run.elapsed=90;last.summon(p);last.kill(last.boss,p)
+  const change={tag:'test.0',owner:'test',slot:0,profile:p.data,receipts:[{run:run.id,result:p.rewards}]}
+  assert(db.commit([change]))
+  db.addClear(run.id,2,90,[{name:p.data.name,hero:p.hero,lv:20,solo:run.solo}])
+  db.close();db=new Records(file)
+  assert(!db.commit([change]))
+  const [saved]=db.allHeroes()
+  assert.equal(saved.best.M1,40);assert.equal(saved.best.M1Solo,90)
+  assert.equal(saved.wins[2],1)
+  const {boards}=build([],db.clears())
+  assert.equal(boards.solo2.length,1);assert.equal(boards.d2.length,0)
+ }finally{db.close();rmSync(dir,{recursive:true,force:true})}
+}
+console.log('PASS SQLite restart, old team best, solo clear, duplicate receipt')
