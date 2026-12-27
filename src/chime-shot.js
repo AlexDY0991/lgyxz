@@ -43,6 +43,9 @@ function glow(){
 function performer(hero){
  const a=makeActor(hero),bones={}
  a.space.traverse(o=>{if(o.isBone)bones[o.name]=o})
+ // Procedural bodies share a rig but have different world heights. Align
+ // their neckline in the bust shot without stretching the smaller body.
+ a.lift=a.painted?0:(1-a.size)*(bones.hips.position.y+bones.chest.position.y+bones.neck.position.y)
  a.type=hero;a.bones=bones
  return a
 }
@@ -111,7 +114,7 @@ export class ChimeShot{
    if(!a.space.visible)continue
    const side=i?-1:1
    act(a,side,t,solo)
-   a.space.position.set(solo?.41:side*.71,0,0)
+   a.space.position.set(solo?.41:side*.71,a.lift,0)
   }
   const u=ease(0,solo?.93:2.78,t),rise=ease(.46,2,t)
   cam.aspect=view.W/view.H

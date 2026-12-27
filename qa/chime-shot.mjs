@@ -30,6 +30,11 @@ try{
    a.paint(performance.now(),dt,true);a.ui.draw(a.clock)
    for(const id of ['stage','weather','ui'])g.drawImage(document.getElementById(id),0,0,864,432)
    if(!camera||!!(frame.chime&&!reduced)!==(camera===a.engine.shot?.cam))throw Error('Unexpected camera during '+d.phase)
+   if(frame.chime?.solo&&!reduced){
+    const neck=a.engine.shot.cast[0].bones.neck
+    const pos=neck.getWorldPosition(neck.position.clone()).project(camera)
+    if(Math.abs(pos.y)>.46||pos.x<0||pos.x>.8)throw Error('Hero outside portrait '+pos.toArray())
+   }
    camera=null
    return {phase:d.phase,t:frame.chime?.t,hero:d.hero,pair:frame.chime&&!frame.chime.solo,err:a.engine.gpu.getContext().getError(),jpg:canvas.toDataURL('image/jpeg',.94).split(',')[1]}
   }
