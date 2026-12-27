@@ -716,6 +716,13 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 跑出落点	Leave the target area
 离开扇面，或在命中前闪避	Leave the cone, or dodge just before it lands
 空心回响	Hollow Echo
+追击 · 贯穿	Follow-up · Pierce
+追击 · 回斩	Follow-up · Backswing
+破绽 · 削韧增强	Opening · Break Boost
+退潮 · 十字浪	Ebb · Crosscurrent
+蚀日 · 龙息追焰	Eclipse · Dragonfire
+斜向离开交叉水道	Move diagonally out of the crossing waves
+向侧面跑，离开龙息和火圈	Strafe clear of the breath and fire circle
 碎光降落	Falling Shards
 靠近内圈安全区，或打断读条	Stay in the safe inner ring, or interrupt the cast
 离开脚下落点，蓝纹可打断	Move out of the marked spot. Blue casts can be interrupted
@@ -5688,3 +5695,10 @@ AI / 镜像	AI / Mirrors
 请输入角色名、账号或带 # 的玩家 ID。	Enter a character name, account or player ID starting with #.
 名字或 #ID	#ID or name
 还没有好友。可以从附近添加，也可以输入 #ID、角色名或账号。	No friends yet. Add someone nearby or enter a #ID, character name or account.
+追击	Follow-up
+贯穿	Pierce
+回斩	Backswing
+削韧增强	Break Boost
+退潮	Ebb
+十字浪	Crosscurrent
+龙息追焰	Dragonfire

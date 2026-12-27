@@ -617,7 +617,7 @@ export class Journey extends Encounters {
   this.rescues=Math.ceil(this.players.length/2)
   for(const e of this.mobs)if(live(e)){
    Object.assign(e,e.home,{hp:e.mhp,cast:null,animEnd:0,dash:null,aggro:0,stagger:0,stun:0,tough:e.mtough,attackAt:this.t+1.85})
-   e.threat.clear()
+   e.threat.clear();this.clearTactics(e);e.tauntEnd=0
   }
   this.play?.restart?.(this)
   for(const p of this.players){

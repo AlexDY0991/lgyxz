@@ -1,6 +1,7 @@
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
 import { remedy,POTION_CD,touch,stats,active,tally,SKILL_STEP,SKILL_CD } from './loot.js'
 import { foeHit,mitigation } from './gear.js'
+import {credit} from './tactics.js'
 import { TUNE } from './tune.js'
 import { levelled,levelBook } from './arena.js'
 import { nav } from './world.js'
@@ -279,6 +280,7 @@ export class Combat {
  stagger(p,e,n,interrupt=false){
   if(!live(e))return
   n*=1+(p?.stat?.brk||0)
+  if(e.openUntil>this.t)n*=1.5
   if(interrupt&&e.player&&e.hold){e.hold=null;this.fx('number',e,{text:'打断',c:sky,style:'word'})}
   if(interrupt&&e.cast?.blue){
    this.cancel(e);e.stun=this.t+1.15;e.attackAt=this.t+1.75
@@ -334,7 +336,7 @@ export class Combat {
   if(!v.dummy&&!v.player){
    p.lastHit=this.t;p.engaged=this.t+4.5
    if(!v.aggro)v.aggro=p.id
-   v.threat.set(p.id,(v.threat.get(p.id)||0)+amount)
+   credit(v,p,amount,this.t)
    v.tags.set(p.id,this.t)
   }
   const a=dir(p,v)

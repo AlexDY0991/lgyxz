@@ -1,5 +1,6 @@
 import {S,U,TWO,clamp,dir,dst,step,dungeons,soloRaid} from './core.js'
 import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
+import {focus,shoulder,retreat} from './tactics.js'
 import {level,MAX_LEVEL} from './loot.js'
 import {bands,packLevels,levels} from './world.js'
 import {TUNE} from './tune.js'
@@ -188,7 +189,7 @@ export class Encounters extends Combat {
  cancel(e){
   if(!e)return
   this.threats=this.threats.filter(h=>h.source!==e.id)
-  e.cast=null;e.pose='';e.animEnd=0
+  e.cast=null;e.pose='';e.animEnd=0;e.chain=null;e.openUntil=0
  }
  // Only hazards resolved with expose() get a personal clearance outline.
  // Summons, friendly heals and mechanics that ask players to stack use wind.
@@ -216,6 +217,9 @@ export class Encounters extends Combat {
    animate(e,'slam',this.t,.43)
    act(e,this.t+wait)
    resolve(refs)
+   if(cast.lead&&live(e)&&!e.cast&&!(e.stagger>this.t)){
+    e.chain={target:cast.lead,until:e.attackAt+1.2}
+   }
   },e)
  }
  tickCast(e){
@@ -236,7 +240,7 @@ export class Encounters extends Combat {
  harmful(e,marks,n,props={}){
   for(const h of marks){
    // Ordinary foes tag the strike with their style so it is drawn as theirs.
-   const mob=!e.boss&&!e.dummy&&e.style?(e.style==='heal'?'line':e.style):undefined
+   const mob=!e.boss&&!e.dummy&&e.style?h.impact||(e.style==='heal'?'line':e.style):undefined
    this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.cue==='leap'?dir(e,h):h.a,angle:h.angle,to:h.to,mob,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
   }
   for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h))){
@@ -266,20 +270,20 @@ export class Encounters extends Combat {
   if(e.tauntEnd>this.t&&!e.boss)target=friends.find(u=>u.id===e.taunt&&live(u))
   if(!target){
    const previous=this.players.find(p=>p.id===e.aggro&&live(p))
-   if(e.boss){
-    target=closest(this.players,e,Infinity)
-    let score=-Infinity
-    for(const q of this.players)if(live(q)){
-     let a=(e.threat.get(q.id)||0)/(35+dst(q,e))*.32+(q.hero===1||q.hero===11?.8:0)+76/(35+dst(q,e))
-     if(a>score){score=a;target=q}
-    }
-   }else if(previous&&(e.free||dst(e,previous)<248&&dst(e,e.home)<238))target=previous
+   if(e.boss)target=focus(this,e,previous,live)
+   else if(previous&&(e.free||dst(e,previous)<248&&dst(e,e.home)<238)){
+    target=this.players.length>1&&!this.play&&!e.sig?focus(this,e,previous,live):previous
+   }
    if(!target&&e.free)target=closest(this.players,e,Infinity)
    if(!target&&dst(e,e.home)<213){
     target=closest(this.players,e,e.elite?91:77,u=>this.grid.clear(e,u))
    }
   }
   if(!target){
+   if(e.aggro){
+    this.clearTactics(e)
+    e.threat.clear()
+   }
    e.aggro=0;e.speed=0
    if(!e.boss){
     if(dst(e,e.home)>4)this.chase(e,e.home,36,dt,3.5)
@@ -292,23 +296,48 @@ export class Encounters extends Combat {
    e.attackAt=Math.max(e.attackAt,this.t+.45)
    for(const m of this.mobs)if(m.group===e.group&&!m.aggro&&!m.dummy&&live(m)&&dst(e,m)<105)m.aggro=target.id
   }
+  if(e.aggro!==target.id){
+   e.lane=null;e.retreat=null;e.chain=null
+  }
   e.aggro=target.id
   if(!e.boss&&target.player)e.tags.set(target.id,this.t)
   if(e.boss){this.bossTurn(e,target,dt);return}
   if(e.sig&&this.signature(e,target))return
   if(e.affix&&this.trait(e,target,dt))return
+  if(e.openUntil>this.t){e.speed=0;return}
   const isRanged=['arc','heal','line'].includes(e.style)
   const harm=e.elite?.114:this.z.id===1?.038:this.z.party?.066:.054
   const distance=dst(e,target),reach=isRanged?119:e.style==='rush'?89:e.style==='fan'?58:e.style==='leap'?44:28
   const slow=(e.slowUntil>this.t?1-e.slow:1)*(e.affix==='swift'?1.45:1)
   if(!this.z.dungeon&&this.habit(e,target,distance,harm,dt))return
-  if((distance>reach||!this.grid.clear(e,target))&&(!isRanged||distance>reach+5||!this.grid.clear(e,target))){
-   this.chase(e,target,(e.style==='leap'?42:e.elite?36:31)*slow,dt,11)
+  const ready=this.t>=e.attackAt
+  const approach=distance>reach+(isRanged?5:0)||!this.grid.clear(e,target)
+  const speed=(e.style==='leap'?42:e.elite?36:31)*slow
+  if(!this.play&&!e.sig&&!(e.tauntEnd>this.t)){
+   if(isRanged&&this.z.dungeon&&!ready&&this.kite(e,target,distance,dt,slow))return
+   // The acolytes carrying light seeds must come directly from the altar.
+   // Flanking here would drag the objective away from the return footprint.
+   const bearer=this.z.id===7&&e.group==='adds'&&e.kind==='acolyte'
+   if(!isRanged&&!bearer&&(approach||!ready)){
+    const q=shoulder(this,e,target,distance,reach)
+    if(q&&dst(q,e)>1.5){
+     this.chase(e,q,speed,dt,1)
+     return
+    }
+   }
+  }
+  if(approach){
+   this.chase(e,target,speed,dt,11)
    return
   }
   e.speed=0
-  if(this.t<e.attackAt)return
+  if(!ready)return
   const a=e.a=dir(e,target),s=e.step++
+  if(e.chain?.target===target.id&&e.chain.until>=this.t&&!(e.tauntEnd>this.t)){
+   this.followUp(e,target,harm)
+   return
+  }
+  e.chain=null
   if(e.style==='heal'&&s%2===0){
    const pal=unitsIn(this.mobs,e,113).filter(q=>q!==e&&!q.boss&&q.hp<q.mhp*.84).sort((x,y)=>x.hp/x.mhp-y.hp/y.mhp)[0]
    if(pal){
@@ -346,6 +375,46 @@ export class Encounters extends Combat {
   }else{
    this.strikeWind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
   }
+  // Only arm the second swing once the first has actually resolved.
+  // Exclude scripted encounters, world signatures and root-breaking charges.
+  if(e.cast&&this.z.dungeon&&!this.play&&e.elite&&s%4===0&&e.kind!=='thorn'&&
+    ['rush','fan','arc','slash'].includes(e.style))e.cast.lead=target.id
+ }
+ clearTactics(e){
+  e.reconsider=0;e.lane=null;e.retreat=null;e.kiteAt=0;e.chain=null;e.openUntil=0
+ }
+ kite(e,target,d,dt,slow){
+  const t=this.t
+  if(e.retreat&&(t>=e.retreat.end||d>=80||dst(e,e.retreat.to)<1||
+      dst(e.retreat.to,target)<=d||!this.grid.clear(e,e.retreat.to)||!this.grid.clear(e.retreat.to,target)))e.retreat=null
+  if(!e.retreat&&d<48&&!(e.kiteAt>t)&&this.grid.clear(e,target)){
+   const to=retreat(this,e,target)
+   e.kiteAt=t+(to?3.5:.55)
+   if(to){
+    e.retreat={to,end:t+.8}
+    this.fx('number',e,{text:'后撤',style:'word',c:blue})
+   }
+  }
+  if(!e.retreat)return false
+  this.chase(e,e.retreat.to,40*slow,dt)
+  return true
+ }
+ followUp(e,target,harm){
+  e.chain=null
+  // Spend the next regular attack, keeping its wind-up, damage and cooldown.
+  // The punish window is part of recovery. Canceling the cast clears the pair.
+  const rush=e.style==='rush',arc=e.style==='arc',sweep=e.style==='fan'
+  const duration=rush?1.39:arc?1.45:sweep?1.16:.72
+  const wait=rush?2.1:arc?2.25:sweep?1.7:1.6
+  const mark=arc||sweep?bar(e,step(e,e.a,arc?145:89),arc?16:13):fan(e,target,rush?96:42,rush?.89:1.32)
+  mark.impact=mark.shape==='line'?'line':'slash'
+  const props=rush?{physical:true,stun:.6}:arc?{slow:1}:sweep?{}:{physical:true}
+  this.strikeWind(e,duration,arc||sweep?'追击 · 贯穿':'追击 · 回斩',arc,[mark],h=>{
+   this.harmful(e,h,harm*(sweep?1.32:rush||arc?1.35:1.1),props)
+   if(!live(e)||e.stagger>this.t)return
+   e.openUntil=Math.min(this.t+1.35,e.attackAt)
+   this.fx('number',e,{text:'破绽 · 削韧增强',style:'word',who:e.id,c:amber})
+  },wait)
  }
  /** Open-field habits; true when the foe spent its turn on one.
   * Beasts break off once when badly hurt and howl for the pack, ranged foes
@@ -354,18 +423,14 @@ export class Encounters extends Combat {
  habit(e,target,d,harm,dt){
   const t=this.t,away=()=>step(e,dir(target,e),60)
   if(e.fleeUntil>t){this.chase(e,away(),44,dt);return true}
-  if(e.backUntil>t){this.chase(e,away(),40,dt);return true}
   if(!e.fled&&(e.kind==='hound'||e.kind==='moss')&&e.hp<e.mhp*.25){
    e.fled=true;e.fleeUntil=t+2;this.cancel(e)
    this.fx('number',e,{text:'逃跑',style:'word',c:amber})
    for(const m of this.mobs)if(m!==e&&live(m)&&!m.boss&&!m.aggro&&!m.dummy&&dst(m,e)<220)m.aggro=target.id
    return true
   }
-  if(['line','heal','arc'].includes(e.style)&&d<48&&!(e.kiteAt>t)){
-   e.kiteAt=t+3.5;e.backUntil=t+.8
-   this.fx('number',e,{text:'后撤',style:'word',c:blue})
-   return true
-  }
+  if(['line','heal','arc'].includes(e.style)&&!(e.tauntEnd>t)&&
+     this.kite(e,target,d,dt,e.slowUntil>t?1-e.slow:1))return true
   if(e.kind==='acolyte'&&!e.summoned&&e.hp<e.mhp*.6&&t>=e.attackAt){
    e.summoned=true
    this.wind(e,1.3,'召唤幼龙 · 可打断',true,[disk(e,22)],()=>this.addWave(e,['drake'],e.group),1.2)
@@ -535,6 +600,19 @@ export class Encounters extends Combat {
    if(turn===4){bells(this,e);return}
   }
   if(id===5&&index%2===0){this.whaleSong(e);return}
+  if(index===1&&low&&(id===3||id===7)){
+   // Alternate geometry in the ordinary sweep slot. Never add a second
+   // damage call where the two arms meet or advance a mechanic's counter.
+   const tide=id===3,a=dir(e,target)
+   const across=angle=>bar(step(target,angle,-68),step(target,angle,68),12)
+   const ranged=dst(e,target)>75
+   const marks=tide?[across(a),across(a+Math.PI/2)]:
+    ranged?[disk(target,37),fan(e,target,79,.46)]:[fan(e,target,79,1.14),disk(target,29)]
+   const props=ranged?{}:{physical:true,slow:1.2}
+   this.strikeWind(e,1.22,tide?'退潮 · 十字浪':'蚀日 · 龙息追焰',false,marks,h=>this.harmful(e,h,.205,props),1.22)
+   this.advice=tide?'斜向离开交叉水道':'向侧面跑，离开龙息和火圈'
+   return
+  }
   if(index===1){
    const ranged=dst(e,target)>75
    let attacks=ranged?[disk(target,37)]:[fan(e,target,79,1.14)]
