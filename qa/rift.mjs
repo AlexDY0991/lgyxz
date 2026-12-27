@@ -99,6 +99,18 @@ for(const n of [1,2,3]){
   assert.equal(s.cracks,offset===0?0:1)
  }
 }
+{
+ const {team,g,send,tick}=start(3),s=g.trial
+ team.forEach(q=>send(q,'boon',{i:0}))
+ tick(Math.ceil(3.3/frameDt))
+ s.n=11;s.nextPulse=g.t
+ team.forEach((q,i)=>Object.assign(q,{x:[300,365,540][i],y:370,invuln:g.t+1}))
+ tick();assert.equal(s.pulse.marks.length,3)
+ s.pulse.end=g.t;tick()
+ assert(s.pulse.ring);assert.equal(s.pulse.marks.length,2)
+ const [a,b]=s.pulse.marks
+ assert(Math.hypot(a.x-b.x,a.y-b.y)>a.r+b.inner)
+}
 console.log('PASS Rift stacked hits, shared thresholds, reconnect, no failure pay, reset, dodge and ring boundaries')
 for(const n of [1,2,3]){
  const {w,team,p,g,tick,send}=start(n)

@@ -225,9 +225,13 @@ function riftKind(g,s,n){
 const violet='#d58aff'
 function pulse(g,s,crew,ring=false){
  const end=g.t+1.8-.02*s.n
- const origins=ring?s.pulse.marks:crew.map(at)
+ // Never draw a safe centre under another player's dangerous annulus.
+ const outer=98,inner=32,origins=ring?[]:crew.map(at)
+ if(ring)for(const o of s.pulse.marks){
+  if(origins.every(a=>dst(o,a)>outer+inner))origins.push(o)
+ }
  const marks=origins.map(o=>({id:g.id(),...at(o),start:g.t,end,c:violet,rift:true,
-  ...ring?{shape:'ring',r:98,inner:32}:{shape:'circle',r:36+s.n}}))
+  ...ring?{shape:'ring',r:outer,inner}:{shape:'circle',r:36+s.n}}))
  s.pulse={marks,end,ring}
  g.threats.push(...marks)
 }
