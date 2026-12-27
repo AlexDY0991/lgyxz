@@ -919,6 +919,20 @@ function summon(g,e,P,t,k,x,y,floor,low,vis){
 /** One monster attack landing, in map units around the strike origin. */
 function beast(g,e,P,k,t,x,y,floor,low){
  const z=e.salt,rr=i=>r(z+i),f=1-k
+ // The entire corridor hits at release. The body and trailing needles
+ // travel afterwards. A short pressure wave connects both ends immediately.
+ if(!floor&&(e.mob==='rush'||e.mob==='line')&&t<.17){
+  const len=Math.hypot(x,y),rush=e.mob==='rush',w=rush?e.r*.68:2
+  shift(g,0,-5,1,1,Math.atan2(y,x))
+  g.globalAlpha*=(1-t/.17)**2
+  line(g,[0,0,len,0],P[2],rush?1.8:1)
+  if(rush)for(const side of [-1,1]){
+   const d=side*w*(.66+t*3)
+   poly(g,[0,0,len*.31,d,len,0,len*.45,d*.41],col(P[1],.63))
+   line(g,[len*.78,d,len,0],P[2],1.2)
+  }
+  g.restore()
+ }
  switch(e.mob){
  case 'leap':{ // a pounce: dust ring and three raking claw marks
   shift(g,0,0,1,S)
