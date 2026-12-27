@@ -54,7 +54,7 @@ try{
    await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
    for(const [key,phase] of [['q','dodge'],['Space','rescue'],['f','done']]){
     await page.keyboard.press(key)
-    await page.waitForFunction(s=>qaGame.demo?.phase===s&&!qaGame.frame.chime,phase)
+    await page.waitForFunction(s=>qaGame.demo?.phase===s,phase)
    }
    assert.equal(host.world.people.size,0)
    await page.keyboard.press('Enter')

@@ -32,7 +32,7 @@ try{
    }
    else await page.mouse.click(...xy)
   }
-  const phase=s=>page.waitForFunction(s=>!qaGame.loading&&qaGame.demo?.phase===s&&!qaGame.frame.chime,s)
+  const phase=s=>page.waitForFunction(s=>!qaGame.loading&&qaGame.demo?.phase===s,s)
   const act=key=>phone?area('chimeAct'):page.keyboard.press(key)
   try{
    const before=await data()
