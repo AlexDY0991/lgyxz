@@ -45,6 +45,22 @@ try{
    const c=document.createElement('canvas'),g=c.getContext('2d')
    c.width=852;c.height=393;g.drawImage(document.getElementById('stage'),0,0,852,393);g.drawImage(v.canvas,0,0,852,393)
    const jpg=c.toDataURL('image/jpeg',.94).split(',')[1],risk=v.risk===mark
+   for(let i=0;i<40;i++){
+    const at={x:x-80+i%10*18,y:y-40+Math.floor(i/10)*22}
+    v.event({...at,type:'burst'})
+    v.event({...at,type:'hit',source:i%2?me.id:300,heavy:true,hero:1,a:2})
+   }
+   for(const [i,text] of ['12','25','43'].entries()){
+    v.event({type:'number',x,y,source:me.id,who:foe.id,text,style:i===1?'crit':''})
+   }
+   e.draw(f,focus,.016,true)
+   const number=v.fx.find(o=>o.type==='number'&&o.who===foe.id)
+   const budget=[v.particles.length,v.marks.length,number.count,number.text,number.style,v.risk===mark]
+   const labels=[],fill=v.g.fillText
+   v.g.fillText=function(text,...args){labels.push(text);return fill.call(this,text,...args)}
+   v.textHit(v.g,number)
+   v.g.fillText=fill
+   const localized=labels.includes(window.TONGUE?'3 hits':'3击')
    v.reduced=true
    for(const phase of [0,.4,1]){
     foe.pose='slam';foe.phase=phase;f.threats=[]
@@ -52,12 +68,18 @@ try{
    }
    const valid=e.actors.get(foe.id).mesh.skeleton.bones.every(b=>b.matrixWorld.elements.every(Number.isFinite))
    v.reduced=false
-   return {jpg,risk,valid,cleared:v.risk===null,hits:hits.length,own:hits.some(p=>p.source===me.id),
+   // Death is visual only. The same pooled actor must be visible on revival.
+   foe.dead=true;foe.pose=''
+   e.draw(f,focus,.04,true);e.draw(f,focus,1.6,true)
+   const actor=e.actors.get(foe.id),gone=!actor.group.visible
+   foe.dead=false;e.draw(f,focus,.04,true)
+   const revived=gone&&actor.group.visible&&actor.group.scale.x===1
+   return {jpg,risk,valid,budget,localized,revived,marks:v.marks.length,cleared:v.risk===null,hits:hits.length,own:hits.some(p=>p.source===me.id),
     casts:seen.length-hits.length,error:e.gpu.getContext().getError()}
   },zone)
   const {jpg,...report}=res
   console.log(zone,report)
-  assert.deepEqual(report,{risk:true,valid:true,cleared:true,hits:7,own:true,casts:5,error:0})
+  assert.deepEqual(report,{risk:true,valid:true,budget:[116,5,3,'80','crit',true],localized:true,revived:true,marks:0,cleared:true,hits:7,own:true,casts:5,error:0})
   fs.writeFileSync('qa/cap-battle-party-'+zone+'.jpg',Buffer.from(jpg,'base64'))
  }
  assert.deepEqual(errors,[])
