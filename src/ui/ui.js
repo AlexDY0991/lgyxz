@@ -1,5 +1,5 @@
 import {winter,wintry} from '../season.js'
-import {outfit} from './outfit.js'
+import {later} from './later.js'
 import {openArmory} from './armory.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
@@ -23,7 +23,7 @@ export class UI extends Panels {
   this.screen=screen;this.panel='';this.card=null;this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
  }
- outfit(){outfit(this)}
+ outfit(){later(this,'outfit','龙哥外观',1216,738,()=>import('./outfit.js'))?.outfit(this)}
  news(){newsPanel(this)}
  jewels(){jewelDoor(this)}
  talents(){talentDoor(this)}
