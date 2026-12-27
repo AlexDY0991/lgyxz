@@ -1,6 +1,7 @@
+import {wants} from './gather.js'
 import {dst,step} from './core.js'
 import {materials,matter} from './gear.js'
-import {touch,receiveItem,gearLine,gearIcon,better,ranks,record} from './loot.js'
+import {touch,receiveItem,gearLine,gearIcon,better,ranks,record,rarity} from './loot.js'
 import {KEEP,BACK} from './pk.js'
 
 // Each physical item has exactly one entry, shared by the eligible clients.
@@ -79,6 +80,31 @@ export class Drops {
   for(const roll of this.pending.values()){
    if(w.time>=roll.until||roll.drop.team.every(id=>roll.votes.has(id)||!w.people.has(id)))this.finish(roll)
   }
+  // One pass over drops, independent of player count. A shared item
+  // stays manual even when only one eligible member remains connected.
+  if(w.frame%12===0)for(const scene of w.scenes){
+   if(!scene.drops.size)continue
+   const batches=new Map()
+   for(const d of scene.drops.values()){
+    if(d.team.length!==1||d.open!==undefined||d.rolling)continue
+    const p=w.people.get(d.team[0])
+    if(!p||p.scene!==scene||p.duel||p.trade||!wants(p.data.gather,d.item))continue
+    // Let the landing animation finish. Rare gear gets a longer look.
+    if(scene.t-d.start<(d.item.rank>=3?1.4:.5))continue
+    const pile=batches.get(p)||[]
+    if(pile.length<8&&this.pickup(scene,p,d,pile))batches.set(p,pile)
+   }
+   for(const [p,items] of batches){
+    const gear=items.filter(t=>!t.material).sort((a,b)=>b.rank-a.rank)
+    const count=items.reduce((n,t)=>n+(t.material?t.count:0),0)
+    const lines=[]
+    if(gear.length)lines.push(gear.length===1?ranks[gear[0].rank]+' '+gearLine(gear[0]):'装备 ×'+gear.length)
+    if(count)lines.push('材料 ×'+count)
+    const tray=gear.filter(t=>t.page===2).length
+    if(tray)lines.push('待取区 ×'+tray)
+    scene.note(p,lines.join(' · '),gear.length?gearIcon(gear[0]):matter(items[0]).icon,'loot')
+   }
+  }
   if(w.frame%30===0)for(const scene of w.scenes){
    for(const d of scene.drops.values()){
     const over=d.expires<=w.time
@@ -86,21 +112,26 @@ export class Drops {
    }
   }
  }
- pickup(scene,p,d){
+ pickup(scene,p,d,pile=null){
   if(p.bot||!d||p.dead||p.disconnected||p.scene!==scene||d.rolling||!this.mine(d,p)||this.world.time>=d.expires)return
-  if(dst(p,d)>38){scene.directions(p,d.x,d.y,d.id);return}
-  if(!scene.grid.clear(p,d))return scene.note(p,'请绕到物品旁边拾取')
+  // Auto never changes a route, an interaction, or a cast.
+  if(dst(p,d)>38){if(!pile)scene.directions(p,d.x,d.y,d.id);return}
+  if(!scene.grid.clear(p,d)){if(!pile)scene.note(p,'请绕到物品旁边拾取');return}
   if(!scene.drops.delete(d.id))return
   if(d.item.material){
    const {material,count,gem}=d.item,{name,icon}=matter(d.item),[box,key]=gem?[p.data.gems,gem-1]:[p.data,material]
    box[key]+=count;touch(p.data)
-   scene.note(p,'拾取 '+name+' ×'+count+' · 现有 '+box[key]+' 颗',icon,'loot')
+   if(pile)pile.push(d.item)
+   else scene.note(p,'拾取 '+name+' ×'+count+' · 现有 '+box[key]+' 颗',icon,'loot')
   }else{
    const item=receiveItem(p.data,d.item)
    const suffix=item.page===2?' · 背包已满，已放入待取区':better(p.data,item)?' · 按 B 换上':''
-   scene.note(p,'拾取 '+ranks[item.rank]+' '+gearLine(item)+suffix,gearIcon(item),'loot')
+   if(pile)pile.push(item)
+   else scene.note(p,'拾取 '+ranks[item.rank]+' '+gearLine(item)+suffix,gearIcon(item),'loot')
   }
-  scene.fx('loot',d,{to:{x:p.x,y:p.y},source:p.id,c:'#ffda87',r:12,personal:true})
+  const rare=d.item.rank>=3
+  if(!pile||pile.length===1||rare)scene.fx('loot',d,{to:{x:p.x,y:p.y},source:p.id,c:rare?rarity[d.item.rank]:'#ffda87',rare,r:12,personal:true})
+  return true
  }
  view(p){
   const drops=[],rolls=[],now=this.world.time

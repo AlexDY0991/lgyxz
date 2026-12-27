@@ -208,6 +208,7 @@ export class Sheets extends HUD {
   const p=this.profile,me=this.frame.me,h=heroes[p.hero-1]
   const {x,y,w}=this.shell('行装','',1144,681)
   const g=this.g,q=this.inv
+  this.button('pickup','自动拾取',x+340,y+18,142,42,()=>this.open('pickup'))
   if(p.hero===1)this.button('outfit','外观',x+200,y+18,124,42,()=>this.open('outfit'))
   this.currency(p,x+w-265,y+40)
   const ax=x+33,bx=x+373,cx=x+765

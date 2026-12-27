@@ -366,6 +366,7 @@ export function drawArmory(v){
   const uid=q.tab===2||i===2?undefined:q.uid
   openArmory(v,i,uid,q.mode)
  })
+ if(!who)v.button('pickup','自动拾取',x+905,y+10,207,58,()=>v.open('pickup'))
  if(!who&&p.hero===1)v.button('outfit','外观',x+731,y+10,156,58,()=>v.open('outfit'))
  // Side by side comparison needs a wider right half than the other pages.
  const wide=q.tab!==0&&q.tab!==3&&more>=150,left=606+(wide?more-100:more)

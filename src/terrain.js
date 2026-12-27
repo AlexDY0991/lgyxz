@@ -3,6 +3,7 @@
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
+import {followLight} from './wisp.js'
 import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
@@ -539,6 +540,7 @@ export class Theatre{
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
   }
   for(const [id,a] of this.actors)if(!living.has(id)){a.dispose();a.group.removeFromParent();this.actors.delete(id)}
+  followLight(this,frame.me,dt,snap)
   this.detail.prepare(this,frame,dt)
   this.signs.needsUpdate=true
   this.fixtures.paint(frame,this.clock)

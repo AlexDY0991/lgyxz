@@ -5598,3 +5598,20 @@ AI / 镜像	AI / Mirrors
 已恢复原始外观	Original appearance restored
 试穿中	Preview
 应用后队友可见	Apply to show your party
+装备 ×{}	Gear ×{}
+材料 ×{}	Materials ×{}
+待取区 ×{}	Pickup tray ×{}
+拾取设置已保存	Loot settings saved
+自动拾取	Auto-loot
+拾光	Tickwing
+仅自己可见，不影响拾取和战斗	Visible only to you. No effect on loot or combat.
+跟随	Follow
+个人装备	Personal gear
+自动拾取所选品质及以上的装备	Collect gear of this quality or higher
+手动	Manual
+个人材料	Personal materials
+共享物品和遗落物手动捡，掷骰规则不变。	Shared and lost gear stay manual. Rolls are unchanged.
+靠近后拾取，背包满时装备进入待取区。	Walk close to collect. Extra gear goes to the pickup tray.
+全部关闭	Turn all off
+保存设置	Save settings
+已保存	Saved

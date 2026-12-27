@@ -13,7 +13,7 @@ import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem
 import {zones,routes} from '../world.js'
 import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',night:'nights',bells:'bells',feud:'feuds',today:'todays'}
+const pages={pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',night:'nights',bells:'bells',feud:'feuds',today:'todays'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -23,6 +23,7 @@ export class UI extends Panels {
   this.screen=screen;this.panel='';this.card=null;this.trail=[];this.refresh()
   this.startTime=this.time;this.hidden=false
  }
+ pickup(){later(this,'outfit','自动拾取',1216,738,()=>import('./outfit.js'))?.pickup(this)}
  outfit(){later(this,'outfit','龙哥外观',1216,738,()=>import('./outfit.js'))?.outfit(this)}
  news(){newsPanel(this)}
  jewels(){jewelDoor(this)}
@@ -61,6 +62,7 @@ export class UI extends Panels {
    if(which==='bag')this.peek=null
    if(this.app.pad)openArmory(this,which==='bag'?1:0)
   }
+  if(which==='pickup')this.pickDraft=p.gather||0
   if(which==='outfit')this.fitting=null
   if(which==='gems')this.jewel=null
   if(which==='bells')this.bellAt=undefined

@@ -1,3 +1,4 @@
+import {validGather,WISP} from './gather.js'
 import {validLivery} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
@@ -348,6 +349,13 @@ export class Game {
  equip(p,c){
   const g=p.scene
   if(p.dead||p.disconnected)return
+  if(c.op==='gather'){
+   if(p.bot||!validGather(c.value)||c.value===(p.data.gather||0))return
+   if(c.value)p.data.gather=c.value
+   else delete p.data.gather
+   touch(p.data)
+   return g.note(p,'拾取设置已保存')
+  }
   if(g.bossActive||g.t-p.lastHit<3&&g.z.id!==8&&!g.clear){
    g.note(p,'脱战 3 秒后可操作装备');return
   }
@@ -632,6 +640,7 @@ export class Game {
   const actors=g.players.concat(g.pets,g.mobs,g.folk||[]).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
+  if((p.data.gather&WISP)&&!p.duel&&!p.bot&&!p.dead)me.wisp=true
   // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.
   if(p.duel&&p.duel.phase!=='over')for(const q of p.duel.sides[1-p.side]){
    const v=roster.find(u=>u.id===q.id)

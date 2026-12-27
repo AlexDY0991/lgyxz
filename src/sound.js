@@ -117,10 +117,15 @@ export class Bells {
   if(e.basic&&(id==='slash'||id==='bolt'||id==='hit'))return this.basicCue(id,amount,e,self)
   const c=this.ctx,t=c.currentTime
   if(self&&id==='cast')this.tracks.cast(e)
-  const gate=e.heavy||e.crit?id+'!':id
+  const gate=e.heavy||e.crit||e.rare?id+'!':id
   if(this.gates[gate]>t)return
   this.gates[gate]=t+(id==='hit'?.066:.11)
   const v=(hz,d,p,start=0,type,end,attack)=>this.voice(hz,d,p*amount,start,type,end,attack)
+  if(id==='loot'&&e.rare){
+   v(1280,.45,.043,0,'sine',1270)
+   v(2596,.29,.018,.013,'sine',2580)
+   return
+  }
   const hero=manner(e.hero||e.basic)
   if(id==='cast'||id==='bolt'){
    if(hero===2||hero===9){
