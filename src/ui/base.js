@@ -1,6 +1,6 @@
 import {clamp,link,code,lerp,seedRng} from '../core.js'
 import {span,either} from '../tongue.js'
-import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
+import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,appleTouch,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
 export const ivory='#f4e8d0',antique='#dcc197',gold='#ecce92',dim='#ada495',dust='#8f8575',faint='#6e5a40',jade='#92cbbd',danger='#f18c71',pale='#c8c1b2'
 export const serif=textFace,ui=uiFace,latin='Cinzel,Georgia,"Times New Roman",serif',number='"Avenir Next",Georgia,"Songti SC",sans-serif'
 export const timer=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
@@ -215,12 +215,21 @@ export class Base {
   g.drawImage(img,(a-aw)*fx,(b-bh)*fy,aw,bh,x,y,w,h)
  }
  rect(x,y,w,h,c){this.g.fillStyle=c;this.g.fillRect(x,y,w,h)}
- text(str,x,y,size=16,color=ivory,align='left',font=ui,weight=400,sp=0,limit=undefined,shadow=false){
+ canvasFont(size,font,weight){
   if(this.app.mobile){
-   if(size<22){size=Math.max(size,Math.min(22,Math.round(size*1.22)));weight=Math.max(weight,500)}
-   if(size<24&&font===serif)font=ui
+   if(size<22){
+    size=Math.min(22,Math.round(size*1.22))
+    if(!appleTouch)weight=Math.max(weight,500)
+   }
+   if(size<24){
+    if(font===serif)font=ui
+    if(appleTouch&&font===ui)weight=weight>400?500:400
+   }
   }
-  const g=this.g;g.save();g.textAlign=align;g.textBaseline='middle';g.font=weight+' '+size+'px '+font
+  return weight+' '+size+'px '+font
+ }
+ text(str,x,y,size=16,color=ivory,align='left',font=ui,weight=400,sp=0,limit=undefined,shadow=false){
+  const g=this.g;g.save();g.textAlign=align;g.textBaseline='middle';g.font=this.canvasFont(size,font,weight)
   if(sp)g.letterSpacing=sp+'px'
   if(shadow){g.shadowColor='rgba(3,4,6,.97)';g.shadowBlur=5;g.shadowOffsetY=1}
   g.fillStyle=color
@@ -229,12 +238,12 @@ export class Base {
  }
  center(t,x,y,size=17,c=ivory,spacing=0,font=serif,weight=600,w=undefined){this.text(t,x,y,size,c,'center',font,weight,spacing,w)}
  lines(str,width,size=15.5,font=ui,weight=400){
-  const g=this.g;g.save();g.font=weight+' '+size+'px '+font
+  const g=this.g;g.save();g.font=this.canvasFont(size,font,weight)
   const out=[]
   for(const s of String(str).split('\n')){
    let line=''
    for(const c of [...s]){
-    if(line&&g.measureText(line+c).width>width&&!/[。，、！？；：）」』”’…]/.test(c)){out.push(line);line=c}
+    if(line&&g.measureText(line+c).width>width&&!/[%。，、！？；：）」』”’…]/.test(c)){out.push(line);line=c}
     else line+=c
    }
    if(line||!s)out.push(line)
