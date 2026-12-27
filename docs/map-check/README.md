@@ -16,6 +16,24 @@
 
 ![桌面尺寸](longge-road-desktop.jpg)
 
+## 04 可选 AI 队友
+
+### 手机 · 打开副本，选「AI 队友」
+
+![手机入口](ui-phone-zh-M1.jpg)
+
+### 手机 · 选择一名或两名 AI
+
+![手机中文](ai-phone-zh-M1.jpg)
+
+![手机英文](ai-phone-en-M1.jpg)
+
+### 电脑 · 中文和英文
+
+![电脑中文](ai-desktop-zh-M2.jpg)
+
+![电脑英文](ai-desktop-en-M1.jpg)
+
 ## 第一阶段副本入口
 
 以下是 01–03 测试截图，拍摄于加入可选 AI 队友之前。
