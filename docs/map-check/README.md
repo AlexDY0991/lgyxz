@@ -2,35 +2,29 @@
 
 手机上向下滑动即可查看。点图片可以放大。以下是本地开发版截图，正式服尚未更新。
 
-## 06 首招与救援 · 12 秒无声演示
+## 06 战场内推近 · 有声演示
 
-[打开高清 MP4](https://raw.githubusercontent.com/AlexDY0991/lgyxz/refs/heads/codex/longge-map-screens-20261227/docs/map-check/chime.mp4) · 若手机浏览器不播放，可以直接看下面的动图和单帧。
+[播放龙哥与乔乔的有声短片（约 6 秒，1.4 MB）](https://raw.githubusercontent.com/AlexDY0991/lgyxz/refs/heads/codex/longge-map-screens-20261227/docs/map-check/field-cast.mp4)
 
-![从首招到救援](chime.gif)
+两个片段各演示一次首招。镜头在战场上推近，红圈出现前拉回。视频采用本地游戏逐帧画面和按施法时点渲染的原角色配音与技能音效。下方动图无声。
 
-这段演示由本地 Chromium 按每秒 24 帧录制游戏画面，动作由测试脚本触发。实际游戏会等待你按技能，红圈和救援各有倒计时。关闭「天气、镜头震动与特写」可以全程留在战场。
+![龙哥与乔乔分别出招](field-cast.gif)
 
 ### 龙哥 · 拍岸
 
-![龙哥蓄力](chime-solo.jpg)
-
-出招切回原来的视角，先看到命中，再提示闪避。
-
-![拍岸命中幼龙](chime-impact.jpg)
+![技能命中](field-long.jpg)
 
 ### 乔乔 · 花盾猛击
 
-![乔乔的英文界面](chime-qiao.jpg)
+![冲锋穿过幼龙](field-qiao.jpg)
 
-### 萌萌 · 蝶蛊
+### 红圈出现前回到俯视角
 
-![矮个角色也能看到脸和手部的动作](chime-meng.jpg)
+![原战场全景](field-wide.jpg)
 
-### 借你三秒
+### 萌萌 · 借时救援
 
-![茉莉接过钟光](chime-pair.jpg)
-
-![救援后抬头](chime-up.jpg)
+![战场内救援龙哥](field-aid.jpg)
 
 ## 06 第十三声 · 初战演练
 
