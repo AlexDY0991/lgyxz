@@ -5573,3 +5573,28 @@ AI / 镜像	AI / Mirrors
 命中伤害	Damage
 再练一次	Try again
 回到六秒前	Six seconds earlier
+外观	Appearance
+龙哥外观	Longge · Appearance
+只改变外观，不影响装备和属性	Cosmetic only. Gear and stats stay the same.
+盾牌	Shield
+披风	Cloak
+方天戟	Halberd
+沧浪刀	Tideblade
+曜芒枪	Sunlance
+龙纹盾	Dragon
+潮轮盾	Tidal Disc
+日冕盾	Corona
+绛红	Crimson
+碧潮	Jade
+靛青	Indigo
+月白	Pearl
+正面	Front
+背面	Back
+试穿中 · 应用后队友可见	Preview · Apply to show your party
+当前穿戴	Equipped
+恢复原样	Reset
+应用外观	Apply
+外观已应用	Appearance applied
+已恢复原始外观	Original appearance restored
+试穿中	Preview
+应用后队友可见	Apply to show your party

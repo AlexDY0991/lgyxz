@@ -1,3 +1,4 @@
+import {validLivery} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
 import { level,required,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
@@ -26,6 +27,7 @@ const packUnit=(u,t)=>{
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
  if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
  if(u.player){v.player=true;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data);if(n)v.glow=n}
+ if(u.player&&u.hero===1&&u.data.livery)v.livery=u.data.livery
  if(u.folk)v.folk=true
  if(u.load)v.load=u.load.name
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
@@ -352,6 +354,14 @@ export class Game {
   const tr=p.trade&&this.trades.get(p.trade)
   if(tr&&tr.offer[p.id].items.includes(Number(c.uid))){g.note(p,'这件物品正在交易中');return}
   if(tr&&Array.isArray(c.uids))c={...c,uids:c.uids.filter(u=>!tr.offer[p.id].items.includes(Number(u)))}
+  // Cosmetic only. Never recalculate gear, change HP, or touch old dye refunds.
+  if(c.op==='livery'){
+   if(p.hero!==1||!validLivery(c.value)||c.value===(p.data.livery||0))return
+   if(c.value)p.data.livery=c.value
+   else delete p.data.livery
+   touch(p.data)
+   return g.note(p,c.value?'外观已应用':'已恢复原始外观')
+  }
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='stock'&&g.z.id!==8)return g.note(p,'请前往云冠港补给')
   if(c.op==='sell'&&g.z.id!==8)return g.note(p,'回云冠港才能卖给红绫')

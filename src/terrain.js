@@ -3,6 +3,7 @@
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
+import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
@@ -311,6 +312,11 @@ export class Theatre{
   // Friends whose bodies are on this phone already are dressed once, not twice.
   await Promise.race([Promise.all(near.map(e=>askBody(e.model))),breath(400)]);if(!on())return
   for(const e of near)if(!this.actors.has(e.id)){this.actors.set(e.id,this.cast(e));if(!await rest())return}
+  // A returning hero can be wearing a different kit from the preloaded one.
+  // Remove any unused body from the spawn before the first visible frame.
+  if(!early&&this.understudy){
+   this.understudy.dispose();this.understudy.group.removeFromParent();this.understudy=null
+  }
   this.fixtures.paint(frame,this.clock);if(!await rest())return
   const wait=this.gpu.compile(this.scene,this.cam),till=performance.now()+6000
   const busy=()=>{for(const m of wait)if(this.gpu.properties.get(m).currentProgram?.isReady()===false)return true}
@@ -341,12 +347,13 @@ export class Theatre{
   await breath();if(on())thumb()
  }
  sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
+ fitting(value,back){return fitting(this,value,back)}
  /** Puts a body on the stage, or takes the one that has been waiting. */
  cast(e){
   let a=this.understudy
-  if(a?.type===e.model&&current(a)){this.understudy=null;return a}
+  if(a?.type===e.model&&current(a)&&!e.livery){this.understudy=null;return a}
   askBody(e.model)
-  a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model);a.type=e.model;a.group=new T.Group()
+  a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery);a.type=e.model;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
   a.contact.scale.set(extent,extent*1.01,1)
@@ -496,7 +503,7 @@ export class Theatre{
    living.add(e.id)
    if(!this.sees(e)){if(a)a.group.visible=false;continue}
    // Bodies that have just arrived go on one at a time, never all in one frame.
-   if(!a||a.type!==e.model||!current(a)&&this.clock>=(this.dressAt||0)){
+   if(!a||a.type!==e.model||(a.livery||0)!==(e.livery||0)||!current(a)&&this.clock>=(this.dressAt||0)){
     if(a){this.dressAt=this.clock+.15;a.dispose();a.group.removeFromParent()}
     a=this.cast(e);this.actors.set(e.id,a)
    }
