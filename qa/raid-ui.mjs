@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {geared} from './runs.mjs'
+const assisted=process.argv.includes('--ai')
 const browser=await launch()
 try{
  for(const phone of [true,false])for(const lang of ['zh','en']){
@@ -28,9 +29,17 @@ try{
    await page.evaluate(id=>{const u=qaGame.ui;u.close();u.partyAt=id;u.open('party')},id)
    await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='drill'))
    await test('raid-ui-'+tag+'-'+id)
-   await area('solo')
+   const ai=assisted?(id==='M1'?1:2):0
+   if(ai){
+    await area('ai');await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='ai2'))
+    await test('raid-ai-'+tag+'-'+id)
+    await area('ai'+ai)
+   }else await area('solo')
    await page.waitForFunction(zone=>qaGame.frame.zone===zone&&!qaGame.loading,zone)
-   assert(await page.evaluate(()=>qaGame.actor.scene.run.solo&&!qaGame.frame.locked&&qaGame.actor.scene.players.length===1))
+   assert(await page.evaluate(n=>{
+    const s=qaGame.actor.scene
+    return s.run.solo===!n&&!s.run.training&&!qaGame.frame.locked&&s.players.length===1+n&&s.players.filter(q=>q.bot).length===n
+   },ai))
    await page.evaluate(()=>qaGame.send({op:'return'}))
    await page.waitForFunction(()=>qaGame.frame.zone===8&&!qaGame.loading)
    await wait(500)

@@ -28,7 +28,7 @@ export function geared(hero,lv,rank,up=0,seed=1){
 }
 const argOf=(k,v)=>{const i=process.argv.indexOf(k);return i>0?Number(process.argv[i+1]):v}
 const kit=process.argv.includes('--lv')?{lv:argOf('--lv',20),rank:argOf('--rank',2),up:argOf('--up',0)}:null
-export function play(hero,area,count=1,training=false,gear=kit){
+export function play(hero,area,count=1,training=false,gear=kit,ai=0){
  const normal=area==='story'
  const w=new Game({rng:seedRng(1135+hero+argOf('--seed',0)*101),online:!training})
  // --own puts each hero's 25-level skill in the slot it suits best.
@@ -47,9 +47,9 @@ export function play(hero,area,count=1,training=false,gear=kit){
   if(!training&&count>1){
    // A party: the leader invites everyone, calls the dungeon, the rest confirm.
    for(const q of all.slice(1)){go(p,{op:'party',act:'invite',id:q.id});go(q,{op:'party',act:'accept',party:p.party})}
-   go(p,{op:'travel',zone:id})
+   go(p,{op:'travel',zone:id,ai})
    for(const q of all.slice(1))go(q,{op:'party',act:'ready'})
-  }else go(p,{op:'travel',zone:id,training,bots:count-1})
+  }else go(p,{op:'travel',zone:id,training,bots:count-1,ai})
  }
  // night: 守夜战, climb: 回响之塔. They end by falling, so how far counts.
  const trial={night:VIGIL,climb:TOWER}[area]
@@ -223,7 +223,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
  for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3','M4']:[],LEVEL_CAP>=40?['S4','S5','M5','M6']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
    let n=a.startsWith('M')?Math.max(soloRaid(a)?1:3,Number(count)):a==='night'||a==='climb'?Number(count):1
-   let r=play(h,a,n,process.argv.includes('--bots'))
+   let r=play(h,a,n,process.argv.includes('--bots'),kit,argOf('--ai',0))
    output.push(r)
    console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.reached===undefined?'':'reached '+r.reached,r.done?'':r.ending+' '+r.at+' '+r.guide)
   }

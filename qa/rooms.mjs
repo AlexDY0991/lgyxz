@@ -258,6 +258,30 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
    assert.ok(!leader.frame.prep)
   }
   await new Promise(r=>setTimeout(r,450))  // travel calls are throttled
+  leader.send({op:'travel',zone:26,ai:1})
+  await until(()=>team[1].frame.prep?.ai===1,'duo AI call')
+  team[1].party('ready')
+  const duo=team.slice(0,2)
+  await until(()=>duo.every(g=>g.frame.zone===26&&g.frame.peers.filter(p=>p.bot).length===1),'duo and AI')
+  const ally=leader.frame.peers.find(p=>p.bot).id
+  team[1].cut()
+  await until(()=>leader.frame.locked,'AI cannot replace a disconnected human')
+  await team[1].resume()
+  await until(()=>duo.every(g=>!g.frame.locked&&g.frame.peers.some(p=>p.bot&&p.id===ally)),'same AI after reconnect')
+  // Exercise the host's actual receipt, save and leaderboard callbacks. Move
+  // the test party to the boss floor and resolve a kill credited to the AI.
+  const original=host.world.people.get(leader.id).scene
+  const throne=host.world.scene(7,original.run)
+  for(const unit of [...original.players]){original.leave(unit);throne.enter(unit)}
+  const helper=throne.players.find(q=>q.bot)
+  for(const e of throne.mobs)throne.kill(e,helper)
+  throne.run.elapsed=137
+  throne.summon(throne.players[0]);throne.kill(throne.boss,helper)
+  await until(()=>duo.every(g=>g.frame.rewards?.ai===1&&g.profile.best.M2AI===137),'both paid exactly once')
+  for(const g of duo)g.send({op:'return'})
+  await until(()=>duo.every(g=>g.frame.zone===8&&!g.frame.peers.some(p=>p.bot)),'AI stays inside raid')
+  console.log('PASS assisted raid rally, pause, resume and cleanup')
+  await pause(450)
   leader.send({op:'travel',zone:20})
   await until(()=>team[1].frame.prep?.id===20,'solo-dungeon call')
   team[1].party('ready')
@@ -289,6 +313,13 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   assert.ok(back.profile.xp>=xp)
   const lead=await new Guest(host.url,1,'',keys[0]).join()
   assert.equal(lead.profile.name,'满级1');assert.equal(lead.frame.party,null)
+  assert.equal(lead.profile.best.M2AI,137);assert.equal(lead.profile.wins[3],1)
+  lead.send({op:'ranks'})
+  await until(()=>lead.got.some(m=>m.type==='ranks'),'assisted ranking after restart')
+  const boards=lead.got.findLast(m=>m.type==='ranks').boards
+  assert.equal(boards.ai3[0].v,137);assert.equal(boards.ai3[0].team.length,2)
+  assert.equal(boards.d3.length+boards.solo3.length,0)
+  console.log('PASS AI victory retained on the assisted board only')
   console.log('After restart, characters, warehouse and experience were kept')
   for(const g of [again,back,lead])g.leave()
   console.log('PASS')
