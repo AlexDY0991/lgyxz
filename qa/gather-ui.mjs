@@ -11,6 +11,7 @@ try{
   const tag=(phone?'phone':'desktop')+'-'+lang
   if(process.argv[2]&&!tag.includes(process.argv[2]))continue
   const old=geared(1,20,2,4)
+  old.gather=16
   old.pos={zone:8,x:zones[8].spawn[0],y:zones[8].spawn[1]}
   const setup=(phone?'window.LONGGE_MOBILE=true;':'')+
    "localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'low',saver:true,sound:false}));"+
@@ -43,17 +44,18 @@ try{
    await page.evaluate(()=>{
     const a=qaGame,e=a.engine,draw=e.draw.bind(e)
     e.draw=(frame,...args)=>{
-     if(!a.ui.paused||!!frame.me.wisp!==!!e.lightPet?.space.parent)draw(frame,...args)
+     if(!a.ui.paused)draw(frame,...args)
     }
     a.ui.open('bag')
    })
    await panel('bag');await area('pickup');await panel('pickup')
-   await area('quality3');await area('mat1');await area('wisp1')
+   assert(await page.evaluate(()=>!qaGame.ui.areas.some(a=>a.id.startsWith('wisp'))&&!qaGame.engine.lightPet))
+   await area('quality3');await area('mat1')
    await test('gather-'+tag)
    assert.equal((await data()).gather,undefined)
    await area('savePick')
-   await page.waitForFunction(()=>qaGame.actor.data.gather===27&&qaGame.engine.lightPet?.space.parent)
-   assert.equal((await data()).gather,27)
+   await page.waitForFunction(()=>qaGame.actor.data.gather===11&&!('wisp' in qaGame.frame.me))
+   assert.equal((await data()).gather,11)
    console.log('gather',tag)
    await page.evaluate(()=>{qaGame.ui.close();qaGame.ui.open('skills')})
    await panel('skills');await area('borrow');await panel('practice')
@@ -79,10 +81,10 @@ try{
    }
    await page.evaluate(()=>qaGame.ui.open('bag'))
    await area('pickup');await area('disablePick');await area('savePick')
-   await page.waitForFunction(()=>!qaGame.actor.data.gather&&!qaGame.engine.lightPet?.space.parent)
+   await page.waitForFunction(()=>!qaGame.actor.data.gather&&!qaGame.engine.lightPet)
    assert.equal(await page.evaluate(()=>qaGame.engine.gpu.getContext().getError()),0)
    assert.deepEqual(errors,[])
-   console.log('PASS preference, visible familiar, skill pair, return and reset',tag)
+   console.log('PASS preference, no pet controls or model, skill pair, return and reset',tag)
   }catch(e){
    console.log(await page.evaluate(()=>[qaGame.ui.screen,qaGame.ui.panel,qaGame.ui.areas.map(a=>a.id),qaGame.actor?.data.gather]))
    throw e

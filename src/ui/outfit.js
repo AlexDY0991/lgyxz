@@ -1,4 +1,4 @@
-import {MATERIALS,WISP} from '../gather.js'
+import {MATERIALS} from '../gather.js'
 import {ranks,rarity,gearIcon,gearName,worn,imprintError} from '../loot.js'
 import {kindOf,armorOf} from '../gear.js'
 import {lookSlots,pattern,sample,collected,appearance,unpackLivery,packLivery} from '../livery.js'
@@ -99,36 +99,19 @@ export function outfit(v){
 
 export function pickup(v){
  const {g,pickDraft:d}=v,rank=d&7,changed=d!==(v.profile.gather||0)
- const {x,y}=v.shell('自动拾取','',1216,738),cx=x+274,cy=y+343
- const X=x+562,w=613
- trim(g,x+30,y+99,488,603,'#675135',vert(g,y+99,603,'#111e28','#18363b','#0a1119'),7)
- v.center('拾光',cx,y+151,35,gold,4,serif,600)
- g.save();g.translate(cx,cy)
- glowAt(g,'#4dd8ce',0,0,167,.37)
- for(const r of [134,140,160]){
-  g.beginPath();g.arc(0,0,r,0,tau);g.strokeStyle='#e1c58c59';g.stroke()
- }
- for(let i=0;i<60;i++){
-  line(g,[0,140,0,i%5?146:157],'#ebd4a977',1.2)
-  if(!(i%5))lozenge(g,0,160,4,'#fdd891')
-  g.rotate(tau/60)
- }
- g.restore()
- g.drawImage(v.app.engine.fitting('wisp',false),cx-220,cy-220,440,440)
- v.center('仅自己可见，不影响拾取和战斗',cx,y+545,21,antique,0,ui,500,444)
- for(const i of [0,1])v.button('wisp'+i,i?'跟随':'收起',x+54+226*i,y+592,214,78,()=>v.pickDraft=d&~WISP|i*WISP,false,!!i===!!(d&WISP))
- const title=(text,Y)=>{v.text(text,X,y+Y,26,gold,'left',serif,600,1);score(g,X+256,y+Y,w-256)}
- title('个人装备',129)
- v.text('自动拾取所选品质及以上的装备',X,y+177,22,ivory,'left',ui,500,0,w)
+ const {x,y}=v.shell('自动拾取','',864,714),X=x+44,w=776
+ const title=(text,Y)=>{v.text(text,X,y+Y,27,gold,'left',serif,600,1);score(g,X+260,y+Y,w-260)}
+ title('个人装备',113)
+ v.text('自动拾取所选品质及以上的装备',X,y+158,23,ivory,'left',ui,500,0,w)
  for(const [i,label] of ['手动',...ranks].entries()){
-  const l=X+i%3*207,t=y+208+Math.floor(i/3)*86
-  v.button('quality'+i,label,l,t,197,75,()=>v.pickDraft=d&~7|i,false,i===rank)
-  if(i)v.rect(l+22,t+64,153,4,rarity[i-1])
+  const l=X+i%3*264,t=y+187+Math.floor(i/3)*90
+  v.button('quality'+i,label,l,t,248,78,()=>v.pickDraft=d&~7|i,false,i===rank)
+  if(i)v.rect(l+24,t+66,200,4,rarity[i-1])
  }
- title('个人材料',415)
- for(const i of [0,1])v.button('mat'+i,i?'自动拾取':'手动',X+i*312,y+450,300,74,()=>v.pickDraft=d&~MATERIALS|i*MATERIALS,false,!!i===!!(d&MATERIALS))
- v.text('共享物品和遗落物手动捡，掷骰规则不变。',X,y+561,21,antique,'left',ui,500,0,w)
- v.text('靠近后拾取，背包满时装备进入待取区。',X,y+597,21,antique,'left',ui,500,0,w)
- v.button('disablePick','全部关闭',X,y+627,210,75,()=>v.pickDraft=0,false,false,!!d)
- v.button('savePick',changed?'保存设置':'已保存',X+224,y+627,w-224,75,()=>v.gear({op:'gather',value:d}),true,false,changed)
+ title('个人材料',397)
+ for(const i of [0,1])v.button('mat'+i,i?'自动拾取':'手动',X+i*396,y+429,380,78,()=>v.pickDraft=d&~MATERIALS|i*MATERIALS,false,!!i===!!(d&MATERIALS))
+ v.text('靠近后拾取，背包满时装备进入待取区。',X,y+547,22,antique,'left',ui,500,0,w)
+ v.text('共享物品和遗落物手动捡，掷骰规则不变。',X,y+581,22,antique,'left',ui,500,0,w)
+ v.button('disablePick','全部关闭',X,y+613,248,76,()=>v.pickDraft=0,false,false,!!d)
+ v.button('savePick',changed?'保存设置':'已保存',X+264,y+613,w-264,76,()=>v.gear({op:'gather',value:d}),true,false,changed)
 }

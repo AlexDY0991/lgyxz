@@ -17,7 +17,8 @@ try{
  await until(()=>a.frame.zone===8&&b.frame.zone===8,'port')
  const gear=action=>a.send({op:'gear',action})
  gear({op:'gather',value:27})
- await until(()=>a.profile.gather===27&&a.frame.me.wisp,'own familiar')
+ await until(()=>a.profile.gather===11,'legacy pickup preference')
+ assert(!('wisp' in a.frame.me))
  assert(!b.frame.units.find(x=>x.id===a.id).wisp)
  const p=host.world.people.get(a.id),stage=p.scene
  const amount=a.profile.stone
@@ -33,8 +34,8 @@ try{
  await until(()=>a.frame.me.cd.T01>a.frame.t&&a.frame.me.cd.H01X<=a.frame.t+.01,'rewound')
  await host.close();host=await start()
  const after=await new Guest(host.url,1,'',key).join()
- assert.equal(after.profile.stone,amount+3);assert.equal(after.profile.gather,27)
- assert(after.frame.me.wisp&&!after.frame.me.loan)
+ assert.equal(after.profile.stone,amount+3);assert.equal(after.profile.gather,11)
+ assert(!('wisp' in after.frame.me)&&!after.frame.me.loan)
  assert.deepEqual(after.frame.me.book,ownSkills(1))
- console.log('PASS WebSocket drop, time skill, private familiar, SQLite preferences and no saved practice book')
+ console.log('PASS WebSocket drop, time skill, retired follower, SQLite preferences and no saved practice book')
 }finally{await host?.close();rmSync(dir,{recursive:true,force:true})}

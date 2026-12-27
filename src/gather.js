@@ -1,5 +1,10 @@
 // Character preference. 0 is fully manual, 1..5 choose a gear threshold.
-// Materials and the decorative familiar can each be enabled independently.
-export const MATERIALS=8,WISP=16
-export const validGather=v=>Number.isInteger(v)&&v>=0&&v<32&&(v&7)<=5
+export const MATERIALS=8
+export const validGather=v=>Number.isInteger(v)&&v>=0&&v<16&&(v&7)<=5
+// 08 clients and saves also used bit 16 for a cosmetic follower.
+// Validate before masking so malformed commands cannot clear a preference.
+export function readGather(v){
+ if(validGather(v))return v
+ if(Number.isInteger(v)&&v>=16&&validGather(v-16))return v-16
+}
 export const wants=(v,t)=>t.material?!!(v&MATERIALS):!!(v&7)&&t.rank>=(v&7)-1

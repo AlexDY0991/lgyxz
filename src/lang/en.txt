@@ -5603,8 +5603,6 @@ AI / 镜像	AI / Mirrors
 待取区 ×{}	Pickup tray ×{}
 拾取设置已保存	Loot settings saved
 自动拾取	Auto-loot
-拾光	Tickwing
-仅自己可见，不影响拾取和战斗	Visible only to you. No effect on loot or combat.
 跟随	Follow
 个人装备	Personal gear
 自动拾取所选品质及以上的装备	Collect gear of this quality or higher
