@@ -16,6 +16,7 @@ export class Drops {
   if(count>0)return this.place(scene,source,{material,count,rank:materials[material].rank},owner,[owner])
  }
  place(scene,source,item,owner,participants){
+  if(owner.bot)return
   const voters=participants.filter(q=>!q.bot&&(q===owner||owner.party&&q.party===owner.party))
   if(!voters.length)return
   const team=voters.map(q=>q.id)
@@ -43,7 +44,7 @@ export class Drops {
  mine(d,p){return d.team.includes(p.id)||d.open<=this.world.time}
  vote(p,id,choice){
   const roll=this.pending.get(id)
-  if(!roll||roll.until<=this.world.time||p.disconnected||!roll.drop.team.includes(p.id)||
+  if(p.bot||!roll||roll.until<=this.world.time||p.disconnected||!roll.drop.team.includes(p.id)||
      roll.votes.has(p.id)||!['need','pass'].includes(choice))return
   roll.votes.set(p.id,choice)
   if(roll.votes.size===roll.drop.team.length)this.finish(roll)
@@ -86,7 +87,7 @@ export class Drops {
   }
  }
  pickup(scene,p,d){
-  if(!d||p.dead||p.disconnected||p.scene!==scene||d.rolling||!this.mine(d,p)||this.world.time>=d.expires)return
+  if(p.bot||!d||p.dead||p.disconnected||p.scene!==scene||d.rolling||!this.mine(d,p)||this.world.time>=d.expires)return
   if(dst(p,d)>38){scene.directions(p,d.x,d.y,d.id);return}
   if(!scene.grid.clear(p,d))return scene.note(p,'请绕到物品旁边拾取')
   if(!scene.drops.delete(d.id))return

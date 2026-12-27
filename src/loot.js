@@ -3,7 +3,7 @@
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,learned,clamp,dungeons,isRaid,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
+import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder,ascend,ascendTo,ascendCost} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
 import {echoPay} from './echo.js'
@@ -87,13 +87,13 @@ export function stats(p){
  s.rank=s.skill.map((n,i)=>n+s.pts[i])
  return applyTalents(s,p.talent)
 }
-export function createProfile(hero=1,trial=false,name=''){
+export function createProfile(hero=1,trial=false,name='',trialLevel=MAX_LEVEL){
  const p={version:4,gearV:2,v:1,hero,trial,name,
-  xp:trial?cap:0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
+  xp:trial?required(trialLevel):0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),evil:0,
   books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0,talent:noTalents(),echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
  for(let j=0;j<7;j++){
-  const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?MAX_LEVEL:1)
+  const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?trialLevel:1)
   // Practice heroes wear gear that suits them.
   if(trial)for(const a of [...t.fx,...t.ex])if(a[0]==='str'||a[0]==='int')a[0]=mainStat(hero)
   p.equip[j]=t.uid
@@ -460,7 +460,7 @@ export const pityText=(p,i)=>{
  * a separate roll may add this dungeon's set piece, plus reroll stones.
  * alone: nobody to share with. A team throws dice for the set piece, so there
  * the count towards the guarantee keeps running. */
-export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=false,progress){
+export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=false,progress,ai=0){
  const start=p.xp
  const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1,pay=echoPay(echo)
@@ -471,7 +471,7 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=fals
  if(!q&&lv<MAX_LEVEL)grant(p,Math.max(0,(progress?.unit??killXp(lv))*25-mobXp))
  const xp=p.xp-start
  p.wins[i]++
- const key=solo?d.id+'Solo':d.id,best=p.best[key]
+ const key=clearKey(d.id,solo,ai),best=p.best[key]
  if(seconds&&(!best||seconds<best))p.best[key]=Math.ceil(seconds)
  // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
  const ilv=Math.max(echo?lv:Math.min(lv,Math.max(30,floor+9)),floor)
@@ -483,7 +483,7 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=fals
  p.dry[d.id]=pity||mine&&alone?0:Math.min(PITY,dry+1)
  const forgeStone=(rng()<table.forge?table.amount:0)+pay.forge
  const step=echo>(p.echo[d.id]||0);if(step)p.echo[d.id]=echo
- const gain={idx:i,first,solo,xp,mobXp,capped:p.xp>=cap,gold,dust,...(echo?{echo,step}:{}),stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
+ const gain={idx:i,first,solo,...(ai?{ai}:{}),xp,mobXp,capped:p.xp>=cap,gold,dust,...(echo?{echo,step}:{}),stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
  record(p,d.name+(echo?' · 共鸣 '+echo:'')+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?(pity?' · 保底套装 ':' · 套装 ')+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
  return gain
 }

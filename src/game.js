@@ -4,7 +4,7 @@ import { level,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAM
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import {GEMS_OPEN} from './gems.js'
-import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,frameDt } from './core.js'
+import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,raidSeats,raidAllies,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { echoStep } from './echo.js'
@@ -249,8 +249,8 @@ export class Game {
  returnHome(p,id=8){
   this.detach(p);this.scene(id).enter(p)
  }
- travel(p,id,training=false,bots=2,echo=0){
-  if(!allowed.includes(id))return
+ travel(p,id,training=false,bots=2,echo=0,ai=0){
+  if(p.bot||!allowed.includes(id))return
   const g=p.scene,z=zones[id]
   if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
   const need=z.minLevel??(z.depth>1?bands[id][0]:levels[z.region])
@@ -260,8 +260,14 @@ export class Game {
   if(p.disconnected)return
   const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1
   echo=echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
+  // Formal companions are opt-in. Old practice requests also carry "bots".
+  if(ai!==0){
+   if(!Number.isInteger(ai)||ai<1||!soloRaid(z.region)||training&&training!=='solo')return
+   if(party&&training!=='solo'&&crew<2)return g.note(p,'队伍人数变化，请重新召集')
+   if(ai>raidSeats(z.region,training==='solo'?1:crew))return g.note(p,'AI 队友最多补到三人')
+  }
   // Solo dungeons can still be run together: a party leader calls the party.
-  if(soloRaid(z.region)&&training!==true&&(training==='solo'||crew<2)){this.begin([p],id,false,echo);return}
+  if(soloRaid(z.region)&&training!==true&&(training==='solo'||crew<2)){this.begin([p],id,false,echo,ai);return}
   if(!z.party&&(training==='solo'||crew<2||!this.online)){this.begin([p],id,false,echo);return}
   if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
@@ -278,8 +284,8 @@ export class Game {
   if(party.leader!==p.id)return g.note(p,'由队长发起召集')
   const most=z.trial?trialMax(id):crewMax(z.region)
   if(crew>most)return g.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人')
-  if(party.prep&&party.prep.id!==id)return g.note(p,'先完成已有的召集')
-  if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id,echo}
+  if(party.prep&&(party.prep.id!==id||party.prep.ai!==ai))return g.note(p,'先完成已有的召集')
+  if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id,echo,ai}
   for(const q of this.mates(p)){
    if(q===p||q.disconnected)continue
    q.scene.note(q,(p.alias||p.name)+' 召集队伍前往'+z.place+(echo?' · 共鸣 '+echo:'')+' · 按 P 确认','g13')
@@ -287,18 +293,30 @@ export class Game {
  }
  launch(p){
   const party=p&&this.partyOf(p),prep=party?.prep
-  if(!prep||prep.host!==p.id)return
+  if(!prep||prep.host!==p.id||p.bot)return
   const z=zones[prep.id],need=z.minLevel??levels[z.region],least=rallyMin(z)
   const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&!this.feud.held(q)&&level(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   const most=z.trial?trialMax(prep.id):crewMax(z.region)
   if(team.length>most){p.scene.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人');return}
+  if(prep.ai&&(!team.includes(p)||prep.ai>raidSeats(z.region,team.length))){
+   party.prep=null
+   return p.scene.note(p,'队伍人数变化，请重新召集')
+  }
   party.prep=null
-  this.begin(team,prep.id,false,prep.echo)
+  this.begin(team,prep.id,false,prep.echo,prep.ai)
  }
- begin(members,id,training,echo=0){
+ begin(members,id,training,echo=0,ai=0){
   const z=zones[id]
-  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,solo:soloRaid(z.region)&&members.length===1&&!training&&!members[0].bot,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0,echo}
+  if(!members.some(p=>!p.bot))return
+  if(ai){
+   if(training||!Number.isInteger(ai)||ai<1||ai>raidSeats(z.region,members.length))return
+   // Fresh, transient heroes. No account, party membership or persistent inventory.
+   const roles=raidAllies(members.map(q=>q.hero))
+   const bots=roles.slice(0,ai).map(i=>player(this.alloc(),createProfile(i,true,'AI · '+heroes[i-1].name,levels[z.region]),true))
+   members=members.concat(bots)
+  }
+  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,ai,solo:soloRaid(z.region)&&members.length===1&&!training&&!members[0].bot,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0,echo}
   const g=this.scene(id,run)
   for(const q of members){if(q.scene){this.savePosition(q);this.detach(q)}g.enter(q)}
  }
@@ -476,13 +494,15 @@ export class Game {
   }
   if(c.op==='travel'){
    if(this.online&&this.time<(p.canTravel??0))return
-   this.travel(p,c.zone,c.training,c.bots,c.echo);p.canTravel=this.time+.3;return
+   this.travel(p,c.zone,c.training,c.bots,c.echo,c.ai);p.canTravel=this.time+.3;return
   }
   if(c.op==='launch'){this.launch(p);return}
   if(c.op==='party'){this.partyOp(p,c);return}
   if(c.op==='unready'){this.withdraw(p);return}
   if(c.op==='retry'&&g.run&&g.clear){
-   this.travel(p,g.run.origin,g.run.solo?'solo':g.run.training,g.run.size-1,g.run.echo);return
+   const {origin,solo,ai,size,training,echo}=g.run
+   if(ai&&size-ai>1&&this.mates(p).filter(q=>!q.disconnected).length!==size-ai)return g.note(p,'队伍人数变化，请重新召集')
+   this.travel(p,origin,solo||ai&&size-ai===1?'solo':training,size-1,echo,ai);return
   }
   if(c.op==='bells'){g.returnBells(p);return}
   if(c.op==='boon'){g.play?.pick?.(g,p,c.i);return}

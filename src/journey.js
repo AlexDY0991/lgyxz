@@ -560,7 +560,7 @@ export class Journey extends Encounters {
    let result={idx,training:true,seconds}
    if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id))
+    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai)
     if(soloRaid(this.z.region))result.entrants=run.size
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
@@ -752,6 +752,7 @@ export class Journey extends Encounters {
   }
   if(p.hold||this.reviveAt||p.disconnected)return
   const b=id!==undefined?this.point(id):this.closestPoint(p,38)
+  if(p.bot&&this.run?.ai&&!(b?.player&&b.dead)&&b?.kind!=='mechanism')return
   if(b?.item&&this.drops.has(b.id))return this.world.distribution.pickup(this,p,b)
   if(!b){this.note(p,'靠近目标再按 F');return}
   if(dst(b,p)>38){this.directions(p,b.x,b.y,b.id);return}
@@ -762,7 +763,9 @@ export class Journey extends Encounters {
     if(!b.dead||b.scene!==this)return
     if(!this.bossActive){this.revive(b);return}
     if(this.rescues>0){this.rescues--;this.revive(b)}
-   });return
+   })
+   if(p.hold)p.hold.rescue=b.id
+   return
   }
   this.inspect(p,b)
  }
@@ -1324,10 +1327,13 @@ export class Journey extends Encounters {
    where=chief;target=null
   }
   let special=false
-  const dead=closest(this.players.map(v=>v.dead?{...at(v),id:v.id,ally:v}:null).filter(Boolean),p,170)
-  if(dead&&this.rescues>0){
+  // One helper per casualty. Prioritise humans, let others keep fighting.
+  const assist=p.bot&&this.run?.ai
+  const fallen=this.players.filter(v=>v.dead&&(assist?!v.disconnected&&!this.players.some(q=>q.hold?.rescue===v.id):dst(p,v)<170))
+  const dead=fallen.sort((u,v)=>(assist&&Number(u.bot)-Number(v.bot))||dst(p,u)-dst(p,v))[0]
+  if(dead&&(this.rescues>0||assist&&!this.bossActive)){
    where=dead;special=true
-   if(dst(dead,p)<31){this.interact(p,dead.id);return}
+   if(dst(dead,p)<31){p.route=null;p.input={};this.interact(p,dead.id);return}
   }else{
    const through=p.roll>0&&this.meetHand(p)
    if(through){p.input={};this.dodge(p,through);return}
@@ -1422,6 +1428,9 @@ export class Journey extends Encounters {
   }
  }
  waiting(){
+  // Bots can neither keep a disconnected raid running nor replace a human
+  // who hasn't reconnected yet. A deliberate exit keeps the original size.
+  if(this.run?.ai&&!this.clear)return !this.players.some(q=>!q.bot&&!q.disconnected)||this.players.some(q=>!q.bot&&q.disconnected)
   return !!(this.run&&this.z.party&&!this.clear&&this.players.filter(p=>!p.disconnected).length<(soloRaid(this.z.region)&&this.players.length===1?1:2))
  }
  tick(dt){

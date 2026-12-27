@@ -33,7 +33,7 @@ export const BOARDS=[
  {id:'boss',label:'首领克制',group:'属性',get:c=>c.st.boss,show:r=>pct(r.v)},
  ...openDungeons().flatMap(i=>{
   const d=dungeons[i],board={id:'d'+i,label:d.name,group:'副本',dungeon:i,party:isRaid(i),show:r=>clock(r.v)}
-  return soloRaid(d.id)?[board,{...board,id:'solo'+i,label:d.name+' · 单人',solo:true}]:[board]
+  return soloRaid(d.id)?[board,{...board,id:'solo'+i,label:d.name+' · 单人',solo:true},{...board,id:'ai'+i,label:d.name+' · AI',ai:true}]:[board]
  })
 ]
 export const clock=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')
@@ -59,7 +59,7 @@ export function build(chars,clears){
    const earlier=b.party?[]:chars.filter(c=>c.best?.[dungeons[b.dungeon].id]>0)
     .map(c=>({dungeon:b.dungeon,seconds:c.best[dungeons[b.dungeon].id],team:[{name:c.name,hero:c.hero,lv:c.lv}],at:0}))
    for(const c of [...clears,...earlier]){
-    if(c.dungeon!==b.dungeon||!!b.solo!==!!c.team[0]?.solo)continue
+    if(c.dungeon!==b.dungeon||!!b.solo!==!!c.team[0]?.solo||!!b.ai!==!!c.team[0]?.ai)continue
     const k=teamKey(c.team),had=best.get(k)
     // On a tie the dated clear wins over the undated earlier record.
     if(!had||c.seconds<had.seconds||c.seconds===had.seconds&&c.at>0&&(!had.at||c.at<had.at))best.set(k,c)
