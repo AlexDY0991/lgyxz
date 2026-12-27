@@ -141,8 +141,7 @@ const draw=old=>function(s,x,y,max){
 /** Lines break between words. */
 function lines(str,width,size=15.5,font,weight=400){
  const g=this.g,out=[];g.save()
- if(this.app.mobile&&size<22)size=Math.max(size,Math.min(22,Math.round(size*1.22)))
- g.font=weight+' '+size+'px '+(font||'system-ui,sans-serif')
+ g.font=this.canvasFont(size,font,weight)
  for(const s of tr(String(str)).split('\n')){
   let line=''
   for(const word of s.split(' ')){
@@ -193,7 +192,7 @@ export function start(Base){
  Base.prototype.lines=lines
  // A paragraph keeps to the height its Chinese has, by smaller type.
  Base.prototype.para=function(str,x,y,width,size=15.4,c,gap=25,font,most=20,weight=400){
-  const g=this.g;g.save();g.font=weight+' '+size+'px '+(font||'system-ui,sans-serif')
+  const g=this.g;g.save();g.font=this.canvasFont(size,font,weight)
   const rows=String(str).split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(measure.call(g,s).width/width)),0);g.restore()
   const tall=Math.min(most,rows)*gap*1.12+2
   let k=1,list=lines.call(this,str,width,size,font,weight)

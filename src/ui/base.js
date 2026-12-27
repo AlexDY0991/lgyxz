@@ -215,7 +215,7 @@ export class Base {
   g.drawImage(img,(a-aw)*fx,(b-bh)*fy,aw,bh,x,y,w,h)
  }
  rect(x,y,w,h,c){this.g.fillStyle=c;this.g.fillRect(x,y,w,h)}
- canvasFont(size,font,weight){
+ canvasFont(size,font=ui,weight=400){
   if(this.app.mobile){
    if(size<22){
     size=Math.min(22,Math.round(size*1.22))
