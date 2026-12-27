@@ -151,7 +151,14 @@ try{
  await until(()=>last(C,'friends').friends.length===0,'gone from the friends list')
  assert.match((await post({op:'login',name:'青号',pass:'secret1'})).error,/不正确/)
  // The name is free, the old key opens nothing, everybody else is untouched.
- const next=new Guest(host.url,1,'阿青');assert.ok((await register('青号',next.key)).ok);await next.join();assert.equal(next.error,null);assert.equal(next.profile.xp,0)
+ const next=new Guest(host.url,1,'阿青');assert.ok((await register('青号',next.key)).ok);await next.connect()
+ assert.deepEqual(next.roster.list,[])
+ // Check the new save before entering the live world, where XP can already change.
+ next.roster=null;next.send({op:'create',hero:next.hero,name:next.name})
+ await until(()=>next.roster||next.lobby,'reused name');assert.equal(next.lobby,null)
+ const fresh=read('SELECT profile FROM hero WHERE owner=? AND name=?',digest(next.key),next.name)
+ assert.equal(fresh.length,1);assert.equal(JSON.parse(fresh[0].profile).xp,0)
+ await next.play(next.roster.list[0].slot);assert.equal(next.error,null);assert.equal(next.profile.name,next.name)
  const old=await new Guest(host.url,1,'',keys[0]).connect();assert.equal(old.roster.list.length,0)
  assert.ok(C.frame&&!C.error&&read("SELECT 1 FROM hero WHERE name='路过'").length===1)
  console.log('Wards: words, names, blocking, reports, decisions and closing an account PASS')
