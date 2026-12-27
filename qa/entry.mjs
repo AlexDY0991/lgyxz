@@ -71,11 +71,19 @@ try{
   await enter(page);await play(page)
   assert.equal(await page.evaluate(()=>qaGame.engine.zone.id),8)
   // 4. Out to the list and in again from another map.
+  if(me===1){
+   await page.evaluate(()=>qaGame.send({op:'gear',action:{op:'livery',value:13}}))
+   await page.waitForFunction(()=>qaGame.frame.me.livery===13)
+  }
   await harbour(page,1)
   await page.evaluate(()=>qaGame.toRoster());await page.waitForFunction(()=>qaGame.ui.screen==='roster')
   await page.waitForFunction(h=>qaGame.engine?.staged==='1.'+h,me,{timeout:30000})
   await enter(page,false);await play(page)
   assert.deepEqual(await page.evaluate(()=>[qaGame.engine.zone.id,qaGame.engine.actors.has(qaGame.frame.me.id)]),[1,true])
+  if(me===1)assert.deepEqual(await page.evaluate(()=>{
+   const e=qaGame.engine
+   return [e.actors.get(qaGame.frame.me.id)?.livery,!!e.understudy]
+  }),[13,false],'returning hero wears the saved look without a second body at spawn')
   await page.close()
  }
  assert.deepEqual(errors,[])
