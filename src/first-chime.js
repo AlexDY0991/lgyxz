@@ -1,15 +1,28 @@
 /** An interactive memory. Own the simulation, including both characters and
  * the clock. Never attach it to the player's world, vault or room. */
 import {Game,frameDt} from './game.js'
-import {dir,seedRng,playable} from './core.js'
+import {dir,seedRng,playable,lerp,clamp} from './core.js'
 import {createProfile} from './loot.js'
-import {expose,at} from './combat.js'
+import {expose,at,animate} from './combat.js'
 
 const gold='#ffd482',mint='#83efdc',red='#ff654a'
+// Short, self-contained calls from the existing cast, in seconds. Keep the
+// rest of the selection and ultimate lines out of the opening attack.
+const calls={
+ 1:['pick1',0,1.5],2:['pick2',.9,1.63],3:['pick3',0,.82],
+ 4:['pick4',0,.92],7:['pick7',.81,1.69],8:['pick8',.94,1.85],
+ 9:['ult9',0,1.19],10:['ult10',.77,1.91],11:['ult11',.91,2.08],
+ 12:['pick12',0,1.03],13:['ult13',.6,2.03]
+}
+function ease(t){
+ const x=clamp(t,0,1)
+ return x*x*(3-2*x)
+}
 export class FirstChime{
  constructor(hero,motion=true){
   this.motion=motion
   this.hero=playable.includes(hero)?hero:1
+  this.voice=calls[this.hero]||calls[1]
   this.width=346;this.focus={x:435,y:296,dy:0,dx:0};this.slow=1
   this.reset()
  }
@@ -28,6 +41,7 @@ export class FirstChime{
   const foe=this.foe=g.spawn('drake',{x:489,y:292},'lesson')
   foe.dummy=true;foe.attackAt=Infinity;foe.a=dir(foe,p)
   p.a=dir(p,foe);friend.a=dir(friend,foe)
+  this.focus.near=null
   this.phase='cast';this.bank=0;this.mark=null;this.damage=0;this.misses=0
   this.until=0;this.borrowed=false;this.borrowAt=null;this.chargeAt=null
   w.flush()
@@ -49,7 +63,10 @@ export class FirstChime{
  command(code){
   const {world:w,actor:p,friend:q,scene:g}=this
   if(code==='KeyQ'&&this.phase==='cast'){
-   if(this.motion){this.chargeAt=g.t;this.phase='charge'}
+   if(this.motion){
+    this.chargeAt=g.t;this.origin=at(p);this.phase='charge'
+    animate(p,'wind',g.t,.36)
+   }
    else this.strike()
   }else if(code==='Space'&&this.phase==='dodge'&&!p.dash&&p.roll===2){
    w.send(p,{op:'roll',...at(q)})
@@ -68,7 +85,7 @@ export class FirstChime{
   const {world:w,actor:p,friend:q,foe:e,scene:g}=this
   w.tick()
   const t=g.t
-  if(this.phase==='charge'&&t-this.chargeAt>=.9)this.strike()
+  if(this.phase==='charge'&&t-this.chargeAt>=.3)this.strike()
   if(this.phase==='done'&&!e.dash)e.gone=true
   if((this.phase==='hit'||this.phase==='retry')&&t>=this.until){
    this.phase='dodge';p.roll=2
@@ -104,18 +121,29 @@ export class FirstChime{
    }
   }
  }
+ // Frame the actual strike and its target. The approach to a fallen ally
+ // and the entire dodge window stay wide. No camera state survives a retry.
+ reframe(){
+  const f=this.focus
+  f.near=null
+  if(!this.motion)return
+  const pair=this.borrowAt!==null,start=pair?this.borrowAt:this.chargeAt
+  if(start===null||!['charge','strike','hit','rescue','done'].includes(this.phase))return
+  const t=this.time-start,p=pair?this.actor:this.origin,q=pair?this.friend:this.foe
+  const k=pair?ease(t/.52)*(1-ease((t-1.55)/.46)):ease(t/.36)*(1-ease((t-.64)/.56))
+  if(k>0)f.near={x:lerp(f.x,(p.x+q.x)/2,k),y:lerp(f.y,(p.y+q.y)/2,k),zoom:1+k*(pair?.82:1.55)}
+ }
  advance(dt){
   this.bank+=dt
   while(this.bank>=frameDt){this.bank-=frameDt;this.step()}
   const f=this.world.snapshot(this.actor)
   for(const e of f.events){
+   if(e.type==='cast'&&e.source===this.actor.id&&e.key===this.actor.book[0])e.opening=this.voice
    if(e.type!=='number'||e.source!==this.actor.id||e.who!==this.foe.id||!(+e.text>0))continue
    this.damage+=+e.text
    if(this.phase==='strike'){this.phase='hit';this.until=this.time+.95}
   }
-  const solo=this.phase==='charge',t=this.time-(solo?this.chargeAt:this.borrowAt)
-  if(this.motion&&(solo||this.borrowAt!==null&&t<2.85))
-   f.chime={t,solo,hero:this.hero,friend:this.friend.hero}
+  this.reframe()
   f.mail=[];f.points=[];f.interact=null;f.objective=null
   this.world.flush()
   return f

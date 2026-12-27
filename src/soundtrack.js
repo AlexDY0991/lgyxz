@@ -14,26 +14,32 @@ export class Soundtrack{
  buffer(key){
   if(!asset(key))return Promise.resolve(null)
   let entry=this.cache.get(key)
-  if(entry){this.cache.delete(key);this.cache.set(key,entry);return entry}
+  if(entry){this.cache.delete(key);this.cache.set(key,entry);return entry.load}
   const song=/^[psm]\d$/.test(key)
   const group=[...this.cache.keys()].filter(k=>/^[psm]\d$/.test(k)===song)
   if(group.length>=(song?2:5))this.cache.delete(group[0])
-  entry=fetch(asset(key),{priority:song?'low':'auto'}).then(r=>{
+  entry={}
+  entry.load=fetch(asset(key),{priority:song?'low':'auto'}).then(r=>{
    if(!r.ok)throw Error('audio '+r.status)
    return r.arrayBuffer()
-  }).then(bytes=>this.ctx.decodeAudioData(bytes)).catch(()=>{
+  }).then(bytes=>this.ctx.decodeAudioData(bytes)).then(buf=>entry.buf=buf).catch(()=>{
    if(this.cache.get(key)===entry)this.cache.delete(key)
    return null
   })
   this.cache.set(key,entry)
-  return entry
+  return entry.load
  }
- source(buffer,output,loop,level){
+ source(buffer,output,loop,level,clip){
   const ctx=this.ctx,src=ctx.createBufferSource(),gain=ctx.createGain()
   src.buffer=buffer;src.loop=loop;src.connect(gain);gain.connect(output)
   gain.gain.setValueAtTime(0,ctx.currentTime)
   gain.gain.linearRampToValueAtTime(level,ctx.currentTime+(loop?.68:.012))
-  src.start()
+  if(clip){
+   const [,from,to]=clip,duration=Math.min(to,buffer.duration)-from
+   gain.gain.setValueAtTime(level,ctx.currentTime+duration-.05)
+   gain.gain.linearRampToValueAtTime(0,ctx.currentTime+duration)
+   src.start(0,from,duration)
+  }else src.start()
   return {src,stop:(fade=.045)=>{
    const now=ctx.currentTime
    gain.gain.cancelScheduledValues(now)
@@ -52,17 +58,24 @@ export class Soundtrack{
    this.song=this.source(buf,this.music,true,.78)
   })
  }
- speak(key){
+ speak(key,clip){
   this.line=key;this.speech?.stop();this.speech=null;this.ramp(.74)
   if(!key)return
-  this.buffer(key).then(buf=>{
-   if(!buf||this.line!==key||this.speech)return
+  const request=this.request={},at=this.ctx.currentTime
+  const play=buf=>{
+   if(request!==this.request||this.line!==key||this.speech)return
+   // Avoid a late shout over the next instruction on slow networks.
+   if(!buf||clip&&(this.ctx.currentTime-at>.35||buf.duration<=clip[1]+.06)){this.line='';return}
    this.ramp(.29)
-   const voice=this.speech=this.source(buf,this.master,false,1.67)
+   const voice=this.speech=this.source(buf,this.master,false,1.67,clip)
    voice.src.onended=()=>{
     if(this.speech===voice){this.speech=null;this.line='';this.ramp(.74)}
    }
-  })
+  }
+  // Start a preloaded call before drawing a potentially expensive frame.
+  const ready=clip&&this.cache.get(clip[0])?.buf
+  if(ready)play(ready)
+  else this.buffer(clip?.[0]||key).then(play)
  }
  update(ui,frame,zone){
   const now=this.ctx.currentTime
@@ -77,6 +90,7 @@ export class Soundtrack{
   const region=playing?zone?.region?.toLowerCase():menu?'p0':''
   const still=ui.app?.settings?.music===false
   this.setTrack(!still&&region&&asset(region)?region:'')
+  if(this.line==='opening'&&!ui.app?.demo?.draw)this.speak('')
   if(!playing&&this.line.startsWith('ult'))this.speak('')
   if(playing&&frame.me.kind!==this.hero){
    this.hero=frame.me.kind
@@ -86,6 +100,7 @@ export class Soundtrack{
  }
  cast(e){
   if(!e.hero||!e.key)return
+  if(e.opening)return this.speak('opening',e.opening)
   const t=this.ctx.currentTime
   if(/^H\d\dR$/.test(e.key)){
    if(t<(this.nextUlt||0))return

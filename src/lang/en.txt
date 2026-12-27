@@ -5573,5 +5573,3 @@ AI / 镜像	AI / Mirrors
 命中伤害	Damage
 再练一次	Try again
 回到六秒前	Six seconds earlier
-借你三秒。	Take three seconds of mine.
-抓紧我。	Hold on to me.

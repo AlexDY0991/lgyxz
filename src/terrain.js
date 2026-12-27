@@ -5,7 +5,6 @@
  */
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
-import {ChimeShot} from './chime-shot.js'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
@@ -228,9 +227,7 @@ export class Theatre{
   this.detail.resize(W,H,ratio)
   const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
- endShot(){this.shot?.dispose();this.shot=null}
  async setZone(z,focus,report,quiet){
-  this.endShot()
   // Set ready behind the character list (rehearse): wait for the rest of it,
   // then only step to where the hero stands.
   const early=this.early
@@ -420,11 +417,11 @@ export class Theatre{
    for(const t of spare.slice(0,this.tiles.size-KEEP)){t.tex?.dispose();this.tiles.delete(t.key)}
   }
  }
- pan(x,y,dt,dx=0,dy=0,snap=false){
+ pan(x,y,dt,dx=0,dy=0,snap=false,zoom=1){
   const ratio=this.H/this.W,credit=clamp(this.W/this.H,1.1,2.5)
   this.width=lerp(this.width,this.targetWidth,snap?1:1-Math.exp(-dt*9))
   const [w,h]=sizeOf(this.zone)
-  const vw=Math.min(MW,w,h/ratio,Math.min(580/ratio,Math.max(this.width*.68,this.width*Math.min(1.22,credit/1.73))))
+  const vw=Math.min(MW,w,h/ratio,Math.min(580/ratio,Math.max(this.width*.68,this.width*Math.min(1.22,credit/1.73))))/zoom
   const vh=vw*ratio
   this.cx=lerp(this.cx,x+dx,snap?1:1-Math.exp(-dt*8.1));this.cy=lerp(this.cy,y-9+dy,snap?1:1-Math.exp(-dt*8.1))
   this.tremor*=Math.exp(-dt*14)
@@ -481,7 +478,12 @@ export class Theatre{
  draw(frame,focus,dt=1/60,snap=false){
   if(!this.zone)return
   this.me=frame.me?.id
-  this.clock+=dt;this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap)
+  this.clock+=dt
+  // The exercise supplies an already eased focus. Keep the map, skeletons,
+  // projected effects and hit coordinates on the same orthographic camera.
+  const near=!this.detail.reduced&&focus.near
+  if(near)this.pan(near.x,near.y,dt,0,0,true,near.zoom)
+  else this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap)
   let best=null,p=1e8
   for(let q of this.fires||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}
   this.torch.intensity=best?10.5+1.4*Math.cos(this.clock*13):0
@@ -533,11 +535,6 @@ export class Theatre{
   this.detail.prepare(this,frame,dt)
   this.signs.needsUpdate=true
   this.fixtures.paint(frame,this.clock)
-  if(frame.chime&&!this.detail.reduced){
-   this.shot??=new ChimeShot(this.scene.environment)
-   this.shot.draw(this,frame.chime)
-   return
-  }
   this.gpu.render(this.scene,this.cam)
   this.detail.paint(this,frame,focus,dt)
  }

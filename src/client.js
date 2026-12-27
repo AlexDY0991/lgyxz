@@ -89,6 +89,7 @@ export class Client extends Wire {
    if(this.revision!==revision)return
    const d=this.demo=new FirstChime(row?.hero||this.vault.get('firstChime'),this.settings.motion)
    d.draw=drawChime;d.row=row
+   if(this.settings.sound)this.bells.tracks?.buffer(d.voice[0])
    this.playTime=0
    this.receive(d.advance(0))
   }catch(e){
@@ -102,7 +103,7 @@ export class Client extends Wire {
   const d=this.demo
   if(!d?.draw)return
   if(d.row&&!this.scout)this.vault.put('firstChime',d.hero)
-  this.engine?.endShot();this.demo=null;this.leaveWorld()
+  this.demo=null;this.leaveWorld()
   if(d.row)this.enterRow(d.row)
   else this.ui.present('home')
  }
@@ -154,7 +155,7 @@ export class Client extends Wire {
  }
  home(){
   this.persist(true)
-  if(this.demo){this.engine?.endShot();this.demo=null;this.demoHash()}
+  if(this.demo){this.demo=null;this.demoHash()}
   this.closeConnection()
   this.leaveWorld()
   this.ui.present('home');this.playTime=0
@@ -324,7 +325,7 @@ export class Client extends Wire {
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings
   detail.mobile=this.mobile
-  detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.hideNames=!opts.names;detail.focusRing=opts.ring
+  detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.hideNames=!opts.names||!!(opts.motion&&this.demo?.focus?.near);detail.focusRing=opts.ring
   e.shake=opts.motion;e.strained=strained(e.strained,this.fps)
   if(u.inGame)this.locate()
   detail.hover=u.inGame&&this.hover?.id;detail.hotPoint=u.inGame&&this.hotPoint?.id

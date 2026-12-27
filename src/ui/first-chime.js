@@ -4,25 +4,7 @@ import {tr} from '../tongue.js'
 
 export function drawChime(v,d){
  const {W,H,g}=v,phone=v.app.mobile,edge=(v.safeL||0)+42,right=W-(v.safeR||0)-42
- const shot=v.frame.chime,skill=skills[d.actor.book[0]]
- if(shot&&v.app.settings.motion){
-  const {t,solo}=shot
-  const shade=vert(g,H-200,200,'#03091500','#050b15cc','#02050b')
-  v.rect(0,H-200,W,200,shade)
-  v.rect(0,0,W,H*.058,'#03070b');v.rect(0,H*.942,W,H*.058,'#03070b')
-  const msg=solo?skill.name:t<1.8?'借你三秒。':'抓紧我。'
-  if(solo){
-   const x=W*.287,y=H*.46
-   v.center(d.actor.name,x,y-64,phone?29:25,gold,5,serif,600,W*.29)
-   v.center(msg,x,y+14,phone?64:57,ivory,6,serif,600,W*.33)
-   score(g,x-143,y+75,286,gold)
-  }else{
-   v.center(msg,W/2,H*.873,phone?38:33,ivory,3,serif,600,W*.65)
-   score(g,W/2-185,H*.925,370,gold)
-  }
-  v.button('chimeSkip','跳过',right-(phone?157:115),26,phone?157:115,phone?68:48,()=>v.app.finishChime())
-  return
- }
+ const skill=skills[d.actor.book[0]]
  const phase=d.phase
  const step=['cast','charge','strike','hit'].includes(phase)?0:['dodge','retry','safe'].includes(phase)?1:2
  const done=phase==='done',roll=phase==='dodge'&&d.actor.roll<2
