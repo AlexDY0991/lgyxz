@@ -9,6 +9,7 @@ import {cap,stats,touch} from '../src/loot.js'
 import {setHero} from '../src/combat.js'
 import {playable,raidRole,raidAllies,raidSeats} from '../src/core.js'
 import {Records,digest} from '../src/records.js'
+import {routes} from '../src/world.js'
 import {Game} from '../src/game.js'
 import {geared} from './runs.mjs'
 
@@ -37,6 +38,22 @@ assert.equal(raidSeats('M1',[2,3,8]),0)
  assert.deepEqual(p.scene.players.map(q=>q.hero),[8,1,4])
 }
 console.log('PASS every solo and ordered duo, including bard and repeated roles')
+
+// A repeated role can take a fourth participant only by opting into the higher difficulty.
+for(const id of ['M1','M2']){
+ const hp=[]
+ for(const ai of [0,1,2]){
+  const w=new Game({online:true}),[p,q]=[2,8].map(h=>w.join(geared(h,20,2)))
+  w.partyOp(p,{act:'invite',id:q.id});w.partyOp(q,{act:'accept',party:p.party})
+  w.travel(p,routes[id][0],false,2,0,ai);w.partyOp(q,{act:'ready'})
+  const s=p.scene,g=w.scene(routes[id].at(-1),s.run)
+  for(const u of [...s.players]){s.leave(u);g.enter(u)}
+  for(const e of g.mobs)g.kill(e,p)
+  g.summon(p);hp.push(g.boss.mhp)
+ }
+ assert.equal(hp[0],hp[1]);assert.equal(hp[2],Math.round(hp[0]*1.3))
+ console.log('PASS',id,'two damage dealers, zero/one/two allies, boss HP',hp)
+}
 
 const tmp=fs.mkdtempSync(path.join(tmpdir(),'chime-mirrors-')),file=path.join(tmp,'room.sqlite')
 const start=()=>startHost({port:0,file,host:'127.0.0.1'})
@@ -85,6 +102,7 @@ try{
  grant(b,a);grant(c,a)
  await until(()=>loan(a,b)&&loan(a,c)&&friend(b,a).sharing===11,'directional grant')
  const tank=loan(a,b),heal=loan(a,c)
+ assert.equal(host.world.resolveMirrors([actor(a),actor(b)],[tank]),null)
  assert(!loan(b,a))
  assert.deepEqual(Object.keys(friend(a,b).mirror).sort(),['hero','id','lv'])
  assert.equal(friend(a,b).mirror.hero,11)
