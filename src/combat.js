@@ -240,7 +240,7 @@ export class Combat {
   if(!live(e)||e.stagger>this.t||e.dummy)return
   e.tough=0;e.breakCount=(e.breakCount||0)+1;e.stagger=this.t+time
   this.cancel(e);e.dash=null;e.lift=0;e.speed=0;e.pose=''
-  this.fx('break',e,{c:sky,r:46,flash:.53,shake:1.5});this.fx('number',e,{text:'破韧',c:sky,style:'word'})
+  this.fx('break',e,{who:e.id,fracture:true,c:sky,r:46,flash:.53,shake:1.5});this.fx('number',e,{who:e.id,text:'破韧',c:sky,style:'word'})
   if(p?.stat){
    this.relic(p)
    if(has(p,'SD03')){e.loose=this.t+6;this.fx('ward',e,{c:'#e8b566',r:e.radius+16})}
@@ -345,7 +345,7 @@ export class Combat {
    const k=(heavy?6.5:ctx?3.8:2.2)*(v.elite?.3:1)
    this.grid.move(v,Math.sin(a)*k,Math.cos(a)*k*S)
   }
-  this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:ctx?.ult||kind==='crit'?'crit':'',source:p.id})
+  this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:kind==='crit'?'crit':ctx?.ult?'ult':'',source:p.id})
   if(v.dummy)v.hp=v.mhp
   if(first)ctx.seen.add(v.id)
   if(broken&&direct&&has(p,'GR02')){

@@ -505,6 +505,8 @@ export class Theatre{
   this.torch.intensity=best?10.5+1.4*Math.cos(this.clock*13):0
   if(best)this.torch.position.set(best[0]/U,1.05,best[1]/(S*U))
   this.u.t.value=this.clock;this.u.pulse.value*=Math.exp(-dt*6.0);this.spark.intensity=this.u.pulse.value*9
+  // Effects for actors that left sight also have a finite lifetime.
+  for(const [id,kick] of this.kicks)if(this.clock-kick.t>.31)this.kicks.delete(id)
   const living=new Set()
   for(const e of frame.units){
    let a=this.actors.get(e.id)
@@ -519,21 +521,26 @@ export class Theatre{
    a.group.visible=true
    a.group.position.set(e.x/U,.005,e.y/(U*S))
    a.group.scale.setScalar(e.scale||1)
-   const kick=this.kicks.get(e.id);let still=false,hot=0
+   const kick=this.kicks.get(e.id);let still=false,hot=0,flinch=0
+   const creature=e.foe&&!e.player&&!e.dummy
+   const braced=creature&&(e.cast||e.pose==='wind'||e.pose==='slam'||e.stagger)
    if(kick){
     const age=this.clock-kick.t,span=kick.w>1?.3:.2
     if(age>span||e.dead)this.kicks.delete(e.id)
     else{
      // Recoil away from the blow: big for ordinary foes, slight for elites,
      // none for bosses (they only flash).
-     const m=kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*recoil(age,span)*(kick.w>1?.42:.34)
+     const motion=!this.detail.reduced&&!braced
+     const push=creature?(kick.w>1?.23:.16):(kick.w>1?.42:.34)
+     const m=motion?kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*recoil(age,span)*push:0
+     if(creature&&motion)flinch=Math.sin(age/span*Math.PI)*recoil(age,span)*kick.m*(e.boss?.24:e.elite?.65:1.55)
      a.group.position.x+=Math.sin(kick.a)*m;a.group.position.z+=Math.cos(kick.a)*m
      // Squashed by the blow, then springing back up.
-     if(kick.w&&!e.boss){
+     if(motion&&kick.w&&!e.boss){
       const q=Math.sin(Math.min(1,age/span)*Math.PI*1.5)*recoil(age,span)*(kick.w>1?.17:.08)*(e.elite?.5:1)
       a.group.scale.set((e.scale||1)*(1+q*.6),(e.scale||1)*(1-q),(e.scale||1)*(1+q*.6))
      }
-     still=this.clock<kick.stop;hot=GLOW[kick.w]*(1-Math.min(1,age/.11))
+     still=motion&&this.clock<kick.stop;hot=GLOW[kick.w]*(1-Math.min(1,age/.11))
     }
    }
    a.space.position.y=e.lift||0
@@ -541,7 +548,16 @@ export class Theatre{
    // still moves with the live world; only its own animation waits.
    if(!still||!a.last)a.last=[e.a||0,e.speed||0,this.clock+e.id*.07,e.pose||'',e.phase||0]
    const [face,speed,clock,pose,phase]=a.last
-   a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e)
+   a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e,flinch)
+   if(creature&&e.dead&&!this.detail.reduced){
+    a.fellAt??=this.clock
+    const age=this.clock-a.fellAt
+    // Leave the fall visible before sinking the remains, clear of the loot.
+    const f=clamp((age-(e.boss?.88:e.elite?.54:.34))/.54,0,1)
+    a.space.position.y-=f*f*.43
+    a.group.scale.multiplyScalar(1-f*f*.86)
+    if(f===1)a.group.visible=false
+   }else a.fellAt=null
    a.contact.visible=!e.dead
    // The shadow stays on the floor and contracts during a leap.
    const footprint=a.extent/(1+Math.max(0,e.lift||0)*.45)

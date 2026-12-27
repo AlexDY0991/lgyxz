@@ -1364,8 +1364,8 @@ export function makeActor(kind,livery=0){
  const clips=isHuman?motion(all,look,h0):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0
- let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit)=>{
+ let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1377,7 +1377,7 @@ export function makeActor(kind,livery=0){
   const breathing=Math.sin(sec*(rates[look]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
   const punch=phase>0?Math.sin(PI*phase):0
   const striking=!isHuman&&(action==='wind'||action==='slam')
-  const beat=striking?monsterMotion(action,phase):null
+  const beat=striking?monsterMotion(action,phase,unit):null
   const windup=beat?beat[0]:action==='wind'?Math.sin(half*phase):0
   // Basic swings: a short pull-back, a fast strike and a slower settle read
   // as a hit; the symmetric bell used by skills reads as a wave.
@@ -1464,6 +1464,24 @@ export function makeActor(kind,livery=0){
      all['thigh'+k].rotation.x-=bend
      all['calf'+k].rotation.x+=1.55*bend
      all['paw'+k].rotation.x-=.55*bend
+    }
+   }
+  }
+  if(!isHuman&&unit?.foe){
+   const weight=unit.boss ? 1 : (unit.elite||unit.chief) ? .55 : 0
+   const plant=weight*windup
+   broken=damp(broken,unit.stagger&&!dying?1:0,1-Math.exp(-dt*12))
+   // Recoil is local to the spine. Never carry the target off its floor mark.
+   hips.position.y-=plant*.07+broken*(quad?.07:.14)
+   ch.rotation.x+=.14*weight*swing+.3*broken-.19*flinch
+   ch.rotation.z+=.15*broken+flinch*.22
+   if(hd)hd.rotation.x+=.25*broken-.12*flinch
+   if(!quad&&!swim&&type!=='crab'){
+    for(const side of ['L','R']){
+     const thigh=all['thigh'+side],calf=all['calf'+side]
+     const load=plant*.18+broken*.29
+     thigh.rotation.x-=load;calf.rotation.x+=1.8*load
+     all['arm'+side].rotation.x-=plant*.31
     }
    }
   }

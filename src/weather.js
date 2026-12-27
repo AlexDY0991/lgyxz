@@ -3,7 +3,8 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
-import {span,own} from './tongue.js'
+import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
+import {span,own,either} from './tongue.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
@@ -20,13 +21,13 @@ const BASKET={fire1:50,fire2:36,fire3:32}
 export class Details {
  constructor(canvas){
   this.canvas=canvas;this.g=canvas.getContext('2d')
-  this.spells=new SpellLayer()
+  this.spells=new SpellLayer();this.marks=[]
   this.floor=makeCanvas(1024,640);this.f=this.floor.getContext('2d')
   this.time=0;this.dpr=1;this.particles=[];this.fx=[];this.stride=new Map()
   this.hidden=false;this.reduced=false;this.W=1280;this.H=720
  }
  reset(z){
-  this.spells.clear();this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
+  this.marks.length=0;this.spells.clear();this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
   const r=seedRng(z.id+395)
   this.air=Array.from({length:228},()=>({x:r(),y:r(),z:.18+r()*.82,t:r()*tau,s:r()}))
  }
@@ -39,7 +40,7 @@ export class Details {
   this.f.setTransform(this.floor.width/w,0,0,this.floor.height/h,0,0)
  }
  burst(where,n,c,speed=55,size=1,height=6,wide=1){
-  n=Math.min(this.reduced?n>>1:n,410-this.particles.length)
+  n=Math.min(lean(this)?n>>1:n,particleLimit(this)-this.particles.length)
   for(let i=0;i<n;i++){
    const a=rnd()*tau,d=(.18+rnd()*.82)*speed
    this.particles.push({x:where.x,y:where.y,z:height,dx:sin(a)*d*wide,dy:cos(a)*d*S*wide,dz:d*(.13+rnd()),t:0,life:.23+rnd()*.48+.002*speed,radius:(.23+.54*rnd())*size,c:i%4===0?'#ffedbe':c,seed:rnd()})
@@ -47,7 +48,7 @@ export class Details {
  }
  /** Pieces thrown the way a blow went, instead of evenly all round. */
  spray(o,n,c,speed){
-  n=Math.min(this.reduced||this.view?.strained?n>>1:n,410-this.particles.length)
+  n=Math.min(lean(this)?n>>1:n,particleLimit(this)-this.particles.length)
   for(let i=0;i<n;i++){
    const a=o.a+(rnd()+rnd()-1)*.8,d=(.35+rnd()*.65)*speed
    this.particles.push({x:o.x,y:o.y,z:9+rnd()*8,dx:sin(a)*d,dy:cos(a)*d*S,dz:d*(.1+rnd()*.5),t:0,life:.35+rnd()*.4,radius:.45+.7*rnd(),c:i%3===0?'#ffedbe':c,seed:rnd()})
@@ -55,6 +56,7 @@ export class Details {
  }
  event(o){
   if(!o.type||!Number.isFinite(o.x)||!Number.isFinite(o.y))return
+  imprint(this,o)
   if(this.spells.add(o))return
   const duration=o.duration||life[o.type]||.42,c=o.c||GOLD
   if(o.type==='number'&&this.hideText)return
@@ -63,8 +65,9 @@ export class Details {
   if(o.type==='number'&&o.source!=null&&/^\d+$/.test(o.text)){
    const a=this.fx.find(q=>q.type==='number'&&q.who===o.who&&q.source===o.source&&q.t<.22&&/^\d+$/.test(q.text))
    if(a){
-    a.text=String(+a.text+ +o.text);a.t=Math.min(a.t,.04);a.bump=1
-    if(o.style==='crit'){a.style='crit';a.c=o.c}
+    a.text=String(+a.text+ +o.text);a.t=Math.min(a.t,.04);a.count=(a.count||1)+1
+    a.x=o.x;a.y=o.y
+    if(o.style==='crit'||o.style==='ult'&&a.style!=='crit'){a.style=o.style;a.c=o.c}
     return
    }
   }
@@ -91,6 +94,8 @@ export class Details {
   this.me=frame.me||frame.units[0];this.frame=frame
   this.screen=(p,h=0)=>view.screen(p.x,p.y-h)
   this.view=view
+  const limit=particleLimit(this)
+  if(this.particles.length>limit)this.particles.length=limit
   const g=this.f,w=this.W,h=this.H,sc=this.scale,t=this.time
   g.clearRect(0,0,w,h)
   // A painted lantern that has gone out: shade over the lamp and its pool of light.
@@ -118,6 +123,7 @@ export class Details {
    g.restore()
   }
   for(const x of frame.fields||[])this.field(x,g,frame.t)
+  groundMarks(this,g,dt)
   this.spells.draw(this,g,true)
   // Between two frames from the server the clock hands keep turning.
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
@@ -577,6 +583,7 @@ export class Details {
   }
   case 'meteor':case 'burst':case 'break':case 'death':case 'nova':case 'fall':case 'wings':case 'smoke':{
    g.translate(x,y)
+   if(e.fracture||e.type==='death'){finishMark(g,e,s,k,lean(this),this.reduced);break}
    if(e.type==='smoke'){g.globalAlpha=.36*fade;g.drawImage(cloudLayer(1),-r,-r*1.5,r*2,r);break}
    if(e.type==='meteor'||e.type==='nova'||e.type==='break'){
     const wide=e.type==='meteor'?27:17
@@ -602,12 +609,38 @@ export class Details {
   const [x,y]=this.screen(e)
   if(x<-45||x>this.W+45||y<-65||y>this.H+145)return
   const word=e.style==='word'||e.style==='xp',critical=e.style==='crit'
-  const size=clamp(this.W/113,12,16)*(critical?1.7:word?1.05:.99)*(1+(critical?.5:.28)*sin(px(f/.43)*PI))*(e.bump?1.08:1)
-  g.save();g.globalAlpha=px((1-f)*2.27)
-  g.font='600 '+size+'px '+(word?uiFace:'"Avenir Next",Georgia,serif');g.textAlign='center'
-  g.shadowColor='#0c0703';g.shadowBlur=4;g.shadowOffsetY=1
-  const tx=x+((e.dx||0)+sin(e.seed*tau)*2.5*k)*s,ty=y-s*(word?33:22+(e.shift||0)*6)-k*34-f*16
-  g.lineWidth=2;g.strokeStyle='rgba(25,15,10,.75)';g.strokeText(e.text,tx,ty);g.fillStyle=e.c;g.fillText(e.text,tx,ty);g.restore()
+  const mine=e.source!=null&&e.source===this.me?.id
+  const numeric=e.source!=null&&/^\d+$/.test(e.text)
+  const quiet=numeric&&!mine&&(lean(this)||this.frame?.threats?.length)
+  const flash=this.reduced||quiet?0:sin(px(f/.32)*PI)
+  const boost=critical?1.56:e.style==='ult'?1.24:word?1.06:1
+  const size=clamp(this.W/108,12,16)*boost*(1+flash*(critical?.29:.15))*(quiet?.9:1)
+  const tx=x+((e.dx||0)+(this.reduced?0:sin(e.seed*tau)*2.5*k))*s
+  const ty=y-s*(word?33:22+(e.shift||0)*6)-k*34-f*16
+  g.save();g.globalAlpha=px((1-f)*2.27)*(quiet?.57:1)
+  g.font=(word?'500 ':'600 ')+size+'px '+(word?uiFace:'"Avenir Next",Georgia,serif')
+  g.textAlign='center';g.lineJoin='round'
+  g.strokeStyle='#241516';g.lineWidth=critical?3.4:2.4
+  let ink=e.c
+  if(critical&&!quiet){
+   ink=g.createLinearGradient(0,ty-size*.78,0,ty)
+   ink.addColorStop(0,'#fff9d9');ink.addColorStop(.58,'#ffd16b');ink.addColorStop(1,'#ff922c')
+  }
+  const count=mine&&e.count>1
+  const w=critical||count?g.measureText(e.text).width/2:0
+  if(critical&&!quiet){
+   const cx=tx-w-size*.42,cy=ty-size*.35
+   star(g,cx,cy,size*.48,'#492415',.29)
+   star(g,cx,cy,size*.37,'#ffc551',.29)
+  }
+  g.strokeText(e.text,tx,ty);g.fillStyle=ink;g.fillText(e.text,tx,ty)
+  if(count){
+   g.font='500 '+Math.max(11,size*.61)+'px '+uiFace;g.textAlign='left'
+   g.lineWidth=2.7;g.fillStyle='#fff0ce'
+   const badge=e.count+either('击',' hits')
+   g.strokeText(badge,tx+w+3,ty);g.fillText(badge,tx+w+3,ty)
+  }
+  g.restore()
  }
 
  atmosphere(g,view){

@@ -8,7 +8,7 @@ const N=3
 const turns=[Math.PI/6,Math.PI/4,Math.PI/3,Math.PI*7/18]
 const costs=[1,1,1/S,1/S,...Array(4).fill(Math.hypot(1,1/S))]
 
-function polygon(x,y,pts){
+export function polygon(x,y,pts){
  let inside=false
  for(let i=0,j=pts.length-2;i<pts.length;j=i,i+=2){
   const x1=pts[i],y1=pts[i+1],x2=pts[j],y2=pts[j+1]

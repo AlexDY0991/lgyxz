@@ -55,12 +55,19 @@ export const recoil=(age,span)=>(1-clamp(age/span,0,1))**2
 // The last part of a wind-up drives the weapon into the release pose.
 // The first frame of slam is the damage beat, followed by a short overshoot.
 const smooth=x=>x*x*(3-2*x)
-export function monsterMotion(action,phase){
+export function monsterMotion(action,phase,unit){
+ // Larger bodies brace earlier, transfer their weight over a longer part
+ // of the wind-up and take longer to straighten. Release stays at phase 1.
+ const rank=unit?.boss?2:unit?.elite||unit?.chief?1:0
  if(action==='wind'){
-  const drive=smooth(clamp((phase-.87)/.13,0,1))
-  return [smooth(Math.min(phase/.7,1))*(1-drive),drive]
+  const travel=.13+rank*.05
+  const drive=smooth(clamp(1-(1-phase)/travel,0,1))
+  return [smooth(Math.min(phase/(.7-.09*rank),1))*(1-drive),drive]
  }
- if(action==='slam')return [0,(1+.13*Math.sin(Math.PI*Math.min(1,phase/.28)))*(1-smooth(phase))]
+ if(action==='slam'){
+  const settle=phase**(1+.26*rank)
+  return [0,(1+(.13-.035*rank)*Math.sin(Math.PI*Math.min(1,phase/.28)))*(1-smooth(settle))]
+ }
  return [0,0]
 }
 

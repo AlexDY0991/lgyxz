@@ -152,6 +152,7 @@
 抵抗	Resisted
 眩晕	Stunned
 破韧	Broken
+击	hits
 打断	Interrupted
 借时	Borrowed Time
 漂亮收场	Nice finish
