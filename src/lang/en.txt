@@ -5649,9 +5649,34 @@ AI / 镜像	AI / Mirrors
 每层选一次祝福，离开后恢复原配置。	Choose a blessing per floor. Your build returns on exit.
 裂隙已封闭	Rift sealed
 本局招式	Run skills
+拓印成功，已收录到外观册	Imprint added to your collection.
+已跟随装备	Following equipped gear.
+已固定外观	Look pinned.
+请选择背包里的武器或衣服	Choose a weapon or chest piece in your bag.
+同款已收录，无需消耗装备	Already collected
 推荐全身传说 +10	Recommended: full +10 legendary gear
 躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。	Dodge purple circles. Return to the center for rings. Share two hits per player. One more ends the run.
 回到圈心	Move inside
 躲开紫圈	Dodge purple
 时裂	Fractures
+确认拓印	Confirm imprint
+拓印将永久消耗这件装备，只保留外观。属性不会转移，无法撤销。	This destroys the item forever. Only its look is saved. Stats are lost. This cannot be undone.
+消耗并拓印	Destroy & imprint
+外观册	Wardrobe
+穿戴	Wear
+拓印	Imprint
+已固定	Pinned
+跟随装备	Worn gear
+拓印预览	Imprint preview
+已拓印	Collected
+可拓印	Eligible
+使用中	Active
+还没有收录这个部位的外观	No looks collected for this slot yet
+从背包拓印	Imprint from bag
+背包里没有该部位的装备	No items for this slot in your bag.
+拓印会消耗选中的装备，同款只需收录一次。	Imprinting destroys the item. Collect each look once.
+拓印此件	Imprint item
+固定后更换装备仍保留外观，不影响属性。	Pin a look to keep it when changing gear. Stats stay the same.
+恢复跟随	Use worn gear
+固定外观	Pin look
 时裂达到上限	Fracture limit reached

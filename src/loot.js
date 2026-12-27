@@ -1,3 +1,4 @@
+import {lookSlots,pattern,collected} from './livery.js'
 /**
  * Account progression and settlement. No browser objects, no networking.
  * This module is also run by the room host. Transactions operate on the
@@ -259,6 +260,11 @@ export function protectedBy(p,t){
  if(p.equip.includes(t.uid))return '请先卸下'
  if(p.sets.some(book=>book.some(a=>a?.equip.includes(t.uid))))return '预设正在使用'
  return ''
+}
+export function imprintError(p,t){
+ const i=lookSlots.indexOf(t?.slot)
+ if(i<0||t.page!==0)return '请选择背包里的武器或衣服'
+ return protectedBy(p,t)||wearError(p.hero,level(p),t)||(collected(p,i,pattern(t))?'同款已收录，无需消耗装备':'')
 }
 export function spend(p,g,d){
  if(p.gold<g||p.dust<d)return false

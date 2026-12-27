@@ -6,6 +6,7 @@ import { levelled,levelBook } from './arena.js'
 import { nav } from './world.js'
 import { follow } from './nav.js'
 import { bondsFor,applyBonds } from './bonds.js'
+import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
 
@@ -57,6 +58,7 @@ export function setHero(p,refill=false){
  if(!p.even)applyBoons(p.stat,p.boons)
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
+ p.look=p.bot?0:appearance(p.data)
  p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data))]
 }
 export function player(id,profile,bot=false){

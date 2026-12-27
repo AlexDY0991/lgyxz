@@ -5,6 +5,8 @@
 import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {launch,execGame,enterOnline} from './browser.mjs'
+import {addItem,touch} from '../src/loot.js'
+import {pattern} from '../src/livery.js'
 import {Guest} from './rooms.mjs'
 
 const me=+process.argv[2]||1
@@ -72,8 +74,13 @@ try{
   assert.equal(await page.evaluate(()=>qaGame.engine.zone.id),8)
   // 4. Out to the list and in again from another map.
   if(me===1){
-   await page.evaluate(()=>qaGame.send({op:'gear',action:{op:'livery',value:37}}))
-   await page.waitForFunction(()=>qaGame.frame.me.livery===37)
+   const d=host.world.people.get(await page.evaluate(()=>qaGame.frame.me.id)).data
+   const spare=addItem(d,1,0,-1,()=>.74,1)
+   touch(d);assert.equal(pattern(spare),1)
+   await page.evaluate(uid=>qaGame.send({op:'gear',action:{op:'imprint',uid,pattern:1,slot:0,consume:true}}),spare.uid)
+   await page.waitForFunction(()=>qaGame.ui.profile.prints?.[0].includes(1))
+   await page.evaluate(()=>qaGame.send({op:'gear',action:{op:'pin',slot:0,pattern:1}}))
+   await page.waitForFunction(()=>qaGame.frame.me.livery===1)
   }
   await harbour(page,1)
   await page.evaluate(()=>qaGame.toRoster());await page.waitForFunction(()=>qaGame.ui.screen==='roster')
@@ -83,7 +90,7 @@ try{
   if(me===1)assert.deepEqual(await page.evaluate(()=>{
    const e=qaGame.engine
    return [e.actors.get(qaGame.frame.me.id)?.livery,!!e.understudy]
-  }),[37,false],'returning hero wears the saved look without a second body at spawn')
+  }),[1,false],'returning hero wears the saved look without a second body at spawn')
   await page.close()
  }
  assert.deepEqual(errors,[])

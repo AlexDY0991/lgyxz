@@ -84,6 +84,13 @@ function freezeParts(root,keep=null){
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   const m=g.attributes.position.count,c=col(o.userData.c),colors=new Float32Array(m*3),typ=new Float32Array(m),ind=new Uint16Array(m*4),weights=new Float32Array(m*4),bi=bones.indexOf(o.parent)
   for(let i=0;i<m;i++){colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;typ[i]=fabrics[o.userData.k];ind[i*4]=bi;weights[i*4]=1}
+  if(root.userData.hero){
+   // A guard's shield is the weapon. Preserve its relief, rose and gold rim.
+   const parent=o.parent.name,guard=[1,11].includes(root.userData.hero)&&parent==='heldR'
+   const dyedFace=[0x2a2827,0x25252a,0x574638,0xf3ebe2,0xf6efe6].includes(o.userData.c)
+   const part=held(o)?(guard&&!dyedFace?0:1):['chest','hips'].includes(parent)&&o.userData.k!=='skin'?2:0
+   g.setAttribute('kitPart',new T.BufferAttribute(new Uint8Array(m).fill(part),1))
+  }
   g.setAttribute('substance',new T.BufferAttribute(typ,1));g.setAttribute('color',new T.BufferAttribute(colors,3))
   g.setAttribute('skinIndex',new T.BufferAttribute(ind,4));g.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
   pieces.push(g)
@@ -539,10 +546,29 @@ function fitSkeleton(base,body){
  if(b('halberdHead')){b('heldL').scale.setScalar(.84);b('halberdHead').scale.setScalar(1.16)}
  return freezeParts(base,held)
 }
-const mail=[0,0x23788c,0xe99838]
-function makeHuman(h,painted=null,weapon=0,outfit=0){
- const [cloth,metal,trim,fire]=palettes[h],armor=outfit?mail[outfit]:metal,female=h===4||h===5||(h>=8&&h!==12),bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
+// One mask per vertex on the existing skinned mesh. Weapons and coats can
+// vary per player without cloning geometry for every pair of patterns.
+const enamels=[0,0x569d82,0xc3764d,0x527da9,0x78bbcf,0x9c5064,0x895fa9,0x547047,0xd8b58b,0x7c8aba,0x20788b,0xe29b3b]
+const suits=[0x44c4c1,0x9264ce,0xc0372b,0xb88f69,0xb8ddfb,0x65c289,0x953049,0x41519c,0x738caa,0xff6324,0xca8735,0xebbf78]
+function enamel(id){
+ if(id>=32)return col(suits[id-32])
+ return id<enamels.length?col(enamels[id]):new T.Color().setHSL((id*.382)%1,.61,.37)
+}
+function trimKit(shader,weapon,coat){
+ const tint=id=>new T.Vector4(...enamel(id).toArray(),id?1:0)
+ shader.uniforms.weaponHue={value:tint(weapon)}
+ shader.uniforms.coatHue={value:tint(coat)}
+ shader.vertexShader='attribute float kitPart; uniform vec4 weaponHue, coatHue;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+  if(kitPart>.5){
+   vec4 hue=kitPart<1.5?weaponHue:coatHue;
+   float light=dot(vColor.rgb,vec3(.32,.52,.16));
+   vColor.rgb=mix(vColor.rgb,hue.rgb*(.21+light*1.6)+.16*vColor.rgb,hue.a);
+  }`)
+}
+function makeHuman(h,painted=null,weapon=0){
+ const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||(h>=8&&h!==12),bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
  const base=bone(null,'base'),hips=bone(base,'hips',0,.91,0),body=bone(hips,'chest',0,.10,0),neck=bone(body,'neck',0,.565,.02)
+ base.userData.hero=h
  // Torso and laminated waist
  oval(hips,raw,[0,.001,0],[.2*bulk,.151,.138],z,'leather')
  pipe(body,cloth,.22*bulk,.156*bulk,.353,[0,.202,0],[1,1,.718],z,'cloth')
@@ -1211,16 +1237,17 @@ function drape(b,sec,move,stride,turn,loss){
 /** False once a painted body has arrived for an actor still wearing the old one. */
 export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
 export function makeActor(kind,livery=0){
- if(kind!==1||!validLivery(livery))livery=0
+ if(typeof kind!=='number'||!validLivery(livery))livery=0
  const [weapon,outfit]=unpackLivery(livery)
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
  const painted=isHuman?bodyFor(type):null,baseKey=painted?type+':painted':type
- const key=livery?baseKey+':kit'+livery:baseKey
+ const blade=look===1&&weapon?1+weapon%2:0
+ const key=blade?baseKey+':blade'+blade:baseKey
  if(!prototypes.has(key)){
-  const made=f(look,painted,weapon,outfit)
+  const made=f(look,painted,blade)
   // Weapon meshes and armour materials share one bound body.
   if(painted&&painted.boundBody)made.body=painted.boundBody
   else if(painted){
@@ -1235,7 +1262,7 @@ export function makeActor(kind,livery=0){
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
  const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0}}:null
- const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=light?shader=>{mat.onBeforeCompile(shader);lit(shader,light)}:coat?shader=>{mat.onBeforeCompile(shader);dyed(shader,coat)}:mat.onBeforeCompile
+ const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=light?shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit);lit(shader,light)}:coat?shader=>{mat.onBeforeCompile(shader);dyed(shader,coat)}:mat.onBeforeCompile
  const props=new T.SkinnedMesh(geo,bodyMat)
  props.add(root);root.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(skel)
@@ -1245,14 +1272,15 @@ export function makeActor(kind,livery=0){
   skinMat=painted.material.clone()
   // Long fabric settles against the local floor after skinning. This also
   // catches boot tips and the lower edge of the cape when the body falls.
-  if(outfit)skinMat.customProgramCacheKey=()=>'longge-mail'
+  if(outfit)skinMat.customProgramCacheKey=()=>'pattern-mail'
   skinMat.onBeforeCompile=shader=>{
    // Use bind-pose coordinates so the inlaid seams follow the armour.
-   // Tag 0 includes the face and hair above Longge's neck (1.60).
+   // Tag 0 includes the face and hair on some rigs.
    // Limit the torso by height and retain the raised shoulder plates (7).
    if(outfit){
-    shader.uniforms.mailColor={value:col(mail[outfit])}
-    shader.vertexShader='attribute float _part; varying vec3 plate;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n plate=vec3(position.xy,float((_part<.5&&position.y<1.59)||abs(_part-7.)<.5));')
+    shader.uniforms.mailColor={value:enamel(outfit)}
+    shader.uniforms.collar={value:painted.rig.neck*painted.k-.02}
+    shader.vertexShader='attribute float _part; uniform float collar; varying vec3 plate;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n plate=vec3(position.xy,float((_part<.5&&position.y<collar)||abs(_part-7.)<.5));')
     shader.fragmentShader='uniform vec3 mailColor; varying vec3 plate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      if(plate.z>.5){
       float x=abs(plate.x), y=plate.y;

@@ -1,50 +1,100 @@
 import {MATERIALS,WISP} from '../gather.js'
-import {ranks,rarity} from '../loot.js'
-import {unpackLivery,packLivery} from '../livery.js'
-import {trim,vert,serif,ui,gold,ivory,jade,antique,score} from './base.js'
+import {ranks,rarity,gearIcon,gearName,worn,imprintError} from '../loot.js'
+import {kindOf,armorOf} from '../gear.js'
+import {lookSlots,pattern,sample,collected,appearance,unpackLivery,packLivery} from '../livery.js'
+import {trim,vert,serif,ui,gold,ivory,jade,antique,score,danger,dim} from './base.js'
 import {glowAt,tau,line,lozenge} from '../ink.js'
-const groups=[
- ['武器',['方天戟','沧浪刀','曜芒枪']],
- ['衣服',['龙纹甲','沧浪甲','曜芒甲']]
-]
+
+const labels=['武器','衣服']
+function template(p,slot,id){
+ const t=sample(slot,id)
+ if(slot===0)t.kind=kindOf(p.hero)
+ else t.armor=armorOf(p.hero)
+ return t
+}
+function confirmPrint(v,t){
+ const {uid,slot}=t,id=pattern(t)
+ v.ask('确认拓印',gearName(t)+'  ·  '+ranks[t.rank]+'  ·  Lv. '+t.lv+'  #'+uid+'\n拓印将永久消耗这件装备，只保留外观。属性不会转移，无法撤销。',()=>{
+  v.back()
+  v.gear({op:'imprint',uid,slot,pattern:id,consume:true})
+ },'消耗并拓印')
+}
 export function outfit(v){
- const {g,profile:p}=v,old=p.livery||0
- const q=v.fitting??={parts:unpackLivery(old),back:false}
- const value=packLivery(q.parts),changed=value!==old
- const {x,y}=v.shell('龙哥外观','',1216,738),cx=x+310,cy=y+366
- const X=x+616,w=560
- v.text('只改变外观，不影响装备和属性',x+1118,y+40,20,antique,'right',ui,500,0,600)
- trim(g,x+26,y+97,562,609,'#53483c',vert(g,y+97,609,'#131e25','#1a2b35','#0c1117'),6)
- g.save();g.translate(cx,cy)
- glowAt(g,'#68849a',0,-14,264,.85)
- for(const r of [204,211,242]){
-  g.beginPath();g.arc(0,0,r,0,tau);g.strokeStyle='#d2b57840';g.stroke()
+ const {g,profile:p}=v,q=v.fitting??={slot:0,press:false,page:0}
+ const {x,y}=v.shell('外观册','',1216,738),cx=x+288,cy=y+355,X=x+570,w=608
+ const i=q.slot,slot=lookSlots[i],gear=worn(p,slot),pin=p.pins?.[i]??null
+ // Wait for the server to return the print. Previewing never changes the profile.
+ if(q.press&&q.uid&&!p.bag.some(t=>t.uid===q.uid)&&collected(p,i,q.id)){
+  q.press=false;q.choice=q.id;q.page=Math.floor((p.prints[i].indexOf(q.id)+1)/4)
  }
- for(let i=0;i<72;i++){
-  line(g,[0,-211,0,i%6?-217:-232],'#ebd4a966',1.1)
-  if(!(i%6))lozenge(g,0,-242,4,'#e7c98f88')
+ const press=q.press
+ const reset=()=>{q.page=0;q.choice=undefined;q.uid=null}
+ for(const [j,name] of ['穿戴','拓印'].entries())
+  v.button('mode'+j,name,x+610+j*238,y+11,226,61,()=>{reset();q.press=!!j},false,press===!!j)
+ labels.forEach((name,j)=>{
+  const fixed=p.pins?.[j]!=null
+  v.button('part'+j,name+' · '+(fixed?'已固定':'跟随装备'),X+j*310,y+103,298,68,()=>{reset();q.slot=j},false,i===j)
+ })
+ const entries=press?p.bag.filter(t=>t.page===0&&t.slot===slot).map(t=>({t,key:t.uid})):
+  [{key:null,t:gear},...(p.prints?.[i]||[]).map(id=>({key:id,t:template(p,slot,id)}))]
+ const pages=Math.max(1,Math.ceil(entries.length/4))
+ q.page=Math.min(q.page,pages-1)
+ const choice=q.choice===undefined?pin:q.choice
+ const picked=press?entries.find(a=>a.key===q.uid)?.t:null
+ const err=t=>v.frame.trade?.mine.items.some(a=>a.uid===t.uid)?'这件物品正在交易中':imprintError(p,t)
+ const preview=unpackLivery(appearance(p))
+ if(picked)preview[i]=pattern(picked)
+ if(!press)preview[i]=choice??pattern(gear)
+ trim(g,x+26,y+97,524,609,'#655841',vert(g,y+97,609,'#101a21','#1a303b','#0c1117'),6)
+ g.save();g.translate(cx,cy)
+ glowAt(g,'#68849a',0,-14,245,.8)
+ for(const r of [182,187,218]){
+  g.beginPath();g.arc(0,0,r,0,tau);g.strokeStyle='#d2b57855';g.stroke()
+ }
+ for(let j=0;j<72;j++){
+  line(g,[0,-187,0,j%6?-193:-207],'#ebd4a966',1)
+  if(!(j%6))lozenge(g,0,-218,4,'#e7c98f88')
   g.rotate(tau/72)
  }
- glowAt(g,'#010305',0,218,214,.95,34)
+ glowAt(g,'#010305',0,197,193,.95,32)
  g.restore()
- g.drawImage(v.app.engine.fitting(value,q.back),cx-265,cy-265,530,530)
- for(const [i,label] of ['正面','背面'].entries())
-  v.button('view'+i,label,cx-166+i*169,y+626,161,63,()=>q.back=!!i,false,!!i===q.back)
- groups.forEach(([title,names],row)=>{
-  const Y=y+154+row*162,step=(w+9)/names.length
-  v.text(title,X,Y,24,gold,'left',serif,600,2)
-  score(g,X+120,Y,w-120)
-  names.forEach((label,i)=>{
-   const left=X+i*step,selected=i===q.parts[row]
-   v.button('look'+row+'-'+i,label,left,Y+31,step-9,77,()=>{
-    q.parts[row]=i;q.back=false
-   },false,selected)
+ g.drawImage(v.app.engine.fitting(packLivery(preview),!!q.back,p.hero),cx-238,cy-238,476,476)
+ v.center(picked?'拓印预览':!press&&choice!==pin?'试穿中':'当前穿戴',cx,y+596,22,jade,1,ui,500,440)
+ for(const [j,name] of ['正面','背面'].entries())
+  v.button('view'+j,name,cx-165+j*170,y+626,160,62,()=>q.back=!!j,false,!!q.back===!!j)
+ entries.slice(q.page*4,q.page*4+4).forEach(({key,t},j)=>{
+  const Y=y+188+j*84,selected=press?picked===t:choice===key,auto=key===null
+  const name=auto?'跟随装备':gearName(t)
+  const on=v.action('look'+j,name,X,Y,w,77,()=>{
+   if(press){q.uid=t.uid;q.id=pattern(t)}
+   else q.choice=key
   })
+  const tone=selected?gold:on?ivory:'#574938'
+  trim(g,X,Y,w,77,tone,selected?'#3b3022':on?'#252525':'#11161b',5,selected?1.8:1)
+  if(t)v.artIcon(gearIcon(t),X+12,Y+9,59,press?rarity[t.rank]:tone)
+  const hint=press?err(t):auto?(t?gearName(t):'空位'):'已拓印'
+  v.text(name,X+86,Y+24,23,press?rarity[t.rank]:ivory,'left',serif,600,0,374)
+  v.text(press?ranks[t.rank]+'  ·  Lv. '+t.lv+'  ·  #'+key:hint,X+86,Y+54,20,antique,'left',ui,400,0,359)
+  v.text(press?(hint||'可拓印'):pin===key?'使用中':'',X+w-14,Y+39,21,press&&hint?dim:jade,'right',ui,500,0,175)
  })
- v.text('更换武器或衣服时，该部位跟随新装备的品质变换外观。',X,y+488,20,antique,'left',ui,400,0,w)
- v.text(changed?'试穿中 · 应用后队友可见':'当前穿戴',X,y+576,22,changed?ivory:jade,'left',ui,500,0,w)
- v.button('resetLook','恢复原样',X,y+625,208,78,()=>{q.parts=unpackLivery(0);q.back=false},false,false,value!==0)
- v.button('applyLook','应用外观',X+222,y+625,w-222,78,()=>v.gear({op:'livery',value}),true,false,changed)
+ if(!press&&entries.length===1){
+  v.center('还没有收录这个部位的外观',X+w/2,y+350,24,ivory,0,ui,500,w-20)
+  v.button('collect','从背包拓印',X+153,y+393,302,72,()=>{reset();q.press=true},true)
+ }
+ if(!entries.length)v.center('背包里没有该部位的装备',X+w/2,y+354,23,antique,0,ui,500,w-20)
+ if(pages>1){
+  v.button('prev','上一页',X,y+528,148,59,()=>q.page--,false,false,q.page>0)
+  v.center((q.page+1)+' / '+pages,X+w/2,y+557,22,antique)
+  v.button('next','下一页',X+w-148,y+528,148,59,()=>q.page++,false,false,q.page<pages-1)
+ }
+ score(g,X,y+602,w)
+ if(press){
+  v.para('拓印会消耗选中的装备，同款只需收录一次。',X,y+635,327,21,danger,27,ui,3)
+  v.button('consume','拓印此件',X+346,y+622,262,77,()=>confirmPrint(v,picked),true,false,!!picked&&!err(picked))
+ }else{
+  v.para('固定后更换装备仍保留外观，不影响属性。',X,y+635,330,21,antique,27,ui,3)
+  v.button('applyLook',choice===pin?'使用中':choice===null?'恢复跟随':'固定外观',X+346,y+622,262,77,()=>v.gear({op:'pin',slot,pattern:choice}),true,false,choice!==pin)
+ }
 }
 
 export function pickup(v){

@@ -4,14 +4,14 @@ import * as T from 'three'
 import {lantern} from './wisp.js'
 import {makeActor} from './models.js'
 import {bodyFor} from './bodies.js'
-export function fitting(engine,value,back){
- const painted=!!bodyFor(1),key=value+':'+back+':'+painted
+export function fitting(engine,value,back,hero=1){
+ const painted=!!bodyFor(hero),key=value+':'+back+':'+painted+':'+hero
  if(engine.sample?.key===key)return engine.sample.canvas
  const gpu=engine.gpu,n=576,scene=new T.Scene(),cam=new T.OrthographicCamera(-1.34,1.34,1.34,-1.34,.1,16)
  scene.environment=engine.scene.environment;scene.environmentIntensity=1.48
  const sun=new T.DirectionalLight(0xffe4b9,2.5),rim=new T.DirectionalLight(0xabdcff,3.3)
  sun.position.set(-3,4,4);rim.position.set(2,2,-3)
- const pet=value==='wisp',a=pet?(engine.lightPet??=lantern()):makeActor(1,value)
+ const pet=value==='wisp',a=pet?(engine.lightPet??=lantern()):makeActor(hero,value)
  const space=pet?a.space.clone():a.space
  scene.add(space,sun,rim,new T.HemisphereLight(0xcce5ff,0x5c4445,1.75))
  if(pet){

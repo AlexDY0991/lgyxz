@@ -1,8 +1,8 @@
 import {validGather,WISP} from './gather.js'
-import {validLivery,dress,redress} from './livery.js'
+import {lookSlots,pattern,appearance,collected} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
-import { level,required,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
+import { level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import {GEMS_OPEN} from './gems.js'
@@ -28,7 +28,7 @@ const packUnit=(u,t)=>{
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
  if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
  if(u.player){v.player=true;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data);if(n)v.glow=n}
- if(u.player&&u.hero===1&&u.data.livery)v.livery=u.data.livery
+ if(u.player&&u.look)v.livery=u.look
  if(u.folk)v.folk=true
  if(u.load)v.load=u.load.name
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
@@ -373,12 +373,26 @@ export class Game {
   const tr=p.trade&&this.trades.get(p.trade)
   if(tr&&tr.offer[p.id].items.includes(Number(c.uid))){g.note(p,'这件物品正在交易中');return}
   if(tr&&Array.isArray(c.uids))c={...c,uids:c.uids.filter(u=>!tr.offer[p.id].items.includes(Number(u)))}
-  // Cosmetic only. Never recalculate gear, change HP, or touch old dye refunds.
-  if(c.op==='livery'){
-   if(p.hero!==1||!validLivery(c.value)||c.value===(p.data.livery||0))return
-   dress(p.data,c.value)
-   touch(p.data)
-   return g.note(p,c.value?'外观已应用':'已恢复原始外观')
+  if(c.op==='imprint'||c.op==='pin'){
+   const d=p.data,i=lookSlots.indexOf(c.slot)
+   if(p.bot||i<0)return
+   if(c.op==='imprint'){
+    const t=d.bag.find(t=>t.uid===c.uid)
+    if(!t||t.slot!==c.slot||pattern(t)!==c.pattern||c.consume!==true)return
+    const error=imprintError(d,t)
+    if(error)return g.note(p,error)
+    // All checks and consumption run in the same authoritative command.
+    d.bag.splice(d.bag.indexOf(t),1)
+    ;(d.prints??=[[],[]])[i].push(c.pattern)
+   }else{
+    if(c.pattern!==null&&!collected(d,i,c.pattern))return
+    if((d.pins?.[i]??null)===c.pattern)return
+    ;(d.pins??=[null,null])[i]=c.pattern
+    if(d.pins.every(n=>n===null))delete d.pins
+    p.look=appearance(d)
+   }
+   touch(d)
+   return g.note(p,c.op==='imprint'?'拓印成功，已收录到外观册':c.pattern===null?'已跟随装备':'已固定外观')
   }
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='stock'&&g.z.id!==8)return g.note(p,'请前往云冠港补给')
@@ -399,9 +413,7 @@ export class Game {
   if(/^gem/.test(c.op)&&!this.gems)return
   let before=p.data.v,prev=p.hero
   const was=p.data.name
-  const previous=p.hero===1&&(c.op==='equip'||c.op==='load')&&p.data.equip.slice()
   const result=gearAction(p.data,c,this.rng)
-  if(previous)redress(p.data,previous)
   if(c.op==='rename'&&p.data.name!==was){
    // The register is written first. If it refuses, nothing was sold.
    if(this.names.change&&!this.names.change(p,was)){

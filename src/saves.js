@@ -1,5 +1,5 @@
 import {validGather} from './gather.js'
-import {savedLivery} from './livery.js'
+import {readPrints} from './livery.js'
 import {skyOk} from './sky.js'
 import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {soloRaid,successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
@@ -43,7 +43,7 @@ export function readProfile(data){
  check(p.xp<=cap&&p.quest<=127)
  p.learn=copyArray(data.learn,8,v=>learned.some(s=>s.id===v))
  if(data.gather&&validGather(data.gather))p.gather=data.gather
- if(p.hero===1&&savedLivery(data.livery))p.livery=savedLivery(data.livery)
+ readPrints(p,data)
  // Cape colours are retired: each one bought is paid back in full. dye and
  // dyes stay in the save at their first value for clients not yet updated.
  const cloth=new Set(Array.isArray(data.dyes)?data.dyes.filter(v=>valid(v,1,3)):[]).size

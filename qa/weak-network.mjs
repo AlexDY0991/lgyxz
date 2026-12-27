@@ -64,7 +64,7 @@ try{
  // preview loads its own part, renders an actor and reuses the same part.
  const preview=async()=>{
   await c.page.evaluate(()=>qaGame.ui.open('outfit'))
-  await c.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='look0-1')&&qaGame.engine.sample?.canvas)
+  await c.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='look0')&&qaGame.engine.sample?.canvas)
   await c.page.evaluate(()=>qaGame.ui.close())
  }
  await preview();await preview()
