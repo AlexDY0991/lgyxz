@@ -78,6 +78,10 @@ export class Social extends Door {
 #dm-who b{display:block;font:600 16px/1.3 system-ui,"PingFang SC",sans-serif;color:#ffe9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-status{font-size:12.5px;line-height:1.3;color:#8fcbb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-acts{display:flex;gap:7px}
+#dm-mirror{display:flex;align-items:center;gap:8px;padding:5px 12px;background:#192527;color:#b4d9ce;font-size:13px;line-height:1.35}
+#dm-mirror span{flex:1}
+#dialog #dm-mirror button{flex:none;width:auto;font-size:14px;padding:0 10px;min-height:34px}
+.key-open .social[data-typing=chat] #dm-mirror{display:none}
 #dialog #dm-acts :is([data-ask],[data-op=care]){color:#c79a86;border-color:#5b4034;background:none}
 #dm-log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:12px 16px;user-select:text;-webkit-user-select:text}
 #dm-log>p{text-align:center;padding-top:24px}
@@ -316,7 +320,7 @@ export class Social extends Door {
    '<aside><nav id="friend-tabs"><button type="button" id="my-friends"></button><button type="button" id="requests"></button><button type="button" id="around"></button></nav>'+
    '<div id="friend-list"><p>正在读取…</p></div>'+
    '<div id="friend-add"><input id="friend-name" aria-label="角色名或账号" maxlength="16" autocomplete="off" spellcheck="false" placeholder="角色名或账号"><button type="button" id="friend-send">加好友</button></div></aside>'+
-   '<section id="friend-main" class="idle" data-none="选择一位好友开始聊天"><div id="dm-head"></div><div id="dm-log" role="log"></div>'+
+   '<section id="friend-main" class="idle" data-none="选择一位好友开始聊天"><div id="dm-head"></div><div id="dm-mirror"></div><div id="dm-log" role="log"></div>'+
    '<div id="dm-compose"><input id="dm-text" maxlength="200" placeholder="输入私信" aria-label="私信内容" autocomplete="off"></div></section>',
    ()=>this.sendWhisper(),'发送','关闭')
   $('dialog').className='social';delete $('dialog').dataset.typing
@@ -332,7 +336,7 @@ export class Social extends Door {
   add.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('friend-send').click()}}
   for(const [key,id] of [['list','my-friends'],['requests','requests'],['near','around']])
    $(id).onclick=()=>{this.friendTab=key;this.say('');this.renderFriends()}
-  $('friend-list').onclick=$('dm-head').onclick=e=>{const b=e.target.closest('[data-op]');if(b)this.friendAct(b)}
+  $('friend-list').onclick=$('dm-mirror').onclick=$('dm-head').onclick=e=>{const b=e.target.closest('[data-op]');if(b)this.friendAct(b)}
   this.dmResize??=new ResizeObserver(([e])=>{if(e.target.isConnected)e.target.scrollTop=e.target.scrollHeight})
   this.dmResize.observe($('dm-log'))
   this.send({op:'friends'})
@@ -343,6 +347,14 @@ export class Social extends Door {
  }
  friendAct(b){
   const {op,name,id}=b.dataset
+  if(op==='mirror'){
+   if(!b.dataset.revoke&&!b.dataset.sure){
+    b.dataset.sure=1;b.textContent=tr('确认开放')
+    $('dm-mirror').querySelector('span').textContent=tr('仅此好友可借用当前技能和属性，离线可用，撤销不影响已开局。')
+    return
+   }
+   return this.send({op,name,act:b.dataset.revoke?'revoke':'share'})
+  }
   if(b.dataset.ask&&!b.dataset.sure){
    b.dataset.sure=1;b.textContent='确认删除';this.say('删除好友将同时清除双方的私信记录。');return
   }
@@ -394,6 +406,10 @@ export class Social extends Door {
    this.peer=null;this.thread=[];$('friend-main').className='idle'
    this.say('好友关系已解除，对话已关闭。');return
   }
+  const strip=$('dm-mirror')
+  const status=f.sharing?'已开放镜像 · '+heroes[f.sharing-1].name:'可向这位好友开放 20 级角色的只读镜像。'
+  const row='<span>'+esc(tr(status))+'</span>'+btn('mirror',{name:f.name,...(f.sharing?{revoke:1}:{})},tr(f.sharing?'撤销镜像':'开放镜像'))
+  if(strip.dataset.html!==row){strip.dataset.html=row;strip.innerHTML=row}
   const head=$('dm-head')
   const html=face(f.hero,f.role||f.name,f.online)+'<div id="dm-who"><b>'+esc(f.role||f.name)+'</b><p id="dm-status">'+esc(presence(f,d.now))+'</p></div><div id="dm-acts">'+
    (f.online?btn('inspect',{name:f.name},'装备')+(f.mate?'':btn('invite',{name:f.name},'组队')):'')+btn('care',{name:f.name,role:f.role||f.name},'举报')+btn('friendRemove',{name:f.name,ask:1},'删除')+'</div>'

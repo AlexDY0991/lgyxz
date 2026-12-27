@@ -230,7 +230,7 @@ export function partyPage(v,captions){
  }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
  else if(group){
   const host=group.host===f.id
-  v.text(group.ai?'本次带一名 AI，成绩计入 AI 榜。':group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
+  v.text(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'本次带一名镜像，成绩计入 AI 榜。':group.ai?'本次带一名 AI，成绩计入 AI 榜。':group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))

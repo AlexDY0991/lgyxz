@@ -5520,3 +5520,32 @@ AI 会躲招、分摊和救人，不参与掉落。	AI dodges, shares hits and r
 带 1 名 AI	Add 1 AI
 带 2 名 AI	Add 2 AI
 正常领奖，AI 随行成绩单独保存在本机。	Full loot. AI times are saved separately on this device.
+只能补充队伍缺少的职责	Choose a role your team is missing
+镜像已失效或好友在队，请重新选择	Mirror unavailable or friend in party. Choose again.
+镜像	Mirror
+只能向已添加的好友开放镜像。	You can only share a mirror with a friend.
+已撤销镜像，已开局的挑战可打完。	Mirror revoked. Runs in progress can finish.
+角色达到 20 级后可开放镜像。	Reach level 20 to share a mirror.
+已向这位好友开放当前战斗快照。	Your current combat build is now shared with this friend.
+确认开放	Confirm
+仅此好友可借用当前技能和属性，离线可用，撤销不影响已开局。	Only this friend can borrow your skills and stats, even offline. Revoking affects future runs.
+已开放镜像	Shared mirror
+可向这位好友开放 20 级角色的只读镜像。	Share a read-only Lv. 20 mirror with this friend.
+撤销镜像	Revoke
+开放镜像	Share mirror
+随行两名	Two allies
+四人难度	4-player difficulty
+AI 榜	AI board
+本次带一名镜像，成绩计入 AI 榜。	One friend mirror. Times go on the AI board.
+按职责补位	Fill roles
+点按切换好友镜像	Tap to switch mirrors
+好友授权后可选镜像	Friends can share mirrors
+补齐两名将按四人难度挑战。	Adding both allies sets difficulty to 4 players.
+队友确认后出发，按三人难度挑战。	Start after confirmation at 3-player difficulty.
+带一名只选左侧，带两名补齐三种职责。	Take the left ally alone, or both to cover all roles.
+带上	Add
+补齐	Fill
+补齐阵容	Fill team
+AI / 镜像	AI / Mirrors
+补齐 · 四人难度	Fill for 4
+镜像只借用战斗属性，无法查看装备	Mirrors use combat stats only. Gear cannot be inspected.

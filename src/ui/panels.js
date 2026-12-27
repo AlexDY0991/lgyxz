@@ -264,7 +264,7 @@ export class Panels extends RankBoard(Sheets) {
   if(group){
    const host=group.host===f.id
    this.heading('召集  ·  '+zones[group.id].place,b,y+440,l,group.ready.length+' 人确认   /   '+group.left+' 秒')
-   this.para(group.ai?'本次带一名 AI，成绩计入 AI 榜。':host?'队员确认后立即出发，或等倒计时结束。全员确认会自动出发。':'队长正在召集。确认后，出发时会一起传送进副本。',b,y+484,l,14.8,pale,23,ui,3)
+   this.para(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'本次带一名镜像，成绩计入 AI 榜。':group.ai?'本次带一名 AI，成绩计入 AI 榜。':host?'队员确认后立即出发，或等倒计时结束。全员确认会自动出发。':'队长正在召集。确认后，出发时会一起传送进副本。',b,y+484,l,14.8,pale,23,ui,3)
    if(!mine)this.button('ready',ok?'确认参加':need+' 级才能参加',b,y+597,l,47,()=>this.propose({op:'party',act:'ready'}),true,false,ok)
    else{
     this.button('unready',host?'取消召集':'取消确认',b,y+597,189,47,()=>this.app.send({op:'unready'}))
