@@ -53,7 +53,12 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
  }
  // night: 守夜战, climb: 回响之塔. They end by falling, so how far counts.
  const trial={night:VIGIL,climb:TOWER,rift:RIFT}[area]
- if(!normal)start(trial??routes[area][0])
+ // Compare boss floors with the same initial RNG state, independent of the
+ // duration, loot rolls and actions spent on trash in earlier rooms.
+ if(process.argv.includes('--last-floor')){
+  assert(['M1','M2'].includes(area)&&!training&&!ai)
+  w.begin(all,routes[area].at(-1),false)
+ }else if(!normal)start(trial??routes[area][0])
  let deaths=0,zPrev=0,gPrev='',logAt=0,done=false,time=0,summary={},changes=0,battle=0,checks=0
  let goalEnabled=true
  function pilot(p,idx){
