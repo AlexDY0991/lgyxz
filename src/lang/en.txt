@@ -5615,3 +5615,10 @@ AI / 镜像	AI / Mirrors
 全部关闭	Turn all off
 保存设置	Save settings
 已保存	Saved
+先施放专属技，3 秒内回刻	Cast your signature, then Rewind within 3s
+回刻	Rewind
+施放专属技后 3 秒内，重置该招的冷却。由你再次出手，不影响大招、血量或位置。	Within 3s of casting your signature, reset its cooldown. Cast it again yourself. Your ultimate, health and position stay the same.
+仅演武场试用，先用第二格专属技，再按第三格。	Practice only. Use slot 2, then slot 3.
+试招中，离港后恢复原配置	Practicing. Your loadout returns when you leave port.
+已结束试招	Practice ended
+专属技 + 回刻	Signature + Rewind

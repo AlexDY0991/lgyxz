@@ -83,6 +83,7 @@ export class Duels{
   const d={id:this.world.alloc(),kind,scene:g,a,b,sides:[[a],[b]],heat:[60,60],from:g.t,start:g.t+COUNT,end:g.t+COUNT+LIMIT,phase:'ready',
    at:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
   for(const p of [a,b]){
+   p.loan=null
    p.duel=d;p.side=p===a?0:1;p.duelAsks=[];this.fresh(p,g)
    p.a=dir(p,other(d,p));p.lock=0;p.target=0;p.engaged=0
   }

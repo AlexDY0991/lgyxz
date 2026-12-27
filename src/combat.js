@@ -643,6 +643,17 @@ export class Combat {
   if(p.duel&&p.duel.phase!=='fight')return
   const key=p.book[index],data=skills[key]
   if(!data||!ready(p,key,this.t)||this.bars(p,'cast'))return
+  if(key==='T01'){
+   const own=heroes[p.hero-1].mastery?.id
+   if(this.z.id!==8||!p.loan||p.duel||!own||!p.book.includes(own))return
+   if(!(p.state.rewindUntil>this.t&&p.cool[own]>this.t))return this.note(p,'先施放专属技，3 秒内回刻')
+   delete p.state.rewindUntil
+   p.cool[own]=this.t;cd(p,key,this.t,data.cd)
+   p.busy=this.t+.18;animate(p,'guard',this.t,.4)
+   this.fx('ward',p,{c:mint,r:28,who:p.id})
+   this.fx('number',p,{text:'回刻',c:GOLD,style:'word',who:p.id})
+   return
+  }
   const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','H13E','B02','H04X','H07X','H10X','H11X'].includes(key)
   const here=at(p),target=this.target(p,aim,9*U),cursorTarget=closest(this.foes(p),aim,27)
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
@@ -677,6 +688,7 @@ export class Combat {
    else p.state.sand=(p.state.sand||0)+1
   }
   cd(p,key,t,duration)
+  if(p.loan&&key===heroes[p.hero-1].mastery?.id&&key!=='H09X'&&p.book.includes('T01'))p.state.rewindUntil=t+3
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(ult&&has(p,'SB01'))p.state.zenith=t+8
   if(isDamaging&&target)p.target=target.id
@@ -1067,6 +1079,7 @@ export class Combat {
    // The wait for the next arrow starts when this one leaves the string.
    p.cool[key]=t;p.state.charge={from:t};p.busy=t+.1
    p.shoot=(k,face)=>{
+    if(p.loan&&p.book.includes('T01'))p.state.rewindUntil=this.t+3
     cd(p,key,this.t,duration);p.a=face;animate(p,'shot',this.t,.42)
     if(k>=1)this.fx('burst',p,{c:dawn,r:26,flash:.3,shake:.5,source:p.id,key})
     sweep(at(p),step(p,face,12*U),10+4*k,v=>{if(k>=1)this.stagger(p,v,30,true);hit(v,1.2+2.2*k)},dawn,'bolt')

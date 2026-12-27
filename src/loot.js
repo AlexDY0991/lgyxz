@@ -241,6 +241,7 @@ export function legal(p,n,ids,training=false){
  if(!ids.slice(0,3).some(k=>k===own||home.slice(0,3).includes(k)))return false
  return ids.every((k,j)=>{
   if(typeof k!=='string')return false
+  if(k==='T01')return training&&j<3&&!!own&&ids.includes(own)
   if(home.includes(k))return (home[3]===k)===(j===3)
   if(!training&&!studied(p,k,n))return false
   return k===own?j<3:learned.some(s=>s.id===k&&(s.slot==='终极')===(j===3))

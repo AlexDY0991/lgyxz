@@ -131,6 +131,7 @@ export class HUD extends Atlas {
     lozenge(g,x-9,y+k/2,2.73,antique,'#5c3b26')
    }
    this.artIcon(s.icon,x,y,k,i===3?'#ce9d58':on?gold:null,on)
+   if(s.id==='T01'&&!off&&me.status.rewindUntil>t)this.rect(x,y-5,k*(me.status.rewindUntil-t)/3,4,jade)
    if(off){
     g.save();g.beginPath();g.rect(x+3,y+3,k-6,k-6);g.clip()
     this.rect(x,y,k,k,'#06070aad')

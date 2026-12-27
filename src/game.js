@@ -359,6 +359,15 @@ export class Game {
   if(g.bossActive||g.t-p.lastHit<3&&g.z.id!==8&&!g.clear){
    g.note(p,'脱战 3 秒后可操作装备');return
   }
+  // Practice equipment lives only on this actor. Never touch saved books or presets.
+  if(c.op==='loan'||c.op==='endLoan'){
+   if(g.z.id!==8||p.duel||p.bot||p.state.charge)return
+   if(c.op==='loan'&&!legal(p.data,p.hero,c.ids,true))return
+   p.loan=c.op==='loan'?c.ids.slice():null
+   p.book=[...(p.loan||active(p.data))]
+   delete p.state.rewindUntil
+   return g.note(p,p.loan?'试招中，离港后恢复原配置':'已结束试招')
+  }
   const tr=p.trade&&this.trades.get(p.trade)
   if(tr&&tr.offer[p.id].items.includes(Number(c.uid))){g.note(p,'这件物品正在交易中');return}
   if(tr&&Array.isArray(c.uids))c={...c,uids:c.uids.filter(u=>!tr.offer[p.id].items.includes(Number(u)))}

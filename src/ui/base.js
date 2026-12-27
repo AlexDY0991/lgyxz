@@ -17,6 +17,29 @@ const grd=(g,x,y,u,v,stops)=>{
 }
 export const horiz=(g,x,w,...stops)=>grd(g,x,0,x+w,0,stops)
 export const vert=(g,y,h,...stops)=>grd(g,0,y,0,y+h,stops)
+function rewindIcon(){
+ const art=makeCanvas(144),g=art.getContext('2d')
+ g.translate(72,72)
+ g.fillStyle=vert(g,-72,144,'#142a3c','#105453','#101321')
+ g.fillRect(-72,-72,144,144)
+ glowAt(g,'#5cf7f5',0,0,81,.66)
+ arc(g,62,'#e0ad68',2)
+ for(let i=0;i<24;i++){
+  line(g,[0,-59,0,i%3?-55:-51],gold,2)
+  g.rotate(PI/12)
+ }
+ arc(g,47,'#fff0b5',6,-2.58,2.96)
+ poly(g,[-48,-13,-49,-41,-24,-25],'#ffdc80')
+ g.rotate(.23)
+ for(let i=0;i<2;i++){
+  poly(g,[-20,-24,20,-24,0,1],'#c7fffb')
+  line(g,[-24,-29,24,-29],gold,6)
+  poly(g,[-9,-20,10,-20,0,-7],'#26b6b4')
+  g.rotate(PI)
+ }
+ star(g,0,0,11,ivory)
+ return art
+}
 export class Media {
  constructor(){this.items={};this.loading={};this.retry=new Map();this.large=new Set()}
  load(k){
@@ -45,6 +68,7 @@ export class Media {
   })
  }
  get(k){
+  if(k==='rewind')return this.clockIcon??=rewindIcon()
   const failure=this.retry.get(k)
   if(failure&&Date.now()>=failure.after){
    this.retry.set(k,{...failure,after:Infinity});delete this.loading[k];delete this.items[k]

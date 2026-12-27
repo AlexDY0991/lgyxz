@@ -1,5 +1,5 @@
 import {span,either,english} from '../tongue.js'
-import {skillPage} from './handheld.js'
+import {skillPage,signaturePair} from './handheld.js'
 import {drawArmory} from './armory.js'
 import {ASCEND_LV,ascendTo,ascendCost} from '../gear.js'
 import {gemsOn} from './jewelcase.js'
@@ -472,6 +472,7 @@ export class Sheets extends HUD {
   const training=q.trial,book=q.ids,has=k=>training||h.skills.some(s=>s.id===k)||studied(p,k)
   const {x,y,w}=this.shell(training?'演武场':'招式书',training?'可试用全部研修招式，离港时恢复原配装':'技能配置',1144,701)
   const a=x+37,b=x+715,rw=393
+  if(training)signaturePair(this,h,x+w-298,y+17,190,45)
   this.divider(b-26,y+101,567)
   const left=pointsLeft(p),st=stats(p)
   if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','天赋'+(n?'  ·  可点 '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
@@ -501,7 +502,7 @@ export class Sheets extends HUD {
    if(i!==-1)book[i]=book[j]
    book[j]=s.id
   }
-  const kin=[...h.skills,...mastery(h,this.app.scout)],wide=kin.length>4?131:158
+  const kin=[...h.skills,...mastery(h,this.app.scout||training)],wide=kin.length>4?131:158
   const tile=(s,i,xx,yy,number,w=158)=>{
    let at=book.indexOf(s.id),inUse=at>=0,open=has(s.id)
    const point=this.action('learn'+s.id,s.name,xx,yy,w-11,60,()=>put(s))
@@ -536,7 +537,7 @@ export class Sheets extends HUD {
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
-  this.text(s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
+  this.text(s.id==='T01'?'演武场试用':s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
   this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')

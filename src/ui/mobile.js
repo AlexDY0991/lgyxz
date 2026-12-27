@@ -133,6 +133,10 @@ export function mobileHUD(v,f){
   const skill=skills[p.book[i]],icon=skill?.icon||['dodge','potion',f.zone===4?'sap':f.zone===6?'ink':'seed'][i-4]
   const cd=(i===4?(p.roll?0:p.rollAt):p.cd[skill?.id|| (i===5?'potion':'')])||0
   const count=i===4?p.roll:i===5?p.potion:i===6?p.extra:null
+  if(skill?.id==='T01'&&cd<=f.t&&p.status.rewindUntil>f.t){
+   g.beginPath();g.arc(x,y,radius+6,-1.57,-1.57+Math.PI*2*(p.status.rewindUntil-f.t)/3)
+   g.strokeStyle=jade;g.lineWidth=5;g.stroke()
+  }
   roundIcon(v,icon,x,y,radius,i===3||i===7?'#ffd285':i===5?'#e38365':antique,cd-f.t,i===7?'普攻':'',count,i===7?a.holdAttack:pad.cast?.i===i)
  })
  if(pad.cast){

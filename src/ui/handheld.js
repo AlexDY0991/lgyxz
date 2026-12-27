@@ -12,6 +12,12 @@ import {talentsOn,talentsWait} from './nightdoor.js'
 import {badge} from './pocket.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
+export function signaturePair(v,h,x,y,w,height){
+ if(!h.mastery)return
+ v.button('signature','专属技 + 回刻',x,y,w,height,()=>{
+  Object.assign(v.sheet,{ids:[h.skills[0].id,h.mastery.id,'T01',h.skills[3].id],view:'T01',i:2,tab:0})
+ })
+}
 export function skillPage(v){
  const q=v.sheet,p=v.profile,h=heroes[p.hero-1],training=q.trial,book=q.ids
  const more=room(v),{x,y}=v.shell(training?'演武场':'招式书','',1280+more,748)
@@ -19,6 +25,7 @@ export function skillPage(v){
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
  v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+either(230,training?330:270),y+41,24,left?gold:dim,'left',ui,600)
+ if(training)signaturePair(v,h,b+wide-352,y+12,266,58)
  if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
@@ -27,12 +34,12 @@ export function skillPage(v){
   v.action('slot'+i,s.name,X,y+93,128,155,()=>select(s,i))
   v.artIcon(s.icon,X+21,y+97,86,q.i===i?gold:dim,sel||q.i===i)
   v.center(s.name,X+64,y+206,22,sel?gold:ivory,0,serif,600,130)
-  v.center(i===4?'被动':'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+240,20,q.i===i?jade:antique,0,ui)
+  v.center(i===4?'被动':s.id==='T01'?'演武场试用':'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+240,20,q.i===i?jade:antique,0,ui)
  })
  const labels=training?['招式选择','推荐搭配']:['招式选择','推荐搭配','我的预设']
  tabs(v,'skillTab',labels,tab,a,y+266,664,i=>q.tab=i,64)
  if(tab===0){
-  const available=[...h.skills,...mastery(h,v.app.scout),...learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id))]
+  const available=[...h.skills,...mastery(h,v.app.scout||training),...learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id))]
   // Practice lists everything: a fourth row fits by drawing the rows closer.
   const tight=available.length>12,row=tight?65:86,pic=tight?52:61
   available.forEach((s,j)=>{
@@ -70,6 +77,7 @@ export function skillPage(v){
  v.text(s.name,b+113,y+133,30,gold,'left',serif,600)
  v.text(passive?'英雄被动':(ult?'终极技能':'普通技能')+'     冷却 '+s.cd+' 秒',b+113,y+178,22,jade)
  const deep=v.para(s.detail,b,y+246,wide-16,24,ivory,37,ui,5)
+ if(s.id==='T01')v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,2)
  if(s.id===h.mastery?.id)v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,1)
  const swap=!training&&at>=0&&at!==slot&&at!==3
  if(at>=0&&!training){
