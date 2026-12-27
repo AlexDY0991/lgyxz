@@ -21,13 +21,13 @@ def swap(old,new):
 script,page='AA0000000000000000000012','AA0000000000000000000008'
 project=re.sub(r'\n '+script+r' = \{isa = PBXShellScriptBuildPhase;[^\n]*','\n '+script+' = {isa = PBXBuildFile; fileRef = '+page+'; };',project,count=1)
 swap('AA0000000000000000000011,'+script,'AA0000000000000000000011')
-swap('files = (AA0000000000000000000014);','files = (AA0000000000000000000014, '+script+');')
+swap('files = (AA0000000000000000000014,','files = (AA0000000000000000000014, '+script+',')
 swap('lastKnownFileType = text.script.sh; path = bundle.sh;','lastKnownFileType = text.html; path = World.html;')
 if 'ShellScript' in project:sys.exit('还有脚本阶段没有去掉')
 out=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else here.parent/'build');out.mkdir(parents=True,exist_ok=True)
 target=out/(name+'.zip')
 with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
- for f in ['Game.swift','Info.plist','Game.xcconfig',*[str(p.relative_to(here)) for p in sorted((here/'Assets.xcassets').rglob('*')) if p.is_file()],'Longge.xcodeproj/xcshareddata/xcschemes/Longge.xcscheme']:z.write(here/f,name+'/'+f)
+ for f in [*[str(p.relative_to(here)) for p in sorted(here.glob('*.lproj/InfoPlist.strings'))],'Game.swift','Info.plist','Game.xcconfig',*[str(p.relative_to(here)) for p in sorted((here/'Assets.xcassets').rglob('*')) if p.is_file()],'Longge.xcodeproj/xcshareddata/xcschemes/Longge.xcscheme']:z.write(here/f,name+'/'+f)
  entry=zipfile.ZipInfo(name+'/Longge.xcodeproj/project.pbxproj',(2026,1,1,0,0,0));entry.external_attr=0o100644<<16
  z.writestr(entry,project,zipfile.ZIP_DEFLATED)
  z.write(world,name+'/World.html')

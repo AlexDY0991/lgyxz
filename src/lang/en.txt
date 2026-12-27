@@ -1949,7 +1949,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 日坛重新燃起	The altar burns again
 他放下了钟锤。长街上的灯一盏一盏，跟着潮水走了。	He put down the hammer. One by one, the lamps of the long street left with the tide.
 他从你身边走过，说了一句话。只有你听见了。	He walked past and said something. Only you heard it.
-卓行好像听见了什么。“……没什么。风大。”	Zhuoxing seemed to hear something. “…Nothing. Just the wind.”
+卓行好像听见了什么。“……没什么。风大。”	Zhuo Hang seemed to hear something. “…Nothing. Just the wind.”
 钟面上那一格没有合上。远处传来了第十四下。	One mark on the dial never closed. Far away, a fourteenth stroke rang out.
 先打倒操纵杆旁的守卫	Defeat the guards by the lever first
 这根已经拉下了	This one is already down
@@ -2328,7 +2328,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 “不行呀。”你说，“门开一半，就抱不到爹爹啦。”	“No, no,” you say. “With the door half open, I can't hug Daddy.”
 窗里亮着灯，桌上摆着一副空碗筷。	A lamp in the window. One empty bowl on the table.
 龙哥张了张嘴，没接上话。	Longge opens his mouth, but finds no words.
-卓行：“我知道你想说什么……先停手。”	Zhuoxing: “I know what you want to say… Stop first.”
+卓行：“我知道你想说什么……先停手。”	Zhuo Hang: “I know what you want to say… Stop first.”
 皓文：“出手容易，难的是收住。”	Haowen: “Striking is easy. Holding back is hard.”
 崔敏：“我会送他们回家，不是把他们关起来。”	Cuimin: “I would see them home. I wouldn't lock them up.”
 好帅：“这段词我找了很多年，原来是这么来的。”	Haoshuai: “I looked for these words for years. So this is where they came from.”
@@ -2340,16 +2340,16 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 萌萌：“可是，他们会想回家的呀。”	Mengmeng: “But they'll want to go home.”
 没有人答得上来。	Nobody has an answer.
 龙哥：“少来这套。人多，扛得动。”	Longge: “Spare me. There are enough of us to carry it.”
-卓行：“写上我的名字。往后排，还有他们的。”	Zhuo Xing: “Write my name down. And after it, all of theirs.”
-皓文：“一把剑挡不住，就多来几把。”	Hao Wen: “If one sword won't stop it, bring a few more.”
-崔敏：“疼的话，就往我这边站。”	Cui Min: “If it hurts, stand closer to me.”
-好帅：“独唱太累了，这一段大家一起来。”	Hao Shuai: “A solo is tiring. Everybody sings this part.”
-大柒：“都靠过来，挤一挤就不冷了。”	Da Qi: “Come closer. It isn't cold when we huddle.”
-茉莉：“我平时站得远，这次走近一点。”	Mo Li: “I usually stand far off. This time I'll come near.”
+卓行：“写上我的名字。往后排，还有他们的。”	Zhuo Hang: “Write my name down. And after it, all of theirs.”
+皓文：“一把剑挡不住，就多来几把。”	Haowen: “If one sword won't stop it, bring a few more.”
+崔敏：“疼的话，就往我这边站。”	Cuimin: “If it hurts, stand closer to me.”
+好帅：“独唱太累了，这一段大家一起来。”	Haoshuai: “A solo is tiring. Everybody sings this part.”
+大柒：“都靠过来，挤一挤就不冷了。”	Daqi: “Come closer. It isn't cold when we huddle.”
+茉莉：“我平时站得远，这次走近一点。”	Moli: “I usually stand far off. This time I'll come near.”
 璇儿：“一个人驮不动，那就一起驮。”	Xuan'er: “Too heavy for one? Then we carry it together.”
-乔乔：“盾够大，都到后面来。”	Qiao Qiao: “The shield is big enough. Get behind it, all of you.”
-小曹：“一起接，就只是一刀。”	Xiao Cao: “Taken together, it is only one cut.”
-萌萌：“大家手拉手，就不重啦！”	Meng Meng: “Hold hands, everyone, and it won't be heavy!”
+乔乔：“盾够大，都到后面来。”	Qiaoqiao: “The shield is big enough. Get behind it, all of you.”
+小曹：“一起接，就只是一刀。”	Xiaocao: “Taken together, it is only one cut.”
+萌萌：“大家手拉手，就不重啦！”	Mengmeng: “Hold hands, everyone, and it won't be heavy!”
 有人站了过去，接着又是一个。	Someone steps over. Then another.
 
 # src/nav.js
@@ -2774,7 +2774,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 传说特效	Legendary Effects
 套装以外的橙色装备都带 1 条特效，例如命中减速敌人时脚下生刺。相同特效只算一次。旧的橙装没有特效，去洗炼师处洗炼一次就会获得。	Every orange item outside the sets has 1 effect, such as thorns when you hit a slowed enemy. The same effect counts once. Older orange items have none. Reforge them once to add it.
 武器类型	Weapon Types
-战盾：龙哥、乔乔。长弓：卓行、茉莉。利刃：皓文、小曹。法杖：崔敏、大柒、萌萌。乐器：好帅、璇儿。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Longge, Qiaoqiao. Longbow: Zhuoxing, Moli. Blade: Haowen, Xiaocao. Staff: Cuimin, Daqi, Mengmeng. Instrument: Haoshuai, Xuan'er. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
+战盾：龙哥、乔乔。长弓：卓行、茉莉。利刃：皓文、小曹。法杖：崔敏、大柒、萌萌。乐器：好帅、璇儿。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Longge, Qiaoqiao. Longbow: Zhuo Hang, Moli. Blade: Haowen, Xiaocao. Staff: Cuimin, Daqi, Mengmeng. Instrument: Haoshuai, Xuan'er. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
 装备词条	Gear Lines
 白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条。部位强化每级 +5%，上限 +15。从 +8 起消耗强化石，失败消耗金币与材料，等级不变。七个部位都到 +10，角色点亮冰辉；都到 +15，换成金焰，旁人也看得到。	Common to Rare gear has 2 fixed lines, Epic 3 and Legendary 4, plus random extra lines. Reforging rerolls the extra lines. Each slot upgrade adds 5%, up to +15. From +8 it takes Upgrade Stones. A failure uses up gold and materials but never lowers the level. With all seven slots at +10 your character shines with Frostglow, and at +15 with Goldflame. Others can see it too.
 背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。	When the bag is full, loot goes to the pickup tray. Locked, worn or loadout gear cannot be salvaged.
@@ -3527,7 +3527,7 @@ O 好友	O for friends
 旅程记录	Travel Log
 钟敲了十三下	The bell struck thirteen
 第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。	On the twelfth stroke the sea flowed up into the sky. On the thirteenth, all of Cloudcrown Harbor left the ground. Everyone heard someone in the bell tower calling their own name.
-龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。	Longge stepped onto the wall and promised the whole city to bring the harbor back before dawn. Zhuoxing looked at the sky and swallowed the rest of a sentence.
+龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。	Longge stepped onto the wall and promised the whole city to bring the harbor back before dawn. Zhuo Hang looked at the sky and swallowed the rest of a sentence.
 “可这已经是第三个黄昏了。”	“But this is already the third dusk.”
 查看操作	See the Controls
 前往主线	To the Story
@@ -4386,7 +4386,7 @@ Ctrl + 技能	Ctrl + skill
 先手护队	Lead the Charge
 先冲到钟侧，举盾后侧移，扭转回潮补伤害。	Charge to the side of the bell, step aside behind the shield, and turn the Returning Tide for more damage.
 6 秒	6 s
-卓行	Zhuoxing
+卓行	Zhuo Hang
 逐潮射手	Tidechaser Archer
 远程	Ranged
 持续输出	Steady damage

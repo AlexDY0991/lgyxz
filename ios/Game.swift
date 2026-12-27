@@ -92,7 +92,7 @@ final class World: UIViewController, WKNavigationDelegate {
         view.backgroundColor = UIColor(red: 0.04, green: 0.05, blue: 0.07, alpha: 1)
         status.textColor = UIColor(red: 0.92, green: 0.82, blue: 0.65, alpha: 1)
         status.font = .preferredFont(forTextStyle: .headline)
-        retry.setTitle("重新连接", for: .normal)
+        retry.setTitle(chinese ? "重新连接" : "Reconnect", for: .normal)
         retry.tintColor = status.textColor
         retry.addTarget(self, action: #selector(reconnect), for: .touchUpInside)
         progress.progressTintColor = UIColor(red: 0.94, green: 0.73, blue: 0.39, alpha: 1)
@@ -133,7 +133,9 @@ final class World: UIViewController, WKNavigationDelegate {
         starting = true
         retry.isHidden = true
         status.isHidden = false
-        status.text = next == .server ? "正在连接云冠港…" : "正在点亮港灯…"
+        status.text = next == .server
+            ? (chinese ? "正在连接云冠港…" : "Connecting to the harbor…")
+            : (chinese ? "正在点亮港灯…" : "Lighting the harbor lamps…")
 
         // A fresh view isolates late callbacks from prior loads. The persistent
         // website data store and the realm origin stay the same across updates.
@@ -183,7 +185,7 @@ final class World: UIViewController, WKNavigationDelegate {
         game?.stopLoading()
         game?.alpha = 0
         status.isHidden = false
-        status.text = "游戏启动失败"
+        status.text = chinese ? "游戏启动失败" : "Unable to start the game"
         progressObservation = nil
         progress.isHidden = true
         percentage.isHidden = true
@@ -235,6 +237,10 @@ final class World: UIViewController, WKNavigationDelegate {
         checkFirstFrame(webView)
     }
 
+    private var chinese: Bool {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true
+    }
+
     private func checkFirstFrame(_ webView: WKWebView) {
         guard starting, game === webView else { return }
         // A 200 page can still be a proxy error, an old host, or a partially
@@ -249,7 +255,9 @@ final class World: UIViewController, WKNavigationDelegate {
             if (version !== window.CHIME_BUILD) return 'invalid'
           }
           if (loading.hidden && window.LONGGE_READY) return 'ready'
-          return document.getElementById('loadline')?.innerText.includes('失败') ? 'invalid' : 'wait'
+          if (loading.dataset.boot) return loading.dataset.boot === 'error' ? 'invalid' : 'wait'
+          // Earlier web builds used a translated label instead of a state.
+          return /失败|未能|sync failed|could not be opened/i.test(document.getElementById('loadline')?.innerText || '') ? 'invalid' : 'wait'
         })()
         """
         webView.evaluateJavaScript(check) { [weak self, weak webView] value, _ in

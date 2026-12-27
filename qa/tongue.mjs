@@ -11,6 +11,12 @@ for(const [zh,en] of have){
  assert.ok(!/\p{Script=Han}/u.test(en),'still Chinese: '+en)
  assert.equal(holes(en),holes(zh),zh+' => '+en)
 }
+assert.equal(have.get('卓行'),'Zhuo Hang')
+for(const [zh,en] of have)if(zh.includes('卓行'))assert(!/zhuo ?xing/i.test(en),en)
+for(const [zh,en] of have)if(zh.includes('：“')&&have.has(zh.split('：')[0])&&en.includes(': “')){
+ const name=zh.split('：')[0]
+ if(['卓行','龙哥','崔敏','皓文','好帅','大柒','茉莉','璇儿','乔乔','萌萌','小曹'].includes(name))assert(en.startsWith(have.get(name)+':'),en)
+}
 const {items}=JSON.parse(fs.readFileSync('public/news.json','utf8'))
 for(const n of items)for(const k of ['title','text','when'])assert.ok(n.en?.[k]&&!/\p{Script=Han}/u.test(n.en[k]),'notice '+n.id+' has no English '+k)
 const parts=f=>(fs.readFileSync('public/'+f,'utf8').match(/<(h1|h2|li|p)\b/g)||[]).length

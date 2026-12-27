@@ -399,19 +399,26 @@ export class Client extends Wire {
 }
 function fatal(text){
  if($('startup'))$('startup').hidden=true
+ $('loading').dataset.boot='error'
  $('loading').hidden=false;$('loadline').textContent=text
 }
 export async function boot(){
  const version=document.querySelector('meta[name="longge-build"]')?.content
- if(version&&version!==globalThis.CHIME_BUILD)return fatal('版本同步失败，请刷新游戏。')
- const game=new Client()
+ $('loading').dataset.boot='loading'
+ const game=new Client(),en=game.lang==='en'
+ if(en){
+  $('loading').querySelector('h1').textContent='Legends of Longge'
+  $('loadline').textContent='Lighting the harbor lamps'
+  $('startup')?.setAttribute('aria-label','Loading progress')
+ }
+ if(version&&version!==globalThis.CHIME_BUILD)return fatal(en?'Version sync failed. Please refresh the game.':'版本同步失败，请刷新游戏。')
  // ?isles shows the regions built for levels that are not open yet, offline.
  game.scout=/[?&]isles\b/.test(location.search)
 const xmas=location.search.match(/[?&]xmas(=0)?\b/)
 if(xmas)forceWinter(!xmas[1])
  // ?qa records drawn positions for the latency test (qa/latency.mjs).
  if(/[?&]qa\b/.test(location.search)){game.qa=[];globalThis.qaGame=game;game.legacyNet=/[?&]legacy\b/.test(location.search)}
- try{await game.start()}catch(e){console.error(e);fatal('未能打开游戏。'+e.message)}
+ try{await game.start()}catch(e){console.error(e);fatal(en?'The game could not be opened. '+e.message:'未能打开游戏。'+e.message)}
  // ?film (or ?film=ebb and so on) opens a film at once, for a look.
  const film=location.search.match(/[?&]film\b=?(\w*)/)
  if(film){
