@@ -60,6 +60,9 @@ export class Client extends Wire {
  async start(){
   this.resize();this.listen();startup(85)
   await Promise.all([this.assets.start(),this.lang==='en'&&Promise.race([speak('en',Base).catch(()=>{}),new Promise(r=>setTimeout(r,8000))])])
+  // A first-time English player becomes a returning player after sign-up.
+  // Remember that choice before the legacy Chinese save default can take over.
+  if(this.lang==='en'&&!this.vault.get('lang'))this.vault.put('lang','en')
   this.ready=true;this.ui.present('home')
   if(globalThis.LONGGE_MOBILE){
    globalThis.longgeAtTitle=()=>this.ui.screen==='home'&&!this.modal&&!this.ui.panel&&!this.online&&!this.watching
