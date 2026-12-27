@@ -1177,7 +1177,13 @@ function damp(x,y,s){return x+(y-x)*s}
  * armour gains light; white cloth has no room for more, so it takes the hue. */
 function lit(shader,light,edge=3.1){
  shader.uniforms.aura=light.aura;shader.uniforms.auraTime=light.time
- shader.fragmentShader='uniform vec4 aura;uniform float auraTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+ // Two soft edge reflections follow the surface, so overlapping dark
+ // silhouettes separate without outlines, point lights or a screen pass.
+ shader.fragmentShader='uniform vec4 aura;uniform float auraTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  float bevel=1.-clamp(abs(normal.z),0.,1.);
+  vec3 skyEdge=mix(vec3(.34,.18,.064),vec3(.085,.225,.34),smoothstep(-.52,.57,normal.x));
+  outgoingLight+=skyEdge*bevel*bevel*smoothstep(-.36,.64,normal.y+.45*abs(normal.x));
+  #include <opaque_fragment>
   if(aura.w>0.){
    vec3 eye=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
    float rim=pow(1.-abs(dot(normal,eye)),${edge.toFixed(1)});
@@ -1286,6 +1292,12 @@ export function makeActor(kind,livery=0){
    }
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
     '#include <skinning_vertex>\ntransformed.y=max(.002,transformed.y);')
+   // Use the authored metallic channel to sharpen glints on rivets,
+   // without turning skin, cloth and hair into polished metal.
+   shader.fragmentShader=shader.fragmentShader.replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+    float polish=smoothstep(.04,.24,metalnessFactor);
+    roughnessFactor=mix(roughnessFactor,max(.28,roughnessFactor*.69),polish);
+   `)
    if(light)lit(shader,light,2.3)
   }
   mesh=new T.SkinnedMesh(body,skinMat)
