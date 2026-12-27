@@ -875,6 +875,40 @@ function beast(g,e,P,k,t,x,y,floor,low){
  }
  }
 }
+// Direction and phase come from the confirmed strike. Replace a portion of
+// the generic spark burst with a short, weapon-specific contact mark.
+function contact(g,e,k,R,P){
+ const f=1-k,u=out(k),h=e.hero,reach=R*(.28+.92*u)
+ const a=Math.atan2(S*cos(e.a),sin(e.a))
+ shift(g,0,0,1,1,a)
+ if(h===2||h===9){
+  // Shaft through the point of impact, two vanes peeling away behind.
+  spur(g,-R*f,0,0,R*f+reach,1.45*f,P[2],.96)
+  for(const s of [-1,1])spur(g,reach*.48,0,s*2.64,R*.55*f,1.75*f,P[1],.9)
+ }else if(h===7||h===10){
+  for(let i=-1;i<=1;i++){
+   const x=reach*(.72+i*.21)
+   g.beginPath();g.moveTo(x,-R*.62);g.quadraticCurveTo(x+R*.62*f,0,x,R*.62)
+   g.strokeStyle=col(P[i+1],.81*f);g.lineWidth=1.35;g.stroke()
+  }
+ }else if(h===4||h===8||h===13){
+  for(let i=0;i<5;i++){
+   const phase=tau*i/5+u*.56
+   shift(g,reach*cos(phase),reach*sin(phase),R*f*.27,R*f*.13,phase)
+   poly(g,[-1,0,0,-1,1.5,0,0,1],P[1]);poly(g,[-1,0,0,-1,1.5,0],P[2])
+   g.restore()
+  }
+ }else if(h===3||h===1||h===11){
+  // The pressure front only occupies the side facing away from the attacker.
+  arc(g,reach,col(P[1],f),2.4*f+.3,-1.13,1.13)
+  for(const j of [-1,0,1])spur(g,0,0,j*.43,reach*(j?1.2:1.72),1.62*f,P[2],.84)
+ }else{
+  g.rotate(-.65)
+  poly(g,[-R*f,0,0,-2*f,reach*1.55,0,0,2*f],P[2])
+  spur(g,-R*.62*f,4,0,R*1.35*f,.9,P[1],.84)
+ }
+ g.restore()
+}
 function paint(g,e,vis,floor,low){
  // 合唱 runs from the singer wherever she walks, not from where she began.
  if(e.key==='H10X'&&e.type==='cast'){const q=vis.actors.get(e.source);if(q){e.x=q.x;e.y=q.y}}
@@ -906,9 +940,11 @@ function paint(g,e,vis,floor,low){
   }else{
    const radius=(e.r||13)*(e.crit?1.62:1)
    g.translate(0,-12);fade(g,1-k)
+   const accent=!low&&!ally&&e.hero&&Number.isFinite(e.a)&&(e.heavy||e.crit)
+   if(accent)contact(g,e,k,radius,P)
    if(!low&&(e.crit||e.heavy)){
     const a=PI*.5-(e.a||0)
-    for(let i=0;i<8;i++){
+    for(let i=0;i<(accent?4:8);i++){
      const n=e.salt+i*11,b=a+(r(n)-.5)*1.95,d=radius*(.28+out(k)*(1+r(n+1)))
      const x=d*cos(b),y=S*d*sin(b)+k*k*radius*.6
      spur(g,x,y,b,radius*(.41-.29*k),.27+r(n+2)*.61,P[i%2+1],1-k)
@@ -916,7 +952,7 @@ function paint(g,e,vis,floor,low){
     if(k<.32)light(g,P[1],0,0,radius*1.23,.5*(1-k/.32))
    }
    glint(g,0,0,radius*(1-.4*k),radius*.57,P,e.salt*.174)
-   chips(g,e.salt,low?6:13,k,radius*1.29,P)
+   chips(g,e.salt,low?6:accent?7:13,k,radius*1.29,P)
    g.restore()
   }
   break

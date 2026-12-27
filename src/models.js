@@ -315,9 +315,11 @@ function polearm(grip,id){
  pipe(head,gilt,.052,.033,.09,[0,-.02,0])
  for(let i=0;i<4;i++)curve(head,core,[[0,0,0],[-.05,.01,.012*i],[-.09-i*.022,-.17-i*.026,0]],.015,'cloth')
 }
-function shield(b,trim,ember,rose=false,fine=false){
+function shield(b,trim,ember,rose=false,fine=false,style=0){
  const pos=(b,x,y,z0)=>[x,y,z0]
- const pts=[[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
+ const pts=style===1?[[0,.49],[.30,.37],[.295,.16],[.21,-.23],[0,-.59],[-.21,-.23],[-.295,.16],[-.30,.37]]:
+  style===2?Array.from({length:20},(_,j)=>[.349*Math.sin(j*PI/10),.436*Math.cos(j*PI/10)]):
+  [[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
  extrude(b,rose?0xd69a86:0x574638,pts,.047,[0,0,-.045])
  for(const [s,c,k] of (rose?fine?[[.97,0xd69a86,.009],[.88,0xf3ebe2,.033]]:[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
  if(rose&&fine){
@@ -389,7 +391,39 @@ function sword(b,trim,fire){
  extrude(b,silver,[[-.022,0],[.022,0],[.016,.62],[0,.7],[-.016,.62]],.01,[0,.1,-.005])
  link(b,fire,[0,.12,.006],[0,.55,.006],.003,.002,'glow')
 }
-function trinket(b,h,t,g,fine=false){
+// These ornaments are fused into the held mesh at bind time. They add no
+// bones, so alternate weapons can share the painted body's skin indices.
+function inlay(b,h,t,g,style){
+ const swept=style===1
+ if(h===3){
+  // Knuckle guard or a pair of recurved talons.
+  if(swept)for(const s of [-1,1])tip(b,t,[s*.046,-.06,.045],[s*.075,-.105,.155],[s*.054,-.19,.245],.027)
+  else{
+   ring(b,t,[0,-.07,.094],.085,.017,z,[1.36,.84,1])
+   lozenge(b,g,[0,-.07,.1],[.092,.046,.052],z,'glow')
+  }
+ }else if(h===7){
+  for(const s of [-1,1]){
+   if(swept)tip(b,t,[s*.17,.45,0],[s*.29,.55,0],[s*.23,.73,0],.033)
+   else curve(b,t,[[s*.135,.53,0],[s*.094,.639,0],[0,.69,0]],.021)
+  }
+  if(!swept)lozenge(b,g,[0,.68,0],[.054,.099,.04],z,'glow')
+ }else if(h===12){
+  for(const s of [-1,1])tip(b,t,[0,.15,0],[s*.144,.16,0],[s*.222,swept?.32:.06,0],.027)
+  if(!swept)extrude(b,steel,[[-.048,.41],[-.13,.64],[-.118,.86],[.005,.74]],.024,[0,0,-.012])
+ }else if(h===4||h===8||h===10||h===13){
+  // Frame the existing conch, shell, snowflake or butterfly bell.
+  const scale=h===13?.6:1,y=h===13?.242:.692,r=.31*scale
+  if(swept){
+   for(const s of [-1,1])tip(b,t,[0,y-r,0],[s*r,y-.06*scale,-.036],[s*.25*scale,y+r,-.056],.029*scale)
+  }else{
+   ring(b,t,[0,y,-.05],r,.014*scale,[.15,.24,0])
+   for(const s of [-1,1])lozenge(b,g,[s*r,y,-.05],[.034*scale,.078*scale,.034*scale],z,'glow')
+  }
+ }
+}
+function trinket(b,h,t,g,fine=false,style=0){
+ if(style)inlay(b,h,t,g,style)
  if(h===8&&fine){
   // 大柒: a silver rod under a burst of ice, after her portrait.
   link(b,0xc9d6ea,[0,-.78,0],[0,.5,0],.014,.019);tip(b,0x9fd8ff,[0,-.76,0],[0,-.83,0],[0,-.92,0],.022,'glow')
@@ -478,20 +512,31 @@ function trinket(b,h,t,g,fine=false){
   return
  }
  if(h===1||h===11){
-  shield(b,t,g,h===11,fine);return
+  shield(b,t,g,h===11,fine,style);return
  }
  if(h===2||h===9){
   for(const s of [-1,1]){
-   const path=[[0,.01*s,.02],[0,.28*s,.03],[0,.55*s,-.119],[0,.68*s,-.307],[0,.80*s,-.268]]
+   // Both profiles pass through the nocks used by drawBow's two-arm solve.
+   const path=style===1?[[0,.01*s,.02],[0,.24*s,.119],[0,.47*s,.06],[0,.68*s,-.307],[0,.885*s,-.20]]:
+    style===2?[[0,.01*s,.02],[0,.22*s,-.115],[0,.42*s,-.045],[0,.68*s,-.307],[0,.745*s,-.37]]:
+    [[0,.01*s,.02],[0,.28*s,.03],[0,.55*s,-.119],[0,.68*s,-.307],[0,.80*s,-.268]]
    if(fine){
     // Ivory limbs, gold spine and nocks: slim enough for a painted body.
     curve(b,0xece2cf,path,.017,'cloth');curve(b,t,path.map(([x,y,z])=>[x,y,z+.014]),.008)
     link(b,0x7a4b33,[0,0,.02],[0,.085*s,.021],.021,.02,'leather')
     link(b,t,[0,.08*s,.021],[0,.115*s,.024],.026,.02)
-    tip(b,t,[0,.66*s,-.27],[0,.78*s,-.3],[0,.88*s,-.23],.018)
+    if(!style)tip(b,t,[0,.66*s,-.27],[0,.78*s,-.3],[0,.88*s,-.23],.018)
    }else curve(b,steel,path,.026)
    if(!fine)curve(b,t,path.map(([x,y,z])=>[x+.018,y,z]),.011)
-   if(!fine)for(let j=0;j<3;j++)tip(b,t,[0,.22*s,.028],[s*.066,.28*s,-.02*j],[.003,(.4+j*.06)*s,.14-.069*j],.011)
+   if(style){
+    link(b,0x694330,[0,0,.02],path[1],.024,.017,'leather')
+    const [x,y,q]=path[2]
+    if(style===1)tip(b,t,path[1],[.025,y,q+.12],[0,.67*s,q+.057],.032)
+    else{
+     curve(b,t,[path[1],[.012,.37*s,-.246],path[3]],.018)
+     lozenge(b,g,[x,y,q],[.049,.081,.042],z,'glow')
+    }
+   }else if(!fine)for(let j=0;j<3;j++)tip(b,t,[0,.22*s,.028],[s*.066,.28*s,-.02*j],[.003,(.4+j*.06)*s,.14-.069*j],.011)
    const string=bone(b,s>0?'upperString':'lowerString',0,.68*s,-.307)
    link(string,g,z,[0,-.68*s,0],.003,.003,'glow')
   }
@@ -629,7 +674,7 @@ function makeHuman(h,painted=null,weapon=0){
    if(guard)held.rotation.set(.09,.96,.07)
    else if(archer)held.rotation.set(.14,-.56,-.36)
    if(h===11)held.scale.setScalar(.92)
-   trinket(held,h,trim,fire,!!painted)
+   trinket(held,h,trim,fire,!!painted,weapon)
   }
   if(h===11&&s<0){
    const grip=bone(hand,'held'+idx,0,-.06,.03)
@@ -1244,7 +1289,7 @@ export function makeActor(kind,livery=0){
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
  const painted=isHuman?bodyFor(type):null,baseKey=painted?type+':painted':type
- const blade=look===1&&weapon?1+weapon%2:0
+ const blade=isHuman&&weapon?1+weapon%2:0
  const key=blade?baseKey+':blade'+blade:baseKey
  if(!prototypes.has(key)){
   const made=f(look,painted,blade)

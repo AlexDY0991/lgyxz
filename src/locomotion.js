@@ -37,11 +37,13 @@ export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec){
  const lift=action==='attack3'?load*2:0
  const breath=Math.sin(sec*2.13)
  if(id===2||id===9){
-  const aim=action==='shot'?smooth(phase/.21)*(1-smooth((phase-.38)/.62)):cast,tilt=id===9?.38:-.19
+  const aim=action==='shot'?smooth(phase/.21)*(1-smooth((phase-.38)/.62)):cast,tilt=id===9?.38:-.44
   chest.rotation.y=-.26-.87*aim+.14*b.hips.rotation.y
   r.rotation.set(-.4-1.03*aim-.32*arm,-.22+.51*aim,.27+.47*aim)
   er.rotation.set(-.85+.72*aim,0,0)
-  grip(b,'R',.15-.28*aim,-.24+1.37*aim,tilt*(1-.78*aim))
+  // Keep Zhuo Hang's idle bow clear of the forearm. Both arches return
+  // to the same shooting plane as the string reaches full draw.
+  grip(b,'R',.15-.28*aim,-.24+1.37*aim+(id===2?.62*(1-aim):0),tilt*(1-.78*aim)+(id===2?.055*aim:0))
   const release=smooth((phase-(action==='shot'?.28:.48))/.12),draw=aim*(1-release)
   l.rotation.x=-.14+.8*arm*(1-aim)-.46*aim
   l.rotation.z=-.25-.79*aim

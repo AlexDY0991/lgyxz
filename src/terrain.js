@@ -139,7 +139,7 @@ void main(){
 function canvas(size=128){const c=document.createElement('canvas'); c.width=c.height=size;return c}
 function gradientTexture(){
  const c=canvas(96),ctx=c.getContext('2d'),g=ctx.createRadialGradient(48,48,2,48,48,47)
- for(const [a,b] of [[0,.86],[.32,.65],[.68,.25],[1,0]])g.addColorStop(a,'rgba(6,4,7,'+b+')')
+ for(const [a,b] of [[0,.95],[.18,.87],[.38,.51],[.72,.17],[1,0]])g.addColorStop(a,'rgba(6,4,7,'+b+')')
  ctx.fillStyle=g;ctx.fillRect(0,0,96,96);return new T.CanvasTexture(c)
 }
 function dynamicTexture(z){
@@ -177,7 +177,14 @@ function addLight(map,lit,s,arr,base){
 /** Tiles of a large map kept in memory at once (four in view, two ahead). */
 const KEEP=6
 const tags=['surface0','surface1','surface2','surface3']
-const clearColors={sun:[0xffe0ad,0xadc7e7,0x4d4135,2.4],sea:[0xffe5bc,0xa9cae2,0x433d39,2.4],ice:[0xdcecff,0x9cb1dd,0x504040,2.7],fire:[0xffbea1,0xdddedf,0x9a4c36,2.28]}
+// Sun, sky, reflected ground, sun power, edge light, edge power.
+// Warm edges separate white cloth from snow. Fire needs a cooler fill.
+const clearColors={
+ sun:[0xffe0ad,0xadc7e7,0x4d4135,2.48,0xb0d7ff,1.32],
+ sea:[0xffe5bc,0xa9cae2,0x433d39,2.4,0x88e1ef,1.39],
+ ice:[0xdcecff,0x9cb1dd,0x504040,2.52,0xffd39c,1.57],
+ fire:[0xffbea1,0xa9bddb,0x85422d,2.28,0xff803f,1.46]
+}
 export class Theatre{
  constructor(surface,effects){
   const driver=this.gpu=new T.WebGLRenderer({canvas:surface,antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
@@ -267,8 +274,9 @@ export class Theatre{
   this.back.visible=true;this.zone=z;this.big=big;this.u.dim.value=z.dim||.99
   this.look(focus)
   this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=z.mood==='fire'?1:0
-  const [key,sky,earth,intensity]=clearColors[z.mood||'sun']
-  this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth);this.rim.color.setHex(z.mood==='fire'?0xff7840:0xc7dafe)
+  const [key,sky,earth,intensity,rim,power]=clearColors[z.mood]||clearColors.sun
+  this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth)
+  this.rim.color.setHex(rim);this.rim.intensity=power
   this.dress(snow)
   this.fires=[...snow?LAMPS:[],...z.fire||[]].slice(0,8);this.lightsAt=-1e9
   addLight(z,this.fires,null,this.u.light.value)
@@ -356,6 +364,7 @@ export class Theatre{
   a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery);a.type=e.model;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
+  a.extent=extent
   a.contact.scale.set(extent,extent*1.01,1)
   a.contact.position.y=.022;a.group.add(a.contact,a.space);this.scene.add(a.group)
   return a
@@ -534,6 +543,9 @@ export class Theatre{
    const [face,speed,clock,pose,phase]=a.last
    a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e)
    a.contact.visible=!e.dead
+   // The shadow stays on the floor and contracts during a leap.
+   const footprint=a.extent/(1+Math.max(0,e.lift||0)*.45)
+   a.contact.scale.set(footprint,footprint*(e.player?.84:1.01),1)
    a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
