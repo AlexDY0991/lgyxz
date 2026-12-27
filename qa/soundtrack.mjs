@@ -41,6 +41,8 @@ try{
    await press('Enter');await page.fill('#hero-name','试音');await press('Enter')
    await page.waitForFunction(()=>qaGame.ui.screen==='roster')
    await press('Enter')
+   await page.waitForFunction(()=>qaGame.demo?.phase==='cast'&&!qaGame.loading)
+   await press('Escape')
   }else await enterOnline(c,'演武音律','试音',1)
   await page.waitForFunction(()=>qaGame.ui.screen==='play'&&qaGame.bells.tracks.track==='p1'&&qaGame.bells.tracks.song)
   await page.evaluate(()=>qaGame.bells.cue('cast',1,{hero:13,key:'H13R'},false))

@@ -13,7 +13,7 @@ for(const key of reels){
 const game=process.argv[2]||pathToFileURL(resolve('build/龙哥英雄传-直接游玩.html')).href
 const browser=await launch()
 try{
- const {page,press,test,click,w,h,errors,data}=await execGame(browser,game+'#demo=H01R')
+ const {page,press,test,click,w,h,errors,data}=await execGame(browser,game+(game.includes('?')?'&':'?')+'qa#demo=H01R')
  await test('reel',1750)
  await press('Space')
  await press('ArrowRight')
@@ -38,6 +38,9 @@ try{
  assert.equal(await data(),null);assert.equal(await data('trial'),null)
  await press('Enter');await press('Enter');await press('Enter')
  await page.locator('#hero-name').fill('演武归来');await press('Enter');await press('Enter')
+ await page.waitForFunction(()=>qaGame.demo?.phase==='cast'&&!qaGame.loading,null,{timeout:60000})
+ await press('Escape')
+ await page.waitForFunction(()=>qaGame.ui.inGame,null,{timeout:60000})
  await test('afterReel',1300)
  assert.equal((await data()).hero,1)
  assert.deepEqual(errors,[])

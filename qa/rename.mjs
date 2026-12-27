@@ -31,7 +31,11 @@ let host
 try{
  const [a,b]=[createSecret(),createSecret()]
  {const db=new Records(file)
-  db.create(digest(a),0,hero(1,'老名字',1500));db.create(digest(b),0,hero(4,'邻居',500))
+  // Start with the road discovered. A slow trip to port must not add a
+  // first-visit reward to the exact balance checked here and after restart.
+  const owner=hero(1,'老名字',1500)
+  owner.seen.push('site:post')
+  db.create(digest(a),0,owner);db.create(digest(b),0,hero(4,'邻居',500))
   db.addClear('run1',0,400,[{name:'老名字',hero:1,lv:20},{name:'老名字二',hero:4,lv:20}]);db.close()}
  host=await startHost({port:0,host:'127.0.0.1',file})
  const p=await new Guest(host.url,1,'',a).join(),q=await new Guest(host.url,4,'',b).join()

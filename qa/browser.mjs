@@ -80,7 +80,8 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
  const browser=await launch()
  try{
   const url=process.argv[2]||pathToFileURL(resolve('build/龙哥英雄传-直接游玩.html')).href
-  const {ctx,page,click,test,press,wait,errors,requests,w,h,data}=await execGame(browser,url)
+  const target=new URL(url);target.searchParams.set('qa','1')
+  const {ctx,page,click,test,press,wait,errors,requests,w,h,data}=await execGame(browser,target.href)
   await test('boot')
   await press('Enter')
   await test('roster-empty')
@@ -93,6 +94,9 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   await page.waitForFunction(()=>!!localStorage.getItem('longge.chimes.v3.hero0'),{},{timeout:5000})
   await test('roster-one')
   await press('Enter')
+  await page.waitForFunction(()=>qaGame.demo?.phase==='cast'&&!qaGame.loading,null,{timeout:60000})
+  await press('Escape')
+  await page.waitForFunction(()=>qaGame.ui.inGame,null,{timeout:60000})
   await test('first',2300)
   // Back to the character list and in again.
   await press('Escape');await test('camp-first')
