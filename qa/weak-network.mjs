@@ -44,11 +44,11 @@ try{
   }
  })
  // The 3D view, the prologue a new player is about to see, and the pages
- // nobody has opened yet: gems, arena, rankings, the flying field, the reporting dialogs, the English words,
+ // nobody has opened yet: outfit, gems, arena, rankings, the flying field, the reporting dialogs, the English words,
  // the game without a server, and what opens with level 31 with the page of the day.
- const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,10)
- const closed=['gemTurn','trioQueue','rankNext','takeoff','care-note','Fallen Star Cliffs','stagCharge','feudSwitch'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
- assert.equal(new Set(closed).size,8)
+ const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,11)
+ const closed=['applyLook','gemTurn','trioQueue','rankNext','takeoff','care-note','Fallen Star Cliffs','stagCharge','feudSwitch'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
+ assert.equal(new Set(closed).size,9)
  const named=new Set(all.filter(f=>!closed.includes(f)))
  // The flying game itself comes with a tap on its own button.
  assert.ok(!/\/sky-[A-F0-9]{8}/.test(String(entry)))
@@ -60,6 +60,15 @@ try{
  assert.ok(await c.page.evaluate(()=>qaGame.latency>0))
  assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named].sort())
  assert.ok(!c.requests.some(u=>/\/sky-|\/public\/sky\//.test(u)))
+ // The outfit panel is not needed for joining. Verify the first web
+ // preview loads its own part, renders an actor and reuses the same part.
+ const preview=async()=>{
+  await c.page.evaluate(()=>qaGame.ui.open('outfit'))
+  await c.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='look0-1')&&qaGame.engine.sample?.canvas)
+  await c.page.evaluate(()=>qaGame.ui.close())
+ }
+ await preview();await preview()
+ assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named,closed[0]].sort())
  for(const u of parts())assert.ok((await fetch(u,{method:'HEAD'})).headers.get('cache-control').includes('immutable'))
  assert.deepEqual(c.errors,[])
  await c.page.close()
