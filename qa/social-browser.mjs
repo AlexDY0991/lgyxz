@@ -9,9 +9,13 @@ import {until} from './rooms.mjs'
 const host=await startHost({port:0,file:':memory:',host:'127.0.0.1'})
 const browser=await launch()
 const shots=process.argv.includes('--shots')?path.resolve(process.argv[process.argv.indexOf('--shots')+1]||'.'):null
+// For software GPUs running two clients, keep the first world image under
+// the live HUD. The normal run and screenshot mode always render both maps.
+const still=process.argv.includes('--static-scene')&&!shots
 const snap=async(c,name)=>{if(shots)await c.page.screenshot({path:path.join(shots,name+'.png')})}
 async function player(name,hero){
- const c=await execGame(browser,host.url+'/?qa',1280,760)
+ const c=await execGame(browser,host.url+'/?qa',1280,760,
+  still?"localStorage.setItem('longge.chimes.v3.config',JSON.stringify({sound:false,quality:'low',saver:true}))":null)
  c.page.on('websocket',ws=>ws.on('framereceived',({payload})=>{
   const m=JSON.parse(payload.toString())
   if(m.type==='frame')c.frame=m.frame
@@ -20,6 +24,8 @@ async function player(name,hero){
  }))
  await enterOnline(c,name,name+'侠',hero)
  await until(()=>c.frame?.me,name+' in game',15000)
+ await c.page.waitForFunction(()=>qaGame.inWorld&&!qaGame.loading&&qaGame.friendData)
+ if(still)await c.page.evaluate(()=>{qaGame.engine.draw=()=>{}})
  await c.wait(600)
  return c
 }
