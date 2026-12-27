@@ -17,6 +17,7 @@ import {createProfile} from './src/loot.js'
 import {playable,successor,PROTOCOL} from './src/core.js'
 import {Records,digest,GONE} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
+import {Mirrors} from './src/mirrors.js'
 import {Accounts,callerOf,accountKey} from './src/accounts.js'
 import {Words} from './src/words.js'
 import {Wards,REASONS,FOREVER,when} from './src/wards.js'
@@ -121,7 +122,7 @@ export async function startHost(opts={}){
  const file=opts.file||mode.GAME_DB||resolve(root,'state','campaign.sqlite')
  const slots=Number(opts.slots||mode.GAME_ROOMS||24)
  const db=new Records(file),members=new Map()
- const accounts=new Accounts(db.db)
+ const accounts=new Accounts(db.db),mirrors=new Mirrors(db.db,accounts)
  const online=new Map() // account name -> member
  const wards=new Wards(db.db),words=new Words()
  // Everyone seen lately, by the number the players know them under, so that
@@ -166,7 +167,7 @@ export async function startHost(opts={}){
   const f=accounts.friends(m.account)
   const status=r=>{
    const q=online.get(r.name)
-   return {name:r.display,unread:r.unread,lastSeen:r.lastSeen,online:!!q?.ws,role:q?.ws?q.p.data.name:r.role||'',id:q?.ws?q.p.id:0,
+   return {...mirrors.status(m.account,r.name),name:r.display,unread:r.unread,lastSeen:r.lastSeen,online:!!q?.ws,role:q?.ws?q.p.data.name:r.role||'',id:q?.ws?q.p.id:0,
     zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||(r.kind?successor(r.kind):0),lv:q?q.p.stat.lv:0}
   }
   send(m.ws,{type:'friends',account:m.username,now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display),
@@ -266,6 +267,16 @@ export async function startHost(opts={}){
    return
   }
   if(!recent(m,m.socialTimes,20,60000))return tell('操作太频繁，请稍后再试。')
+  if(c.op==='mirror'){
+   const b=accountKey(name),msg=mirrors.change(m,b,c.act)
+   if(msg)tell(msg)
+   if(accounts.areFriends(m.account,b)){
+    friendList(m)
+    const q=online.get(b)
+    if(q?.ws)friendList(q)
+   }
+   return
+  }
   if(c.op==='friendAdd'||c.op==='friendAccept'){
    // A player tapped on the map or in the chat is named by id.
    const seen=Number.isInteger(c.id)?memberOf(c.id):null
@@ -331,6 +342,10 @@ export async function startHost(opts={}){
    clears.set(run.id,c)
   }
  }})
+ world.resolveMirrors=(team,ids)=>{
+  const names=team.map(p=>members.get(p.tag)?.account)
+  return mirrors.resolve(names[0],ids,names)
+ }
  // Leaderboards: rebuilt on a fixed clock from the saved characters.
  const rankEvery=Math.max(1,Number(opts.rankMinutes||mode.GAME_RANK_MINUTES||30))*60000
  const ranks={at:0,next:0,boards:{},index:{}}
@@ -612,7 +627,7 @@ export async function startHost(opts={}){
   }
   if(['block','unblock','report'].includes(c.op))return ward(m,c)
   if(c.op==='card')return recent(m,m.cardTimes,20,10000)&&card(m,c.id)
-  if(['friends','history','whisper','read','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
+  if(['friends','mirror','history','whisper','read','friendAdd','friendAccept','friendRemove','invite'].includes(c.op))return social(m,c)
   if(c.op==='inspect'&&typeof c.name==='string'){
    // A friend in the list is named by account; look up their hero.
    const q=online.get(accountKey(c.name))

@@ -22,9 +22,14 @@ export const crewMax=id=>id[0]==='M'&&+id[1]>2?7:5
 export const PARTY_MAX=LEVEL_CAP<30||['M3','M4'].every(id=>LATER.includes(id))?5:7
 // Admission is independent of the three-hero combat floor.
 export const soloRaid=id=>id==='M1'||id==='M2'
-export const raidSeats=(id,humans)=>soloRaid(id)&&humans>=1?Math.max(0,3-humans):0
-// Prefer the priest and marksman, skipping classes already present.
-export const raidAllies=heroesInParty=>[4,2,1,10,3].filter(i=>!heroesInParty.includes(i))
+// A bard contributes damage and buffs, but cannot replace a tank or healer.
+export const raidRole=id=>heroes[successor(id)-1]?.job==='增益'?'输出':heroes[successor(id)-1]?.job
+export function raidAllies(roster){
+ const filled=new Set(roster.map(raidRole))
+ return ['坦克','治疗','输出'].filter(role=>!filled.has(role)).map(role=>playable.find(i=>raidRole(i)===role))
+}
+// Two humans of the same role may opt into a fourth member at four-player difficulty.
+export const raidSeats=(id,roster)=>soloRaid(id)&&roster.length>=1&&roster.length<=2?raidAllies(roster).length:0
 export const clearKey=(id,solo,ai)=>id+(ai?'AI':solo?'Solo':'')
 export const regroup=r=>isRaid(r.idx)&&!r.training&&!r.solo&&!(r.ai&&r.entrants-r.ai===1)
 export const needsParty=id=>id[0]==='M'&&!soloRaid(id)

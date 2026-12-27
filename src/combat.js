@@ -53,7 +53,7 @@ export function animate(u,pose,time,duration){
 }
 export function setHero(p,refill=false){
  const old=p.mhp?p.hp/p.mhp:1
- p.hero=p.model=p.data.hero;p.stat=p.even?levelled(p.hero,p.even==='trio'):applyBonds(stats(p.data),p.bondList)
+ p.hero=p.model=p.data.hero;p.stat=p.even?levelled(p.hero,p.even==='trio'):applyBonds(p.mirror?{...p.mirror}:stats(p.data),p.bondList)
  if(!p.even)applyBoons(p.stat,p.boons)
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
