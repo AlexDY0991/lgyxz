@@ -13,7 +13,7 @@ function download(obj,file){
  link.href=target;link.download=file;document.body.append(link);link.click();link.remove()
  setTimeout(()=>URL.revokeObjectURL(target),5000)
 }
-async function copy(v){
+export async function copy(v){
  try{await navigator.clipboard.writeText(v);return true}catch{return false}
 }
 export class Door {

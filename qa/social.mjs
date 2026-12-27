@@ -22,6 +22,13 @@ try{
  await a.join();await b.join()
  await wait(a,m=>m.type==='chat'&&m.sys&&m.text.includes('小卓 进入'),'join notice')
 
+ const id=g=>last(g,'friends').playerId,aid=id(a),bid=id(b)
+ assert.match(aid,/^#[1-9]\d{7}$/);assert.notEqual(aid,bid)
+ assert(!JSON.stringify(b.frame).includes(aid))
+ a.send({op:'friendAdd',name:aid})
+ await wait(a,m=>m.type==='social'&&/自己/.test(m.text),'self by number')
+ a.send({op:'friendAdd',name:'#1234'})
+ await wait(a,m=>m.type==='social'&&/1234/.test(m.text),'bad number')
  // World chat reaches everyone, cleaned and trimmed to 60 characters.
  b.send({op:'chat',text:'  你好\u202e呀  '+'哈'.repeat(80)})
  await wait(a,m=>m.type==='chat'&&m.from==='小卓','chat relayed')
@@ -94,7 +101,8 @@ try{
  await until(()=>!last(x,'friends').friends.length&&!last(y,'friends').friends.length,'removed',4000)
  dm(y,'阿龙号','删除后不能发')
  await wait(y,m=>m.type==='social'&&/只能与/.test(m.text),'removed friend blocked')
- x.send({op:'friendAdd',name:'小卓号'})
+ assert.equal(id(x),aid);assert.equal(id(y),bid)
+ x.send({op:'friendAdd',name:bid})
  await wait(y,m=>m.type==='friendRequest','new request')
  y.send({op:'friendAccept',name:'阿龙号'})
  await until(()=>last(x,'friends').friends.length===1,'accepted again')

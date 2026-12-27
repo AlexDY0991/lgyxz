@@ -4,7 +4,7 @@
  * Lines starting with /p go to the party only. The server relays chat to
  * the world (or party) and keeps friendships per account.
  */
-import {Door} from './door.js'
+import {Door,copy} from './door.js'
 import {heroes,link} from './core.js'
 import {zones} from './world.js'
 import {tr} from './tongue.js'
@@ -68,13 +68,17 @@ export class Social extends Door {
 .friend:not(.off) .who small{color:#8fcbb2}
 #dialog .friend button,#dialog #dm-acts button{flex:none;width:auto;min-height:38px;padding:0 13px;font-size:14px;letter-spacing:.03em;border-radius:3px;white-space:nowrap}
 #dialog .shut{width:100%;border:0;background:none;color:#a99a82;font:500 14px system-ui,"PingFang SC",sans-serif;letter-spacing:.03em;min-height:46px}
+#player-tag{display:flex;white-space:nowrap;align-items:center;gap:8px;padding:0 10px;border-top:1px solid #5d4a32;color:#e6d1aa;font-size:14px}
+#player-tag b{font:600 15px system-ui;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#dialog #copy-id{flex:none;width:auto;margin-left:auto;min-height:39px;padding:0 4px;background:none;border:0;font-size:14px;color:#91d8c6}
 #friend-add{flex:none;display:flex;gap:8px;padding:8px 10px;border-top:1px solid #5d4a32}
-#friend-add input{flex:1}
+#friend-add input{flex:1;min-width:0}
 #dialog #friend-add button{flex:none;width:auto;padding:0 14px;font-size:15px}
 #friend-main{display:flex;flex-direction:column;min-height:0;min-width:0}
 #dm-head{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 58px 5px 14px;border-bottom:1px solid #5d4a32}
 #dm-head .ava{width:36px;height:36px}
 #dm-who{flex:1;min-width:0}
+#dialog #copy-role{display:block;text-align:left;min-height:0;border:none;background:none;padding:0;max-width:100%;user-select:text;-webkit-user-select:text}
 #dm-who b{display:block;font:600 16px/1.3 system-ui,"PingFang SC",sans-serif;color:#ffe9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-status{font-size:12.5px;line-height:1.3;color:#8fcbb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-acts{display:flex;gap:7px}
@@ -108,7 +112,7 @@ export class Social extends Door {
 .key-open .social[data-typing]{grid-template-columns:minmax(0,1fr)!important}
 .key-open .social[data-typing=chat] :is(aside,#dm-head){display:none}
 .key-open .social[data-typing=chat] #dm-log{padding-right:56px}
-.key-open .social[data-typing=name] :is(#friend-main,#friend-tabs){display:none}
+.key-open .social[data-typing=name] :is(#friend-main,#friend-tabs,#player-tag){display:none}
 .key-open .social #modal-msg{bottom:58px}`
   document.head.append(css)
   const log=document.createElement('div');log.id='chatlog';log.hidden=true
@@ -319,7 +323,8 @@ export class Social extends Door {
   this.dialog('好友',
    '<aside><nav id="friend-tabs"><button type="button" id="my-friends"></button><button type="button" id="requests"></button><button type="button" id="around"></button></nav>'+
    '<div id="friend-list"><p>正在读取…</p></div>'+
-   '<div id="friend-add"><input id="friend-name" aria-label="角色名或账号" maxlength="16" autocomplete="off" spellcheck="false" placeholder="角色名或账号"><button type="button" id="friend-send">加好友</button></div></aside>'+
+   '<div id="player-tag" hidden>我的 ID<b data-own id="player-number"></b><button type="button" id="copy-id">复制</button></div>'+
+   '<div id="friend-add"><input id="friend-name" aria-label="角色名、账号或 #ID" maxlength="16" autocomplete="off" spellcheck="false" placeholder="名字或 #ID"><button type="button" id="friend-send">加好友</button></div></aside>'+
    '<section id="friend-main" class="idle" data-none="选择一位好友开始聊天"><div id="dm-head"></div><div id="dm-mirror"></div><div id="dm-log" role="log"></div>'+
    '<div id="dm-compose"><input id="dm-text" maxlength="200" placeholder="输入私信" aria-label="私信内容" autocomplete="off"></div></section>',
    ()=>this.sendWhisper(),'发送','关闭')
@@ -327,9 +332,10 @@ export class Social extends Door {
   const text=$('dm-text'),add=$('friend-name')
   text.after($('accept'));text.enterKeyHint='send';add.enterKeyHint='send'
   this.typingIn('dm-text','chat');this.typingIn('friend-name','name')
+  $('copy-id').onclick=()=>this.copyPlayer($('player-number').textContent)
   $('friend-send').onclick=()=>{
    const name=add.value.trim()
-   if(!name)return this.say('请输入朋友的角色名或账号。')
+   if(!name)return this.say('请输入角色名、账号或带 # 的玩家 ID。')
    this.send({op:'friendAdd',name});add.value=''
    this.friendTab='requests';this.renderFriends()
   }
@@ -345,8 +351,14 @@ export class Social extends Door {
   if(this.friendData)this.renderFriends()
   if(peer)this.openThread(peer)
  }
+ async copyPlayer(value){
+  if(!value)return
+  const ok=await copy(value)
+  if(this.friendsOpen)this.say(ok?'已复制':'请长按或选中文字复制')
+ }
  friendAct(b){
   const {op,name,id}=b.dataset
+  if(op==='copyRole')return this.copyPlayer(b.dataset.role)
   if(op==='mirror'){
    if(!b.dataset.revoke&&!b.dataset.sure){
     b.dataset.sure=1;b.textContent=tr('确认开放')
@@ -377,6 +389,8 @@ export class Social extends Door {
  renderFriends(){
   const d=this.friendData,box=$('friend-list')
   if(!d||!$('friend-main')||!box)return
+  $('player-tag').hidden=!d.playerId
+  $('player-number').textContent=d.playerId||''
   const list=d.friends.slice().sort((a,b)=>Number(!!b.unread)-Number(!!a.unread)||b.online-a.online||b.lastSeen-a.lastSeen)
   const near=this.nearby(),tab=this.friendTab,badge=n=>n?'<i class="badge">'+n+'</i>':''
   const label=(id,key,html)=>{const e=$(id);if(e.innerHTML!==html)e.innerHTML=html;e.classList.toggle('active',tab===key)}
@@ -386,8 +400,8 @@ export class Social extends Door {
   const role=n=>d.roles?.[n]||{}
   let html=''
   if(tab==='list')html=list.map(f=>'<button type="button" class="friend'+(f.online?'':' off')+(f.name===this.peer?' active':'')+'" data-op="whisper" data-name="'+esc(f.name)+'">'+
-    face(f.hero,f.role||f.name,f.online)+'<span class="who"><b>'+esc(f.role||f.name)+(f.lv?'<em>'+f.lv+' 级</em>':'')+'</b><small>'+esc((f.online?'在线 · ':'')+presence(f,d.now)+' · '+f.name)+'</small></span>'+badge(f.unread)+'</button>').join('')||
-   '<p>还没有好友。可在「附近」里添加身边的玩家，或在下方输入角色名。</p>'
+    face(f.hero,f.role||f.name,f.online)+'<span class="who"><b><span data-own>'+esc(f.role||f.name)+'</span>'+(f.lv?'<em>'+f.lv+' 级</em>':'')+'</b><small>'+esc((f.online?'在线 · ':'')+presence(f,d.now)+' · '+f.name)+'</small></span>'+badge(f.unread)+'</button>').join('')||
+   '<p>还没有好友。可以从附近添加，也可以输入 #ID、角色名或账号。</p>'
   else if(tab==='blocked')html=btn('list',{},'‹ 返回好友','shut')+(d.blocked.map(b=>this.personRow(b,btn('unblock',{id:b.id},'解除'),'已屏蔽',false)).join('')||'<p>没有屏蔽任何人。</p>')
   else if(tab==='near')html=near.map(u=>this.personRow(u,btn('card',{id:u.id},'资料')+(d.friends.some(f=>f.id===u.id)?'':btn('nearAdd',{id:u.id},'加好友','go')),u.party?'已有队伍':'未组队')).join('')||
    '<p>这张地图上没有其他玩家。</p>'
@@ -411,7 +425,7 @@ export class Social extends Door {
   const row='<span>'+esc(tr(status))+'</span>'+btn('mirror',{name:f.name,...(f.sharing?{revoke:1}:{})},tr(f.sharing?'撤销镜像':'开放镜像'))
   if(strip.dataset.html!==row){strip.dataset.html=row;strip.innerHTML=row}
   const head=$('dm-head')
-  const html=face(f.hero,f.role||f.name,f.online)+'<div id="dm-who"><b>'+esc(f.role||f.name)+'</b><p id="dm-status">'+esc(presence(f,d.now))+'</p></div><div id="dm-acts">'+
+  const html=face(f.hero,f.role||f.name,f.online)+'<div id="dm-who"><button type="button" id="copy-role" title="'+tr('复制名字')+'" aria-label="'+tr('复制名字')+'" data-op="copyRole" data-role="'+esc(f.role||f.name)+'"><b data-own>'+esc(f.role||f.name)+' ⧉</b></button><p id="dm-status">'+esc(presence(f,d.now))+'</p></div><div id="dm-acts">'+
    (f.online?btn('inspect',{name:f.name},'装备')+(f.mate?'':btn('invite',{name:f.name},'组队')):'')+btn('care',{name:f.name,role:f.role||f.name},'举报')+btn('friendRemove',{name:f.name,ask:1},'删除')+'</div>'
   if(head.dataset.html!==html){head.innerHTML=html;head.dataset.html=html}
  }

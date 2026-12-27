@@ -170,7 +170,7 @@ export async function startHost(opts={}){
    return {...mirrors.status(m.account,r.name),name:r.display,unread:r.unread,lastSeen:r.lastSeen,online:!!q?.ws,role:q?.ws?q.p.data.name:r.role||'',id:q?.ws?q.p.id:0,
     zone:q?.ws?q.p.scene?.z.id||0:0,mate:!!(q&&q.p.party&&q.p.party===m.p.party),hero:q?.p.hero||(r.kind?successor(r.kind):0),lv:q?q.p.stat.lv:0}
   }
-  send(m.ws,{type:'friends',account:m.username,now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display),
+  send(m.ws,{type:'friends',account:m.username,playerId:accounts.playerId(m.account),now:Date.now(),friends:f.friends.map(status),incoming:f.incoming.map(r=>r.display),outgoing:f.outgoing.map(r=>r.display),
    blocked:wards.blockList(m.owner).map(r=>({id:r.id,name:r.name,hero:r.kind?successor(r.kind):0})),
    roles:Object.fromEntries(f.incoming.concat(f.outgoing).map(r=>[r.display,{role:r.role||'',hero:r.kind?successor(r.kind):0}]))})
  }

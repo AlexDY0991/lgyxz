@@ -6,7 +6,7 @@
  * wrong password simply fails to open the box. Signing in returns the secret
  * to the browser, which then joins rooms exactly as before.
  */
-import {scrypt,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
+import {scrypt,randomInt,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto'
 import {secretRE} from './saves.js'
 import {digest} from './records.js'
 
@@ -61,7 +61,12 @@ export class Accounts{
   this.births=new Limiter(10,3600000,now)
   // Friendships are stored as directed rows: (a,b,0) is a request from a to
   // b; an accepted pair has (a,b,1) and (b,a,1).
-  db.exec(`CREATE TABLE IF NOT EXISTS friend(
+  // The public number is independent of login credentials and transient room ids.
+  db.exec(`CREATE TABLE IF NOT EXISTS player_number(
+   name TEXT PRIMARY KEY REFERENCES account(name) ON DELETE CASCADE,
+   code INTEGER NOT NULL UNIQUE CHECK(code BETWEEN 10000000 AND 99999999)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS friend(
    a TEXT NOT NULL, b TEXT NOT NULL, state INTEGER NOT NULL, since INTEGER NOT NULL,
    PRIMARY KEY(a,b)
   ) STRICT;
@@ -77,6 +82,9 @@ export class Accounts{
   CREATE INDEX IF NOT EXISTS whisper_history ON whisper(thread,id);
   CREATE INDEX IF NOT EXISTS whisper_inbox ON whisper(recipient,sender) WHERE unread=1;`)
   this.db=db
+  this.numberFor=q('SELECT code FROM player_number WHERE name=?')
+  this.newNumber=q('INSERT INTO player_number(name,code) VALUES(?,?) ON CONFLICT(code) DO NOTHING')
+  this.numberOwner=q('SELECT a.name,a.display FROM player_number n JOIN account a USING(name) WHERE n.code=?')
   this.fOne=q('SELECT state FROM friend WHERE a=? AND b=?')
   this.fPut=q('INSERT INTO friend VALUES(?,?,?,?) ON CONFLICT(a,b) DO UPDATE SET state=excluded.state')
   this.fDel=q('DELETE FROM friend WHERE (a=? AND b=?) OR (a=? AND b=?)')
@@ -97,6 +105,14 @@ export class Accounts{
   this.heroOwner=q('SELECT c.name,c.display FROM hero h JOIN account c ON c.owner=h.owner WHERE h.name=? COLLATE NOCASE')
   this.fIn=q('SELECT f.a name,c.display display,(SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,(SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind FROM friend f JOIN account c ON c.name=f.a WHERE f.b=? AND f.state=0')
   this.fOut=q('SELECT f.b name,c.display display,(SELECT name FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) role,(SELECT kind FROM hero WHERE owner=c.owner ORDER BY updated DESC LIMIT 1) kind FROM friend f JOIN account c ON c.name=f.b WHERE f.a=? AND f.state=0')
+ }
+ // Lazily upgrade existing accounts on their first authenticated join.
+ playerId(name){
+  let code=this.numberFor.get(name)?.code
+  if(!code){
+   do{code=randomInt(10000000,100000000)}while(!this.newNumber.run(name,code).changes)
+  }
+  return '#'+code
  }
  markSeen(name){this.seen.run(name,this.now())}
  // Account names cannot contain ':'. The server supplies both identities.
@@ -121,9 +137,13 @@ export class Accounts{
   * 'pending', 'friends' or 'none'. */
  befriend(from,target){
   // A friend can be added by account or by character name; accounts win.
-  let to=nameKey(target),row=this.find.get(to)
-  if(!row){const owner=this.heroOwner.get(cleanName(target));if(owner){to=owner.name;row=owner}}
+  const label=cleanName(target)
+  // A leading # is reserved for player numbers, so numeric usernames still work.
+  const row=label.startsWith('#')
+   ?(/^#[1-9][0-9]{7}$/.test(label)&&this.numberOwner.get(Number(label.slice(1))))
+   :this.find.get(nameKey(label))||this.heroOwner.get(label)
   if(!row)return {state:'none',text:'找不到用户「'+cleanName(target)+'」。'}
+  const to=row.name
   if(to===from)return {state:'none',text:'不能添加自己。'}
   if(this.areFriends(from,to))return {state:'none',text:'你们已经是好友了。'}
   const no=this.refuse?.(from,to);if(no)return {state:'none',text:no}

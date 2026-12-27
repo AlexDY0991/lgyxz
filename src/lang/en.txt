@@ -5678,3 +5678,12 @@ AI / 镜像	AI / Mirrors
 恢复跟随	Use worn gear
 固定外观	Pin look
 时裂达到上限	Fracture limit reached
+我的 ID	My ID
+复制	Copy
+复制名字	Copy name
+已复制	Copied
+请长按或选中文字复制	Press and hold or select the text to copy
+角色名、账号或 #ID	Name, account or #ID
+请输入角色名、账号或带 # 的玩家 ID。	Enter a character name, account or player ID starting with #.
+名字或 #ID	#ID or name
+还没有好友。可以从附近添加，也可以输入 #ID、角色名或账号。	No friends yet. Add someone nearby or enter a #ID, character name or account.
