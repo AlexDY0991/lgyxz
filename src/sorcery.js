@@ -289,7 +289,7 @@ function slash(g,e,P,k,t,floor,low){
 }
 function missile(g,e,P,t,toX,toY,floor,low){
  const z=e.salt,d=e.duration||.26,k=px(t/d),fadeout=ramp(d+.27,d,t)
- const ball=e.ball,arrow=e.key==='H02Q'||e.key==='H09Q'||e.basic===2||e.basic===9,music=e.key==='H07Q'||e.basic===7||e.basic===10
+ const ball=e.ball,arrow=e.key==='H02Q'||e.key==='H09Q'||e.key==='H09X'||e.basic===2||e.basic===9,music=e.key==='H07Q'||e.basic===7||e.basic===10
  const arch=ball?63:e.arch||(!arrow&&music?13:arrow?2:7)
  const pos=f=>[toX*f,toY*f-(floor?0:14+arch*4*f*(1-f))]
  let [x,y]=pos(k)
@@ -341,6 +341,24 @@ function channel(g,e,P,k,t,x,y,floor,low){
  const len=Math.hypot(x,y),dir=Math.atan2(y,x)
  if(len<1)return
  const beam=e.type==='beam',rush=e.type==='rush',z=e.salt,ghost=e.key==='H06E'
+ // These have their own cast trails. Keep the rush's floor contact only.
+ if(!floor&&(e.key==='H04X'||e.key==='H03X'))return
+ if(e.key==='H02X'){
+  if(!floor){
+   shift(g,0,-13,1,1,dir)
+   g.globalAlpha*=peak(k,.04,.21)
+   const pos=len*out(px(k*5))
+   line(g,[0,0,pos,0],P[1],.78)
+   for(const side of [-1,1]){
+    const q=curve(low?5:10,f=>[pos*f,side*sin(f*PI)*6*(1-k)])
+    ribbon(g,q,1.6,P,.9)
+    line(g,[pos-13,side*5,pos,0],P[2],1.35)
+   }
+   glint(g,pos,0,12,6,P,.22)
+   g.restore()
+  }
+  return
+ }
  const f=peak(k,.04,.29),w=beam?6:e.basic?5:e.r*.58
  const pos=beam?len:len*(1-(1-px(t/(e.basic?.28:.25)))**2)
  shift(g,0,floor?0:-12,1,1,dir)
@@ -613,7 +631,86 @@ function bell(g,t,P,lantern=false){
 const targeted=new Set(['H13W','H13R','H02R','H04W','H05R','H06W','H06R','H08W','H08R','H09W','H10E','F03','B04'])
 const moving=new Set(['H01W','H01R','H03W','H04E','H05W','H05E','H07W','H08E','H09R','H10W','H11W','F01','H02X','H04X','H07X','H10X','H11X','H12X','H13X'])
 const kit={r,plume,shield,ribbon,curve,glint,note}
-function summon(g,e,P,t,k,x,y,floor,low){
+// The first third of a second comes from the caster's weapon, even when
+// the sustained part of the spell lives on another unit. Keep faces clear.
+function flourish(g,e,P,t,low){
+ const h=heroOf(e.key),v=t/.4,u=out(v),f=(1-v)**1.25
+ if(!h||v>=1)return
+ const a=Math.atan2(S*cos(e.a),sin(e.a)),d=9+13*u
+ shift(g,0,-13,1,1,a)
+ g.globalAlpha*=f
+ light(g,P[0],d,0,17,.72)
+ switch(h){
+ case 1: // interlocking bronze plates
+  for(const s of [-1,1]){
+   const w=13*u
+   poly(g,[d-8,0,d-10,w*s,d+2,w*.72*s,d+5,0],col(P[0],.52))
+   line(g,[d-10,w*s,d+2,w*.72*s,d+5,0],P[2],1.2)
+  }
+  break
+ case 2: // paired fletching behind a frost shaft
+  spur(g,d-5,0,0,23*u,1.4,P[2])
+  for(const s of [-1,1])for(let i=0;i<(low?1:3);i++){
+   const x=d-i*5
+   poly(g,[x,0,x-8,s*(8-i),x-5,s*(9-i),x+5,0],P[i%2+1])
+  }
+  break
+ case 3: // two knuckles breaking the air
+  for(const s of [-1,1]){
+   const x=d+(s>0?6:0)
+   line(g,[0,s*9,x*.68,s*4,x-4,s*8,x+7,s*3],P[1],2)
+   spur(g,x+6,s*3,-s*.33,9,1.6,P[2])
+  }
+  break
+ case 4: // curling tide
+  for(const s of [-1,1]){
+   shift(g,d-3,s*(6+5*u),1,s)
+   arc(g,7,P[1],2,-1.9,2.6);arc(g,4,P[2],1,1.5,5.3)
+   dot(g,9,-3,1.5,P[2]);g.restore()
+  }
+  break
+ case 7: // vibrating strings
+  for(let i=-1;i<=1;i++){
+   const y=i*5
+   line(g,[2,y,d,y+sin(t*32+i)*4,d+13,y],P[i+1],1)
+  }
+  shift(g,d+5,-5,1,1,-a);note(g,0,0,2.8,P,t);g.restore()
+  break
+ case 8: // fractured ice
+  for(let i=-1;i<=1;i++){
+   shift(g,d-4*Math.abs(i),i*9*u,1,1,i*.52)
+   poly(g,[-6,0,1,-4,13,0,0,4],P[0]);poly(g,[-6,0,1,-4,13,0],P[2])
+   g.restore()
+  }
+  break
+ case 9: // sunlight caught on the bow
+  arc(g,d,P[1],1.5,-1.1,1.1)
+  star(g,d,0,11,P[2],0);spur(g,d,0,0,21*u,1,P[1]);break
+ case 10: // a string of coral bubbles
+  for(let i=0;i<(low?3:6);i++){
+   shift(g,d+5*cos(i*2.4),sin(i*2.4)*14*u)
+   const R=2+i%3
+   arc(g,R,P[1],1);arc(g,R*.68,P[2],.8,-2.6,-1);g.restore()
+  }
+  break
+ case 11: // camellia petals folding over the guard
+  g.translate(d,0)
+  for(let i=0;i<5;i++){
+   g.rotate(tau/5)
+   g.beginPath();g.moveTo(0,0);g.bezierCurveTo(5,-12,17,0,9,3);g.closePath()
+   g.fillStyle=col(P[1],.62);g.fill();g.strokeStyle=P[2];g.lineWidth=.62;g.stroke()
+  }
+  break
+ case 12:
+  for(const s of [-1,1])spur(g,d,s*2,s*.55,26*u,2.1,P[s>0?1:2])
+  arc(g,d,P[1],1.3,-1.3,1.3);break
+ case 13:
+  for(const s of [-1,1])butterfly(g,d,s*11*u,.45+.55*Math.abs(sin(t*19)),P,s+1)
+  break
+ }
+ g.restore()
+}
+function summon(g,e,P,t,k,x,y,floor,low,vis){
  const a=PI/2-e.a,z=e.salt,id=e.key
  const atTarget=id!=='H10X'&&(targeted.has(id)||moving.has(id)),pulse=out(px(t*4))
  const R=id==='H02R'?U*3.25:id==='H08W'?U*3.2:id==='H09W'||id==='H11R'?U*3.5:id==='H04W'||id==='H10E'||id==='H13W'?U*3:id==='H04E'||id==='F02'||id==='F03'?U*3:U*4
@@ -657,7 +754,9 @@ function summon(g,e,P,t,k,x,y,floor,low){
   }
   return
  }
- if(t<.42&&id!=='H12X'){
+ if(id[0]==='H'){
+  if(t<.4&&!vis.reduced&&(!low||e.source===vis.me?.id))flourish(g,e,P,t,low)
+ }else if(t<.42){
   const v=t/.42
   light(g,P[0],0,-13,26,.61*(1-v))
   for(let j=0;j<6;j++){
@@ -665,11 +764,40 @@ function summon(g,e,P,t,k,x,y,floor,low){
    spur(g,d*cos(u),d*sin(u)-12,u,8*(1-v),.73,P[2],.78*(1-v))
   }
  }
+ // White water closes towards the rescuer, ending at the ally's live position.
+ if(id==='H04X'&&Math.hypot(x,y)>6){
+  for(const side of [-1,1]){
+   const q=curve(low?5:12,v=>[x*v,y*v-10+side*8*sin(v*PI)*cos(8*v+9*t)])
+   ribbon(g,q,3,P,life,.5,z)
+  }
+ }
  if(atTarget)g.translate(x,y)
  if(ultimate(g,e,t,k,P,false,low,kit,x,y))return
  switch(id){
+ case 'H03X':{
+  // Two forearm trails close on the foe as the back strike lands.
+  const u=px(t/.17)
+  for(const side of [-1,1]){
+   const q=curve(low?5:10,v=>[x*u*v,y*u*v-13+side*11*sin(v*PI)])
+   ribbon(g,q,5,P,life,.4,z)
+  }
+  if(t>=.17)glint(g,x,y-13,16*(1-k),8*(1-k),P,-.4)
+  break
+ }
+ case 'H04X':
+  fade(g,life)
+  for(const sign of [-1,1]){
+   const q=curve(low?6:14,v=>[sign*16*sin(PI*v),-34*v+5-6*k])
+   ribbon(g,q,5,P,.89,.4,z)
+  }
+  glint(g,0,-28-k*7,8,6,P)
+  g.restore();break
  case 'H13R':case 'H13W':case 'H13X':{
   fade(g,life)
+  if(id==='H13X'){
+   const beat=wrap(t+.6,1)
+   if(t>=.4&&beat<.38)glint(g,0,-18,19*(1-beat/.38),9,P,.35)
+  }
   for(let j=0;j<(low?5:12);j++){
    const u=t*2+j*2.4,r=(id==='H13X'?U*1.4:R)*(.4+.6*(j%5)/4)
    const x=r*cos(u),y=S*r*sin(u)-17+8*sin(t*5+j),w=.35+.65*Math.abs(sin(t*9+j))
@@ -680,6 +808,13 @@ function summon(g,e,P,t,k,x,y,floor,low){
  case 'H01R':if(!painted('fxwings'))dragon(g,t,k,low);break
  case 'H01W':case 'H03W':case 'F01':case 'H08E':case 'H11W':case 'H11X':{
   fade(g,life)
+  if(id==='H11X'){
+   for(let j=0;j<5;j++){
+    const b=tau*j/5+t*.8
+    shift(g,16*cos(b),-15+16*sin(b),1,1,b)
+    poly(g,[0,0,5,-3,10,0,5,3],col(P[1],.78));g.restore()
+   }
+  }
   if(id!=='F01'&&id!=='H08E')g.translate(14*cos(a),14*S*sin(a))
   shield(g,P,t,id==='F01'||id==='H08E')
   if(id==='H03W')for(let j=0;j<2;j++){
@@ -714,9 +849,11 @@ function summon(g,e,P,t,k,x,y,floor,low){
  }
  case 'H04W':gale(g,t,k,P,R,low);break
  case 'H04E':case 'H07W':case 'H07X':{
+  const slow=id==='H07X'&&vis.actors.get(e.source)?.tune===2
+  if(slow)P=night
   fade(g,life)
   for(let j=0;j<4;j++){
-   const b=j*PI*.5+t*2.8
+   const b=j*PI*.5+t*(slow?-1.3:2.8)
    const q=curve(14,f=>[R*.79*cos(b+f*2),R*.79*S*sin(b+f*2)-j*5-f*6])
    ribbon(g,q,id==='H04E'?6.3:2.6,P,.69,.35,z+j)
    if(id!=='H04E')note(g,q.at(-2),q.at(-1),2.89,P,t)
@@ -789,7 +926,7 @@ function beast(g,e,P,k,t,x,y,floor,low){
    light(g,P[0],0,0,e.r*1.4,.5*f)
    arc(g,e.r*(.4+.7*out(k)),col(P[1],.7*f),.9)
   }else{
-   g.rotate(rr(1)*tau)
+   g.rotate(e.a==null?rr(1)*tau:PI/2-e.a)
    for(let i=-1;i<=1;i++){
     const q=curve(8,(u)=>[(u-.5)*e.r*1.9,i*e.r*.32+sin(u*PI)*e.r*.18])
     const n=Math.max(2,Math.floor(q.length*px(k*4)/2))*2
@@ -851,19 +988,10 @@ function beast(g,e,P,k,t,x,y,floor,low){
   }
   break
  }
- case 'arc':{ // a falling star: streak from the sky, then a crater
-  const hit=.32
-  if(!floor&&k<hit){
-   const u=k/hit,h0=-150*(1-u)
-   line(g,[18*(1-u)+6,h0-30,18*(1-u),h0],col(P[1],.8),2.2)
-   line(g,[18*(1-u)+3,h0-14,18*(1-u),h0],col(P[2],.95),.9)
-   light(g,P[1],18*(1-u),h0,7,.8)
-   shift(g,0,0,1,S);arc(g,e.r,col(P[1],.25+.3*u),.5);g.restore()
-  }else if(k>=hit){
-   const u=(k-hit)/(1-hit)
-   if(floor){shift(g,0,0,1,S);light(g,P[0],0,0,e.r*1.5,.6*(1-u));arc(g,e.r*(.5+.8*out(u)),col(P[1],.8*(1-u)),1.3);arc(g,e.r*(.3+.5*out(u)),col(P[2],.6*(1-u)),.5);g.restore()}
-   else{g.translate(0,-6);flash(g,P,e.r*.9,u);chips(g,z,low?6:12,u,e.r*1.4,P,true)}
-  }
+ case 'arc':{ // The descent is drawn during wind-up. The crater starts on impact.
+  const u=k
+  if(floor){shift(g,0,0,1,S);light(g,P[0],0,0,e.r*1.5,.6*(1-u));arc(g,e.r*(.5+.8*out(u)),col(P[1],.8*(1-u)),1.3);arc(g,e.r*(.3+.5*out(u)),col(P[2],.6*(1-u)),.5);g.restore()}
+  else{g.translate(0,-6);flash(g,P,e.r*.9,u);chips(g,z,low?6:12,u,e.r*1.4,P,true)}
   break
  }
  default:{ // blades and bites: one hot crescent and sparks
@@ -922,13 +1050,14 @@ function paint(g,e,vis,floor,low){
   if(actor)to=actor
  }
  const x=to?to.x-e.x:0,y=to?to.y-e.y:0
- const ally=!!e.source&&e.source!==vis.me?.id
+ const ally=!e.mob&&!!e.source&&e.source!==vis.me?.id
  shift(g,u,v,h)
- g.globalAlpha=(ally?low?.31:.53:1)*(vis.reduced?.72:1)*(vis.frame.threats?.length&&!floor?.84:1)
+ const danger=vis.frame.threats?.length&&!floor&&!e.mob
+ g.globalAlpha=(ally?low?.31:.53:1)*(vis.reduced?.72:1)*(danger?ally?.56:.84:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
- case 'cast':summon(g,e,P,t,k,x,y,floor,low);break
+ case 'cast':summon(g,e,P,t,k,x,y,floor,low,vis);break
  case 'hit':
   if(floor){
    const f=1-k,R=(e.r||13)*(e.heavy?2.1:1.6)*out(px(k*2.2)),a=PI*.5-(e.a||0)
@@ -974,6 +1103,11 @@ export class SpellLayer{
   const life=lifespan(e)
   if(!life)return false
   const fx=this.fx
+  // The counter can release before the full stance expires.
+  if(e.key==='H12X'&&e.type==='slash'){
+   const i=fx.findIndex(q=>q.type==='cast'&&q.key===e.key&&q.source===e.source)
+   if(i>=0)fx.splice(i,1)
+  }
   if(fx.length>=100){
    const at=fx.findIndex(q=>q.type==='hit'||q.basic)
    fx.splice(Math.max(0,at),1)
@@ -985,10 +1119,21 @@ export class SpellLayer{
   if(!this.fx.length)return
   const low=vis.reduced||vis.view.quality==='low'||vis.view.strained||this.fx.length>25
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
-  let hits=0
+  // Reserve hit slots for the local hero. Cull repeated ally impacts before
+  // doing any drawing, but keep the timing of every event and all casts.
+  const cap=low?7:19
+  let mine=0,hits=0,extras=0
+  if(!floor)for(const e of this.fx)if(e.type==='hit'&&e.source===vis.me?.id)mine++
+  let shared=Math.max(0,cap-mine)
   for(const e of this.fx){
-   // Heavy blows also mark the ground; light ones never do.
-   if(e.type!=='hit'||(floor?!low&&(e.heavy||e.crit):hits++<(low?7:19)))paint(g,e,vis,floor,low)
+   const own=e.source===vis.me?.id
+   let show=true
+   if(e.type==='hit'){
+    if(floor)show=!low&&(e.heavy||e.crit)
+    else if(own)show=hits++<cap
+    else show=shared-- > 0
+   }else if(low&&!own&&!e.mob&&e.basic)show=extras++<4
+   if(show)paint(g,e,vis,floor,low)
    if(!floor)e.age+=dt
   }
   g.restore()
