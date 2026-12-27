@@ -4,10 +4,11 @@ import assert from 'node:assert/strict'
 import {launch,execGame} from './browser.mjs'
 import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
+const mobile=!process.argv.includes('--desktop')
 const browser=await launch()
 try{
- const {page,errors}=await execGame(browser,pathToFileURL('build/龙哥英雄传-直接游玩.html').href+'?qa#demo=H01R',852,393,
-  "window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.config',JSON.stringify({sound:false,saver:true,quality:'low'}))")
+ const {page,errors}=await execGame(browser,pathToFileURL('build/龙哥英雄传-直接游玩.html').href+'?qa#demo=H01R',mobile?852:1420,mobile?393:820,
+  'window.LONGGE_MOBILE='+mobile+";localStorage.setItem('longge.chimes.v3.config',JSON.stringify({sound:false,saver:true,quality:'low'}))")
  page.setDefaultTimeout(90000)
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading)
  await page.evaluate(()=>{qaGame.drawing=false;qaGame.engine.shake=false})
@@ -16,7 +17,7 @@ try{
    const a=qaGame,e=a.engine,v=e.detail,world=a.demo.world,z=world.scene(zone).z
    const f=a.demo.advance(0),[x,y]=z.spawn,focus={x,y}
    await e.setZone(z,focus)
-   v.hideNames=true;v.mobile=true;e.targetWidth=310
+   v.hideNames=true;v.mobile=window.LONGGE_MOBILE;e.targetWidth=310
    f.zone=zone;f.t=1;f.events=[]
    const positions=[[-69,2],[-34,27],[0,0],[46,19],[76,-12]]
    f.units=[4,2,1,8,7].map((h,i)=>({...f.me,model:h,kind:h,id:300+i,pose:'Q',phase:.27,x:x+positions[i][0],y:y+positions[i][1],glow:0}))
@@ -80,7 +81,7 @@ try{
   const {jpg,...report}=res
   console.log(zone,report)
   assert.deepEqual(report,{risk:true,valid:true,budget:[116,5,3,'80','crit',true],localized:true,revived:true,marks:0,cleared:true,hits:7,own:true,casts:5,error:0})
-  fs.writeFileSync('qa/cap-battle-party-'+zone+'.jpg',Buffer.from(jpg,'base64'))
+  fs.writeFileSync('qa/cap-battle-party-'+(mobile?'':'desktop-')+zone+'.jpg',Buffer.from(jpg,'base64'))
  }
  assert.deepEqual(errors,[])
  console.log('PASS party FX budget, four allies, own hit last, motion, warning cleanup, three maps')
