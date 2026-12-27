@@ -5649,3 +5649,9 @@ AI / 镜像	AI / Mirrors
 每层选一次祝福，离开后恢复原配置。	Choose a blessing per floor. Your build returns on exit.
 裂隙已封闭	Rift sealed
 本局招式	Run skills
+推荐全身传说 +10	Recommended: full +10 legendary gear
+躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。	Dodge purple circles. Return to the center for rings. Share two hits per player. One more ends the run.
+回到圈心	Move inside
+躲开紫圈	Dodge purple
+时裂	Fractures
+时裂达到上限	Fracture limit reached

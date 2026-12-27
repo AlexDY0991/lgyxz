@@ -105,7 +105,19 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
   const through=p.roll>0&&g.meetHand(p)
   if(through){go(p,{op:'roll',...at(through)});return}
   for(const u of g.players)if(u.dead&&g.rescues&&!u.disconnected){way=u;break}
+  // Use only the public marks and normal movement/roll commands.
+  const purple=g.threats.filter(h=>h.rift&&h.end>time)
+  if(purple.length&&!process.argv.includes('--ignore-clock')){
+   const marked=o=>purple.some(h=>expose({...o,radius:p.radius},h))
+   if(marked(p)){
+    const escape=Array.from({length:16},(_,j)=>step(p,j*Math.PI/8,66))
+    const to=[...purple,...escape,...escape.map(o=>step(p,dir(p,o),100))].find(o=>!marked(o)&&g.grid.clear(p,o))
+    if(to){go(p,{op:p.roll&&purple[0].end-time<.3?'roll':'go',...at(to)});return}
+   }
+   if(purple[0].end-time<.55){go(p,{op:'stop'});return}
+  }
   for(let h of g.threats){
+   if(h.rift)continue
    if(h.hand)continue
    const place=g.stand(p,h,()=>true)
    if(place){way=at(place);continue}
@@ -222,7 +234,10 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
   ending:p.scene.z.id,at:[p.x|0,p.y|0],dead:p.dead,reviveAt:p.scene.reviveAt,boss:p.scene.bossActive,hp:p.hp|0,guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
  if(trial)r.reached=p.scene.trial?.done||0
  if(!done&&report)console.log('failed',r,p.data.tasks,p.scene.flags,p.scene.mobs.filter(live).map(t=>[t.group,t.name,t.hp|0,t.x|0,t.y|0]).slice(0,14))
- if(trial===RIFT)r.done=r.reached===ROOMS
+ if(trial===RIFT){
+  r.done=r.reached===ROOMS
+  r.cracks=p.scene.trial?.cracks;r.strikes=p.scene.trial?.strikes
+ }
  return r
 }
 if(process.argv[1]?.endsWith('/runs.mjs')){
@@ -233,7 +248,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
    let n=a.startsWith('M')?Math.max(soloRaid(a)?1:3,Number(count)):a==='night'||a==='climb'||a==='rift'?Number(count):1
    let r=play(h,a,n,process.argv.includes('--bots'),kit,argOf('--ai',0))
    output.push(r)
-   console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.reached===undefined?'':'reached '+r.reached,r.done?'':r.ending+' '+r.at+' '+r.guide)
+   console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.reached===undefined?'':'reached '+r.reached,r.done?'':r.ending+' '+r.at+' '+r.guide,r.area==='rift'?'marks '+r.cracks+'/'+r.strikes:'')
   }
  }
  if(output.some(r=>!r.done))process.exitCode=1

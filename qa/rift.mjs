@@ -14,7 +14,7 @@ import {RIFT,ROOMS,riftPay} from '../src/vigil.js'
 import {geared} from './runs.mjs'
 const start=(n=1,lv=20,h=1)=>{
  const w=new Game({online:true,rng:seedRng(81)})
- const team=[h,4,9,3].slice(0,n).map(hero=>w.join(geared(hero,lv,2,4))),p=team[0]
+ const team=[h,4,9,3].slice(0,n).map(hero=>w.join(geared(hero,lv,4,10))),p=team[0]
  const send=(q,op,more)=>w.send(q,{op,...more})
  const tick=(frames=1)=>{while(frames-->0){w.tick();w.flush()}}
  if(n>1){
@@ -67,6 +67,39 @@ for(const i of [1,2]){
  tick(Math.ceil(29/frameDt))
  assert(p.boons.steady&&!p.loan&&!p.offer)
 }
+// Stacked marks hit each player at most once and always use the entry size.
+for(const n of [1,2,3]){
+ const {w,team,p,g,tick,send}=start(n),s=g.trial
+ const before=team.map(q=>[q.data.gold,q.data.dust,q.data.forgeStone])
+ team.forEach(q=>send(q,'boon',{i:0}))
+ tick(Math.ceil(3.3/frameDt))
+ const strike=()=>{
+  for(const q of team)Object.assign(q,{x:440,y:370,invuln:0})
+  s.nextPulse=g.t;tick()
+  assert.equal(s.pulse.marks.length,n)
+  s.pulse.end=g.t;tick()
+ }
+ strike();assert.equal(s.cracks,n)
+ w.disconnect(p);w.resume(p)
+ assert.equal(w.snapshot(p).trial.limit,n*2+1)
+ strike();assert.equal(s.cracks,n*2);assert(!g.clear)
+ strike();assert(g.clear);assert.equal(s.why,'时裂达到上限')
+ assert.deepEqual(team.map(q=>[q.data.gold,q.data.dust,q.data.forgeStone]),before)
+ if(n===1){send(p,'retry');tick();assert.equal(p.scene.trial.cracks,0)}
+}
+{
+ const {p,g,tick,send}=start(),s=g.trial
+ send(p,'boon',{i:0});tick(Math.ceil(3.3/frameDt))
+ s.n=11
+ for(const offset of [0,55,140]){
+  Object.assign(p,{x:440,y:370,invuln:g.t+1})
+  s.nextPulse=g.t;tick();s.pulse.end=g.t;tick()
+  assert(s.pulse.ring)
+  p.invuln=0;p.x=440+offset;s.pulse.end=g.t;tick()
+  assert.equal(s.cracks,offset===0?0:1)
+ }
+}
+console.log('PASS Rift stacked hits, shared thresholds, reconnect, no failure pay, reset, dodge and ring boundaries')
 for(const n of [1,2,3]){
  const {w,team,p,g,tick,send}=start(n)
  const purse=q=>[q.data.gold,q.data.dust,q.data.forgeStone,q.data.xp]
@@ -78,9 +111,17 @@ for(const n of [1,2,3]){
   if(floor===1){w.disconnect(p);w.resume(p);assert.equal(w.snapshot(p).me.book[2],'T01')}
   tick(Math.ceil(3.3/frameDt))
   assert.equal(g.trial.phase,'fight');assert.equal(g.trial.n,floor)
+  if(floor===1){
+   g.trial.nextPulse=g.t;tick()
+   for(const q of team)q.invuln=0
+   g.trial.pulse.end=g.t;tick()
+  }
+  assert.equal(g.trial.cracks,n)
   if(floor%5===0){assert.equal(g.trial.kind,'boss');assert.equal(kinds.size,4);kinds.clear()}
   else kinds.add(g.trial.kind)
   for(let t=0;t<55/frameDt&&g.trial.phase==='fight';t++){
+   // Exercise all 15 settlements independently of the movement pilot in runs.mjs.
+   for(const q of team)q.invuln=g.t+1
    for(const v of [...g.mobs])if(live(v))g.kill(v,p)
    tick()
   }

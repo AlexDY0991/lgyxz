@@ -8,7 +8,7 @@ try{
  for(const phone of [true,false])for(const lang of ['zh','en']){
   const tag=(phone?'phone':'desktop')+'-'+lang
   if(process.argv[2]&&!tag.includes(process.argv[2]))continue
-  const old=geared(1,20,2,4)
+  const old=geared(1,20,4,10)
   const setup=(phone?'window.LONGGE_MOBILE=true;Object.defineProperty(navigator,"userAgent",{value:"iPhone"});':'')+
    "localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'low',saver:true,sound:false}));"+
    "localStorage.setItem('longge.chimes.v3.lang',JSON.stringify('"+lang+"'));"+
@@ -35,7 +35,8 @@ try{
    await test('rift-skills-'+tag)
    await area('boon2')
    await page.waitForFunction(()=>qaGame.frame.me.book[2]==='T01'&&qaGame.frame.trial.phase==='fight')
-   await test('rift-fight-'+tag)
+   await page.waitForFunction(()=>qaGame.frame.trial.pulse==='circle')
+   await test('rift-fight-'+tag,90)
    await page.evaluate(()=>qaGame.ui.open('skills'))
    await panel('skills');await test(null)
    assert(await page.evaluate(()=>qaGame.ui.sheet.locked&&qaGame.ui.sheet.ids[2]==='T01'))

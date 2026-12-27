@@ -3,7 +3,7 @@
  * clock, the blessings between fights, and how they pay. journey.js runs the
  * entries below like any scripted floor; g.trial holds what is going on. */
 import {clamp,dst,step,heroes} from './core.js'
-import {live,at,animate,closest,inside,setHero} from './combat.js'
+import {live,at,expose,animate,closest,inside,setHero} from './combat.js'
 import {GOLD,SKY,here,named,crowd,quiet,nearFoe,pick} from './stagecraft.js'
 import {echoLift} from './echo.js'
 import {offer,plain,paths,blessing,RIFT,ROOMS} from './boons.js'
@@ -40,7 +40,10 @@ const size=g=>Math.max(1,here(g).length||g.players.length)
 const spot=g=>g.z.bell||g.z.spawn
 function start(g){
  g.trial={n:0,phase:'rest',until:g.t+REST+1,hp:1,bell:100,charge:0,kind:'',paid:new Set(),from:g.t}
- if(g.z.id===RIFT)choose(g)
+ if(g.z.id===RIFT){
+  Object.assign(g.trial,{limit:2*g.run.size+1,cracks:0,strikes:0})
+  choose(g)
+ }
  if(g.z.id===VIGIL)g.points.push({id:'gongNight',name:'守夜的钟',kind:'task',x:g.z.bell[0],y:g.z.bell[1]+24})
 }
 function ready(g,p){
@@ -52,7 +55,7 @@ function ready(g,p){
 }
 /** One foe of the trial. prey: it wants the bell, not the heroes. */
 function foe(g,kind,o,scale=1,prey=false){
- const v=g.spawn(kind,o,'trial',scale*(1+.55*(size(g)-1)))
+ const v=g.spawn(kind,o,'trial',scale*(1+.55*((g.z.id===RIFT?g.run.size:size(g))-1)))
  v.home=at(spot(g).x?spot(g):{x:spot(g)[0],y:spot(g)[1]});v.free=true;v.prey=prey
  v.aggro=closest(g.players.filter(live),v,Infinity)?.id||0
  g.fx('smoke',v,{c:'#8fb7ff',r:20});return v
@@ -217,11 +220,44 @@ function riftKind(g,s,n){
  if(!s.deck?.length)s.deck=['clear','elite','hold','thief']
  return s.deck.splice(Math.floor(g.rng()*s.deck.length),1)[0]
 }
+// A purple pulse is checked once, at the end of its telegraph. The mark stays
+// where it appeared. Overlapping circles count once per hero, even in a stack.
+const violet='#d58aff'
+function pulse(g,s,crew,ring=false){
+ const end=g.t+1.8-.02*s.n
+ const origins=ring?s.pulse.marks:crew.map(at)
+ const marks=origins.map(o=>({id:g.id(),...at(o),start:g.t,end,c:violet,rift:true,
+  ...ring?{shape:'ring',r:98,inner:32}:{shape:'circle',r:36+s.n}}))
+ s.pulse={marks,end,ring}
+ g.threats.push(...marks)
+}
+function clockStrike(g){
+ const s=g.trial,crew=here(g),wave=s.pulse
+ if(!wave){
+  if(crew.length&&g.t>=s.nextPulse)pulse(g,s,crew)
+  return
+ }
+ if(g.t<wave.end)return
+ s.strikes++
+ for(const h of wave.marks)g.fx('nova',h,{r:h.r,c:violet,flash:.26})
+ for(const p of crew){
+  if(p.invuln>g.t||!wave.marks.some(h=>expose(p,h)))continue
+  s.cracks++
+  g.fx('number',p,{text:'时裂',style:'word',who:p.id,c:violet,shake:1})
+  if(s.cracks>=s.limit){finish(g,'时裂达到上限');return}
+ }
+ // The second pulse leaves the previous centre safe. On the last five
+ // floors it follows every circle, instead of every other one.
+ if(!wave.ring&&s.n>5&&(s.n>10||++s.pairs%2===1))pulse(g,s,crew,true)
+ else{s.pulse=null;s.nextPulse=g.t+10-.23*s.n}
+}
 function nextFloor(g){
- const s=g.trial,n=++s.n,lead=size(g);open(g)
- const rift=g.z.id===RIFT
+ const s=g.trial,n=++s.n,rift=g.z.id===RIFT,lead=rift?g.run.size:size(g)
+ open(g)
+ if(rift){s.nextPulse=g.t+3;s.pairs=0}
  s.kind=rift?riftKind(g,s,n):floorKind(n,s.kind,g.rng);s.phase='fight';s.end=0
- s.hp=rift?(2.75+.1*n)*(1+.16*(lead-1)):climbHp(n);g.menace=rift?.53+.013*n:climbHit(n)
+ s.hp=rift?(4.35+.23*n)*(1+.18*(lead-1)):climbHp(n)
+ g.menace=rift?.85+.025*n:climbHit(n)
  const pool=n<6?snow:n<11?[...snow,...sand]:[...sand,...snow],few=Math.round((3+Math.min(5,n*.18))*(1+.3*(lead-1)))
  const some=(k,scale=1)=>{for(let i=0;i<k;i++)foe(g,pick(g,pool),edgeSpot(g),scale)}
  if(s.kind==='clear')some(few+2)
@@ -240,9 +276,9 @@ function nextFloor(g){
 function passed(g){
  const s=g.trial,n=s.done=s.n
  for(const v of g.mobs)if(live(v)&&!v.dead){v.gone=true;g.fx('smoke',v,{c:'#8fb7ff',r:22})}
- g.mobs=g.mobs.filter(v=>!v.gone);g.threats=[];breathe(g,g.z.id===RIFT?.48:.35)
+ g.mobs=g.mobs.filter(v=>!v.gone);g.threats=[];breathe(g,g.z.id===RIFT?.24:.35)
  if(g.z.id===RIFT){
-  g.fields=[];g.pending=[]
+  s.pulse=null;g.fields=[];g.pending=[]
   for(const p of g.players)p.rising=false
   if(n===ROOMS)return finish(g,'裂隙已封闭')
   if(n%5===0)for(const p of here(g))g.restock(p)
@@ -265,10 +301,14 @@ function passed(g){
 }
 function tickTower(g){
  const s=g.trial,t=g.t
+ if(g.z.id===RIFT){
+  clockStrike(g)
+  if(g.clear)return
+ }
  if(s.kind==='hold'){
   if(t>=s.end)return passed(g)
   if(t>=s.more){
-   const rift=g.z.id===RIFT,count=size(g)
+   const rift=g.z.id===RIFT,count=rift?g.run.size:size(g)
    s.more=t+(rift?8:6)
    if(crowd(g)<(rift?3+count:7+2*count))
     for(let i=0;i<(rift?1:2)+count;i++)foe(g,pick(g,s.n%2?snow:sand),edgeSpot(g),.7)
@@ -335,6 +375,7 @@ const shared={
   const s=g.trial
   if(!s)return {n:0,phase:'rest',have:{}}
   return {n:s.n,phase:s.phase,left:s.phase==='fight'?0:left(g,s),kind:s.kind,offer:p.offer||undefined,have:p.boons||{},wait:s.phase==='pick'?g.players.filter(q=>q.offer).length:0,
+   ...(g.z.id===RIFT?{cracks:s.cracks,limit:s.limit,pulse:s.pulse?(s.pulse.ring?'ring':'circle'):undefined}:{}),
    ...(g.z.id===VIGIL?{bell:Math.round(s.bell),charge:Math.min(1,s.charge/CHARGE),struck:g.t-(s.hitAt??-9)<.8}:{}),...(s.phase==='over'?{over:p.trialEnd||{n:s.done||0,why:s.why}}:{})}
  }
 }

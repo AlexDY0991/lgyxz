@@ -134,7 +134,7 @@ export function riftPage(v){
  v.center('1–3 人   ·   20 级   ·   约 10–15 分钟',cx,y+630,26,ivory,0,ui,500,530)
  trim(g,X,y+96,w,594,'#766041','#0d1117',6)
  const rows=[
-  ['十五层裂隙','每五层随机经历清场、撑住、追钟贼和精英战，再挑战一名首领。'],
+  ['十五层裂隙 · 推荐全身传说 +10','躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。'],
   ['选择本局招式','保留原招式，或试用专属技和回刻。施放第二格后，三秒内用第三格重置专属技。'],
   ['通关奖励','640 金币 · 8 星尘 · 1 强化石']
  ]
@@ -168,9 +168,14 @@ export function trialHud(v,f){
    if(full)v.text('钟蓄满了 · 到钟旁敲响它',mid,top+72,21,gold,'center',ui,600,0,wide+60,true)
   }
  }
+ const timed=s.limit&&s.phase==='fight'
+ if(timed){
+  const hint=s.pulse==='ring'?'回到圈心':s.pulse?'躲开紫圈':'时裂'
+  v.text(hint+'   '+s.cracks+' / '+s.limit,mid,f.boss?144:top+31,23,s.limit-s.cracks===1?danger:'#e2bdff','center',ui,600,0,wide,true)
+ }
  const mine=Object.entries(s.have),z=pad?40:34
  mine.forEach(([k,n],i)=>{
-  const X=mid-mine.length*(z+6)/2+i*(z+6),Y=f.boss?132:top+(night?s.charge>=1?94:68:24)
+  const X=mid-mine.length*(z+6)/2+i*(z+6),Y=f.boss?(timed?164:132):top+(timed?50:night?s.charge>=1?94:68:24)
   v.image(blessing(k).icon,X,Y,z,z);trim(g,X,Y,z,z,'#a98753',null,3,1.2)
   if(n>1)v.text(n,X+z-3,Y+z-7,18,'#fff','right',number,700,0,30,true)
  })
