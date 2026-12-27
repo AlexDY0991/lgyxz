@@ -1,18 +1,20 @@
-/** Two grounds without a road: 守夜战 (zone 68, keep the bell standing through
- * the waves) and 回响之塔 (zone 69, one floor after another). Both share the
+/** Three grounds without a road: 守夜战 (zone 68, keep the bell standing through
+ * the waves), 回响之塔 (69) and 时间裂隙 (70). All three share the
  * clock, the blessings between fights, and how they pay. journey.js runs the
- * two entries below like any scripted floor; g.trial holds what is going on. */
-import {clamp,dst,step} from './core.js'
+ * entries below like any scripted floor; g.trial holds what is going on. */
+import {clamp,dst,step,heroes} from './core.js'
 import {live,at,animate,closest,inside,setHero} from './combat.js'
 import {GOLD,SKY,here,named,crowd,quiet,nearFoe,pick} from './stagecraft.js'
 import {echoLift} from './echo.js'
-import {offer,plain,BOONS} from './boons.js'
+import {offer,plain,paths,blessing,RIFT,ROOMS} from './boons.js'
 import {dayOf} from './quests.js'
 import {grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
 import {makeItem} from './gear.js'
 
+export {RIFT,ROOMS}
+export const riftPay={gold:640,dust:8,forge:1}
 export const TRIAL_LV=31,VIGIL=68,TOWER=69,WAVES=10,FULL=2
-export const trialMax=id=>id===TOWER?2:5
+export const trialMax=id=>id===TOWER?2:id===RIFT?3:5
 export const weekOf=ms=>Math.floor((dayOf(ms)+3)/7)
 const PICK=25,REST=4
 const snow=['frozen','frostwolf','mourner','hanger','snowmoth','icecrab'],sand=['sander','fennec','buyer','goldbug','brasscrab','sandray'],big=['burier','icelk','hourguard','dunelk']
@@ -38,9 +40,16 @@ const size=g=>Math.max(1,here(g).length||g.players.length)
 const spot=g=>g.z.bell||g.z.spawn
 function start(g){
  g.trial={n:0,phase:'rest',until:g.t+REST+1,hp:1,bell:100,charge:0,kind:'',paid:new Set(),from:g.t}
+ if(g.z.id===RIFT)choose(g)
  if(g.z.id===VIGIL)g.points.push({id:'gongNight',name:'守夜的钟',kind:'task',x:g.z.bell[0],y:g.z.bell[1]+24})
 }
-function ready(g,p){if(!p.boons){p.boons={};(g.trial.old??={})[p.id]=(g.z.id===TOWER?p.data.tower:p.data.vigil)?.[2]||0;p.usedRevive=true;setHero(p,true)}}
+function ready(g,p){
+ if(p.boons)return
+ delete p.trialEnd
+ p.boons={};p.usedRevive=true
+ if(g.z.id!==RIFT)(g.trial.old??={})[p.id]=(g.z.id===TOWER?p.data.tower:p.data.vigil)?.[2]||0
+ setHero(p,true)
+}
 /** One foe of the trial. prey: it wants the bell, not the heroes. */
 function foe(g,kind,o,scale=1,prey=false){
  const v=g.spawn(kind,o,'trial',scale*(1+.55*(size(g)-1)))
@@ -56,14 +65,26 @@ function lord(g,i,o,scale){
 /** Offers three to everyone who is here; whoever does not choose gets the plain one. */
 function choose(g){
  const s=g.trial;s.phase='pick';s.until=g.t+PICK
- for(const p of g.players){ready(g,p);p.offer=offer(p.boons,g.rng);if(p.bot||p.disconnected)take(g,p,p.offer.indexOf(plain(p.offer)))}
+ for(const p of g.players){
+  ready(g,p)
+  const first=g.z.id===RIFT&&!s.n&&heroes[p.hero-1].mastery
+  p.offer=first?Object.keys(paths):offer(p.boons,g.rng)
+  if(p.bot||p.disconnected)defaultPick(g,p)
+ }
  g.advice=''
 }
+function defaultPick(g,p){
+ take(g,p,p.offer.includes('steady')?0:p.offer.indexOf(plain(p.offer)))
+}
 function take(g,p,i){
- const k=p.offer?.[i]
- if(!k)return
+ if(!Number.isInteger(i)||!p.offer?.[i])return
+ const k=p.offer[i],b=blessing(k)
+ if(g.z.id===RIFT&&(k==='surge'||k==='shelter')){
+  const h=heroes[p.hero-1]
+  p.loan=[h.skills[0].id,h.mastery.id,'T01',h.skills[3].id]
+ }
  p.boons[k]=(p.boons[k]||0)+1;p.offer=null;setHero(p)
- g.fx('rise',p,{who:p.id,r:26,c:GOLD,flash:.2});if(!p.bot)g.note(p,'祝福「'+BOONS[k].name+'」 · '+BOONS[k].text,'','info')
+ g.fx('rise',p,{who:p.id,r:26,c:GOLD,flash:.2});if(!p.bot)g.note(p,'祝福「'+b.name+'」 · '+b.text,'','info')
 }
 /** Between two fights: the fallen stand up, everybody catches breath. */
 function breathe(g,share){
@@ -73,7 +94,7 @@ function breathe(g,share){
  }
 }
 function open(g){
- for(const p of here(g)){ready(g,p);if(p.offer)take(g,p,p.offer.indexOf(plain(p.offer)));const w=p.stat.bless?.ward;if(w)g.guard(p,p,p.mhp*w,12,GOLD)}
+ for(const p of here(g)){ready(g,p);if(p.offer)defaultPick(g,p);const w=p.stat.bless?.ward;if(w)g.guard(p,p,p.mhp*w,12,GOLD)}
 }
 /** Over: pays everybody once and leaves the result on the screen. */
 function finish(g,why){
@@ -89,6 +110,18 @@ function settle(g,p){
  if(!s||p.bot||s.paid.has(p.id))return
  s.paid.add(p.id);p.offer=null
  const d=p.data,now=g.world.now(),lv=level(d),n=s.done||0,out={n,why:s.why||'提前离开'}
+ if(g.z.id===RIFT){
+  p.loan=null;p.boons=null;p.rising=false;delete p.state.rewindUntil
+  setHero(p)
+  if(n===ROOMS){
+   const {gold,dust,forge}=riftPay
+   d.forgeStone+=forge;grant(d,0,gold,dust)
+   record(d,'时间裂隙',gold+' 金 · '+dust+' 星尘 · 强化石 ×'+forge,'g16')
+   Object.assign(out,riftPay)
+  }
+  p.trialEnd=out
+  return
+ }
  if(g.z.id===TOWER){
   const t=towerOf(d,now),pay=climbPay(n,lv);out.best=n>(s.old?.[p.id]||0)
   d.tower=[t[0],Math.max(t[1],n),Math.max(t[2],n),Math.max(t[3],s.got?.[p.id]||0)]
@@ -178,25 +211,43 @@ function edgeSpot(g){
  const [cx,cy]=[440,370],a=g.rng()*6.28
  return step({x:cx,y:cy},a,120+g.rng()*60)
 }
+// Three sets of shuffled objectives. Consecutive bosses cannot repeat.
+function riftKind(g,s,n){
+ if(n%5===0)return 'boss'
+ if(!s.deck?.length)s.deck=['clear','elite','hold','thief']
+ return s.deck.splice(Math.floor(g.rng()*s.deck.length),1)[0]
+}
 function nextFloor(g){
  const s=g.trial,n=++s.n,lead=size(g);open(g)
- s.kind=floorKind(n,s.kind,g.rng);s.phase='fight';s.hp=climbHp(n);g.menace=climbHit(n);s.end=0
+ const rift=g.z.id===RIFT
+ s.kind=rift?riftKind(g,s,n):floorKind(n,s.kind,g.rng);s.phase='fight';s.end=0
+ s.hp=rift?(2.75+.1*n)*(1+.16*(lead-1)):climbHp(n);g.menace=rift?.53+.013*n:climbHit(n)
  const pool=n<6?snow:n<11?[...snow,...sand]:[...sand,...snow],few=Math.round((3+Math.min(5,n*.18))*(1+.3*(lead-1)))
  const some=(k,scale=1)=>{for(let i=0;i<k;i++)foe(g,pick(g,pool),edgeSpot(g),scale)}
  if(s.kind==='clear')some(few+2)
- if(s.kind==='hold'){some(few);s.end=g.t+30;s.more=g.t+6}
+ if(s.kind==='hold'){some(few);s.end=g.t+(rift?50:30);s.more=g.t+6}
  if(s.kind==='elite')for(let i=0;i<(n>20?3:2);i++)foe(g,pick(g,big),edgeSpot(g),.42)
  if(s.kind==='elite'||n>12&&s.kind==='clear'){const v=foe(g,pick(g,pool),edgeSpot(g));g.crown(v,pick(g,traits),.55);v.free=true}
  if(s.kind==='thief'){
   const v=foe(g,'buyer',edgeSpot(g),1.5);v.affix='hoard';v.name='偷钟贼';v.elite=true;v.scale*=1.12;s.thief=v.id;s.end=g.t+35;some(2)
  }
- if(s.kind==='boss')lord(g,Math.floor(n/5)-1,{x:440,y:280},.82)
+ if(s.kind==='boss'){
+  if(rift)s.lord=pickOther(lords.map((_,i)=>i),s.lord,g.rng)
+  lord(g,rift?s.lord:Math.floor(n/5)-1,{x:440,y:280},rift?2:.82)
+ }
  g.announce('第 '+n+' 层 · '+FLOORS[s.kind],'','title')
 }
 function passed(g){
  const s=g.trial,n=s.done=s.n
  for(const v of g.mobs)if(live(v)&&!v.dead){v.gone=true;g.fx('smoke',v,{c:'#8fb7ff',r:22})}
- g.mobs=g.mobs.filter(v=>!v.gone);g.threats=[];breathe(g,.35)
+ g.mobs=g.mobs.filter(v=>!v.gone);g.threats=[];breathe(g,g.z.id===RIFT?.48:.35)
+ if(g.z.id===RIFT){
+  g.fields=[];g.pending=[]
+  for(const p of g.players)p.rising=false
+  if(n===ROOMS)return finish(g,'裂隙已封闭')
+  if(n%5===0)for(const p of here(g))g.restock(p)
+  return choose(g)
+ }
  if(n%5===0)for(const p of g.players){
   if(p.bot)continue
   g.restock(p)
@@ -216,7 +267,12 @@ function tickTower(g){
  const s=g.trial,t=g.t
  if(s.kind==='hold'){
   if(t>=s.end)return passed(g)
-  if(t>=s.more){s.more=t+6;if(crowd(g)<7+2*size(g))for(let i=0;i<2+size(g);i++)foe(g,pick(g,s.n%2?snow:sand),edgeSpot(g),.7)}
+  if(t>=s.more){
+   const rift=g.z.id===RIFT,count=size(g)
+   s.more=t+(rift?8:6)
+   if(crowd(g)<(rift?3+count:7+2*count))
+    for(let i=0;i<(rift?1:2)+count;i++)foe(g,pick(g,s.n%2?snow:sand),edgeSpot(g),.7)
+  }
   return
  }
  if(s.kind==='thief'){
@@ -237,14 +293,18 @@ const tick=(g,dt)=>{
  if(!g.trial)start(g)
  const s=g.trial,crew=here(g)
  for(const p of g.players)ready(g,p)
- if(s.phase==='pick'&&(!g.players.some(p=>p.offer&&!p.disconnected)||g.t>=s.until)){s.phase='rest';s.until=g.t+REST-1;return}
- if(s.phase==='rest'&&g.t>=s.until&&crew.length)return g.z.id===TOWER?nextFloor(g):nextWave(g)
- if(s.phase==='fight')g.z.id===TOWER?tickTower(g):tickNight(g)
+ if(s.phase==='pick'&&(!g.players.some(p=>p.offer&&!p.disconnected)||g.t>=s.until)){
+  if(g.z.id===RIFT)for(const p of g.players)if(p.offer)defaultPick(g,p)
+  s.phase='rest';s.until=g.t+REST-1;return
+ }
+ if(s.phase==='rest'&&g.t>=s.until&&crew.length)return g.z.id===VIGIL?nextWave(g):nextFloor(g)
+ if(s.phase==='fight')g.z.id===VIGIL?tickNight(g):tickTower(g)
 }
 const left=(g,s)=>Math.max(0,Math.ceil(s.until-g.t))
 function task(g,p,make){
  const s=g.trial
  if(!s)return make('准备','马上开始')
+ if(s.phase==='over'&&g.z.id===RIFT)return make('时间裂隙 · '+(s.done||0)+' / '+ROOMS,s.why)
  if(s.phase==='over')return make(g.z.id===TOWER?'爬到了第 '+(s.done||0)+' 层':'守住了 '+(s.done||0)+' 波',s.why)
  if(g.z.id===VIGIL){
   if(s.phase!=='fight')return make('准备第 '+(s.n+1)+' 波',s.phase==='pick'?'选一个祝福':left(g,s)+' 秒后开始')
@@ -273,7 +333,7 @@ const shared={
  fallen(g){const s=g.trial;if(s&&g.z.id===VIGIL)s.charge=Math.min(CHARGE,s.charge+1)},
  view(g,p){
   const s=g.trial
-  if(!s)return {n:0,phase:'rest'}
+  if(!s)return {n:0,phase:'rest',have:{}}
   return {n:s.n,phase:s.phase,left:s.phase==='fight'?0:left(g,s),kind:s.kind,offer:p.offer||undefined,have:p.boons||{},wait:s.phase==='pick'?g.players.filter(q=>q.offer).length:0,
    ...(g.z.id===VIGIL?{bell:Math.round(s.bell),charge:Math.min(1,s.charge/CHARGE),struck:g.t-(s.hitAt??-9)<.8}:{}),...(s.phase==='over'?{over:p.trialEnd||{n:s.done||0,why:s.why}}:{})}
  }
@@ -288,5 +348,6 @@ export const vigil={
    if(s.charge>=CHARGE&&crowd(g)>3)return {...at(g.point('gongNight')),use:'gongNight'}
    const e=g.mobs.find(v=>live(v)&&v.prey&&dst(v,g.point('gongNight'))<80)||nearFoe(g,p);return e&&(dst(e,g.point('gongNight'))<150||crowd(g)<4)?{...at(e),hold:g.grid.clear(p,e)?45:14}:{x:g.z.spawn[0],y:g.z.spawn[1],hold:110}
   }},
+ [RIFT]:{...shared,swell:g=>g.trial?.hp||1},
  [TOWER]:{...shared,errand(g,p){const e=g.trial?.phase==='fight'&&(g.mobs.find(v=>v.id===g.trial.thief&&live(v))||nearFoe(g,p));return e?{...at(e),hold:60}:{x:440,y:400,hold:80}}}
 }

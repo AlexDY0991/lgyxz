@@ -8,12 +8,12 @@ import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {newsPanel} from './news.js'
 import {jewelDoor} from './jewelcase.js'
-import {talentDoor,nightDoor,bellDoor,feudDoor,todayDoor} from './nightdoor.js'
+import {talentDoor,riftDoor,nightDoor,bellDoor,feudDoor,todayDoor} from './nightdoor.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
-const pages={pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',night:'nights',bells:'bells',feud:'feuds',today:'todays'}
+const pages={pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',rift:'rifts',night:'nights',bells:'bells',feud:'feuds',today:'todays'}
 export class UI extends Panels {
  get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
  get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -28,6 +28,7 @@ export class UI extends Panels {
  news(){newsPanel(this)}
  jewels(){jewelDoor(this)}
  talents(){talentDoor(this)}
+ rifts(){riftDoor(this)}
  nights(){nightDoor(this)}
  bells(){bellDoor(this)}
  feuds(){feudDoor(this)}
@@ -54,8 +55,8 @@ export class UI extends Panels {
   this.hidden=false;this.panel=which;this.refresh();this.panelAt=this.time
   const f=this.frame,p=this.profile
   if(which==='skills'||which==='practice'){
-   const trial=which==='practice',ids=trial?f.me.book:active(p)
-   this.sheet={trial,ids:ids.slice(),i:0,view:ids[0]}
+   const trial=which==='practice',locked=zones[f.zone].region==='rift'&&!f.clear,ids=trial||locked?f.me.book:active(p)
+   this.sheet={trial,locked,ids:ids.slice(),i:0,view:ids[0]}
   }
   if(which==='sheet'||which==='bag'){
    this.lookSlot=null
@@ -179,7 +180,7 @@ export class UI extends Panels {
    if(!this.hidden&&!this.panel){
     const dt=this.time-this.startTime
     verdict(this)
-    if(dt<3.4&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){
+    if(dt<3.4&&!this.frame.trial&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){
      g.save();g.globalAlpha=clamp(Math.min(dt*2,(3.4-dt)*1.5),0,1)
      const n=zones[this.frame.zone],x=this.W/2,y=this.H*.214
      this.text(n.name,x,y,31.4,ivory,'center',serif,600,6,511,true)
@@ -195,7 +196,7 @@ export class UI extends Panels {
    this[pages[this.panel]]()
   }
   if(this.screen==='play'&&this.frame&&!this.hidden&&!this.app.modal)distribution(this,this.frame)
-  if(!this.hidden&&!this.app.modal){this.floating();this.tipDraw()}
+  if(!this.hidden&&!this.app.modal){if(this.panel||!this.frame?.trial?.offer)this.floating();this.tipDraw()}
   if(this.app.rejoining){
    const x=this.W/2
    this.rect(0,0,this.W,this.H,'#0c0d11a4')

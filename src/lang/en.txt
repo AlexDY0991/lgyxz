@@ -5627,3 +5627,25 @@ AI / 镜像	AI / Mirrors
 沧浪甲	Tide Mail
 曜芒甲	Sun Mail
 更换武器或衣服时，该部位跟随新装备的品质变换外观。	Equipping a weapon or chest piece updates its look by rarity.
+守常	Steady
+保留原招式，伤害提高 8%	Keep your skills. Deal 8% more damage.
+震时	Shockwave
+专属技后回刻，震击身边敌人	Rewind blasts nearby enemies.
+留光	Afterglow
+专属技后回刻，获得生命上限 20% 的护盾	Rewind shields you for 20% of max HP.
+演武场和时间裂隙可试用，先用第二格专属技，再按第三格。	In practice or the Time Rift, use slot 2, then slot 3.
+时间裂隙	Time Rift
+拾起散落的时光，封住裂隙。	Gather the lost moments and seal the rift.
+离开裂隙后才能更换招式	Leave the rift to change skills.
+1–3 人	1–3 players
+约 10–15 分钟	About 10–15 min
+十五层裂隙	Fifteen floors
+每五层随机经历清场、撑住、追钟贼和精英战，再挑战一名首领。	Every five floors, clear, survive, chase and fight elites in random order. Then face a boss.
+选择本局招式	Choose your skills
+保留原招式，或试用专属技和回刻。施放第二格后，三秒内用第三格重置专属技。	Keep your skills or try Rewind. Cast your signature in slot 2, then use slot 3 within 3s to reset it.
+通关奖励	Clear rewards
+640 金币	640 gold
+1 强化石	1 Forge Stone
+每层选一次祝福，离开后恢复原配置。	Choose a blessing per floor. Your build returns on exit.
+裂隙已封闭	Rift sealed
+本局招式	Run skills

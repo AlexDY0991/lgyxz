@@ -5,7 +5,7 @@ import { mainStat } from '../src/gear.js'
 import { LEVEL_CAP,soloRaid,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
-import { VIGIL,TOWER } from '../src/vigil.js'
+import { VIGIL,TOWER,RIFT,ROOMS } from '../src/vigil.js'
 import { plain } from '../src/boons.js'
 import { strict as assert } from 'node:assert'
 
@@ -52,7 +52,7 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
   }else go(p,{op:'travel',zone:id,training,bots:count-1,ai})
  }
  // night: 守夜战, climb: 回响之塔. They end by falling, so how far counts.
- const trial={night:VIGIL,climb:TOWER}[area]
+ const trial={night:VIGIL,climb:TOWER,rift:RIFT}[area]
  if(!normal)start(trial??routes[area][0])
  let deaths=0,zPrev=0,gPrev='',logAt=0,done=false,time=0,summary={},changes=0,battle=0,checks=0
  let goalEnabled=true
@@ -64,7 +64,10 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
    if(normal){go(p,{op:'travel',zone:level(d)>=11?5:1});return}
    return
   }
-  if(p.offer)go(p,{op:'boon',i:p.offer.indexOf(plain(p.offer))})
+  if(p.offer){
+   const choice=trial===RIFT&&!g.trial.n?argOf('--path',0):p.offer.indexOf(plain(p.offer))
+   go(p,{op:'boon',i:choice})
+  }
   if(p.hold||g.reviveAt||p.dash)return
   if(!p.bot){
    for(const d of g.drops.values()){
@@ -163,9 +166,13 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
    const r=dst(p,v)
    if(r<p.stat.reach*U+16+v.radius){
     if(v.boss&&p.extra&&p.hp<.75*p.mhp&&z===4)go(p,{op:'extra'})
+    if(p.book[2]==='T01'&&p.state.rewindUntil>time&&!(p.cool.T01>time)){
+     go(p,{op:'cast',i:2,...at(v)});return
+    }
     const skills=p.hero===2?[1,3,0,2]:[3,0,1,2]
     for(let i of skills){
      if(p.cool[p.book[i]]>time||i===3&&!v.elite&&!v.boss&&g.mobs.filter(q=>live(q)&&dst(q,p)<56).length<3)continue
+     if(p.book[i]==='T01')continue
      if(p.book[i][3]==='X'){go(p,{op:'cast',i,...at(v)});break}
      if((p.hero===2&&i===2&&r>51)||(p.hero===6&&i===2&&p.hp>.7*p.mhp))continue
      if(p.hero===1&&i===2&&r<42&&v.boss)continue
@@ -215,6 +222,7 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
   ending:p.scene.z.id,at:[p.x|0,p.y|0],dead:p.dead,reviveAt:p.scene.reviveAt,boss:p.scene.bossActive,hp:p.hp|0,guide:p.scene.goal(p).title,stages:summary,level:p.stat.lv,checks}
  if(trial)r.reached=p.scene.trial?.done||0
  if(!done&&report)console.log('failed',r,p.data.tasks,p.scene.flags,p.scene.mobs.filter(live).map(t=>[t.group,t.name,t.hp|0,t.x|0,t.y|0]).slice(0,14))
+ if(trial===RIFT)r.done=r.reached===ROOMS
  return r
 }
 if(process.argv[1]?.endsWith('/runs.mjs')){
@@ -222,7 +230,7 @@ if(process.argv[1]?.endsWith('/runs.mjs')){
  const output=[]
  for(const a of area==='all'?['S1','S2','M1','M2','story'].concat(LEVEL_CAP>=30?['S3','M3','M4']:[],LEVEL_CAP>=40?['S4','S5','M5','M6']:[]):[area]){
   for(const h of name==='all'?playable:[Number(name)]){
-   let n=a.startsWith('M')?Math.max(soloRaid(a)?1:3,Number(count)):a==='night'||a==='climb'?Number(count):1
+   let n=a.startsWith('M')?Math.max(soloRaid(a)?1:3,Number(count)):a==='night'||a==='climb'||a==='rift'?Number(count):1
    let r=play(h,a,n,process.argv.includes('--bots'),kit,argOf('--ai',0))
    output.push(r)
    console.log(r.area,r.hero,r.count,r.done?'OK':'FAIL',r.seconds+'s','boss '+r.battle+'s',r.deaths+' downs',r.reached===undefined?'':'reached '+r.reached,r.done?'':r.ending+' '+r.at+' '+r.guide)

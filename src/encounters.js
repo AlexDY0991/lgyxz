@@ -112,7 +112,7 @@ export class Encounters extends Combat {
   if(group==='surge'&&this.surge)return this.surge.lv
   const z=this.z,top=Math.max(1,...this.players.filter(p=>!p.bot).map(p=>p.stat?.lv||1))
   if(bands[z.id])return packLevels(z)[group]??clamp(top,...bands[z.id])
-  if(z.dungeon)return clamp(top,levels[z.region],MAX_LEVEL)
+  if(z.dungeon)return clamp(top,z.minLevel??levels[z.region],MAX_LEVEL)
   return 1
  }
  spawnPack(g){

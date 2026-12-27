@@ -1,6 +1,6 @@
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './quests.js'
-import {trialBar,feudPill} from './nightdoor.js'
+import {trialPanel,trialBar,feudPill} from './nightdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
@@ -318,7 +318,7 @@ export class HUD extends Atlas {
   if(f.prep){
    const y=h-122,c=f.prep
    const text=zones[c.id].place+'  ·  '+c.ready.length+' 人就绪   '+c.left+'s     P'
-   this.button('prep',text,w-320,y,282,32,()=>this.open(zones[c.id]?.trial?'night':'party'),true)
+   this.button('prep',text,w-320,y,282,32,()=>this.open(zones[c.id]?.trial?trialPanel(c.id):'party'),true)
   }
  }
  hud(){

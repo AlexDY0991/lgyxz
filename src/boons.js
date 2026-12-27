@@ -32,6 +32,15 @@ export function applyBoons(s,b){
  const n=k=>b[k]||0
  s.hp=Math.round(s.hp*(1+.1*n('flesh')));s.crit=Math.min(.75,s.crit+.06*n('eye'));s.cdmg+=.2*n('maul')
  s.cool=(s.cool||0)+.06*n('flow');s.pace=Math.min(.4,s.pace+.08*n('wind'));s.roll=Math.min(.6,s.roll+.15*n('wind'));s.boss+=.14*n('hunt')
- s.bless={edge:.08*n('edge'),plate:1-.94**n('plate'),sip:.03*n('sip'),toll:.7*n('toll'),rime:.08*n('rime'),ward:.2*n('ward'),twin:.2*n('twin')}
+ s.bless={edge:.08*(n('edge')+n('steady')),plate:1-.94**n('plate'),sip:.03*n('sip'),toll:.7*n('toll'),rime:.08*n('rime'),ward:.2*n('ward'),twin:.2*n('twin')}
  return s
 }
+
+// Separate from the random pool. An unattended player keeps the equipped kit.
+export const RIFT=70,RIFT_LV=20,ROOMS=15
+export const paths={
+ steady:{name:'守常',text:'保留原招式，伤害提高 8%',icon:'g46'},
+ surge:{name:'震时',text:'专属技后回刻，震击身边敌人',icon:'g13'},
+ shelter:{name:'留光',text:'专属技后回刻，获得生命上限 20% 的护盾',icon:'g06'}
+}
+export const blessing=k=>paths[k]||BOONS[k]

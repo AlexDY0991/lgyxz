@@ -48,7 +48,7 @@ export const billing=[1,9,8,...playable.filter(n=>![1,9,8].includes(n))]
 // Only offered as a pairing with the hero's signature in the harbour.
 export const rewind={id:'T01',name:'回刻',slot:'普通',icon:'rewind',cd:30,
  detail:'施放专属技后 3 秒内，重置该招的冷却。由你再次出手，不影响大招、血量或位置。',
- why:'仅演武场试用，先用第二格专属技，再按第三格。'}
+ why:'演武场和时间裂隙可试用，先用第二格专属技，再按第三格。'}
 export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills,...h.mastery?[h.mastery]:[]]).concat(learned,rewind).map(s=>[s.id,s]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), lerp=(x,y,t)=>x+(y-x)*t

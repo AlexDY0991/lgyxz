@@ -528,16 +528,16 @@ export class Sheets extends HUD {
    this.button('resetPts','重置技能点',a+273,y+625,123,42,()=>this.gear({op:'skillReset'}),false,false,hub&&p.pts.some(Boolean)&&p.gold>=cost,
     {title:'重置技能点',detail:'返还全部技能点，可以重新分配。',note:(hub?'':'只能在云冠港的记忆馆重置  ·  ')+cost+' 金'})
   }
-  this.button('bind',valid?training?'带去试招':'确认装配':'需保留本职招式',a+405,y+625,211,42,()=>{
+  this.button('bind',q.locked?'本局招式':valid?training?'带去试招':'确认装配':'需保留本职招式',a+405,y+625,211,42,()=>{
    this.gear({op:training?'loan':'book',ids:q.ids.slice()})
    if(training)this.close()
-  },true,false,valid)
+  },true,false,valid&&!q.locked)
   const s=skills[q.view]||entries[0]
   this.artIcon(s.icon,b,y+103,66,gold)
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
-  this.text(s.id==='T01'?'演武场试用':s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
+  this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
   this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')

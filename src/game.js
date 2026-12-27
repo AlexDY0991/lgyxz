@@ -10,14 +10,14 @@ import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PART
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { echoStep } from './echo.js'
-import { TOWER,VIGIL,TRIAL_LV,trialMax } from './vigil.js'
+import { RIFT,TOWER,VIGIL,trialMax } from './vigil.js'
 import { Duels } from './duel.js'
 import { Feud } from './feud.js'
 import { PK_OPEN } from './pk.js'
 import { fallView } from './fallen.js'
 
 const rallyMin=z=>!z.party?1:soloRaid(z.region)?2:TUNE.raidMin
-const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER],layers)
+const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER,RIFT],layers)
 const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
 const xy=(v,p)=>{const [w,h]=sizeOf(p.scene?.z);return {x:limited(v?.x,0,w,p.x),y:limited(v?.y,0,h,p.y),manual:!!v?.manual}}
@@ -262,7 +262,7 @@ export class Game {
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
   const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1
-  echo=echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
+  echo=z.trial?0:echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
   // Formal companions are opt-in. Old practice requests also carry "bots".
   if(!Array.isArray(mirrors)||mirrors.length>2||mirrors.length&&(
    !this.online||!Number.isInteger(ai)||mirrors.length>ai||new Set(mirrors).size!==mirrors.length||
@@ -316,6 +316,7 @@ export class Game {
  begin(members,id,training,echo=0,ai=0,mirrors=[]){
   const z=zones[id]
   if(!members.some(p=>!p.bot))return
+  if(id===RIFT&&(members.length>trialMax(id)||ai||echo||training||members.some(p=>p.bot||level(p.data)<z.minLevel)))return
   if(ai){
    if(training||!Number.isInteger(ai)||ai<1||ai>raidSeats(z.region,members.map(q=>q.hero)))return
    // Fresh, transient heroes. No account, party membership or persistent inventory.
@@ -360,6 +361,7 @@ export class Game {
    g.note(p,'脱战 3 秒后可操作装备');return
   }
   // Practice equipment lives only on this actor. Never touch saved books or presets.
+  if(g.z.id===RIFT&&!g.clear&&['book','load','hero'].includes(c.op))return g.note(p,'离开裂隙后才能更换招式')
   if(c.op==='loan'||c.op==='endLoan'){
    if(g.z.id!==8||p.duel||p.bot||p.state.charge)return
    if(c.op==='loan'&&!legal(p.data,p.hero,c.ids,true))return
@@ -658,7 +660,7 @@ export class Game {
   }
   this.feud.paint(p,roster)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
-   lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan,used:p.usedRevive,fell:fallView(g,p),
+   lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan&&g.z.id===8,used:p.usedRevive,fell:fallView(g,p),
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
   const party=this.partyOf(p)

@@ -143,7 +143,7 @@ export function travelMap(v,groups){
  const chapter=id=>Math.max(0,Math.ceil(levels[id]/10)-2),many=groups.length>12,last=Math.max(...groups.map(chapter))
  let head=92
  if(many){
-  const at=c.chapter??chapter(z.region),each=(LEFT-6)/(last+1)
+  const at=c.chapter??(z.trial?0:chapter(z.region)),each=(LEFT-6)/(last+1)
   for(let i=0;i<=last;i++)v.button('chapter'+i,(i?i*10+11:1)+'–'+(i*10+20),l+i*each,72,each-6,60,()=>{c.chapter=i},false,i===at)
   groups=groups.filter(id=>chapter(id)===at);head=152
  }
@@ -166,7 +166,7 @@ export function travelMap(v,groups){
  })
 
  // Sections of a dungeon or region along the top.
- const ids=routes[z.region]
+ const ids=z.trial?[z.id]:routes[z.region]
  if(ids.length>1){
   const wide=Math.min(186,(x1-x0)/ids.length)
   ids.forEach((id,i)=>v.button('route'+i,zones[id].name,x0+i*wide,14,wide-8,68,()=>v.mapAt=id,false,id===z.id))
@@ -196,8 +196,9 @@ export function travelMap(v,groups){
  }
  v.button('followGoal','追踪任务',a,v.H-176,w,68,()=>{v.close();v.app.track()})
  if(here&&q)v.button('goPick','前往',a,v.H-98,w,80,()=>{v.close();v.app.send({op:'go',x:q.x,y:q.y,...q.go})},true)
- else v.button('depart',!open?need+' 级开启':z.dungeon?'查看副本':here?'继续探索':'启程前往',a,v.H-98,w,80,()=>{
-  if(z.dungeon){v.open('party');v.partyAt=z.region}
+ else v.button('depart',!open?need+' 级开启':z.trial?'继续旅程':z.dungeon?'查看副本':here?'继续探索':'启程前往',a,v.H-98,w,80,()=>{
+  if(z.trial)v.close()
+  else if(z.dungeon){v.open('party');v.partyAt=z.region}
   else if(here)v.close()
   else v.propose({op:'travel',zone:z.id})
  },true,false,open)

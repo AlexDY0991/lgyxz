@@ -8,7 +8,7 @@ import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
-import {talentsOn,talentsWait} from './nightdoor.js'
+import {trialPanel,talentsOn,talentsWait} from './nightdoor.js'
 import {badge} from './pocket.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
@@ -34,7 +34,7 @@ export function skillPage(v){
   v.action('slot'+i,s.name,X,y+93,128,155,()=>select(s,i))
   v.artIcon(s.icon,X+21,y+97,86,q.i===i?gold:dim,sel||q.i===i)
   v.center(s.name,X+64,y+206,22,sel?gold:ivory,0,serif,600,130)
-  v.center(i===4?'被动':s.id==='T01'?'演武场试用':'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+240,20,q.i===i?jade:antique,0,ui)
+  v.center(i===4?'被动':s.id==='T01'?(q.locked?'本局招式':'演武场试用'):'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+240,20,q.i===i?jade:antique,0,ui)
  })
  const labels=training?['招式选择','推荐搭配']:['招式选择','推荐搭配','我的预设']
  tabs(v,'skillTab',labels,tab,a,y+266,664,i=>q.tab=i,64)
@@ -102,10 +102,10 @@ export function skillPage(v){
  if(training||v.frame.me.loan)v.button('endLoan','结束试招',a+215,y+639,206,72,()=>{v.gear({op:'endLoan'});v.close()})
  else if(hub)v.button('borrow','演武场',a+215,y+639,206,72,()=>v.open('practice'))
  if(!training)v.button('resetPts','重置技能点',a+436,y+639,222,72,()=>v.ask('重置技能点','消耗 '+resetCost(p)+' 金币，返还已分配的技能点。',()=>{v.back();v.gear({op:'skillReset'})}),false,false,hub&&p.pts.some(Boolean)&&p.gold>=resetCost(p))
- v.button('bind',valid?training?'开始试招':'确认装配':'需保留本职招式',b,y+639,wide-16,72,()=>{
+ v.button('bind',q.locked?'本局招式':valid?training?'开始试招':'确认装配':'需保留本职招式',b,y+639,wide-16,72,()=>{
   v.gear({op:training?'loan':'book',ids:book.slice()})
   if(training)v.close()
- },true,false,valid)
+ },true,false,valid&&!q.locked)
 }
 
 export function settingsPage(v){
@@ -235,7 +235,7 @@ export function partyPage(v,captions){
   if(ok&&aiEntry(v,reg,zone,echo,r,y+641,w,73))return
   if(!required)v.button('solo',ok?'正式单刷':label,r,y+641,280,73,()=>go({op:'travel',zone,echo}),true,false,ok)
   v.button('drill',ok?'进入演练':label,required?r:r+296,y+641,required?w:312,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
- }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
+ }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open(trialPanel(group.id)),true)
  else if(group){
   const host=group.host===f.id
   v.text(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'本次带一名镜像，成绩计入 AI 榜。':group.ai?'本次带一名 AI，成绩计入 AI 榜。':group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)

@@ -11,7 +11,7 @@ import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
-import {beyondOn} from './nightdoor.js'
+import {trialPanel,beyondOn} from './nightdoor.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -103,7 +103,7 @@ export class Panels extends RankBoard(Sheets) {
  mapPanel(){
   if(this.app.pad)return travelMap(this,regionalList(this.app))
   const g=this.g,f=this.frame,p=this.profile,z=zones[f.zone],n=zones[this.mapAt]||z,r=regions[n.region]
-  const ids=routes[n.region],index=dungeons.findIndex(q=>q.id===n.region)
+  const ids=n.trial?[n.id]:routes[n.region],index=dungeons.findIndex(q=>q.id===n.region)
   const {x,y,w,h}=this.shell('旅图',z.name+'    /    '+p.name+'  '+level(p)+' 级',1220,699)
   const ax=x+32,bx=ax+207,cx=bx+690,mid=650
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
@@ -134,6 +134,11 @@ export class Panels extends RankBoard(Sheets) {
   this.text(here?'金星  任务目标      红点  敌人      浅色  道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
   this.button('locate','回到当前位置',bx+507,y+607,143,38,()=>this.mapAt=f.zone)
   this.text(n.name,cx,y+119,23,gold,'left',serif,600,1.6,240)
+  if(n.trial){
+   this.para(n.subtitle,cx,y+185,244,21,pale,30)
+   this.button('depart','继续旅程',cx,y+554,248,47,()=>this.close(),true)
+   return
+  }
   this.text(n.dungeon?(n.party?'多人  ·  '+crewText(n.region):'单人挑战')+'    第 '+(n.index+1)+' / '+ids.length+' 段':bands[n.id]?'刷怪  ·  怪物 '+bands[n.id][0]+'–'+bands[n.id][1]+' 级':'公共区域    1–'+PARTY_MAX+' 人',cx,y+155,14.2,jade)
   this.para(n.dungeon?captions[index+1]:n.id===1?captions[0]:r.desc,cx,y+198,247,15.7,pale,25,ui,5)
   if(n.dungeon){
@@ -260,7 +265,7 @@ export class Panels extends RankBoard(Sheets) {
    }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
    return
   }
-  if(night){this.button('toNight',zones[group.id].name+'正在召集 · 去看看',b,y+597,l,47,()=>this.open('night'),true);return}
+  if(night){this.button('toNight',zones[group.id].name+'正在召集 · 去看看',b,y+597,l,47,()=>this.open(trialPanel(group.id)),true);return}
   if(group){
    const host=group.host===f.id
    this.heading('召集  ·  '+zones[group.id].place,b,y+440,l,group.ready.length+' 人确认   /   '+group.left+' 秒')
@@ -290,7 +295,7 @@ export class Panels extends RankBoard(Sheets) {
   const d=dungeons[r.idx],rel=r.rel,tx=d.name+'  ·  '+timer(r.seconds)
   const {x,y,w,h}=this.shell(r.training?'演练完成':r.first?'首次通关':'钟片归位',tx,864,563)
   const a=x+36,b=x+367,g=this.g
-  this.image('map'+code(f.zone),a,y+104,298,335,'cover',.51,.42)
+  this.image('map'+code(zones[f.zone].art||f.zone),a,y+104,298,335,'cover',.51,.42)
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
   this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2)
   this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
@@ -509,7 +514,7 @@ export class Panels extends RankBoard(Sheets) {
  camp(){
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
-  const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((8+(net?2:0)+(night?1:0))/2)-4)*61
+  const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((9+(net?2:0)+(night?1:0))/2)-4)*61
   const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626+extra)
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
@@ -522,6 +527,7 @@ export class Panels extends RankBoard(Sheets) {
    ['unpause','继续旅程',()=>this.close()],['switch','返回角色选择',()=>this.app.toRoster()],
    ['map','前往别处',()=>this.open('map')],['group',net?'队伍与副本':'副本',()=>this.open('party')],
    ['help','旅人手册',()=>this.open('codex')],['pref','游戏设置',()=>this.open('settings')],
+   ['rift','时间裂隙',()=>this.open('rift')],
    ...night?[['night','守夜战与回响之塔',()=>this.open('night')]]:[],
    ['export',net?'保管登录密钥':'导出本地存档',()=>net?this.app.accountKey():this.app.exportSave()],
    ['home','保存并回到标题',()=>this.app.homeAsk()]]

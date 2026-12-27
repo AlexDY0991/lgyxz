@@ -74,13 +74,13 @@ export function campMenu(v){
  // Where to go.
  const open=id=>()=>v.open(id)
  const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],...(gemsOn(v)?[['jewels','gem','宝石',open('gems'),now.gems]]:[]),
-  ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],...beyondOn(v)&&(level(p)>=TRIAL_LV||a.scout)?[['night','bell','守夜',open('night')]]:[],
+  ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],['rift','bell','时间裂隙',open('rift')],...beyondOn(v)&&(level(p)>=TRIAL_LV||a.scout)?[['night','bell','守夜',open('night')]]:[],
   ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
   ['help','book','手册',()=>{v.open('codex');if(now.help)v.page=7},now.help],['pref','gear','设置',open('settings')],
   net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
- const cols=5,tw=(4*198+33-44)/cols,half=407,th=152
+ const cols=tiles.length>15?6:5,tw=(4*198+33-11*(cols-1))/cols,half=407,th=152
  tiles.forEach(([id,icon,label,cb,n],i)=>{
-  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'||id==='night'
+  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'||id==='night'||id==='rift'
   const on=v.action(id,label,X,Y,tw,th,cb)
   trim(g,X,Y,tw,th,on?gold:star?'#a27a49':'#4d4233',vert(g,Y,th,star?'#4a3322':'#22211f','#121317'),6,star?1.6:1.2)
   glowAt(g,star?'#d28a45':'#8f6b42',X+tw/2,Y+62,66,.2,52)
@@ -295,7 +295,7 @@ export function vendorPage(v){
 export function spoilsPage(v,r){
  const f=v.frame,p=v.profile,g=v.g,d=dungeons[r.idx],{x,y,w}=v.shell(r.training?'演练完成':r.first?'首次通关':'钟片归位','',1240,724)
  const a=x+34,iw=390,b=a+iw+34,W=w-iw-102,H=470
- v.image('map'+code(f.zone),a,y+98,iw,H,'cover',.51,.42)
+ v.image('map'+code(zones[f.zone].art||f.zone),a,y+98,iw,H,'cover',.51,.42)
  v.rect(a,y+300,iw,H-202,vert(g,y+300,H-202,'#05070800','#07090afa'));trim(g,a,y+98,iw,H,'#a27a49',null,6,1.6)
  v.text(d.boss,a+24,y+424,34,ivory,'left',serif,600,2)
  v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600)

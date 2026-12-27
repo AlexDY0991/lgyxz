@@ -1,3 +1,4 @@
+import {RIFT,RIFT_LV} from './boons.js'
 /** Everything built for levels 31-40: 霜钟雪岭 and 沉日沙海, the two solo runs
  * and the two raids on them, and the two grounds that belong to no map.
  * world.js calls this with its own helpers; shapes are in map units.
@@ -140,9 +141,10 @@ export function frontier({add,zones,pt,still,lore,box,pack,boss,go,role,chief}){
   center:[440,326],packs:[pack('foyer',600,420,'hourguard','sander','sander','sandray')]
  })
 
- /* No road leads to these two: vigil.js opens them. */
+ /* No road leads to these trials: vigil.js opens them. */
  const apart=(id,art,name,place,subtitle,mood,spawn,floor,more={})=>zones[id]={id,art,name,place,subtitle,mood,spawn,region:'P4',index:0,next:undefined,dungeon:true,party:false,trial:true,minLevel:31,big:false,
   floors:[floor],ways:[],holes:[],points:[],packs:[],...more}
  apart(68,68,'守夜场','守夜战','钟在，夜就守得住。','ice',[450,372],oval(450,335,370,165),{holes:[[450,270,55,25]],bell:[450,270],gates:[[95,330],[805,330],[450,190],[450,482]]})
+ apart(RIFT,69,'时间裂隙','时间裂隙','拾起散落的时光，封住裂隙。','ice',[440,525],oval(440,370,330,200),{region:'rift',minLevel:RIFT_LV})
  apart(69,69,'回响之塔','回响之塔','一层一声，数到听不见为止。','ice',[440,525],oval(440,370,330,200))
 }

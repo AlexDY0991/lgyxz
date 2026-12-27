@@ -6,7 +6,7 @@ import { levelled,levelBook } from './arena.js'
 import { nav } from './world.js'
 import { follow } from './nav.js'
 import { bondsFor,applyBonds } from './bonds.js'
-import { applyBoons } from './boons.js'
+import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
 
 /** 晨星箭 draws this long, in seconds. */
@@ -645,10 +645,13 @@ export class Combat {
   if(!data||!ready(p,key,this.t)||this.bars(p,'cast'))return
   if(key==='T01'){
    const own=heroes[p.hero-1].mastery?.id
-   if(this.z.id!==8||!p.loan||p.duel||!own||!p.book.includes(own))return
+   const rift=this.z.id===RIFT&&(p.boons?.surge||p.boons?.shelter)
+   if((this.z.id!==8&&!rift)||!p.loan||p.duel||!own||!p.book.includes(own))return
    if(!(p.state.rewindUntil>this.t&&p.cool[own]>this.t))return this.note(p,'先施放专属技，3 秒内回刻')
    delete p.state.rewindUntil
    p.cool[own]=this.t;cd(p,key,this.t,data.cd)
+   if(rift&&p.boons.shelter)this.guard(p,p,p.mhp*.2,6,mint)
+   if(rift&&p.boons.surge)this.splash(p,p,4*U,1.6,mint)
    p.busy=this.t+.18;animate(p,'guard',this.t,.4)
    this.fx('ward',p,{c:mint,r:28,who:p.id})
    this.fx('number',p,{text:'回刻',c:GOLD,style:'word',who:p.id})
