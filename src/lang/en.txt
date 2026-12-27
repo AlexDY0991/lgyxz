@@ -5549,3 +5549,27 @@ AI 榜	AI board
 AI / 镜像	AI / Mirrors
 补齐 · 四人难度	Fill for 4
 镜像只借用战斗属性，无法查看装备	Mirrors use combat stats only. Gear cannot be inspected.
+闪避成功	Dodged
+晚了一步	Too late
+初战演练	First Battle
+击退幼龙	Drive off the drake
+躲开落火	Evade the flames
+借时间救人	Borrow time
+钟声又往前走了一格。	The clock ticks forward once more.
+命中幼龙，注意脚下。	You hit the drake. Watch your footing.
+晚了一步，红圈出现后再闪避。	Too late. Dodge when the red circle appears.
+闪避成功！	Dodged!
+第十三声钟响，幼龙扑向了同伴。	At the thirteenth chime, a drake dives at your ally.
+已离开红圈，等落火消散。	You're clear. Wait for the fire to pass.
+红圈是落火范围，现在向同伴闪避。	Dodge toward your ally to escape the red circle.
+借来三秒，留在同伴身边完成救援。	Three seconds borrowed. Stay close to revive your ally.
+同伴倒下了。借三秒，让落火慢下来。	Ally down. Borrow three seconds to slow the flames.
+开始冒险	Start adventure
+正在救援	Reviving
+借时救援	Borrow time
+不消耗装备和物品	No gear wear or items used
+施放技能	Cast
+同伴得救了	Ally saved
+命中伤害	Damage
+再练一次	Try again
+回到六秒前	Six seconds earlier

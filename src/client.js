@@ -78,10 +78,38 @@ export class Client extends Wire {
    this.error('显卡环境中断。已保留进度，请刷新浏览器或降低画质后重试。')
   })
  }
+ // A lobby connection can remain open. Until the exercise ends we never
+ // send play, assign this.actor or attach the temporary Game to this.world.
+ async firstChime(row){
+  if(this.demo||this.actor||this.inWorld||this.watching)return
+  const revision=++this.revision
+  this.ui.present('loading')
+  try{
+   const {FirstChime,drawChime}=await this.practice()
+   if(this.revision!==revision)return
+   const d=this.demo=new FirstChime(row?.hero||this.vault.get('firstChime'))
+   d.draw=drawChime;d.row=row
+   this.playTime=0
+   this.receive(d.advance(0))
+  }catch(e){
+   if(this.revision!==revision)return
+   console.warn('first chime',e);this.demo=null;this.leaveWorld()
+   if(row)this.enterRow(row)
+   else{this.home();this.ui.notice('没有打开，请检查网络后再试。')}
+  }
+ }
+ finishChime(){
+  const d=this.demo
+  if(!d?.draw)return
+  if(d.row&&!this.scout)this.vault.put('firstChime',d.hero)
+  this.demo=null;this.leaveWorld()
+  if(d.row)this.enterRow(d.row)
+  else this.ui.present('home')
+ }
  rehearse(key='H01R'){
   if(!staged(key))return
   if(!this.demo&&(this.online||this.actor))return
-  if(this.demo){this.demo.reset(key);this.resetReel();return}
+  if(this.demo){if(!this.demo.draw){this.demo.reset(key);this.resetReel()}return}
   const wait=this.revision
   this.practice().then(({Playbill})=>{
    if(this.demo||this.online||this.actor||wait!==this.revision)return
@@ -113,6 +141,11 @@ export class Client extends Wire {
   this.demoHash()
  }
  demoKey(code){
+  if(this.demo.draw){
+   if(code==='Escape'||code==='Enter'&&this.demo.phase==='done')return this.finishChime()
+   if(!this.loading)this.demo.command(code)
+   return
+  }
   if(code==='Escape'){this.home();return}
   if(this.loading)return
   const d=this.demo,old=d.world
@@ -177,7 +210,7 @@ export class Client extends Wire {
   const scene=!last||last.zone!==f.zone||last.scene!==f.scene||f.mail.some(m=>m.kind==='arrive')
   this.previous=scene?null:last
   this.arrived=performance.now()
-  if(this.online)this.remember(f,scene)
+  if(this.online&&!this.demo)this.remember(f,scene)
   this.frame=u.frame=f
   if(f.data){u.profile=f.data;u.bank=f.bank}
   if(f.duel&&f.duel.start!==last?.duel?.start){u.duelEnd=null;u.card=null;if(u.panel)u.close()}
@@ -266,7 +299,7 @@ export class Client extends Wire {
   if(this.demo&&!this.loading){
    const d=this.demo
    if(d.paused||document.hidden)return
-   if(d.time>=d.duration){d.reset();this.resetReel()}
+   if(!d.draw&&d.time>=d.duration){d.reset();this.resetReel()}
    this.receive(d.advance(dt*d.slow));return
   }
   if(!this.frame||!this.world||this.loading)return
@@ -309,7 +342,7 @@ export class Client extends Wire {
    if(!u.paused&&!document.hidden){
     const factor=clamp(1-dst(event,p)/240,0,1)
     if(factor>.02)this.bells.cue(event.type,factor,event,event.source===p.id)
-    if(this.mobile&&opts.haptic&&!this.demo)this.buzz.feel(event,p.id)
+    if(this.mobile&&opts.haptic&&(!this.demo||this.demo.draw))this.buzz.feel(event,p.id)
    }
   }
   this.queue=[]

@@ -139,6 +139,7 @@ export class Door {
     if(slot<0||slot>=MAX_HEROES)return this.say('最多 '+MAX_HEROES+' 个角色。')
     if(v.heroes.some(p=>p&&p.name.toLowerCase()===name.toLowerCase()))return this.say('已经有叫「'+name+'」的角色了。')
     if(!v.saveHero(slot,createProfile(hero,false,name)))return this.say('浏览器无法保存，请检查存储空间。')
+    if(!this.scout&&!this.roster?.length&&!v.get('firstChime'))this.newLocal=slot
     this.showRoster(v.roster(),slot)
    },'创建角色')
  }
@@ -189,7 +190,18 @@ export class Door {
  play(row){
   if(!row||this.watching)return
   // A first character's first steps open with the prologue, once.
-  if(this.fresh(row))return this.prologue().then(()=>this.ui.screen==='roster'?this.play(row):this.openRoster())
+  if(this.fresh(row))return this.prologue().then(()=>{
+   if(this.ui.screen!=='roster')return
+   if(this.film==='seen')return this.firstChime(row)
+   this.enterRow(row)
+  })
+  if(!this.net&&this.newLocal===row.slot){
+   this.newLocal=null
+   return this.firstChime(row)
+  }
+  this.enterRow(row)
+ }
+ enterRow(row){
   if(this.net){this.wantedZone=null;this.ui.present('loading');this.lobbySend({op:'play',slot:row.slot});return}
   this.enter(row.slot)
  }

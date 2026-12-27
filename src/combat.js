@@ -68,7 +68,7 @@ export function rest(p,t,clear=false){
  setHero(p,true)
  Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
-  state:{},echo:[],dash:null,lift:0,lastDash:-10,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
+  state:{},echo:[],dash:null,lift:0,lastDash:-10,dodgeCue:null,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
   nextPing:0,flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,opening:0,budget:0,drove:0,fix:(p.fix|0)+1})
  if(clear)p.cool={}
@@ -403,6 +403,12 @@ export class Combat {
  hurt(p,e,ratio,props={}){
   const time=this.t
   if(!live(p)||p.invuln>time&&!props.must){
+   // Only a blow actually avoided during the roll earns the cue. Overlapping
+   // hits share one notice; spawn protection, revives and DoT ticks do not.
+   if(live(p)&&p.player&&time-p.lastDash<=.351&&!props.dot&&ratio>0&&p.dodgeCue!==p.lastDash){
+    p.dodgeCue=p.lastDash
+    this.fx('number',p,{text:'闪避成功',style:'word',c:sky,who:p.id,source:p.id,personal:true})
+   }
    if(live(p)&&time-p.lastDash<=.36&&!props.dot&&has(p,'GC02')&&ready(p,'GC02',time)){cd(p,'GC02',time,6);p.state.dodged=time+4}
    if(live(p)&&p.hero===3&&time-p.lastDash<=.355&&ready(p,'pass',time)&&!props.dot){
     cd(p,'pass',time,6);p.state.final=true

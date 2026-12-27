@@ -3,3 +3,5 @@
  * own (build.mjs) and the first screen loads that much faster. */
 export {Game} from './game.js'
 export {Playbill} from './playbill.js'
+export {FirstChime} from './first-chime.js'
+export {drawChime} from './ui/first-chime.js'

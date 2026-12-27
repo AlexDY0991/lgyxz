@@ -131,7 +131,7 @@ export class UI extends Panels {
    return true
   }
   if(home&&!this.panel&&['ArrowUp','ArrowDown','Tab'].includes(code)){
-   const ids=['venture','online','account','journal','settings','sound','full','manage'].filter(id=>this.areas.some(a=>a.id===id))
+   const ids=['venture','online','account','journal','settings','sound','full','manage','firstChime'].filter(id=>this.areas.some(a=>a.id===id))
    let i=ids.indexOf(this.focusId)
    this.focusId=ids[(i+(code==='ArrowUp'?ids.length-1:1))%ids.length]
    return true
@@ -167,7 +167,7 @@ export class UI extends Panels {
   else if(this.screen==='roster')this.rosterView()
   else if(this.screen==='loading')this.loading()
   else if(this.screen==='play'){
-   if(this.app.demo){drawDemo(this,this.app.demo);this.tipDraw();return}
+   if(this.app.demo){(this.app.demo.draw||drawDemo)(this,this.app.demo);this.tipDraw();return}
    if(!this.hidden&&this.frame)ground(this,this.frame)
    this.hud()
    if(!this.app.pad&&!this.panel&&!this.hidden&&this.frame)drawCard(this,this.frame)

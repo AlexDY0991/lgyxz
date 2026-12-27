@@ -127,6 +127,8 @@ export class Atlas extends Base {
    this.iconButton('news','bell','公告',X+(m?84:46),Y,()=>app.showNews(),m?70:38)
   }
   if(!app.net)this.iconButton('manage','save','本地存档 · 导入与导出',208,h-45,()=>this.app.manage(),38)
+  const m=app.mobile
+  this.button('firstChime','初战演练',(this.safeL||0)+(m?357:289),h-(m?89:65),m?181:121,m?66:40,()=>app.firstChime())
   // Whoever needs the other language can read its name on the button.
   const lw=app.mobile?136:92,lh=app.mobile?58:36
   this.button('tongue',english()?own('中文'):'English',w-(this.safeR||0)-lw-(app.mobile?30:34),app.mobile?26:28,lw,lh,()=>app.language(english()?'zh':'en'))
