@@ -7,7 +7,8 @@ import {expose,at} from './combat.js'
 
 const gold='#ffd482',mint='#83efdc',red='#ff654a'
 export class FirstChime{
- constructor(hero){
+ constructor(hero,motion=true){
+  this.motion=motion
   this.hero=playable.includes(hero)?hero:1
   this.width=346;this.focus={x:435,y:296,dy:0,dx:0};this.slow=1
   this.reset()
@@ -28,7 +29,7 @@ export class FirstChime{
   foe.dummy=true;foe.attackAt=Infinity;foe.a=dir(foe,p)
   p.a=dir(p,foe);friend.a=dir(friend,foe)
   this.phase='cast';this.bank=0;this.mark=null;this.damage=0;this.misses=0
-  this.until=0;this.borrowed=false
+  this.until=0;this.borrowed=false;this.borrowAt=null;this.chargeAt=null
   w.flush()
   g.fx('nova',p,{r:54,c:gold,toll:13,flash:.2})
  }
@@ -40,11 +41,16 @@ export class FirstChime{
   g.threats.push(this.mark)
   g.fx('ward',this.foe,{c:red,r:24})
  }
+ strike(){
+  const p=this.actor
+  this.world.send(p,{op:'cast',i:0,...at(this.foe),manual:true})
+  this.phase=p.cool[p.book[0]]>this.time?'strike':'cast'
+ }
  command(code){
-  const {world:w,actor:p,friend:q,scene:g,foe:e}=this
+  const {world:w,actor:p,friend:q,scene:g}=this
   if(code==='KeyQ'&&this.phase==='cast'){
-   w.send(p,{op:'cast',i:0,...at(e),manual:true})
-   if(p.cool[p.book[0]]>g.t)this.phase='strike'
+   if(this.motion){this.chargeAt=g.t;this.phase='charge'}
+   else this.strike()
   }else if(code==='Space'&&this.phase==='dodge'&&!p.dash&&p.roll===2){
    w.send(p,{op:'roll',...at(q)})
   }else if(code==='KeyF'&&this.phase==='rescue'&&!this.borrowed){
@@ -62,6 +68,7 @@ export class FirstChime{
   const {world:w,actor:p,friend:q,foe:e,scene:g}=this
   w.tick()
   const t=g.t
+  if(this.phase==='charge'&&t-this.chargeAt>=.9)this.strike()
   if(this.phase==='done'&&!e.dash)e.gone=true
   if((this.phase==='hit'||this.phase==='retry')&&t>=this.until){
    this.phase='dodge';p.roll=2
@@ -83,6 +90,7 @@ export class FirstChime{
    this.phase='rescue';this.warn(q,6)
   }
   if(this.phase==='rescue'){
+   if(p.hold?.rescue===q.id)this.borrowAt=p.hold.from
    if(!q.dead){
     this.phase='done';this.mark=null;g.threats=[]
     g.fx('nova',q,{r:52,c:gold,flash:.21})
@@ -103,8 +111,11 @@ export class FirstChime{
   for(const e of f.events){
    if(e.type!=='number'||e.source!==this.actor.id||e.who!==this.foe.id||!(+e.text>0))continue
    this.damage+=+e.text
-   if(this.phase==='strike'){this.phase='hit';this.until=this.time+1.15}
+   if(this.phase==='strike'){this.phase='hit';this.until=this.time+.95}
   }
+  const solo=this.phase==='charge',t=this.time-(solo?this.chargeAt:this.borrowAt)
+  if(this.motion&&(solo||this.borrowAt!==null&&t<2.85))
+   f.chime={t,solo,hero:this.hero,friend:this.friend.hero}
   f.mail=[];f.points=[];f.interact=null;f.objective=null
   this.world.flush()
   return f

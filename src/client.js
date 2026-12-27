@@ -87,7 +87,7 @@ export class Client extends Wire {
   try{
    const {FirstChime,drawChime}=await this.practice()
    if(this.revision!==revision)return
-   const d=this.demo=new FirstChime(row?.hero||this.vault.get('firstChime'))
+   const d=this.demo=new FirstChime(row?.hero||this.vault.get('firstChime'),this.settings.motion)
    d.draw=drawChime;d.row=row
    this.playTime=0
    this.receive(d.advance(0))
@@ -102,7 +102,7 @@ export class Client extends Wire {
   const d=this.demo
   if(!d?.draw)return
   if(d.row&&!this.scout)this.vault.put('firstChime',d.hero)
-  this.demo=null;this.leaveWorld()
+  this.engine?.endShot();this.demo=null;this.leaveWorld()
   if(d.row)this.enterRow(d.row)
   else this.ui.present('home')
  }
@@ -154,7 +154,7 @@ export class Client extends Wire {
  }
  home(){
   this.persist(true)
-  if(this.demo){this.demo=null;this.demoHash()}
+  if(this.demo){this.engine?.endShot();this.demo=null;this.demoHash()}
   this.closeConnection()
   this.leaveWorld()
   this.ui.present('home');this.playTime=0

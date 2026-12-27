@@ -5,6 +5,7 @@
  */
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
+import {ChimeShot} from './chime-shot.js'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
@@ -227,7 +228,9 @@ export class Theatre{
   this.detail.resize(W,H,ratio)
   const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
+ endShot(){this.shot?.dispose();this.shot=null}
  async setZone(z,focus,report,quiet){
+  this.endShot()
   // Set ready behind the character list (rehearse): wait for the rest of it,
   // then only step to where the hero stands.
   const early=this.early
@@ -530,6 +533,11 @@ export class Theatre{
   this.detail.prepare(this,frame,dt)
   this.signs.needsUpdate=true
   this.fixtures.paint(frame,this.clock)
+  if(frame.chime&&!this.detail.reduced){
+   this.shot??=new ChimeShot(this.scene.environment)
+   this.shot.draw(this,frame.chime)
+   return
+  }
   this.gpu.render(this.scene,this.cam)
   this.detail.paint(this,frame,focus,dt)
  }
