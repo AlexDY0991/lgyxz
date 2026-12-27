@@ -51,3 +51,20 @@ export class Buzz{
 /** True while the picture cannot keep up; waits for a clear recovery. */
 export const strained=(was,fps)=>was?fps<50:fps<37
 export const recoil=(age,span)=>(1-clamp(age/span,0,1))**2
+
+// The last part of a wind-up drives the weapon into the release pose.
+// The first frame of slam is the damage beat, followed by a short overshoot.
+const smooth=x=>x*x*(3-2*x)
+export function monsterMotion(action,phase){
+ if(action==='wind'){
+  const drive=smooth(clamp((phase-.87)/.13,0,1))
+  return [smooth(Math.min(phase/.7,1))*(1-drive),drive]
+ }
+ if(action==='slam')return [0,(1+.13*Math.sin(Math.PI*Math.min(1,phase/.28)))*(1-smooth(phase))]
+ return [0,0]
+}
+
+// Extrapolate only the progress paint, not the geometry, lock or expiry.
+// clockOff is in seconds. RTT is measured in milliseconds.
+export const warningTime=(frameTime,now,clockOff,rtt=0)=>
+ frameTime+clamp(now/1000+clockOff-frameTime+rtt*.0005,0,.18)

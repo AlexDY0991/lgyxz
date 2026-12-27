@@ -6,7 +6,7 @@ import {staged} from './reels.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media,Base} from './ui/base.js'
-import {Buzz,strained} from './impact.js'
+import {Buzz,strained,warningTime} from './impact.js'
 // Keep WebGL and models off the path to the first interactive title frame.
 const theatre=()=>import('./terrain.js')
 import {zones} from './world.js'
@@ -327,6 +327,9 @@ export class Client extends Wire {
   if(this.qa)this.qa.push({t:now,x:f.me.x,y:f.me.y,lx:this.frame.me.x,pose:this.frame.me.pose,act:!!this.pred?.active,others:f.units.filter(u=>u.player&&u.id!==f.me.id).map(u=>[u.id,u.x,u.y])})
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings
+  // Use the newest snapshot for warnings. Unit interpolation runs behind it.
+  detail.liveTime=this.online&&!this.demo&&!this.legacyNet&&!this.rejoining&&Number.isFinite(this.clockOff)
+   ?warningTime(this.frame.t,now,this.clockOff,this.latency):null
   detail.mobile=this.mobile
   detail.hidden=this.demo?this.demo.clean:u.hidden;detail.reduced=!opts.motion;detail.hideText=!opts.numbers;detail.hideNames=!opts.names||!!(opts.motion&&this.demo?.focus?.near);detail.focusRing=opts.ring
   e.shake=opts.motion;e.strained=strained(e.strained,this.fps)

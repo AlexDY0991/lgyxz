@@ -4,6 +4,7 @@
  * use the same circles, capsules and cones, including their lock times.
  */
 import {span,own} from './tongue.js'
+import {drawStrike,foreground,imminent} from './telegraph.js'
 import {SpellLayer} from './sorcery.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
@@ -121,7 +122,12 @@ export class Details {
   // Between two frames from the server the clock hands keep turning.
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
   const now=frame.t+Math.min(.15,t-this.beatAt)
-  for(const x of frame.threats||[])this.warning(x,g,x.hand?now:frame.t)
+  this.warnTime=this.liveTime??frame.t
+  this.risk=imminent(frame.threats,this.me)
+  for(const x of frame.threats||[]){
+   if(x.cue||x.rift)drawStrike(this,x,g)
+   else this.warning(x,g,x.hand?now:frame.t)
+  }
   for(const u of frame.units){
    if(u.dead||u.gone)continue
    const [x,y]=this.screen(u)
@@ -452,6 +458,7 @@ export class Details {
   this.spells.draw(this,g,false,dt)
   this.advanceParticles(g,dt);g.restore()
   this.yule?.air(this,g)
+  if(frame.threats?.length)foreground(this,g)
   if(!this.hidden)this.names(g)
   for(const v of this.fx)if(v.type==='number'){
    if(!this.hidden&&!this.hideText)this.textHit(g,v)
@@ -793,7 +800,7 @@ export class Details {
    g.fillStyle=u.player&&!u.foe?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
    g.fillStyle=u.player&&!u.foe?'#73c8bb':u.elite?'#ec8d54':'#d05a44';g.fillRect(X,Y-1,barW*health,3)
    if(u.cast){
-    const k=px((f.t-u.cast.start)/(u.cast.end-u.cast.start))
+    const k=px((this.warnTime-u.cast.start)/(u.cast.end-u.cast.start))
     g.fillStyle=u.cast.blue?ICE:'#ebba7e';g.fillRect(X,Y+4,k*barW,1.5)
    }
    g.restore()

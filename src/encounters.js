@@ -190,6 +190,12 @@ export class Encounters extends Combat {
   this.threats=this.threats.filter(h=>h.source!==e.id)
   e.cast=null;e.pose='';e.animEnd=0
  }
+ // Only hazards resolved with expose() get a personal clearance outline.
+ // Summons, friendly heals and mechanics that ask players to stack use wind.
+ strikeWind(e,duration,name,interrupt,marks,resolve,wait){
+  for(const h of marks)h.cue=h.cue||h.shape
+  this.wind(e,duration,name,interrupt,marks,resolve,wait)
+ }
  /** The telegraph and the server collision shape are the same object. */
  wind(e,duration,name,interrupt,marks,resolve,wait=1.35){
   if(!live(e)||e.stagger>this.t)return
@@ -231,7 +237,7 @@ export class Encounters extends Combat {
   for(const h of marks){
    // Ordinary foes tag the strike with their style so it is drawn as theirs.
    const mob=!e.boss&&!e.dummy&&e.style?(e.style==='heal'?'line':e.style):undefined
-   this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.a,angle:h.angle,to:h.to,mob,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
+   this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.cue==='leap'?dir(e,h):h.a,angle:h.angle,to:h.to,mob,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
   }
   for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h))){
    const had=p.hp
@@ -250,7 +256,7 @@ export class Encounters extends Combat {
   if(e.cast){this.tickCast(e);return}
   if(e.dummy){
    if(e.aggro&&this.t>=e.attackAt){
-    this.wind(e,2,'演武 · 可打断',true,[disk(e,39)],h=>this.harmful(e,h,0),3)
+    this.strikeWind(e,2,'演武 · 可打断',true,[disk(e,39)],h=>this.harmful(e,h,0),3)
    }
    e.speed=0;return
   }
@@ -313,11 +319,11 @@ export class Encounters extends Combat {
    }
   }
   if(e.style==='line'||e.style==='heal'){
-   this.wind(e,1.02,'针雨',false,[bar(e,step(e,a,Math.max(128,distance+28)),8)],h=>this.harmful(e,h,harm*1.22),1.8+this.rng()*.65)
+   this.strikeWind(e,1.02,'针雨',false,[bar(e,step(e,a,Math.max(128,distance+28)),8)],h=>this.harmful(e,h,harm*1.22),1.8+this.rng()*.65)
   }else if(e.style==='rush'){
    const to=step(e,a,Math.min(distance+50,131))
    if(s%2===0&&(e.kind==='iron'||e.kind==='thorn'))e.shell=this.t+1.14
-   this.wind(e,1.39,'蓄势冲撞',false,[bar(e,to,16)],h=>{
+   this.strikeWind(e,1.39,'蓄势冲撞',false,[bar(e,to,16,{cue:'rush'})],h=>{
     this.harmful(e,h,harm*1.35,{physical:true,stun:e.elite?.6:.35})
     const loc=at(e),dist=dst(e,to)
     this.grid.move(loc,to.x-e.x,to.y-e.y,false)
@@ -329,16 +335,16 @@ export class Encounters extends Combat {
     },e)
    },2.1)
   }else if(e.style==='fan'){
-   this.wind(e,1.16,'碎晶扇浪',s%2===0,[fan(e,target,73,.87)],h=>this.harmful(e,h,harm*1.32),1.7)
+   this.strikeWind(e,1.16,'碎晶扇浪',s%2===0,[fan(e,target,73,.87)],h=>this.harmful(e,h,harm*1.32),1.7)
   }else if(e.style==='arc'){
-   this.wind(e,1.45,'坠星',true,[disk(target,30)],h=>this.harmful(e,h,harm*1.35,{slow:1}),2.25)
+   this.strikeWind(e,1.45,'坠星',true,[disk(target,30,{cue:'arc'})],h=>this.harmful(e,h,harm*1.35,{slow:1}),2.25)
   }else if(e.style==='leap'){
    const where=at(target)
-   this.wind(e,.79,'飞扑',false,[disk(where,19)],h=>{
+   this.strikeWind(e,.79,'飞扑',false,[disk(where,19,{cue:'leap'})],h=>{
     this.impel(e,where,57,.22,.44);this.harmful(e,h,harm,{physical:true,slow:1.3})
    },1.55+this.rng()*.5)
   }else{
-   this.wind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
+   this.strikeWind(e,.72,'劈击',false,[fan(e,target,37,1.175)],h=>this.harmful(e,h,harm*1.1,{physical:true}),1.6)
   }
  }
  /** Open-field habits; true when the foe spent its turn on one.
@@ -368,7 +374,7 @@ export class Encounters extends Combat {
   if(e.style==='slash'&&d>70&&d<170&&t>=e.attackAt&&!(e.chargeAt>t)&&this.grid.clear(e,target)){
    e.chargeAt=t+6
    const to=step(e,dir(e,target),Math.min(d-14,150))
-   this.wind(e,.75,'突进',false,[bar(e,to,12)],h=>{
+   this.strikeWind(e,.75,'突进',false,[bar(e,to,12)],h=>{
     const loc=at(e);this.grid.move(loc,to.x-e.x,to.y-e.y,false)
     this.impel(e,loc,dst(e,loc),.24);this.harmful(e,h,harm*1.2,{physical:true})
    },1.2)
@@ -413,13 +419,13 @@ export class Encounters extends Combat {
   const near=this.players.filter(p=>live(p)&&dst(p,e)<190)
   if(e.sig==='saw'){
    // 旋锯横扫: a wide sweep round the foreman; step out of the circle.
-   this.wind(e,1.3,'旋锯横扫',false,[disk(e,58)],h=>this.harmful(e,h,.27,{physical:true}),1.5)
+   this.strikeWind(e,1.3,'旋锯横扫',false,[disk(e,58)],h=>this.harmful(e,h,.27,{physical:true}),1.5)
   }else if(e.sig==='echo'){
    // 断钟回响: three rings in turn from the guard outward; stand where one
    // has just broken. The guard's shell takes half its damage while it rings.
    e.shell=t+3.4
    const rings=[[42,0],[84,42],[126,84]]
-   const one=k=>this.wind(e,k?.62:1.25,'断钟回响',false,[k?ring(e,rings[k][0],rings[k][1]):disk(e,rings[0][0])],h=>{
+   const one=k=>this.strikeWind(e,k?.62:1.25,'断钟回响',false,[k?ring(e,rings[k][0],rings[k][1]):disk(e,rings[0][0])],h=>{
     this.harmful(e,h,.2,{slow:.8})
     if(k<2)one(k+1)
    },k<2?.05:1.6)
@@ -427,14 +433,14 @@ export class Encounters extends Combat {
   }else if(e.sig==='sand'){
    // 沙暴: a pit under every hero close by and two more at random.
    const spots=[...near.map(p=>at(p)),step(e,this.rng()*6.28,40+this.rng()*50),step(e,this.rng()*6.28,40+this.rng()*50)]
-   this.wind(e,1.5,'沙暴',false,spots.map(o=>disk(o,26)),h=>this.harmful(e,h,.36,{slow:1.2}),1.4)
+   this.strikeWind(e,1.5,'沙暴',false,spots.map(o=>disk(o,26)),h=>this.harmful(e,h,.36,{slow:1.2}),1.4)
   }else if(e.sig==='toll'){
    // 钟鸣震地 (can be broken off) and 钟索, a long lash at the furthest hero.
    if((e.tolls=(e.tolls||0)+1)%2){
-    this.wind(e,1.9,'钟鸣震地 · 可打断',true,[disk(e,82)],h=>this.harmful(e,h,.6,{stun:.5}),1.5)
+    this.strikeWind(e,1.9,'钟鸣震地 · 可打断',true,[disk(e,82)],h=>this.harmful(e,h,.6,{stun:.5}),1.5)
    }else{
     const far=near.sort((a,b)=>dst(b,e)-dst(a,e))[0]||target
-    this.wind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.46,{physical:true}),1.3)
+    this.strikeWind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.46,{physical:true}),1.3)
    }
   }
   return true
@@ -532,11 +538,11 @@ export class Encounters extends Combat {
   if(index===1){
    const ranged=dst(e,target)>75
    let attacks=ranged?[disk(target,37)]:[fan(e,target,79,1.14)]
-   this.wind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132,ranged?{}:{physical:true,slow:1.2}),low?1.22:1.62)
+   this.strikeWind(e,1.22,ranged?'碎石坠落':'横扫',false,attacks,h=>this.harmful(e,h,this.z.party?.205:.132,ranged?{}:{physical:true,slow:1.2}),low?1.22:1.62)
    this.advice=ranged?'跑出落点':'离开扇面，或在命中前闪避'
   }else{
    let marks=e.round++%2===0?[ring(e,149,42)]:this.players.filter(live).map(q=>disk(q,28))
-   this.wind(e,1.8,marks[0]?.inner?'空心回响':'碎光降落',true,marks,h=>this.harmful(e,h,this.z.party?.24:.173),1.73)
+   this.strikeWind(e,1.8,marks[0]?.inner?'空心回响':'碎光降落',true,marks,h=>this.harmful(e,h,this.z.party?.24:.173),1.73)
    this.advice=marks[0]?.inner?'靠近内圈安全区，或打断读条':'离开脚下落点，蓝纹可打断'
   }
  }
@@ -547,7 +553,7 @@ export class Encounters extends Combat {
   const again=e.rebound
   e.rebound=false
   this.advice=again?'折返冲锋 · 借第二根树柱破韧':'保持红线穿过金柱，实线时横向闪避'
-  this.wind(e,1.5,again?'折角回身':'荆棘冲锋',false,[h],marks=>{
+  this.strikeWind(e,1.5,again?'折角回身':'荆棘冲锋',false,[h],marks=>{
    const start=at(e),to=marks[0].to
    const cols=this.points.filter(p=>p.kind==='mechanism'&&p.lit&&ray(p,start,to)<26)
    const first=cols.sort((a,b)=>dst(a,start)-dst(b,start))[0]
@@ -728,7 +734,7 @@ export class Encounters extends Combat {
  gong(e){
   const rings=[[50,0],[100,50],[152,100]],turns=e.hp<e.mhp*.5?[0,1,2,1,0]:[0,1,2]
   this.advice='锣声一圈圈往外走 · 等它过去，再站进刚响过的地方'
-  const beat=k=>this.wind(e,k?.74:1.5,k?'敲更 · 第 '+(k+1)+' 声':'敲更 · 可打断',!k,[rings[turns[k]][1]?ring(e,...rings[turns[k]]):disk(e,rings[0][0])],h=>{
+  const beat=k=>this.strikeWind(e,k?.74:1.5,k?'敲更 · 第 '+(k+1)+' 声':'敲更 · 可打断',!k,[rings[turns[k]][1]?ring(e,...rings[turns[k]]):disk(e,rings[0][0])],h=>{
    this.harmful(e,h,.19,{slow:.6})
    if(k+1<turns.length)beat(k+1)
   },k+1<turns.length?.05:1.7)

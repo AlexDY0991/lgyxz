@@ -1,4 +1,5 @@
 import {validLivery,unpackLivery} from './livery.js'
+import {monsterMotion} from './impact.js'
 import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
@@ -1374,12 +1375,15 @@ export function makeActor(kind,livery=0){
   gait+=dt*(9.4+Math.min(1.4,speed/58)*3.3)*move
   if(clips){clips.step(speed,dt,size*altScale*(unit?.scale||1));move=clips.move}
   const breathing=Math.sin(sec*(rates[look]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
-  const windup=action==='wind'?Math.sin(half*phase):0,punch=phase>0?Math.sin(PI*phase):0
+  const punch=phase>0?Math.sin(PI*phase):0
+  const striking=!isHuman&&(action==='wind'||action==='slam')
+  const beat=striking?monsterMotion(action,phase):null
+  const windup=beat?beat[0]:action==='wind'?Math.sin(half*phase):0
   // Basic swings: a short pull-back, a fast strike and a slower settle read
   // as a hit; the symmetric bell used by skills reads as a wave.
   const combo=action==='attack2'?2:action==='attack3'?3:action==='attack'?1:0
   const crack=phase<=0||phase>=1?0:phase<.3?-.42*Math.sin(half*phase/.3):phase<.44?-.42+1.52*Math.sin(half*(phase-.3)/.14):1.1-1.1*Math.pow((phase-.44)/.56,.8)
-  let swing=combo?(clips?strike(phase,combo===3):crack):['Q','E','R','shot','slam'].includes(action)?punch:0
+  let swing=beat?beat[1]:combo?(clips?strike(phase,combo===3):crack):['Q','E','R','shot','slam'].includes(action)?punch:0
   const defending=action==='W'||action==='guard'
   braced=damp(braced,defending?1:0,1-Math.exp(-dt*21))
   const block=clips?braced:defending?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
@@ -1444,6 +1448,8 @@ export function makeActor(kind,livery=0){
    hd.rotation.set(.081+Math.sin(sec*2.1)*.078-.42*windup+.46*swing,.052*Math.sin(sec*1.71),-.018)
    all.tail.rotation.y=.212*Math.sin(gait)+.117*Math.cos(sec*2.8)
    ch.rotation.y=-stride*.11+.34*windup-.48*swing
+   // Hind legs load under the hips before a pounce, forelegs reach on release.
+   if(striking)hips.rotation.x+=.08*windup-.09*swing
    if(type==='wyrm'){
     all.wingL.rotation.set(-.58+.25*Math.sin(sec*2.55),-.26,-.157-.28*Math.sin(sec*2.55))
     all.wingR.rotation.set(-.58+.25*Math.sin(sec*2.55),.26,.157+.28*Math.sin(sec*2.55))
@@ -1453,6 +1459,12 @@ export function makeActor(kind,livery=0){
     all['thigh'+k].rotation.x=step*.588-.079-d*.117*move
     all['calf'+k].rotation.x=.12+(Math.cos(gait)*d*s*move)*.364
     all['paw'+k].rotation.x=-step*.3
+    if(striking){
+     const bend=l==='b'?.38*windup:.21*windup-.25*swing
+     all['thigh'+k].rotation.x-=bend
+     all['calf'+k].rotation.x+=1.55*bend
+     all['paw'+k].rotation.x-=.55*bend
+    }
    }
   }
   space.scale.setScalar(size*altScale)

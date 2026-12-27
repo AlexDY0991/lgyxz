@@ -51,7 +51,7 @@ export class FirstChime{
  get remaining(){return Math.max(0,(this.mark?.end||0)-this.time)}
  warn(unit,seconds){
   const g=this.scene
-  this.mark={id:g.id(),source:this.foe.id,shape:'circle',...at(unit),r:32,start:g.t,end:g.t+seconds,c:red}
+  this.mark={id:g.id(),source:this.foe.id,shape:'circle',cue:'circle',...at(unit),r:32,start:g.t,end:g.t+seconds,c:red}
   g.threats.push(this.mark)
   g.fx('ward',this.foe,{c:red,r:24})
  }
