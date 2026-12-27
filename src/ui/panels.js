@@ -490,7 +490,7 @@ export class Panels extends RankBoard(Sheets) {
    ['lang','语言',[own('中文'),'English'],['zh','en']],
    ['control','移动方式',['键盘移动  Q E R T','鼠标移动  Q W E R'],['wasd','mouse']],
    ['quality','渲染精度',['流畅','均衡','精细'],['low','normal','high']],
-   ['motion','天气与镜头震动'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶名字（角色与怪物）'],['sound','声音'],['music','背景音乐'],['saver','省电（30 帧）']
+   ['motion','天气、镜头震动与特写'],['map','小地图'],['numbers','战斗数值'],['hints','新手按键提示'],['ring','脚下光圈'],['names','头顶名字（角色与怪物）'],['sound','声音'],['music','背景音乐'],['saver','省电（30 帧）']
   ]
   for(const [j,[id,label,names=either(['关闭','开启'],['Off','On']),values=[false,true]]] of opts.entries()){
    const yy=y+100+j*42

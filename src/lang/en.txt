@@ -3229,7 +3229,7 @@ H 隐藏界面	H: hide
 标准	Normal
 开阔	Wide
 远景	Far
-天气与镜头震动	Weather and camera shake
+天气、镜头震动与特写	Weather, shake & close-ups
 小地图	Minimap
 战斗数值	Combat numbers
 脚下光圈	Ground rings
