@@ -131,3 +131,25 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   console.log('PASS',url.split('/')[0],'requests',requests.length,'errors',errors.length)
  }finally{await browser.close()}
 }
+
+/** Tap canvas controls at their actual rendered positions. */
+export async function canvasControls({ctx,page},phone){
+  const cd=await ctx.newCDPSession(page)
+  if(phone){
+   await cd.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5})
+  }
+  const area=async id=>{
+   const point=await page.waitForFunction(id=>{
+    const u=qaGame.ui,a=u.areas.find(a=>a.id===id)
+    return a&&[(a.x+a.w/2)*u.scale,(a.y+a.h/2)*u.scale]
+   },id)
+   const xy=await point.jsonValue()
+   if(phone){
+    await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:xy[0],y:xy[1]}]})
+    await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+   }
+   else await page.mouse.click(...xy)
+  }
+  const panel=p=>page.waitForFunction(p=>qaGame.ui.panel===p&&qaGame.ui.areas.length,p)
+  return {area,panel}
+}

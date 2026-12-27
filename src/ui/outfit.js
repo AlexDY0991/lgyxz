@@ -1,12 +1,11 @@
 import {MATERIALS,WISP} from '../gather.js'
 import {ranks,rarity} from '../loot.js'
-import {unpackLivery,packLivery,cloakColors} from '../livery.js'
+import {unpackLivery,packLivery} from '../livery.js'
 import {trim,vert,serif,ui,gold,ivory,jade,antique,score} from './base.js'
 import {glowAt,tau,line,lozenge} from '../ink.js'
 const groups=[
  ['武器',['方天戟','沧浪刀','曜芒枪']],
- ['盾牌',['龙纹盾','潮轮盾','日冕盾']],
- ['披风',['绛红','碧潮','靛青','月白']]
+ ['衣服',['龙纹甲','沧浪甲','曜芒甲']]
 ]
 export function outfit(v){
  const {g,profile:p}=v,old=p.livery||0
@@ -32,17 +31,17 @@ export function outfit(v){
  for(const [i,label] of ['正面','背面'].entries())
   v.button('view'+i,label,cx-166+i*169,y+626,161,63,()=>q.back=!!i,false,!!i===q.back)
  groups.forEach(([title,names],row)=>{
-  const Y=y+126+row*145,step=(w+9)/names.length
+  const Y=y+154+row*162,step=(w+9)/names.length
   v.text(title,X,Y,24,gold,'left',serif,600,2)
   score(g,X+120,Y,w-120)
   names.forEach((label,i)=>{
    const left=X+i*step,selected=i===q.parts[row]
    v.button('look'+row+'-'+i,label,left,Y+31,step-9,77,()=>{
-    q.parts[row]=i;q.back=row===2
+    q.parts[row]=i;q.back=false
    },false,selected)
-   if(row===2)v.rect(left+16,Y+97,step-41,5,'#'+cloakColors[i].toString(16).padStart(6,'0'))
   })
  })
+ v.text('更换武器或衣服时，该部位跟随新装备的品质变换外观。',X,y+488,20,antique,'left',ui,400,0,w)
  v.text(changed?'试穿中 · 应用后队友可见':'当前穿戴',X,y+576,22,changed?ivory:jade,'left',ui,500,0,w)
  v.button('resetLook','恢复原样',X,y+625,208,78,()=>{q.parts=unpackLivery(0);q.back=false},false,false,value!==0)
  v.button('applyLook','应用外观',X+222,y+625,w-222,78,()=>v.gear({op:'livery',value}),true,false,changed)

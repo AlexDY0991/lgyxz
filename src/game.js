@@ -1,5 +1,5 @@
 import {validGather,WISP} from './gather.js'
-import {validLivery} from './livery.js'
+import {validLivery,dress,redress} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
 import { level,required,createProfile,touch,gearAction,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
@@ -374,8 +374,7 @@ export class Game {
   // Cosmetic only. Never recalculate gear, change HP, or touch old dye refunds.
   if(c.op==='livery'){
    if(p.hero!==1||!validLivery(c.value)||c.value===(p.data.livery||0))return
-   if(c.value)p.data.livery=c.value
-   else delete p.data.livery
+   dress(p.data,c.value)
    touch(p.data)
    return g.note(p,c.value?'外观已应用':'已恢复原始外观')
   }
@@ -398,7 +397,9 @@ export class Game {
   if(/^gem/.test(c.op)&&!this.gems)return
   let before=p.data.v,prev=p.hero
   const was=p.data.name
+  const previous=p.hero===1&&(c.op==='equip'||c.op==='load')&&p.data.equip.slice()
   const result=gearAction(p.data,c,this.rng)
+  if(previous)redress(p.data,previous)
   if(c.op==='rename'&&p.data.name!==was){
    // The register is written first. If it refuses, nothing was sold.
    if(this.names.change&&!this.names.change(p,was)){

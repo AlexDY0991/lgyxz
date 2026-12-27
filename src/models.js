@@ -1,4 +1,4 @@
-import {validLivery,unpackLivery,cloakColors} from './livery.js'
+import {validLivery,unpackLivery} from './livery.js'
 import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
@@ -308,24 +308,6 @@ function polearm(grip,id){
  pipe(head,gilt,.052,.033,.09,[0,-.02,0])
  for(let i=0;i<4;i++)curve(head,core,[[0,0,0],[-.05,.01,.012*i],[-.09-i*.022,-.17-i*.026,0]],.015,'cloth')
 }
-function crest(b,id){
- const tide=id===1,edge=tide?0xc2e1de:0xf0b958,core=tide?0x145267:0x55211c,light=tide?0x5ff3eb:0xff8037
- const at=(a,r)=>[Math.sin(a)*r,Math.cos(a)*r]
- const n=tide?32:16
- const outline=Array.from({length:n},(_,i)=>at(i*TAU/n,tide?.37:i%2?.32:.445))
- for(const [k,c,h] of [[1,edge,-.055],[.91,core,0],[.74,black,.025]]){
-  extrude(b,c,outline.map(([x,y])=>[x*k,y*k]),.032,[0,0,h])
- }
- ring(b,edge,[0,0,.067],.225,.012)
- for(let i=0;i<8;i++){
-  const a=i*PI/4
-  if(tide)curve(b,edge,[[...at(a,.09),.1],[...at(a+.64,.18),.09],[...at(a+.42,.31),.06]],.016)
-  else lozenge(b,edge,[...at(a,.206),.075],[.036,.134,.023],[0,0,-a],'metal')
-  oval(b,light,[...at(a,.295),.067],[.017,.017,.017],z,'glow',6)
- }
- lozenge(b,edge,[0,0,.112],[.129,.138,.071],z,'metal',1)
- lozenge(b,light,[0,0,.165],[.064,.088,.05],z,'glow',1)
-}
 function shield(b,trim,ember,rose=false,fine=false){
  const pos=(b,x,y,z0)=>[x,y,z0]
  const pts=[[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
@@ -557,8 +539,9 @@ function fitSkeleton(base,body){
  if(b('halberdHead')){b('heldL').scale.setScalar(.84);b('halberdHead').scale.setScalar(1.16)}
  return freezeParts(base,held)
 }
-function makeHuman(h,painted=null,weapon=0,guardSkin=0){
- const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||(h>=8&&h!==12),bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
+const mail=[0,0x23788c,0xe99838]
+function makeHuman(h,painted=null,weapon=0,outfit=0){
+ const [cloth,metal,trim,fire]=palettes[h],armor=outfit?mail[outfit]:metal,female=h===4||h===5||(h>=8&&h!==12),bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
  const base=bone(null,'base'),hips=bone(base,'hips',0,.91,0),body=bone(hips,'chest',0,.10,0),neck=bone(body,'neck',0,.565,.02)
  // Torso and laminated waist
  oval(hips,raw,[0,.001,0],[.2*bulk,.151,.138],z,'leather')
@@ -620,8 +603,7 @@ function makeHuman(h,painted=null,weapon=0,guardSkin=0){
    if(guard)held.rotation.set(.09,.96,.07)
    else if(archer)held.rotation.set(.14,-.56,-.36)
    if(h===11)held.scale.setScalar(.92)
-   if(guardSkin)crest(held,guardSkin)
-   else trinket(held,h,trim,fire,!!painted)
+   trinket(held,h,trim,fire,!!painted)
   }
   if(h===11&&s<0){
    const grip=bone(hand,'held'+idx,0,-.06,.03)
@@ -642,11 +624,11 @@ function makeHuman(h,painted=null,weapon=0,guardSkin=0){
  }
  return painted?fitSkeleton(base,painted):freezeParts(base)
 }
-function cape(h,body,tint){
+function cape(h,body){
  const [c,,trim]=palettes[h]
  const cx=24,cy=24,g=new T.PlaneGeometry(1,1,cx,cy),attr=g.attributes.position
  const color=new Float32Array(attr.count*3), offset=[0,1.34,.882,.45,.864,1.36,1.18,1.13,1.25,1.2,1.3,1.15,1.04,.79][h]
- const red=col(tint||c),gold=col(trim),black=col(0x261d21)
+ const red=col(c),gold=col(trim),black=col(0x261d21)
  const fringe=Array.from({length:cx+1},(_,i)=>Math.pow(.5+Math.cos(i*2.35)*.5,2)*.07+Math.abs(i-cx/2)*.003)
  for(let y=0;y<=cy;y++)for(let x=0;x<=cx;x++){
   let u=x/cx,v=y/cy,j=y*(cx+1)+x
@@ -1230,16 +1212,16 @@ function drape(b,sec,move,stride,turn,loss){
 export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
 export function makeActor(kind,livery=0){
  if(kind!==1||!validLivery(livery))livery=0
- const [weapon,guardSkin,dye]=unpackLivery(livery)
+ const [weapon,outfit]=unpackLivery(livery)
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
  const painted=isHuman?bodyFor(type):null,baseKey=painted?type+':painted':type
- const key=weapon||guardSkin?baseKey+':kit'+(livery%9):baseKey
+ const key=livery?baseKey+':kit'+livery:baseKey
  if(!prototypes.has(key)){
-  const made=f(look,painted,weapon,guardSkin)
-  // Only the two held props differ. Bind one painted body across all kits.
+  const made=f(look,painted,weapon,outfit)
+  // Weapon meshes and armour materials share one bound body.
   if(painted&&painted.boundBody)made.body=painted.boundBody
   else if(painted){
    // Skin the painted body once, against the fitted skeleton in its bind pose.
@@ -1263,31 +1245,26 @@ export function makeActor(kind,livery=0){
   skinMat=painted.material.clone()
   // Long fabric settles against the local floor after skinning. This also
   // catches boot tips and the lower edge of the cape when the body falls.
-  if(dye)skinMat.customProgramCacheKey=()=>'longge-cloak'
+  if(outfit)skinMat.customProgramCacheKey=()=>'longge-mail'
   skinMat.onBeforeCompile=shader=>{
-   // Tag 8 in the authored body is the cloak. Keep the texture folds,
-   // armour and skin intact, even with two Longges in the same frame.
-   if(dye){
-    shader.uniforms.cloakTint={value:col(cloakColors[dye])}
-    shader.vertexShader='attribute float _part; varying vec3 cloakPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cloakPoint=vec3(position.xy,step(7.5,_part));')
-    shader.fragmentShader='uniform vec3 cloakTint; varying vec3 cloakPoint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-     // The weave follows the bind pose, including when the hem folds.
-     if(cloakPoint.z>.5){
-      float x=abs(cloakPoint.x),y=cloakPoint.y;
-      float width=.487-.177*y;
-      float edge=abs(width-x-.047);
-      float hem=abs(y-.235-.046*x);
-      vec2 mark=vec2(x,abs(y-.82));
-      float sand=abs(mark.x-.69*mark.y)+max(0.,mark.y-.19);
-      float cap=abs(mark.y-.19)+max(0.,x-.165);
-      float diamond=abs(x+.65*mark.y-.236);
-      float pin=abs(x+.8*abs(y-.375)-.077);
-      float d=min(min(edge,hem),min(min(sand,cap),min(diamond,pin)));
-      float thread=1.-smoothstep(.007,.012+min(.012,fwidth(d)),d);
-      float fold=.87+.13*cos(x*55.+.7*sin(y*6.));
-      vec3 fabric=cloakTint*(.64+.55*smoothstep(.2,1.35,y));
-      vec3 braid=mix(vec3(1.,.64,.225),vec3(.20,.084,.022),step(.66,cloakTint.r));
-      diffuseColor.rgb=mix(fabric,braid,thread)*diffuseColor.r*1.65*fold;
+   // Use bind-pose coordinates so the inlaid seams follow the armour.
+   // Tag 0 includes the face and hair above Longge's neck (1.60).
+   // Limit the torso by height and retain the raised shoulder plates (7).
+   if(outfit){
+    shader.uniforms.mailColor={value:col(mail[outfit])}
+    shader.vertexShader='attribute float _part; varying vec3 plate;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n plate=vec3(position.xy,float((_part<.5&&position.y<1.59)||abs(_part-7.)<.5));')
+    shader.fragmentShader='uniform vec3 mailColor; varying vec3 plate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     if(plate.z>.5){
+      float x=abs(plate.x), y=plate.y;
+      float sun=step(.5,mailColor.r);
+      float seam=abs(y-1.28-x*.56);
+      float rim=abs(x+.72*abs(y-1.34)-.107);
+      float band=abs(y-1.085);
+      float d=min(band,mix(min(seam,abs(seam-.044)),rim,sun));
+      float edge=1.-smoothstep(.005,.009+min(.016,fwidth(d)),d);
+      vec3 inlay=mix(vec3(.84,.95,1.),vec3(1.,.81,.36),sun);
+      float relief=dot(diffuseColor.rgb,vec3(.36,.51,.13));
+      diffuseColor.rgb=mix(diffuseColor.rgb*.24+mailColor*(.18+relief*1.9),inlay*(.52+relief),edge);
      }`)
    }
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
@@ -1307,7 +1284,7 @@ export function makeActor(kind,livery=0){
  const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95,1,.79][look]:mobScale[type]||1.)
  space.add(props)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
- let cloth=isHuman&&!body?cape(look,ch,dye&&cloakColors[dye]):null
+ let cloth=isHuman&&!body?cape(look,ch):null
  const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light)}}
  const clips=isHuman?motion(all,look,h0):null

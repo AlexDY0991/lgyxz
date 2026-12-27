@@ -5622,3 +5622,8 @@ AI / 镜像	AI / Mirrors
 试招中，离港后恢复原配置	Practicing. Your loadout returns when you leave port.
 已结束试招	Practice ended
 专属技 + 回刻	Signature + Rewind
+衣服	Outfit
+龙纹甲	Dragon Mail
+沧浪甲	Tide Mail
+曜芒甲	Sun Mail
+更换武器或衣服时，该部位跟随新装备的品质变换外观。	Equipping a weapon or chest piece updates its look by rarity.

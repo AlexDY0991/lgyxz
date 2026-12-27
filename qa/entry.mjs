@@ -72,8 +72,8 @@ try{
   assert.equal(await page.evaluate(()=>qaGame.engine.zone.id),8)
   // 4. Out to the list and in again from another map.
   if(me===1){
-   await page.evaluate(()=>qaGame.send({op:'gear',action:{op:'livery',value:13}}))
-   await page.waitForFunction(()=>qaGame.frame.me.livery===13)
+   await page.evaluate(()=>qaGame.send({op:'gear',action:{op:'livery',value:37}}))
+   await page.waitForFunction(()=>qaGame.frame.me.livery===37)
   }
   await harbour(page,1)
   await page.evaluate(()=>qaGame.toRoster());await page.waitForFunction(()=>qaGame.ui.screen==='roster')
@@ -83,7 +83,7 @@ try{
   if(me===1)assert.deepEqual(await page.evaluate(()=>{
    const e=qaGame.engine
    return [e.actors.get(qaGame.frame.me.id)?.livery,!!e.understudy]
-  }),[13,false],'returning hero wears the saved look without a second body at spawn')
+  }),[37,false],'returning hero wears the saved look without a second body at spawn')
   await page.close()
  }
  assert.deepEqual(errors,[])
