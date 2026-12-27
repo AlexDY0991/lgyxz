@@ -6,6 +6,7 @@ import {dropInfo} from '../gear.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
+import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
 import {talentsOn,talentsWait} from './nightdoor.js'
 import {badge} from './pocket.js'
@@ -188,7 +189,7 @@ export function partyPage(v,captions){
    acts.push([act,label,()=>v.ask(label,'选中队员  '+(who.nick||who.name),()=>{v.back();send(act,{id:who.id});v.partyPick=0}),true])
   const each=(566-(acts.length-1)*8)/acts.length
   acts.forEach(([id,label,run,on],i)=>v.button(id,{askTrade:'交易',inspect:'装备',whoAdd:label.includes('已')?'已申请':'加好友'}[id]||label,l+i*(each+8),y+558,each,70,()=>{if(id==='whoChat')v.close();run()},false,false,on))
- }else v.text(net?'同图队友每人 +10% 经验，最多 +40%':'可在右侧选择副本单人挑战或带随行演练',l,y+594,22,pale,'left',ui,500,0,566)
+ }else v.text(net?'同图队友每人 +10% 经验，最多 +40%':'20 级团队副本可独行、带 AI 或演练',l,y+594,22,pale,'left',ui,500,0,566)
  if(net){
   const row=f.party?[['inviteName','邀请玩家',()=>a.invitePlayer(),mayInvite],['friendList','好友',()=>{v.close();a.friends()},true],['leaveParty','离开队伍',()=>v.ask('离开队伍','确定退出当前队伍？',()=>{v.back();send('leave')}),true]]:
    [['makeParty','创建队伍',()=>send('create'),true],['inviteName','邀请玩家',()=>a.invitePlayer(),true],['friendList','好友',()=>{v.close();a.friends()},true]]
@@ -209,6 +210,7 @@ export function partyPage(v,captions){
  v.text(soloRaid(reg)?'三人难度起':raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
  const echo=echoOf(v,p,i,group),hard=echoLines(echo)
  echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
+ if(aiChoices(v,reg,zone,echo,r,y+641,w,73))return
  v.action('dunDrops','掉落详情',r,y+410,w,210,()=>v.moreLoot=!v.moreLoot)
  if(v.moreLoot)dropInfo(i,raid).forEach((line,j)=>v.text(line,r,y+432+j*29,20,pale,'left',ui,500,0,w))
  else{
@@ -222,12 +224,13 @@ export function partyPage(v,captions){
   v.text('演练人数',r,y+602,22,antique,'left',ui,400,0,102)
   const most=crewMax(reg),step=(w-103)/(most-1)
   for(let n=2;n<=most;n++)v.button('teamN'+(n-2),either(n+' 人',''+n),r+109+(n-2)*step,y+571,step-6,62,()=>v.squad=n,false,v.squad===n)
+  if(ok&&aiEntry(v,reg,zone,echo,r,y+641,w,73))return
   if(!required)v.button('solo',ok?'正式单刷':label,r,y+641,280,73,()=>go({op:'travel',zone,echo}),true,false,ok)
   v.button('drill',ok?'进入演练':label,required?r:r+296,y+641,required?w:312,73,()=>go({op:'travel',zone,training:true,bots:v.squad-1,echo}),true,false,ok)
  }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open('night'),true)
  else if(group){
   const host=group.host===f.id
-  v.text(group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
+  v.text(group.ai?'本次带一名 AI，成绩计入 AI 榜。':group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))
@@ -235,6 +238,7 @@ export function partyPage(v,captions){
   }
  }else{
   const crew=net&&f.party?peers.filter(m=>!m.away).length:0,party=crew>=2
+  if(ok&&aiEntry(v,reg,zone,echo,r,y+641,w,73))return
   if(!ok)v.button('lockedDungeon',label,r,y+641,w,73,()=>{},false,false,false)
   else{
    if(!required)v.button('solo','单人进入',r,y+641,party?280:w,73,()=>go({op:'travel',zone,echo,...(party?{training:'solo'}:{})}),!party)

@@ -9,12 +9,13 @@ import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
 import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
+import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
 import {beyondOn} from './nightdoor.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
+import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
 import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
@@ -143,7 +144,7 @@ export class Panels extends RankBoard(Sheets) {
    this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
    this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
    this.text(pityText(p,index)+'   ·   掉落详情',cx,y+479,13.4,pale,'left',ui,400,0,248)
-   if(n.party)this.text(soloRaid(n.region)?'单刷正常掉落，演练无奖励':this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
+   if(n.party)this.text(soloRaid(n.region)?'正式挑战正常掉落，演练无奖励':this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
    const ex=n.sites&&explored(n,p)
@@ -198,7 +199,7 @@ export class Panels extends RankBoard(Sheets) {
  partyPanel(){
   if(this.app.pad)return partyPage(this,captions)
   const f=this.frame,p=this.profile,net=this.app.online,lead=f.party?.leader===f.id
-  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 '+PARTY_MAX+' 人':'单人挑战 · 团队演练',1110,688)
+  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 '+PARTY_MAX+' 人':'正式挑战 · 团队演练',1110,688)
   let a=x+35,b=x+597,l=477,group=f.prep
   this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / '+PARTY_MAX:'')
   this.divider(b-29,y+103,557)
@@ -242,6 +243,7 @@ export class Panels extends RankBoard(Sheets) {
   this.text(need+' 级    /    '+crewText(region),b+l-19,y+270,14,antique,'right')
   const echo=echoOf(this,p,idx,group),hard=echoLines(echo)
   echoPick(this,p,idx,group,b+l-182,y+158,172,38,16,echo?gold:ivory)
+  if(aiChoices(this,region,zid,echo,b,y+597,l,47))return
   this.para(hard?hard[0]:captions[idx+1],b,y+330,l,15.5,hard?danger:ivory,24,ui,2)
   const info=dropInfo(idx,raid)
   this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
@@ -252,6 +254,7 @@ export class Panels extends RankBoard(Sheets) {
    if(raid){
     this.heading('演练人数',b,y+440,l,'含你自己')
     this.tabRow(Array.from({length:crewMax(region)-1},(_,j)=>j+2+' 人'),this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
+    if(ok&&aiEntry(this,region,zid,echo,b,y+597,l,47))return
     if(!required)this.button('solo',ok?'正式单刷':need+' 级开启',b,y+597,228,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
     this.button('drill',ok?'进入演练':need+' 级开启',required?b:b+240,y+597,required?l:l-240,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1,echo}),true,false,ok)
    }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
@@ -261,7 +264,7 @@ export class Panels extends RankBoard(Sheets) {
   if(group){
    const host=group.host===f.id
    this.heading('召集  ·  '+zones[group.id].place,b,y+440,l,group.ready.length+' 人确认   /   '+group.left+' 秒')
-   this.para(host?'队员确认后立即出发，或等倒计时结束。全员确认会自动出发。':'队长正在召集。确认后，出发时会一起传送进副本。',b,y+484,l,14.8,pale,23,ui,3)
+   this.para(group.ai?'本次带一名 AI，成绩计入 AI 榜。':host?'队员确认后立即出发，或等倒计时结束。全员确认会自动出发。':'队长正在召集。确认后，出发时会一起传送进副本。',b,y+484,l,14.8,pale,23,ui,3)
    if(!mine)this.button('ready',ok?'确认参加':need+' 级才能参加',b,y+597,l,47,()=>this.propose({op:'party',act:'ready'}),true,false,ok)
    else{
     this.button('unready',host?'取消召集':'取消确认',b,y+597,189,47,()=>this.app.send({op:'unready'}))
@@ -272,6 +275,7 @@ export class Panels extends RankBoard(Sheets) {
   const crew=f.peers.filter(v=>!v.bot&&!v.away).length
   this.heading(raid?'团队副本':'单人副本',b,y+440,l,required?'需要 3 人以上队伍':'可单刷，也可组队')
   this.para(soloRaid(region)?'一至三人按三人难度，四至五人难度递增。':raid?'全员确认后出发。首领强度和掉落数量随人数提升。':f.party&&crew>=2?'可单人挑战，或由队长召集团队。':'可单人挑战或组队进入。',b,y+484,l,14.8,pale,23,ui,3)
+  if(ok&&aiEntry(this,region,zid,echo,b,y+597,l,47))return
   if(f.party&&crew>=(required?3:2)){
    const half=required?l:(l-10)/2
    if(!required)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo',echo}),false,false,ok)
@@ -290,7 +294,7 @@ export class Panels extends RankBoard(Sheets) {
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
   this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2)
   this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
-  this.heading(r.training?'本地演练':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
+  this.heading(r.training?'本地演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){
    this.para('返回副本页，选择正式挑战。',b,y+188,446,16,pale,26)
@@ -308,13 +312,13 @@ export class Panels extends RankBoard(Sheets) {
    this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:'')+(r.gem?'     宝石 ×'+r.gem.count:''),b,y+318,15.2,jade)
    this.text(r.capped?'已满级，装备与材料照常结算':'已入账',b,y+370,14,jade,'left',ui,500,0,448)
    this.text((r.mobXp?'怪群经验 +'+r.mobXp+'  ':'')+(r.xp?'通关经验 +'+r.xp+'  ':'')+r.gold+' 金币  '+r.dust+' 星尘',b,y+395,16.3,gold,'left',ui,500,0,448)
-   this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[r.solo?d.id+'Solo':d.id]??r.seconds),b,y+426,14,dim)
+   this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds),b,y+426,14,dim)
   }
   const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length
   if(unclaimed||rolling)this.text('场上还有 '+unclaimed+' 件可拾取'+(rolling?'，'+rolling+' 件分配中':'')+'。离开副本前请拾取。',b,y+346,14.5,gold)
   this.button('loot',unclaimed||rolling?'返回战场':'查看行装',a,y+473,153,48,()=>unclaimed||rolling?this.close():this.open('bag'))
-  this.button('retry',isRaid(r.idx)&&!r.training&&!r.solo?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
-   if(isRaid(r.idx)&&!r.training&&!r.solo){this.open('party');this.partyAt=d.id}
+  this.button('retry',regroup(r)?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
+   if(regroup(r)){this.open('party');this.partyAt=d.id}
    else this.propose({op:'retry'})
   })
   this.button('toHub','返回云冠港',a+330,y+473,169,48,()=>this.propose({op:'return'}))

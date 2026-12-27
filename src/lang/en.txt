@@ -3255,7 +3255,7 @@ H 隐藏界面	H: hide
 移出	Remove
 选中队员	Select a member
 同图队友每人 +10% 经验，最多 +40%	Each party member on the map adds 10% XP, up to 40%
-可在右侧选择副本单人挑战或带随行演练	Choose a dungeon on the right to go alone or practice with companions
+20 级团队副本可独行、带 AI 或演练	Lv 20 raids: solo, with AI or practice
 离开队伍	Leave party
 确定退出当前队伍？	Leave this party?
 创建队伍	Create Party
@@ -5505,4 +5505,18 @@ Alex Chen 签名	Signature of Alex Chen
 怪群经验 +{}	Mob XP +{}
 通关经验 +{}	Clear XP +{}
 正式单刷	Solo Run
-单刷正常掉落，演练无奖励	Full loot solo. No loot in practice.
+正式挑战正常掉落，演练无奖励	Full raid loot. No loot in practice.
+AI 队友最多补到三人	With AI, the party can have up to three members
+队伍人数变化，请重新召集	Party size changed. Rally again.
+本次带一名 AI，成绩计入 AI 榜。	One AI ally. Times go on the AI board.
+AI 随行	AI-assisted
+AI 队友	AI Allies
+正式挑战	Raid
+队友确认后，与一名 AI 一起出发。	Your teammate must confirm to start with one AI ally.
+选择一至两名 AI，仍按三人难度挑战。	Choose 1 or 2 AI allies. Difficulty stays at 3 players.
+AI 会躲招、分摊和救人，不参与掉落。	AI dodges, shares hits and revives. It takes no loot.
+真人正常领奖，成绩计入 AI 榜。	Full player rewards. Times go on the AI board.
+召集 + 1 AI	Rally + 1 AI
+带 1 名 AI	Add 1 AI
+带 2 名 AI	Add 2 AI
+正常领奖，AI 随行成绩单独保存在本机。	Full loot. AI times are saved separately on this device.

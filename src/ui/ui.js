@@ -72,7 +72,7 @@ export class UI extends Panels {
   if(which==='map'){this.mapAt=f.zone;this.chart=null}
   if(which==='ranks')this.openRanks()
   if(which==='party'){
-   this.squad=this.squad||4;this.partyPick=0;this.moreLoot=false
+   this.aiPick=null;this.squad=this.squad||4;this.partyPick=0;this.moreLoot=false
    const r=zones[f.prep?.id||f.zone].region
    if(dungeonIds.includes(r))this.partyAt=r
    else if(!this.partyAt)this.partyAt=level(p)>=20?'M1':level(p)>=15?'S2':'S1'

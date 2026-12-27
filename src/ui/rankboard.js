@@ -24,9 +24,9 @@ function desk(v,kit){
    line(g,[ax+40,yy+8,ax+lw,yy+8],horiz(g,ax+40,lw-40,'#5a4a36','#2a2520'),.8)
    yy+=27
   }
-  const on=v.action('rank-'+b.id,b.label,ax,yy-2,lw,27,()=>{v.rankTab=b.id;v.rankPage=0}),at=v.rankTab===b.id
-  if(at||on)v.rect(ax,yy-2,lw,27,horiz(g,ax,lw,at?'#b9905244':'#b990521e','#b9905200'))
-  if(at)v.rect(ax,yy-2,2.4,27,gold)
+  const on=v.action('rank-'+b.id,b.label,ax,yy-2,lw,step,()=>{v.rankTab=b.id;v.rankPage=0}),at=v.rankTab===b.id
+  if(at||on)v.rect(ax,yy-2,lw,step,horiz(g,ax,lw,at?'#b9905244':'#b990521e','#b9905200'))
+  if(at)v.rect(ax,yy-2,2.4,step,gold)
   v.text(b.label,ax+16,yy+11.5,15.2,at?gold:on?ivory:pale,'left',serif,600,.5,lw-60)
   const mine=r?.mine?.[b.id]
   if(mine&&mine.rank<=TOP)v.text('第 '+mine.rank,ax+lw-6,yy+11.5,12.2,at?gold:dim,'right',number,500)
@@ -38,7 +38,7 @@ function desk(v,kit){
  const rows=r?.boards?.[b.id]||[]
  const pages=Math.max(1,Math.ceil(rows.length/PER))
  v.rankPage=Math.min(v.rankPage||0,pages-1)
- v.text(b.label+(b.dungeon!==undefined&&!b.solo?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
+ v.text(b.label+(b.dungeon!==undefined&&!b.solo&&!b.ai?(b.party?'  ·  团队副本':'  ·  单人副本'):''),bx,y+118,22,ivory,'left',serif,600,2)
  v.text(b.dungeon!==undefined?'按通关用时，从进入到击败尾王；同一队伍只记最好成绩':b.note?b.note:b.id==='score'?'已穿戴装备的评分之和（含强化）· 只看数值大小':b.id==='lv'?'同级按经验':'角色面板上的数值，同值按装备评分',bx+tw,y+120,13,dim,'right',ui,400,0,tw-260)
  const hy=y+160,party=b.dungeon!==undefined
  const cols=party?[['名次',0],['队伍',70],['用时',tw-200],['日期',tw-90]]:[['名次',0],['角色',70],['职业',330],['等级',480],[b.id==='lv'?'装备评分':b.label,tw-10,'right']]
