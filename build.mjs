@@ -112,12 +112,22 @@ if(!process.argv.includes('--web-only')&&fs.existsSync('server.mjs')){
 }
 if(!process.argv.includes('--fast')){
  const code=(await build({...browser,format:'iife',define:{SKY_PAGE:'""'}})).outputFiles[0].text
- // Only the legacy single-map assets ship in the offline fallback. New streaming
- // tiles use underscore-delimited keys (e.g. land20_0_1) and stay on the server.
+ // Bake a smaller tier of all 16 field tiles into the offline page.
+ // Same grid, sampler keys and capped texture cache as the web version.
+ // Other regions still use their overviews here. Never scale the web files.
  const files={}
  for(const n of audio.filter(f=>!f.startsWith('film')))files['audio:'+path.parse(n).name]='data:audio/mpeg;base64,'+fs.readFileSync('public/audio/'+n).toString('base64')
  for(const n of names.filter(f=>!/^(deep)?land\d+_/.test(f)))files[n.slice(0,-5)]='data:image/webp;base64,'+fs.readFileSync('public/'+n).toString('base64')
  for(const n of models)files['model:'+n.slice(0,-4)]='data:model/gltf-binary;base64,'+fs.readFileSync('public/models/'+n).toString('base64')
+ const {default:sharp}=await import('sharp')
+ let fieldBytes=0
+ for(let row=0;row<4;row++)for(let col=0;col<4;col++){
+  const key='land30_'+col+'_'+row
+  const tile=await sharp('public/'+key+'.webp').resize(1440,960,{fit:'fill'}).webp({quality:82}).toBuffer()
+  files[key]='data:image/webp;base64,'+tile.toString('base64')
+  fieldBytes+=tile.length
+ }
+ console.log('钟鸣原野离线切片',fieldBytes,'bytes')
  const body='<script>globalThis.CHIME_NEWS='+fs.readFileSync('public/news.json','utf8').replaceAll('<','\\u003c')+';globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>'
  const bundled=template.replace(/\/public\/fonts\/(cinzel|serif)\.woff2/g,(_,name)=>'data:font/woff2;base64,'+fs.readFileSync('public/fonts/'+name+'.woff2').toString('base64'))
  publish('龙哥英雄传-直接游玩.html',bundled.replace('<!-- GAME_SOURCE -->',()=>body))

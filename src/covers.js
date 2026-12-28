@@ -28,6 +28,7 @@ export function coverShader(paint){
 export class Covers{
  constructor(scene,uniforms,fragment){
   this.scene=scene;this.cards=[];this.u=uniforms;this.fragment=fragment
+  this.walker={value:new T.Vector2(-100,-100)}
   this.res={value:new T.Vector2(1,1)};this.mask={value:null}
  }
  reset(z){
@@ -53,14 +54,28 @@ export class Covers{
    const geo=new T.BufferGeometry().setFromPoints([
     new T.Vector3(a.x,-3,a.z),new T.Vector3(b.x,-3,b.z),new T.Vector3(b.x,30,b.z),new T.Vector3(a.x,30,a.z)])
    geo.setIndex([0,1,2,0,2,3])
+   // Paint is identical to the floor except over an actor. Blend only
+   // the two dense crowns around the local hero, before floor warnings.
+   // Bridge rails, masonry and units in front keep their normal depth.
+   const canopy=z.canopies?.includes(i)
    const material=new T.ShaderMaterial({
-    uniforms:{...this.u,res:this.res,coverMask:this.mask,coverId:{value:i+1}},
+    uniforms:{...this.u,walker:this.walker,res:this.res,coverMask:this.mask,coverId:{value:i+1}},
     vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:this.fragment,side:T.DoubleSide
+    fragmentShader:canopy?'uniform vec2 walker;\n'+this.fragment.replace('gl_FragColor=vec4(color,1.);',`
+      float d=length((m-walker)*vec2(1.,.68));
+      gl_FragColor=vec4(color,mix(.30,1.,smoothstep(8.,24.,d)));`):this.fragment,
+    side:T.DoubleSide,transparent:!!canopy,depthWrite:!canopy,forceSinglePass:true
    })
-   const card=new T.Mesh(geo,material);card.frustumCulled=false
+   // Reject cards outside the camera before issuing a draw. In a large
+   // field the majority of foreground silhouettes are in distant tiles.
+   const card=new T.Mesh(geo,material)
+   if(canopy)card.renderOrder=-20
    this.scene.add(card);this.cards.push(card)
   })
+ }
+ follow(p){
+  if(p)this.walker.value.set(p.x,p.y-13-(p.lift||0)*U*Math.sqrt(1-S*S))
+  else this.walker.value.set(-100,-100)
  }
  size(w,h){this.res.value.set(w,h)}
 }

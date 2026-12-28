@@ -420,7 +420,7 @@ export class Theatre{
   // A tile lost to a bad connection is asked for again, not left blurred.
   if(t?.retry<this.clock){this.tiles.delete(key);t=null}
   if(t){t.d=d;return}
-  // The offline page carries no tiles: it keeps the whole-map picture.
+  // Regions without bundled tiles keep the whole-map picture offline.
   if(globalThis.CHIME_FILES&&!globalThis.CHIME_FILES[key]){this.tiles.set(key,{key,col,row,d,tex:null,failed:true});return}
   if(this.loading>=2)return
   t={key,col,row,d,tex:null};this.tiles.set(key,t);this.loading++
@@ -607,6 +607,7 @@ export class Theatre{
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
   }
   for(const [id,a] of this.actors)if(!living.has(id)){a.dispose();a.group.removeFromParent();this.actors.delete(id)}
+  this.covers.follow(frame.me)
   this.detail.prepare(this,frame,dt)
   this.signs.needsUpdate=true
   this.fixtures.paint(frame,this.clock)
