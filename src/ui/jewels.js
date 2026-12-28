@@ -12,7 +12,7 @@ function stone(v,g,x,y,n,on,dark=false){
  ring(c,x+n/2,y+n/2,n/2-2,dark?'#4d4233':color,on?3:1.6)
 }
 export function jewelPage(v,kit){
- const {purse,mainStat,level,slots,slotNames,gearIcon,gearName,rarity,trim,vert,horiz,mark,coin,ivory,antique,gold,jade,pale,dim,danger,serif,ui,number}=kit
+ const {purse,mainStat,level,slots,slotNames,gearName,rarity,trim,vert,horiz,mark,coin,ivory,antique,gold,jade,pale,dim,danger,serif,ui,number}=kit
  const p=v.profile,g=v.g,{x,y,w}=v.shell('宝石镶嵌','',1240,724),l=x+34,W=560,r=l+W+34,R=w-68-W-34
  purse(v,[['coin',p.gold,gold]],x+w-84,y+41)
  v.text('宝石跟着部位走，换装备不用重镶',x+222,y+42,21,dim,'left',ui,500)
@@ -21,7 +21,7 @@ export function jewelPage(v,kit){
  slotNames.forEach((name,i)=>{
   const Y=y+94+i*75,t=list[i],mine=(q.at/HOLES|0)===i
   v.rect(l,Y,W,70,horiz(g,l,W,mine?'#b9874638':'#ffffff0b','#ffffff03'));if(mine)v.rect(l,Y,4,70,gold)
-  if(t)v.artIcon(gearIcon(t),l+12,Y+5,60,rarity[t.rank]);else trim(g,l+12,Y+5,60,60,'#4d4233','#0b0e13',4)
+  if(t)v.artIcon(t,l+12,Y+5,60,rarity[t.rank]);else trim(g,l+12,Y+5,60,60,'#4d4233','#0b0e13',4)
   v.text(name+(p.up[i]?'  +'+p.up[i]:''),l+88,Y+23,24,mine?gold:ivory,'left',serif,600,1,220)
   v.text(t?gearName(t):'没有装备，宝石不生效',l+88,Y+51,20,t?dim:danger,'left',ui,500,0,222)
   for(let k=0;k<HOLES;k++){

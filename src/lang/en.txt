@@ -5737,3 +5737,17 @@ AI / 镜像	AI / Mirrors
 按当前职业举例	Examples for your class
 材料	Materials
 品质几率	Quality rates
+持有	Owned
+穿戴中	Equipped
+背包中	In bag
+未持有	Missing
+穿戴 {}/4	{}/4 equipped
+2 件、4 件激活效果	Bonuses at 2 and 4
+基础属性	Base stats
+未强化	Unboosted
+掉落示例	Possible drop
+随机附加 {} 条	{} bonus rolls
+掉落数值随机	Random rolls
+不含套装与特效	Set bonuses and effects excluded
+看详情	Details
+对比装备	Compare

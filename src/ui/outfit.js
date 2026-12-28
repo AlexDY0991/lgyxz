@@ -1,5 +1,5 @@
 import {MATERIALS} from '../gather.js'
-import {ranks,rarity,gearIcon,gearName,worn,imprintError} from '../loot.js'
+import {ranks,rarity,gearName,worn,imprintError} from '../loot.js'
 import {kindOf,armorOf} from '../gear.js'
 import {lookSlots,pattern,sample,collected,appearance,unpackLivery,packLivery} from '../livery.js'
 import {trim,vert,serif,ui,gold,ivory,jade,antique,score,danger,dim} from './base.js'
@@ -78,7 +78,7 @@ export function outfit(v){
   })
   const tone=selected?gold:on?ivory:'#574938'
   trim(g,X,Y,w,77,tone,selected?'#3b3022':on?'#252525':'#11161b',5,selected?1.8:1)
-  if(t)v.artIcon(gearIcon(t),X+12,Y+9,59,press?rarity[t.rank]:tone)
+  if(t)v.artIcon(t,X+12,Y+9,59,press?rarity[t.rank]:tone)
   const hint=press?err(t):auto?(t?gearName(t):'空位'):'已拓印'
   v.text(name,X+86,Y+24,23,press?rarity[t.rank]:ivory,'left',serif,600,0,374)
   v.text(press?ranks[t.rank]+'  ·  Lv. '+t.lv+'  ·  #'+key:hint,X+86,Y+54,20,antique,'left',ui,400,0,359)

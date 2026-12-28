@@ -15,6 +15,7 @@ try{
   const mobile=!!inset,p=geared(1,20,4,10)
   for(let n=0;n<9;n++)addItem(p,n%5,n%7,-1,()=>.63,15)
   const rel=addItem(p,4,2,0,()=>.51,20)
+  p.equip[3]=addItem(p,4,3,0,()=>.51,20).uid
   p.pos={zone:8,x:450,y:350};p.name='Longge'
   const init='window.LONGGE_MOBILE='+mobile+';'+(mobile?'Object.defineProperty(navigator,"userAgent",{value:"iPhone"});':'')+
    Object.entries({lang,hero0:p,config:{sound:false,saver:true,quality:'low'}}).map(([k,v])=>'localStorage.setItem("longge.chimes.v3.'+k+'",JSON.stringify('+JSON.stringify(v)+'))').join(';')
@@ -58,13 +59,23 @@ try{
    else await panel('lootBook')
    await shot('drops')
    if(!old){
+    const mode=async (id,m)=>{
+     await area(id)
+     await page.waitForFunction(m=>qaGame.ui.bookLoot.mode===m,m)
+    }
+    await mode('showSet','set');await shot('collection')
+    await mode('itemView',null)
+    await mode('compare','compare');await shot('compare')
     await area('pick-sets1')
     await page.waitForFunction(()=>qaGame.ui.bookLoot.index===1)
+    await shot('other')
+    await mode('itemView',null)
     await shot('second')
     await area('pick-loose0')
     await page.waitForFunction(()=>qaGame.ui.bookLoot.group==='loose')
     await shot('sword')
-    await area('pick-mats0')
+    await mode('compare','compare')
+    await mode('pick-mats0',null)
     await page.waitForFunction(()=>qaGame.ui.bookLoot.group==='mats')
     await shot('stone')
     await area('rates')

@@ -11,13 +11,13 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons} from '../core.js'
 import {typeOf,powerText,materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
-import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,gearIcon,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
+import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
  if(!t)return null
  const up=p.equip[t.slot]===t.uid?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero)
- return {icon:gearIcon(t),title:gearName(t),line:ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级 · 评分 '+gearScore(t,up)+(t.lock?'  ·  已上锁':''),
+ return {icon:t,title:gearName(t),line:ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级 · 评分 '+gearScore(t,up)+(t.lock?'  ·  已上锁':''),
   detail:[...fixed,...extra.map(l=>'◇ '+l),...powerText(t)?[powerText(t)]:[]].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'推荐装备':undefined}
 }
 const pct=n=>Math.round(n*1000)/10+'%'
@@ -110,7 +110,7 @@ export class Sheets extends HUD {
  /** Icon, name and every affix of a piece; returns the y below the lines. */
  itemCard(p,t,cx,y,where){
   const col=rarity[t.rank],wear=p.equip.includes(t.uid),keys=spellButtons(this.app.settings.control)
-  this.artIcon(gearIcon(t),cx,y+105,77,col)
+  this.artIcon(t,cx,y+105,77,col)
   this.text(gearName(t),cx+96,y+124,23.7,col,'left',serif,600,.7,240)
   this.text(ranks[t.rank]+'  ·  '+typeOf(t)+'  ·  '+t.lv+' 级'+(where?'   /   '+where:wear?'   /   正在使用':''),cx+96,y+161,14,antique,'left',ui,400,0,244)
   const up=wear?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero),useless=l=>l.includes('无效')
@@ -141,7 +141,7 @@ export class Sheets extends HUD {
   for(const [i,t] of list.slice(0,30).entries()){
    const xx=cx+(i%6)*57,yy=y+150+(i/6|0)*56
    const on=this.action('pk'+t.uid,gearName(t),xx,yy,50,50,()=>{q.picks.delete(t.uid);q.bulk=0},iTip(p,t,keys))
-   this.artIcon(gearIcon(t),xx,yy,50,rarity[t.rank],on)
+   this.artIcon(t,xx,yy,50,rarity[t.rank],on)
    this.text(t.lv+'',xx+46,yy+44,10.5,ivory,'right',number,600)
   }
   if(n>30)this.text('另有 '+(n-30)+' 件',cx+340,y+440,13,dim,'right')
@@ -179,7 +179,7 @@ export class Sheets extends HUD {
   const col=(it,X,label,sc)=>{
    this.text(label,X,y+108,12.8,dim,'left',ui,500,1)
    this.action('cmp'+X,gearName(it),X,y+120,52,52,null,iTip(p,it,keys,it!==cur),false)
-   this.artIcon(gearIcon(it),X,y+120,52,rarity[it.rank],this.hot(X,y+120,52,52))
+   this.artIcon(it,X,y+120,52,rarity[it.rank],this.hot(X,y+120,52,52))
    this.text(it.lv+'',X+48,y+166,11,ivory,'right',number,600)
    this.text(gearName(it),X+62,y+136,15.4,rarity[it.rank],'left',serif,600,.2,104)
    this.text((it.set>=0?'「'+SETS[it.set].name+'」套装':ranks[it.rank])+' · '+it.lv+' 级',X+62,y+160,12.4,it.set>=0?gold:antique,'left',ui,400,0,104)
@@ -234,7 +234,7 @@ export class Sheets extends HUD {
   for(let i=0;i<7;i++){
    const b=worn(p,i),xx=ax+(i%2)*156,yy=y+360+(i>>1)*64
    const on=this.action('worn'+i,slotNames[i],xx,yy,149,52,()=>{q.slot=i;q.uid=b?.uid;q.confirm=0},iTip(p,b,keys))
-   if(b)this.artIcon(gearIcon(b),xx,yy,48,rarity[b.rank],chosen===b||on)
+   if(b)this.artIcon(b,xx,yy,48,rarity[b.rank],chosen===b||on)
    else{
     trim(g,xx,yy,48,48,on?gold:'#594b3a','#151418',4)
     mark(g,'plus',xx+24,yy+24,19,faint)
@@ -261,7 +261,7 @@ export class Sheets extends HUD {
     const click=q.multi?()=>{sel?q.picks.delete(t.uid):q.picks.add(t.uid);q.bulk=0}:()=>{q.uid=t.uid;q.slot=t.slot;q.confirm=0}
     this.action('item'+t.uid,gearName(t),xx,yy,53,53,click,q.multi||chosen!==t&&pick!==t?iTip(p,t,keys):null)
     g.save();if(q.multi&&!sel&&q.picks.size)g.globalAlpha=.55
-    this.artIcon(gearIcon(t),xx,yy,53,rarity[t.rank],sel||t===chosen&&!q.multi||t===pick||this.hot(xx,yy,53,53))
+    this.artIcon(t,xx,yy,53,rarity[t.rank],sel||t===chosen&&!q.multi||t===pick||this.hot(xx,yy,53,53))
     g.restore()
     this.text(t.lv+'',xx+49,yy+47,11,ivory,'right',number,600)
     if(sel){dot(g,xx+12,yy+12,8.5,'#c99d5c');mark(g,'check',xx+12,yy+12,12,'#1a140d',2.6)}
@@ -395,7 +395,7 @@ export class Sheets extends HUD {
    const b=worn(p,i),yy=y+150+i*62
    const on=this.action('look'+i,slotNames[i],bx,yy,330,56,()=>this.lookSlot=this.lookSlot===i?null:i,this.lookSlot===i?null:iTip(p,b,keys,!peek),!!b)
    if(on)this.rect(bx,yy,330,56,horiz(g,bx,330,'#68513342','#16151211'))
-   if(b){this.artIcon(gearIcon(b),bx+2,yy+3,50,rarity[b.rank],on);this.text(b.lv+'',bx+46,yy+49,11,ivory,'right',number,600)}
+   if(b){this.artIcon(b,bx+2,yy+3,50,rarity[b.rank],on);this.text(b.lv+'',bx+46,yy+49,11,ivory,'right',number,600)}
    else{trim(g,bx+2,yy+3,50,50,'#594b3a','#151418',4)}
    this.text(b?gearName(b):'空位',bx+66,yy+22,16,b?rarity[b.rank]:dust,'left',serif,600,.3,200)
    this.text(slotNames[i]+(b?'  ·  '+ranks[b.rank]+'  ·  '+b.lv+' 级':''),bx+66,yy+44,12.8,dim,'left',ui,400,0,200)
@@ -442,7 +442,7 @@ export class Sheets extends HUD {
    if(!t){trim(g,xx+.5,yy+.5,52,52,'#36302a','#0e1013',3);continue}
    const on=this.action('tp'+t.uid,gearName(t),xx,yy,53,53,()=>send({act:'put',uid:t.uid}),iTip(p,t,keys))
    g.save();if(offered.has(t.uid))g.globalAlpha=.35
-   this.artIcon(gearIcon(t),xx,yy,53,rarity[t.rank],on);this.text(t.lv+'',xx+49,yy+47,11,ivory,'right',number,600);g.restore()
+   this.artIcon(t,xx,yy,53,rarity[t.rank],on);this.text(t.lv+'',xx+49,yy+47,11,ivory,'right',number,600);g.restore()
   }
   this.text('双方确认后完成交易',ax,y+531,13.4,dim)
   const side=(o,X,title,mine)=>{
@@ -451,7 +451,7 @@ export class Sheets extends HUD {
     const xx=X+(i%4)*74,yy=y+152+(i>>2)*74,t=o.items[i]
     if(!t){trim(g,xx+.5,yy+.5,64,64,o.lock?'#6d5a40':'#36302a','#0e1013',3);continue}
     const on=this.action((mine?'tm':'tt')+i,gearName(t),xx,yy,64,64,mine?()=>send({act:'put',uid:t.uid}):null,iTip(p,t,keys,!mine),mine)
-    this.artIcon(gearIcon(t),xx,yy,64,rarity[t.rank],on);this.text(t.lv+'',xx+59,yy+58,11.5,ivory,'right',number,600)
+    this.artIcon(t,xx,yy,64,rarity[t.rank],on);this.text(t.lv+'',xx+59,yy+58,11.5,ivory,'right',number,600)
    }
    mark(g,'coin',X+9,y+330,19,gold);this.text('金币  '+coin(o.gold),X+26,y+330,21,gold,'left',number,600,.2,200)
    if(o.lock)this.text(o.ok?'✓ 已确认交易':'✓ 已锁定，等待确认',X,y+372,15,o.ok?jade:gold,'left',ui,500)

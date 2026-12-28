@@ -1,8 +1,8 @@
 import {routes} from '../world.js'
-import {level,pityText} from '../loot.js'
+import {level,pityText,worn} from '../loot.js'
 import {glowAt,line,lozenge,arc} from '../ink.js'
 import {code,playable,dungeons,isRaid} from '../core.js'
-import {DROPS,SET_CHANCE,SET_SLOT,SETS,SLOTS,KINDS,QUALITY,QCOLOR,STATS,itemIcon,itemName,makeItem,materials,matter,setsFor,PITY} from '../gear.js'
+import {affixLines,wearError,kindOf,DROPS,SET_CHANCE,SET_SLOT,SETS,SLOTS,KINDS,QUALITY,QCOLOR,STATS,itemIcon,itemName,makeItem,materials,matter,setsFor,PITY} from '../gear.js'
 import {echoPay,echoGain} from '../echo.js'
 import {GEM_DROPS,GEM_LV,GEMS,GEM_MAX} from '../gems.js'
 import {gemsOn} from './jewelcase.js'
@@ -41,31 +41,25 @@ export function previewPiece(hero,lv,slot,set=-1){
  return {t:lo,name:itemName(lo),icon:itemIcon(lo),c:QCOLOR[rank],stats,label:set<0?SLOTS[slot]:SETS[set].name}
 }
 
+function exampleHero(p,k){
+ const who=SETS[k].heroes
+ return who.includes(p.hero)?p.hero:who.find(h=>playable.includes(h))
+}
 export function catalog(v,i,echo,slot){
  const d=dungeons[i],floor=parseInt(d.level),p=v.profile,n=level(p)
  const lv=Math.max(floor,echo?n:Math.min(n,Math.max(30,floor+9)))
  const pool=setsFor(0,floor,d.id)
- const sets=pool.map(k=>{
-  const who=SETS[k].heroes
-  return previewPiece(who.includes(p.hero)?p.hero:who.find(h=>playable.includes(h)),lv,slot,k)
- })
+ const sets=pool.map(k=>previewPiece(exampleHero(p,k),lv,slot,k))
  const loose=SLOTS.map((_,k)=>previewPiece(p.hero,lv,k))
  const mats=['stone','forgeStone'].map(key=>({...materials[key],key,c:QCOLOR[materials[key].rank]}))
  if(gemsOn(v))GEMS.forEach((g,j)=>mats.push({...g,key:'gem',help:matter({material:'gem',gem:1+j*GEM_MAX}).help}))
  return {sets,loose,mats}
 }
 
-// Reuse the actual inventory paintings. Give each set a different enamel tint
-// so that families sharing a base armour painting remain identifiable.
-const hue=[0,259,25,40,195,142,9,280,175,24,42,310]
 function portrait(v,q,x,y,n,hot=false){
- const g=v.g,k=q.t?.set
+ const g=v.g
  if(hot)glowAt(g,q.c,x+n/2,y+n/2,n*.98,.26)
- v.artIcon(q.icon,x,y,n,q.c,hot)
- if(k>=0&&hue[k]){
-  g.save();g.filter='hue-rotate('+hue[k]+'deg)'
-  v.image(q.icon,x+5,y+5,n-10,n-10);g.restore()
- }
+ v.artIcon(q.t||q.icon,x,y,n,q.c,hot)
  if(hot){
   trim(g,x-3,y-3,n+6,n+6,ivory,null,5,2)
   lozenge(g,x+n/2,y+n+2,6,gold,'#4b321a')
@@ -99,10 +93,93 @@ export function sources(i,echo,key){
  return [['尾王',pct(t.forge)+' ×'+t.amount+(extra?'  +'+extra:'')],['小首领',pct(chief.forge)],['精英',pct(elite.forge)]]
 }
 
+// Count distinct slots in this character's bag, including worn items. A
+// duplicate, a warehouse item or an unclaimed overflow item adds no progress.
+export function collection(p,k){
+ return Object.keys(SETS[k].pieces).map(Number).map(slot=>{
+  const equipped=worn(p,slot)?.set===k
+  const owned=equipped||p.bag.some(t=>t.page===0&&t.set===k&&t.slot===slot)
+  const places=dungeons.filter((d,i)=>SET_SLOT[i].includes(slot)&&setsFor(0,parseInt(d.level),d.id).includes(k))
+  return {slot,equipped,owned,places}
+ })
+}
+function collectionView(v,q,pieces,x,y,w){
+ const {t}=q,k=t.set,set=SETS[k],n=pieces.filter(a=>a.equipped).length
+ v.text(tr(set.name)+either('  ·  持有 ','  ·  Owned ')+pieces.filter(a=>a.owned).length+'/4',x+24,y+49,26,gold,'left',serif,600,1,w-192)
+ for(const [j,{slot,owned,equipped,places}] of pieces.entries()){
+  const Y=y+82+j*113,c=equipped?jade:owned?gold:pale
+  const item={set:k,slot,kind:slot===0?kindOf(exampleHero(v.profile,k)):null}
+  trim(v.g,x+20,Y,w-40,101,owned?'#967347':'#50483e',owned?'#49392977':'#0d111a',5)
+  v.artIcon(item,x+30,Y+10,81,owned?c:'#8c7960')
+  v.text(SLOTS[slot],x+129,Y+39,25,ivory)
+  v.text(equipped?either('穿戴中','Equipped'):owned?either('背包中','In bag'):either('未持有','Missing'),x+w-37,Y+39,23,c,'right')
+  v.text(list(places.map(d=>d.name)),x+129,Y+78,21,antique,'left',ui,500,0,w-167)
+ }
+ center(v,either('穿戴 '+n+'/4  ·  2 件、4 件激活效果',n+'/4 equipped  ·  Bonuses at 2 and 4'),x+w/2,y+567,22,jade,w-42)
+}
+
+// Show both pieces before slot enhancement. The preview's generated extras
+// are never displayed: they are only samples from the ends of the RNG range.
+export function comparison(p,q){
+ const current=worn(p,q.t.slot),lines=current?affixLines(current):null
+ // Pair matching affixes first, then give each side its remaining lines.
+ const left=current?.fx.map(([k],i)=>({k,text:lines.fixed[i]}))||[]
+ const right=q.t.fx.map(([k],i)=>({k,text:q.stats[i].join('  ')}))
+ const pairs=[]
+ for(const a of left){
+  const j=right.findIndex(b=>b.k===a.k)
+  if(j<0)continue
+  pairs.push({a:a.text,b:right.splice(j,1)[0].text,matched:true})
+  a.paired=true
+ }
+ const rest=left.filter(a=>!a.paired)
+ for(let j=0;j<Math.max(rest.length,right.length);j++)pairs.push({a:rest[j]?.text,b:right[j]?.text})
+ return {current,pairs,extra:lines?.extra||[],error:wearError(p.hero,level(p),q.t)}
+}
+function compareView(v,q,x,y,w){
+ const {current,pairs,extra,error}=comparison(v.profile,q),a=x+w/4,b=x+3*w/4,W=w/2-28
+ v.text(either('基础属性 · 未强化','Base stats · unboosted'),x+23,y+48,24,gold,'left',serif,600,0,w-189)
+ line(v.g,[x+w/2,y+91,x+w/2,y+537],'#64543c',1.2)
+ for(const [cx,item,label] of [[a,current,either('当前穿戴','Equipped')],[b,q.t,either('掉落示例','Possible drop')]]){
+  const color=item?QCOLOR[item.rank]:pale
+  center(v,label+(item?either('  '+item.lv+' 级','  Lv '+item.lv):''),cx,y+101,22,pale,W)
+  if(item)v.artIcon(item,cx-42,y+125,84,color)
+  else trim(v.g,cx-42,y+125,84,84,'#66543c','#15141b',5)
+  center(v,itemName(item),cx,y+237,25,color,W)
+ }
+ const row=(cx,s,j,c)=>center(v,s,cx,y+285+j*36,22,c,W)
+ pairs.forEach(({a:left,b:right,matched},j)=>{
+  if(matched){
+   v.rect(x+20,y+268+j*36,w-40,34,'#eac5800d')
+   lozenge(v.g,x+w/2,y+285+j*36,5,gold,'#816039')
+  }
+  if(left)row(a,left,j,ivory)
+  if(right)row(b,right,j,ivory)
+ })
+ line(v.g,[x+25,y+411,x+w-25,y+411],'#64543c',1)
+ extra.forEach((s,j)=>row(a,s,4+j,jade))
+ const n=q.t.set>=0?'2–3':'1–2'
+ row(b,either('随机附加 '+n+' 条',n+' bonus rolls'),4,jade)
+ line(v.g,[x+25,y+543,x+w-25,y+543],'#64543c',1.2)
+ center(v,error?tr(error):either('掉落数值随机 · 不含套装与特效','Random rolls · effects excluded'),x+w/2,y+574,22,error?'#ffad82':antique,w-42)
+}
+
 function detail(v,b,q,x,y,w,h){
  const {t,c,name,stats}=q,g=v.g,set=t&&SETS[t.set],cx=x+w/2,cy=y+108
  trim(g,x,y,w,h,'#89714f',vert(g,y,h,'#24232a','#12161f','#0e1118'),9,1.5)
  sides(g,x,y,w,h)
+ const pieces=set&&collection(v.profile,t.set)
+ if(b.mode){
+  v.button('itemView',either('看详情','Details'),x+w-156,y+15,135,54,()=>b.mode=null)
+  if(b.mode==='compare')return compareView(v,q,x,y,w)
+  return collectionView(v,q,pieces,x,y,w)
+ }
+ if(set){
+  const n=pieces.filter(a=>a.owned).length
+  v.button('showSet',either('持有 ','Owned ')+n+'/4',x+18,y+77,130,58,()=>b.mode='set')
+  pieces.forEach((a,j)=>lozenge(g,x+43+j*26,y+151,7,a.owned?gold:'#746447',a.owned?gold:'#16161d'))
+ }
+ if(t)v.button('compare',either('对比装备','Compare'),x+w-148,y+77,130,58,()=>b.mode='compare')
  glowAt(g,c,cx,cy,236,.19,149)
  g.save();g.translate(cx,cy)
  for(const r of [93,99])arc(g,r,c+'66',1.2)
@@ -174,7 +251,7 @@ export function lootBook(v){
    trim(g,a,top,386,249,'#675539',vert(g,top,249,'#26232a','#10141c'),6)
    v.action('rateItem'+j,q.name,a,top,386,249,()=>{
     b.group=q.key?'mats':q.t.set>=0?'sets':'loose'
-    b.index=items[b.group].indexOf(q);b.rates=false
+    b.index=items[b.group].indexOf(q);b.rates=false;b.mode=null
    })
    portrait(v,q,a+16,top+15,64)
    v.text(title,a+98,top+57,25,gold,'left',serif,600,1,270)
@@ -202,7 +279,7 @@ export function lootBook(v){
   const arr=items[key],step=(W+10)/arr.length,n=Math.min(cap,step-10)
   arr.forEach((q,j)=>{
    const xx=X+j*step,on=b.group===key&&b.index===j
-   const pick=()=>{b.group=key;b.index=j}
+   const pick=()=>{b.group=key;b.index=j;if(key==='mats'||key!=='sets'&&b.mode==='set')b.mode=null}
    v.action('pick-'+key+j,q.name,xx,top,step-8,n+30,pick)
    portrait(v,q,xx,top,n,on)
    if(key==='mats'&&arr.length===2)v.text(q.name,xx+n+16,top+n*.61,24,on?ivory:pale,'left',ui,500,0,step-n-24)

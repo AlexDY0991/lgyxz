@@ -2,7 +2,7 @@ import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
 import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
-import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,gearIcon,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
+import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {ASCEND_LV,ascend,ascendTo,ascendCost} from '../gear.js'
 import {gemsOn} from './jewelcase.js'
@@ -40,7 +40,7 @@ export function title(v,text,x,y,w,sub=''){
 }
 export function tile(v,t,id,x,y,n,sel,cb,label='',badge=''){
  const g=v.g
- if(t)v.artIcon(gearIcon(t),x,y,n,rarity[t.rank],sel)
+ if(t)v.artIcon(t,x,y,n,rarity[t.rank],sel)
  else trim(g,x,y,n,n,'#554938','#0b0e13c2',5)
  if(sel)trim(g,x-2,y-2,n+4,n+4,gold,null,5,3)
  if(cb)v.action(id,t?gearName(t):label,x-3,y-3,n+6,n+6,cb)
@@ -104,7 +104,7 @@ function equipped(v,p,x,y,w){
 function itemInfo(v,p,t,x,y,bank=false,inspect=false){
  const s=t.slot,wear=!bank&&p.equip.includes(t.uid),up=bank?0:p.up[s],color=rarity[t.rank]
  const points=gearScore(t,up),cur=worn(p,s)
- v.artIcon(gearIcon(t),x,y+20,102,color)
+ v.artIcon(t,x,y+20,102,color)
  v.text(gearName(t),x+125,y+48,32,color,'left',serif,600,1,270)
  v.text('评分 '+points,x+552,y+48,23,gold,'right',number,600)
  v.text([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':bank?'仓库':t.page===2?'待领取':'换装预览'].join('  ·  '),x+126,y+99,22,antique,'left',ui,500,0,426)
@@ -154,7 +154,7 @@ function compare(v,p,t,x,y,bank){
  for(const [i,[item,tag]] of cards.entries()){
   const X=x+i*(W+20),color=rarity[item.rank],wide=cards.length===1?652:W
   trim(v.g,X,y+8,wide,352,i?'#554938':color,i?'#0a0d1299':'#12151ccc',6,i?1:1.6)
-  v.artIcon(gearIcon(item),X+14,y+22,82,color)
+  v.artIcon(item,X+14,y+22,82,color)
   v.text(gearName(item),X+110,y+42,27,color,'left',serif,600,.6,wide-124)
   v.text(ranks[item.rank]+' · '+item.lv+' 级',X+110,y+73,21,antique,'left',ui,500,0,wide-124)
   v.text(tag,X+110,y+100,20,i?dim:jade,'left',ui,500,0,110)
@@ -268,7 +268,7 @@ function storage(v,p,x,y,w,wide){
    const item=worn(p,slot),Y=y+135+i*117,c=item?rarity[item.rank]:dim
    v.rect(b,Y,width,102,horiz(v.g,b,width,'#7853314d','#45332913'))
    v.rect(b,Y,3,102,c)
-   if(item)v.artIcon(gearIcon(item),b+16,Y+10,82,c)
+   if(item)v.artIcon(item,b+16,Y+10,82,c)
    else v.center('空位',b+57,Y+51,21,dim)
    v.text(item?gearName(item):slotNames[slot],b+119,Y+32,26,c,'left',serif,500,0,width-130)
    const pin=p.pins?.[i]!=null
@@ -327,7 +327,7 @@ function forge(v,p,x,y,w){
   const wear=p.equip.includes(t.uid)
   const up=p.up[t.slot],c=rarity[t.rank]
   glowAt(g,c,mid,y+202,264,.17,170)
-  v.artIcon(gearIcon(t),mid-60,y+96,120,c,true)
+  v.artIcon(t,mid-60,y+96,120,c,true)
   v.center(gearName(t)+(up?'  +'+up:''),mid,y+252,31,c,2)
   v.center([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':'背包'].join('  ·  '),mid,y+298,23,pale,0,ui)
   const now=affixLines(t,up,keys,p.hero),grows=!reroll&&!rise&&up<MAX_UP,then=grows?affixLines(t,up+1,keys,p.hero):rise&&to>t.lv?affixLines(risen(t,to),up,keys,p.hero):now

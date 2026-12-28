@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {dungeons,playable} from '../src/core.js'
-import {dropInfo,catalog,sources} from '../src/ui/dungeon-loot.js'
-import {SET_SLOT,SLOTS,PITY} from '../src/gear.js'
+import {dropInfo,catalog,sources,collection,comparison} from '../src/ui/dungeon-loot.js'
+import {SET_SLOT,SLOTS,PITY,SETS,affixLines,makeItem} from '../src/gear.js'
 const v={app:{},profile:{dry:{},xp:0,hero:1}}
 for(const [i,d] of dungeons.entries()){
  const {set,practice}=dropInfo(v,i),labels=new Set()
@@ -46,3 +46,40 @@ assert.deepEqual(sources(2,0,'gem')[0],['尾王','×3'])
 v.app.online=true
 assert(!catalog(v,2,0,2).mats.some(q=>q.name==='月长石'))
 console.log('PASS dungeon loot, set pools, echo, pity, gem gate')
+
+const p={hero:1,xp:0,equip:Array(7).fill(0),bag:[],up:Array(7).fill(12)}
+const add=(k,slot,page=0)=>{
+ const item={...makeItem(4,slot,1,()=>.6,k,1),uid:p.bag.length+1,page}
+ p.bag.push(item)
+ return item
+}
+const chest=add(0,2)
+add(0,2);add(0,4,2);add(1,0)
+p.equip[2]=chest.uid
+add(0,3)
+const before=JSON.stringify(p)
+assert.deepEqual(collection(p,0).map(x=>[x.slot,x.owned,x.equipped]),[[0,false,false],[2,true,true],[3,true,false],[4,false,false]])
+assert.deepEqual(collection(p,0)[1].places.map(d=>d.id),['M1','M3','M4'])
+for(const [k] of SETS.entries())for(const {slot,places} of collection(p,k)){
+ assert(places.length)
+ for(const d of places){
+  const i=dungeons.indexOf(d)
+  assert(SET_SLOT[i].includes(slot))
+  assert(catalog({...v,profile:p},i,0,slot).sets.some(q=>q.t.set===k))
+ }
+}
+const {sets,loose}=catalog({...v,profile:p},2,0,2)
+const test=comparison(p,sets[0]),base=affixLines(chest)
+assert.deepEqual(test.pairs.map(r=>r.a),base.fixed)
+assert(test.pairs.every(r=>r.matched))
+assert.deepEqual(test.extra,base.extra)
+assert(comparison(p,sets[1]).error)
+assert.equal(comparison(p,loose[0]).current,undefined)
+assert(comparison(p,loose[0]).pairs.every(r=>!r.a&&r.b))
+for(const q of [loose[2],sets[3]]){
+ const {pairs}=comparison(p,q)
+ assert.deepEqual(pairs.map(r=>r.a).sort(),[...base.fixed].sort())
+ assert.deepEqual(pairs.map(r=>r.b).filter(Boolean).sort(),q.stats.map(l=>l.join('  ')).sort())
+}
+assert.equal(JSON.stringify(p),before)
+console.log('PASS slot ownership, sources, base affixes, empty slots, wear restrictions, unchanged bag')

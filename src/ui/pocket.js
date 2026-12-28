@@ -3,7 +3,7 @@
  * is what stays readable on a six inch screen. */
 import {either} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,clearKey,regroup,crewText,clamp} from '../core.js'
-import {pityText,remedyTier,level,required,studied,studyHint,gearIcon,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
+import {pityText,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
@@ -283,7 +283,7 @@ export function vendorPage(v){
   const t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)},cur=worn(p,i)
   const up=!cur||cur.lv<t.lv&&cur.rank<=rank||cur.rank<rank&&cur.lv<=t.lv
   trim(g,X,Y,cw,290,up&&!shut?'#6f8f5a':'#4d4233',vert(g,Y,290,'#1c1c1d','#0e1014'),6,1.2)
-  v.artIcon(gearIcon(t),X+14,Y+16,96,rarity[rank])
+  v.artIcon(t,X+14,Y+16,96,rarity[rank])
   v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text('可提升',X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
   v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
   v.text(cur?'身上   '+ranks[cur.rank]+' '+cur.lv+' 级':'身上   空',X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
@@ -308,7 +308,7 @@ export function spoilsPage(v,r){
   [r.prize,r.rel].filter(Boolean).forEach((t,i)=>{
    const Y=y+170+i*126,c=rarity[t.rank]
    v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
-   v.artIcon(gearIcon(t),b+18,Y+11,90,c)
+   v.artIcon(t,b+18,Y+11,90,c)
    v.text(gearName(t),b+130,Y+40,30,c,'left',serif,600,1,W-150)
    v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique,'left',ui,400,0,W-150)
   })

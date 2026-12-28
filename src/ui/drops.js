@@ -1,5 +1,5 @@
 import {span} from '../tongue.js'
-import {gearName,gearIcon,ranks,rarity} from '../loot.js'
+import {gearName,ranks,rarity} from '../loot.js'
 import {fitsText,typeOf,powerText,POWERS,matter,affixLines,wearError,gearScore} from '../gear.js'
 import {clamp} from '../core.js'
 import {trim,vert,horiz,ivory,antique,gold,jade,dim,pale,danger,serif,ui,number} from './base.js'
@@ -11,7 +11,7 @@ function tip(view,t,note){
   return {title:name+' ×'+t.count,icon,line:'个人掉落 · 不占背包格',detail:help,note}
  }
  const {fixed,extra}=affixLines(t)
- return {title:gearName(t),icon:gearIcon(t),line:[ranks[t.rank],typeOf(t),t.lv+' 级','评分 '+gearScore(t)].join(' · '),
+ return {title:gearName(t),icon:t,line:[ranks[t.rank],typeOf(t),t.lv+' 级','评分 '+gearScore(t)].join(' · '),
   detail:fixed.concat(extra.map(s=>'◇ '+s),powerText(t)||[],fitsText(t)||[]).join('\n'),note}
 }
 // Use the original drop timestamp. A redraw, closing a panel or a failed
@@ -74,7 +74,7 @@ export function ground(view,f){
   }
   g.restore()
   const dock=feet&&Math.abs(x-feet[0])<82&&Math.abs(y-feet[1])<68
-  if(!dock||k<1)view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
+  if(!dock||k<1)view.artIcon(mat?.icon||t,u-15,v-27,30,c,near)
   if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
   const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+span(label)*21:42+span(label)*13
@@ -93,7 +93,7 @@ export function ground(view,f){
   if(!d.rolling)view.action('icon'+d.id,label,ix,iy,30,30,pick)
   if(top>y+6||x>left+w)line(g,[x,y+1,clamp(x,left+5,left+w-5),top],shade(c,.5),1)
   trim(g,left,top,w,tall,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':'#0b0b12dc',4)
-  if(dock)view.artIcon(mat?.icon||gearIcon(t),ix,iy,30,c,near)
+  if(dock)view.artIcon(mat?.icon||t,ix,iy,30,c,near)
   else lozenge(g,left+(big?15:11),top+tall/2,big?5:3.3,c)
   view.center(label,left+w/2+(dock?15:big?7:4),top+tall/2+.5,big?22:13.2,hover?ivory:c,.4,ui,600,w-(dock?40:24))
  }
@@ -111,7 +111,7 @@ function shareOut(v,r,result,pending){
   trim(g,x,y,w,226,c,vert(g,y,226,'#1a1917f7','#0c0f16f7'),8,1.6)
   v.rect(x+3,y+3,w-6,122,horiz(g,x,w,shade(c,.26),shade(c,.02)))
   v.rect(x+3,y+3,(w-6)*left/30,5,left<=6?danger:c)
-  v.artIcon(gearIcon(t),x+18,y+20,94,c)
+  v.artIcon(t,x+18,y+20,94,c)
   v.text(gearName(t),x+130,y+40,29,c,'left',serif,600,.7,300)
   v.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级',x+130,y+74,22,ivory,'left',ui,500,0,300)
   v.text(why?fitsText(t)||why:'评分 '+gearScore(t)+(t.power?'   特效「'+POWERS[t.power].name+'」':''),x+130,y+104,21,why?danger:antique,'left',ui,500,0,300)
@@ -150,7 +150,7 @@ export function distribution(view,f){
   view.text(need?'待选 '+need+' 件':'等待队友',x+113,y+21,13,antique)
   view.text(r.left+' 秒',x+w-16,y+21,14,r.left<=6?danger:ivory,'right',number,600)
   view.rect(x+1,y+40,(w-2)*r.left/30,2,c)
-  view.artIcon(gearIcon(t),x+16,y+54,49,c)
+  view.artIcon(t,x+16,y+54,49,c)
   view.text(gearName(t),x+78,y+65,18,c,'left',serif,600,.7,150)
   view.text('评分 '+gearScore(t),x+w-16,y+65,13,antique,'right',number,500)
   view.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级'+(reason?' · '+(fitsText(t)||reason):''),x+78,y+91,13,reason?danger:ivory)

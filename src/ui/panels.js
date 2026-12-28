@@ -18,7 +18,7 @@ import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,l
 import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {lootStrip} from './dungeon-loot.js'
 import {armorOf,armored,itemTier,kindOf} from '../gear.js'
-import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
@@ -301,8 +301,8 @@ export class Panels extends RankBoard(Sheets) {
    this.para('返回副本页，选择正式挑战。',b,y+188,446,16,pale,26)
    this.para('演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
-   rows.push([gearIcon(r.prize),gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
-   if(rel)rows.push([gearIcon(rel),gearName(rel),(r.pity?'保底套装   ·   ':'套装部件   ·   ')+slotNames[rel.slot],rarity[4]])
+   rows.push([r.prize,gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
+   if(rel)rows.push([rel,gearName(rel),(r.pity?'保底套装   ·   ':'套装部件   ·   ')+slotNames[rel.slot],rarity[4]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
     const yy=y+162+i*72
     this.rect(b,yy-2,450,62,horiz(g,b,450,'#98613242','#5f442117'))
@@ -347,7 +347,7 @@ export class Panels extends RankBoard(Sheets) {
   for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
    const xx=x+38+i*132,yy=y+(tier?359:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
    const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
-   this.artIcon(gearIcon(t),xx,yy,48,rarity[rank])
+   this.artIcon(t,xx,yy,48,rarity[rank])
    if(english())this.para(gearName(t),xx+53,yy+6,77,12.5,ivory,15,ui,2,600);else this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
    this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
    this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)

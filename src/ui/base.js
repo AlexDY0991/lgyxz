@@ -1,3 +1,5 @@
+import {itemIcon} from '../gear.js'
+import {setArt} from './set-art.js'
 import {clamp,link,code,lerp,seedRng} from '../core.js'
 import {span,either} from '../tongue.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,appleTouch,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
@@ -291,7 +293,9 @@ export class Base {
  artIcon(key,x,y,w,color,focus=false){
   const g=this.g
   gild(g,x,y,w,w,focus,3.5)
-  this.image(key,x+4,y+4,w-8,w-8)
+  const item=Number.isInteger(key?.slot)?key:null
+  this.image(item?itemIcon(item):key,x+4,y+4,w-8,w-8)
+  if(item?.set>=0)setArt(g,item,x+4,y+4,w-8)
   if(w>=40){
    this.rect(x+4,y+4,w-8,w-8,vert(g,y,w,'#ffe2ad26','#ffde9400','#100a072e'))
    this.rect(x+6,y+4,w-12,1.5,focus?'#fff3bb':'#f9d59e66')
