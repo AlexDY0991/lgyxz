@@ -4,7 +4,7 @@ import {MELODY,wave} from './kit.js'
 import {dst} from '../core.js'
 const beds=[{x:280,y:250},{x:560,y:240},{x:430,y:420}],TENT={x:420,y:310}
 
-export const winter={*play(e){
+export const winter={art:['npc8','bust10'],*play(e){
  e.tint=[.42,.78,1.1];const g=e.stage(19,{x:420,y:366,a:0});e.tone(.5,.55,.72,true)
  const healer=e.friend(MELODY,{x:404,y:318,a:.4},'')
  const hurt=beds.map((b,i)=>Object.assign(e.extra(['npc8','npc4','npc7'][i],{x:b.x,y:b.y}),{blood:1,cold:0,done:false,leak:[1/46,1/60,1/74][i]}))
@@ -19,7 +19,7 @@ export const winter={*play(e){
    if(h.done)return
    const ice=h.cold-e.time
    if(ice<=0&&!e.quiet&&!e.lines)h.blood=Math.max(.08,h.blood-h.leak/30)
-   if(ice>0&&Math.floor(e.time*2)!==h.tick){h.tick=Math.floor(e.time*2);e.flare(h.x,h.y,.8,24,.3+.3*ice/COLD);if(ice<5)g.fx('ping',h,{c:'#ffb0a0',r:10})}
+   if(ice>0&&Math.floor(e.time*2)!==h.tick){h.tick=Math.floor(e.time*2);e.flare(h.x,h.y,.8,24,.3+.3*ice/COLD,e.tint,0);if(ice<5)g.fx('ping',h,{c:'#ffb0a0',r:10})}
    e.meter('伤员 '+(i+1),h.blood,ice>0?'#9fdcff':h.blood<.35?'#ff6a5a':'#ffb0a0')
   })
  }

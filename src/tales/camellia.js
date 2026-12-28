@@ -3,7 +3,7 @@
 import {LUNA,wave} from './kit.js'
 const MID={x:420,y:300},gaps=[{x:270,y:290,from:[222,292],name:'西边'},{x:430,y:160,from:[430,112],name:'北边'},{x:580,y:250,from:[664,240],name:'东边'}]
 
-export const camellia={*play(e){
+export const camellia={art:['npc8','npc9','bust13'],*play(e){
  const g=e.stage(18,{x:420,y:336,a:0});e.tone(.36,.4,.62,true)
  const folk=[['npc9',404,312],['npc8',446,300],['npc4',386,290],['npc3',456,322]].map(([a,x,y])=>e.extra(a,{x,y}))
  const fires=gaps.map(q=>{const b=e.lamp(q.x,q.y-14);b.lit=true;return b})

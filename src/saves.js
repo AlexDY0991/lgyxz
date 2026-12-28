@@ -1,3 +1,4 @@
+import {keepsOf} from './tales/list.js'
 import {readGather} from './gather.js'
 import {readPrints} from './livery.js'
 import {skyOk} from './sky.js'
@@ -52,6 +53,7 @@ export function readProfile(data){
  if(cloth){p.gold+=500*cloth;p.dust+=20*cloth}
  if(cloth||owed[0])p.refund=[owed[0]+500*cloth,owed[1]+20*cloth]
  for(let k of ['tasks','chests','seen'])p[k]=copyArray(data[k],1024,v=>small(v)||valid(v))
+ if(keepsOf(p).includes(data.keep))p.keep=data.keep
  // Dungeons are added at the end, so older saves have fewer win counts.
  const won=data.wins
  if(Array.isArray(won)&&won.length>=4)data={...data,wins:dungeons.map((_,i)=>won[i]??0)}

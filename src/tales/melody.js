@@ -4,7 +4,7 @@ import {MELODY,wave,reach} from './kit.js'
 const stones=[{x:226,y:190,n:3,c:'#8fd8e8'},{x:334,y:184,n:5,c:'#ffb0c8'},{x:326,y:246,n:6,c:'#ffe08a'},{x:246,y:240,n:8,c:'#b8a8ff'}]
 const names=['低音','中音','高音','最高音'],song=[[0,2,1],[0,2,1,3],[0,2,1,3,2]]
 
-export const melody={*play(e){
+export const melody={art:['npc6'],*play(e){
  e.tint=[.5,.72,1];const g=e.stage(5,{x:452,y:352,a:4});e.tone(.4,.5,.78,true)
  e.extra('npc6',{x:476,y:336,name:'云帆船长',c:'#ff9b7a'})
  const whale=e.still('whale',300,200,{scale:.62});Object.assign(whale,{x:92,y:92,a:1.5})

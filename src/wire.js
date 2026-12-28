@@ -40,6 +40,7 @@ export class Wire extends Controls {
     this.rejoining=false;this.inWorld=false;this.seq=0
     if(wasIn){this.leaveWorld();if(retry)this.ui.notice('连接中断，角色已安全保存')}
     this.showRoster(m.list,m.made)
+    if(this.taleNext&&this.openTale(m.list))return
     // Coming back from a story whose line had dropped (client.js finishStory).
     const next=this.enterNext;this.enterNext=undefined
     if(next!==undefined&&m.list?.some(r=>r.slot===next))this.enterRow({slot:next})

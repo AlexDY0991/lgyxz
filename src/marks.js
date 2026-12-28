@@ -15,7 +15,7 @@ export const BELLS={
  dawn:{name:'晨钟',c:'#ffe08a',icon:'bell5',line:'光箭跟着你出手'},
  song:{name:'弦钟',c:'#d6a8ff',icon:'bell6',line:'每一招都有回响'},
  frost:{name:'霜钟',c:'#9be4ff',icon:'bell7',line:'减速，冻住，敲碎'},
- moon:{name:'月钟',c:'#c9d4ff',icon:'bell8',line:'月蝶追敌，也替你疗伤'}
+ moon:{name:'月钟',c:'#c9d4ff',icon:'bell8',line:'月蛾追敌，也替你疗伤'}
 }
 export const SLOTS={hit:'普攻',cast:'技能',roll:'翻滚',burst:'大招',soul:'心印'}
 // n is the first level's number; {} in the text is where it goes.
@@ -35,8 +35,8 @@ const book={
   roll:mark('换气',.5,'翻滚时，所有技能冷却减少 {} 秒'),burst:mark('返场',35,'放大招时，其他技能的冷却减少 {}%'),soul:mark('渐强',45,'每放 3 次技能，下一次技能伤害提高 {}%')},
  frost:{hit:mark('霜刃',75,'普攻叠 1 层寒意，叠满 5 层冻住敌人并造成 {}% 伤害'),cast:mark('寒潮',80,'技能叠 3 层寒意，叠满 5 层冻住敌人并造成 {}% 伤害'),
   roll:mark('碎冰步',55,'翻滚起点炸开寒气，造成 {}% 伤害并减速'),burst:mark('冰封',110,'大招命中时冻住敌人，再造成 {}% 伤害'),soul:mark('雪盲',15,'对减速或冻住的敌人，伤害提高 {}%')},
- moon:{hit:mark('引蝶',95,'每第 5 次普攻放出月蝶，造成 {}% 伤害，并回复 2% 生命'),cast:mark('月露',1.5,'放技能时回复 {}% 生命'),
-  roll:mark('月影',3,'翻滚时回复 {}% 生命，每 5 秒一次'),burst:mark('蝶群',75,'大招放出 5 只月蝶，每只 {}%'),soul:mark('夜灯',90,'战斗中每 4 秒放出月蝶，造成 {}% 伤害')}
+ moon:{hit:mark('引蝶',95,'每第 5 次普攻放出月蛾，造成 {}% 伤害，并回复 2% 生命'),cast:mark('月露',1.5,'放技能时回复 {}% 生命'),
+  roll:mark('月影',3,'翻滚时回复 {}% 生命，每 5 秒一次'),burst:mark('蝶群',75,'大招放出 5 只月蛾，每只 {}%'),soul:mark('夜灯',90,'战斗中每 4 秒放出月蛾，造成 {}% 伤害')}
 }
 /** Two bells ringing together: one strong card, offered once both are here. */
 export const DUOS={
@@ -47,7 +47,7 @@ export const DUOS={
  chorus:{of:['dawn','song'],name:'齐奏',text:'每次射出光箭，都多射 2 支'},
  dew:{of:['dawn','bloom'],name:'晨露',text:'有护盾时，每次普攻多射一支 40% 的光箭'},
  garden:{of:['bloom','moon'],name:'月下花',text:'有护盾时，每秒回复 1.5% 生命'},
- night:{of:['gale','moon'],name:'夜行',text:'每次翻滚都放出 2 只月蝶'},
+ night:{of:['gale','moon'],name:'夜行',text:'每次翻滚都放出 2 只月蛾'},
  presto:{of:['song','gale'],name:'急板',text:'技能命中后，该技能的冷却减少 1 秒'}
 }
 /** A card's id is 'bell.slot' or 'duo.name'. */
@@ -67,7 +67,7 @@ export const pealOf=m=>Object.keys(BELLS).find(b=>ringing(m,b)>=PEAL)||''
 export const feeds=(m,bell)=>Object.keys(m.have).some(k=>{const [b,s]=k.split('.');return b===bell&&s!=='soul'&&!(b==='bloom'&&s==='cast')})
 /** Three cards. Bells already with the hero come back more often, so a run
  * finds its voice; early cards fill the hands before the heart. */
-export function dealMarks(m,rng,depth=0){
+export function dealMarks(m,rng,depth=0,call=''){
  const out=[],bells=Object.keys(BELLS).filter(b=>ringing(m,b))
  const duo=Object.keys(DUOS).filter(k=>!m.duo.includes(k)&&DUOS[k].of.every(b=>feeds(m,b)))
  if(duo.length&&m.n>=3&&rng()<.5)out.push({id:'duo.'+duo[Math.floor(rng()*duo.length)],lv:1})
@@ -76,10 +76,13 @@ export function dealMarks(m,rng,depth=0){
   const [bell,slot]=id.split('.'),own=m.have[id],other=!own&&Object.keys(m.have).some(k=>k.endsWith('.'+slot))
   return (own?1.6:other?.55:1.25)*(bells.includes(bell)?2.1:bells.length<3?1:.45)*(slot==='soul'?m.n<2?.35:.9:slot==='burst'?.75:m.n<1&&slot==='roll'?.4:1)
  }
+ // A keepsake (tales/list.js) calls one card of its bell to the first deal.
+ const called=call&&!m.n?left.filter(id=>id.startsWith(call+'.')&&!id.endsWith('.soul')):[]
  while(out.length<3&&left.length){
   let sum=0;const w=left.map(id=>{const [bell]=id.split('.');const same=out.filter(c=>c.id.startsWith(bell+'.')).length;const v=weigh(id)*(same?.35:1);sum+=v;return v})
   let r=rng()*sum,i=0
   while(i<left.length-1&&(r-=w[i])>0)i++
+  if(called.length&&!out.length)i=left.indexOf(called[Math.floor(rng()*called.length)])
   const [id]=left.splice(i,1),own=m.have[id]||0,luck=rng()
   const born=luck<.03+.02*depth?3:luck<.16+.05*depth?2:1
   // A card that takes another's place is never weaker than what it replaces.

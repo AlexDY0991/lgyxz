@@ -108,9 +108,9 @@ export class Client extends Wire {
   try{
    const {Episode,drawStory}=await this.practice()
    if(this.revision!==revision)return
-   const e=new Episode(id,row?.hero||this.vault.get('firstChime')||1,{name:row?.name,motion:this.settings.motion,control:this.settings.control})
+   const e=new Episode(id,row?.hero||this.vault.get('firstChime')||1,{name:row?.name,look:row?.look||0,motion:this.settings.motion,control:this.settings.control})
    e.draw=v=>drawStory(v,e);e.row=row
-   for(const b of ['omen','bustwick','bust1','bust9','bust13','bust'+e.hero])this.ui.media.load(b)
+   for(const b of new Set(['bust'+e.hero,...e.tale.art||[]]))this.ui.media.load(b)
    this.episode=e;this.lobby=this.online;this.online=false
    this.world=e;this.actor=e.actor;this.playTime=0;this.ec=0
    this.receive(e.snapshot(e.actor));e.flush()
@@ -124,12 +124,29 @@ export class Client extends Wire {
  /** Back to where the story was opened from. */
  finishStory(){
   const e=this.episode;if(!e)return
-  if(e.row&&!this.scout){this.vault.put('firstChime',e.hero);this.vault.put('tale.'+e.id,1)}
+  if(e.row&&!this.scout&&e.id==='opening')this.vault.put('firstChime',e.row.hero||e.hero)
+  // Played to its end: the character is paid on the next step into the world.
+  if(e.row&&e.ending)this.taleDone=e.id
   this.endEpisode()
   if(!e.row)return this.ui.present('home')
   // The lobby may have dropped while the story ran: knock again, then enter.
   if(this.net&&this.ws?.readyState!==1){this.enterNext=e.row.slot;return this.connect()}
   this.enterRow(e.row)
+ }
+ /** From the world into a story: leave, play, and come back to the same place. */
+ playTale(id){
+  const f=this.ui.frame,p=this.ui.profile;if(!f||this.episode)return
+  if(zones[f.zone].dungeon||zones[f.zone].arena||f.duel||f.party?.launch)return this.ui.notice('先离开副本，再打开故事')
+  this.taleNext={id,slot:this.slotNow??this.slot,look:this.actor?.look??f.me.livery??0}
+  this.ui.close()
+  if(this.online)return this.send({op:'unplay'})
+  this.persist(true);this.leaveWorld();this.openTale(this.vault.roster())
+ }
+ /** The list of characters has come back: straight on into the story. */
+ openTale(list){
+  const t=this.taleNext;this.taleNext=null;const row=t&&list?.find(r=>r.slot===t.slot)
+  if(!row)return false
+  this.story(t.id,{...row,look:t.look});return true
  }
  endEpisode(){
   if(!this.episode)return
@@ -260,6 +277,7 @@ export class Client extends Wire {
   this.queue.push(...f.events)
   if(this.queue.length>160)this.queue.splice(0,this.queue.length-160)
   if(!this.loading&&this.justJoined){this.ui.notice(this.justJoined);this.justJoined=null}
+  if(!this.loading&&this.taleDone&&!this.episode){const id=this.taleDone;this.taleDone=null;this.send({op:'tale',id})}
   for(let m of f.mail){
    if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode,m.materials)
    else if(m.kind==='victory'){

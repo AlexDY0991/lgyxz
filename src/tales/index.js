@@ -8,4 +8,8 @@ import {melody} from './melody.js'
 import {lark} from './lark.js'
 import {winter} from './winter.js'
 import {drake} from './drake.js'
-export const tales={opening,luna,dawn,blaze,camellia,melody,lark,winter,drake}
+import {bells} from './bells.js'
+import {eighth} from './eighth.js'
+import {morning} from './morning.js'
+import {lamp} from './lamp.js'
+export const tales={opening,luna,dawn,blaze,camellia,melody,lark,winter,drake,bells,eighth,morning,lamp}

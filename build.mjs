@@ -21,7 +21,7 @@ const browser={...cfg,plugins:[slimDesign],entryPoints:['src/main.js'],platform:
 // The 3D view, the story films, the gem page, the arena, the rankings, the
 // flying field, the reporting dialogs and the English words arrive when first
 // needed.
-const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')
+const licenses=['cinzel','notoserifsc'].map(name=>fs.readFileSync('public/fonts/'+name+'.txt','utf8')).join('\n')+'\n'+fs.readFileSync('public/fonts/story.txt','utf8').split('\n')[0]+' (SIL Open Font License 1.1, as above)'
 const template=fs.readFileSync('index.html','utf8').replace('</body>',()=>'<template id="font-licenses">'+licenses.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
 
 // The web build carries URLs only. Both link() and linkModel() already resolve
@@ -42,7 +42,7 @@ for(const prefix of ['','sprites/']){
 }
 for(const file of list('film','.mp4'))manifest['video:'+path.parse(file).name]=url('film/'+file)
 for(const file of models)manifest['model:'+path.parse(file).name]=url('models/'+file)
-const web=template.replace(/\/public\/(fonts\/(?:cinzel|serif)\.woff2)/g,(_,file)=>url(file))
+const web=template.replace(/\/public\/(fonts\/(?:cinzel|serif|story)\.woff2)/g,(_,file)=>url(file))
 // What only the films need travels with the films (part showreel), not with
 // the first screen.
 const filmOnly=k=>/^(deep|film|video:|audio:film)/.test(k)
@@ -62,7 +62,7 @@ if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CH
 // 飞行挑战 is a game of its own (sky/); only the flying field knows its address.
 const sky=await packSky((name,data)=>publish(name,data),url)
 const extras={showreel:{js:filmSpell},'ui/airfield':{js:'globalThis.CHIME_FILES.skyfield='+JSON.stringify(url('sky/field.webp'))+';'}}
-const src=path.resolve('src'),partNames=['terrain','showreel','ui/outfit','ui/jewels','ui/colosseum','ui/rankboard','ui/beyond','ui/markpage','ui/airfield','guard','lang/english','practice']
+const src=path.resolve('src'),partNames=['terrain','showreel','ui/outfit','ui/jewels','ui/colosseum','ui/rankboard','ui/beyond','ui/tales','ui/markpage','ui/airfield','guard','lang/english','practice']
 const parts={},lazy={name:'lazy-parts',setup(b){
  b.onResolve({filter:/^\./},args=>{
   const name=path.parse(args.path).name
@@ -129,7 +129,7 @@ if(!process.argv.includes('--fast')){
  }
  console.log('钟鸣原野离线切片',fieldBytes,'bytes')
  const body='<script>globalThis.CHIME_NEWS='+fs.readFileSync('public/news.json','utf8').replaceAll('<','\\u003c')+';globalThis.CHIME_FILES='+JSON.stringify(files)+'</script><script>'+code.replace(/<\/script/gi,'<\\/script')+'</script>'
- const bundled=template.replace(/\/public\/fonts\/(cinzel|serif)\.woff2/g,(_,name)=>'data:font/woff2;base64,'+fs.readFileSync('public/fonts/'+name+'.woff2').toString('base64'))
+ const bundled=template.replace(/\/public\/fonts\/(cinzel|serif|story)\.woff2/g,(_,name)=>'data:font/woff2;base64,'+fs.readFileSync('public/fonts/'+name+'.woff2').toString('base64'))
  publish('龙哥英雄传-直接游玩.html',bundled.replace('<!-- GAME_SOURCE -->',()=>body))
  console.log('离线版本已嵌入 '+Object.keys(files).length+' 份资源')
 }

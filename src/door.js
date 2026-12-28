@@ -202,6 +202,7 @@ export class Door {
   this.enterRow(row)
  }
  enterRow(row){
+  this.slotNow=row.slot
   if(this.net){this.wantedZone=null;this.ui.present('loading');this.lobbySend({op:'play',slot:row.slot});return}
   this.enter(row.slot)
  }

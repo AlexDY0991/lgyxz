@@ -3,7 +3,7 @@
 import {CAMELLIA,LUNA,port,knock} from './kit.js'
 const LINE={x:392,y:436}
 
-export const drake={*play(e){
+export const drake={art:['bustwick','bust11','bust13'],*play(e){
  port(e,{x:440,y:480,a:1.1},12);const g=e.g
  const boy=e.cast('wick',{x:398,y:440})
  e.look(430,470,1.42,0);e.fade(0,1.6);yield .8

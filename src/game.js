@@ -1,8 +1,10 @@
 import {readGather} from './gather.js'
+import {KEEPS,taleOf,shut,keepsOf} from './tales/list.js'
+import {talePay} from './quests.js'
 import {lookSlots,pattern,appearance,collected} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
-import { level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
+import { finish,level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
@@ -535,6 +537,15 @@ export class Game {
   p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,up:d.up.slice(),inlay:d.inlay.slice(),pts:(d.pts||[0,0,0,0]).slice(),
    bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:!!q.bot}})
  }
+ /** A story (episode.js) played to its end, on the player's own machine: kept
+  * in the log and paid once, when its level and the chapter before it fit. */
+ tale(p,id){
+  const d=p.data,t=taleOf(id)
+  if(!t||p.bot||d.trial||shut(d,t,level(d))||!finish(d,'tale.'+t.id))return
+  if(t.keep&&!d.keep)d.keep=t.keep
+  touch(d);p.scene.pay(p,'故事完成 · '+t.name.split(' · ').at(-1),talePay(t),t.lv)
+  if(t.keep)p.scene.note(p,'得到信物 · '+KEEPS[t.keep].name,'bell5','loot')
+ }
  send(p,c){
   if(!p?.scene||p.disconnected||p.bot||!c||typeof c!=='object')return
   const g=p.scene,t=g.t,where=xy(c,p)
@@ -581,6 +592,8 @@ export class Game {
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
   if(c.op==='lootVote'){this.distribution.vote(p,c.id,c.choice);return}
+  if(c.op==='tale'){this.tale(p,c.id);return}
+  if(c.op==='keep'){const d=p.data;if(!c.id&&d.keep||c.id!==d.keep&&keepsOf(d).includes(c.id)){if(c.id)d.keep=c.id;else delete d.keep;touch(d)}return}
   if(c.op==='quest'){p.focus=typeof c.id==='string'?c.id.slice(0,24):'';return}
   if(c.op==='use'){g.interact(p,c.id);return}
   if(c.op==='gear'){if(c.action&&typeof c.action==='object')this.equip(p,c.action);return}

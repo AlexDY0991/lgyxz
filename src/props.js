@@ -130,6 +130,17 @@ function prototype(type){
    band(bronze,[0,.281+.071*i,0],.309,.019,[1.43,.02,.17])
   }
   if(!ashen)tip(hot,[0,1.029,0],[.168,.486,.171],true)
+ }else if(kind==='trunk'){
+  // What an old tree left standing: bark in plates, roots, and a broken top.
+  const bark=0x4a3426,dark=0x2e2019,moss=0x5d6a3a,pale=0xa98760
+  disk(dark,[0,.62,0],.25,.36,1.24,9)
+  for(let i=0;i<9;i++){
+   const a=i*tau/9+.2*(i%2),r=.27+.03*(i%3),h=1.02+.34*Math.abs(Math.sin(i*2.3))
+   slab(i%3?bark:dark,[r*Math.sin(a),h/2,r*Math.cos(a)],[.17,h,.09],[-.09*Math.cos(a),a,.09*Math.sin(a)])
+   part(new T.ConeGeometry(.075,.3+.16*(i%3),4),i%2?bark:pale,[.19*Math.sin(a),1.24+.1*(i%3),.19*Math.cos(a)],[.14*Math.cos(a),a,-.14*Math.sin(a)])
+  }
+  for(let i=0;i<6;i++){const a=i*tau/6+.4;part(new T.ConeGeometry(.11,.66,5),bark,[.43*Math.sin(a),.07,.43*Math.cos(a)],[1.42,0,0].map((v,k)=>k?0:v*Math.cos(a)).map((v,k)=>k===2?-1.42*Math.sin(a):v))}
+  for(let i=0;i<5;i++){const a=i*1.31+.7;tip(moss,[.31*Math.sin(a),.24+.2*i,.31*Math.cos(a)],[.1,.05,.1])}
  }else if(kind==='stele'){
   // A standing stone on a sled of logs; the name on it has been chiselled flat.
   for(let i=-1;i<2;i++)part(new T.CylinderGeometry(.085,.085,.92,10),wood,[0,.085,i*.29],[0,0,Math.PI/2])
@@ -232,6 +243,7 @@ function propName(b){
  if(/^rift/.test(b.id))return 'rift'
  if(/^(root|knot)/.test(b.id))return 'root'
  if(/^pole/.test(b.id))return 'column'
+ if(/^trunk/.test(b.id))return 'trunk'
  if(b.id==='stone')return 'orb'
  if(b.id==='star')return 'star'
  if(b.kind==='mechanism'&&/^lamp/.test(b.id))return 'post'
@@ -351,7 +363,7 @@ export class Fixtures {
    q.moved=true;q.visible=true
    const back=kind==='iceglass'?15:kind==='sandbags'?26:kind.startsWith('sleeper')?-2:0
    q.position.set(b.x/U,kind==='star'?.19*Math.sin(t*2.75):.003,(b.y-back)/(S*U))
-   q.scale.setScalar(kind==='hourglass'?1.7:kind==='iceglass'?1.45:kind==='sandbags'?1.35:kind.startsWith('sleeper')||kind==='sledge'?1.25:kind==='bowl'?1.1:kind==='bell'&&b.kind==='mechanism'?1.26:kind==='column'?1.44:kind==='altar'?1.27:1)
+   q.scale.setScalar(kind==='hourglass'?1.7:kind==='iceglass'?1.45:kind==='sandbags'?1.35:kind.startsWith('sleeper')||kind==='sledge'?1.25:kind==='bowl'?1.1:kind==='bell'&&b.kind==='mechanism'?1.26:kind==='column'?1.44:kind==='trunk'?1.55:kind==='altar'?1.27:1)
    if(b.face!==undefined){let d=(b.face-q.rotation.y)%tau;d-=tau*Math.round(d/tau);q.rotation.y=q.shown?q.rotation.y+d*.18:b.face;q.shown=true}
    else q.rotation.y=kind==='star'?t*.92:kind==='mirror'?.08:kind==='sledge'?(b.id==='sledL'?-.26:.26):kind==='sandbags'?0:kind.startsWith('sleeper')?.5*(b.x<450?-1:1):-.346
   }

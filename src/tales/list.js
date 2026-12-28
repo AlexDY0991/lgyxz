@@ -41,4 +41,5 @@ export function shut(p,t,lv){
 /** Open and not yet played: the first one is what the screen suggests. */
 export const waiting=(p,lv)=>p&&!p.trial?TALES.filter(t=>!told(p,t.id)&&!shut(p,t,lv)):[]
 export const keepsOf=p=>TALES.filter(t=>t.keep&&told(p,t.id)).map(t=>t.keep)
-export const talePay=t=>({gold:60+20*t.lv,dust:t.lv<8?2:4,stone:t.lv<8?1:2,big:!!t.part})
+/** What the hero carries into a dungeon, if anything. */
+export const keepOf=p=>keepsOf(p).includes(p.keep)?p.keep:''

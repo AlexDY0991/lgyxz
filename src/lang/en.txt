@@ -32,29 +32,29 @@
 钟敲一下，过一个时辰；敲满十二下，过完一天。	One stroke, one hour. Twelve strokes, and the day is done.
 去云冠港，找拿灯的钟楼巡守说话。	Go to Cloudcrown Harbor and talk to the lantern-bearing Tower Warden.
 八口钟，七页书	Eight Bells, Seven Pages
-书蕴	Shuyun
+书蕴	Paige
 世上有八座钟楼，八口一起敲，太阳才挪得动。《八钟志》该有八页，我这本只有七页。	There are eight bell towers in the world, and only all eight bells together can move the sun. The Book of Eight Bells should have eight pages. My copy has seven.
 八口钟、八位守钟人，少了一位。	Eight bells, eight keepers. One of them is missing.
-5 级以后，去云冠港记忆馆找书蕴。	From level 5, visit Shuyun at the Memory Hall in Cloudcrown Harbor.
+5 级以后，去云冠港记忆馆找书蕴。	From level 5, visit Paige at the Memory Hall in Cloudcrown Harbor.
 被凿掉的名字	The Chiseled Name
 引水桥上的铭文	Inscription on the Aqueduct
 这里有七个人的名字。那第八个，被谁一点点凿掉了？	Seven names are written here. Who chiseled the eighth away, bit by bit?
 有人不想让大家记得第八位守钟人。	Someone does not want the Eighth Keeper to be remembered.
 在逆潮钟庭的引水桥上，读一读凿掉的铭文。	Read the chiseled inscription on the aqueduct in the Tide Belfry.
 藏起来的清晨	The Hidden Morning
-石翁	Old Shi
+石翁	Old Stone
 古龙不是在吃清晨，是在藏。你们想想，它在躲谁？	The dragon is not eating the morning. It is hiding it. So ask yourselves: hiding it from whom?
 古龙不是祸首，它在护着清晨。	The dragon is not the culprit. It is protecting the morning.
-打败蚀日古龙以后，回云冠港找洗炼师石翁。	Defeat the Eclipse Dragon, then find Old Shi the reforger in Cloudcrown Harbor.
+打败蚀日古龙以后，回云冠港找洗炼师石翁。	Defeat the Eclipse Dragon, then find Old Stone the reforger in Cloudcrown Harbor.
 第十三下	The Thirteenth Stroke
-潮生婆婆	Granny Chaosheng
+潮生婆婆	Granny Tide
 那晚的钟敲了十三下。多出来的那一下，是跟明天借的。	The bell struck thirteen that night. The extra stroke was borrowed from tomorrow.
 一天只够敲十二下，第十三下要从明天借。	A day has twelve strokes and no more. The thirteenth is borrowed from tomorrow.
-去坠星群岛的沉星滩，营火旁边找潮生婆婆。	Look for Granny Chaosheng by the campfire on Starfall Beach, in the Fallen Star Isles.
+去坠星群岛的沉星滩，营火旁边找潮生婆婆。	Look for Granny Tide by the campfire on Starfall Beach, in the Fallen Star Isles.
 刻着名字的小钟	The Little Named Bells
 贴着耳朵听。里面有人在笑，那是他丢掉的昨天。	Hold it to your ear. Someone is laughing inside. That is the yesterday he lost.
 被借走的时间没有丢，锁在刻着名字的小钟里。	Borrowed time is never lost. It is locked inside little bells with names on them.
-22 级以后，回云冠港找洗炼师石翁。	From level 22, return to Old Shi the reforger in Cloudcrown Harbor.
+22 级以后，回云冠港找洗炼师石翁。	From level 22, return to Old Stone the reforger in Cloudcrown Harbor.
 重来的那一晚	The Night That Repeats
 失钟镇	Lostbell Town
 镇上的人第二次见到你，说了和第一次一模一样的话。	The townsfolk met you a second time and said exactly what they said the first.
@@ -167,7 +167,7 @@
 竞技场不能喝药	No potions in the arena
 演练补给已用尽	Practice supplies used up
 血药已用尽	Out of potions
-云冠港红绫处补给	Restock at Hongling's in Cloudcrown Harbor
+云冠港红绫处补给	Restock at Scarlet's in Cloudcrown Harbor
 附近没有敌人	No enemies nearby
 沙时	Sandhour
 冻结	Frozen
@@ -178,7 +178,7 @@
 快板	Allegro
 慢板	Adagio
 收刀	Sheathed
-月蝶	Moon Moth
+月蛾	Moon Moth
 影狼	Shadow Wolf
 替身	Decoy
 
@@ -1256,9 +1256,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 这件物品正在交易中	This item is being traded
 只可在云冠港燃放	Only in Cloudcrown Harbor
 请前往云冠港补给	Go to Cloudcrown Harbor to restock
-回云冠港才能卖给红绫	Sell to Hongling in Cloudcrown Harbor
+回云冠港才能卖给红绫	Sell to Scarlet in Cloudcrown Harbor
 装备商人在云冠港	The gear merchant is in Cloudcrown Harbor
-改名卡在云冠港的红绫那里买	Rename Cards are sold by Hongling in Cloudcrown Harbor
+改名卡在云冠港的红绫那里买	Rename Cards are sold by Scarlet in Cloudcrown Harbor
 交易时不能改名	You cannot rename during a trade
 「{}」已经被使用了	The name “{}” is taken
 回云冠港的记忆馆才能重置技能点	Skill points are reset at the Memory Hall in Cloudcrown Harbor
@@ -1762,7 +1762,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 石头唱：“最后一句，要大家一起唱。”	The stone sings: “The last line is for everyone to sing.”
 铁匠：“炉子别灭，明早还要交一口钟。”	Blacksmith: “Keep the furnace going. There's a bell to deliver in the morning.”
 布店老板娘：“今晚潮气大，布先收了，明天再来。”	Draper: “The air is damp tonight, so the cloth stays in. Come back tomorrow.”
-潮生娘：“潮生跟她爹出海了，天黑就回。”	Chaosheng's mother: “She went out to sea with her father. They'll be back by dark.”
+潮生娘：“潮生跟她爹出海了，天黑就回。”	Tide's mother: “She went out to sea with her father. They'll be back by dark.”
 清掉洞里的野兽，打倒荆牙狼王，根隙深处的路就会打开	Clear the beasts from the cave and defeat the Thornfang Wolf King to open the way into the roots
 沿兽径一路清过去，打倒惊角鹿首，前往兽王巢	Clear the beast trail, defeat the Startlehorn Chief, and go on to the Beast King's lair
 清空回廊，打倒典狱书灵，再登上覆页阶梯	Clear the corridor, defeat the Warden Tome, and climb the Turned-Page Stairs
@@ -1781,7 +1781,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 收集东西两颗光种，再进入日蚀长廊	Gather the east and west Light Seeds, then enter the Eclipse Gallery
 点燃西翼日坛、重启石盘，再两人同时点燃北、东日坛	Light the west altar, restart the stone disc, then light the north and east altars together
 清掉守卫，到中央唤醒蚀日古龙	Clear the guards and wake the Eclipse Dragon at the center
-一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子	Knock at each house in turn — the smithy, the draper, Chaosheng's home — and ask what night it is
+一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子	Knock at each house in turn — the smithy, the draper, Tide's home — and ask what night it is
 清空大厅，翻开长桌上的点名册，再登上更楼	Clear the hall, open the roll book on the long table, then climb the watchtower
 清掉守卫，到中央叫住无名更夫	Clear the guards and call out to the Nameless Watchman at the center
 清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线	Clear the forecourt and defeat the Stopped Gatekeeper. Step off the long line when the pendulum swings
@@ -1972,7 +1972,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 歌声吵醒了守着安静的人	The song woke the one who keeps the quiet
 整条街又安静了	The street is quiet again
 去镇公所	Go to the Town Hall
-回潮生家，再敲一次门	Go back to Chaosheng's home and knock again
+回潮生家，再敲一次门	Go back to Tide's home and knock again
 已经敲过了	You already knocked here
 换一家	Try another house
 先打倒门口的影子	Defeat the shadows at the door first
@@ -1980,7 +1980,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 一个字都没变	Not a word has changed
 这条街在重复同一晚	This street is living the same night again
 钟响了第十三下	The bell struck thirteen
-回潮生家再敲一次门	Knock at Chaosheng's home again
+回潮生家再敲一次门	Knock at Tide's home again
 照出来了	Found it
 金光这面就是真镜	The one that shines gold is the true mirror
 假的	False
@@ -2051,7 +2051,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 它比普通精英硬得多，留着翻滚躲它的重击	Much tougher than a common elite. Save your roll for its heavy blow
 清理本层	Clear this floor
 清完小怪再对付 {}	Clear the rest before you fight {}
-再敲一次潮生家的门	Knock at Chaosheng's door once more
+再敲一次潮生家的门	Knock at Tide's door once more
 再敲一次，听听她怎么说	Knock again and hear what she says
 敲响{}	Ring {}
 先打倒门口的影子，再靠近按 F	Defeat the shadows at the door, then press F nearby
@@ -2204,7 +2204,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 击败 10 只怪物	Defeat 10 monsters
 精英怪提供额外经验	Elites give extra XP
 购买 1 件装备	Buy 1 piece of gear
-前往云冠港寻找红绫	Find Hongling in Cloudcrown Harbor
+前往云冠港寻找红绫	Find Scarlet in Cloudcrown Harbor
 换上新装备	Put on new gear
 在行装中更换装备	Change gear on the Gear page
 在铸匠铺强化一次	Upgrade once at the smithy
@@ -2252,7 +2252,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 拆解 {} 件	Salvage {}
 {} 星尘{}	{} Stardust{}
 {} 件上锁或使用中未拆	{} locked or in use, kept
-卖给红绫 {}	Sold {} to Hongling
+卖给红绫 {}	Sold {} to Scarlet
 {} 件上锁或使用中未卖	{} locked or in use, kept
 背包已整理	Bag sorted
 已强化至顶级	Already at the highest upgrade
@@ -2364,22 +2364,22 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 入口不在步道上 {}	The entrance is off the path {}
 
 # src/npcs.js
-老铁	Old Tie
+老铁	Old Iron
 铸匠	Smith
 强化	Upgrade
 洗炼师	Reforger
 洗炼词条	Reforging
-红绫	Hongling
+红绫	Scarlet
 装备商人	Gear Merchant
 血药补给	Potions
-钱掌柜	Banker Qian
+钱掌柜	Banker Penny
 仓库管理员	Storage Keeper
 记忆馆	Memory Hall
 技能与洗点	Skills and resets
-云帆船长	Captain Yunfan
+云帆船长	Captain Cloudsail
 飞艇码头	Airship Dock
 副本	Dungeons
-小焰	Xiaoyan
+小焰	Cinder
 帆布摊	Canvas Stall
 地图与去处	Maps and travel
 凌空	Lingkong
@@ -2477,7 +2477,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 比试一场	Fight a Match
 切磋、竞技场、和机器人打都算，不论输赢	Any duel or arena match counts, win or lose
 强化一次	Upgrade Once
-到云冠港找老铁，成败都算	Find Old Tie in Cloudcrown Harbor. Failures count too
+到云冠港找老铁，成败都算	Find Old Iron in Cloudcrown Harbor. Failures count too
 洗炼石 ×{}	Reforge Stone ×{}
 宝石 ×{}	Gem ×{}
 装备	Gear
@@ -2839,7 +2839,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 将永久拆解 {} 件装备，获得 {} 星尘。	{} item[s] will be salvaged for good. You get {} Stardust.
 卖出 {} 件	Sell {}
 回港可卖	Sell in the harbor
-卖给红绫	Sell to Hongling
+卖给红绫	Sell to Scarlet
 卖出 {} 件装备，得 {} 金。{}卖掉后不能买回。	Sell {} item[s] for {} gold. {}They cannot be bought back.
 其中 {} 件是史诗或传说。	{} of them are Epic or Legendary.
 卖出	Sell
@@ -3305,7 +3305,7 @@ H 隐藏界面	H: hide
 恢复 {}% 最大生命	Restores {}% of max health
 冷却 {} 秒。{}	{} s cooldown. {}
 演练专用补给。	Practice supplies.
-红绫处购买。	Sold by Hongling.
+红绫处购买。	Sold by Scarlet.
 顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。闪避不能代替分摊或点坛。	Dash 3 m the way you are moving, safe for 0.35 seconds. Two charges. A dodge cannot replace sharing or lighting an altar.
 空格	Space
 两次充能	2 charges
@@ -3790,7 +3790,7 @@ Ctrl + 技能	Ctrl + skill
 另有 {} 件	{} more
 清空选择	Clear selection
 确认卖出	Confirm sale
-回云冠港可以卖给红绫	Sell to Hongling in Cloudcrown Harbor
+回云冠港可以卖给红绫	Sell to Scarlet in Cloudcrown Harbor
 再点一次确认，卖掉后不能买回。	Tap again to confirm. Sold items cannot be bought back.
 再点一次确认，拆掉的装备会永久消失。	Tap again to confirm. Salvaged gear is gone for good.
 仓库管理员在云冠港，回城后才能存取和拆解。	The Storage Keeper is in Cloudcrown Harbor. Return there to store, take out or salvage.
@@ -4111,7 +4111,7 @@ Ctrl + 技能	Ctrl + skill
 家家亮着灯，锅里正冒热气。这顿晚饭，他们吃了很多年。	Every house is lit and every pot steams. They have been eating this supper for many years.
 铁匠铺的门	The smithy door
 布店的门	The draper's door
-潮生家的门	Chaosheng's door
+潮生家的门	Tide's door
 广场上的井	The well in the square
 井水里映着一轮月亮。	A moon shines in the water of the well.
 井沿上有人用指甲划道，划一晚，记一道。划到后来，整圈石头都划满了。	Someone has scratched the rim with a fingernail, one mark for every night. The marks go all the way around.
@@ -4703,16 +4703,16 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 用回壳换突进，顶住爆发后靠普攻回血。	Shell instead of the dash. Survive the burst, then heal with basic attacks.
 3 刀	3 cuts
 龙小月	Luna
-苗疆蛊灵师	Miao Spirit Caller
-月蝶相随	Moon Moth
-月蝶跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蝶阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after falling.
-先挂蝶印，月蝶会帮你持续追击。	Mark them first, and the moth keeps after them.
-蝶蛊点名，惑心铃挑起内斗，蝶护保命。	Mark with the Moth, confuse with the Bell, live by the Guard.
+月蛾铃师	Moonmoth Ringer
+月蛾相随	Moon Moth
+月蛾跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蛾阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after falling.
+先挂蝶印，月蛾会帮你持续追击。	Mark them first, and the moth keeps after them.
+蝶印点名，惑心铃挑起内斗，蝶护保命。	Mark with the Moth, confuse with the Bell, live by the Guard.
 惑心铃打断小怪，蝶护救助队友，与龙骁同队激活父女同心。	Bell interrupts, Moth Guard saves. Bonds with Drake.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
-蝶蛊	Moth Charm
-对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蝶对其造成双倍伤害。	110% damage within 2 m of a spot and a moth mark. Your moth deals double damage to marked targets for 5 seconds.
-给月蝶锁定的目标挂印。	Marks the target for your moth.
+蝶印	Moth Mark
+对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蛾对其造成双倍伤害。	110% damage within 2 m of a spot and a moth mark. Your moth deals double damage to marked targets for 5 seconds.
+给月蛾锁定的目标挂印。	Marks the target for your moth.
 惑心铃	Charm Bell
 迷惑指定地点 3 码内的普通怪物 2.5 秒，使其停手并向附近同类反击一次。精英和首领改为削韧 20 点。	Charm monsters within 3 m of a spot for 2.5 seconds. They stop and strike a neighbor once. Elites and bosses take 20 poise damage.
 打断怪物施法，单个敌人也会停手。	Interrupts casts, and stops a single enemy too.
@@ -4724,9 +4724,9 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 等前排聚怪后再展开蝶阵。	Wait until the front line has gathered them.
 引路蝶	Guide Moths
 放出蝶群缠住一名敌人 6 秒，每秒造成 50% 伤害，并为附近生命最低的队友回复 30%。	Moths cling to an enemy for 6 seconds, deal 50% every second, and heal the weakest companion nearby for 30%.
-蝶群会给目标带上蝶印，月蝶一起追咬。	They also leave the moth mark, so your moon moth joins in.
-月蝶引蛊	Moonlit Lure
-蝶蛊标记，惑心铃留人，再放月下蝶潮。	Mark with the Charm, hold with the Bell, then call the Swarm.
+蝶群会给目标带上蝶印，月蛾一起追咬。	They also leave the moth mark, so your moon moth joins in.
+月蛾引灯	Moonlit Lure
+蝶印标记，惑心铃留人，再放月下蝶潮。	Mark with the Moth, hold with the Bell, then call the Swarm.
 星灯济世	Healing Lantern
 以星灯替换蝶护，预判队友的位置做群体治疗。	Star lantern instead of Moth Guard. Heal where your companions will be.
 常驻	Always on
@@ -4929,7 +4929,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 别走回头路，记住最后亮着的灯	Do not turn back, and remember the last lamp still lit
 长街	Long Street
 敲三户门	Three Doors
-铁匠铺、布店、潮生家，一户一户敲过去。第十三下钟响后，回潮生家再敲一次。	The smithy, the draper, Chaosheng's home: knock at each. After the thirteenth stroke, knock at Chaosheng's home again.
+铁匠铺、布店、潮生家，一户一户敲过去。第十三下钟响后，回潮生家再敲一次。	The smithy, the draper, Tide's home: knock at each. After the thirteenth stroke, knock at Tide's home again.
 别走回头路	Do Not Turn Back
 昨日之影会把你刚走过的路再走一遍，紫色脚印依次炸开。往没去过的地方走。	Yesterday's Shadow walks your path again, and the purple footprints burst one by one. Go where you have not been.
 听锣声	Listen to the Gong
@@ -5369,7 +5369,6 @@ Alex Chen 签名	Signature of Alex Chen
 （红名）	 (red name)
 被 {} 击倒{}{}	Defeated by {}{}{}
 没有掉东西	Nothing dropped
-掉落 {}	Dropped {}
 5 分钟内可以找对方报仇	You may take revenge within 5 min
 被 {} 击倒	Defeated by {}
 击倒 {}	Defeated {}
@@ -5435,7 +5434,7 @@ Alex Chen 签名	Signature of Alex Chen
 地上亮起圈或线就走开，来不及就翻滚	Walk out of circles and lines on the ground, or roll
 血少的时候记得喝血药	Drink a potion when your health is low
 血药用完了	Out of potions
-去云冠港找红绫补	Hongling in Cloudcrown Harbor sells more
+去云冠港找红绫补	Scarlet in Cloudcrown Harbor sells more
 起来后回到这张地图的入口	You get up at the entrance of this map
 马上回到检查点，重新开始这一场	Back to the checkpoint in a moment to try again
 每层可以原地站起来一次，恢复 40% 生命	Once per floor you can get up right here with 40% health
@@ -5790,7 +5789,7 @@ AI / 镜像	AI / Mirrors
 霜钟	Frost Bell
 减速，冻住，敲碎	Slow, freeze, shatter
 月钟	Moon Bell
-月蝶追敌，也替你疗伤	Moon moths hunt foes and heal you
+月蛾追敌，也替你疗伤	Moon moths hunt foes and heal you
 大招	Ultimate
 心印	Heart
 龙息	Dragon's Breath
@@ -5812,7 +5811,6 @@ AI / 镜像	AI / Mirrors
 放大招时，全队得到 {}% 生命的护盾	Your ultimate shields the whole party for {}% of their health
 带刺	Barbed
 挨打时，还给对方 {}% 伤害	When hit, strike back for {}% damage
-重锤	Hammerfall
 每第 3 次普攻炸开，造成 {}% 范围伤害	Every 3rd attack explodes for {}% area damage
 飞溅	Sparks
 技能命中的第一个敌人处炸开，造成 {}% 范围伤害	Skills explode on the first foe they hit for {}% area damage
@@ -5861,15 +5859,15 @@ AI / 镜像	AI / Mirrors
 雪盲	Snowblind
 对减速或冻住的敌人，伤害提高 {}%	Deal {}% more damage to slowed or frozen foes
 引蝶	Moth Lure
-每第 5 次普攻放出月蝶，造成 {}% 伤害，并回复 2% 生命	Every 5th attack sends a moon moth for {}% damage and heals you for 2%
+每第 5 次普攻放出月蛾，造成 {}% 伤害，并回复 2% 生命	Every 5th attack sends a moon moth for {}% damage and heals you for 2%
 月露	Moon Dew
 放技能时回复 {}% 生命	Skills heal you for {}% of your health
 月影	Moon Shade
 翻滚时回复 {}% 生命，每 5 秒一次	Rolling heals you for {}% of your health, once every 5 seconds
 蝶群	Moth Swarm
-大招放出 5 只月蝶，每只 {}%	Your ultimate sends 5 moon moths for {}% each
+大招放出 5 只月蛾，每只 {}%	Your ultimate sends 5 moon moths for {}% each
 夜灯	Night Lamp
-战斗中每 4 秒放出月蝶，造成 {}% 伤害	In a fight, a moon moth strikes every 4 seconds for {}% damage
+战斗中每 4 秒放出月蛾，造成 {}% 伤害	In a fight, a moon moth strikes every 4 seconds for {}% damage
 白雾	White Steam
 冻住燃烧的敌人时炸开，造成 180% 范围伤害	Freezing a burning foe explodes for 180% area damage
 野火	Wildfire
@@ -5884,7 +5882,7 @@ AI / 镜像	AI / Mirrors
 月下花	Moonlit Garden
 有护盾时，每秒回复 1.5% 生命	While shielded, heal 1.5% of your health a second
 夜行	Night Flight
-每次翻滚都放出 2 只月蝶	Every roll sends out 2 moon moths
+每次翻滚都放出 2 只月蛾	Every roll sends out 2 moon moths
 急板	Presto
 技能命中后，该技能的冷却减少 1 秒	A skill that hits takes 1 second off its own cooldown
 选钟印	Bellmark
@@ -6004,3 +6002,767 @@ AI / 镜像	AI / Mirrors
 以后可以在标题页的“第一章”重看。	You can replay it from "Chapter One" on the title screen.
 {}将在 {} 级版本加入	{} joins with the level {} update
 {} 级版本加入	Joins with the Lv {} update
+先离开副本，再打开故事	Leave the dungeon first, then open the story
+古龙	Ancient Dragon
+鲸	Whale
+受伤的守夜人	Wounded Watchman
+小孩	Child
+走进光圈，点“互动”	Step into the light and tap Interact
+走进光圈，按 F	Step into the light and press F
+走进光圈，互动	Step into the light, interact
+故事完成	Story complete
+得到信物	Keepsake received
+……它喊的是“龙骁”。这声音，我听过。	…It said "Drake." I know that voice from somewhere.
+调子是乱的，名字没唱错。是在叫我。	The tune's a mess, but it got my name right. It's calling me.
+它在喊我。喊得很冷，像在水底下。	It's calling me. It sounds cold. Like somebody under water.
+它叫了我的名字。可我从来没有告诉过它。	It said my name. I never told it my name.
+嗓子都哑了，还在喊我的名字。	Its throat is raw. And it's still calling my name.
+它在喊我。喊了很久，久到快没力气了。	It's calling me. It has been for so long that it's nearly out of breath.
+谁？谁在叫我？……钟？	Who? Who's calling me? …The bell?
+它会叫我的名字了！以前它只会学我摇铃。	It knows my name now! It used to only copy my ringing.
+第一口，应了	The first one answered
+第二口，应了	The second one answered
+第三口，应了	The third one answered
+第二章	Chapter Two
+叫醒三口钟	Wake the Bells
+天亮，是钟敲出来的	Morning is something a bell makes
+第五天了。	Day five.
+你们以为，是天亮了才敲钟？	You all think we ring the bell because it's morning?
+反了。钟敲了，天才亮。	Other way round. We ring the bell, and then it's morning.
+所以天不亮，是因为钟停了。	So there's no morning because the bell stopped.
+停在第十三下。原野上还有三口小钟，是给它领唱的。	At the thirteenth stroke. There are three small bells out in the fields. They used to sing first.
+三口都应一声，大钟才想得起来怎么走。	Get all three to answer, and the big one might remember how to go on.
+三口。天亮之前赶得回来。	Three. We'll be back before sunrise.
+天不会亮。	There won't be a sunrise.
+……那就更不急了。走！	…Then there's really no hurry. Let's go!
+三口钟里最老的一口	The oldest of the three
+捂着耳朵的巡守	Watchman with Covered Ears
+到铃亭去	Go to the bell pavilion
+砍不动！它们一点反应都没有！	I can't hurt them! They don't even notice!
+它们听不见。听不见，就不觉得疼。	They can't hear. If you can't hear it, it doesn't hurt.
+听见了	Heard it
+走进光圈，点“互动”敲钟	Step into the light and tap Interact to ring
+走进光圈，按 F 敲钟	Step into the light and press F to ring
+把它们引过来，再敲钟	Lure them close, then ring the bell
+听见钟声，它们才会醒	Only the sound of a bell wakes them
+钟声	Bell
+别急着敲。等它们都过来。	Don't ring yet. Let them all come.
+捂得最紧的队长	Captain with Tightly Covered Ears
+这里的风，从来没有停过	The wind has never once stopped here
+敲一下试试	Try ringing it
+响了！……声音跑了！追！	It rang! …The sound ran off! After it!
+追上回声	Chase the echo
+被风吹散之前，碰到它	Reach it before the wind scatters it
+散了。再敲一下。	Gone. Ring it again.
+再敲一下	Ring again
+刚才那一声，你们听清了吗？	That last sound. Did you hear it properly?
+听清了，咚。	I did. Dong.
+“咚”前面，还有一点别的。	There was something else before the dong.
+……像有人吸了一口气。	…Like somebody taking a breath.
+绳子断了，钟身裂了一道口	The rope is gone and the bell is cracked
+没绳子。拿剑敲？	No rope. Hit it with a sword?
+会碎的。	It would shatter.
+得要一样够重、又不太硬的东西。	We need something just as heavy, and not too hard.
+比如？	Like what?
+比如，你后面那个。	Like the thing behind you.
+追着声音跑的老蟹	Old Crab That Chases Sounds
+响了一声	It rang once
+又响了一声	It rang again
+它整个响了起来	The whole bell rang out
+引它撞钟	Make it charge into the bell
+站到钟的另一边，等它冲过来	Stand on the far side of the bell and wait for the charge
+来，这边！	Hey! Over here!
+红线是它要冲的路。撞钟前翻滚躲开	The red line is where it will charge. Roll away just before it hits
+红线是它要冲的路。撞钟前按空格躲开	The red line is where it will charge. Press Space to roll away just before it hits
+它撞晕了。……它是不是还挺开心？	It knocked itself silly. …Is it me, or does it look happy?
+大钟动了！……它掉了一块？	The big bell moved! …Did a piece just fall off?
+落在棘冠兽穴那边。	It came down near Thornhorn Den.
+去捡回来。	Let's go and pick it up.
+地上全是被拖行的痕迹	Drag marks all over the ground
+往里走	Go deeper in
+钟片卡在它角上！	The shard is stuck in its antlers!
+它在甩头。它想把那东西甩掉。	It's shaking its head. It wants that thing out.
+……不是想伤人。它是疼。	…It doesn't want to hurt anyone. It's in pain.
+树柱	Tree Pillar
+怒冲	Furious Charge
+钟片松了！趁现在！	The shard is loose! Now!
+再撞一次！	Make it hit another one!
+松动了！	It's coming loose!
+引它撞树柱	Lure it into the tree pillars
+角撞上树柱，它才会露出破绽	It only drops its guard when its antlers hit a pillar
+它越来越急了！	It's getting desperate!
+（有人从旁边，重重推了你一把。）	(Somebody shoves you hard from the side.)
+……谁？	…Who was that?
+什么谁？这儿就我们三个！	Who was what? There's only the three of us!
+（地上，多了一双不是你们的脚印。）	(On the ground there is a pair of footprints that isn't yours.)
+现在！	Now!
+取下它角上的钟片	Get the shard out of its antlers
+它安静下来了	It has gone quiet
+捡起钟片	Pick up the shard
+（钟片是热的。它在你手心里，轻轻地抖。）	(The shard is warm. It trembles in the palm of your hand.)
+（很远，很小声）	(very far away, very faint)
+等等。你是说，钟里面……	Hang on. You mean, inside the bell…
+有人。	There's someone in there.
+钟没有坏。	The bell isn't broken.
+它一直在喊人。	It has been calling for people all along.
+钟里有人？那只能是守钟人。	Someone inside the bell? That could only be a bellkeeper.
+书上写着：守钟人，一共八位，一人守一口。	It says here: eight bellkeepers in all, one for each bell.
+写了名字吗？	Does it give their names?
+写了。我翻给你看。	It does. Let me show you.
+一页，一位……五，六，七。	One page each… five, six, seven.
+后面呢？	What comes after?
+没有后面了。	There is no after.
+八位守钟人，书为什么只有七页？	Eight bellkeepers. Why does the book have seven pages?
+走进光圈，互动 敲钟	Step into the light, interact to ring
+没人认识的铺子	The Shop Nobody Knows
+人物章	Hero Chapter
+老铁！帮我看个印。	Old Iron! Take a look at this mark for me.
+又崩刃了？	Chipped the blade again?
+不是刀。是刀柄。	Not the blade. The hilt.
+（翻过来，看了很久）一扇门，门里一团火。	(turns it over, looks for a long time) A door. A fire behind the door.
+没见过。	Never seen it.
+你不是说，港里的铺子你全认得？	I thought you knew every shop in the harbor?
+全认得。所以才说没见过。	I do. That's why I can say I've never seen it.
+那你看看，打了多少年了？	Then look at the blade. How old is it?
+淬火的颜色还没退。顶多去年。	The temper colors haven't even faded. Last year, at the most.
+不可能。我从小就带着它。	That can't be. I've carried it since I was little.
+……谁给你的？	…Who gave it to you?
+我爹啊。	My dad did.
+（张了张嘴，没有说出第二句）	(opens his mouth, and doesn't say the rest)
+有些印，要烧红了才看得全。	Some marks only show all of themselves when they're red hot.
+熔渣坡有口老炉子。去试试。	There's an old furnace up on Slag Slope. Go try that.
+老炉子	Old Furnace
+炉子是冷的	The furnace is cold
+找火种	Find embers
+抄火的书吏。火都让他们抄冷了。	A scribe that copies fire. It copied all the heat right out.
+取火种	Take the ember
+火种会凉。快跑，掠火更快	An ember cools down. Run! Your fire dash is faster
+火种会凉。按住 Shift 快跑，按 {} 掠火	An ember cools down. Hold Shift to run, or dash with {}
+趁热送回炉子	Get it to the furnace while it's hot
+别让它凉了	Don't let it go cold
+火种	Ember
+凉了。再来。	Cold. Once more.
+再取一次火种	Take the ember again
+着了。还差两把。	It's lit. Two more to go.
+慢点？慢点就凉了。	Slow down? Slow down and it goes cold.
+齐了。老铁说得没错，得烧红。	That's all of them. Old Iron was right. It has to be red hot.
+趁热敲下去	Strike while it's hot
+读条最亮的时候，按“互动”	Press Interact when the bar is at its brightest
+落锤	Strike
+铁的火候	Heat of the iron
+当。	Clang.
+早了。等它再亮一点。	Too early. Let it glow a bit more.
+出来了。门，火……底下还有字。	There it is. The door, the fire… and there's writing under it.
+“给阿燃。慢点跑。”	"For Blaze. Don't run so fast."
+字写得真难看。	That's some ugly handwriting.
+（他看了很久）	(He looks at it for a long time)
+我爹……长什么样来着？	My dad… what did he look like again?
+（笑了一下）算了。跑起来，就想起来了。	(laughs a little) Never mind. It'll come back to me once I'm running.
+来抢炉火的吞火者	Flame-Eater After the Furnace
+守住炉火	Defend the furnace
+看准了，第三刀	Watch for it. The third strike
+来得正好。我现在不太想安静。	Good timing. I'm not really in the mood for quiet.
+看见了？	Did you see it?
+看见了。是写给我的。	I saw it. It was written to me.
+那铺子呢？	And the shop?
+不在这座城里。	Not in this city.
+不在这座城，那在哪儿？	If it isn't in this city, then where is it?
+不知道。	No idea.
+不过它既然认得我，我总会路过的。	But if it knows my name, I'm bound to run past it one day.
+去年打的刀，他带了一辈子。	A blade forged last year. He has carried it all his life.
+西边	west
+北边	north
+东边	east
+花还没落	The Flower Hasn't Fallen
+姑娘，你三天没合眼了。	Dear girl, you haven't closed your eyes in three days.
+花还没落。	The flower hasn't fallen.
+什么花？	What flower?
+（营地中间有一棵山茶，开得正好）	(In the middle of the camp stands a camellia, in full bloom)
+我答应过大家。花落之前，不收盾。	I promised everyone. I won't lower my shield until it falls.
+可是钟停了。它不会落了。	But the bell stopped. It will never fall.
+那我就多站一会儿。	Then I'll just stand here a little longer.
+三个缺口，一面盾	Three gaps, one shield
+哪边的火把灭了，它们就从哪边来	They come from whichever side loses its torch
+有我在。	I'm right here.
+这边不通。	Not this way.
+退回去。	Back off.
+下一个。	Next.
+谁也别想过去。	Nobody gets past me.
+{}的火把灭了	The {} torch went out
+去缺口上站住	Go and stand in the gap
+它们进来了！	They got in!
+营地	Camp
+清掉剩下的	Clear out the rest
+别让它们靠近火堆	Keep them away from the fire
+坐一会儿吧。就一会儿。	Sit down for a bit. Just a bit.
+不用。	No need.
+顾姑娘，你刚才……	Miss Camellia, just now you…
+没睡。眨了一下眼。	I wasn't asleep. I blinked.
+挡下一次，就清醒一点	Every blow you block wakes you up a little
+三边都灭了！	All three went out!
+闻着花香来的	Drawn by the Scent
+落了。	It fell.
+……什么？	…What did?
+（摊开手。一片红布，剪得歪歪扭扭）	(opens her hand. A scrap of red cloth, cut all crooked)
+花。落了一瓣。	The flower. One petal fell.
+你可以睡了。	You can sleep now.
+（看了很久）	(looks at it for a long time)
+……还真是。	…So it did.
+那我坐一会儿。就一会儿。	Then I'll sit down for a bit. Just a bit.
+盾，第一次放在了地上	For the first time, the shield was on the ground
+营地里的人轮流站到了缺口上	The people of the camp took turns standing in the gaps
+没有人提那片花瓣是布做的	Nobody mentioned that the petal was made of cloth
+她睡了一刻钟。	She slept for a quarter of an hour.
+照常射箭	An Arrow Every Morning
+黎晓姐，天又没亮。	Dawn, there's no sunrise again.
+嗯。	Mm.
+那你还射？	And you still shoot?
+全城的人看见这支箭，才开门。	People don't open their doors until they see this arrow.
+可是天没亮啊。	But there's no sunrise.
+所以更得射。	That's exactly why.
+万一有人正等着呢。	Somebody might be waiting for it.
+射出今天的第一箭	Shoot the first arrow of the day
+站到码头尽头	Stand at the end of the pier
+射箭	Shoot
+数到五才落。	It landed on five.
+以前数到三就落了。	It used to land on three.
+……风大。	…It's windy.
+今天没有风。	There's no wind today.
+（跑过来）驿道上的灯灭了三盏！还有人在路上！	(comes running) Three lamps are out on the Old Road! There are still people out there!
+灯在哪儿？	Where are the lamps?
+太远了，你在这儿够不着。	Too far. You can't reach them from here.
+那我走近一点。	Then I'll go closer.
+别往前了。前面黑的地方，有东西。	Don't go any further. There's something in the dark up there.
+亮的地方呢？	And where it's bright?
+亮的地方，它们不来。	They don't come where it's bright.
+好。那就让它亮。	Good. Then let's make it bright.
+射亮前面的灯	Light the lamp ahead with an arrow
+走到前面，点这里射亮远处的灯	Walk ahead, then tap here to light the far lamp
+走到前面，按 Q 射亮远处的灯	Walk ahead, then press Q to light the far lamp
+射箭的位置	Shoot from here
+走。别跑，也别停。	Walk. Don't run. Don't stop.
+跟着光走。	Follow the light.
+最后一盏了。	The last lamp.
+护着他们走到灯下	Walk them to the lamp
+别让黑影碰到他们	Don't let the shadows touch them
+灯要灭了！	The lamp is going out!
+灯油	Lamp oil
+没事。灯灭了，就再点一次。	It's all right. If it goes out, we light it again.
+它来了……跟了我们一路的那个。	It's here… the thing that's been following us.
+吃灯的狼王	Wolf King That Eats Lamps
+守住最后一盏灯	Defend the last lamp
+姑娘，天什么时候亮啊？	Miss, when will it be morning?
+会亮的。	It will be.
+你怎么知道？	How do you know?
+（想了想）因为我每天都去看。	(thinks about it) Because I go and look every day.
+她又射了一箭	She shot one more arrow
+告诉港口：人找到了	To tell the harbor: we found them
+港口的窗子，一扇一扇亮了。	One by one, the windows of the harbor lit up.
+（小声数）……五，六。	(counting quietly) …five, six.
+刚才是五。	It was five before.
+箭落得越来越慢。她没有告诉别人。	The arrows fall slower and slower. She hasn't told anyone.
+谁来守门	Who Holds the Gate
+明天去打那条龙。八个人都去。	Tomorrow we go after that dragon. All eight of us.
+门怎么办？	What about the gate?
+（看着门。他在这儿站了二十年）	(looks at the gate. He has stood here for twenty years)
+先守完今晚。	Tonight first.
+别让任何一个过去	Don't let a single one past
+站住。	Stop right there.
+门在这儿。	This is the gate.
+我说过，不行。	I said no.
+它、它过来了！	It… it's coming at me!
+阿芯。	Wick.
+在！	Here!
+明天，门交给你。	Tomorrow the gate is yours.
+……我？我是点灯的。	…Me? I light lamps.
+门也是一盏灯。	A gate is a lamp too.
+得有人看着，别人才敢回来。	Somebody has to stand by it, or nobody dares come home.
+可是我，我没守过。	But I… I've never held a gate.
+我第一天也没守过。	On my first day, neither had I.
+来。站我这儿。	Come on. Stand where I stand.
+和阿芯一起守	Hold the gate with Wick
+看它们的脚，别看牙	Watch their feet, not their teeth
+看脚。脚往哪边，它就往哪边。	Watch the feet. Wherever the feet point, that's where it goes.
+我打到了！你看见没有！	I hit it! Did you see? I hit it!
+好。现在，你自己来一次。	Good. Now do it once without me.
+你呢？	Where will you be?
+我站后面。	Behind you.
+说好了？你不许上来。	Promise? You're not allowed to help.
+说好了。	Promise.
+站在这里	Stand here
+站到他身后	Stand behind him
+把门交给他	Leave the gate to him
+别上去	Don't step in
+这一次，不是你守	This time it isn't yours to hold
+什么都不用按	You don't need to press anything
+说好了让我来的！	You said I could do it!
+没事！我没事！	I'm okay! I'm okay!
+放手	Letting go
+……守住了。我守住了！	…I held it. I held the gate!
+（他的手一直握着盾，指节是白的）	(He never let go of his shield. His knuckles are white)
+守得比我好。	You did better than I did.
+骗人。	Liar.
+给。门的钥匙。一把你拿着，一把我带走。	Here. The keys to the gate. One for you, one goes with me.
+还有，敲门有敲门的规矩。	And there's a rule for knocking.
+听见这个，就是我回来了。	When you hear this, it's me coming home.
+爹！那是我们家的！	Dad! That one's ours!
+现在，是三个人的了。	Now it belongs to the three of us.
+（把钥匙攥得很紧）	(holds the key very tight)
+要是别人学呢？	What if somebody copies it?
+别人不会等中间那一下。	Nobody else waits in the middle.
+……你们都会回来的吧。	…You're all coming back, right?
+门开着，我就回得来。	If the gate is open, I can get home.
+他第一次，把后背留给了一扇开着的门。	For the first time, he turned his back on an open gate.
+（手里有盾。盾后面……本来有谁？）	(There's a shield in your hand. Behind it… wasn't there somebody?)
+（歌唱到一半，忘了是唱给谁听的。）	(Halfway through the song, you forget who you were singing for.)
+（手很冷。原来手是会冷的。）	(Your hands are cold. So hands can be cold.)
+（箭搭在弦上，不知道该照给谁看。）	(The arrow is on the string. You don't know who you were lighting the way for.)
+（有人叫过你。用的是哪两个字？）	(Somebody used to call you. What was the name they used?)
+（你答应过谁一件事。是谁，什么事？）	(You promised somebody something. Who was it? What was it?)
+（你一直在跑。可是要跑到谁那里去？）	(You've been running all this time. Running to whom?)
+（铃在手里。你忘了怎么摇。）	(The bell is in your hand. You forgot how to ring it.)
+第三章	Chapter Three
+第八个名字	The Eighth Name
+八位守钟人，只有七页	Eight bellkeepers, seven pages
+这里收着所有守钟人的歌？	Is this where they keep the songs of the bellkeepers?
+收着他们的名字。	This is where they keep their names.
+好安静。连脚步声都没有。	It's so quiet. Not even footsteps.
+书蕴说，馆长不让任何人进来。	Paige says the Curator never lets anyone in.
+那就别让他看见。	Then let's not be seen.
+有人来过这里吗？	Was somebody here?
+没有。没有人来过。	No. Nobody was here.
+你没有来过。	You were never here.
+第三页	Page Three
+守雪钟的人，一辈子没有见过海。	The keeper of the snow bell never saw the sea.
+第五页	Page Five
+守沙钟的人，每天把自己的影子扶正。	The keeper of the sand bell set his shadow straight every day.
+第七页	Page Seven
+守潮钟的人，走的时候门没有关。	The keeper of the tide bell left without closing the door.
+找回散掉的书页	Find the loose pages
+光是他的眼睛。别走进去。	Light is how he sees. Don't step into it.
+光扫过来的时候，等一等。	When the light comes by, wait.
+把书页放回去	Put the pages back
+七页。齐了。	Seven pages. That's all of them.
+……不对。你摸这里。	…No. Feel this, here.
+第七页后面，纸是毛的。	After page seven the paper is rough.
+撕掉了一页？	A page torn out?
+不是撕的。是一笔一笔，凿掉的。	Not torn. Chiseled away, one stroke at a time.
+凿得很轻。像是舍不得。	Very gently. As if somebody didn't want to.
+用阿芯的打火石照一照	Try the light of Wick's flint
+凿痕在光底下，也许还看得见	The marks may still show in the right light
+擦亮打火石	Strike the flint
+别找他。	Don't look for him.
+他会听见。	He will hear you.
+这不是书上的字。这是写给我们的。	That isn't from the book. That was written to us.
+灯灭了。	The lights went out.
+守钟人，一共七位。	There were seven bellkeepers.
+书上写的是八位。	It says eight here.
+七位。	Seven.
+这里从来没有第八个。	There was never an eighth.
+再过一会儿，也没有你们。	And soon there will never have been you.
+抹去名字	Erase a Name
+喊他的名字	Call the name
+这里一直只有一个人	There was only ever one of you here
+这里一直只有两个人	There were only ever two of you here
+刚才那里还有人。走过去，点“互动”	Somebody was standing there just now. Go over and tap Interact
+刚才那里还有人。走过去，按 F	Somebody was standing there just now. Go over and press F
+把名字喊回来	Call the name back
+被喊到名字的人，抹不掉	Someone who is called by name can't be erased
+名字，是他唯一怕的东西	A name is the one thing he fears
+我在。	I'm here.
+……我刚才，去了哪儿？	…Where did I go just now?
+听见了！	I heard you!
+谢谢你还记得。	Thank you for remembering me.
+那么，你呢？	And you?
+你叫什么？	What is your name?
+……你们，把名字记得太牢了。	…You hold on to names too tightly.
+第八页，是谁让你凿的？	Page eight. Who told you to cut it out?
+有人求我。	Somebody begged me to.
+他说，忘了他，你们才睡得着。	He said you'd only sleep if you forgot him.
+（他没有脸。可是你觉得，他在哭。）	(He has no face. But you could swear he's crying.)
+看看书的最后一页	Look at the last page of the book
+翻到最后	Turn to the end
+最后一页没有字。只有一幅画。	The last page has no words. Just a picture.
+一轮黑掉的太阳。	A sun gone black.
+守钟人的书里，画太阳做什么？	Why would bellkeepers draw a sun in their book?
+……你把书转过来。	…Turn the book around.
+那不是太阳。它有尾巴。	That's not a sun. It has a tail.
+是一条龙。蜷成一团。	It's a dragon. Curled up tight.
+它抱着什么？	What is it holding?
+光。	Light.
+是龙吃掉了清晨，还是它抱着清晨？	Did the dragon eat the morning, or is it holding it?
+刚才那里还有人。走过去，互动	Somebody was standing there just now. Go over, interact
+……是我把门交给他的。我怎么会忘。	…I'm the one who gave him the gate. How could I forget that?
+这么好的一个人，怎么会没有一句词。	A boy like that, and not one line in any song.
+原来忘掉一个人，是一点都不疼的。	So this is what forgetting someone feels like. It doesn't hurt at all.
+灯有人点，天才亮得起来。我记得。	Somebody has to light the lamps before the sun can rise. I remember.
+我记得你。你听，我说出声了。	I remember you. Listen. I'm saying it out loud.
+他答应过我们守着门。他做到了。	He promised to look after the gate. And he did.
+我的刀，你的灯。……我们两个，都是没人认识的铺子。	My blade, your lamp. …We both come from a shop nobody knows.
+我知道你在。就像那时候，他们都说云里没有人。	I know you're there. Just like when they all said there was nobody in the clouds.
+尾声	Epilogue
+灯是谁点的	Who Lit the Lamps
+天亮了。你去找一个人	It's morning. Go and find somebody
+阿芯！天亮了！……阿芯？	Wick! It's morning! …Wick?
+找阿芯	Find Wick
+他应该在灯下面	He should be under the lamps
+问一问	Ask around
+他总站在这儿的	He always stood right here
+问红绫	Ask Scarlet
+看见阿芯了吗？	Have you seen Wick?
+哪个阿芯？	Who's Wick?
+点灯的那个。	The boy who lights the lamps.
+点灯？	Lights the lamps?
+灯不是一直自己亮的吗？	The lamps have always lit themselves.
+问潮生婆婆	Ask Granny Tide
+十二盏灯，我每晚都数一遍。	Twelve lamps. I count them every night.
+是谁点的？	Who lights them?
+天一黑，它们就亮了呀。	It gets dark, and there they are.
+……你这孩子，是不是没睡好？	…Child, have you been sleeping well?
+问龙骁	Ask Drake
+问顾山茶	Ask Camellia
+你走之前，把门交给了谁？	Before you left, who did you give the gate to?
+交给……	I gave it to…
+（他摸出一把钥匙，看了很久）	(He takes out a key and looks at it for a long time)
+另一把呢？	And the other one?
+什么另一把？	What other one?
+……算了。门还开着就好。	…Never mind. The gate's still open. That's what counts.
+我走的时候，把门交给了谁？	When I left, who did I give the gate to?
+你？你谁都没交给呀。	You? You didn't give it to anyone.
+（口袋里只剩一把钥匙。另一把，是你亲手给出去的。）	(There is only one key in your pocket. The other one you gave away yourself.)
+门还开着就好。对吧？	The gate's still open. That's what counts, right?
+去看看第十二盏灯	Take a look at the twelfth lamp
+（灯柱后面，靠着一架很矮的小梯子。）	(Behind the lamppost leans a very short ladder.)
+（大人用不着这么矮的梯子。）	(No grown-up would need a ladder this short.)
+天快黑了	It's getting dark
+看，亮了。每天都这么准。	Look, there they go. On time, every night.
+十一盏。	Eleven.
+（没有人回头。没有人发现，少了一盏。）	(Nobody turns around. Nobody notices that one is missing.)
+（口袋里，有什么东西硌了一下。）	(Something hard is poking you from inside your pocket.)
+点灯	Light the lamp
+“哪天我的灯灭了，你替我点。”	"If my lamp ever goes out, you light it for me."
+擦打火石	Strike the flint
+再擦一下	Strike again
+再一下	Once more
+手有点抖。	My hand is shaking.
+没有风。再来。	No wind. Again.
+……阿芯？	…Wick?
+你在跟谁说话？	Who are you talking to?
+一个点灯的。	The one who lights the lamps.
+灯，不是一直自己亮的吗？	Don't the lamps light themselves?
+第一卷	Volume One
+完	The End
+十二盏灯都亮着。只有你知道，是谁点的。	All twelve lamps are lit. Only you know who lit them.
+第一位，敲给出海的船。	The first one rings for ships that leave.
+第二位，敲给晚归的伞。	The second one rings for those walking home in the rain.
+第三位，敲醒一炉火。	The third one wakes the fire in the stove.
+第四位，敲落一山雪。	The fourth one shakes the snow off a mountain.
+第五位，敲给沙里的井。	The fifth one rings for a well in the sand.
+第六位，敲给睡着的人听。	The sixth one rings for people asleep.
+第七位，把话说了一半。	The seventh one stopped in the middle of a sentence.
+第八段词	The Eighth Verse
+你又来了。	You again.
+最后一次。	Last time, I promise.
+你上回也是这么说的。	That's what you said last time.
+一首老歌，唱的是八位守钟人，只有七段词。	It's an old song about eight bellkeepers, and it has seven verses.
+你不觉得难受吗？	Doesn't that bother you?
+钟停那天，歌谱自己飞起来了。	The day the bell stopped, the pages flew off on their own.
+追得上，就给你看。	Catch them, and you can read them.
+（把琴背好）那得看它跑得有没有我快。	(straps on the harp) Let's see if they're faster than I am.
+歌谱	Sheet Music
+休止。	Rest.
+追上飞走的歌谱	Catch the flying pages
+追不上，就让它们停一拍	Too fast? Make them rest for a beat
+追不上，就按 {}，让它们停一拍	Too fast? Press {} to make them rest for a beat
+轻一点！那是孤本！	Careful! There is only one copy!
+“敲给沙里的井”……井也要听钟吗？	"Rings for a well in the sand"… Does a well need to hear bells?
+七段。齐了。	Seven verses. That's all of them.
+（翻到最后一页）	(turns to the last page)
+这儿还有半张。撕得很齐。	There's half a sheet left here. Torn off very neatly.
+虫蛀的？	Bookworms?
+虫子不会顺着折痕咬。是人撕的。	Worms don't follow a fold. A person did this.
+谁会去撕一首歌？	Who would tear up a song?
+不想让人记得的人。	Somebody who doesn't want him remembered.
+来收歌谱的影子	Shadow Collecting Songs
+唱完它	Finish the song
+边走边唱。歌声满了，影子就站不稳	Sing while you walk. When the song is full, the shadows can't stand
+把纸还回来。没有第八个。	Give back the page. There is no eighth.
+歌声	Song
+没有词，第八段你怎么唱？	There are no words. How do you sing the eighth verse?
+调子还在。	The tune is still here.
+（他弹了四个小节。没有唱）	(He plays four bars. He doesn't sing)
+……这一段，比前面七段都好听。	…That's more beautiful than the other seven.
+嗯。写的人很舍不得他。	Mm. Whoever wrote it didn't want to let him go.
+名字的地方，你打算填什么？	What will you put where the name goes?
+空着。	Nothing.
+等找到他，让他自己来填。	When I find him, he can fill it in himself.
+第八个人，叫什么名字？	What was the eighth keeper's name?
+阿芯的打火石	Wick's Flint
+月蛾的翅粉	Moth-Wing Dust
+沾在指尖上，黑的地方会自己亮一点。	On your fingertips it glows a little wherever it's dark.
+慢了一拍的箭	The Late Arrow
+射出去的时候，数到五它才落地。	You shoot it, count to five, and only then does it land.
+烫手的铺印	Red-Hot Shop Mark
+红布剪的花瓣	Petal Cut from Red Cloth
+“落了。你可以睡了。”	"It fell. You can sleep now."
+装着歌的海螺	Shell with a Song Inside
+贴着耳朵，里面有人唱到一半。	Hold it to your ear. Somebody is halfway through a song.
+撕掉的半页	The Torn Half Page
+第八段。名字的地方是空的。	Verse eight. Where the name goes, it's blank.
+化了一半的霜花	Half-Melted Frost Flower
+冻得住一时。剩下的，得让它自己长好。	Ice holds it for a while. The rest has to heal by itself.
+城门的钥匙	Key to the City Gate
+“咚，咚咚。听见这个，就是我回来了。”	"Knock. Knock-knock. When you hear this, it's me coming home."
+月蛾认得路	The Moth Knows the Way
+最小的那只还没回家。她要送它回去。	The smallest one isn't home yet. She's going to take it back.
+钟没有坏。它一直在喊人。	The bell isn't broken. It has been calling for people all along.
+天不亮，她还是每天上城墙。	There is no sunrise. She still goes up to the wall every day.
+刀柄上有个印。全城的铁匠都说没见过。	There's a mark on the hilt. No smith in the city has ever seen it.
+她答应过，花落之前不收盾。	She promised not to lower her shield until the flower falls.
+书上说有八位守钟人。书只有七页。	The book says eight bellkeepers. The book has seven pages.
+停在半句的歌	The Song That Stops Halfway
+鲸鱼每次都停在同一句。	Every time, the whale stops at the same line.
+一首老歌，唱的是八个人，只有七段词。	An old song about eight people, with only seven verses.
+第四章	Chapter Four
+古龙肚子里有光。	There's a light in the dragon's belly.
+冻住就不疼了	Frozen Things Don't Hurt
+三个伤员，一双手。	Three wounded, one pair of hands.
+他守了一辈子门，今天要交给别人。	He has held this gate all his life. Today he has to give it to someone else.
+天亮了。你去找一个人。	It's morning. You go looking for somebody.
+先看完{}	Finish {} first
+（小声）爹说，天不亮，不许出门。	(whispering) Dad says I'm not allowed out until it's morning.
+我没有出门。我是送它回家。	I'm not going out. I'm taking it home.
+（最小的那只月蛾趴在她手背上，翅膀一明一暗）	(The smallest moth sits on the back of her hand. Its wings go bright, then dim)
+它还不会飞直线呢。	It can't even fly straight yet.
+送月蛾回古树坡	Take the moth back to the Old Tree
+路看不见。摇铃，它会亮一会儿	You can't see the path. Ring, and it glows for a while
+点这里摇铃，看清前面的路	Tap here to ring and see the path ahead
+按 {} 摇铃，看清前面的路	Press {} to ring and see the path ahead
+它又飞歪啦。这边，这边。	You're flying crooked again. This way. This way.
+前面黑黑的那个……是石头，对吧？	That dark thing up there… that's a rock, right?
+快到了。我闻到树的味道了。	Almost there. I can smell the tree.
+有东西在听我的铃。	Something is listening to my bell.
+别学我摇铃，学也没有用！	Don't copy my bell! It won't work!
+到了。	We're here.
+（树上停满了月蛾。没有一只在动）	(The tree is covered in moths. Not one of them is moving)
+它们都睡着了吗？	Are they all asleep?
+……没有睡。钟停的时候，它们正好在扇翅膀。	…They're not asleep. When the bell stopped, they were in the middle of flapping.
+（它落在最边上的空位里，翅膀亮了一下）	(It settles into the empty spot at the edge. Its wings light up for a moment)
+到家啦。	You're home.
+不许再走丢了哦。	And no more getting lost, okay?
+那，我怎么回去？	So… how do I get back?
+也许还会有谁应一声	Maybe somebody else will answer
+再摇一次铃	Ring once more
+按 {} 再摇一次铃	Press {} to ring once more
+没有人应	Nobody answers
+……咦？	…Huh?
+咚，咚咚。	Knock. Knock-knock.
+是盾！是爹在敲盾！	It's the shield! Dad's knocking on his shield!
+跟着敲盾的声音回家	Follow the sound of the shield home
+咚，咚咚	Knock. Knock-knock
+学铃声的影子	Shadow That Copies Bells
+不要回头。听声音，往前跑。	Don't look back. Listen, and run.
+越来越近了！	It's getting closer!
+回来了？	You're back?
+你怎么知道我出去了？	How did you know I was out?
+你的鞋不在门口。	Your shoes weren't by the door.
+那你怎么不来找我？	Then why didn't you come and look for me?
+（看了看门）走不开。	(looks at the gate) I couldn't leave.
+所以敲响一点。	So I knocked a little louder.
+你敲了多久呀？	How long did you knock?
+没多久。	Not long.
+从你出门开始。灯油都添两回了。	Since you left. We've filled the lamps twice.
+（踮起脚，在盾上敲了敲）	(stands on her toes and knocks on the shield)
+咚，咚咚。我听见啦。	Knock. Knock-knock. I heard you.
+下次迷路，就听这个。	Next time you're lost, listen for this.
+低音	Low note
+中音	Middle note
+高音	High note
+最高音	Highest note
+又唱了。每天都是这个时候。	There it goes again. Same time every day.
+船都不敢出去。	Nobody dares take a ship out.
+……它在唱歌。	…It's singing.
+那叫唱歌？	You call that singing?
+你听。到这儿，停了。	Listen. Right there. It stopped.
+每次都停在同一句。	It always stops at the same line.
+去听星台	Go to the Listening Stones
+那里的石头会应声	The stones there answer a voice
+听	Listen
+它多唱了一个音。	It sang one more note this time.
+这就是一整句了。	That's the whole line.
+照着唱回去	Sing it back
+走到亮过的石头旁，点“互动”	Walk to the stones that lit up and tap Interact
+走到亮过的石头旁，按 F	Walk to the stones that lit up and press F
+不对。再听一遍。	Not quite. Listen again.
+它……转过来了？	It… turned around?
+它游近了。它在听你唱。	It's coming closer. It's listening to you.
+（脱下了帽子）	(takes off his hat)
+歌声引来了别的东西	The song has drawn something else
+它又停在这儿了	It stopped there again
+没有了。它不会唱后面的。	That's all. It won't sing the rest.
+忘词了？	It forgot the words?
+不是忘了。	It didn't forget.
+它在等人接。	It's waiting for somebody to join in.
+替它唱完	Finish the song for it
+没有人告诉过你下一个音。你来定。	Nobody ever told you the next note. You decide.
+选哪一块都可以	Any stone is right
+最后一个音	The last note
+它跟着你，唱完了一整句	It followed you, and sang the whole line to the end
+有东西从它背上掉下来了！	Something is falling off its back!
+守住听星台	Defend the Listening Stones
+别让它们打断这首歌	Don't let them break up the song
+拽着鲸鱼的人	The One Dragging the Whale
+它唱的到底是什么？	What is it actually singing?
+（没有马上回答）	(doesn't answer right away)
+好像有一个词。	I think there's one word in it.
+“……重。”	"…Heavy."
+重？什么重？	Heavy? What's heavy?
+也可能是我听错了。	Maybe I heard it wrong.
+（把一只海螺贴在耳边，又放下来）	(holds a shell to her ear, then puts it down)
+晚安。明天我还来接这一句。	Good night. I'll come back tomorrow for that line.
+它背上，到底驮着什么？	What is it carrying on its back?
+走到亮过的石头旁，互动	Walk to the stones that lit up, interact
+……我也有一个，要护着的。我懂。	…I have one to protect too. I understand.
+（你没有唱词，只是轻轻地哼。它的呼吸，跟着你慢了下来。）	(You don't sing any words. You just hum. Its breathing slows down along with you.)
+不冰你。你看，我把手捂热了。	I won't freeze you. See? I warmed my hands.
+我等这一刻等了好久。我不是来抢它的。	I've waited so long for this. But I'm not here to take it.
+好了，好了。不疼了。我们都在。	There, there. It doesn't hurt anymore. We're all here.
+换我来守。你可以歇一歇了。	I'll keep watch now. You can rest.
+嘘——我把刀放下了。你看，两只手都是空的。	Shh. I put the blade down. Look, both hands are empty.
+你也是在等人回家吗？	Are you waiting for somebody to come home too?
+八个人，第一次站在一起	Eight of them, side by side for the first time
+人齐了。门，交给阿芯了。	That's everyone. The gate is in Wick's hands.
+总算。我的脚都站麻了。	Finally. My feet were falling asleep.
+地是烫的。可它在发抖。	The ground is hot. But it's shivering.
+它在上面。……它在哼歌？	It's up there. …Is it humming?
+不是歌。那是哄人睡觉的调子。	That's not a song. That's what you hum to put somebody to sleep.
+哄谁？	Put who to sleep?
+上去就知道了。盾在前，都跟紧。	We'll know when we get there. Shields in front. Stay close.
+天亮以前——	Before sunrise…
+……我是说，走吧。	…I mean, let's go.
+一起冲上去	Charge up together
+八个人，一条路	Eight people, one way up
+这才像话！再来！	Now we're talking! More!
+跟着拍子打！一、二、三——	Hit on the beat! One, two, three!
+守阶的吞火者	Flame-Eater on the Steps
+三座日坛，全灭了。	Three sun altars. All dark.
+要三座一起亮，才照得见它。	All three have to burn at once, or we'll never see it.
+那就得有人留下来守着。	Then somebody has to stay behind at each one.
+日坛	Sun Altar
+点亮日坛	Light the sun altars
+站在里面，别离开	Stand inside and don't leave
+谁留下来守这里？	Who stays here?
+走到那个人身边，点“互动”	Walk up to them and tap Interact
+去吧。这里过不去人。	Go. Nobody gets past me here.
+好。花不落，灯不灭。	All right. The flower won't fall, and the fire won't go out.
+嗯。这里会很凉快。	Mm. It'll be nice and cool here.
+快去快回。我唱着歌等。	Hurry back. I'll sing until you do.
+留我？……行，这儿归我了！	Me? …Fine. This spot is mine!
+我会一直摇铃。你们听得见的。	I'll keep ringing. You'll hear me.
+落火	Falling Fire
+大家都在。放手去打	Everyone is with you. Give it everything
+它肚子里，是亮的！	There's light in its belly!
+它一直背对着我们。……它在挡什么？	It keeps its back to us. …What is it hiding?
+停！都停手！	Stop! Everybody stop!
+再一下它就——	One more hit and it's…
+你们看它的爪子。	Look at its claws.
+它没有在打我们。它在护着肚子。	It isn't fighting us. It's covering its belly.
+……都把兵器放下。	…Weapons down. All of you.
+我过去。	I'll go.
+慢慢走过去	Walk up to it slowly
+什么都别按。只是走过去	Don't press anything. Just walk
+只推摇杆，不要出手	Use only the stick. Don't attack
+只用 W A S D，不要出手	Use only W A S D. Don't attack
+（它把身子蜷得更紧了）	(It curls up even tighter)
+它的戒心	Its fear
+把手放上去	Put your hand on it
+（它慢慢地，松开了爪子）	(Slowly, it opens its claws)
+天亮了	Morning
+……哇。	…Wow.
+爹，你有白头发了。	Dad, you have gray hair.
+天太黑，你才没看见。	It was too dark for you to notice.
+它没有吃掉清晨。它把清晨藏在肚子里，藏了这么多天。	It didn't eat the morning. It has been hiding it in its belly all this time.
+为了不让谁拿走？	So that who couldn't take it?
+……藏……好了……	…hid… it… well…
+他……还会来……	He… will come back…
+拿它……换一个……昨天……	to trade it… for one… yesterday…
+谁会来？	Who will come?
+（它已经睡着了）	(It has already fallen asleep)
+天亮了，我得射一箭。每天早上都这样。	It's morning, so I owe it an arrow. I shoot one every day.
+我帮你数。	I'll count for you.
+……六。	…Six.
+以前是几？	What was it before?
+三。	Three.
+天亮了，它应该快起来才对。	It's light again. It should be faster now, not slower.
+清晨回来了。它到底，在躲谁？	The morning is back. Who was it hiding from?
+冲撞	Charge
+重踏	Heavy Stomp
+回环	Ring of Force
+坠落	Falling Strikes
+裂光	Splitting Light
+吐息	Breath
+三个人，都在流血。我一次只能救一个。	Three people, all bleeding. I can only save one at a time.
+我来。	Let me.
+你会治伤？	You know how to heal?
+不会。	No.
+我会让它停下来。	I can make it stop.
+伤员 {}	Wounded {}
+冻住三个人的伤口	Freeze the wounds of all three
+谁流得快，先去谁那里	Go first to whoever bleeds fastest
+走到伤员身边，点“互动”	Walk up to the wounded and tap Interact
+走到伤员身边，按 F	Walk up to the wounded and press F
+冻住伤口	Freeze the wound
+别动。冻住就不疼了。	Hold still. Frozen things don't hurt.
+睡一会儿。我数着。	Sleep a little. I'll count.
+好了。都停下来了。	There. All of it stopped.
+挡开它们	Keep them away
+血的味道会引来狼	The smell of blood draws wolves
+真的不流了……	It really stopped bleeding…
+好。现在，化开第一个。	Good. Now thaw the first one.
+化开？	Thaw it?
+不化开，我怎么缝？	How am I supposed to stitch it frozen?
+化开会疼。	It'll hurt when it thaws.
+会疼，才知道人还在。	If it hurts, they're still with us.
+家里窗台上有只雀，断了翅膀。小时候我把它冻住了。	There's a sparrow on my windowsill at home. It broke its wing when I was little, so I froze it.
+九年了。它再也没有疼过。	Nine years now. It never hurt again.
+……也没有再飞过。	…And it never flew again.
+（把手放在她手上）从这一个开始。	(puts a hand on hers) Start with this one.
+化开冰，让苏音来治	Thaw the ice so Melody can heal
+化开	Thaw
+疼……疼死我了！	It hurts… ow, ow, it HURTS!
+嘶……谁，谁在唱歌？	Ngh… who… who's singing?
+……我还以为，已经睡过去了。	…I thought I was already gone.
+护住苏音	Protect Melody
+她在缝伤口	She is stitching the wound
+我的手不能抖！	My hands can't shake now!
+缝合	Stitching
+再睡一会儿。	Sleep a little longer.
+好了，下一个。	There. Next one.
+这个命硬。	This one's tough.
+三个。一个都没少。	Three. We didn't lose a single one.
+追着血味来的狼王	Wolf King on the Blood Trail
+最后一只	The last one
+它追了他们一路	It followed them the whole way
+姑娘，刚才冻着的时候，我一点都不疼。	Miss, while I was frozen it didn't hurt at all.
+可也听不见有人喊我。	But I couldn't hear anyone calling me, either.
+喊了吗？	Did somebody call?
+喊了。她一直在喊。	Somebody did. She never stopped.
+你怎么了？	What's wrong?
+没什么。	Nothing.
+手有点凉。	My hands are a bit cold.
+那只雀，还在窗台上。	The sparrow is still on the windowsill.
+走到伤员身边，互动	Walk up to the wounded, interact
+故事	Stories
+回到冒险	Back to the adventure
+跳过不会得到奖励和信物。以后随时可以从“故事”里重看。	If you skip, you get no reward and no keepsake. You can replay it from Stories at any time.
+带着进副本：每一局可以多换一次牌	Carry it into a dungeon: one extra redraw of the cards every run
+带着进副本：第一次选钟印，必有一张{}的牌	Carry it into a dungeon: your first mark always offers a card of the {}
+这一章，你就是{}。	In this chapter, you are {}.
+已经看过，可以重看。	You've seen this one. You can replay it.
+大约 5 分钟。第一次看完有奖励。	About 5 minutes. The first time through earns a reward.
+重看	Replay
+已看过	Seen
+可以看了	Ready to play
+信物	Keepsakes
+完成对应的故事后得到	You get it by finishing its story
+每看完一章人物章，会留下一件信物。带着它进副本，会先敲响那个人的钟。	Every hero's chapter leaves a keepsake. Carry it into a dungeon, and that hero's bell rings first.

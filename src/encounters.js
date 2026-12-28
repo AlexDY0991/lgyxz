@@ -55,10 +55,10 @@ export const beasts={
 }
 const auras=['#ffc37f','#9be0ff','#cb9dff','#f4785d']
 const red='#f26041',blue='#78d4fa',green='#80ebbb',amber='#ffb166'
-const disk=(o,r,extra={})=>({shape:'circle',...at(o),r,...extra})
-const bar=(o,to,r,extra={})=>({shape:'line',...at(o),to:at(to),r,...extra})
-const fan=(o,to,r,angle,extra={})=>({shape:'cone',...at(o),a:dir(o,to),r,angle,...extra})
-const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
+export const disk=(o,r,extra={})=>({shape:'circle',...at(o),r,...extra})
+export const bar=(o,to,r,extra={})=>({shape:'line',...at(o),to:at(to),r,...extra})
+export const fan=(o,to,r,angle,extra={})=>({shape:'cone',...at(o),a:dir(o,to),r,angle,...extra})
+export const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra})
 const act=(m,sec)=>m.attackAt=sec
 const traits=['rage','ward','split','swift','burst','leech']
 const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper',51:'judge',56:'host',60:'mute',63:'peddler',67:'sandman'}

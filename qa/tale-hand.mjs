@@ -8,6 +8,9 @@ export function hand(e,n){
  if(p.dealt){if(n%20===0)e.send(p,{op:'mark',i:1});return}
  if(e.quiet||n%4)return
  if(e.hold){const w=e.goalNow;if(w&&!e.near(392,436,20)&&!p.route?.length)e.send(p,{op:'go',x:392,y:436});return}
+ // A chapter with its own rules tells what a player would have understood.
+ const tip=e.tip?.()
+ if(tip&&!(e.danger()&&n%8===0)){if(tip.use){e.send(p,{op:'use',id:tip.use});return}if(!e.near(...tip.go,10)){if(!p.route?.length||n%16===0)e.send(p,{op:'go',x:tip.go[0],y:tip.go[1]});return}if(tip.stay)return}
  const v=closest(g.mobs,p,190,v=>live(v)&&!v.dummy),ask=e.hintNow?.at,go=(x,y)=>{if(!p.route?.length||n%32===0)e.send(p,{op:'go',x,y})}
  if(ask>=0&&ask<4&&!(p.cool[p.book[ask]]>g.t)&&n%12===0&&(!e.way||ask===1||e.near(e.way.x,e.way.y,44)))e.send(p,{op:'cast',i:ask,x:(v||p).x+20,y:(v||p).y})
  if(e.danger()&&n%8===0)return e.send(p,{op:'roll',...step(p,dir(v||p,p)+1.4,50)})

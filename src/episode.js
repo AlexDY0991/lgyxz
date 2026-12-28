@@ -9,7 +9,7 @@ import {Game} from './game.js'
 import {Journey} from './journey.js'
 import {zones} from './world.js'
 import {heroes,seedRng,dst,dir,clamp,lerp,frameDt,S} from './core.js'
-import {createProfile} from './loot.js'
+import {createProfile,required} from './loot.js'
 import {player,live,closest,expose} from './combat.js'
 import {unpackLivery} from './livery.js'
 import {blankMarks,dealMarks} from './marks.js'
@@ -26,7 +26,7 @@ const FACE={
  banker:{name:'钱掌柜',figure:'npc4',c:'#d9c39a'},reader:{name:'书蕴',figure:'npc5',c:'#b9a2ff'},captain:{name:'云帆船长',figure:'npc6',c:'#ff9b7a'},
  spark:{name:'小焰',figure:'npc7',c:'#ffc46b'},watch:{name:'钟楼巡守',figure:'npc8',c:'#a9c99a'},granny:{name:'潮生婆婆',figure:'npc9',c:'#9fc3cf'},
  // Nobody anyone has met.
- none:{name:'？？？',c:'#9fb4ff'},whale:{name:'鲸',c:'#8fd8e8'},wounded:{name:'受伤的守夜人',figure:'npc8',c:'#a9c99a'},child:{name:'小孩',c:'#ffcf9a'}
+ none:{name:'？？？',c:'#9fb4ff'},curator:{name:'无面馆长',c:'#c0b4ff'},dragon:{name:'古龙',c:'#ffb070'},whale:{name:'鲸',c:'#8fd8e8'},wounded:{name:'受伤的守夜人',figure:'npc8',c:'#a9c99a'},child:{name:'小孩',c:'#ffcf9a'}
 }
 /** Everybody who can speak: a hero by number, somebody by name. */
 export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:[2,3,4,5,6].includes(who)?null:'bust'+who,face:'face'+who,c:heroes[who-1].color,hero:who}
@@ -66,6 +66,12 @@ class Stage extends Journey{
   * stands in its way or strikes it. */
  tickMob(e,dt){
   const w=this.world,t=e.prey
+  if(e.moves&&!(e.stagger>this.t||e.stun>this.t||e.cast||e.dash)){
+   if(w.lines||w.quiet||!live(e)){e.speed=0;return}
+   if(e.stagger){e.stagger=0;e.tough=e.mtough;e.attackAt=this.t+.7}
+   if(e.burn){burnTick(this,e);if(!live(e))return}
+   return this.turnOf(e,dt)
+  }
   if(!t||e.stagger>this.t||e.stun>this.t||e.cast||e.dash)return super.tickMob(e,dt)
   if(w.lines||w.quiet){e.speed=0;return}
   const p=w.actor,met=!p.dead&&dst(p,e)<(e.stubborn?0:26)
@@ -78,8 +84,22 @@ class Stage extends Journey{
   this.grid.move(e,Math.sin(a)*step,Math.cos(a)*step*S)
   if(dst(e,t)<20){e.prey=null;e.reached?.(e)}
  }
+ /** One with moves of its own (tales/moves.js): they come in order, and in
+  * between it walks after whoever it is angry with. */
+ turnOf(e,dt){
+  const p=closest(this.players,e,Infinity,q=>live(q)&&!q.bot)||closest(this.players,e,Infinity,live)
+  if(!p){e.speed=0;return}
+  if(this.t>=e.attackAt&&e.moves.length){
+   e.a=dir(e,p);e.attackAt=this.t+2
+   e.moves[e.step++%e.moves.length](this,e,p);return
+  }
+  if(dst(e,p)>e.reach)this.chase(e,p,e.pace,dt,e.reach-4)
+  else{e.speed=0;e.a=dir(e,p)}
+ }
  kill(e,by){
   if(e.dead)return
+  // Some of them only stop, and the story goes on from there.
+  if(e.mercy){e.hp=1;e.spent=true;return}
   this.cancel(e);e.dead=true;e.hp=0;e.deadAt=this.t;e.speed=0
   if(by){const a=dir(by,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(by?.player?{source:by.id,a:dir(by,e)}:{}),big:!!e.elite,c:e.elite?'#99e6ff':'#c68050',r:e.elite?46:25})
@@ -125,17 +145,21 @@ export class Episode extends Game{
   if(old){old.leave(p);this.scenes.delete(old)}
   this.flares=[];this.meters.clear()
   for(const q of this.crew)this.people.delete(q.id)
-  this.crew=[];this.extras=[];this.lamps=[];this.pilot=null;this.cam=null;this.goalNow=null;this.each=null;this.way=null
+  this.crew=[];this.extras=[];this.lamps=[];this.pilot=null;this.cam=null;this.goalNow=null;this.each=null;this.way=null;this.tip=null
   this.scenes.add(g);g.enter(p,at);if(at.a!==undefined)p.a=at.a
   p.lastHit=-45;return g
  }
  /** A companion. act: 'follow' fights along, 'hold' keeps a post, else stands. */
  join(profile,name){return profile?.hero?super.join(profile,name):null}
  friend(hero,at,act='',more={}){
-  const q=player(this.alloc(),createProfile(hero,false,heroes[hero-1].name),true)
+  const kit=createProfile(hero,false,heroes[hero-1].name);kit.xp=required(this.lv)
+  const q=player(this.alloc(),kit,true)
   this.people.set(q.id,q);this.g.enter(q,at);q.a=at.a??dir(q,this.actor)
   Object.assign(q,{act,post:{x:q.x,y:q.y},face:q.a},more);this.crew.push(q);return q
  }
+ /** Somebody of the crew is no longer there, or is there again. */
+ away(q){this.g.leave(q);this.people.delete(q.id);q.gone=true}
+ back(q,at){this.people.set(q.id,q);q.gone=false;this.g.enter(q,at);q.hp=q.mhp}
  who(hero){return hero===this.hero?this.actor:this.crew.find(q=>q.hero===hero)}
  /** A painted passer-by. They walk with `go`. */
  extra(art,at,more={}){
@@ -167,13 +191,18 @@ export class Episode extends Game{
  runner(kind,x,y,to,{pace=46,reached,met,stubborn=false,...more}={}){
   const e=this.foe(kind,x,y,more);Object.assign(e,{prey:to,pace,reached,met,stubborn,aggro:0});return e
  }
+ /** The one at the end of a story: its own moves, its name at the top. */
+ boss(kind,x,y,{moves,reach=30,pace=34,tough=130,mercy=false,...more}){
+  const e=this.foe(kind,x,y,{hits:36,...more})
+  Object.assign(e,{boss:true,elite:true,moves,reach,pace,mercy,mtough:tough,tough,step:0,attackAt:this.g.t+1.6});return e
+ }
  /** Something that only stands there and can be looked at (or hit, in vain). */
  still(kind,x,y,more={}){
   const e=this.foe(kind,x,y,{smoke:false,...more});Object.assign(e,{dummy:true,aggro:0,attackAt:Infinity,name:more.name||''});return e
  }
  /** A place to press. Resolves once the hero has used it. */
- press(at,name,{hint=true,...more}={}){
-  const id='use'+this.alloc();this.g.points.push({id,kind:'mechanism',lit:true,marked:true,touch:true,name,...at,...more});this.touched=null
+ press(at,name,{hint=true,as='use',...more}={}){
+  const id=as+this.alloc();this.g.points.push({id,kind:'mechanism',lit:true,marked:true,touch:true,name,...at,...more});this.touched=null
   if(hint)this.hint('use','走进光圈，点“互动”','走进光圈，按 F')
   return ()=>{
    if(this.touched!==id)return false
@@ -189,8 +218,9 @@ export class Episode extends Game{
    this.g.points=this.g.points.filter(b=>!ids.includes(b.id));this.touched=null;this.picked=i;return true
   }
  }
- /** Light that fades again. */
- flare(x,y,sec=6,r=44,k=.7,c=this.tint){const q={x,y,r,k,c,from:this.time,until:this.time+sec};this.flares.push(q);return q}
+ /** Light that fades again, or goes on until its own `until` is moved.
+  * look: 1 a mote in the air, 0 light on the ground only, 2 a pool with an edge. */
+ flare(x,y,sec=6,r=44,k=.7,c=this.tint,look=1){const q={x,y,r,k,c,look,from:this.time,until:this.time+sec};this.flares.push(q);return q}
  /** The colour of this story's own light, as red, green, blue. */
  tint=undefined
  /** A small bar at the top: how warm, how long, how much. No value removes it. */
@@ -269,7 +299,7 @@ export class Episode extends Game{
   if(this.actor.scene!==g)return
   for(let i=0;i<4;i++)if(p.cool[p.book[i]]>g.t)this.used[i]=true
   if(p.hold)this.used.hold=true
-  for(const q of [p,...this.crew])if(!q.dead&&q.hp<q.mhp*(q.bot?.6:.18))q.hp=q.mhp*(q.bot?.6:.18)
+  for(const q of [p,...this.crew])if(!q.gone&&!q.dead&&q.hp<q.mhp*(q.bot?.6:.18))q.hp=q.mhp*(q.bot?.6:.18)
   // While somebody speaks nobody strikes.
   if(this.lines)for(const v of g.mobs)v.attackAt=Math.max(v.attackAt,g.t+.9)
   for(const b of this.extras||[]){
@@ -313,10 +343,11 @@ export class Episode extends Game{
  snapshot(p,data){
   const f=super.snapshot(p,data),s=this.g.star
   f.locked=false;f.clear=false;f.party=null;f.peers=f.peers.filter(q=>q.id===p.id||q.same)
+  const chief=this.g.mobs.find(v=>v.boss&&live(v)&&v.moves);if(chief)f.boss=chief.id
   f.tone=this.toneNow||this.toneTo;f.tale=true;f.hush=this.talking||this.quiet
   f.lights=this.lamps.filter(b=>b.lit).map(b=>[b.x,b.y-4,30,.62])
   this.flares=this.flares.filter(q=>q.until>this.time)
-  for(const q of this.flares)f.lights.unshift([q.x,q.y,q.r,q.k*clamp((q.until-this.time)*1.2,0,1)*clamp((this.time-q.from)*4,0,1),q.c])
+  for(const q of this.flares)f.lights.unshift([q.x,q.y,q.r,q.k*clamp((q.until-this.time)*1.2,0,1)*clamp((this.time-q.from)*4,0,1),q.c,q.look])
   if(s)f.lights.unshift([s.x,s.y,26,.7])
   return f
  }

@@ -84,4 +84,4 @@ function* road(e){
  e.fade(.72,2.4);yield 1.4
  yield e.end('照常射箭','箭落得越来越慢。她没有告诉别人。')
 }
-export const dawn={*play(e){yield* wall(e);yield* road(e)}}
+export const dawn={art:['npc8','npc9','bustwick'],*play(e){yield* wall(e);yield* road(e)}}

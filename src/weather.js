@@ -829,9 +829,10 @@ export class Details {
    kept.push(q);return true
   }
   // Loose lights of a story: a mote in the air over the ground they colour.
-  for(const [x,y,r,k,c] of f.tale&&f.lights||[])if(c){
+  for(const [x,y,r,k,c,look] of f.tale&&f.lights||[])if(c&&look){
+   if(look===2){const [u,v]=this.screen({x,y}),[w]=this.screen({x:x+r*.74,y});g.save();g.translate(u,v);g.scale(1,S);arc(g,w-u,'rgba(205,216,255,'+.34*k+')',2.2);g.restore();continue}
    const [u,v]=this.screen({x,y},16+3*sin(t*2.4+x)),q='#'+c.map(n=>Math.min(255,Math.round(110+145*n)).toString(16).padStart(2,'0')).join('')
-   g.save();g.globalCompositeOperation='lighter';glowAt(g,q,u,v,13*s,k*.8);dot(g,u,v,2.1*s,q);g.restore()
+   g.save();g.globalCompositeOperation='lighter';glowAt(g,q,u,v,12*s,k*.6);dot(g,u,v,1.3*s,q);g.restore()
   }
   for(const b of f.points||[]){
    if(b.kind==='extra'){

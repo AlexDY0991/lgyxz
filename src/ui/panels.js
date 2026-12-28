@@ -12,7 +12,7 @@ import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
-import {trialPanel,beyondOn} from './nightdoor.js'
+import {taleDoor,trialPanel,beyondOn} from './nightdoor.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -512,10 +512,11 @@ export class Panels extends RankBoard(Sheets) {
  }
  arena(){arenaDoor(this)}
  questPanel(){questPage(this)}
+ tales(){taleDoor(this)}
  camp(){
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
-  const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((9+(net?2:0)+(night?1:0))/2)-4)*61
+  const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((10+(net?2:0)+(night?1:0))/2)-4)*61
   const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626+extra)
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
@@ -527,7 +528,7 @@ export class Panels extends RankBoard(Sheets) {
   const entries=[
    ['unpause','继续旅程',()=>this.close()],['switch','返回角色选择',()=>this.app.toRoster()],
    ['map','前往别处',()=>this.open('map')],['group',net?'队伍与副本':'副本',()=>this.open('party')],
-   ['help','旅人手册',()=>this.open('codex')],['pref','游戏设置',()=>this.open('settings')],
+   ['tale','故事',()=>this.open('tales')],['help','旅人手册',()=>this.open('codex')],['pref','游戏设置',()=>this.open('settings')],
    ['rift','时间裂隙',()=>this.open('rift')],
    ...night?[['night','守夜战与回响之塔',()=>this.open('night')]]:[],
    ['export',net?'保管登录密钥':'导出本地存档',()=>net?this.app.accountKey():this.app.exportSave()],

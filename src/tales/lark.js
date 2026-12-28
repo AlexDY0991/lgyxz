@@ -4,7 +4,7 @@ import {LARK} from './kit.js'
 import {clamp} from '../core.js'
 const verse=['第一位，敲给出海的船。','第二位，敲给晚归的伞。','第三位，敲醒一炉火。','第四位，敲落一山雪。','第五位，敲给沙里的井。','第六位，敲给睡着的人听。','第七位，把话说了一半。']
 
-export const lark={*play(e){
+export const lark={art:['npc5'],*play(e){
  e.tint=[.55,.62,1];const g=e.stage(22,{x:430,y:470,a:3.1});e.tone(.44,.5,.74,true)
  e.extra('npc5',{x:404,y:446,name:'书蕴',c:'#b9a2ff'})
  for(const [x,y] of [[260,240],[430,170],[600,250],[330,400],[560,420]])e.flare(x,y,9999,40,.5)

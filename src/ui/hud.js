@@ -1,6 +1,6 @@
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './quests.js'
-import {trialPanel,trialBar,feudPill} from './nightdoor.js'
+import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
 import {markBar} from './markdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
@@ -335,7 +335,7 @@ export class HUD extends Atlas {
    return
   }
   if(f.trial?.over)return trialBar(this,f)
-  this.compass(f);this.bar(f,p);if(!this.app.episode)this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20)
+  this.compass(f);this.bar(f,p);if(!this.app.episode)this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20);talePill(this,f,this.W/2,waits(f)?62:20)
   const w=this.W,h=this.H,g=this.g
   if(f.locked){
    this.rect(0,0,w,h,'#13090844')

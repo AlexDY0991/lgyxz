@@ -2,6 +2,7 @@
  * and when a scene deals. A hero without marks costs nothing here. */
 import {U,dst,dir,step} from './core.js'
 import {live,setHero} from './combat.js'
+import {KEEPS,keepOf} from './tales/list.js'
 import {MARK_MAX,BELLS,DUOS,readMark,blankMarks,pealOf,dealMarks,plainMark,takeMark} from './marks.js'
 /** Seconds to choose: alone the fight stands still for it, in a party not. */
 const ALONE=60,TOGETHER=25
@@ -215,12 +216,14 @@ export function arriveMarks(g,p){
  if(lends(g.z)&&g.run){
   if(p.marksRun===g.run.id)return
   dropMarks(p);p.marksRun=g.run.id;p.marks=blankMarks()
+  // 阿芯的打火石: one more look at the cards.
+  if(keepOf(p.data)==='flint')p.marks.again++
   if(g.z.index===0)p.owed=1
  }else if(g.z.dungeon||g.z.id===8||!(p.marksUntil>g.world.time))dropMarks(p)
 }
 /** One card more for everybody still in the run. */
 export function oweMarks(g,why=''){
- for(const p of people(g))if(p.marks&&p.marksRun===g.run?.id&&!p.disconnected){p.owed=(p.owed||0)+1;if(why)g.note(p,why,'bell','learn')}
+ for(const p of people(g))if(p.marks&&p.marksRun===g.run?.id&&!p.disconnected){p.owed=(p.owed||0)+1;if(why)g.note(p,why,'bell5','learn')}
 }
 /** A champion of the open field leaves a mark that fades again. */
 export function huntMark(g,p){
@@ -239,7 +242,7 @@ const calm=(g,p)=>!p.dead&&!p.dash&&!p.hold&&!p.state.charge&&!g.bossActive&&!g.
 export function tickMarks(g){
  const now=g.world.time
  for(const p of people(g)){
-  if(p.marksUntil&&!g.z.dungeon&&p.marksUntil<=now){if(p.marks?.n)g.note(p,'野外的钟印散去了','bell');dropMarks(p);continue}
+  if(p.marksUntil&&!g.z.dungeon&&p.marksUntil<=now){if(p.marks?.n)g.note(p,'野外的钟印散去了','bell5');dropMarks(p);continue}
   if(p.dealt){
    if(p.dealtUntil<=now)settleMark(g,p,plainMark(p.dealt,p.marks))
    continue
@@ -249,7 +252,7 @@ export function tickMarks(g){
  }
 }
 function deal(g,p){
- p.dealt=dealMarks(p.marks,g.rng,g.z.dungeon?g.z.index:0)
+ p.dealt=dealMarks(p.marks,g.rng,g.z.dungeon?g.z.index:0,g.run?KEEPS[keepOf(p.data)]?.bell:'')
  p.dealtUntil=g.world.time+(people(g).length===1&&g.run?ALONE:TOGETHER)
  p.input={...p.input,mx:0,my:0,attack:false}
 }
@@ -270,7 +273,7 @@ function settleMark(g,p,i){
  if(g.run)g.run.taken=(g.run.taken||0)+1
  g.fx('rise',p,{who:p.id,r:30,c:m.c,flash:.35});g.fx('nova',p,{c:m.c,r:54,flash:.2,source:p.id})
  const bell=pealOf(p.marks)
- if(bell&&bell!==before)g.note(p,'满钟 · '+BELLS[bell].name+'每隔一会儿会自己敲响','bell','learn')
+ if(bell&&bell!==before)g.note(p,'满钟 · '+BELLS[bell].name+'每隔一会儿会自己敲响',BELLS[bell].icon,'learn')
 }
 /** Every mark taken makes the floors still to come a little tougher. */
 export const markBurden=run=>run?.taken?1+.04*run.taken/Math.max(1,run.size||1):1

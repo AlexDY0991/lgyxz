@@ -101,4 +101,4 @@ function* home(e){
  e.look(420,470,1,3);e.fade(.72,2.6);yield 1.6
  yield e.end('月蛾认得路','下次迷路，就听这个。')
 }
-export const luna={*play(e){yield* out(e);yield* home(e)}}
+export const luna={art:['bustwick','bust1'],*play(e){yield* out(e);yield* home(e)}}

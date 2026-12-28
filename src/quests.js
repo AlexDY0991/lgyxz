@@ -134,6 +134,8 @@ const board=[
 /** Only what the open levels can reach; the rest waits with its map. */
 export const bounties=board.filter(b=>b.lv<=LEVEL_CAP)
 export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,dust:3,stone:2,...b.goal.k==='boss'?{forge:1}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
+/** What a finished story pays, once: the main chapters like a big bounty. */
+export const talePay=t=>({xp:Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,dust:t.part?4:3,stone:t.part?3:2,...t.part>1?{rank:3}:{}})
 /** The first bounty not finished, whatever level it asks for. */
 export const bountyOf=p=>bounties.find(b=>!p.tasks.includes(b.id))||null
 export const bountyOpen=p=>{const b=bountyOf(p);return b&&level(p)>=b.lv&&!guideStep(p)?b:null}

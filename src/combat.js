@@ -1213,7 +1213,7 @@ export class Combat {
   p.shoot(k,dir(p,v||aim||front))
  }
  pet(p,family,position){
-  const companion=family!=='double',q={id:this.id(),pet:true,family,owner:p,model:companion?family:p.model,name:family==='moon'?'月蝶':companion?'影狼':'替身',
+  const companion=family!=='double',q={id:this.id(),pet:true,family,owner:p,model:companion?family:p.model,name:family==='moon'?'月蛾':companion?'影狼':'替身',
    a:p.a,scale:companion?.94:.96,speed:0,radius:7,hp:companion?p.mhp*.39:99999,attackAt:this.t,scene:this,...this.grid.nearest(position.x,position.y)}
   q.mhp=q.hp;this.pets.push(q)
   return q

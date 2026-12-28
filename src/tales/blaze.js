@@ -34,7 +34,7 @@ function* slag(e){
    if(i)for(const s of [-1,1])e.foe('hound',(b.x+FORGE.x)/2+s*30,(b.y+FORGE.y)/2,{hits:2.2})
    yield ()=>{
     const k=1-(e.time-from)/LIFE;e.meter('火种',k,'#ff9a4a')
-    if(e.time-last>.12){last=e.time;e.flare(e.actor.x,e.actor.y-4,.5,26+26*k,.5+.4*k)}
+    if(e.time-last>.12){last=e.time;e.flare(e.actor.x,e.actor.y-4,.5,26+26*k,.5+.4*k,e.tint,0)}
     ok=e.near(FORGE.x,FORGE.y,42);return ok||k<=0
    }
    e.meter('火种');e.hint()
@@ -75,4 +75,4 @@ function* strike(e,g){
  e.fade(.72,2);yield 1.2
  yield e.end('没人认识的铺子','去年打的刀，他带了一辈子。')
 }
-export const blaze={*play(e){yield* shop(e);yield* slag(e)}}
+export const blaze={art:['npc1'],*play(e){yield* shop(e);yield* slag(e)}}

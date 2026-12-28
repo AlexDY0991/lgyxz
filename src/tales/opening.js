@@ -214,6 +214,6 @@ function* home(e){
  yield e.end('第一章 · 多出来的一下','云里是谁，回了那一下？')
 }
 export const opening={
- name:'第一章 · 多出来的一下',zones:[8,1],
+ name:'第一章 · 多出来的一下',art:['omen','bustwick','bust1','bust9','bust13','bust11'],
  *play(e){yield* gate(e);yield* road(e);yield* chapel(e);yield* home(e)}
 }
