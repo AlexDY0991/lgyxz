@@ -50,6 +50,15 @@ try{
    if(!old&&mobile&&id!=='hud'){assert(state.edge>=inset-.6,device+id+JSON.stringify(state));assert(!state.font.startsWith('600 '))}
   }
   await shot('hud')
+  await page.evaluate(()=>{const u=qaGame.ui;u.open('party');u.partyAt='M1'})
+  await panel('party');await shot('raid')
+  if(!old||mobile){
+   await area('moreLoot')
+   await page.waitForFunction(()=>qaGame.ui.moreLoot)
+   await shot('drops')
+   await area('dunDrops')
+   await page.waitForFunction(()=>!qaGame.ui.moreLoot)
+  }
   for(const id of ['bag','skills','victory']){
    await page.evaluate(({id,rel})=>{
     const a=qaGame,u=a.ui

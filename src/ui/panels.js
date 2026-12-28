@@ -16,7 +16,8 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
-import {dropInfo,armorOf,armored,itemTier,kindOf} from '../gear.js'
+import {dropInfo,lootCard} from './dungeon-loot.js'
+import {armorOf,armored,itemTier,kindOf} from '../gear.js'
 import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,gearIcon,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
@@ -145,9 +146,9 @@ export class Panels extends RankBoard(Sheets) {
    this.heading(r.boss,cx,y+331,248,p.wins[index]+' 胜')
    this.text('尾王战利品',cx,y+381,17.6,ivory,'left',serif,600,.75)
    this.text('装备和材料落地 · 组队紫橙装掷骰',cx,y+406,13.85,jade)
-   const info=dropInfo(index,n.party)
-   this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
-   this.text(info[0],cx,y+449,13.4,antique,'left',ui,400,0,248)
+   const info=dropInfo(this,index)
+   this.action('drops',r.name,cx,y+433,248,58,null,{title:r.name+' · 掉落',detail:info.rows.map(r=>r[0]).join('\n'),note:r.gold+' 金 · '+r.dust+' 星尘'},false)
+   this.text(info.set,cx,y+449,13.4,antique,'left',ui,400,0,248)
    this.text(pityText(p,index)+'   ·   掉落详情',cx,y+479,13.4,pale,'left',ui,400,0,248)
    if(n.party)this.text(soloRaid(n.region)?'正式挑战正常掉落，演练无奖励':this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
@@ -247,13 +248,16 @@ export class Panels extends RankBoard(Sheets) {
   this.text(d.boss,b+19,y+268,22,ivory,'left',serif,600,2)
   this.text(need+' 级    /    '+crewText(region),b+l-19,y+270,14,antique,'right')
   const echo=echoOf(this,p,idx,group),hard=echoLines(echo)
-  echoPick(this,p,idx,group,b+l-182,y+158,172,38,16,echo?gold:ivory)
+  if(!this.moreLoot||this.aiPick)echoPick(this,p,idx,group,b+l-182,y+158,172,38,16,echo?gold:ivory)
   if(aiChoices(this,region,zid,echo,b,y+597,l,47))return
-  this.para(hard?hard[0]:captions[idx+1],b,y+330,l,15.5,hard?danger:ivory,24,ui,2)
-  const info=dropInfo(idx,raid)
-  this.action('dunDrops','掉落',b,y+372,l,50,null,{title:d.name+' · 掉落与几率',detail:info.join('\n'),note:'所有怪都可能掉任何品质，只是概率低'},false)
-  this.text(hard?hard[1]:info[0],b,y+386,13.6,gold,'left',ui,500,0,l)
-  this.text(info[1].split('，')[0]+'   ·   '+pityText(p,idx)+'   ·   掉落详情',b,y+410,13.2,antique,'left',ui,400,0,l)
+  if(this.moreLoot)lootCard(this,idx,echo,b,y+150,l,278)
+  else{
+   const info=dropInfo(this,idx,echo)
+   this.para(hard?hard[0]:captions[idx+1],b,y+330,l,15.5,hard?danger:ivory,24,ui,2)
+   this.text(hard?hard[1]:info.main,b,y+386,13.6,gold,'left',ui,500,0,l-114)
+   this.text(info.set+'   ·   '+pityText(p,idx),b,y+410,13.2,antique,'left',ui,400,0,l-114)
+   this.button('moreLoot','掉落详情',b+l-108,y+372,108,48,()=>this.moreLoot=true)
+  }
   const ok=level(p)>=need,mine=group?.ready.includes(f.id)
   if(!net){
    if(raid){

@@ -425,20 +425,6 @@ export function rollRank(table,rng=Math.random){
  for(const [i,w] of table.ranks.entries()){if(r<w)return i;r-=w}
  return 0
 }
-const pct=n=>(Math.round(n*1000)/10)+'%'
-/** Plain-language loot list for a dungeon, shown on the dungeon panel. */
-export function dropInfo(i,party){
- const t=party?DROPS.raid:DROPS.solo,s=SET_SLOT[i]
- return [
-  '尾王主掉落：史诗 '+pct(t.ranks[3])+' · 传说 '+pct(t.ranks[4])+'（必带特效）',
-  '套装'+s.map(k=>SLOTS[k]).join('、')+'：'+pct(SET_CHANCE[i])+'，适合本职业的更常见。连续 '+PITY+' 次没出，下次必出',
-  '两位小首领各必掉 1 件：优秀 20% · 精良 50% · 史诗 25% · 传说 5%',
-  '洗炼石：小首领 1 颗，尾王 '+t.stone+' 颗；小怪 4%、精英 25%',
-  '强化石：精英 '+pct(DROPS.elite.forge)+'，小首领 '+pct(DROPS.chief.forge)+'，尾王 '+pct(t.forge)+' 掉 '+t.amount+' 颗',
-  '小怪 '+pct(DROPS.mob.chance)+' 掉装备，精英 35%。尾王另掉优秀、精良各 1 件。'
- ]
-}
-
 /** Old six-slot gear (护符 胸甲 护腕 靴子 戒指 徽章 + 圣物) becomes new gear
  * of a matching quality; relics turn into stardust. */
 const OLD_SLOT=[5,2,3,4,6,1],OLD_RANK=[0,2,3,4]

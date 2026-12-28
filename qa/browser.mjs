@@ -38,6 +38,12 @@ export const execGame=async(browser,url,W=1420,H=820,init=null)=>{
  page.on('pageerror',e=>{errors.push(e.stack);console.error(e.stack)})
  page.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url())})
  page.on('requestfailed',r=>{console.error('Request failure',r.url().slice(0,150))})
+ // Managed browsers may only open the single-file build via loopback HTTP.
+ if(process.env.QA_BUILD_PORT&&url.startsWith('file:')){
+  const file=new URL(url)
+  await page.addInitScript(()=>{window.LONGGE_OFFLINE=true})
+  url='http://127.0.0.1:'+Number(process.env.QA_BUILD_PORT)+'/'+file.pathname.split('/').pop()+file.search+file.hash
+ }
  await page.goto(url)
  await page.locator('#loading').waitFor({state:'hidden',timeout:12000})
  const scale=Math.min(W/1336,H/790,1.6),w=W/scale,h=H/scale

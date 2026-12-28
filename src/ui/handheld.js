@@ -2,7 +2,7 @@ import {english,own,either} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
-import {dropInfo} from '../gear.js'
+import {dropInfo,lootCard} from './dungeon-loot.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
@@ -222,15 +222,15 @@ export function partyPage(v,captions){
  v.text(need+' 级 · '+crewText(reg),r+21,y+383,22,ok?gold:danger)
  v.text(soloRaid(reg)?'三人难度起':raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
  const echo=echoOf(v,p,i,group),hard=echoLines(echo)
- echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
+ if(!v.moreLoot||v.aiPick)echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
  if(aiChoices(v,reg,zone,echo,r,y+641,w,73))return
- v.action('dunDrops','掉落详情',r,y+410,w,210,()=>v.moreLoot=!v.moreLoot)
- if(v.moreLoot)dropInfo(i,raid).forEach((line,j)=>v.text(line,r,y+432+j*29,20,pale,'left',ui,500,0,w))
+ if(v.moreLoot)lootCard(v,i,echo,r,y+184,w,380)
  else{
+  const info=dropInfo(v,i,echo)
   v.para(hard?hard[0]:captions[i+1],r,y+440,w,23,hard?danger:pale,32,ui,2)
-  v.text(hard?hard[1]:dropInfo(i,raid)[0],r,y+519,22,gold,'left',ui,500,0,hard?430:410)
+  v.text(hard?hard[1]:info.set,r,y+519,22,gold,'left',ui,500,0,hard?430:410)
   if(net||!required)v.text(pityText(p,i),r,y+554,22,jade,'left',ui,500,0,410)
-  v.button('moreLoot','掉落详情',r+438,y+499,170,62,()=>v.moreLoot=true)
+  v.button('moreLoot','掉落详情',r+422,y+491,186,72,()=>v.moreLoot=true)
  }
  const label=need+' 级开启',go=c=>v.propose(c)
  if(!net&&raid){

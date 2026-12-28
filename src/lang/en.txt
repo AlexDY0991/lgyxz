@@ -5711,3 +5711,17 @@ AI / 镜像	AI / Mirrors
 切换目标，点敌人追击	Switch targets. Tap a foe to pursue.
 点敌人追击，Y 切换目标	Click to pursue. Y switches targets.
 青色读条可打断。技能可提前 0.2 秒按下。精准闪避后，1.5 秒内下一次普攻反击。	Interrupt teal casts. Queue a skill up to 0.2s early. After a perfect dodge, counter with a basic attack within 1.5s.
+尾王主装备	Final boss gear
+本次保底	Guaranteed
+散件	Non-set
+每队另掉优秀、精良各 1 件	Party bonus  1 Uncommon + 1 Rare
+演练无掉落	No practice loot
+尾王	Final boss
+小首领 ×1	Mini-boss ×1
+小首领	Mini-boss
+小首领每只 1 件	1 item per mini-boss
+装备基础掉率	Base gear rate
+{} 级起	Lv {}+
+一级宝石	Tier 1 gems
+偏向本职业	Class favored
+传说自带特效	Legendary power
