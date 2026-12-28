@@ -127,6 +127,22 @@ for(const id of [1,112,113]){
  assert.equal(back.scene.z.id,id)
  assert(back.scene.grid.open(back.x,back.y)&&dst(back,hero.pos)<70,'old position restored near camp')
 }
+// These solid footprints belong to the same painted bases on all three
+// layers. A pre-update logout on a trunk must migrate to nearby open ground.
+for(const id of [1,112,113]){
+ const zone=zones[id],hero=createProfile(2,true,'树影')
+ hero.pos={zone:id,x:1210,y:2315,m:1}
+ const game=new Game({online:true}),back=game.join(loadProfile(JSON.parse(JSON.stringify(hero))))
+ const grid=back.scene.grid
+ assert.equal(back.scene.z.id,id)
+ assert.equal(zone.holes.length,8)
+ for(const [x,y] of zone.holes)assert(!grid.open(x,y),id+' solid '+x+','+y)
+ assert(grid.open(back.x,back.y)&&dst(back,hero.pos)<26)
+ const a={x:1210,y:2295},b={x:1210,y:2338}
+ assert(!grid.clear(a,b)&&grid.path(a,b)?.length)
+ assert(grid.open(1210,2240)&&grid.open(1962,2086))
+}
+console.log('PASS field: eight solid bases, walk behind two trees, detour, old positions on three layers')
 // Every point and pack stands on ground connected to the entrance, and a route
 // from the entrance reaches the far corners.
 for(const q of [...z1.points,...z1.packs])assert.ok(f.open(q.x,q.y),'on ground: '+q.id)
