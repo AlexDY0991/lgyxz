@@ -13,7 +13,7 @@ import {moment} from '../src/moments.js'
 
 const floors=routes.S3
 const world=(floor=41,preview=true,hero=1)=>{
- const w=new Game({rng:seedRng(9),online:true,preview});w.preview=preview
+ const w=new Game({rng:seedRng(9),online:true,preview,marks:false});w.preview=preview
  const p=w.join(geared(hero,20,3,5));w.send(p,{op:'travel',zone:41})
  if(floor!==41&&p.scene.z.id===41){const g=p.scene,n=w.scene(floor,g.run);g.leave(p);n.enter(p)}
  return [w,p,p.scene]

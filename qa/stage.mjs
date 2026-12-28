@@ -7,7 +7,7 @@ import {zones,nav} from '../src/world.js'
 import {geared} from './runs.mjs'
 
 export const world=(region,floor,heroes=[1,4,8],seed=5)=>{
- const w=new Game({rng:seedRng(seed),online:true,preview:true});w.preview=true
+ const w=new Game({rng:seedRng(seed),online:true,preview:true,marks:false});w.preview=true
  const crew=heroes.map(h=>w.join(geared(h,20,3,5))),g=w.scene(floor,{id:'t'+floor,region,seats:heroes.length,start:0})
  for(const p of crew){p.scene?.leave(p);g.enter(p)}
  return [w,crew,g]

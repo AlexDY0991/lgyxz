@@ -10,6 +10,7 @@ import { bondsFor,applyBonds } from './bonds.js'
 import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
+import { applyMarks,markBasic,markSkill,markCast,markRoll,markHurt,markKill,markEdge,markHaste,markTick } from './markcraft.js'
 
 /** 晨星箭 draws this long, in seconds. */
 export const CHARGE=1.5
@@ -56,7 +57,7 @@ export function animate(u,pose,time,duration){
 export function setHero(p,refill=false){
  const old=p.mhp?p.hp/p.mhp:1
  p.hero=p.model=p.data.hero;p.stat=p.even?levelled(p.hero,p.even==='trio'):applyBonds(p.mirror?{...p.mirror}:stats(p.data),p.bondList)
- if(!p.even)applyBoons(p.stat,p.boons)
+ if(!p.even){applyBoons(p.stat,p.boons);applyMarks(p.stat,p.marks)}
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
  p.look=p.bot?0:appearance(p.data)
@@ -251,8 +252,9 @@ export class Combat {
   }
  }
  /** What a kill gives the one who made it. */
- spoils(p){
+ spoils(p,e){
   const t=this.t,s=p.state
+  if(p.marks)markKill(this,p,e)
   if(has(p,'GC06'))s.settled={n:Math.min(3,(s.settled?.until>t?s.settled.n:0)+1),until:t+8}
   if(p.stat.bless?.sip)this.heal(null,p,p.mhp*p.stat.bless.sip,true)
  }
@@ -270,7 +272,7 @@ export class Combat {
    if(k.side&&this.friends(p).some(q=>q!==p&&live(q)&&inside(q,p,10*U)))n*=1+k.side
   }
   if(b)n*=(1+b.edge)*(b.rime&&v.slowUntil>t?1+b.rime:1)
-  return n
+  return p.marks?n*markEdge(this,p,v):n
  }
  relic(p){
   if(!has(p,'GR01')||!ready(p,'GR01',this.t))return
@@ -310,10 +312,11 @@ export class Combat {
   const broken=v.stagger>this.t
   const frozen=p.hero===8&&v.frozen>this.t
   const marked=p.hero===9&&v.sunBy===p.id&&v.sunMark>this.t
+  const seep=kind==='burn'
   // Tag the impact before a skill or proc can independently roll a crit.
   const basic=kind==='basic'||kind==='crit'||kind==='followup'
   // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
-  if(kind!=='basic'&&kind!=='crit'&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
+  if(kind!=='basic'&&kind!=='crit'&&!seep&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
   // 陨火: the first damaging skill soon after a roll hits harder throughout.
   if(ctx&&p.state.ember>this.t&&has(p,'SC01')){p.state.ember=0;ctx.boost=(ctx.boost||1)*1.4}
   // 回声: the same for a roll that let a blow pass.
@@ -342,14 +345,14 @@ export class Combat {
    v.tags.set(p.id,this.t)
   }
   const a=dir(p,v)
-  this.fx('hit',v,{who:v.id,basic:basic?p.hero:undefined,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,hero:p.player?p.hero:undefined,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
+  if(!seep)this.fx('hit',v,{who:v.id,basic:basic?p.hero:undefined,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,hero:p.player?p.hero:undefined,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})
   // Direct hits shove ordinary foes back a little; elites barely, bosses not
   // at all, and nothing is moved out of its own wind-up.
   if(direct&&!v.boss&&!v.dummy&&!v.player&&!v.cast&&!v.dash&&v.hp>0){
    const k=(heavy?6.5:ctx?3.8:2.2)*(v.elite?.3:1)
    this.grid.move(v,Math.sin(a)*k,Math.cos(a)*k*S)
   }
-  this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:kind==='crit'?'crit':ctx?.ult?'ult':'',source:p.id})
+  this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:seep?'#ff9a5a':ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:kind==='crit'?'crit':ctx?.ult?'ult':'',source:p.id})
   if(v.dummy)v.hp=v.mhp
   if(first)ctx.seen.add(v.id)
   if(broken&&direct&&has(p,'GR02')){
@@ -364,6 +367,7 @@ export class Combat {
    if(m.record)m.total+=amount
   }
   if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;this.kill(v,p)}
+  if(first&&p.marks)markSkill(this,p,v,ctx)
   if(!direct)return amount
   const t=this.t
   if(!ctx){
@@ -505,6 +509,7 @@ export class Combat {
    this.guard(p,p,p.mhp*.16,4);cd(p,'GB02',time,40)
   }
   if(!p.dead&&p.hp<p.mhp*.5&&has(p,'SD02')&&ready(p,'SD02',time)){cd(p,'SD02',time,10);this.guard(p,p,p.mhp*.1,5,'#ffb67a');p.state.warm=time+10}
+  if(p.marks&&!props.dot&&!p.dead)markHurt(this,p,e)
   if(!props.dot&&!p.dead&&!(p.shield>0)&&has(p,'SA02')&&ready(p,'SA02',time)){cd(p,'SA02',time,10);this.guard(p,p,p.mhp*.08,5,'#d9b27a')}
   return whole
  }
@@ -552,8 +557,8 @@ export class Combat {
   p.a=dir(p,v)
   const ranged=p.stat.reach>=6,c=playerColor(p)
   let crit=this.rng()<p.stat.crit
-  const {keen,counterUntil}=p.state
-  if(keen){crit=true;p.state.keen=false}
+  const {keen,counterUntil,temper}=p.state
+  if(keen){crit=true;p.state.keen=false;p.state.temper=0}
   const dawnUp=p.state.dawn>this.t,bash=p.hero===11&&p.stack>=5
   const stack=p.stack,combo=p.combo,comboAt=p.comboAt
   if(bash)p.stack=0
@@ -563,12 +568,12 @@ export class Combat {
   const heavy=swing===3
   p.combo=swing;p.comboAt=this.t
   animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,ranged?.42:heavy?.5:.38)
-  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)
+  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)*(p.marks?markHaste(this,p):1)
   p.target=v.id
   const span=dst(p,v)
   // Only an uncommitted melee swing can be abandoned. A launched bolt,
   // or a cut already on screen, retains its direction and one hit.
-  const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,bash,stack,combo,comboAt}
+  const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,temper,bash,stack,combo,comboAt}
   // 黎晓: the farther the shot, the harder it lands (up to 40% at 8 yards).
   const far=p.hero===9?1+.4*clamp((span-3*U)/(5*U),0,1):1
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
@@ -582,11 +587,12 @@ export class Combat {
    const third=p.hero===12&&p.stack===2
    const damage=(bash?1.5:ranged?.56:heavy?.66:.42)+(third?.85:0)
    const counter=counterUntil>this.t&&counterUntil===p.state.counterUntil&&v.foe&&!v.player&&!v.dummy&&!p.duel
-   const landed=this.hit(p,v,damage*(counter?1.2:1)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
+   const landed=this.hit(p,v,damage*(counter?1.2:1)*(keen&&temper?1+temper:1)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
    if(landed&&counter){
     delete p.state.counterUntil
     this.fx('number',v,{text:'反击',beat:'counter',style:'word',c:GOLD,who:v.id,source:p.id,personal:true})
    }
+   if(landed&&p.marks)markBasic(this,p,v)
    if(landed&&p.hero===12){
     p.stack=(p.stack+1)%3
     if(third){
@@ -634,14 +640,14 @@ export class Combat {
    cut.cancelled=true
    // Return a finisher that never left the weapon. The attack timer stays.
    p.combo=cut.combo;p.comboAt=cut.comboAt
-   if(cut.keen)p.state.keen=true
+   if(cut.keen){p.state.keen=true;p.state.temper=cut.temper}
    if(cut.bash)p.stack=Math.max(p.stack,cut.stack)
   }
   p.strike=null
   if(p.roll===2)p.rollAt=this.t+6*(1-(p.stat?.roll||0))
   p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19;p.hold=null
   if(p.data&&!p.bot)tally(p.data,'rolls')
-  p.lock=0;const q=p.input
+  p.lock=0;const q=p.input,left={x:p.x,y:p.y,a:p.a}
   let a=q.mx||q.my?Math.atan2(q.mx,q.my):aim?dir(p,aim):p.a
   const to=step(p,a,3*U)
   animate(p,'dodge',this.t,.32);this.impel(p,to,3*U,.265,.12)
@@ -650,6 +656,7 @@ export class Combat {
   if(has(p,'GA04')&&ready(p,'GA04',this.t)){
    cd(p,'GA04',this.t,5);this.field('wind',p,22,2,sky,{to,by:p.id})
   }
+  if(p.marks)markRoll(this,p,left)
  }
  potionCount(p){
   return p.duel?.kind==='arena'?0:this.run?.training?p.practicePotions:p.data.potions
@@ -753,6 +760,7 @@ export class Combat {
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
    ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
   this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
+  if(p.marks)markCast(this,p,key,ult,isDamaging,ctx)
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
@@ -1287,6 +1295,7 @@ export class Combat {
    else p.busy=Math.max(p.busy,t+.06)
   }
   if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6*(1-(p.stat?.roll||0))}
+  if(p.marks)markTick(this,p,dt)
   if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
   if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
   if(p.hero===10&&p.engaged>t&&ready(p,'pass',t)){

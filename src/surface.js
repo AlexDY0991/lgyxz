@@ -38,14 +38,15 @@ export function forgedSurface(tex){
      relief=tuft+.36*patina;
      tone=clamp(.08+1.79*tuft+1.48*patina,.31,1.61);
     }
-    diffuseColor.rgb*=tone;
+    // Broad brushwork: the grain stays a hint, never speckle.
+    diffuseColor.rgb*=mix(1.02,tone,.38);
     diffuseColor.rgb*=mix(vec3(.97,.95,.92),vec3(1.02,.99,.90),steel);
     diffuseColor.rgb=mix(diffuseColor.rgb*.72,diffuseColor.rgb,smoothstep(.0,.8,restPt.y));`)
    .replace('#include <roughnessmap_fragment>',`float roughnessFactor=materialID<.5?clamp(.59-.22*(tone-.33),.25,.73):materialID<1.5?.55:materialID<3.5?.88:.73;`)
    .replace('#include <metalnessmap_fragment>',`float metalnessFactor=materialID<.5?.83:materialID<1.5?.61:materialID<3.5?.03:0.;`)
    .replace('#include <normal_fragment_maps>',`
      vec2 scrape=clamp(vec2(dFdx(relief),dFdy(relief)),vec2(-.19),vec2(.19));
-     float worn=.58*steel+.41*mesh+.13*fur+.09*cloth+step(6.5,materialID)*.6;
+     float worn=.2*steel+.14*mesh+.06*fur+.05*cloth+step(6.5,materialID)*.24;
      normal=normalize(normal+vec3(scrape.x,scrape.y,0.)*worn);
     `)
    .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=diffuseColor.rgb*1.18*wisp;`)

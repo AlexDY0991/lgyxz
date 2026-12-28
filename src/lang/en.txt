@@ -5769,3 +5769,133 @@ AI / 镜像	AI / Mirrors
 装备等级 {}	Gear level {}
 固定属性	Base stats
 2 条	2 stats
+
+# src/marks.js, src/markcraft.js, src/ui/markpage.js
+冻住	Frozen
+满钟	Full Peal
+野外的钟印散去了	Your field Bellmarks have faded
+{}每隔一会儿会自己敲响	The {} now rings by itself from time to time
+龙钟	Dragon Bell
+点燃碰到的一切	Sets fire to whatever you touch
+花钟	Bloom Bell
+护盾和荆棘	Shields and thorns
+炉钟	Forge Bell
+暴击和爆炸	Crits and explosions
+风钟	Gale Bell
+更快，再快一点	Faster, and faster still
+晨钟	Dawn Bell
+光箭跟着你出手	Light arrows follow every strike
+弦钟	Song Bell
+每一招都有回响	Every move has an echo
+霜钟	Frost Bell
+减速，冻住，敲碎	Slow, freeze, shatter
+月钟	Moon Bell
+月蝶追敌，也替你疗伤	Moon moths hunt foes and heal you
+大招	Ultimate
+心印	Heart
+龙息	Dragon's Breath
+普攻点燃敌人，每层每秒造成 {}% 伤害，最多 5 层	Attacks set foes on fire: {}% damage a second per stack, up to 5 stacks
+燎原	Wild Blaze
+技能一次点燃 2 层，每层每秒造成 {}% 伤害	Skills add 2 stacks of fire, {}% damage a second each
+火踏	Fire Step
+翻滚的路上留下火线，烧 3 次，每次 {}%	Rolling leaves a line of fire that burns 3 times for {}% each
+龙怒	Dragon's Wrath
+放大招后 8 秒内，伤害提高 {}%	Deal {}% more damage for 8 seconds after your ultimate
+余烬	Embers
+对燃烧中的敌人，伤害提高 {}%	Deal {}% more damage to burning foes
+结蕾	Budding
+每第 4 次普攻，得到 {}% 生命的护盾	Every 4th attack grants a shield worth {}% of your health
+放技能时身边长出荆棘，造成 {}% 伤害	Skills grow thorns around you for {}% damage
+落瓣	Falling Petals
+翻滚后得到 {}% 生命的护盾，每 3 秒一次	Rolling grants a shield worth {}% of your health, once every 3 seconds
+满庭	Full Bloom
+放大招时，全队得到 {}% 生命的护盾	Your ultimate shields the whole party for {}% of their health
+带刺	Barbed
+挨打时，还给对方 {}% 伤害	When hit, strike back for {}% damage
+重锤	Hammerfall
+每第 3 次普攻炸开，造成 {}% 范围伤害	Every 3rd attack explodes for {}% area damage
+飞溅	Sparks
+技能命中的第一个敌人处炸开，造成 {}% 范围伤害	Skills explode on the first foe they hit for {}% area damage
+淬火	Tempered
+翻滚后下一次普攻必定暴击，伤害再提高 {}%	After a roll, your next attack always crits for {}% more damage
+余震	Aftershock
+大招之后再震 3 次，每次 {}%	Your ultimate is followed by 3 quakes of {}% each
+炉心	Furnace Heart
+暴击率提高 {}%	+{}% crit chance
+回旋	Ricochet
+普攻弹向附近另一个敌人，造成 {}% 伤害	Attacks bounce to another foe nearby for {}% damage
+疾奏	Quick Tempo
+技能冷却缩短 {}%	Skill cooldowns are {}% shorter
+乘风	Tailwind
+翻滚恢复加快 {}%，翻滚后跑得更快	Rolls recover {}% faster, and you run faster after one
+风起	Rising Gale
+放大招后 8 秒内，攻速提高 {}%	Attack {}% faster for 8 seconds after your ultimate
+移动速度提高 {}%	+{}% movement speed
+双箭	Twin Arrows
+每第 3 次普攻多射 2 支光箭，每支 {}%	Every 3rd attack fires 2 light arrows for {}% each
+齐射	Volley
+放技能时射出 3 支光箭，每支 {}%	Skills fire 3 light arrows for {}% each
+转身箭	Turning Shot
+翻滚时射出 3 支光箭，每支 {}%	Rolling fires 3 light arrows for {}% each
+大招之后落下 6 支光箭，每支 {}%	Your ultimate is followed by 6 light arrows for {}% each
+远望	Far Sight
+对 5 码以外的敌人，伤害提高 {}%	Deal {}% more damage to foes over 5 yards away
+和声	Harmony
+每第 4 次普攻荡开音波，造成 {}% 范围伤害	Every 4th attack sends out a wave of sound for {}% area damage
+回响	Echo
+技能命中后再响一次，造成 {}% 伤害	Skill hits ring out again for {}% damage
+换气	Breath
+翻滚时，所有技能冷却减少 {} 秒	Rolling takes {} seconds off every skill cooldown
+返场	Encore
+放大招时，其他技能的冷却减少 {}%	Your ultimate cuts other skill cooldowns by {}%
+渐强	Crescendo
+每放 3 次技能，下一次技能伤害提高 {}%	After every 3 skills, the next one deals {}% more damage
+霜刃	Frost Edge
+普攻叠 1 层寒意，叠满 5 层冻住敌人并造成 {}% 伤害	Attacks add 1 chill. At 5, the foe freezes and takes {}% damage
+寒潮	Cold Snap
+技能叠 3 层寒意，叠满 5 层冻住敌人并造成 {}% 伤害	Skills add 3 chill. At 5, the foe freezes and takes {}% damage
+碎冰步	Icebreaker Step
+翻滚起点炸开寒气，造成 {}% 伤害并减速	Cold bursts where your roll began for {}% damage and slows foes
+冰封	Deep Freeze
+大招命中时冻住敌人，再造成 {}% 伤害	Your ultimate freezes foes it hits and deals {}% more
+雪盲	Snowblind
+对减速或冻住的敌人，伤害提高 {}%	Deal {}% more damage to slowed or frozen foes
+引蝶	Moth Lure
+每第 5 次普攻放出月蝶，造成 {}% 伤害，并回复 2% 生命	Every 5th attack sends a moon moth for {}% damage and heals you for 2%
+月露	Moon Dew
+放技能时回复 {}% 生命	Skills heal you for {}% of your health
+月影	Moon Shade
+翻滚时回复 {}% 生命，每 5 秒一次	Rolling heals you for {}% of your health, once every 5 seconds
+蝶群	Moth Swarm
+大招放出 5 只月蝶，每只 {}%	Your ultimate sends 5 moon moths for {}% each
+夜灯	Night Lamp
+战斗中每 4 秒放出月蝶，造成 {}% 伤害	In a fight, a moon moth strikes every 4 seconds for {}% damage
+白雾	White Steam
+冻住燃烧的敌人时炸开，造成 180% 范围伤害	Freezing a burning foe explodes for 180% area damage
+野火	Wildfire
+燃烧的敌人倒下时，火蔓延到附近 3 个敌人	When a burning foe falls, the fire spreads to 3 foes nearby
+熔心	Molten Core
+灼烧叠满 5 层立刻爆炸，造成 150% 范围伤害	At 5 stacks, fire explodes at once for 150% area damage
+碎冰	Shatter
+被冻住的敌人，受到的伤害提高 40%	Frozen foes take 40% more damage
+齐奏	In Unison
+每次射出光箭，都多射 2 支	Every volley of light arrows has 2 more
+有护盾时，每次普攻多射一支 40% 的光箭	While shielded, every attack fires a light arrow for 40%
+月下花	Moonlit Garden
+有护盾时，每秒回复 1.5% 生命	While shielded, heal 1.5% of your health a second
+夜行	Night Flight
+每次翻滚都放出 2 只月蝶	Every roll sends out 2 moon moths
+急板	Presto
+技能命中后，该技能的冷却减少 1 秒	A skill that hits takes 1 second off its own cooldown
+选钟印	Bellmark
+钟声回应了你	The bells have answered
+又一道钟声	Another bell answers
+选一道钟印	Choose a Bellmark
+双钟合鸣	Two bells as one
+{} → {} 级	Lv {} → {}
+换下「{}」	Replaces “{}”
+重抽一次{}	Deal again{}
+先打怪，等会儿选	Fight now, choose later
+时间停住了	Time stands still
+钟印还剩 {}	Bellmarks fade in {}
+集齐满钟！	Completes a Full Peal!

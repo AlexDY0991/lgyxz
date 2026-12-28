@@ -5,6 +5,7 @@ import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
 import {forgedSurface} from './surface.js'
+import {cel,inkline} from './toon.js'
 /**
  * The Thirteenth Chime • original characters
  * Metric armatures authored with +Z forward. Rigid armour is skinned to the
@@ -1431,10 +1432,10 @@ export function makeActor(kind,livery=0){
  const finish=isHuman?null:{value:0}
  const bodyMat=mat?.clone()
  if(bodyMat){
-  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit);lit(shader,light)}
+  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit);lit(shader,light);cel(shader)}
   else{
    bodyMat.customProgramCacheKey=()=>coat?'coated-beast':'beast'
-   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);finishFoe(shader,finish)}
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
   }
  }
  const props=new T.SkinnedMesh(geo,bodyMat)
@@ -1481,6 +1482,7 @@ export function makeActor(kind,livery=0){
     roughnessFactor=mix(roughnessFactor,max(.28,roughnessFactor*.69),polish);
    `)
    if(light)lit(shader,light,2.3)
+   cel(shader)
   }
   mesh=new T.SkinnedMesh(body,skinMat)
   mesh.bind(skeleton,props.matrixWorld);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false
@@ -1495,10 +1497,14 @@ export function makeActor(kind,livery=0){
   shoulders.castShadow=shoulders.receiveShadow=true
   space.add(shoulders)
  }
+ const inks=space.children.filter(m=>m.isSkinnedMesh).map(m=>inkline(m,isHuman?0x0d0a12:0x1c0709))
+ space.add(...inks)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
+ // A larger head reads as drawn, and shows which friend it is on a phone.
+ if(isHuman&&hd)hd.scale.setScalar(body?1.24:1.1)
  let cloth=isHuman&&!body?cape(look,ch):null
  const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()
- if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light)}}
+ if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light);cel(shader)}}
  const clips=isHuman?motion(all,look,h0):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
@@ -1634,7 +1640,7 @@ export function makeActor(kind,livery=0){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,livery,finish,inks,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

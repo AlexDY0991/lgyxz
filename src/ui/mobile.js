@@ -9,6 +9,7 @@ import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './quests.js'
 import {trialPanel,trialBar,feudPill} from './nightdoor.js'
+import {markBar} from './markdoor.js'
 import {fallenPage} from './fallen.js'
 import {coach} from './coach.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
@@ -95,7 +96,7 @@ export function mobileHUD(v,f){
  }
  const peers=duel?[]:f.peers.filter(m=>m.id!==p.id)
  peers.forEach((q,i)=>{
-  const x=l+(i%3)*102+42,y=259+Math.floor(i/3)*114
+  const x=l+(i%3)*102+42,y=259+(f.marks?56:0)+Math.floor(i/3)*114
   const on=q.id===a.allyId
   roundIcon(v,'face'+q.hero,x,y,35,on?jade:antique)
   health(x-39,y+32,78,q)
@@ -182,4 +183,5 @@ export function mobileHUD(v,f){
  trialBar(v,f)
  if(!duel&&!v.card)coach(v,f,buttons,l,r,!!f.path?.length)
  drawCard(v,f)
+ v.markAt={x:l+4,y:204};markBar(v,f)
 }

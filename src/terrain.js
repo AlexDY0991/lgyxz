@@ -17,6 +17,7 @@ import { Fixtures,prepareTownsfolk } from './props.js'
 import { wintry } from './season.js'
 import { Yuletide,winterGLSL,GRADE,LAMPS } from './yuletide.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
+import { screenInk,inkWidth,stature } from './toon.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
@@ -254,7 +255,7 @@ export class Theatre{
    fragmentShader:'varying vec2 uv0;uniform sampler2D floorImage;void main(){gl_FragColor=texture2D(floorImage,uv0);\n#include <colorspace_fragment>\n}'
   }))
   guide.frustumCulled=false;guide.renderOrder=-10;this.scene.add(guide)
-  this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
+  this.room=1;this.actors=new Map();this.cx=this.cy=0;this.scale=3;this.targetWidth=this.width=379;this.quality='high';this.fx=[]
   this.ready=Promise.all(tags.map(loadT)).then(arr=>setFabric(arr))
   this.clock=0;this.tremor=0;this.W=1280;this.H=720;this.kicks=new Map();this.shakeAt=0;this.push={x:0,y:0};this.strained=false
   this.tiles=new Map();this.loading=0;this.drawn=new WeakSet()
@@ -264,6 +265,7 @@ export class Theatre{
   const ratio=Math.max(.58,Math.min(dpr,q==='high'?1.7:q==='normal'?1.1:.82,Math.sqrt((q==='high'?3.5e6:q==='normal'?2.25e6:1.3e6)/(W*H))))
   this.gpu.setPixelRatio(ratio);this.gpu.setSize(W,H,false)
   this.detail.resize(W,H,ratio)
+  screenInk.value.set(W,H);inkWidth.value=q==='low'?1:1.35
   const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
  async setZone(z,focus,report,quiet){
@@ -472,7 +474,7 @@ export class Theatre{
   const ratio=this.H/this.W,credit=clamp(this.W/this.H,1.1,2.5)
   this.width=lerp(this.width,this.targetWidth,snap?1:1-Math.exp(-dt*9))
   const [w,h]=sizeOf(this.zone)
-  const vw=Math.min(MW,w,h/ratio,Math.min(580/ratio,Math.max(this.width*.68,this.width*Math.min(1.22,credit/1.73))))/zoom
+  const vw=Math.min(MW,w,h/ratio,Math.min(580/ratio,Math.max(this.width*.68,this.width*Math.min(this.H<520?.94:1.12,credit/1.73)*this.room)))/zoom
   const vh=vw*ratio
   this.cx=lerp(this.cx,x+dx,snap?1:1-Math.exp(-dt*8.1));this.cy=lerp(this.cy,y-9+dy,snap?1:1-Math.exp(-dt*8.1))
   this.tremor*=Math.exp(-dt*14)
@@ -530,6 +532,8 @@ export class Theatre{
   // The exercise supplies an already eased focus. Keep the map, skeletons,
   // projected effects and hit coordinates on the same orthographic camera.
   const near=!this.detail.reduced&&focus.near
+  // Step back for a chief, so its marks and the way out of them stay in view.
+  this.room=lerp(this.room,frame.boss?1.24:1,1-Math.exp(-dt*1.6))
   if(near)this.pan(near.x,near.y,dt,0,0,true,near.zoom)
   else this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap||this.wasNear)
   this.wasNear=!!near
@@ -568,7 +572,8 @@ export class Theatre{
    }
    a.group.visible=true
    a.group.position.set(e.x/U,.005,e.y/(U*S))
-   a.group.scale.setScalar(e.scale||1)
+   const tall=(e.scale||1)*stature(e)
+   a.group.scale.setScalar(tall)
    const kick=this.kicks.get(e.id);let still=false,hot=0,flinch=0
    const creature=e.foe&&!e.player&&!e.dummy
    const braced=creature&&(e.cast||e.pose==='wind'||e.pose==='slam'||e.stagger)
@@ -586,7 +591,7 @@ export class Theatre{
      // Squashed by the blow, then springing back up.
      if(motion&&kick.w&&!e.boss){
       const q=Math.sin(Math.min(1,age/span)*Math.PI*1.5)*recoil(age,span)*(kick.w>1?.17:.08)*(e.elite?.5:1)
-      a.group.scale.set((e.scale||1)*(1+q*.6),(e.scale||1)*(1-q),(e.scale||1)*(1+q*.6))
+      a.group.scale.set(tall*(1+q*.6),tall*(1-q),tall*(1+q*.6))
      }
      still=motion&&this.clock<kick.stop;hot=GLOW[kick.w]*(1-Math.min(1,age/.11))
     }
@@ -607,6 +612,7 @@ export class Theatre{
     if(f===1)a.group.visible=false
    }else a.fellAt=null
    a.contact.visible=!e.dead
+   if(a.inks)for(const line of a.inks)line.visible=!this.strained||!!e.boss||e.id===this.me
    // The shadow stays on the floor and contracts during a leap.
    const footprint=a.extent/(1+Math.max(0,e.lift||0)*.45)
    contact(light,e,low?0:level,footprint,a.contact.position)
@@ -616,6 +622,9 @@ export class Theatre{
    a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
+   // 钟印: a burning foe glows from below, a frozen one turns to ice.
+   if(e.burn){const k=(.05+.028*e.burn)*(1+.3*Math.sin(this.clock*17+e.id));a.mesh.material.emissive.r+=k*1.5;a.mesh.material.emissive.g+=k*.42}
+   if(e.ice){const m=a.mesh.material.emissive;m.r+=.06;m.g+=.24;m.b+=.44}
   }
   for(const [id,a] of this.actors)if(!living.has(id)){a.dispose();a.group.removeFromParent();this.actors.delete(id)}
   this.covers.follow(frame.me)

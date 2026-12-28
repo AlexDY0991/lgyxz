@@ -7,6 +7,7 @@ import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
 import { VIGIL,TOWER,RIFT,ROOMS } from '../src/vigil.js'
 import { plain } from '../src/boons.js'
+import { plainMark } from '../src/marks.js'
 import { strict as assert } from 'node:assert'
 
 const report=process.argv.includes('--log')
@@ -73,6 +74,7 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
    const choice=trial===RIFT&&!g.trial.n?argOf('--path',0):p.offer.indexOf(plain(p.offer))
    go(p,{op:'boon',i:choice})
   }
+  if(p.dealt)go(p,{op:'mark',i:plainMark(p.dealt,p.marks)})
   if(p.hold||g.reviveAt||p.dash)return
   if(!p.bot){
    for(const d of g.drops.values()){

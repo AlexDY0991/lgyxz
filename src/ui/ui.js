@@ -6,6 +6,7 @@ import {lootBook} from './dungeon-loot.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
 import {drawCard} from './people.js'
+import {markKey} from './markdoor.js'
 import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {newsPanel} from './news.js'
@@ -157,6 +158,7 @@ export class UI extends Panels {
   }
   if(home&&code==='KeyJ'&&!this.panel){this.open('codex');return true}
   if(this.screen!=='play')return false
+  if(markKey(this,code))return true
   const which={KeyB:'bag',KeyK:'skills',KeyM:'map',KeyP:'party',KeyJ:'codex',KeyC:'sheet',KeyL:'ranks',KeyN:'quests',...this.frame?.pk&&{KeyZ:'feud'}}[code]
   if(which&&this.panel!=='confirm'){
    if(which==='sheet'&&this.peek){this.peek=null;if(this.panel==='sheet')return true}
@@ -184,7 +186,7 @@ export class UI extends Panels {
    if(!this.hidden&&!this.panel){
     const dt=this.time-this.startTime
     verdict(this)
-    if(dt<3.4&&!this.frame.trial&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){
+    if(dt<3.4&&!this.frame.trial&&!this.frame.marks?.offer&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){
      g.save();g.globalAlpha=clamp(Math.min(dt*2,(3.4-dt)*1.5),0,1)
      const n=zones[this.frame.zone],x=this.W/2,y=this.H*.214
      this.text(n.name,x,y,31.4,ivory,'center',serif,600,6,511,true)
@@ -200,7 +202,7 @@ export class UI extends Panels {
    this[pages[this.panel]]()
   }
   if(this.screen==='play'&&this.frame&&!this.hidden&&!this.app.modal)distribution(this,this.frame)
-  if(!this.hidden&&!this.app.modal){if(this.panel||!this.frame?.trial?.offer)this.floating();this.tipDraw()}
+  if(!this.hidden&&!this.app.modal){if(this.panel||!this.frame?.trial?.offer&&!this.frame?.marks?.offer)this.floating();this.tipDraw()}
   if(this.app.rejoining){
    const x=this.W/2
    this.rect(0,0,this.W,this.H,'#0c0d11a4')

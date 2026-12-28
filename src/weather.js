@@ -17,6 +17,7 @@ import {AURA} from './loot.js'
 import {handAt,affixes} from './signs.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes,shape} from './core.js'
 import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
+import {stature} from './toon.js'
 const rnd=Math.random
 const life={number:1.04,hit:.26,cast:.32,slash:.35,bolt:.324,beam:.34,burst:.48,break:.55,smoke:.88,
  nova:.82,heal:.52,ward:.53,rise:1.17,shine:.75,shatter:.37,rush:.28,wings:.99,death:.68,
@@ -537,6 +538,18 @@ export class Details {
    for(let j=0;j<3;j++)arc(g,r*(.98+j*.023),shade(c,.48),1.0,h+j*2.09,h+j*2.09+.917)
    g.restore()
   }
+  const [fx,fy]=u.burn||u.ice?this.screen(u,0):[x,y]
+  if(u.burn)for(let i=0;i<Math.min(6,2+u.burn);i++){ // 灼烧: small tongues, more with every layer
+   const t=(h*1.5+i*.37+u.id*.13)%1,w=(u.radius||7)*s,X=fx+w*.95*sin(i*2.4+u.id),Y=fy-(1+17*t)*s,k=(1-t)*(3.1+.3*u.burn)*s
+   if(!i)glowAt(g,FIRE,fx,fy-6*s,w*2.1,.2+.05*u.burn)
+   g.beginPath();g.moveTo(X-k*.55,Y);g.quadraticCurveTo(X-k*.5,Y-k*.9,X+k*.12*sin(h*9+i),Y-k*2);g.quadraticCurveTo(X+k*.5,Y-k*.8,X+k*.55,Y);g.quadraticCurveTo(X,Y+k*.55,X-k*.55,Y)
+   g.fillStyle=shade(i%2?'#ffb03d':'#ff6a2b',.9*(1-t*.6));g.fill()
+  }
+  if(u.ice){ // 冻住: a few crystals close round the feet
+   const w=(u.radius||7)*s;glowAt(g,ICE,fx,fy-7*s,w*2.4,.34)
+   for(let i=0;i<5;i++){const a=i*1.257+u.id,X=fx+w*1.15*sin(a),Y=fy+3.4*cos(a)*s,k=(7+3*((i*7+u.id)%3))*s,d=sin(a)*k*.28
+    g.beginPath();g.moveTo(X-k*.24,Y);g.lineTo(X+d-k*.05,Y-k);g.lineTo(X+k*.24,Y);g.closePath();g.fillStyle=shade(i%2?'#c9f3ff':'#7fd4ff',.82);g.fill();g.strokeStyle='#1d3c66c0';g.lineWidth=Math.max(1,.28*s);g.stroke()}
+  }
   if(u.chorus)glowAt(g,GOLD,x,y-4*s,11*s,.21)
   if(u.charge!==undefined){ // 晨星箭 follows the actual draw direction and release
    const f=px(u.charge),a=Math.atan2(S*cos(u.a),sin(u.a))
@@ -872,7 +885,7 @@ export class Details {
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52})[shape(u.model)]||29
+   const height=(({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52})[shape(u.model)]||29)*stature(u)
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)
@@ -957,7 +970,8 @@ export class Details {
    const crowded=this.mobile&&f.threats?.length>1
    if(crowded&&u.foe&&!u.player&&!u.elite&&!u.chief&&!show)continue
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe||u.folk))text((!crowded&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':''),x,Y-11,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
+   // On a phone an ordinary foe says its name only while it is the target.
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe&&!this.mobile||u.folk))text((!crowded&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':''),x,Y-11,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
   }
  }
 }

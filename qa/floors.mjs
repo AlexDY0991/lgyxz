@@ -14,7 +14,7 @@ for(const [region,list] of Object.entries(routes)){
   const z=zones[id]
   if(!z.sweep)continue
   // Start a run, then put the hero straight onto this floor of it.
-  const w=new Game({rng:seedRng(7+id),online:true})
+  const w=new Game({rng:seedRng(7+id),online:true,marks:false})
   const p=w.join(geared(1,20,2))
   w.send(p,{op:'travel',zone:list[0]})
   let g=p.scene
@@ -27,7 +27,7 @@ for(const [region,list] of Object.entries(routes)){
   }
   // A wipe while reinforcements are on the way must not lock the exit.
   if(!floors){
-   const h=new Game({rng:seedRng(3),online:true}),q=h.join(geared(1,20,2))
+   const h=new Game({rng:seedRng(3),online:true,marks:false}),q=h.join(geared(1,20,2))
    h.send(q,{op:'travel',zone:id});const s=q.scene
    const first=s.mobs.find(v=>!v.chief&&!v.dummy)
    for(const e of s.mobs.filter(v=>v.group===first.group))s.kill(e,q)

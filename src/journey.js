@@ -20,6 +20,7 @@ import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
 import {frost} from './frost.js'
 import {dune,burstRobe} from './dune.js'
 import {vigil} from './vigil.js'
+import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,lends} from './markcraft.js'
 import {giveBack,KEEPERS} from './returns.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
@@ -64,6 +65,7 @@ export class Journey extends Encounters {
   this.run=run;this.size=run?.size||1;this.high=run?.high||false
   // 共鸣: every step makes the whole run harder.
   this.echo=run?.echo||0;if(this.echo){this.menace=echoHit(this.echo);if(this.echo>=9)this.thin=.7}
+  this.burden=markBurden(run)
   this.drops=new Map()
   this.points=z.points.map(copy);this.flags={};this.rescues=Math.ceil(this.size/2)
   this.init=world.alloc();this.choices=0;this.bossActive=false;this.advice='';this.clear=false;this.emptyAt=0
@@ -126,6 +128,7 @@ export class Journey extends Encounters {
    p.data.pos={zone:this.z.id,...at(p),...this.z.big?{m:1}:{}};touch(p.data)
    if(this.z.id===8&&p.data.bag.some(t=>t.page===2))this.note(p,'有装备放在待取区，按 B 查看。')
   }
+  arriveMarks(this,p)
   this.restock(p);this.world.feud?.arrive(p)
   if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
  }
@@ -360,7 +363,7 @@ export class Journey extends Encounters {
   // The killing blow throws ordinary foes back before they fall.
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
-  if(attacker?.stat)this.spoils(attacker)
+  if(attacker?.stat)this.spoils(attacker,e)
   if(e===this.boss){this.victory();return}
   if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
   if(e.kind==='standin')burstRobe(this,e)
@@ -421,6 +424,7 @@ export class Journey extends Encounters {
     if(e.group==='surge')this.surge?.people.add(q.id)
     else if(z.sites&&(z.depth||1)===1)this.deed(q,{k:'site',x:e.home.x,y:e.home.y,zone:z.id})
     if(e.elite&&(e.lv||1)>=level(p)-6)this.deed(q,{k:'elite'})
+   if(e.affix||e.sig)huntMark(this,q)
     if(e.sig)this.deed(q,{k:'boss',ref:e.group})
    if(q.focus==='f:'+e.group)q.focus=''
    }
@@ -1428,6 +1432,13 @@ export class Journey extends Encounters {
    }
   }
  }
+ /** Half a floor down, and the floor done: a card each (never on a boss floor). */
+ markFloor(){
+  if(this.z.center||!lends(this.z)||this.clear||(this.world.frame+this.init)%10)return
+  const packs=this.z.packs.filter(g=>!g.held)
+  if(!this.flags.markHalf&&packs.length>3&&packs.filter(g=>!this.groupAlive(g.id)).length>=packs.length/2){this.flags.markHalf=true;oweMarks(this)}
+  if(!this.flags.markDone&&this.ready()){this.flags.markDone=true;oweMarks(this)}
+ }
  waiting(){
   // Bots can neither keep a disconnected raid running nor replace a human
   // who hasn't reconnected yet. A deliberate exit keeps the original size.
@@ -1436,6 +1447,7 @@ export class Journey extends Encounters {
  }
  tick(dt){
   if(this.waiting())return
+  if(lends(this.z)||this.players.some(p=>p.marks)){this.markFloor();tickMarks(this);if(choosing(this))return}
   this.t+=dt
   if(this.run&&!this.clear&&!this.z.arena)this.run.elapsed+=dt
   if(this.reviveAt){if(this.t>=this.reviveAt)this.resetBoss();return}

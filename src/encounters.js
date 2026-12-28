@@ -7,6 +7,7 @@ import {TUNE} from './tune.js'
 import {echoHp,echoLift} from './echo.js'
 import {answer,vow} from './moments.js'
 import {affixes,handAt} from './signs.js'
+import {burnTick} from './markcraft.js'
 import {weigh,verdict,bells,bear,headcount} from './court.js'
 
 // name, model, size, health per recommended power, archetype, elite
@@ -89,7 +90,7 @@ export class Encounters extends Combat {
   // Raid approach floors are meant to be a long, shared grind.
   const z=this.z
   const grind=(z.sweep&&z.party?1.4:1)*(!z.dungeon?TUNE.fieldHp:z.party?TUNE.raidTrash:TUNE.soloTrash)
-  const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind*this.swell(lv)))
+  const mhp=Math.max(1,Math.round(hp*adjusted*scale*grind*this.swell(lv)*(this.burden||1)))
   const tough=elite?35:0
   const v={id:this.id(),foe:true,lv,name,group,model,kind,style,elite:!!elite,scale:size,
    ...loc,a:this.rng()*6.28,radius:elite?11:kind==='moss'?5:7,scene:this,
@@ -253,6 +254,7 @@ export class Encounters extends Combat {
  }
  tickMob(e,dt){
   if(!live(e))return
+  if(e.burn){burnTick(this,e);if(!live(e))return}
   if(e.jar){this.tickJar(e);return}
   if(e.dash){this.slide(e,dt);return}
   if(e.stagger>this.t||e.stun>this.t){e.speed=0;return}
@@ -523,7 +525,7 @@ export class Encounters extends Combat {
   const size=1+.75*Math.max(0,(z.party?Math.max(strength,TUNE.raidMin):n)-1)
   const initial=publicBoss?6900:d.hp
   const adjust=(publicBoss||this.high||z.party?1:z.id===4?.45:.68)*(publicBoss?1:z.party?TUNE.raidBoss:TUNE.soloBoss)
-  b.mhp=b.hp=Math.round(initial*size*adjust*this.swell(this.mobLevel()))
+  b.mhp=b.hp=Math.round(initial*size*adjust*this.swell(this.mobLevel())*(this.burden||1))
   b.boss=true;b.aggro=p.id;b.radius=z.id===7||z.id===5?24:z.id===3?19:15
   b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,strength-2)
   b.a=dir(b,p);b.attackAt=this.t+1.5;b.round=0

@@ -9,7 +9,7 @@ import {geared} from './runs.mjs'
 
 function setup(n=1,online=true){
  const receipts=[]
- const w=new Game({online,rng:seedRng(13),paid:(p,run,result)=>receipts.push({p,run,result})})
+ const w=new Game({online,marks:false,rng:seedRng(13),paid:(p,run,result)=>receipts.push({p,run,result})})
  const team=[1,4,2].slice(0,n).map(h=>w.join(geared(h,20,3))),[p,q]=team
  for(const other of team.slice(1)){
   w.partyOp(p,{act:'invite',id:other.id});w.partyOp(other,{act:'accept',party:p.party})

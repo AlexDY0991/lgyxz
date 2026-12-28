@@ -4,6 +4,7 @@ import { Drops } from './drops.js'
 import { Journey } from './journey.js'
 import { level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
+import {pickMark,marksView} from './markcraft.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
 import {GEMS_OPEN} from './gems.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,raidSeats,raidAllies,raidRole,frameDt } from './core.js'
@@ -49,6 +50,8 @@ const packUnit=(u,t)=>{
  if(u.stun>t)v.stun=true
  if(u.flash>t)v.flash=brief(Math.min(.25,u.flash-t))
  if(u.slowUntil>t)v.slow=true
+ if(u.burn?.until>t)v.burn=u.burn.n
+ if(u.frostbound>t&&u.stun>t)v.ice=true
  if(u.shield){v.shield=Math.round(u.shield);v.ward=u.ward?.c}
  if(u.state?.block>t||u.state?.parry>t||u.shell>t||u.state?.shell>t||u.state?.sheath>t)v.block=true
  if(u.state?.charge)v.charge=brief(clamp((t-u.state.charge.from)/CHARGE,0,1))
@@ -65,7 +68,9 @@ const packUnit=(u,t)=>{
 export {frameDt}
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false,marks=true}={}){
+  // marks: false leaves 钟印 out, for tests that measure one floor by itself.
+  this.marks=marks
   // preview: regions not open yet (world.js closed) can be visited, offline.
   this.preview=preview&&!online;this.gems=GEMS_OPEN||this.preview
   // With onError set (the server), a map that throws is contained; see tick.
@@ -568,6 +573,7 @@ export class Game {
   }
   if(c.op==='bells'){g.returnBells(p);return}
   if(c.op==='boon'){g.play?.pick?.(g,p,c.i);return}
+  if(c.op==='mark'){pickMark(g,p,c.i);return}
   // 守夜战 and 回响之塔 put a hero back where the call came from.
   if(c.op==='return'&&g.z.trial){
    const at=p.data.pos,z=zones[at?.zone],ok=z&&!z.dungeon&&(!closed.has(z.region)||this.preview)
@@ -695,7 +701,7 @@ export class Game {
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:p.duel?undefined:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:big?g.fields.filter(near):g.fields,threats:big?g.threats.filter(near):g.threats,rescues:g.rescues,
-   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo||undefined,trial:g.z.trial?g.play.view(g,p):undefined,star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
+   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo||undefined,trial:g.z.trial?g.play.view(g,p):undefined,marks:marksView(g,p),star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,mirrors:prep.mirrors?.length,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),

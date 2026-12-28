@@ -8,7 +8,7 @@ import {geared} from './runs.mjs'
 
 const tick=(w,n)=>{for(let i=0;i<n;i++)w.tick()}
 function enter(id,n){
- const w=new Game({online:true,rng:seedRng(17)})
+ const w=new Game({online:true,marks:false,rng:seedRng(17)})
  const team=[1,2,4,3,7].slice(0,n).map(h=>w.join(geared(h,20,2))),p=team[0]
  for(const q of team.slice(1)){
   w.partyOp(p,{act:'invite',id:q.id});w.partyOp(q,{act:'accept',party:p.party})
