@@ -1,5 +1,6 @@
 /** Client-only impact marks. No extra textures, lights or network timers. */
 import {S,clamp} from './core.js'
+import {themeFor,hot} from './regions.js'
 import {polygon} from './nav.js'
 import {PI,tau,cos,sin,out,px,line,poly,arc,star,glowAt,shade} from './ink.js'
 
@@ -16,15 +17,15 @@ function deck(z,x,y){
  return z.bridges?.some(covers)||z.walkways?.some(covers)
 }
 export function surface(z,x,y){
- if(z.mood==='fire')return 'cinder'
+ if(hot(z))return 'cinder'
  if(z.water?.some(p=>polygon(x,y,p)))return deck(z,x,y)?'stone':'water'
- return z.mood==='ice'?'frost':'stone'
+ return themeFor(z).surface||(z.mood==='ice'?'frost':'stone')
 }
 
 // Most water is out of bounds. A nearby blow can disturb the water,
 // but leave the impact itself at the actor's feet.
 export function shore(z,{x,y},reach){
- if(!z.water?.length||z.mood==='fire'||deck(z,x,y))return null
+ if(!z.water?.length||hot(z)||deck(z,x,y))return null
  let best=null
  for(const p of z.water){
   for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){
@@ -101,7 +102,10 @@ export function groundMarks(v,g,dt){
    for(let i=0;i<n;i++){
     const a=i*tau/n,d=(.78+.21*sin(i*13+m.x))*out(px(k*3.8))
     g.save();g.rotate(a)
-    if(frost){
+    if(m.kind==='sand'){
+     arc(g,d*.77,'#9c6644',.08,-.25,.29)
+     arc(g,d*.86,'#fcd589',.04,-.21,.21)
+    }else if(frost){
      line(g,[.1,.02,d*.54,.08,d,.02],'#346288',.047)
      poly(g,[.16,0,d*.54,.06,d,0,d*.53,-.025],shade('#76dcff',.55))
      line(g,[.1,0,d*.54,.06,d,0],'#edfdff',.022)

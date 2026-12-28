@@ -3,6 +3,7 @@
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
+import {themeFor,hot,meadow,regionalGLSL} from './regions.js'
 import {flare,brighter,fadeLight,lightLevel,contact} from './battle-light.js'
 import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
@@ -62,6 +63,10 @@ uniform float dim;
 uniform float vivid;
 uniform float wind;
 uniform float heat;
+uniform vec3 lowTint;
+uniform vec3 highTint;
+uniform float scenery;
+uniform float effect;
 uniform vec4 haze;
 uniform float radius;
 uniform float sheen;
@@ -105,10 +110,10 @@ void main(){
   float b=valueNoise(m*vec2(.23,.69)+drift*4.);
   float a=valueNoise(m*vec2(.53,.32)+drift*2.);
   wave=(a+b)*.5;
-  u+=mask.r*vec2((b-.5)*.005,(a-.5)*.004);
+  u+=(effect==2. ? .19 : effect==3. ? .46 : 1.)*mask.r*vec2((b-.5)*.005,(a-.5)*.004);
  }
  if(mask.g>.001){
-  u.x+=mask.g*wind*(sin(t*1.12+m.y*.22)*.0006+(n-.5)*.002);
+  u.x+=mask.g*wind*scenery*min(1.,540./size.x)*(sin(t*1.12+m.y*.22)*.0006+(n-.5)*.002);
  }
  vec3 albedo=plate(u);
  float l=dot(albedo,vec3(.28,.6,.12));
@@ -117,8 +122,10 @@ void main(){
  vec3 color=mix(vec3(l),albedo,vivid);
  color*=shade*dim;
  color=mix(color,vec3(.065,.10,.143),.09*(1.-smoothstep(.04,.62,l)));
- color+=mask.r*smoothstep(.58,.94,wave)*(.06+.58*l)*(heat>0.?vec3(1.1,.39,.09):vec3(.57,.82,.93));
+ color+=(effect==2. ? .46 : 1.)*mask.r*smoothstep(.58,.94,wave)*(.06+.58*l)*(heat>0.?vec3(1.1,.39,.09):vec3(.57,.82,.93));
  if(heat>.0){color+=max(0.,albedo.r-albedo.b*1.65)*vec3(.24,.052,.022)*(.48+.45*sin(t*2.5+m.x/11.)+.45*n);}
+ float rays=.56*valueNoise(vec2((m.x+m.y*.67)*.020+sin(t*.35)*.28,t*.061))+.44*valueNoise(vec2((m.x+m.y*.67)*.047-t*.05,t*.032));
+ ${regionalGLSL}
  //WINTER
  for(int i=0;i<8;i++){
   vec4 L=light[i];
@@ -145,7 +152,6 @@ void main(){
  float farBank=1.-smoothstep(.0,.44,screen.y);
  color=mix(color,haze.rgb,haze.w*farBank*(.38+.55*cloud+.35*n));
  // Low moving shafts in open air, with shadowed negative space at the edges.
- float rays=.56*valueNoise(vec2((m.x+m.y*.67)*.020+sin(t*.35)*.28,t*.061))+.44*valueNoise(vec2((m.x+m.y*.67)*.047-t*.05,t*.032));
  float halo=smoothstep(.48,1.,rays)*wind*.105*pow(max(.0,1.0-screen.y),1.4);
  color+=vec3(1.,.84,.61)*halo;
  vec2 p=screen*2.-1.;
@@ -162,7 +168,7 @@ function gradientTexture(){
 function dynamicTexture(z){
  const [w,h]=sizeOf(z),[c,ctx,k]=maskCanvas(z)
  ctx.fillStyle='black';ctx.fillRect(0,0,w,h)
- for(const [paths,color] of [[z.brush,'#00ff00'],[z.water,'#ff0000']]){
+ for(const [paths,color] of [[z.brush||(z.art===30?meadow:null),'#00ff00'],[z.water,'#ff0000']]){
   ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=3*k
   for(const pts of paths||[]){
    ctx.beginPath()
@@ -234,7 +240,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,haze:new T.Vector4(),radius:32,sheen:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -299,8 +305,11 @@ export class Theatre{
   this.back.visible=true;this.zone=z;this.big=big;this.u.dim.value=z.dim||.99
   this.light=this.nextLight=null;u.pulse.value=this.spark.intensity=0
   this.look(focus)
-  this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=z.mood==='fire'?1:0
-  const [key,sky,earth,intensity,rim,power]=clearColors[z.mood]||clearColors.sun
+  this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=hot(z)?1:0
+  const region=this.region=themeFor(z)
+  u.lowTint.value.fromArray(region.shade);u.highTint.value.fromArray(region.glint)
+  u.effect.value=region.effect||0
+  const [key,sky,earth,intensity,rim,power]=region.light||clearColors[z.mood]||clearColors.sun
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth)
   this.rim.color.setHex(rim);this.rim.intensity=power
   this.dress(snow)
@@ -532,6 +541,7 @@ export class Theatre{
   this.nextLight=null
   const level=lightLevel(light,warning,low,this.detail.reduced)
   const u=this.u
+  u.scenery.value=low||warning||this.detail.reduced?0:1
   u.t.value=this.clock;u.pulse.value=level;u.sheen.value=low?0:1
   this.spark.intensity=level*12
   if(level){
@@ -539,7 +549,7 @@ export class Theatre{
    this.spark.color.copy(u.accent.value)
    this.spark.position.set(light.x/U,1.28,light.y/(S*U))
   }
-  u.haze.value.fromArray(haze[this.zone.mood]||haze.sun)
+  u.haze.value.fromArray((!this.yule&&this.region.haze)||haze[this.zone.mood]||haze.sun)
   if(low||this.detail.reduced)u.haze.value.w=0
   else if(warning)u.haze.value.w*=.4
   // Effects for actors that left sight also have a finite lifetime.

@@ -3,6 +3,8 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {regionFloor} from './region-floor.js'
+import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
 import {span,own,either} from './tongue.js'
@@ -110,6 +112,7 @@ export class Details {
     g.fillStyle=q;g.fillRect(-R,-R,2*R,2*R);g.restore()
    }
   }
+  if(view.u.scenery.value)regionFloor(g,view)
   this.yule?.floor(this,g)
   for(const b of frame.points||[]){
    const [x,y]=this.screen(b)
@@ -143,7 +146,7 @@ export class Details {
    if(u.speed>26){
     const last=this.stride.get(u.id)||0
     if(t-last>(u.speed>67?.112:.186)){
-     this.stride.set(u.id,t);this.burst(u,u.trail?4:2,u.trail?ICE:this.yule?'#eef5ff':this.zone.mood==='fire'?FIRE:'#c9b395',8,.43,.11)
+     this.stride.set(u.id,t);this.burst(u,u.trail?4:2,u.trail?ICE:this.yule?'#eef5ff':hot(this.zone)?FIRE:'#c9b395',8,.43,.11)
     }
    }
    if(u.glow)this.halo(g,u,x,y)
@@ -647,7 +650,8 @@ export class Details {
 
  atmosphere(g,view){
   const s=this.scale,t=this.time,m=this.zone.mood,w=this.W,h=this.H,mode=m==='sun'?0:m==='fire'?1:m==='sea'?2:3
-  const ash=mode===1,rain=mode===2
+  const air=view.region.air,ash=mode===1&&!air,rain=mode===2
+  const sand=air==='sand',snow=air==='snow',rift=air==='rift'
   g.save()
   const danger=!!this.frame.threats?.length
   const density=airBudget(view,this.reduced,danger)
@@ -680,16 +684,29 @@ export class Details {
    const y=wrap(q.y*h+cos(t*.063+q.z)*65-view.y*s*.17,h+height)-height
    const edge=px(Math.abs((y+.5*height)/h-.48)*2)
    g.globalAlpha=(danger?.18:1)*(.27+edge)*(rain?.128:ash?.127:mode===3?.055:.079)*(.83+.17*cos(t*.4+i))
-   g.drawImage(cloudLayer(ash?1:0),x,y,width,height)
+   g.drawImage(cloudLayer(sand?2:ash?1:0),x,y,width,height)
   }
   g.globalAlpha=1
   if(this.yule)this.yule.snow(this,g,view,density)
   else for(let i=0;i<density;i++){
    const q=this.air[i],d=.38+q.z*.87
-   const x=wrap(q.x*w+sin(t*.44+q.t)*8-view.x*s*d+t*(rain?-143:ash?-32:14)*d,w+40)-20
-   const y=wrap(q.y*h+cos(t*.65+q.t)*15-view.y*s*d+t*(rain?632:ash?-63:4)*d,h+42)-21
+   if(air&&(!view.u.scenery.value||i%2))continue
+   const gust=sand||snow?sin(t*1.26+q.t)*32:0
+   const x=wrap(q.x*w+sin(t*.44+q.t)*8-view.x*s*d+gust+t*(sand?156:snow?-31:rain?-143:ash?-32:14)*d,w+40)-20
+   const y=wrap(q.y*h+cos(t*.65+q.t)*15-view.y*s*d+t*(snow?51:rift?(i%4?-22:22):rain?632:ash?-63:4)*d,h+42)-21
    const l=q.z*q.z,motion=px(.53+.56*sin(q.t+t*(q.s+.44)))
-   if(rain){
+   if(sand){
+    line(g,[x,y,x-13*d,y+1.1*d],shade('#ffe0a6',(.18+.24*l)*motion),.4+.86*l)
+   }else if(snow){
+    dot(g,x,y,.52+1.54*l,shade('#f3fbff',.26+.65*motion))
+   }else if(rift){
+    g.save();g.translate(x,y);g.scale(d,d)
+    poly(g,[0,-3,1,0,0,3,-1,0],shade(i%4?'#93ddff':'#ffe3a2',.61*motion))
+    g.restore()
+   }else if(air==='night'){
+    dot(g,x,y,.34+1.16*l,shade('#99faff',.86*motion))
+    if(l>.48)glowAt(g,'#72deff',x,y,8,.42*motion)
+   }else if(rain){
     if(i%10===0&&motion>.57){
      g.save();g.translate(x,y);g.scale(1,.478);arc(g,3+8*l,shade('#e0f3ff',.161*(1-l)),.88);g.restore()
     }else line(g,[x,y,x+4*d,y-16*d],shade('#d2e1e7',.061+.163*l),.38+.56*l)
