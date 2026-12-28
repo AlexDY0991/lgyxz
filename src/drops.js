@@ -102,7 +102,7 @@ export class Drops {
     if(count)lines.push('材料 ×'+count)
     const tray=gear.filter(t=>t.page===2).length
     if(tray)lines.push('待取区 ×'+tray)
-    scene.note(p,lines.join(' · '),gear.length?gearIcon(gear[0]):matter(items[0]).icon,'loot')
+    scene.note(p,lines.join(' · '),gear.length?gearIcon(gear[0]):matter(items[0]).icon,'loot',gear.length?0:count)
    }
   }
   if(w.frame%30===0)for(const scene of w.scenes){

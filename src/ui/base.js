@@ -312,9 +312,19 @@ export class Base {
   for(let [i,l] of a.entries())this.text(l,x+18,y+(!icon?56+(subtitle?21:0):81)+23*i,15.2,pale,'left',ui,400,0,w-34)
   if(note)this.text(note,x+18,y+h-22,13.26,antique,'left',ui,400,0,w-35)
  }
- notice(text,icon='',mode='info'){
-  if(!text||this.notes.some(q=>q.text===text&&this.time-q.t<1))return
-  this.notes.push({text,icon,t:this.time,mode})
+ notice(text,icon='',mode='info',materials=0){
+  if(!text)return
+  if(materials>0&&mode==='loot'){
+   // Fold only consecutive automatic material receipts. Never swallow
+   // gear, tray warnings, manual pickup details or a later encounter.
+   const last=this.notes.at(-1)
+   if(last?.materials&&this.time-last.t<1.25){
+    last.materials+=materials
+    last.text='材料 ×'+last.materials
+    return
+   }
+  }else if(this.notes.some(q=>q.text===text&&this.time-q.t<1))return
+  this.notes.push({text,icon,t:this.time,mode,materials})
   if(this.notes.length>4)this.notes.shift()
  }
  floating(){

@@ -643,7 +643,12 @@ export class Details {
   case 'rise':case 'loot':case 'ping':case 'firework':{
    const to=e.to?this.screen(e.to,11):[x,y-s*27]
    const u=lerp(x,to[0],p),v=lerp(y,to[1],p)-sin(PI*k)*11*s
-   glowAt(g,c,x,y-14*s,10*s,.4,32*s)
+   // Rare gear already flared once on landing. Leave a quiet pickup trail.
+   if(e.type==='loot'){
+    if(this.frame.threats?.length)g.globalAlpha*=.18
+    if(this.reduced)break
+   }
+   if(!e.rare)glowAt(g,c,x,y-14*s,10*s,.4,32*s)
    if(e.type!=='firework'){glowAt(g,c,u,v,8*s,.77);star(g,u,v,4*s,shade(c,.86),k*2)}
    break
   }

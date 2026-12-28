@@ -93,10 +93,12 @@ export class Combat {
  fx(type,pos,props={}){
   if(this.fxQueue.length<350)this.fxQueue.push({type,x:pos.x,y:pos.y,...props})
  }
- note(p,text,icon='',mode='info'){
+ note(p,text,icon='',mode='info',materials=0){
   if(p.bot)return
   if(p.mail.length>36)p.mail.shift()
-  if(text&&p.mail.at(-1)?.text!==text)p.mail.push({kind:'note',mode,text,icon})
+  // Equal auto-loot batches are separate receipts, not duplicate tips.
+  if(materials)p.mail.push({kind:'note',mode,text,icon,materials})
+  else if(text&&p.mail.at(-1)?.text!==text)p.mail.push({kind:'note',mode,text,icon})
  }
  announce(text,icon='',mode='info'){for(const p of this.players)this.note(p,text,icon,mode)}
  after(delay,fn,owner=null){

@@ -14,9 +14,18 @@ function tip(view,t,note){
  return {title:gearName(t),icon:gearIcon(t),line:[ranks[t.rank],typeOf(t),t.lv+' 级','评分 '+gearScore(t)].join(' · '),
   detail:fixed.concat(extra.map(s=>'◇ '+s),powerText(t)||[],fitsText(t)||[]).join('\n'),note}
 }
+// Use the original drop timestamp. A redraw, closing a panel or a failed
+// roll cannot restart the flash. Keep the icon and hit target at full strength.
+export function beacon(rank,age,motion,danger,material){
+ const rare=rank>=3&&!material
+ const flash=rare&&motion&&!danger?Math.max(0,1-Math.abs(age-.63)/.17):0
+ const height=material?24:([25,40,58,88,118][rank]+flash*(rank===4?78:51))
+ return {height:height*(danger?.45:1),flash,alpha:danger?.2:material?.35:rare?.74+.26*flash:.54}
+}
 export function ground(view,f){
  const engine=view.app.engine,g=view.g
  if(!engine||!f.drops?.length||view.panel)return
+ const motion=view.app.settings.motion,danger=!!f.threats?.length
  const occupied=[]
  const reserved=f.rolls?.length||f.lootResult
  const panelTop=Math.max(248,view.H-333)
@@ -24,28 +33,36 @@ export function ground(view,f){
  // Phones draw at about half size: bigger plates, further apart.
  const big=view.app.pad,row=big?38:26,tall=big?35:23
  for(const d of f.drops){
-  const t=d.item,mat=t.material&&matter(t),c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3
+  const t=d.item,mat=t.material&&matter(t),c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3&&!mat
   const [x,y]=pos(d.x,d.y)
   if(x<-20||x>view.W+20||y<0||y>view.H+50)continue
-  const age=Math.max(0,f.t-d.start),k=view.app.settings.motion?clamp(age/.46,0,1):1
+  const age=Math.max(0,f.t-d.start),k=motion?clamp(age/.46,0,1):1
   const [ox,oy]=pos(d.origin.x,d.origin.y)
   const u=ox+(x-ox)*k,v=oy+(y-oy)*k-68*Math.sin(k*Math.PI)
-  const height=[36,58,79,125,160][t.rank],pulse=1+.08*Math.sin(view.time*4+d.x)
-  g.save()
+  const {height,flash,alpha}=beacon(t.rank,age,motion,danger,mat)
+  g.save();g.globalAlpha*=alpha
   g.globalCompositeOperation='lighter'
-  glowAt(g,c,u,v,29*pulse,.65,9)
+  glowAt(g,c,u,v,26+flash*14,.65,9)
   if(k===1){
    const light=['#dfddce','#65ef83','#55b7ff','#bd65ff','#ff9a23'][t.rank]
    const beam=vert(g,y-height,height,shade(light,0),shade(light,.44),shade(light,.9))
-   const flare=rare?10:5
+   const flare=rare?6+flash*8:4
    g.beginPath();g.moveTo(x-flare,y-height);g.lineTo(x+flare,y-height);g.lineTo(x+2,y);g.lineTo(x-2,y);g.closePath()
    g.fillStyle=beam;g.fill()
    glowAt(g,light,x,y-height*.34,rare?24:13,.8,height*.75)
    view.rect(x-1,y-height,2,height,vert(g,y-height,height,'#ffffff00','#ffffffe3'))
-   if(rare)star(g,x,y-height*.59,4.2*pulse,'#fffbe9')
-   for(let i=0;i<=t.rank+1;i++){
-    const f=(view.time*.56+i*.381+d.x)%1
-    star(g,x+Math.sin(8*i+d.y)*12,y-f*height,1.3+1.2*Math.sin(f*Math.PI),shade(c,1-f))
+   if(rare&&!danger){
+    const top=y-height*.78
+    lozenge(g,x,top,t.rank===4?7:5,'#fffbe9',light)
+    if(flash>0){
+     const w=(t.rank===4?47:30)*flash
+     glowAt(g,light,x,top,w,.87,6)
+     star(g,x,top,14*flash,'#fffbe9')
+     if(view.app.settings.quality!=='low')for(const s of [-1,1]){
+      line(g,[x+s*4,top+11,x+s*13,top,x+s*4,top-11],shade(light,flash),1.6)
+      star(g,x+s*w,top,3*flash,light)
+     }
+    }
    }
   }
   g.restore()

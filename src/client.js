@@ -227,7 +227,7 @@ export class Client extends Wire {
   if(this.queue.length>160)this.queue.splice(0,this.queue.length-160)
   if(!this.loading&&this.justJoined){this.ui.notice(this.justJoined);this.justJoined=null}
   for(let m of f.mail){
-   if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode)
+   if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode,m.materials)
    else if(m.kind==='victory'){
     this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
    }
