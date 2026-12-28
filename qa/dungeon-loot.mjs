@@ -1,15 +1,34 @@
 import assert from 'node:assert/strict'
-import {dungeons} from '../src/core.js'
-import {dropInfo} from '../src/ui/dungeon-loot.js'
+import {dungeons,playable} from '../src/core.js'
+import {dropInfo,catalog,sources} from '../src/ui/dungeon-loot.js'
 import {SET_SLOT,SLOTS,PITY} from '../src/gear.js'
-const v={app:{},profile:{dry:{}}}
+const v={app:{},profile:{dry:{},xp:0,hero:1}}
 for(const [i,d] of dungeons.entries()){
- const {rows,set}=dropInfo(v,i),text=rows.flat().join(' ')
+ const {set,practice}=dropInfo(v,i),labels=new Set()
+ for(const slot of SET_SLOT[i])for(const hero of playable){
+  const profile={...v.profile,hero},before=JSON.stringify(profile)
+  const {sets,loose,mats}=catalog({...v,profile},i,0,slot)
+  assert.equal(JSON.stringify(profile),before)
+  assert(sets.length>=2)
+  assert.equal(loose.length,7)
+  assert.equal(mats.length,2)
+  for(const q of [...sets,...loose,...mats]){
+   if(!q.t||q.t.set>=0)labels.add(q.name)
+   labels.add(q.label)
+   assert(q.icon)
+   if(q.t){
+    assert.equal(q.stats.length,q.t.rank===4?4:3)
+    assert(q.stats.every(([k,s])=>k&&s.startsWith('+')&&!s.includes('NaN')))
+    if(q.t.set>=0)assert.equal(q.t.slot,slot)
+   }
+  }
+ }
+ const text=[...labels].join(' ')
  for(const k of SET_SLOT[i])assert(set.includes(SLOTS[k]))
  assert.equal(text.includes('长弓'),SET_SLOT[i].includes(0))
  if(i===2)assert(text.includes('潮钟树甲')&&!text.includes('潮钟风靴'))
  for(const name of [...SLOTS,'强化石','洗炼石'])assert(text.includes(name))
- assert.equal(text.includes('演练无掉落'),d.id[0]==='M')
+ assert.equal(practice.includes('演练无掉落'),d.id[0]==='M')
  assert(!text.includes('宝石'))
  assert.equal(text.includes('潮钟'),i<7)
  assert.equal(text.includes('陨火'),i>=4&&i<=6)
@@ -22,7 +41,8 @@ for(const [i,d] of dungeons.entries()){
 assert.match(dropInfo(v,2,5).main,/传说 52%/)
 assert.match(dropInfo(v,2,5).set,/13%/)
 v.app.scout=true
-assert.match(dropInfo(v,2).rows.flat().join(' '),/20 级起.*尾王 ×3.*月长石/)
+assert(catalog(v,2,0,2).mats.some(q=>q.name==='月长石'&&q.help.includes('20 级')))
+assert.deepEqual(sources(2,0,'gem')[0],['尾王','×3'])
 v.app.online=true
-assert(!dropInfo(v,2).rows.flat().join(' ').includes('月长石'))
+assert(!catalog(v,2,0,2).mats.some(q=>q.name==='月长石'))
 console.log('PASS dungeon loot, set pools, echo, pity, gem gate')

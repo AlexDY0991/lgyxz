@@ -5725,3 +5725,15 @@ AI / 镜像	AI / Mirrors
 一级宝石	Tier 1 gems
 偏向本职业	Class favored
 传说自带特效	Legendary power
+随机技能	Random skill
+20 级起	Lv 20+
+{} 级示例	Lv {} sample
+数值随机	Random values
+额外 {} 条随机属性	{} bonus rolls
+装备预览	Items
+掉落几率	Chances
+传说套装	Legendary sets
+史诗散件	Epic gear
+按当前职业举例	Examples for your class
+材料	Materials
+品质几率	Quality rates

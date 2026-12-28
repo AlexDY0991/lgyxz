@@ -54,10 +54,38 @@ try{
   await panel('party');await shot('raid')
   if(!old||mobile){
    await area('moreLoot')
-   await page.waitForFunction(()=>qaGame.ui.moreLoot)
+   if(old)await page.waitForFunction(()=>qaGame.ui.moreLoot)
+   else await panel('lootBook')
    await shot('drops')
+   if(!old){
+    await area('pick-sets1')
+    await page.waitForFunction(()=>qaGame.ui.bookLoot.index===1)
+    await shot('second')
+    await area('pick-loose0')
+    await page.waitForFunction(()=>qaGame.ui.bookLoot.group==='loose')
+    await shot('sword')
+    await area('pick-mats0')
+    await page.waitForFunction(()=>qaGame.ui.bookLoot.group==='mats')
+    await shot('stone')
+    await area('rates')
+    await page.waitForFunction(()=>qaGame.ui.bookLoot.rates)
+    await shot('rates')
+    await area('rateItem3')
+    await page.waitForFunction(()=>{const b=qaGame.ui.bookLoot;return !b.rates&&b.group==='mats'&&b.index===1})
+   }
    await area('dunDrops')
-   await page.waitForFunction(()=>!qaGame.ui.moreLoot)
+   if(old)await page.waitForFunction(()=>!qaGame.ui.moreLoot)
+   else{
+    await panel('party')
+    await area('preview1');await panel('lootBook')
+    assert.equal(await page.evaluate(()=>qaGame.ui.bookLoot.index),1)
+    await area('close');await panel('party')
+    await area('dun3')
+    await page.waitForFunction(()=>qaGame.ui.partyAt==='M2')
+    await area('preview0');await panel('lootBook')
+    await shot('throne')
+    await area('dunDrops');await panel('party')
+   }
   }
   for(const id of ['bag','skills','victory']){
    await page.evaluate(({id,rel})=>{

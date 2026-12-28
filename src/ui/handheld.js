@@ -1,8 +1,8 @@
 import {english,own,either} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
-import {pityText,level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
-import {dropInfo,lootCard} from './dungeon-loot.js'
+import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
+import {lootStrip} from './dungeon-loot.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
@@ -214,7 +214,7 @@ export function partyPage(v,captions){
  const ids=dungeonIds,reg=group&&!night?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
  const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),required=needsParty(reg),ok=level(p)>=need,ready=group?.ready.includes(f.id)
  const open=openDungeons(v.app.scout)
- picker(v,'dun',open.map(q=>dungeons[q].name),open.indexOf(i),r,y+102,w,66,j=>{v.partyAt=ids[open[j]];v.moreLoot=false},!group)
+ picker(v,'dun',open.map(q=>dungeons[q].name),open.indexOf(i),r,y+102,w,66,j=>{v.partyAt=ids[open[j]]},!group)
  v.image('map'+code(routes[reg].at(-1)),r,y+184,w,222,'cover',.5,.41)
  v.rect(r,y+184,w,222,vert(v.g,y+184,222,'#0a0c1100','#0a0c1130','#06070bf4'))
  trim(v.g,r,y+184,w,222,'#7d6540',null,5,1.3)
@@ -222,16 +222,10 @@ export function partyPage(v,captions){
  v.text(need+' 级 · '+crewText(reg),r+21,y+383,22,ok?gold:danger)
  v.text(soloRaid(reg)?'三人难度起':raid?'团队副本':'普通副本',r+w-20,y+383,22,antique,'right')
  const echo=echoOf(v,p,i,group),hard=echoLines(echo)
- if(!v.moreLoot||v.aiPick)echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
+ echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
  if(aiChoices(v,reg,zone,echo,r,y+641,w,73))return
- if(v.moreLoot)lootCard(v,i,echo,r,y+184,w,380)
- else{
-  const info=dropInfo(v,i,echo)
-  v.para(hard?hard[0]:captions[i+1],r,y+440,w,23,hard?danger:pale,32,ui,2)
-  v.text(hard?hard[1]:info.set,r,y+519,22,gold,'left',ui,500,0,hard?430:410)
-  if(net||!required)v.text(pityText(p,i),r,y+554,22,jade,'left',ui,500,0,410)
-  v.button('moreLoot','掉落详情',r+422,y+491,186,72,()=>v.moreLoot=true)
- }
+ v.para(hard?hard[0]:captions[i+1],r,y+437,w,23,hard?danger:pale,30,ui,2)
+ lootStrip(v,i,echo,r,y+482,w,78)
  const label=need+' 级开启',go=c=>v.propose(c)
  if(!net&&raid){
   v.text('演练人数',r,y+602,22,antique,'left',ui,400,0,102)

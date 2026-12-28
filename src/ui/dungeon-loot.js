@@ -1,10 +1,13 @@
-import {dungeons,isRaid} from '../core.js'
-import {DROPS,SET_CHANCE,SET_SLOT,SETS,SLOTS,KINDS,QUALITY,setsFor,PITY} from '../gear.js'
-import {echoPay} from '../echo.js'
-import {GEM_DROPS,GEM_LV,GEMS} from '../gems.js'
+import {routes} from '../world.js'
+import {level,pityText} from '../loot.js'
+import {glowAt,line,lozenge,arc} from '../ink.js'
+import {code,playable,dungeons,isRaid} from '../core.js'
+import {DROPS,SET_CHANCE,SET_SLOT,SETS,SLOTS,KINDS,QUALITY,QCOLOR,STATS,itemIcon,itemName,makeItem,materials,matter,setsFor,PITY} from '../gear.js'
+import {echoPay,echoGain} from '../echo.js'
+import {GEM_DROPS,GEM_LV,GEMS,GEM_MAX} from '../gems.js'
 import {gemsOn} from './jewelcase.js'
 import {either,tr,english} from '../tongue.js'
-import {gold,jade,ivory,pale,antique,trim,vert,ui} from './base.js'
+import {gold,jade,ivory,pale,antique,trim,vert,horiz,serif,ui,sides} from './base.js'
 
 const pct=n=>Math.round(n*10000)/100+'%'
 const list=names=>names.map(tr).join(either('、',', '))
@@ -12,42 +15,211 @@ const list=names=>names.map(tr).join(either('、',', '))
 // Match settle(): the dungeon's floor, not the hero's current level, selects sets.
 export function dropInfo(v,i,echo=0){
  const d=dungeons[i],kind=isRaid(i)?'raid':'solo',t=DROPS[kind],pay=echoPay(echo)
- const {mob,elite,chief}=DROPS,orange=t.ranks[4]+t.ranks[3]*pay.orange
+ const orange=t.ranks[4]+t.ranks[3]*pay.orange
  const slots=list(SET_SLOT[i].map(k=>SLOTS[k]))
- // A weapon takes its name from the recipient's family, not the legacy piece.
- const single=SET_SLOT[i].length===1?SET_SLOT[i][0]:0
- const sets=setsFor(0,parseInt(d.level),d.id).map(k=>single?SETS[k].pieces[single][0]:SETS[k].name)
  const chance=pct(SET_CHANCE[i]*pay.set),due=v.profile.dry?.[d.id]>=PITY
  const main=either('尾王主装备  史诗 ','Final boss   Epic ')+pct(1-orange)+either(' · 传说 ',' · Legendary ')+pct(orange)
  const set=either('套装 · ','Sets · ')+slots+'   '+(due?either('本次保底','Guaranteed'):chance)
- const split=single?3:4,lines=english()&&sets.length>4?[sets.slice(0,split),sets.slice(split)]:[sets]
- const rows=[
-  [set+either('  ·  偏向本职业','  ·  Class favored'),gold],
-  ...lines.map(a=>[list(a),ivory]),
-  ...(SET_SLOT[i].includes(0)?[[tr('武器类型')+'  '+list(KINDS),pale]]:[]),
-  [either('散件  ','Non-set   ')+list(SLOTS),pale],
-  [main+either('  ·  传说自带特效','  ·  Legendary power'),gold],
-  [either('每队另掉优秀、精良各 1 件','Party bonus  1 Uncommon + 1 Rare')+(isRaid(i)?either(' · 演练无掉落',' · No practice loot'):''),antique],
-  [either('洗炼石  尾王','Reforge stones  Boss')+' ×'+t.stone+either(' · 小首领 ×1 · 精英 ',' · Mini ×1 · Elite ')+pct(elite.stone)+either(' · 小怪 ',' · Mob ')+pct(mob.stone),jade],
-  [either('强化石  尾王 ','Upgrade stones  Boss ')+pct(t.forge)+' ×'+t.amount+(pay.forge?' +'+pay.forge:'')+either(' · 小首领 ',' · Mini ')+pct(chief.forge)+either(' · 精英 ',' · Elite ')+pct(elite.forge),jade],
-  [either('小首领每只 1 件  ','Mini ×1  ')+chief.ranks.map((n,k)=>n?tr(QUALITY[k])+' '+pct(n):'').filter(Boolean).join(' · '),pale],
-  [either('装备基础掉率  小怪 ','Base gear rate  Mob ')+pct(mob.chance)+either(' · 精英 ',' · Elite ')+pct(elite.chance),pale]
- ]
- if(gemsOn(v)){
-  rows.push([either(GEM_LV+' 级起 · 一级宝石  尾王','Lv '+GEM_LV+'+ · Tier 1 gems  Boss')+' ×'+GEM_DROPS[kind][1]+either(' · 小首领 ',' · Mini ')+pct(GEM_DROPS.chief[0])+either(' · 精英 ',' · Elite ')+pct(GEM_DROPS.elite[0]),jade],
-   [list(GEMS.map(g=>g.name)),pale])
- }
- return {main,set,rows}
+ const practice=isRaid(i)?either('演练无掉落','No practice loot'):''
+ return {main,set,chance,orange,practice}
 }
 
-export function lootCard(v,i,echo,x,y,w,h){
- const {rows}=dropInfo(v,i,echo),big=v.app.pad,head=big?58:42,step=(h-head-6)/rows.length
- trim(v.g,x,y,w,h,'#896b41',vert(v.g,y,h,'#30271e','#13151e','#0d1119'),6)
- v.text(tr(dungeons[i].name)+' · '+tr('掉落详情')+(echo?'  '+tr('共鸣 '+echo):''),x+14,y+head*.65,big?25:18,gold,'left',ui,600,0,w*.7)
- v.button('dunDrops',either('收起','Back'),x+w*.76,y+5,w*.23,head-6,()=>v.moreLoot=false)
- rows.forEach(([line,c],j)=>{
-  const top=y+head+j*step
-  if(c===gold||c===jade)v.rect(x+2,top,w-4,step,c===gold?'#ffc26b13':'#80ecd609')
-  v.text(line,x+14,top+step*.73,big?22:15,c,'left',ui,500,0,w-28)
+// Preview a legal roll at both ends of its range. No live RNG, item IDs,
+// saves or grants. The first call picks the alternate build on non-set gear.
+export function previewPiece(hero,lv,slot,set=-1){
+ const rank=set<0?3:4
+ const sample=value=>{
+  let choose=set<0
+  return makeItem(rank,slot,lv,()=>{if(choose){choose=false;return .9}return value},set,hero)
+ }
+ const lo=sample(0),hi=sample(.999999)
+ const stats=lo.fx.map(([k,min],j)=>{
+  if(k.startsWith('sk'))return [either('随机技能','Random skill'),'+1']
+  const max=hi.fx[j][1]
+  return [tr(STATS[k][0]),'+'+min+(min===max?'':'–'+max)+(STATS[k][2]?'%':'')]
  })
+ return {t:lo,name:itemName(lo),icon:itemIcon(lo),c:QCOLOR[rank],stats,label:set<0?SLOTS[slot]:SETS[set].name}
+}
+
+export function catalog(v,i,echo,slot){
+ const d=dungeons[i],floor=parseInt(d.level),p=v.profile,n=level(p)
+ const lv=Math.max(floor,echo?n:Math.min(n,Math.max(30,floor+9)))
+ const pool=setsFor(0,floor,d.id)
+ const sets=pool.map(k=>{
+  const who=SETS[k].heroes
+  return previewPiece(who.includes(p.hero)?p.hero:who.find(h=>playable.includes(h)),lv,slot,k)
+ })
+ const loose=SLOTS.map((_,k)=>previewPiece(p.hero,lv,k))
+ const mats=['stone','forgeStone'].map(key=>({...materials[key],key,c:QCOLOR[materials[key].rank]}))
+ if(gemsOn(v))GEMS.forEach((g,j)=>mats.push({...g,key:'gem',help:matter({material:'gem',gem:1+j*GEM_MAX}).help}))
+ return {sets,loose,mats}
+}
+
+// Reuse the actual inventory paintings. Give each set a different enamel tint
+// so that families sharing a base armour painting remain identifiable.
+const hue=[0,259,25,40,195,142,9,280,175,24,42,310]
+function portrait(v,q,x,y,n,hot=false){
+ const g=v.g,k=q.t?.set
+ if(hot)glowAt(g,q.c,x+n/2,y+n/2,n*.98,.26)
+ v.artIcon(q.icon,x,y,n,q.c,hot)
+ if(k>=0&&hue[k]){
+  g.save();g.filter='hue-rotate('+hue[k]+'deg)'
+  v.image(q.icon,x+5,y+5,n-10,n-10);g.restore()
+ }
+ if(hot){
+  trim(g,x-3,y-3,n+6,n+6,ivory,null,5,2)
+  lozenge(g,x+n/2,y+n+2,6,gold,'#4b321a')
+ }
+}
+
+export function lootStrip(v,i,echo,x,y,w,h){
+ const slot=SET_SLOT[i][0],hero=v.profile.hero,lv=level(v.profile),key=[i,echo,hero,lv,gemsOn(v),english()].join('/')
+ if(v.lootShelf?.key!==key)v.lootShelf={key,...catalog(v,i,echo,slot)}
+ const {sets,loose,mats}=v.lootShelf
+ const open=(group='sets',index=0)=>{
+  v.bookLoot={i,echo,slot,group,index,items:v.lootShelf}
+  v.open('lootBook')
+ }
+ const gap=h*.14
+ for(const [j,[group,index,q]] of [['sets',0,sets[0]],['sets',1,sets[1]],['loose',0,loose[0]],['mats',0,mats[0]],['mats',1,mats[1]]].entries()){
+  const X=x+j*(h+gap)
+  portrait(v,q,X,y,h)
+  v.action('preview'+j,q.name,X,y,h,h,()=>open(group,index))
+ }
+ const X=x+5*(h+gap)
+ v.button('moreLoot','掉落详情',X,y,w-(X-x),h,()=>open(),true)
+}
+
+const center=(v,s,x,y,n,c,w)=>v.center(s,x,y,n,c,.4,ui,500,w)
+export function sources(i,echo,key){
+ const kind=isRaid(i)?'raid':'solo',t=DROPS[kind],{mob,elite,chief}=DROPS
+ const extra=echoPay(echo).forge
+ if(key==='gem')return [['尾王','×'+GEM_DROPS[kind][1]],['小首领',pct(GEM_DROPS.chief[0])],['精英',pct(GEM_DROPS.elite[0])]]
+ if(key==='stone')return [['尾王','×'+t.stone],['小首领','×1'],['精英',pct(elite.stone)],['小怪',pct(mob.stone)]]
+ return [['尾王',pct(t.forge)+' ×'+t.amount+(extra?'  +'+extra:'')],['小首领',pct(chief.forge)],['精英',pct(elite.forge)]]
+}
+
+function detail(v,b,q,x,y,w,h){
+ const {t,c,name,stats}=q,g=v.g,set=t&&SETS[t.set],cx=x+w/2,cy=y+108
+ trim(g,x,y,w,h,'#89714f',vert(g,y,h,'#24232a','#12161f','#0e1118'),9,1.5)
+ sides(g,x,y,w,h)
+ glowAt(g,c,cx,cy,236,.19,149)
+ g.save();g.translate(cx,cy)
+ for(const r of [93,99])arc(g,r,c+'66',1.2)
+ for(let i=0;i<32;i++){
+  g.rotate(Math.PI/16)
+  if(i%8===0)lozenge(g,96,0,6,c)
+  else line(g,[93,0,i%4?97:102,0],c+'83',1.5)
+ }
+ g.restore()
+ portrait(v,q,cx-70,cy-70,140)
+ v.center(name,cx,y+238,34,c,1,serif,600,w-44)
+ const X=x+30,W=w-60
+ if(!t){
+  const gem=q.key==='gem'
+  center(v,gem?either(GEM_LV+' 级起 · 一级宝石','Lv '+GEM_LV+'+ · Tier 1 gem'):either('个人材料','Personal material'),cx,y+284,23,jade,W)
+  v.para(q.help,X,y+340,W,23,pale,31,ui,3)
+  const rows=sources(b.i,b.echo,q.key)
+  for(const [j,[label,value]] of rows.entries()){
+   const Y=y+405+j*46
+   if(!(j%2))v.rect(X,Y,W,44,'#89dfca0d')
+   v.text(label,X+12,Y+30,22,pale)
+   v.text(value,X+W-12,Y+30,22,jade,'right',ui,600,0,W*.6)
+  }
+  return
+ }
+ const tag=[tr(QUALITY[t.rank]),tr(t.armor||t.kind||SLOTS[t.slot]),either(t.lv+' 级示例','Lv '+t.lv+' sample')].join('   ·   ')
+ center(v,tag,cx,y+281,22,pale,W)
+ line(g,[X,y+308,X+W,y+308],'#806e53',1)
+ stats.forEach(([label,value],j)=>{
+  const X0=X+j%2*(W/2+14),Y=y+340+(j>>1)*38
+  v.text(label,X0,Y,22,pale,'left',ui,500,0,W/4)
+  v.text(value,X0+W/2-16,Y,22,ivory,'right',ui,600,0,W/4-10)
+ })
+ const extra=set?'2–3':'1–2'
+ center(v,either('数值随机  ·  额外 '+extra+' 条随机属性','Random values  ·  '+extra+' bonus rolls'),cx,y+418,21,jade,W)
+ line(g,[X,y+444,X+W,y+444],'#806e53',1)
+ if(set){
+  for(const [j,s] of [set.two,set.four].entries()){
+   const Y=y+482+j*46
+   trim(g,X,Y-24,73,33,'#907747','#3b3023',4)
+   center(v,either((j?4:2)+' 件',(j?4:2)+' pc'),X+36,Y-7,20,gold,66)
+   v.para(s,X+88,Y,W-88,21,ivory,27,ui,3)
+  }
+ }else{
+  v.text(either('品质几率','Quality rates'),X,y+492,25,gold)
+  v.para(b.info.main,X,y+540,W,22,ivory,30,ui,2)
+ }
+}
+
+export function lootBook(v){
+ const b=v.bookLoot,{i,echo,items}=b,d=dungeons[i],slots=SET_SLOT[i]
+ const {x,y}=v.shell(tr(d.name)+'   ·   '+tr('掉落详情'),'',1260,736)
+ const X=x+32,W=656,g=v.g,Y=y+98
+ v.button('rates',b.rates?either('装备预览','Items'):either('掉落几率','Chances'),x+796,y+12,175,54,()=>b.rates=!b.rates,false,b.rates)
+ v.button('dunDrops','返回',x+984,y+12,179,54,()=>v.back())
+ const info=b.info??=dropInfo(v,i,echo)
+ if(b.rates){
+  const {orange,chance}=info
+  const cards=[
+   [items.sets[0],'传说套装',[[tr('套装')+' · '+list(slots.map(k=>SLOTS[k])),chance],[pityText(v.profile,i),'']]],
+   [items.loose[0],'尾王主装备',[['史诗',pct(1-orange)],['传说',pct(orange)]]],
+   [items.mats[0],'洗炼石',sources(i,echo,'stone')],
+   [items.mats[1],'强化石',sources(i,echo,'forgeStone')],
+   [items.loose[6],'小首领',DROPS.chief.ranks.flatMap((n,k)=>n?[[QUALITY[k],pct(n)]]:[])],
+   [items.loose[1],'装备基础掉率',[['小怪',pct(DROPS.mob.chance)],['精英',pct(DROPS.elite.chance)]]]
+  ]
+  cards.forEach(([q,title,lines],j)=>{
+   const a=X+(j%3)*405,top=Y+Math.floor(j/3)*266
+   trim(g,a,top,386,249,'#675539',vert(g,top,249,'#26232a','#10141c'),6)
+   v.action('rateItem'+j,q.name,a,top,386,249,()=>{
+    b.group=q.key?'mats':q.t.set>=0?'sets':'loose'
+    b.index=items[b.group].indexOf(q);b.rates=false
+   })
+   portrait(v,q,a+16,top+15,64)
+   v.text(title,a+98,top+57,25,gold,'left',serif,600,1,270)
+   lines.forEach(([label,val],n)=>{
+    v.text(label,a+18,top+119+35*n,21,pale,'left',ui,500,0,val?234:349)
+    v.text(val,a+368,top+119+35*n,21,ivory,'right',ui,600,0,110)
+   })
+  })
+  center(v,either('每队另掉优秀、精良各 1 件','Party bonus  1 Uncommon + 1 Rare')+(info.practice?' · '+info.practice:''),x+630,y+655,22,antique,1160)
+  if(slots.includes(0))center(v,tr('武器类型')+'  '+list(KINDS),x+630,y+625,20,jade,1160)
+  if(echo)center(v,echoGain(echo),x+630,y+692,22,jade,1160)
+  return
+ }
+ v.image('map'+code(routes[d.id].at(-1)),X,Y,W,126,'cover',.5,.41)
+ v.rect(X,Y,W,126,horiz(g,X,W,'#090d15f5','#090d15a0','#090d1520'))
+ trim(g,X,Y,W,126,'#836d4d',null,6)
+ v.text(d.boss,X+21,Y+51,33,ivory,'left',serif,600,2,W*.64)
+ v.text(info.set,X+21,Y+99,23,gold,'left',ui,500,0,W-40)
+ if(echo)v.text('共鸣 '+echo,X+W-22,Y+48,23,ivory,'right')
+ const header=(title,top,sub)=>{
+  v.text(title,X,top,25,gold,'left',serif,600,.8,205)
+  if(sub)v.text(sub,X+W,top,20,antique,'right',ui,500,0,W-220)
+ }
+ const row=(key,top,cap)=>{
+  const arr=items[key],step=(W+10)/arr.length,n=Math.min(cap,step-10)
+  arr.forEach((q,j)=>{
+   const xx=X+j*step,on=b.group===key&&b.index===j
+   const pick=()=>{b.group=key;b.index=j}
+   v.action('pick-'+key+j,q.name,xx,top,step-8,n+30,pick)
+   portrait(v,q,xx,top,n,on)
+   if(key==='mats'&&arr.length===2)v.text(q.name,xx+n+16,top+n*.61,24,on?ivory:pale,'left',ui,500,0,step-n-24)
+   else center(v,q.label||q.name,xx+n/2,top+n+22,21,on?ivory:pale,step-5)
+  })
+ }
+ header(either('传说套装','Legendary sets'),y+267,slots.length===1?pityText(v.profile,i):'')
+ if(slots.length>1)slots.forEach((slot,j)=>{
+  const step=433/slots.length
+  v.button('setSlot'+slot,SLOTS[slot],X+W-433+step*j,y+231,step-6,50,()=>{
+   b.items=catalog(v,i,echo,slot);b.slot=slot;b.group='sets';b.index=Math.min(b.index,b.items.sets.length-1)
+  },false,slot===b.slot)
+ })
+ row('sets',y+291,99)
+ header(either('史诗散件','Epic gear'),y+464,either('按当前职业举例','Examples for your class'))
+ row('loose',y+484,85)
+ header(either('材料','Materials'),y+634,info.practice)
+ row('mats',y+646,items.mats.length>2?55:65)
+ detail(v,b,items[b.group][b.index],x+715,Y,513,612)
 }
