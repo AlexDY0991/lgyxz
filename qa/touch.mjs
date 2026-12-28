@@ -103,7 +103,11 @@ try{
  await area('statTab1');await area('statten');await test('touch-attributes');await area('close')
  for(const [id,mode] of [['smith',0],['reforge',1],['vault',0]]){
   await page.evaluate(id=>qaGame.send({op:'use',id}),id)
-  await page.waitForFunction(()=>qaGame.ui.panel==='bag',null,{timeout:8000})
+  // Walking to the next station takes simulation time. Software-rendered
+  // WebGL can spend several wall-clock seconds per second inside the town.
+  const start=await page.evaluate(()=>qaGame.actor.scene.t)
+  await page.waitForFunction(t=>qaGame.ui.panel==='bag'||qaGame.actor.scene.t-t>8,start,{timeout:60000})
+  assert.equal(await page.evaluate(()=>qaGame.ui.panel),'bag',id)
   assert.deepEqual(await page.evaluate(()=>[qaGame.ui.armory.tab,qaGame.ui.armory.mode]),[id==='vault'?2:3,mode])
   await area('close')
  }
