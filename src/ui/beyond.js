@@ -1,7 +1,7 @@
 /** Time Rift, talents, 守夜战 and 回响之塔 with what they draw
  * over the world, and the twenty-four small bells. A part of its own. */
 import {PATHS,TALENTS,TALENT_LV,TALENT_MAX,talentBar,talentLeft,talentPoints,talentReset,talentUsed} from '../talents.js'
-import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../vigil.js'
+import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../trial-calendar.js'
 import {blessing,RIFT,ROOMS} from '../boons.js'
 export {todayPage} from './today.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'

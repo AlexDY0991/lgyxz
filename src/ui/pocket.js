@@ -11,7 +11,7 @@ import {annalsTab,fresh} from './annals.js'
 import {gemsOn,gemsWait,rulesFor} from './jewelcase.js'
 import {beyondOn,talentsWait} from './nightdoor.js'
 import {picker} from './echo.js'
-import {TRIAL_LV} from '../vigil.js'
+import {TRIAL_LV} from '../trial-calendar.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
 

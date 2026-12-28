@@ -7,15 +7,13 @@ import {live,at,expose,animate,closest,inside,setHero} from './combat.js'
 import {GOLD,SKY,here,named,crowd,quiet,nearFoe,pick} from './stagecraft.js'
 import {echoLift} from './echo.js'
 import {offer,plain,paths,blessing,RIFT,ROOMS} from './boons.js'
-import {dayOf} from './quests.js'
+import {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf} from './trial-calendar.js'
+export {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf,weekOf,trialMax,TRIAL_LV} from './trial-calendar.js'
 import {grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
 import {makeItem} from './gear.js'
 
 export {RIFT,ROOMS}
 export const riftPay={gold:640,dust:8,forge:1}
-export const TRIAL_LV=31,VIGIL=68,TOWER=69,WAVES=10,FULL=2
-export const trialMax=id=>id===TOWER?2:id===RIFT?3:5
-export const weekOf=ms=>Math.floor((dayOf(ms)+3)/7)
 const PICK=25,REST=4
 const snow=['frozen','frostwolf','mourner','hanger','snowmoth','icecrab'],sand=['sander','fennec','buyer','goldbug','brasscrab','sandray'],big=['burier','icelk','hourguard','dunelk']
 const traits=['rage','ward','split','swift','burst','leech']
@@ -23,11 +21,6 @@ const traits=['rage','ward','split','swift','burst','leech']
 const lords=[['burier','echo','守阶人'],['dunelk','sand','踏沙的巨鹿'],['hourguard','toll','倒数的守卫'],['icelk','saw','撞门的巨鹿'],['verger','past','念名字的人'],['upstream','sand','找不到水的幼龙']]
 export const FLOORS={clear:'清场',hold:'撑住',thief:'追钟贼',elite:'精英',boss:'首领'}
 
-// ---- What this week and today hold ---------------------------------------
-/** [week, best this week, best ever, highest floor paid this week] */
-export function towerOf(p,now){const w=weekOf(now);return p.tower?.[0]===w?p.tower:[w,0,p.tower?.[2]||0,0]}
-/** [day, runs today, best wave ever, runs ever] */
-export function vigilOf(p,now){const d=dayOf(now);return p.vigil?.[0]===d?p.vigil:[d,0,p.vigil?.[2]||0,p.vigil?.[3]||0]}
 export const vigilPay=(w,lv,full)=>{
  const n=Math.min(w,20),k=full?1:.3
  return {xp:Math.round(killXp(lv)*2.4*n*k),gold:Math.round((90+n*3)*n*k),dust:Math.round(.8*n*k),forge:full?Math.floor(n/3):0,items:full?(n>=5)+(n>=10):0}

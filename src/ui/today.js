@@ -2,7 +2,7 @@
  * What can still pay out comes first; the rest only says how far one is. */
 import {level,guideStep,pityText} from '../loot.js'
 import {DAILY,DAILY_FROM,dailyDone,bountyOf,bounties,goalText,fieldBosses} from '../quests.js'
-import {VIGIL,FULL,TRIAL_LV,towerOf,vigilOf} from '../vigil.js'
+import {VIGIL,FULL,TRIAL_LV,towerOf,vigilOf} from '../trial-calendar.js'
 import {BELLS,bellsBack,bellsHeld} from '../returns.js'
 import {closed,zones,levels,openDungeons} from '../world.js'
 import {dungeons,dungeonIds,isRaid} from '../core.js'
