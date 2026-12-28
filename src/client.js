@@ -98,6 +98,44 @@ export class Client extends Wire {
    else{this.home();this.ui.notice('没有打开，请检查网络后再试。')}
   }
  }
+ /** A playable story (src/episode.js) in a world of its own. An open lobby
+  * connection waits meanwhile: nothing is sent, and the character, bag and
+  * vault are never touched. */
+ async story(id='opening',row=null){
+  if(this.demo||this.episode||this.actor||this.inWorld||this.watching)return
+  const revision=++this.revision
+  this.ui.present('loading')
+  try{
+   const {Episode,drawStory}=await this.practice()
+   if(this.revision!==revision)return
+   const e=new Episode(id,row?.hero||this.vault.get('firstChime')||1,{name:row?.name,motion:this.settings.motion})
+   e.draw=v=>drawStory(v,e);e.row=row
+   for(const b of ['omen','bustwick','bust1','bust9','bust13','bust'+e.hero])this.ui.media.load(b)
+   this.episode=e;this.lobby=this.online;this.online=false
+   this.world=e;this.actor=e.actor;this.playTime=0;this.ec=0
+   this.receive(e.snapshot(e.actor));e.flush()
+  }catch(err){
+   if(this.revision!==revision)return
+   console.warn('story',err);this.endEpisode()
+   if(row)this.enterRow(row)
+   else{this.home();this.ui.notice('没有打开，请检查网络后再试。')}
+  }
+ }
+ /** Back to where the story was opened from. */
+ finishStory(){
+  const e=this.episode;if(!e)return
+  if(e.row&&!this.scout){this.vault.put('firstChime',e.hero);this.vault.put('tale.'+e.id,1)}
+  this.endEpisode()
+  if(!e.row)return this.ui.present('home')
+  // The lobby may have dropped while the story ran: knock again, then enter.
+  if(this.net&&this.ws?.readyState!==1){this.enterNext=e.row.slot;return this.connect()}
+  this.enterRow(e.row)
+ }
+ endEpisode(){
+  if(!this.episode)return
+  this.episode=null;this.leaveWorld()
+  this.online=!!this.lobby;this.lobby=false
+ }
  finishChime(){
   const d=this.demo
   if(!d?.draw)return
@@ -153,7 +191,7 @@ export class Client extends Wire {
   if(d.world!==old)this.resetReel()
  }
  home(){
-  this.persist(true)
+  this.persist(true);this.endEpisode()
   if(this.demo){this.demo=null;this.demoHash()}
   this.closeConnection()
   this.leaveWorld()
@@ -188,7 +226,7 @@ export class Client extends Wire {
  }
  persist(force=false){
   const p=this.actor
-  if(!this.world||!p||this.online)return
+  if(!this.world||!p||this.online||this.episode)return
   const d=p.data
   if(force||d.v!==this.savedVersion||this.world.time-this.lastSave>=5){
    this.world.savePosition(p)
@@ -303,7 +341,7 @@ export class Client extends Wire {
    this.receive(d.advance(dt*d.slow));return
   }
   if(!this.frame||!this.world||this.loading)return
-  this.ec+=u.paused?0:dt
+  this.ec+=u.paused?0:dt*(this.episode?.slow||1)
   let n=0
   while(this.ec>=frameDt&&n<7){this.ec-=frameDt;n++;this.world.tick()}
   if(n||this.dirty){
@@ -354,7 +392,8 @@ export class Client extends Wire {
   }
   this.queue=[]
   if(!u.paused||snap||now-this.lastPaint>160||!this.lastPaint){
-   e.draw(f,this.demo?.focus||focus,u.paused?0:dt*(this.demo?.slow||1),snap)
+   const eye=this.episode?.eye;if(eye){focus.x=eye.x;focus.y=eye.y;focus.dx=focus.dy=0;focus.near=eye}
+   e.draw(f,this.demo?.focus||focus,u.paused?0:dt*(this.demo?.slow||this.episode?.slow||1),snap)
    this.lastPaint=now
   }
  }

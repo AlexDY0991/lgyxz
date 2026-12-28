@@ -67,7 +67,7 @@ function choose(v,f,age){
  const by=Y+ch+(p?16:20),bh=p?60:42
  if(m.again)v.button('markAgain','重抽一次'+(p?'':'  T'),mid-(alone?115:240),by,230,bh,send(v,'again'))
  if(!alone)v.button('markLater','先打怪，等会儿选',mid+(m.again?10:-115),by,230,bh,()=>{v.markLater=true})
- v.text(alone?'时间停住了 · '+m.left+' 秒后自动选':m.left+' 秒后自动选',mid,by+bh+(p?24:26),p?20:15.5,dim,'center',ui,400,.5,460,true)
+ if(m.left<999)v.text(alone?'时间停住了 · '+m.left+' 秒后自动选':m.left+' 秒后自动选',mid,by+bh+(p?24:26),p?20:15.5,dim,'center',ui,400,.5,460,true)
 }
 /** A row of small bells: the five places, pairs after them. */
 function carried(v,f){

@@ -63,7 +63,7 @@ export function mobileHUD(v,f){
  v.rect(l,17,380,96,horiz(g,l,380,'#0b0e11ef','#0b0e11da','#0b0e1100'))
  v.rect(l+42,17,296,2,horiz(g,l+42,296,'#94623a','#e4bc81','#70432900'))
  roundIcon(v,'face'+p.model,l+42,65,41,gold)
- v.action('sheet','角色',l,14,315,92,show('sheet'))
+ if(!a.episode)v.action('sheet','角色',l,14,315,92,show('sheet'))
  v.text(p.name,l+98,42,24,ivory,'left',serif,600,1,158,true)
  v.text('Lv.'+p.stat.lv,l+298,43,19,gold,'right',number,600)
  const lv=level(v.profile),from=required(lv),to=required(lv+1),part=to>from?clamp((v.profile.xp-from)/(to-from),0,1):1
@@ -71,7 +71,7 @@ export function mobileHUD(v,f){
  health(l+98,63,203,p)
  v.text(p.hp+' / '+p.mhp,l+98,99,19,ivory,'left',number,500,.4,200,true)
  const actions=[['bag','bag','背包'],['skills','skill','招式'],['party','party','队伍'],...(a.online?[['friends','mail','好友']]:[]),['camp','gear','菜单']]
- for(const [i,[key,icon,label]] of actions.entries()){
+ if(!a.episode)for(const [i,[key,icon,label]] of actions.entries()){
   const x=r-216-(actions.length-1-i)*82,y=55
   const cb=key==='friends'?()=>a.friends():show(key)
   v.action('touch-'+key,label,x-39,10,78,93,cb)
@@ -181,7 +181,7 @@ export function mobileHUD(v,f){
  }
  if(p.hold)v.meter(w/2,h*.69,235,clamp((f.t-p.hold.start)/(p.hold.end-p.hold.start),0,1),jade,p.hold.text)
  trialBar(v,f)
- if(!duel&&!v.card)coach(v,f,buttons,l,r,!!f.path?.length)
+ if(!duel&&!v.card&&!a.episode)coach(v,f,buttons,l,r,!!f.path?.length)
  drawCard(v,f)
  v.markAt={x:l+4,y:204};markBar(v,f)
 }

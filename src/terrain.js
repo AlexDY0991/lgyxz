@@ -61,6 +61,7 @@ uniform sampler2D dynamics;
 uniform vec4 box;
 uniform float t;
 uniform float dim;
+uniform vec3 dusk;
 uniform float vivid;
 uniform float wind;
 uniform float heat;
@@ -121,7 +122,7 @@ void main(){
  float cloud=valueNoise(m*.012+drift*.17);
  float shade=.956+.076*cloud;
  vec3 color=mix(vec3(l),albedo,vivid);
- color*=shade*dim;
+ color*=shade*dim*dusk;
  color=mix(color,vec3(.065,.10,.143),.09*(1.-smoothstep(.04,.62,l)));
  color+=(effect==2. ? .46 : 1.)*mask.r*smoothstep(.58,.94,wave)*(.06+.58*l)*(heat>0.?vec3(1.1,.39,.09):vec3(.57,.82,.93));
  if(heat>.0){color+=max(0.,albedo.r-albedo.b*1.65)*vec3(.24,.052,.022)*(.48+.45*sin(t*2.5+m.x/11.)+.45*n);}
@@ -241,7 +242,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -312,6 +313,7 @@ export class Theatre{
   u.lowTint.value.fromArray(region.shade);u.highTint.value.fromArray(region.glint)
   u.effect.value=region.effect||0
   const [key,sky,earth,intensity,rim,power]=region.light||clearColors[z.mood]||clearColors.sun
+  this.daylight=intensity;this.edge=power
   this.sun.color.setHex(key);this.sun.intensity=intensity;this.ambient.color.setHex(sky);this.ambient.groundColor.setHex(earth)
   this.rim.color.setHex(rim);this.rim.intensity=power
   this.dress(snow)
@@ -545,7 +547,17 @@ export class Theatre{
   const light=this.light=brighter(fadeLight(this.light,dt),this.nextLight)
   this.nextLight=null
   const level=lightLevel(light,warning,low,this.detail.reduced)
-  const u=this.u
+  const u=this.u,tone=frame.tone
+  // A story can bring the night, and light lamps in it.
+  if(tone){
+   u.dusk.value.set(tone[0],tone[1],tone[2]);const k=(tone[0]+tone[1]+tone[2])/3
+   this.sun.intensity=this.daylight*(.24+.76*k);this.rim.intensity=this.edge*(1.5-.5*k);this.scene.environmentIntensity=1.65*(.4+.6*k);this.toned=true
+   const near=(frame.lights||[]).map(q=>[q,(q[0]-focus.x)**2+(q[1]-focus.y)**2]).sort((p,q)=>p[1]-q[1]).slice(0,8).map(p=>p[0])
+   addLight(this.zone,near,null,u.light.value)
+  }else if(this.toned){
+   this.toned=false;u.dusk.value.set(1,1,1);this.sun.intensity=this.daylight;this.rim.intensity=this.edge;this.scene.environmentIntensity=1.65
+   addLight(this.zone,this.fires,null,u.light.value)
+  }
   u.scenery.value=low||warning||this.detail.reduced?0:1
   u.t.value=this.clock;u.pulse.value=level;u.sheen.value=low?0:1
   this.spark.intensity=level*12

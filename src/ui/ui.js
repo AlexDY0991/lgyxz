@@ -18,8 +18,8 @@ import {clamp,billing,dungeonIds} from '../core.js'
 import {active,level} from '../loot.js'
 const pages={gearView:'gearView',lootBook:'lootBook',pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',rift:'rifts',night:'nights',bells:'bells',feud:'feuds',today:'todays'}
 export class UI extends Panels {
- get inGame(){return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo}
- get paused(){return this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
+ get inGame(){const e=this.app.episode;return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo&&!(e&&(e.talking||e.ending||e.quiet&&!e.actor.dealt))}
+ get paused(){return this.app.episode?document.hidden||!!this.panel||!!this.app.modal:this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
  refresh(){if(this.app.mobile)document.body.classList.toggle('in-panel',!!this.panel);this.areas=[];this.tip=null;this.focusId='';this.tab=false;this.app.release?.()}
  present(screen){
   if(screen==='loading')this.loadPercent=4
@@ -48,7 +48,7 @@ export class UI extends Panels {
   this.question={title,text,ok,label};this.open('confirm')
  }
  open(which,remember=true){
-  if(!pages[which])return
+  if(!pages[which]||this.app.episode&&which!=='confirm')return
   if(this.screen!=='play'&&!['codex','confirm','settings','news'].includes(which))return
   if(this.panel===which){if(which!=='story')this.back();return}
   if(!this.trail||!remember)this.trail=[]
@@ -123,6 +123,7 @@ export class UI extends Panels {
  key(code){
   if(this.app.modal)return false
   if(this.app.demo){this.app.demoKey(code);return true}
+  if(this.app.episode&&!this.panel&&this.storyKey(code))return true
   if(code==='Escape'){this.back();return true}
   const home=this.screen==='home',pick=this.screen==='choose',ros=this.screen==='roster',left=code==='ArrowLeft',right=code==='ArrowRight'
   if(pick&&!this.panel&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code)){
@@ -170,6 +171,13 @@ export class UI extends Panels {
   if(code==='KeyH'){this.hidden=!this.hidden;return true}
   return false
  }
+ /** Inside a story: lines go on with any of the usual keys, Esc asks to skip. */
+ storyKey(code){
+  const e=this.app.episode,press=id=>{const a=this.areas.find(a=>a.id===id);if(a)this.invoke(a);return true}
+  if(code==='Escape')return press('storySkip')
+  if(['Enter','NumpadEnter','Space','KeyF'].includes(code)){if(e.ending)return press('storyDone');if(e.talking)return press('talkNext')}
+  return !this.inGame||!e.actor.dealt&&['Tab','KeyH','KeyB','KeyK','KeyM','KeyP','KeyJ','KeyC','KeyL','KeyN','KeyZ','KeyO'].includes(code)
+ }
  draw(t){
   this.time=t;this.areas=[];this.moused='';this.tip=null;this.active=!this.panel&&!this.app.modal
   const g=this.g
@@ -181,9 +189,10 @@ export class UI extends Panels {
   else if(this.screen==='play'){
    if(this.app.demo){(this.app.demo.draw||drawDemo)(this,this.app.demo);this.tipDraw();return}
    if(!this.hidden&&this.frame)ground(this,this.frame)
-   this.hud()
+   const tale=this.app.episode;if(!tale||this.inGame)this.hud()
    if(!this.app.pad&&!this.panel&&!this.hidden&&this.frame)drawCard(this,this.frame)
-   if(!this.hidden&&!this.panel){
+   if(tale)tale.draw(this)
+   if(!tale&&!this.hidden&&!this.panel){
     const dt=this.time-this.startTime
     verdict(this)
     if(dt<3.4&&!this.frame.trial&&!this.frame.marks?.offer&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){

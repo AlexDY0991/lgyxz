@@ -96,6 +96,13 @@ function prototype(type){
   tip(ashen?iron:hot,[0,.362,0],[.073,.096,.073],!ashen)
   tip(gold,[0,1.15,0],[.147,.289,.128])
   if(!ashen)tip(light,[0,1.166,.115],[.05,.094,.035],true)
+ }else if(kind==='post'){
+  // A street lamp: glass that is black until somebody comes home.
+  disk(stone,[0,.05,0],.2,.24,.1,8);disk(iron,[0,.13,0],.12,.17,.08,8);disk(iron,[0,.72,0],.036,.05,1.2,8)
+  band(bronze,[0,.42,0],.055,.014);band(gold,[0,1.27,0],.075,.018)
+  disk(ashen?0x1d2130:light,[0,1.47,0],.15,.105,.33,6,!ashen)
+  for(let i=0;i<6;i++){const a=(i+.5)*tau/6;slab(iron,[.128*Math.sin(a),1.47,.128*Math.cos(a)],[.02,.36,.02],[.13*Math.cos(a),0,-.13*Math.sin(a)])}
+  disk(iron,[0,1.69,0],.05,.2,.12,6);tip(gold,[0,1.79,0],[.035,.09,.035])
  }else if(kind==='lantern'||kind==='orb'||kind==='star'||kind==='rift'){
   const c=kind==='orb'?hot:kind==='rift'?plum:kind==='star'?ice:light
   const mobile=kind==='star'
@@ -227,6 +234,7 @@ function propName(b){
  if(/^pole/.test(b.id))return 'column'
  if(b.id==='stone')return 'orb'
  if(b.id==='star')return 'star'
+ if(b.kind==='mechanism'&&/^lamp/.test(b.id))return 'post'
  return 'lantern'
 }
 // NPC sheets are packed to one size with the feet on one line (tools/art/pack_npc.py).
@@ -315,7 +323,7 @@ export class Fixtures {
   for(const [id,obj] of this.objects)if(!id.startsWith('slab'))obj.visible=false
   for(const q of this.folk.values())q.visible=false
   for(const b of frame.points||[]){
-   const n=b.kind==='service'&&NPCS[b.id]
+   const n=b.kind==='service'?NPCS[b.id]:b.kind==='extra'&&b
    if(!n)continue
    let q=this.folk.get(b.id)
    if(!q){q=townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
@@ -324,10 +332,16 @@ export class Fixtures {
    const breathe=Math.sin(t*1.9+b.x)*.008
    if(q.air)q.figure.position.y=.2+breathe*7
    else q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)
+   if(b.kind==='extra'){
+    // Somebody passing through: a hop at every step, and a size of their own.
+    q.scale.setScalar(b.tall||1);q.figure.position.y=b.moving?.1*Math.abs(Math.sin(t*9+b.pace)):0;q.figure.material.rotation=b.moving?.05*Math.sin(t*9+b.pace):0
+   }
+   const m=frame.tone;m?q.figure.material.color.setRGB(m[0]*1.25,m[1]*1.2,Math.min(1,m[2]*1.1)):q.figure.material.color.setHex(0xffffff)
   }
   let list=frame.points||[]
   if(frame.star)list=list.concat([{id:'star',...frame.star}])
   for(let b of list){
+   if(b.kind==='extra')continue
    const kind=propName(b)
    if(!kind)continue
    let off=b.spent||b.lit===false

@@ -829,6 +829,14 @@ export class Details {
    kept.push(q);return true
   }
   for(const b of f.points||[]){
+   if(b.kind==='extra'){
+    if(b.name&&!f.hush){const [x,y]=this.screen(b,53*(b.tall||1));text(b.name,x,y,'#f3e3c2',size,600,textFace)}
+    continue
+   }
+   if(b.kind==='mechanism'&&/^lamp/.test(b.id)&&!b.name){
+    if(b.lit){const [x,y]=this.screen(b,30),r=(21+1.6*sin(t*7+b.x)+sin(t*11.3+b.y))*s;g.save();g.globalCompositeOperation='lighter';glowAt(g,'#ffc56a',x,y,r*1.7,.5);glowAt(g,'#fff0c2',x,y,r*.55,.6);g.restore()}
+    continue
+   }
    if(b.spent&&!b.repeat||b.kind==='mechanism'&&!b.marked&&!b.lit&&b.lit!==false)continue
    const [x,y]=this.screen(b),near=b.id===f.interact,hot=f.objective?.id===b.id||b.id===this.hotPoint||b.marked
    if(x<-45||x>W+45||y<1||y>H+46)continue
@@ -879,7 +887,7 @@ export class Details {
    }
   }
   for(const u of f.units){
-   if(u.gone||u.pet)continue
+   if(u.gone||u.pet||f.hush)continue
    const me=u.id===this.me.id,show=this.hover===u.id||this.me.lock===u.id
    if(u.dead){
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
@@ -971,7 +979,7 @@ export class Details {
    if(crowded&&u.foe&&!u.player&&!u.elite&&!u.chief&&!show)continue
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
    // On a phone an ordinary foe says its name only while it is the target.
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe&&!this.mobile||u.folk))text((!crowded&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':''),x,Y-11,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe&&!this.mobile||u.folk))text((!crowded&&!f.tale&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!f.tale&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':''),x,Y-11,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
   }
  }
 }

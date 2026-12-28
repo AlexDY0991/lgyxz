@@ -144,7 +144,7 @@ export class Controls extends Social {
   },{passive:false})
   window.addEventListener('blur',()=>{
    this.release()
-   if(!this.online&&this.ui.inGame)this.ui.open('camp')
+   if(!this.online&&!this.episode&&this.ui.inGame)this.ui.open('camp')
    if(this.bells.active)this.bells.ctx.suspend().catch(()=>{})
    this.persist(true)
   })

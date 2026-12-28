@@ -192,12 +192,12 @@ export class Door {
   // A first character's first steps open with the prologue, once.
   if(this.fresh(row))return this.prologue().then(()=>{
    if(this.ui.screen!=='roster')return
-   if(this.film==='seen')return this.firstChime(row)
+   if(this.film==='seen')return this.story('opening',row)
    this.enterRow(row)
   })
   if(!this.net&&this.newLocal===row.slot){
    this.newLocal=null
-   return this.firstChime(row)
+   return this.story('opening',row)
   }
   this.enterRow(row)
  }

@@ -156,7 +156,7 @@ export class HUD extends Atlas {
    const {start,end,text}=f.me.hold
    this.meter(this.W/2,this.H*.697,242,px((t-start)/(end-start)),jade,text)
   }
-  if(this.app.settings.hints&&this.app.playTime<18&&!f.boss){
+  if(this.app.settings.hints&&this.app.playTime<18&&!f.boss&&!this.app.episode){
    const str=this.app.settings.control==='mouse'?'左键移动和攻击   ·   Q W E R 施法   ·   空格闪避   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   空格闪避   ·   F 互动'+(this.app.online?'   ·   Enter 聊天   ·   O 好友':'')
    g.save();g.globalAlpha=px((18-this.app.playTime)*.5)
    this.text(str,this.W/2+30,b-12,13.54,'#d7c9ad','center',ui,400,.16,400,true)
@@ -276,7 +276,7 @@ export class HUD extends Atlas {
    g.save();if(far)g.globalAlpha=.55
    g.beginPath();g.arc(44,yy+1,14.5,0,tau);g.clip();this.image('face'+m.hero,29,yy-14,30,30);g.restore()
    g.save();g.translate(44,yy+1);arc(g,15,hot?gold:faint,1.16);g.restore()
-   this.text(m.name+(m.bot?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:far?dim:ivory,'left',ui,500,0,103,true)
+   this.text(m.name+(m.bot&&!f.tale?' · 随行':m.nick?' · '+m.nick:'')+(m.away?' · 离线':''),65,yy-5,12.6,hot?gold:far?dim:ivory,'left',ui,500,0,103,true)
    this.text(m.lv+'',190,yy-5,11.5,far?faint:antique,'right',number,600,0,24,true)
    if(far){this.text(zones[m.zone]?.name||'整备中',65,yy+9,11.5,faint,'left',ui,400,0,125,true);continue}
    this.rect(65,yy+5,95,4.7,'#08090cce')
@@ -335,7 +335,7 @@ export class HUD extends Atlas {
    return
   }
   if(f.trial?.over)return trialBar(this,f)
-  this.compass(f);this.bar(f,p);this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20)
+  this.compass(f);this.bar(f,p);if(!this.app.episode)this.tools(f);waitingPill(this,f,this.W/2,20);surgePill(this,f,this.W/2,waits(f)?62:20)
   const w=this.W,h=this.H,g=this.g
   if(f.locked){
    this.rect(0,0,w,h,'#13090844')

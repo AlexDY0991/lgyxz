@@ -5899,3 +5899,106 @@ AI / 镜像	AI / Mirrors
 时间停住了	Time stands still
 钟印还剩 {}	Bellmarks fade in {}
 集齐满钟！	Completes a Full Peal!
+阿芯	Wick
+我唱一路。她听见歌，就知道往哪儿跑。	I'll sing the whole way. She'll hear it and know which way to run.
+我走过的地方会结霜。跟着霜印，就不会迷路。	Frost stays where I step. Follow it, and you can't get lost.
+我来指路。光照得到的地方，就走得回来。	I'll show the way. Where the light lands, there's a road home.
+别担心。她要是磕了碰了，有我。	Don't worry. Scraped knee or worse, she'll have me.
+我答应你。花还没落，我就不会空手回来。	You have my word. While the flower holds, I don't come back alone.
+交给我。我跑得比麻烦快。	Leave it to me. I run faster than trouble.
+小月，到爹身后来。	Luna. Behind me. Now.
+三拍的曲子，被人接上了第四拍。	A tune in three. And someone just played a fourth.
+最后这一下，比前三下都冷。	That last one was colder than the other three.
+那不是回声。回声不会停下来想一想。	That was no echo. An echo doesn't stop to think.
+都退到我的盾后面来。	Behind my shield. All of you.
+好家伙，还会多敲一下。	Oh, that's cute. It throws in an extra one.
+第一章	Chapter One
+多出来的一下	The Extra Stroke
+钟停在第十三下。天，已经三天没有亮。	The bells stopped on the thirteenth stroke. It has not been morning for three days.
+快进来。门有我和龙骁。	Come in, quickly. Drake and I have the gate.
+都进来，别挤。门我看着。	Inside, all of you. No pushing. I've got the gate.
+去桥头帮忙	Help at the bridge
+守门的人只有一个	One man is holding the gate alone
+推动摇杆，跑到桥头	Push the stick and run to the bridge
+按 W A S D，跑到桥头	Press W A S D and run to the bridge
+有东西跟着他们进来了。	Something followed them in.
+守住桥头	Hold the bridge
+别让它们过桥	Let nothing cross
+对准它们，按住鼠标左键	Aim at them and hold the left mouse button
+按 Q 放招	Press Q to use a skill
+九盏了！后面还有人！	That's nine! There's still someone out there!
+撞门的铁背蟹	Gate-Breaker Crab
+拦住铁背蟹	Stop the crab
+它想撞开城门	It means to break the gate down
+红色是它要打的地方，点这里翻滚	Red shows where it will strike. Tap here to roll
+红色是它要打的地方，按空格翻滚	Red shows where it will strike. Press Space to roll
+十二盏灯，亮了十一盏。	Twelve lamps. Eleven are lit.
+差谁？	Who's missing?
+……差你，小月。	…You are, Luna.
+……小月。	…Luna.
+你明明就站在这儿，你的灯就是不亮。	You're standing right here. Your lamp just won't light.
+礼拜堂那边，有人在学我摇铃。	Someone's out at the chapel, copying my bell.
+我去看一眼。说不定，它也回不了家。	I'll go and look. Maybe it can't get home either.
+（看了看门，没动）……早点回来。灯给你留着。	(looks at the gate, does not move) …Don't be long. Your lamp stays out for you.
+（看了看门，没动）	(looks at the gate, does not move)
+去吧。她是你女儿。	Go. She's your daughter.
+门我替你看着。花没落，我不退。	I'll keep your gate. While the flower holds, I don't step back.
+她往礼拜堂去了。她说，那边有人学她摇铃。	She went to the chapel. She says somebody there is copying her bell.
+……很快回来。灯给她留着。	…I won't be long. Keep her lamp ready.
+我走不开。你跑得快，替我去一趟。	I can't leave the gate. You're quick. Go for me.
+交给我。	Leave it to me.
+带她回家。灯给她留着。	Bring her home. Her lamp stays ready.
+三天没有亮，路标都看不清了	Three days without morning. You can't read the signposts.
+天不亮，路就得有人照着。	If morning won't come, someone has to light the road.
+（一箭射出去，光落得很慢）	(looses an arrow; the light falls slowly)
+……今天怎么飞得这么慢。	…Why is it so slow today?
+路标看不清了。跟着光走。	You can't read the signs. Follow the light.
+它今天飞得慢。别问我为什么。	It's slow today. Don't ask me why.
+跟着光箭走	Follow the arrow of light
+它会等你	It will wait for you
+别喊他们。钟停了以后，他们就听不见了。	Don't call to them. Since the bells stopped, they can't hear.
+前面就是礼拜堂。……你听见铃声了吗？	The chapel's just ahead. …Do you hear a bell?
+嘘。	Shh.
+你听，它会学我。	Listen. It copies me.
+谁？	Who does?
+云里的那个。我摇几下，它就回几下。	The one in the clouds. However many I ring, it rings back.
+我再摇三下给你听。	I'll ring three. Listen.
+循声而来的狼王	Wolf King Drawn by the Bell
+摇铃	Ring the bell
+再摇三下给它听	Ring three more for it to hear
+走到光圈里，点“互动”	Step into the light and tap Use
+走到光圈里，按 F	Step into the light and press F
+走到光圈里，互动	Step into the light and use it
+铃声把它们引来了。	The bell is drawing them in.
+铃声把它们引来了。护住她！	The bell is drawing them in. Cover her!
+守住礼拜堂	Hold the chapel
+护住龙小月	Protect Luna
+3 下	3
+不对呀。	That's not right.
+我只摇了三下。	I only rang three.
+那第四下，是谁的？	Then who rang the fourth?
+……云里有东西，在看我们。	…There's something in the clouds. It's looking at us.
+小心，有东西下来了。	Careful. Something's coming down.
+它丢东西下来了。快接住！	It dropped something. Catch!
+多出来的那一声	The Extra Stroke, Given Shape
+挡住它	Hold it back
+来得正好，试试刚拿到的钟印。	Good timing. Let's see what this Bellmark can do.
+它不坏的。	It isn't bad, you know.
+它就是……想有人答应它一声。	It just… wants somebody to answer.
+先回家。你爹的灯还亮着。	Home first. Your father's kept the lamps lit.
+先回家。灯还给她留着。	Home first. They've kept the lamp for you.
+回家	Go home
+最后一盏灯还没亮	One lamp is still dark
+十二盏。	Twelve.
+两个都回来了。门还在。	Both of you, back. And the gate's still standing.
+回来就好。	You're back. Good.
+路上遇见谁了？	Meet anyone on the way?
+没有人。	Nobody.
+可是，有人回我。	But somebody answered.
+（抬头，看了很久的云）	(looks up at the clouds for a long time)
+这个给你。	This is for you.
+是我的打火石。哪天我的灯灭了，你替我点。	It's my flint. If my lamp ever goes out, you light it.
+说好了啊。	Promise?
+云里是谁，回了那一下？	Who rang back from the clouds?
+跳过这一段？	Skip this chapter?
+以后可以在标题页的“第一章”重看。	You can replay it from "Chapter One" on the title screen.
