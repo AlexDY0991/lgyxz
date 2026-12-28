@@ -4,13 +4,13 @@
 import {strict as assert} from 'node:assert'
 import {startHost} from '../server.mjs'
 import {launch} from './browser.mjs'
-import {playable,billing} from '../src/core.js'
+import {playable,billing,debut} from '../src/core.js'
 import {prologue} from '../src/films/prologue.js'
 let end=0;for(const s of prologue.shots){assert.ok(s.at<=end+.02||prologue.captions.some(c=>c.at<end+.4&&c.at+c.len>s.at-.4),'a black screen without words before '+s.at);end=Math.max(end,s.at+s.len)}
 assert.ok(Math.abs(end-prologue.length)<.05&&prologue.length<50)
-// The last picture holds every friend in full, 龙骁 in the middle, 黎晓 and 温雪 beside him.
+// The last picture holds every friend of the first version, and 阿芯, in full, 龙骁 in the middle, 黎晓 and 温雪 beside him.
 {const w=prologue.shots.at(-1).panels.map(p=>({id:p.art,box:p.slide(1,1).box})),n=w.length,mid=n>>1
- assert.equal(n,playable.length);assert.equal(w[mid].id,'hero1');assert.deepEqual([w[mid-1].id,w[mid+1].id].sort(),['hero8','hero9']);assert.deepEqual(billing.slice(0,3),[1,9,8]);assert.equal(new Set(billing).size,playable.length)
+ assert.equal(n,debut.length+1);assert.ok(debut.every(d=>w.some(p=>p.id==='hero'+d)));assert.equal(w[mid].id,'hero1');assert.deepEqual([w[mid-1].id,w[mid+1].id].sort(),['hero8','hero9']);assert.deepEqual(billing.slice(0,3),[1,9,8]);assert.equal(new Set(billing).size,playable.length)
  for(const p of w)assert.ok(p.box[0]>=0&&p.box[1]<=1&&p.box[1]-p.box[0]>.07,p.id);assert.ok(Math.abs((w[mid].box[0]+w[mid].box[1])/2-.5)<.01)}
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0}),browser=await launch()
 try{

@@ -840,9 +840,9 @@ function webbing(b,c,surface,m=12,n=9,k='sail'){
 const mixPt=(A,B,q)=>A.map((a,i)=>a+(B[i]-a)*q)
 const row=(fn,m=8)=>Array.from({length:m+1},(_,i)=>fn(i/m))
 function makeAerial(type){
- const ray=type==='ray',moon=type==='moon',silk=type==='moth'||moon,light=moon?0xaaffed:ray?0x6ff9dc:silk?0xedbeff:0xffb140
- const shade=moon?0x11445c:ray?0x0a2630:silk?0x2b1432:0x241e20,accent=moon?0x29c8ac:ray?0x267c76:silk?0x905b97:0xa7662e
- const accent2=moon?0xffdf95:ray?0x9da883:silk?0xc4af98:0xe8a549
+ const ray=type==='ray',moon=type==='moon',silk=type==='moth'||moon,light=moon?0xd6ffe0:ray?0x6ff9dc:silk?0xedbeff:0xffb140
+ const shade=moon?0xcdeccf:ray?0x0a2630:silk?0x2b1432:0x241e20,accent=moon?0x93dcae:ray?0x267c76:silk?0x905b97:0xa7662e
+ const accent2=moon?0xf4ffd2:ray?0x9da883:silk?0xc4af98:0xe8a549
  const root=bone(null,'base'),hips=bone(root,'hips',0,ray?1.07:1.21,0),body=bone(hips,'chest')
  const head=bone(body,'neck',0,0,ray?.43:.222),tail=bone(hips,'tail',0,0,ray?-.41:-.171)
  if(ray){
@@ -866,7 +866,7 @@ function makeAerial(type){
   tip(tail,light,pivot(.89),[0,-.12,-1.245],[-.04,-.064,-1.459],.031,'glow')
  }else{
   oval(body,shade,z,[.184,.169,.288],[.22,0,0],'hair',13)
-  oval(body,silk?0x67415a:0x533922,[0,.099,-.005],[.151,.108,.199],[.32,0,0],'leather')
+  oval(body,moon?0xf1f8ea:silk?0x67415a:0x533922,[0,.099,-.005],[.151,.108,.199],[.32,0,0],'leather')
   oval(head,shade,[0,-.047,.08],[.168,.137,.147],z,'metal',12)
   for(let i=0;i<7;i++){
    const w=.099+.09*Math.sin(.687+i*.478)-.008*i
@@ -911,7 +911,7 @@ function makeAerial(type){
      const lean=j?-.42:-.043
      return [(1-.37*j)*s*scale*(.941*u+.046*width*v),.051+.167*bend+.05*u-.084*v+(j?-.078:0),.016+.12*bend+lean*u+(v-.56)*width*(j?.31:.517)-.188*j]
     }
-    webbing(fin,j?shade:silk?0x935b94:0x967243,leaf)
+    webbing(fin,j?shade:moon?0xa9e3bd:silk?0x935b94:0x967243,leaf)
     curve(fin,accent2,row(u=>leaf(u,.995)),.012)
     curve(fin,shade,row(u=>leaf(u,.011)),.017)
     for(let q=0;q<3;q++)curve(fin,q===0?light:accent2,row(u=>leaf(u*.877,.077+q*.12+u*.23)),q?.009:.006,q?'metal':'glow')

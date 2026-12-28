@@ -6002,3 +6002,5 @@ AI / 镜像	AI / Mirrors
 云里是谁，回了那一下？	Who rang back from the clouds?
 跳过这一段？	Skip this chapter?
 以后可以在标题页的“第一章”重看。	You can replay it from "Chapter One" on the title screen.
+{}将在 {} 级版本加入	{} joins with the level {} update
+{} 级版本加入	Joins with the Lv {} update

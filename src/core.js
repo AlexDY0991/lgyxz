@@ -44,7 +44,12 @@ export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
  * in `like` until a look of their own is made (docs/新角色流程.md). */
 export const manner=id=>heroes[id-1]?.like||id
 /** The order the friends are shown in: 龙骁, then 黎晓 and 温雪, then the rest. */
-export const billing=[1,9,8,...playable.filter(n=>![1,9,8].includes(n))]
+/** Friends who join with a later version: the level cap that brings them.
+ * Whoever already plays one keeps playing. */
+export const JOINS={3:30,4:30,2:50}
+export const waits=id=>JOINS[id]>LEVEL_CAP
+export const debut=playable.filter(n=>!waits(n))
+export const billing=[...new Set([1,9,8,...debut,...Object.keys(JOINS).map(Number).sort((a,b)=>JOINS[a]-JOINS[b])])]
 // Only offered as a pairing with the hero's signature in the harbour.
 export const rewind={id:'T01',name:'回刻',slot:'普通',icon:'rewind',cd:30,
  detail:'施放专属技后 3 秒内，重置该招的冷却。由你再次出手，不影响大招、血量或位置。',

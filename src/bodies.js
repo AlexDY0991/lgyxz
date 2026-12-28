@@ -55,7 +55,19 @@ export const rigs={
   hip:[.06,.63],knee:.35,ankle:.09,toe:.05,
   tint:.8,grips:'L',handZ:.03,legZ:-.02,waist:.76,armpit:[.1,.15],
   // A full coat: the front and back panels share a wide strip at the sides.
-  seam:[-.07,.15]}
+  seam:[-.07,.15]},
+ // Recast from 沈汐 (tools/recast.py) until bodies of their own are made. The
+ // proportions differ, so they say where their shoulders and collar begin.
+ 13:{live:true,file:'xiaoyue',height:1.146,stand:1.62,
+  hips:.535,chest:.634,neck:.855,crown:1.146,
+  shoulder:[.103,.805],elbow:[.17,.688],wrist:[.233,.574],fingers:[.268,.483],
+  hip:[.064,.526],knee:.297,ankle:.085,toe:.045,
+  tint:.78,metal:.15,grips:'L',handZ:.02,legZ:-.03,waist:.652,armpit:[.084,.128],seam:[-.07,.15],yoke:[.661,.688],collar:[.855,.871]},
+ 7:{live:true,file:'xingge',height:1.186,stand:1.9,
+  hips:.649,chest:.761,neck:1.011,crown:1.186,
+  shoulder:[.126,.955],elbow:[.189,.822],wrist:[.248,.694],fingers:[.276,.587],
+  hip:[.065,.639],knee:.36,ankle:.103,toe:.052,
+  tint:.78,metal:.2,grips:'L',handZ:.02,legZ:-.03,waist:.781,armpit:[.1,.15],seam:[-.07,.15],yoke:[.792,.822],collar:[1.011,1.026]}
 }
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
@@ -227,7 +239,7 @@ export function skin(geometry,bones,r,k){
    put('chest',a);put('mantle',(1-a)*b);put('hem',(1-a)*(1-b))
   }
   else{
-   const a=ramp(u,...r.armpit)*ramp(y,.77,.80)*(1-ramp(y,.985,1.0)),c=ramp(y,r.neck-.03,r.neck+.015)*(1-ramp(u,.06,.09)),h=ramp(y,r.hips+.03,r.chest+.08)
+   const a=ramp(u,...r.armpit)*ramp(y,...r.yoke||[.77,.80])*(1-ramp(y,...r.collar||[.985,1.0])),c=ramp(y,r.neck-.03,r.neck+.015)*(1-ramp(u,.06,.09)),h=ramp(y,r.hips+.03,r.chest+.08)
    if(c>.01){put('neck',c);put('chest',1-c)}
    else if(a>.01){put('chest',1-a);limb(a)}
    else{put('hips',1-h);put('chest',h)}

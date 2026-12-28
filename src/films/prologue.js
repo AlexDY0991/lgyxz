@@ -4,13 +4,13 @@ import {sweep,motes,glowAt,shade,vert,poly,px,out,sin,PI,smooth} from '../film.j
 import {textFace} from '../ink.js'
 import {either} from '../tongue.js'
 
+// Two at a time; 龙骁 and his daughter last, right before he stands alone.
+const pairs=[[12,11],[10,7],[9,8],[1,13]]
 const BEAT=.4878,CARD=3*BEAT                    // 123 beats a minute, as in m2
 // The first six shots are moving pictures (public/film, made from the same
 // paintings); each keeps its painted version for when the video cannot load.
-const A=0,B=5.6,C=11.2,TOLL=C+3.9,D=17.1,E=22.1,EYE=E+1.2,F=27.7,ROAR=F+3.5,HUSH=F+5.05,G=HUSH+1.9,SOLO=G+5*CARD,WALL=SOLO+5*BEAT,END=WALL+5.4
-const face={1:[.56,.17],2:[.41,.26],3:[.585,.21],4:[.525,.17],7:[.62,.25],8:[.55,.26],9:[.49,.24],10:[.58,.24],11:[.5,.2],12:[.48,.25],13:[.52,.3]}
-// 黎晓 and 温雪 come last of the pairs, right before 龙骁.
-const pairs=[[2,13],[12,3],[10,4],[7,11],[9,8]]
+const A=0,B=5.6,C=11.2,TOLL=C+3.9,D=17.1,E=22.1,EYE=E+1.2,F=27.7,ROAR=F+3.5,HUSH=F+5.05,G=HUSH+1.9,SOLO=G+pairs.length*CARD,WALL=SOLO+5*BEAT,END=WALL+5.4
+const face={1:[.5,.22],7:[.5,.22],8:[.5,.22],9:[.5,.22],10:[.5,.22],11:[.5,.22],12:[.5,.22],13:[.5,.23],wick:[.5,.24]}
 const NIGHT={gain:[.5,.62,.98],lift:[.008,.014,.035]}
 
 /** A portrait in a slanted window that slams in from its own side. */
@@ -33,10 +33,10 @@ const plate=(g,u,film,id,side,wait)=>{
 const pairShot=([l,r],i)=>({at:G+i*CARD,len:CARD+.02,ease:k=>k,panels:[panel(l,-1,0),panel(r,1,BEAT)],
  over(g,u,film){plate(g,u,film,l,-1,0);plate(g,u,film,r,1,BEAT);motes(g,u+i*9,film.W,film.H,{n:26,c:[heroes[l-1].color,heroes[r-1].color],rise:.2,seed:i,a:.8})}})
 
-const nudge={9:-.055,3:-.005,12:-.01}
+const nudge={}
 // Everyone in full: 龙骁 in the middle and widest, 黎晓 and 温雪 at his sides.
-// Newcomers go at either end; the outer ones share what is left of their side.
-const order=[2,10,7,11,9,1,8,13,4,12,3],MID=order.indexOf(1),wide=i=>[.156,.114][Math.abs(i-MID)]??.3008/((i<MID?MID:order.length-1-MID)-1)
+// The outer ones share what is left of their side. 阿芯 stands at the end.
+const order=[12,10,11,9,1,8,7,13,'wick'],MID=order.indexOf(1),wide=i=>[.156,.114][Math.abs(i-MID)]??.3008/((i<MID?MID:order.length-1-MID)-1)
 const left=order.map((_,i)=>order.slice(0,i).reduce((a,_,j)=>a+wide(j),.007))
 const wall=order.map((id,i)=>{
  const w=wide(i),x=left[i]+w/2,far=Math.abs(i-MID),zoom=[1.62,1.86][far]??2.12
@@ -54,7 +54,7 @@ export const prologue={
   if(t>=TOLL&&t<TOLL+.5)return {a:.55*(1-(t-TOLL)/.5)}
   if(t>D-.2&&t<D+.6)return {a:t<D?1+(t-D)/.2:1-(t-D)/.6,c:'#000000'}
   if(t>=HUSH-.09&&t<HUSH)return {a:1,c:'#ffb978'}
-  for(let i=0;i<5;i++)for(const w of [0,BEAT]){const u=t-G-i*CARD-w;if(u>=0&&u<.16)return {a:(w?.22:.5)*(1-u/.16)}}
+  for(let i=0;i<pairs.length;i++)for(const w of [0,BEAT]){const u=t-G-i*CARD-w;if(u>=0&&u<.16)return {a:(w?.22:.5)*(1-u/.16)}}
   for(const s of [SOLO,WALL]){const u=t-s;if(u>=0&&u<.4)return {a:.85*(1-u/.4)}}
  },
  jolts:[{at:TOLL,len:1.1,power:.007},{at:EYE,len:.7,power:.003},{at:ROAR,len:1.6,power:.008},{at:SOLO,len:.5,power:.008},{at:WALL+.3,len:.5,power:.006},
@@ -133,7 +133,7 @@ export const prologue={
   if(buffers.scene)s.music(buffers.scene,t,0,HUSH-.03,.95,.06);s.rise(t+HUSH-1.5,1.45,.3);s.boom(t+HUSH-.05,.5)
   s.wind(t+HUSH+.1,2,.1,300,700);s.heart(t+HUSH+.75,.4);s.rise(t+G-1,.98,.2)
   if(buffers.music)s.music(buffers.music,t+G,.21+BEAT*8,END-G,1.25,2.4)
-  for(let i=0;i<5;i++){s.slash(t+G+i*CARD-.05,.24);s.boom(t+G+i*CARD,.3);s.slash(t+G+i*CARD+BEAT-.05,.2)}
+  for(let i=0;i<pairs.length;i++){s.slash(t+G+i*CARD-.05,.24);s.boom(t+G+i*CARD,.3);s.slash(t+G+i*CARD+BEAT-.05,.2)}
   s.boom(t+SOLO,.5);s.slash(t+SOLO,.3);s.boom(t+WALL,.45);s.slash(t+WALL+.12,.26);s.toll(t+WALL+1.15,.28)
  }
 }

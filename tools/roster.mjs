@@ -5,7 +5,7 @@
  * The steps are in docs/新角色流程.md. */
 import {existsSync,readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
-import {heroes,learned,playable,billing,manner,skills} from '../src/core.js'
+import {heroes,learned,playable,billing,waits,manner,skills} from '../src/core.js'
 import {ARMOR,KINDS,setsFor,SETS,pickPower} from '../src/gear.js'
 import {BONDS} from '../src/bonds.js'
 import {EDGE} from '../src/arena.js'
@@ -46,7 +46,7 @@ export function lacks(id){
  need(seen[id],'失钟镇里「最想停住的一刻」（src/moments.js）')
  need(source('src/playbill.js').includes(no+'X'),'专属技能的演武编排（src/playbill.js）')
  need(billing.includes(id),'选人名单')
- need(prologue.shots.at(-1).panels.some(p=>p.art==='hero'+id),'序章最后一屏的全员合影（src/films/prologue.js）')
+ need(waits(id)||prologue.shots.at(-1).panels.some(p=>p.art==='hero'+id),'序章最后一屏的全员合影（src/films/prologue.js）')
  return {must,later}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
