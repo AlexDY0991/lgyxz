@@ -108,7 +108,7 @@ export class Client extends Wire {
   try{
    const {Episode,drawStory}=await this.practice()
    if(this.revision!==revision)return
-   const e=new Episode(id,row?.hero||this.vault.get('firstChime')||1,{name:row?.name,motion:this.settings.motion})
+   const e=new Episode(id,row?.hero||this.vault.get('firstChime')||1,{name:row?.name,motion:this.settings.motion,control:this.settings.control})
    e.draw=v=>drawStory(v,e);e.row=row
    for(const b of ['omen','bustwick','bust1','bust9','bust13','bust'+e.hero])this.ui.media.load(b)
    this.episode=e;this.lobby=this.online;this.online=false

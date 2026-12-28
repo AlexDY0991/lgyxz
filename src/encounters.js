@@ -361,7 +361,7 @@ export class Encounters extends Combat {
     const crash=dst(loc,to)>6
     this.impel(e,loc,dist,.38,.06)
     this.after(.395,()=>{
-     if(e.kind==='thorn'&&ray(this.point('root'),h[0],to)<33)this.openRoot()
+     if(e.kind==='thorn'&&this.point('root')&&ray(this.point('root'),h[0],to)<33)this.openRoot()
      if(crash)this.fracture(null,e,3)
     },e)
    },2.1)

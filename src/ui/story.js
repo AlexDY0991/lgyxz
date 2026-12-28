@@ -11,10 +11,11 @@ import {speaker} from '../episode.js'
 const out=t=>1-(1-px(t))**3
 /** The head in a portrait sits at the same place in every picture. */
 function head(v,who,x,y,r,rim=gold){
- const s=speaker(who),g=v.g,img=s.bust&&v.media.get(s.bust)
+ const s=speaker(who),g=v.g,img=s.bust&&v.media.get(s.bust),folk=s.figure&&v.media.get(s.figure)
  g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip()
  v.rect(x-r,y-r,2*r,2*r,vert(g,y-r,2*r,shade(s.c,.5),'#15121c'))
  if(img){const n=img.naturalHeight*.27;g.drawImage(img,img.naturalWidth*.5-n/2,img.naturalHeight*.045,n,n,x-r,y-r,2*r,2*r)}
+ else if(folk){const n=folk.naturalHeight*.2;g.drawImage(folk,folk.naturalWidth*.5-n/2,folk.naturalHeight*.02,n,n,x-r,y-r,2*r,2*r)}
  else if(s.face)v.image(s.face,x-r,y-r,2*r,2*r)
  g.restore();g.save();g.translate(x,y);arc(g,r,rim,2.2);g.restore()
 }
@@ -90,13 +91,18 @@ function talk(v,e){
  const slide=out((v.time-e.whoAt)*4.2),size=H*(phone?.98:.86),band=phone?232:196
  const show=(who,right,k,dim)=>{
   const q=speaker(who),x=right?W-size*.93-(v.safeR||0)*.5+70*(1-k):-size*.07+(v.safeL||0)*.5-70*(1-k)
+  // People of the port stand there whole, a little smaller than a portrait.
+  if(q.figure){
+   if(dim)return
+   const h=H*(phone?.8:.74),w=h*2/3;g.save();g.globalAlpha=k;v.image(q.figure,(right?W-w*1.1:w*.12)+(v.safeL||0)*.5+(right?70:-70)*(1-k),H-h-(phone?34:40),w,h,'contain',.5,1);g.restore();return
+  }
   if(!q.bust)return
   g.save();g.globalAlpha=k;const c=dim&&dimmed(v,q.bust);if(c)g.drawImage(c,x,H-size*.96,size*c.width/c.height,size);else if(!dim)v.image(q.bust,x,H-size,size,size,'contain',.5,1);g.restore()
  }
- if(e.lastWho&&e.lastWho!==key){const [w,m]=e.lastWho.split('/'),was=m==='true';if(was!==mine)show(w==='wick'?w:+w,was,1,true)}
+ if(e.lastWho&&e.lastWho!==key){const [w,m]=e.lastWho.split('/'),was=m==='true';if(was!==mine)show(isNaN(w)?w:+w,was,1,true)}
  show(l.who,mine,slide,false)
  v.rect(0,H-band*1.5,W,band*1.5,vert(g,H-band*1.5,band*1.5,'#06070c00','#06070cd6','#06070cf4'))
- const n=phone?34:25,x0=mine?W*.1+(v.safeL||0):size*(s.bust?.74:.2)+(v.safeL||0)*.5,wide=(mine?W-size*.72-x0:W*.94-x0)-(v.safeR||0)*.5,y=H-band
+ const n=phone?34:25,x0=mine?W*.1+(v.safeL||0):size*(s.bust?.74:s.figure?.62:.2)+(v.safeL||0)*.5,wide=(mine?W-size*.72-x0:W*.94-x0)-(v.safeR||0)*.5,y=H-band
  v.text(s.name,x0,y+6,n*.86,s.c,'left',serif,700,2.5,wide)
  v.rect(x0,y+n*.86,Math.min(wide,300)*slide,2,horiz(g,x0,300,s.c,shade(s.c,0)))
  // Typed out letter by letter, in whichever language is shown.
@@ -104,6 +110,16 @@ function talk(v,e){
  rows.slice(0,3).forEach((row,i)=>{const part=[...row].slice(0,Math.max(0,left)).join('');left-=[...row].length;if(part)v.text(own(part),x0,y+n*1.95+i*n*1.42,n,ivory,'left',serif,500,.4,undefined,true)})
  if(left>=0){const b=.5+.5*sin(v.time*5),X=x0+wide-14,Y=H-34-4*b;poly(g,[X-11,Y-7,X+11,Y-7,X,Y+7],shade(gold,.5+.5*b))}
  v.action('talkNext','继续',0,0,W,H,()=>e.advance())
+}
+/** Small bars at the top: an ember going cold, a wound, a held breath. */
+function meters(v,e){
+ const list=[...e.meters];if(!list.length)return
+ const {g,W}=v,phone=v.app.mobile,w=phone?300:210,n=phone?23:16,gap=phone?26:18,total=list.length*w+(list.length-1)*gap,y=phone?132:168
+ list.forEach(([name,{k,c}],i)=>{
+  const x=W/2-total/2+i*(w+gap),low=k<.28&&.5+.5*sin(v.time*9)
+  v.rect(x-10,y-n*.9,w+20,n*2.3,'#07090dcc');v.text(name,x,y,n,low?shade('#ffd0c0',.6+.4*low):ivory,'left',serif,600,1,w-8)
+  v.rect(x,y+n*.72,w,phone?9:6,'#000a');v.rect(x,y+n*.72,w*k,phone?9:6,horiz(g,x,w,shade(c,.55),c))
+ })
 }
 function curtain(v,e){
  const {W,H,g}=v,a=e.dark
@@ -126,6 +142,7 @@ export function drawStory(v,e){
  if(e.bars>0){const h=H*.075*out(e.bars);v.rect(0,0,W,h,'#05060a');v.rect(0,H-h,W,h,'#05060a')}
  if(e.talking)talk(v,e)
  else if(!v.panel&&!e.actor.dealt)pointer(v,e)
+ if(!still)meters(v,e)
  chapter(v,e);if(!e.talking)bark(v,e)
  curtain(v,e)
  if(!e.ending&&!v.panel&&!e.actor.dealt){const w=phone?142:104,h=phone?60:40;v.button('storySkip','跳过',W-(v.safeR||0)-w-(phone?28:24),phone?(still?16:246):(still?14:210),w,h,()=>v.ask('跳过这一段？','以后可以在标题页的“第一章”重看。',()=>v.app.finishStory(),'跳过'))}

@@ -11,15 +11,25 @@ import {zones} from './world.js'
 import {heroes,seedRng,dst,dir,clamp,lerp,frameDt,S} from './core.js'
 import {createProfile} from './loot.js'
 import {player,live,closest,expose} from './combat.js'
+import {unpackLivery} from './livery.js'
 import {blankMarks,dealMarks} from './marks.js'
 import {tales} from './tales/index.js'
+import {taleOf} from './tales/list.js'
 
 const ease=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)}
 /** Whoever has a painted figure for the map (public/npc*.webp). */
 const CAST={1:'drake',11:'camellia',13:'luna'}
-const FACE={wick:{name:'阿芯',bust:'bustwick',c:'#ffcf73'}}
+const FACE={
+ wick:{name:'阿芯',bust:'bustwick',c:'#ffcf73'},
+ // The people of the port (npcs.js) speak with their painted figures.
+ smith:{name:'老铁',figure:'npc1',c:'#e0a070'},sage:{name:'石翁',figure:'npc2',c:'#8fd0d8'},trader:{name:'红绫',figure:'npc3',c:'#ff8f8f'},
+ banker:{name:'钱掌柜',figure:'npc4',c:'#d9c39a'},reader:{name:'书蕴',figure:'npc5',c:'#b9a2ff'},captain:{name:'云帆船长',figure:'npc6',c:'#ff9b7a'},
+ spark:{name:'小焰',figure:'npc7',c:'#ffc46b'},watch:{name:'钟楼巡守',figure:'npc8',c:'#a9c99a'},granny:{name:'潮生婆婆',figure:'npc9',c:'#9fc3cf'},
+ // Nobody anyone has met.
+ none:{name:'？？？',c:'#9fb4ff'},whale:{name:'鲸',c:'#8fd8e8'},wounded:{name:'受伤的守夜人',figure:'npc8',c:'#a9c99a'},child:{name:'小孩',c:'#ffcf9a'}
+}
 /** Everybody who can speak: a hero by number, somebody by name. */
-export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:heroes[who-1].later?null:'bust'+who,face:'face'+who,c:heroes[who-1].color,hero:who}
+export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:[2,3,4,5,6].includes(who)?null:'bust'+who,face:'face'+who,c:heroes[who-1].color,hero:who}
 
 /** A map with nobody on it but the people of the story. */
 class Stage extends Journey{
@@ -52,6 +62,22 @@ class Stage extends Journey{
   else if(dst(p,p.post)>9&&!p.route?.length)this.directions(p,p.post.x,p.post.y)
   else if(!p.route?.length&&p.face!==undefined)p.a=p.face
  }
+ /** A runner (Episode.runner) has eyes for one place only, until somebody
+  * stands in its way or strikes it. */
+ tickMob(e,dt){
+  const w=this.world,t=e.prey
+  if(!t||e.stagger>this.t||e.stun>this.t||e.cast||e.dash)return super.tickMob(e,dt)
+  if(w.lines||w.quiet){e.speed=0;return}
+  const p=w.actor,met=!p.dead&&dst(p,e)<(e.stubborn?0:26)
+  if(met||e.hp<e.mhp*(e.stubborn?0:.985)){
+   e.prey=null;e.aggro=p.id;e.attackAt=this.t+1;e.home={x:e.x,y:e.y}
+   if(met){this.fx('nova',{x:(p.x+e.x)/2,y:(p.y+e.y)/2},{c:'#ffd08a',r:30,flash:.2,shake:.3});e.stagger=this.t+.7;e.met?.(e)}
+   return
+  }
+  const a=dir(e,t),step=e.pace*dt;e.a=a;e.speed=e.pace
+  this.grid.move(e,Math.sin(a)*step,Math.cos(a)*step*S)
+  if(dst(e,t)<20){e.prey=null;e.reached?.(e)}
+ }
  kill(e,by){
   if(e.dead)return
   this.cancel(e);e.dead=true;e.hp=0;e.deadAt=this.t;e.speed=0
@@ -68,11 +94,19 @@ class Stage extends Journey{
 }
 
 export class Episode extends Game{
- constructor(id,hero=1,{name='',motion=true}={}){
+ constructor(id,hero=1,{name='',motion=true,control='wasd',look=0}={}){
   super({rng:seedRng(29)})
-  this.id=id;this.tale=tales[id];this.motion=motion
-  this.hero=heroes[hero-1]?hero:1
-  this.actor=player(this.alloc(),createProfile(this.hero,false,name||heroes[this.hero-1].name))
+  this.id=id;this.tale=tales[id];this.motion=motion;this.control=control;this.info=taleOf(id)
+  // A hero's chapter is played as that hero, with the skills of one who has
+  // been on the road for a while; the main story as whoever the player is.
+  const own=this.info?.hero,lv=this.info?.lv||1
+  this.hero=own||(heroes[hero-1]?hero:1);this.lv=lv
+  const kit=createProfile(this.hero,lv>1,own?heroes[own-1].name:name||heroes[this.hero-1].name,lv>1?Math.max(8,lv):undefined)
+  // The heroes of their own chapters wear their own clothes, not the dye of
+  // the borrowed gear; the player keeps the look they came in with.
+  kit.pins=own?[0,0]:unpackLivery(look)
+  this.actor=player(this.alloc(),kit)
+  this.flares=[];this.meters=new Map()
   this.actor.alias='';this.people.set(this.actor.id,this.actor)
   this.crew=[];this.used={};this.casts=0;this.touched=null
   this.lines=null;this.line=0;this.barkNow=null;this.titleNow=null;this.hintNow=null;this.goalNow=null
@@ -89,8 +123,9 @@ export class Episode extends Game{
  stage(id,at){
   const p=this.actor,old=p.scene,g=new Stage(this,zones[id])
   if(old){old.leave(p);this.scenes.delete(old)}
+  this.flares=[];this.meters.clear()
   for(const q of this.crew)this.people.delete(q.id)
-  this.crew=[];this.extras=[];this.lamps=[];this.pilot=null;this.cam=null;this.goalNow=null
+  this.crew=[];this.extras=[];this.lamps=[];this.pilot=null;this.cam=null;this.goalNow=null;this.each=null;this.way=null
   this.scenes.add(g);g.enter(p,at);if(at.a!==undefined)p.a=at.a
   p.lastHit=-45;return g
  }
@@ -120,13 +155,50 @@ export class Episode extends Game{
  }
  get lit(){return this.lamps.filter(b=>b.lit).length}
  /** hits: how many ordinary blows of this hero it takes. */
- foe(kind,x,y,{hits=4,lv=1,name,hurt=1}={}){
+ foe(kind,x,y,{hits=4,lv=this.lv,name,hurt=1,model,scale=1,smoke=true}={}){
   const g=this.g,e=g.spawn(kind,{x,y},'tale'),unit=this.actor.stat.power*.62
   e.mhp=e.hp=Math.max(1,Math.round(hits*unit));e.lv=lv;e.attackAt=g.t+1.2;e.hurt=hurt
   if(name)e.name=name
-  e.aggro=this.actor.id;g.fx('smoke',e,{c:'#5b5470',r:20});return e
+  if(model)e.model=model
+  e.scale*=scale;e.aggro=this.actor.id;e.free=true;if(smoke)g.fx('smoke',e,{c:'#5b5470',r:20});return e
  }
- clear(){return !this.g.mobs.some(live)}
+ /** One that runs past the hero to a place, e.g. to somebody who cannot fight.
+  * Step in its way, or strike it, and it turns. stubborn: only falling stops it. */
+ runner(kind,x,y,to,{pace=46,reached,met,stubborn=false,...more}={}){
+  const e=this.foe(kind,x,y,more);Object.assign(e,{prey:to,pace,reached,met,stubborn,aggro:0});return e
+ }
+ /** Something that only stands there and can be looked at (or hit, in vain). */
+ still(kind,x,y,more={}){
+  const e=this.foe(kind,x,y,{smoke:false,...more});Object.assign(e,{dummy:true,aggro:0,attackAt:Infinity,name:more.name||''});return e
+ }
+ /** A place to press. Resolves once the hero has used it. */
+ press(at,name,{hint=true,...more}={}){
+  const id='use'+this.alloc();this.g.points.push({id,kind:'mechanism',lit:true,marked:true,touch:true,name,...at,...more});this.touched=null
+  if(hint)this.hint('use','走进光圈，点“互动”','走进光圈，按 F')
+  return ()=>{
+   if(this.touched!==id)return false
+   this.g.points=this.g.points.filter(b=>b.id!==id);this.touched=null;if(hint)this.hint();return true
+  }
+ }
+ /** Several places at once; the answer is in e.picked. */
+ choose(list,more={}){
+  const ids=list.map(([at,name])=>{const id='use'+this.alloc();this.g.points.push({id,kind:'mechanism',lit:true,marked:true,touch:true,name,...at,...more});return id})
+  this.touched=null
+  return ()=>{
+   const i=ids.indexOf(this.touched);if(i<0)return false
+   this.g.points=this.g.points.filter(b=>!ids.includes(b.id));this.touched=null;this.picked=i;return true
+  }
+ }
+ /** Light that fades again. */
+ flare(x,y,sec=6,r=44,k=.7,c=this.tint){const q={x,y,r,k,c,from:this.time,until:this.time+sec};this.flares.push(q);return q}
+ /** The colour of this story's own light, as red, green, blue. */
+ tint=undefined
+ /** A small bar at the top: how warm, how long, how much. No value removes it. */
+ meter(name,k,c='#ffcf73'){if(k===undefined)this.meters.delete(name);else this.meters.set(name,{k:clamp(k,0,1),c})}
+ key(i){return (this.control==='mouse'?'QWER':'QERT')[i]}
+ /** Used a skill since the last time this was asked. */
+ struck(i){const n=this.used[i];this.used[i]=false;return !!n}
+ clear(){return !this.g.mobs.some(v=>live(v)&&!v.dummy)}
  near(x,y,r=40){return Math.hypot(x-this.actor.x,(y-this.actor.y)/S)<r}
  /** A blow about to land where the hero stands. */
  danger(){const p=this.actor,g=this.g;return !(p.invuln>g.t)&&g.threats.some(h=>h.cue&&!h.support&&expose(p,h))}
@@ -161,7 +233,7 @@ export class Episode extends Game{
  get omenK(){const o=this.omenNow;return o?lerp(o.from,o.to,ease((this.time-o.at)/o.len)):0}
  /** A choice of 钟印, as in every dungeon. */
  offer(){const p=this.actor;p.marks??=blankMarks();p.dealt=dealMarks(p.marks,this.rng,0);p.dealtUntil=1/0;return ()=>!p.dealt}
- end(text,ask){this.ending={text,ask,at:this.time};this.quiet=true;return ()=>false}
+ end(text,ask){this.ending={text,ask,at:this.time,keep:this.info?.keep};this.quiet=true;return ()=>false}
  // ——— For the client ———
  advance(){
   if(!this.lines)return
@@ -220,6 +292,7 @@ export class Episode extends Game{
    else{const a=dir(b,to);b.x+=Math.sin(a)*step;b.y+=Math.cos(a)*step*S;b.moving=true}
   }
   if(this.pilot)this.lead()
+  this.each?.()
   this.toneNow=this.toneNow?this.toneNow.map((v,i)=>lerp(v,this.toneTo[i],.05)):[...this.toneTo]
   this.run()
  }
@@ -242,6 +315,8 @@ export class Episode extends Game{
   f.locked=false;f.clear=false;f.party=null;f.peers=f.peers.filter(q=>q.id===p.id||q.same)
   f.tone=this.toneNow||this.toneTo;f.tale=true;f.hush=this.talking||this.quiet
   f.lights=this.lamps.filter(b=>b.lit).map(b=>[b.x,b.y-4,30,.62])
+  this.flares=this.flares.filter(q=>q.until>this.time)
+  for(const q of this.flares)f.lights.unshift([q.x,q.y,q.r,q.k*clamp((q.until-this.time)*1.2,0,1)*clamp((this.time-q.from)*4,0,1),q.c])
   if(s)f.lights.unshift([s.x,s.y,26,.7])
   return f
  }

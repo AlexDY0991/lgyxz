@@ -73,6 +73,7 @@ uniform vec4 haze;
 uniform float radius;
 uniform float sheen;
 uniform vec4 light[8];
+uniform vec3 lamp[8];
 uniform vec2 flash;
 uniform vec3 accent;
 uniform float pulse;
@@ -134,7 +135,7 @@ void main(){
   if(L.z>.0){
    vec2 dif=(m-L.xy)*vec2(.8,1.16);
    float power=L.w*(.91+.08*sin(t*6.2+float(i)*2.14)+.07*sin(t*17.+float(i)*11.));
-   color+=vec3(1.0,.46,.13)*power*exp(-dot(dif,dif)/(L.z*L.z))*(.22+l);
+   color+=lamp[i]*power*exp(-dot(dif,dif)/(L.z*L.z))*(.22+l);
   }
  }
  // Use the painted luminance for the dry bounce. Break the reflection
@@ -199,11 +200,12 @@ function lighting(){
  tex.mapping=T.EquirectangularReflectionMapping;tex.needsUpdate=true
  return tex
 }
+const FLAME=[1,.46,.13]
 function addLight(map,lit,s,arr,base){
  for(let n=0;n<8;n++){
   const L=lit[n]
   if(!L){arr[n].set(0,0,0,0);continue}
-  arr[n].set(L[0],L[1],L[2]||19,L[3]||.36)
+  arr[n].set(L[0],L[1],L[2]||19,L[3]||.36);if(base)base[n].set(...L[4]||FLAME)
  }
 }
 /** Tiles of a large map kept in memory at once (four in view, two ahead). */
@@ -242,7 +244,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),lamp:Array.from({length:8},()=>new T.Vector3()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -318,7 +320,7 @@ export class Theatre{
   this.rim.color.setHex(rim);this.rim.intensity=power
   this.dress(snow)
   this.fires=[...snow?LAMPS:[],...z.fire||[]].slice(0,8);this.lightsAt=-1e9
-  addLight(z,this.fires,null,this.u.light.value)
+  addLight(z,this.fires,null,this.u.light.value,this.u.lamp.value)
   this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0;this.push.x=this.push.y=0;this.kicks.clear()
   report?.(1)
  }
@@ -493,7 +495,7 @@ export class Theatre{
    // Only eight fires can glow at once: the ones nearest the view.
    this.lightsAt=this.clock
    this.fires=this.zone.fire.map(q=>[q,(q[0]-X-vw/2)**2+((q[1]-Y-vh/2)/S)**2]).sort((p,q)=>p[1]-q[1]).slice(0,8).map(p=>p[0])
-   addLight(this.zone,this.fires,null,this.u.light.value)
+   addLight(this.zone,this.fires,null,this.u.light.value,this.u.lamp.value)
   }
   const camera=this.cam
   camera.left=-vw/(2*U);camera.right=-camera.left;camera.top=vh/(2*U);camera.bottom=-camera.top;camera.updateProjectionMatrix()
@@ -553,10 +555,10 @@ export class Theatre{
    u.dusk.value.set(tone[0],tone[1],tone[2]);const k=(tone[0]+tone[1]+tone[2])/3
    this.sun.intensity=this.daylight*(.24+.76*k);this.rim.intensity=this.edge*(1.5-.5*k);this.scene.environmentIntensity=1.65*(.4+.6*k);this.toned=true
    const near=(frame.lights||[]).map(q=>[q,(q[0]-focus.x)**2+(q[1]-focus.y)**2]).sort((p,q)=>p[1]-q[1]).slice(0,8).map(p=>p[0])
-   addLight(this.zone,near,null,u.light.value)
+   addLight(this.zone,near,null,u.light.value,u.lamp.value)
   }else if(this.toned){
    this.toned=false;u.dusk.value.set(1,1,1);this.sun.intensity=this.daylight;this.rim.intensity=this.edge;this.scene.environmentIntensity=1.65
-   addLight(this.zone,this.fires,null,u.light.value)
+   addLight(this.zone,this.fires,null,u.light.value,u.lamp.value)
   }
   u.scenery.value=low||warning||this.detail.reduced?0:1
   u.t.value=this.clock;u.pulse.value=level;u.sheen.value=low?0:1

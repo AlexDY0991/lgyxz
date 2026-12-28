@@ -828,6 +828,11 @@ export class Details {
    if([...this.shut||[],...kept].some(k=>q[0]<k[0]+k[2]&&q[0]+q[2]>k[0]&&q[1]<k[1]+k[3]&&q[1]+q[3]>k[1]))return false
    kept.push(q);return true
   }
+  // Loose lights of a story: a mote in the air over the ground they colour.
+  for(const [x,y,r,k,c] of f.tale&&f.lights||[])if(c){
+   const [u,v]=this.screen({x,y},16+3*sin(t*2.4+x)),q='#'+c.map(n=>Math.min(255,Math.round(110+145*n)).toString(16).padStart(2,'0')).join('')
+   g.save();g.globalCompositeOperation='lighter';glowAt(g,q,u,v,13*s,k*.8);dot(g,u,v,2.1*s,q);g.restore()
+  }
   for(const b of f.points||[]){
    if(b.kind==='extra'){
     if(b.name&&!f.hush){const [x,y]=this.screen(b,53*(b.tall||1));text(b.name,x,y,'#f3e3c2',size,600,textFace)}

@@ -1,0 +1,44 @@
+/** The whole story as a list: what the journal shows, from which level, and
+ * what is left in the hero's hand afterwards. The stories themselves are in
+ * the files beside this one and load only when played. */
+import {LEVEL_CAP} from '../core.js'
+/** 信物: a small thing from every hero's chapter. Each answers to one bell
+ * (marks.js): carried into a dungeon, it calls that bell to the first deal. */
+export const KEEPS={
+ flint:{name:'阿芯的打火石',line:'“哪天我的灯灭了，你替我点。”',art:0},
+ moon:{name:'月蛾的翅粉',line:'沾在指尖上，黑的地方会自己亮一点。',art:1,bell:'moon'},
+ dawn:{name:'慢了一拍的箭',line:'射出去的时候，数到五它才落地。',art:2,bell:'dawn'},
+ forge:{name:'烫手的铺印',line:'“给阿燃。慢点跑。”',art:3,bell:'forge'},
+ bloom:{name:'红布剪的花瓣',line:'“落了。你可以睡了。”',art:4,bell:'bloom'},
+ song:{name:'装着歌的海螺',line:'贴着耳朵，里面有人唱到一半。',art:5,bell:'song'},
+ gale:{name:'撕掉的半页',line:'第八段。名字的地方是空的。',art:6,bell:'gale'},
+ frost:{name:'化了一半的霜花',line:'冻得住一时。剩下的，得让它自己长好。',art:7,bell:'frost'},
+ dragon:{name:'城门的钥匙',line:'“咚，咚咚。听见这个，就是我回来了。”',art:8,bell:'dragon'}
+}
+export const TALES=[
+ {id:'opening',part:1,lv:1,name:'第一章 · 多出来的一下',line:'钟停在第十三下。天，已经三天没有亮。',keep:'flint'},
+ {id:'luna',hero:13,lv:3,name:'月蛾认得路',line:'最小的那只还没回家。她要送它回去。',keep:'moon'},
+ {id:'bells',part:2,lv:5,name:'第二章 · 叫醒三口钟',line:'钟没有坏。它一直在喊人。'},
+ {id:'dawn',hero:9,lv:5,name:'照常射箭',line:'天不亮，她还是每天上城墙。',keep:'dawn'},
+ {id:'blaze',hero:12,lv:7,name:'没人认识的铺子',line:'刀柄上有个印。全城的铁匠都说没见过。',keep:'forge'},
+ {id:'camellia',hero:11,lv:8,name:'花还没落',line:'她答应过，花落之前不收盾。',keep:'bloom'},
+ {id:'eighth',part:3,lv:11,name:'第三章 · 第八个名字',line:'书上说有八位守钟人。书只有七页。'},
+ {id:'melody',hero:10,lv:11,name:'停在半句的歌',line:'鲸鱼每次都停在同一句。',keep:'song'},
+ {id:'lark',hero:7,lv:14,name:'第八段词',line:'一首老歌，唱的是八个人，只有七段词。',keep:'gale'},
+ {id:'morning',part:4,lv:16,name:'第四章 · 藏起来的清晨',line:'古龙肚子里有光。',keep:''},
+ {id:'winter',hero:8,lv:17,name:'冻住就不疼了',line:'三个伤员，一双手。',keep:'frost'},
+ {id:'drake',hero:1,lv:19,name:'谁来守门',line:'他守了一辈子门，今天要交给别人。',keep:'dragon'},
+ {id:'lamp',part:5,lv:20,name:'尾声 · 灯是谁点的',line:'天亮了。你去找一个人。'}
+].filter(t=>t.lv<=LEVEL_CAP)
+export const taleOf=id=>TALES.find(t=>t.id===id)
+export const told=(p,id)=>!!p?.tasks?.includes('tale.'+id)
+/** A main chapter also waits for the one before it. */
+export function shut(p,t,lv){
+ if(lv<t.lv)return t.lv+' 级开放'
+ const before=t.part>1&&TALES.find(q=>q.part===t.part-1)
+ return before&&!told(p,before.id)?'先看完'+before.name.split(' · ')[0]:''
+}
+/** Open and not yet played: the first one is what the screen suggests. */
+export const waiting=(p,lv)=>p&&!p.trial?TALES.filter(t=>!told(p,t.id)&&!shut(p,t,lv)):[]
+export const keepsOf=p=>TALES.filter(t=>t.keep&&told(p,t.id)).map(t=>t.keep)
+export const talePay=t=>({gold:60+20*t.lv,dust:t.lv<8?2:4,stone:t.lv<8?1:2,big:!!t.part})
