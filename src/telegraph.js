@@ -7,10 +7,10 @@ import {PI,tau,px,shade,line,arc,poly,glowAt,star} from './ink.js'
 const dark='#160f21',ivory='#fff4d9'
 const progress=(h,t)=>px((t-h.start)/Math.max(.001,h.end-h.start))
 
-export function imminent(list,me){
+export function imminent(list,me,skip=null){
  let next=null
  if(me&&!me.dead)for(const h of list||[]){
-  if((h.cue||h.rift)&&(!next||h.end<next.end)&&expose(me,h))next=h
+  if(h!==skip&&(h.cue||h.rift)&&(!next||h.end<next.end)&&expose(me,h))next=h
  }
  return next
 }
@@ -117,7 +117,14 @@ export function foreground(vis,g){
   const [x,y]=vis.screen(vis.me),r=Math.min(34,Math.max(15,s*10)),k=progress(h,t)
   const c=h.c||'#ff6042'
   g.translate(x,y);g.scale(1,S)
+  // The outer pair counts down the next hit. Use the same collision
+  // test as the inner pair, leaving safe holes and support circles alone.
+  const next=imminent(vis.frame.threats,vis.me,h)
   for(const side of [0,PI]){
+   if(next){
+    g.beginPath();g.arc(0,0,r+8,side-.78,side+.78);edge(g,next.c||'#ff6042',2.8)
+    arc(g,r+8,ivory,1.6,side-.78,side-.78+1.56*progress(next,t))
+   }
    g.beginPath();g.arc(0,0,r,side-.78,side+.78);edge(g,c,2.8)
    arc(g,r,ivory,1.6,side-.78,side-.78+1.56*k)
   }

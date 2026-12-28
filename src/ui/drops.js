@@ -32,6 +32,13 @@ export function ground(view,f){
  const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
  // Phones draw at about half size: bigger plates, further apart.
  const big=view.app.pad,row=big?38:26,tall=big?35:23
+ // Reserve the feet and the selection point even before a strike starts.
+ // Otherwise the same loot button can move under a finger on warning frames.
+ const feet=f.me&&!f.me.dead&&pos(f.me.x,f.me.y)
+ if(feet){
+  const [x,y]=feet
+  for(let j=-2;j<=1;j++)occupied.push({x:x-48,y:y+j*row,w:96})
+ }
  for(const d of f.drops){
   const t=d.item,mat=t.material&&matter(t),c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3&&!mat
   const [x,y]=pos(d.x,d.y)
@@ -66,7 +73,8 @@ export function ground(view,f){
    }
   }
   g.restore()
-  view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
+  const dock=feet&&Math.abs(x-feet[0])<82&&Math.abs(y-feet[1])<68
+  if(!dock||k<1)view.artIcon(mat?.icon||gearIcon(t),u-15,v-27,30,c,near)
   if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
   const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+span(label)*21:42+span(label)*13
@@ -81,11 +89,13 @@ export function ground(view,f){
   const pick=()=>view.app.send({op:'use',id:d.id})
   const note=d.rolling?'队伍正在分配这件装备':'点击前往拾取或靠近按 F  ·  剩余 '+d.left+' 秒'
   const hover=view.action(d.id,label,left,top,w,tall,pick,tip(view,t,note),!d.rolling)
-  if(!d.rolling)view.action('icon'+d.id,label,x-15,y-27,30,30,pick)
+  const ix=dock?left+2:x-15,iy=dock?top+(tall-30)/2:y-27
+  if(!d.rolling)view.action('icon'+d.id,label,ix,iy,30,30,pick)
   if(top>y+6||x>left+w)line(g,[x,y+1,clamp(x,left+5,left+w-5),top],shade(c,.5),1)
   trim(g,left,top,w,tall,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':'#0b0b12dc',4)
-  lozenge(g,left+(big?15:11),top+tall/2,big?5:3.3,c)
-  view.center(label,left+w/2+(big?7:4),top+tall/2+.5,big?22:13.2,hover?ivory:c,.4,ui,600,w-24)
+  if(dock)view.artIcon(mat?.icon||gearIcon(t),ix,iy,30,c,near)
+  else lozenge(g,left+(big?15:11),top+tall/2,big?5:3.3,c)
+  view.center(label,left+w/2+(dock?15:big?7:4),top+tall/2+.5,big?22:13.2,hover?ivory:c,.4,ui,600,w-(dock?40:24))
  }
 }
 /** The same choice for thumbs: a card at the top centre with two big buttons. */

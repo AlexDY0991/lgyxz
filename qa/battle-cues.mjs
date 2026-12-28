@@ -17,6 +17,8 @@ assert.equal(imminent([ring,{...circle,rift:false,step:true},{...circle,rift:fal
 assert.equal(imminent([rail],{...p,x:97}),rail)
 assert.equal(imminent([rail],{...p,x:98}),null)
 assert.equal(imminent([circle],{...p,dead:true}),null)
+assert.equal(imminent([rail,circle,cone],p,circle),rail)
+assert.equal(imminent([circle,ring,{...rail,support:true,cue:null}],p,circle),null)
 let tests=0
 for(const h of [rail,{...rail,to:o},circle,ring,cone]){
  const draw={...h,...clearance(h,p)}
