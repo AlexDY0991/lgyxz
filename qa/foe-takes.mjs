@@ -19,7 +19,8 @@ export function take([kind,title,cast,dist,width]){
  const m=b.spawn(kind,step(p,p.a,dist),'demo')
  const boss=kind==='warden'||kind==='wyrm'
  Object.assign(m,{boss,a:dir(m,p),aggro:p.id,mhp:10000,hp:kind==='wyrm'?4500:10000,
-  step:kind==='warden'?3:kind==='wyrm'?1:0,round:0,attackAt:0,kiteAt:99})
+  // The dragon is shown past its turn at half health (swarm.js halfway).
+  turned:true,step:kind==='warden'?3:kind==='wyrm'?1:0,round:0,attackAt:0,kiteAt:99})
  b.tickMob(m,1/30)
  if(m.cast?.name!==cast)throw Error(kind+' cast '+m.cast?.name+' instead of '+cast)
  const duration=m.cast.end-b.t

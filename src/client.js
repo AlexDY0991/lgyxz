@@ -1,4 +1,5 @@
 import {castView} from './cast-view.js'
+import {spotlight} from './spotlight.js'
 import {forceWinter} from './season.js'
 import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
@@ -399,7 +400,10 @@ export class Client extends Wire {
   const moving=this.settings.control==='wasd'&&['KeyW','KeyA','KeyS','KeyD'].some(code=>this.keys.has(code))
   const busy=!opts.motion||this.demo||!u.inGame||document.hidden||this.rejoining||this.typing||moving||
    this.pad?.moveId!=null||this.pad?.attackId!=null||this.pad?.cast||this.holdAttack||this.manual||this.right
-  focus.near=castView(this.castView,f,this.queue,now,busy)
+  const shot=this.demo?{}:spotlight(this.spot??={},f,this.queue,now,focus,{motion:opts.motion,busy})
+  u.beat=this.spot?.beat
+  if(shot.tone){f.tone=shot.tone;f.mood=true}else if(f.mood)f.tone=f.mood=undefined
+  focus.near=shot.near||castView(this.castView,f,this.queue,now,busy)
   for(let event of this.queue){
    e.event(event)
    if(!u.paused&&!document.hidden){
@@ -408,10 +412,11 @@ export class Client extends Wire {
     if(this.mobile&&opts.haptic&&(!this.demo||this.demo.draw))this.buzz.feel(event,p.id)
    }
   }
+  for(const event of shot.fx||[])e.event(event)
   this.queue=[]
   if(!u.paused||snap||now-this.lastPaint>160||!this.lastPaint){
    const eye=this.episode?.eye;if(eye){focus.x=eye.x;focus.y=eye.y;focus.dx=focus.dy=0;focus.near=eye}
-   e.draw(f,this.demo?.focus||focus,u.paused?0:dt*(this.demo?.slow||this.episode?.slow||1),snap)
+   e.draw(f,this.demo?.focus||focus,u.paused?0:dt*(this.demo?.slow||this.episode?.slow||shot.slow||1),snap)
    this.lastPaint=now
   }
  }

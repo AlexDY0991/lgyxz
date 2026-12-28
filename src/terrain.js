@@ -556,8 +556,11 @@ export class Theatre{
   if(tone){
    u.dusk.value.set(tone[0],tone[1],tone[2]);const k=(tone[0]+tone[1]+tone[2])/3
    this.sun.intensity=this.daylight*(.24+.76*k);this.rim.intensity=this.edge*(1.5-.5*k);this.scene.environmentIntensity=1.65*(.4+.6*k);this.toned=true
-   const near=(frame.lights||[]).map(q=>[q,(q[0]-focus.x)**2+(q[1]-focus.y)**2]).sort((p,q)=>p[1]-q[1]).slice(0,8).map(p=>p[0])
-   addLight(this.zone,near,null,u.light.value,u.lamp.value)
+   // A boss's dusk (spotlight.js) leaves the place its own fires.
+   if(!frame.mood){
+    const near=(frame.lights||[]).map(q=>[q,(q[0]-focus.x)**2+(q[1]-focus.y)**2]).sort((p,q)=>p[1]-q[1]).slice(0,8).map(p=>p[0])
+    addLight(this.zone,near,null,u.light.value,u.lamp.value)
+   }
   }else if(this.toned){
    this.toned=false;u.dusk.value.set(1,1,1);this.sun.intensity=this.daylight;this.rim.intensity=this.edge;this.scene.environmentIntensity=1.65
    addLight(this.zone,this.fires,null,u.light.value,u.lamp.value)

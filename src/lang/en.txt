@@ -6772,3 +6772,38 @@ AI / 镜像	AI / Mirrors
 连斩 {}	Combo {}
 击倒 {} · 最长连斩 {}	{} down · Best combo {}
 最长连斩 {}	Best combo {}
+钟片长进了它的角里。它疼了三天。	The shard has grown into its antlers. It has hurt for three days.
+鹿角裂开一道缝，里面有光。	An antler splits. There is light inside.
+钟片从角上落下来。它终于能睡一会儿了。	The shard drops from its antlers. It can sleep now.
+它撕掉了一页，然后忘了自己的脸。	It tore out a page, and forgot its own face.
+书架上的字，一行一行不见了。	Line by line, the words leave the shelves.
+最后，它把那一页还给了你。	In the end, it gives the page back.
+敲钟的人走了。它还在守。	The ringer is gone. It still stands guard.
+钟声乱了拍子。	The bells lose the beat.
+它站着，不再动了。守完了。	It stands, and does not move again. The watch is over.
+它把清晨吞了下去，不肯吐出来。	It swallowed the morning and will not give it up.
+天边漏出一线亮。	A thread of light at the edge of the sky.
+清晨从它的胸口里流了出来。	Morning pours out of its chest.
+它背着一座钟楼，游了很久很久。	It has carried a bell tower for a very long time.
+云海翻了个身。	The cloud sea turns over.
+云海平静下来。它继续往前游。	The clouds go still. It swims on.
+打更的人。更数总是差一下。	The night watchman. His count is always one short.
+灯笼一盏接一盏地灭。	One after another, the lanterns go out.
+他把灯放在了地上。	He sets his lamp on the ground.
+书上没有他的名字。	His name is not in the book.
+指针走得更快了。	The hands turn faster.
+楼里安静下来。	The tower goes quiet.
+他手里的锤子，还没有落下。	The gavel in his hand has not come down yet.
+两边的秤盘都在抖。	Both pans of the scale are shaking.
+锤子落了地。没有人受罚。	The gavel falls to the floor. No one is punished.
+住店可以。账，今晚结清。	You may stay. The bill is due tonight.
+炉火矮了下去。	The fire burns low.
+账本合上了。	The ledger closes.
+连风声都没有了。	Even the wind has stopped.
+它让开了。	It steps aside.
+你的时间，我出个价。	Your time. I have a price in mind.
+他口袋里的钟，一起响了。	Every clock in his pockets rings at once.
+他把钟一口一口摆回地上。	One by one, he sets the bells back down.
+你站过的地方，它都记得。	It remembers every place you have stood.
+沙子往上流。	The sand runs upward.
+沙漏倒了过来，重新开始。	The hourglass turns over and begins again.

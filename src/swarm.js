@@ -36,6 +36,18 @@ export function spill(g,e,target){
   g.impel(v,step(e,a,r+4),r,.34+g.rng()*.12,.9)
  }
 }
+/** 首领时刻, the fight's side of src/spotlight.js: a boss steps forward, turns
+ * at half health, falls. */
+export const beat=(g,e,name)=>{if(!g.trial)g.fx('beat',e,{beat:name,kind:e.kind,name:e.name})}
+/** Half its health gone: it holds its breath for a moment, and where nothing
+ * else hangs on who is hit, it spills shadows as a pack does. */
+const spills=new Set([3,4,6,7])
+export function halfway(g,e,target){
+ e.turned=true;e.speed=0;e.attackAt=Math.max(e.attackAt,g.t)+1.3
+ beat(g,e,'turn')
+ g.fx('nova',e,{c:TINTS[tintOf(g.z)],r:74,flash:.4,shake:1.1,silent:true})
+ if(spills.has(g.z.id)&&!g.trial){e.nest=brood(g,{id:'boss'});if(e.nest)spill(g,e,target)}
+}
 /** One shadow's turn: run in, circle, and nip when nobody else just did. */
 export function tickShade(g,e,dt){
  const t=g.t

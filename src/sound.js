@@ -114,6 +114,14 @@ export class Bells {
   if(!this.active||!this.ctx||e.silent)return
   // 数钟: the strokes count up in pitch, the thirteenth falls.
   // 连斩: each cut is the next note up, the tenth rings the bell (swarm.js).
+  // A boss steps forward, turns, falls: a low bell, a cracked one, the whole tower.
+  if(id==='beat'){
+   const v=(hz,d,p,at=0,type='sine',end=hz)=>this.voice(hz,d,p,at,type,end)
+   if(e.beat==='meet'){this.chime(65.4,.15);this.chime(98,.07,.02);v(52,1.5,.2,0,'sine',34);v(300,1.7,.12,.05,'wind',90);this.chime(65.4,.1,1.05)}
+   else if(e.beat==='turn'){this.chime(87.3,.12);this.chime(92.5,.1,.01);v(700,1.1,.2,0,'wind',90)}
+   else{v(46,2.2,.26,0,'sine',28);this.chime(65.4,.17,.05);this.chime(130.8,.09,.07);this.chime(196,.07,.9);this.chime(261.6,.06,1.35);this.chime(392,.05,1.8)}
+   return
+  }
   if(e.peal){this.chime(196,.1*amount);this.chime(293.66,.06*amount,.02);this.chime(98,.12*amount,.01);return}
   if(e.note!=null&&self){
    const t=this.ctx.currentTime

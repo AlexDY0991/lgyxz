@@ -3,6 +3,8 @@ let part
 const get=()=>{if(!part){part={};import('./markpage.js').then(m=>{part=m},()=>{part=null})}return part}
 /** Marks a hero carries, and the three cards while there is something to choose. */
 export function markBar(v,f){if((f.marks||f.rush||v.rushAt)&&!v.panel){const m=get();m?.rushHud?.(v,f);if(f.marks)m?.markHud?.(v,f)}}
+/** A boss's name and line, drawn over everything while its moment lasts. */
+export function beatCard(v){if(v.beat&&!v.panel)get()?.bossCard?.(v,v.beat,performance.now())}
 /** Keys 1–3 take a card, T deals again; true when the key was for the cards. */
 export function markKey(v,code){
  const m=v.frame?.marks

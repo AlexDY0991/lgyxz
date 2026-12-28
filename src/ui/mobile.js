@@ -9,7 +9,7 @@ import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './quests.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
-import {markBar} from './markdoor.js'
+import {markBar,beatCard} from './markdoor.js'
 import {fallenPage} from './fallen.js'
 import {coach} from './coach.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
@@ -183,5 +183,5 @@ export function mobileHUD(v,f){
  trialBar(v,f)
  if(!duel&&!v.card&&!a.episode)coach(v,f,buttons,l,r,!!f.path?.length)
  drawCard(v,f)
- v.markAt={x:l+4,y:204};markBar(v,f)
+ v.markAt={x:l+4,y:204};markBar(v,f);beatCard(v)
 }

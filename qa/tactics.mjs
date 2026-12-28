@@ -118,7 +118,8 @@ for(const id of [3,7]){
  Object.assign(p,step(b,1.1,55))
  b.step=1;b.attackAt=0
  g.tickMob(b,frameDt);assert.equal(b.cast.name,'横扫')
- g.cancel(b);b.step=1;b.hp=b.mhp*.49
+ // Past the breath it takes at half health (qa/beats.mjs has that).
+ g.cancel(b);b.step=1;b.hp=b.mhp*.49;b.turned=true
  g.tickMob(b,frameDt)
  assert.equal(b.cast.end,1.22)
  assert.equal(b.step,2);assert.equal(b.round,0)
@@ -146,7 +147,7 @@ console.log('PASS one damage roll at overlaps, reachable exits, next mechanics p
   assert(!m.lane&&Math.abs(dir(p,m)-before)<1e-6)
  }
  const b=enemy('wyrm',step(p,1,105))
- Object.assign(b,{boss:true,mhp:100,hp:49,attackAt:0,step:1})
+ Object.assign(b,{boss:true,mhp:100,hp:49,attackAt:0,step:1,turned:true})
  g.tickMob(b,frameDt)
  assert.equal(b.cast.refs[0].r,37)
  assert.equal(b.cast.refs[0].shape,'circle')

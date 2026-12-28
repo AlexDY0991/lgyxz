@@ -343,6 +343,8 @@ export class Base {
   const g=this.g,w=this.W,h=this.H
   // A floor briefing stays up long enough to read; other notices are brief.
   const life=n=>n.mode==='brief'?7.2:3.87
+  // A boss's name has the floor: what is new waits until it has been read.
+  if(this.beat&&!this.panel){for(const n of this.notes)n.t=this.time;return}
   this.notes=this.notes.filter(n=>this.time-n.t<life(n))
   // Keep feedback off the inventory controls and their material costs.
   const compact=this.app.pad&&(this.panel==='bag'||this.panel==='sheet')

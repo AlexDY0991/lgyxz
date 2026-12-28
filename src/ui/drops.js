@@ -25,6 +25,9 @@ export function beacon(rank,age,motion,danger,material){
 export function ground(view,f){
  const engine=view.app.engine,g=view.g
  if(!engine||!f.drops?.length||view.panel)return
+ // The boss falls first; what it leaves behind jumps out after.
+ const held=view.beat?.beat==='fell'?(performance.now()-view.beat.at-1500)/1000:99
+ if(held<=0)return
  const motion=view.app.settings.motion,danger=!!f.threats?.length
  const occupied=[]
  const reserved=f.rolls?.length||f.lootResult
@@ -43,7 +46,7 @@ export function ground(view,f){
   const t=d.item,mat=t.material&&matter(t),c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3&&!mat
   const [x,y]=pos(d.x,d.y)
   if(x<-20||x>view.W+20||y<0||y>view.H+50)continue
-  const age=Math.max(0,f.t-d.start),k=motion?clamp(age/.46,0,1):1
+  const age=Math.max(0,Math.min(f.t-d.start,held)),k=motion?clamp(age/.46,0,1):1
   const [ox,oy]=pos(d.origin.x,d.origin.y)
   const u=ox+(x-ox)*k,v=oy+(y-oy)*k-68*Math.sin(k*Math.PI)
   const {height,flash,alpha}=beacon(t.rank,age,motion,danger,mat)

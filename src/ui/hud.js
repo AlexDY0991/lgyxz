@@ -1,7 +1,7 @@
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './quests.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
-import {markBar} from './markdoor.js'
+import {markBar,beatCard} from './markdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
@@ -343,7 +343,7 @@ export class HUD extends Atlas {
    this.text('副本已暂停，预留席位 60 秒',w*.5,h*.38+44,16,gold,'center',ui,500,1.1,524,true)
   }else if(f.me.dead)fallenPage(this,f)
   if(this.tab)this.roster()
-  trialBar(this,f);markBar(this,f)
+  trialBar(this,f);markBar(this,f);beatCard(this)
  }
 }
 

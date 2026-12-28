@@ -8,7 +8,7 @@ import {echoHp,echoLift} from './echo.js'
 import {answer,vow} from './moments.js'
 import {affixes,handAt} from './signs.js'
 import {burnTick} from './markcraft.js'
-import {brood,spill,tickShade} from './swarm.js'
+import {brood,spill,tickShade,beat,halfway} from './swarm.js'
 import {weigh,verdict,bells,bear,headcount} from './court.js'
 
 // name, model, size, health per recommended power, archetype, elite
@@ -307,7 +307,10 @@ export class Encounters extends Combat {
   e.aggro=target.id
   if(e.nest)spill(this,e,target)
   if(!e.boss&&target.player)e.tags.set(target.id,this.t)
-  if(e.boss){this.bossTurn(e,target,dt);return}
+  if(e.boss){
+   if(!e.turned&&e.hp<e.mhp*.5&&!e.cast)halfway(this,e,target)
+   this.bossTurn(e,target,dt);return
+  }
   if(e.sig&&this.signature(e,target))return
   if(e.affix&&this.trait(e,target,dt))return
   if(e.openUntil>this.t){e.speed=0;return}
@@ -532,7 +535,8 @@ export class Encounters extends Combat {
   b.mhp=b.hp=Math.round(initial*size*adjust*this.swell(this.mobLevel())*(this.burden||1))
   b.boss=true;b.aggro=p.id;b.radius=z.id===7||z.id===5?24:z.id===3?19:15
   b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,strength-2)
-  b.a=dir(b,p);b.attackAt=this.t+1.5;b.round=0
+  // Long enough for its name and its line to be read (src/spotlight.js).
+  b.a=dir(b,p);b.attackAt=this.t+2.6;b.round=0
   this.bossActive=true;this.pull=this.t;this.rescues=Math.ceil(n/2)
   this.resetEntityState()
   for(const q of this.players){
@@ -544,7 +548,7 @@ export class Encounters extends Combat {
    if(z.id===7)q.extra=this.seedCap()
   }
   this.fx('nova',b,{c:auras[originNames[z.id]==='wyrm'?3:1],r:67,flash:.55,shake:1.4})
-  this.announce(b.name,'','title')
+  beat(this,b,'meet')
   this.play?.meet?.(this)
   if(z.id===43)this.after(2,()=>{if(live(b))this.announce('更夫：“别告诉他们。他们以为，明天会来。”','','learn')})
  }

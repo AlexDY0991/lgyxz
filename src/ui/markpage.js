@@ -1,5 +1,6 @@
 /** 钟印 on the screen: what the hero carries, and the choice of three. Drawn
  * over the world in the game's own canvas units. */
+export {bossCard} from './bosscard.js'
 import {BELLS,SLOTS,MARK_MAX,PEAL,readMark,replaced,ringing} from '../marks.js'
 import {ivory,gold,dim,jade,serif,ui,number,vert,trim,score,timer} from './base.js'
 import {glowAt,shade,star,lozenge,arc,dot,sin,tau} from '../ink.js'

@@ -22,7 +22,7 @@ import {dune,burstRobe} from './dune.js'
 import {vigil} from './vigil.js'
 import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,markKill,lends} from './markcraft.js'
 import {giveBack,KEEPERS} from './returns.js'
-import {fade,cut,spill} from './swarm.js'
+import {fade,cut,spill,beat} from './swarm.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -369,7 +369,7 @@ export class Journey extends Encounters {
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(attacker?.stat)this.spoils(attacker,e)
   if(attacker?.player)cut(this,attacker)
-  if(e===this.boss){this.victory();return}
+  if(e===this.boss){beat(this,e,'fell');this.victory();return}
   if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
   if(e.kind==='standin')burstRobe(this,e)
   const z=this.z
