@@ -1,3 +1,4 @@
+import {lens} from './gear-view.js'
 import {english,own,either} from '../tongue.js'
 import {questPage} from './quests.js'
 import {arenaDoor} from './versus.js'
@@ -308,6 +309,7 @@ export class Panels extends RankBoard(Sheets) {
     this.rect(b,yy-2,450,62,horiz(g,b,450,'#98613242','#5f442117'))
     this.rect(b+64,yy+3,2,51,c)
     this.artIcon(icon,b,yy,58,c)
+    lens(this,'inspectLoot'+i,icon,b,yy,58,'loot')
     this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15,368)
     this.text(sub,b+75,yy+43,13.8,pale,'left',ui,400,0,368)
    }
@@ -348,6 +350,7 @@ export class Panels extends RankBoard(Sheets) {
    const xx=x+38+i*132,yy=y+(tier?359:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
    const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
    this.artIcon(t,xx,yy,48,rarity[rank])
+   lens(this,'previewGear'+tier+i,t,xx,yy,48,'shop')
    if(english())this.para(gearName(t),xx+53,yy+6,77,12.5,ivory,15,ui,2,600);else this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
    this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
    this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)

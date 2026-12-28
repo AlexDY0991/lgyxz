@@ -16,6 +16,7 @@ try{
   for(let n=0;n<9;n++)addItem(p,n%5,n%7,-1,()=>.63,15)
   const rel=addItem(p,4,2,0,()=>.51,20)
   p.equip[3]=addItem(p,4,3,0,()=>.51,20).uid
+  p.dust=25
   p.pos={zone:8,x:450,y:350};p.name='Longge'
   const init='window.LONGGE_MOBILE='+mobile+';'+(mobile?'Object.defineProperty(navigator,"userAgent",{value:"iPhone"});':'')+
    Object.entries({lang,hero0:p,config:{sound:false,saver:true,quality:'low'}}).map(([k,v])=>'localStorage.setItem("longge.chimes.v3.'+k+'",JSON.stringify('+JSON.stringify(v)+'))').join(';')
@@ -98,7 +99,13 @@ try{
     await area('dunDrops');await panel('party')
    }
   }
-  for(const id of ['bag','skills','victory']){
+  const inspect=async (id,name,close='backGear')=>{
+   await area(id);await panel('gearView')
+   await shot(name)
+   await area(close)
+  }
+  const wallet=()=>page.evaluate(()=>{const p=qaGame.ui.profile;return JSON.stringify([p.gold,p.dust,p.bag,p.equip])})
+  for(const id of old?['bag','skills','victory']:['bag','merchant','skills','victory']){
    await page.evaluate(({id,rel})=>{
     const a=qaGame,u=a.ui
     u.close()
@@ -111,11 +118,35 @@ try{
     u.open(id)
    },{id,rel})
    await panel(id);await shot(id)
+   if(!old&&id==='bag'){
+    const before=await wallet()
+    await area('item'+rel.uid)
+    await shot('selected')
+    await inspect('inspectGear','bagDetail')
+    await panel(id)
+    assert.equal(await wallet(),before)
+   }
+   if(id==='merchant'){
+    const before=await wallet()
+    if(mobile)await area('tier1')
+    await shot('shop')
+    await area('previewGear10');await panel('gearView')
+    await shot('previewA');await area('style1')
+    await page.waitForFunction(()=>qaGame.ui.gearFocus.pattern===1)
+    await shot('previewB');await area('close');await panel(id)
+    assert.equal(await wallet(),before)
+   }
    if(id==='skills'){
     await area('slot1')
     await page.waitForFunction(()=>qaGame.ui.sheet.i===1)
    }
    if(id==='victory'){
+    if(!old){
+     const before=await wallet()
+     await inspect('inspectLoot1','reward');await panel(id)
+     await inspect('inspectLoot0','weapon','close');await panel(id)
+     assert.equal(await wallet(),before)
+    }
     await area('loot');await page.waitForFunction(()=>!qaGame.ui.panel)
    }
   }

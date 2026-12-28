@@ -5751,3 +5751,21 @@ AI / 镜像	AI / Mirrors
 不含套装与特效	Set bonuses and effects excluded
 看详情	Details
 对比装备	Compare
+查看属性	Inspect
+随机款式	Random style
+点选预览	Tap to preview
+款式	Style
+金	Gold
+基础评分	Base score
+商店预览	Shop preview
+掉落装备	Dungeon loot
+同部位对比	Slot comparison
+可能获得	Possible roll
+选中装备	Selected
+购买后随机生成款式、数值与附加属性	Style, values and bonuses roll on purchase
+在战场拾取或掷骰分配	Collect on the field or roll in a party
+青色为附加属性	Bonus stats shown in teal
+点图标看属性	Tap icons for stats
+装备等级 {}	Gear level {}
+固定属性	Base stats
+2 条	2 stats

@@ -1,3 +1,4 @@
+import {lens} from './gear-view.js'
 import {span,either,english} from '../tongue.js'
 import {skillPage,signaturePair} from './handheld.js'
 import {drawArmory} from './armory.js'
@@ -111,6 +112,7 @@ export class Sheets extends HUD {
  itemCard(p,t,cx,y,where){
   const col=rarity[t.rank],wear=p.equip.includes(t.uid),keys=spellButtons(this.app.settings.control)
   this.artIcon(t,cx,y+105,77,col)
+  if(this.panel==='bag')lens(this,'inspectGear',t,cx,y+105,77,where?'bank':'bag')
   this.text(gearName(t),cx+96,y+124,23.7,col,'left',serif,600,.7,240)
   this.text(ranks[t.rank]+'  ·  '+typeOf(t)+'  ·  '+t.lv+' 级'+(where?'   /   '+where:wear?'   /   正在使用':''),cx+96,y+161,14,antique,'left',ui,400,0,244)
   const up=wear?p.up[t.slot]:0,{fixed,extra}=affixLines(t,up,keys,p.hero),useless=l=>l.includes('无效')
@@ -180,7 +182,8 @@ export class Sheets extends HUD {
    this.text(label,X,y+108,12.8,dim,'left',ui,500,1)
    this.action('cmp'+X,gearName(it),X,y+120,52,52,null,iTip(p,it,keys,it!==cur),false)
    this.artIcon(it,X,y+120,52,rarity[it.rank],this.hot(X,y+120,52,52))
-   this.text(it.lv+'',X+48,y+166,11,ivory,'right',number,600)
+   if(it===t)lens(this,'inspectGear',it,X,y+120,52,'bag')
+   else this.text(it.lv+'',X+48,y+166,11,ivory,'right',number,600)
    this.text(gearName(it),X+62,y+136,15.4,rarity[it.rank],'left',serif,600,.2,104)
    this.text((it.set>=0?'「'+SETS[it.set].name+'」套装':ranks[it.rank])+' · '+it.lv+' 级',X+62,y+160,12.4,it.set>=0?gold:antique,'left',ui,400,0,104)
    this.text('评分 '+sc,X,y+192,14,gold,'left',number,600,.2)

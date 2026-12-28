@@ -1,3 +1,4 @@
+import {lens} from './gear-view.js'
 import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
 import {heroes,clamp} from '../core.js'
@@ -105,6 +106,7 @@ function itemInfo(v,p,t,x,y,bank=false,inspect=false){
  const s=t.slot,wear=!bank&&p.equip.includes(t.uid),up=bank?0:p.up[s],color=rarity[t.rank]
  const points=gearScore(t,up),cur=worn(p,s)
  v.artIcon(t,x,y+20,102,color)
+ if(!inspect)lens(v,'inspectGear',t,x,y+20,102,bank?'bank':'bag')
  v.text(gearName(t),x+125,y+48,32,color,'left',serif,600,1,270)
  v.text('评分 '+points,x+552,y+48,23,gold,'right',number,600)
  v.text([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':bank?'仓库':t.page===2?'待领取':'换装预览'].join('  ·  '),x+126,y+99,22,antique,'left',ui,500,0,426)
@@ -155,6 +157,7 @@ function compare(v,p,t,x,y,bank){
   const X=x+i*(W+20),color=rarity[item.rank],wide=cards.length===1?652:W
   trim(v.g,X,y+8,wide,352,i?'#554938':color,i?'#0a0d1299':'#12151ccc',6,i?1:1.6)
   v.artIcon(item,X+14,y+22,82,color)
+  if(!i)lens(v,'inspectGear',item,X+14,y+22,82,bank?'bank':'bag')
   v.text(gearName(item),X+110,y+42,27,color,'left',serif,600,.6,wide-124)
   v.text(ranks[item.rank]+' · '+item.lv+' 级',X+110,y+73,21,antique,'left',ui,500,0,wide-124)
   v.text(tag,X+110,y+100,20,i?dim:jade,'left',ui,500,0,110)

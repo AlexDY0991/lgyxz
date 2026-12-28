@@ -83,3 +83,30 @@ for(const q of [loose[2],sets[3]]){
 }
 assert.equal(JSON.stringify(p),before)
 console.log('PASS slot ownership, sources, base affixes, empty slots, wear restrictions, unchanged bag')
+
+const {inspectGear}=await import('../src/ui/gear-view.js')
+const {level,price,required}=await import('../src/loot.js')
+const {itemTier}=await import('../src/gear.js')
+for(const hero of playable)for(const lv of [1,10,20])for(const rank of [1,2]){
+ const profile={...p,hero,xp:required(lv)}
+ for(let slot=0;slot<SLOTS.length;slot++)for(const pattern of [0,1]){
+  const shop=inspectGear(profile,{item:{rank,slot},source:'shop',pattern})
+  const sample=makeItem(rank,slot,lv,()=>pattern?.78:.22,-1,hero)
+  assert.equal(shop.t.alt,pattern)
+  assert.equal(shop.t.lv,itemTier(level(profile)))
+  assert.equal(shop.t.kind,sample.kind)
+  assert.equal(shop.t.armor,sample.armor)
+  assert.deepEqual(shop.t.fx.map(([k])=>k),sample.fx.map(([k])=>k))
+  assert.equal(shop.pairs.filter(r=>r.b).length,2)
+  assert.deepEqual(shop.price,price(rank-1,lv))
+  assert.deepEqual(shop.bonus,['随机附加 '+rank+' 条'])
+ }
+}
+for(const source of ['loot','bag','bank']){
+ const view=inspectGear(p,{item:chest,source})
+ assert.equal(view.same,source==='bag')
+ assert.deepEqual(view.bonus,base.extra)
+ assert.equal(view.price,null)
+}
+assert.equal(JSON.stringify(p),before)
+console.log('PASS 924 merchant previews and read-only comparison across bag, bank, rewards')

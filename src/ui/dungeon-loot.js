@@ -1,3 +1,4 @@
+import {spellButtons} from './atlas.js'
 import {routes} from '../world.js'
 import {level,pityText,worn} from '../loot.js'
 import {glowAt,line,lozenge,arc} from '../ink.js'
@@ -25,12 +26,11 @@ export function dropInfo(v,i,echo=0){
 }
 
 // Preview a legal roll at both ends of its range. No live RNG, item IDs,
-// saves or grants. The first call picks the alternate build on non-set gear.
-export function previewPiece(hero,lv,slot,set=-1){
- const rank=set<0?3:4
+// saves or grants. The first call chooses the pattern on non-set gear.
+export function previewPiece(hero,lv,slot,set=-1,rank=set<0?3:4,pattern=1){
  const sample=value=>{
   let choose=set<0
-  return makeItem(rank,slot,lv,()=>{if(choose){choose=false;return .9}return value},set,hero)
+  return makeItem(rank,slot,lv,()=>{if(choose){choose=false;return pattern?.9:.1}return value},set,hero)
  }
  const lo=sample(0),hi=sample(.999999)
  const stats=lo.fx.map(([k,min],j)=>{
@@ -120,11 +120,12 @@ function collectionView(v,q,pieces,x,y,w){
 
 // Show both pieces before slot enhancement. The preview's generated extras
 // are never displayed: they are only samples from the ends of the RNG range.
-export function comparison(p,q){
- const current=worn(p,q.t.slot),lines=current?affixLines(current):null
+export function comparison(p,q,keys=null){
+ const current=worn(p,q.t.slot),lines=current?affixLines(current,0,keys):null
  // Pair matching affixes first, then give each side its remaining lines.
  const left=current?.fx.map(([k],i)=>({k,text:lines.fixed[i]}))||[]
- const right=q.t.fx.map(([k],i)=>({k,text:q.stats[i].join('  ')}))
+ const fixed=q.stats?q.stats.map(row=>row.join('  ')):affixLines(q.t,0,keys).fixed
+ const right=q.t.fx.map(([k],i)=>({k,text:fixed[i]}))
  const pairs=[]
  for(const a of left){
   const j=right.findIndex(b=>b.k===a.k)
@@ -137,7 +138,7 @@ export function comparison(p,q){
  return {current,pairs,extra:lines?.extra||[],error:wearError(p.hero,level(p),q.t)}
 }
 function compareView(v,q,x,y,w){
- const {current,pairs,extra,error}=comparison(v.profile,q),a=x+w/4,b=x+3*w/4,W=w/2-28
+ const {current,pairs,extra,error}=comparison(v.profile,q,spellButtons(v.app.settings.control)),a=x+w/4,b=x+3*w/4,W=w/2-28
  v.text(either('基础属性 · 未强化','Base stats · unboosted'),x+23,y+48,24,gold,'left',serif,600,0,w-189)
  line(v.g,[x+w/2,y+91,x+w/2,y+537],'#64543c',1.2)
  for(const [cx,item,label] of [[a,current,either('当前穿戴','Equipped')],[b,q.t,either('掉落示例','Possible drop')]]){

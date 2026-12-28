@@ -28,9 +28,9 @@ export function geared(hero,lv,rank,up=0,seed=1){
 }
 const argOf=(k,v)=>{const i=process.argv.indexOf(k);return i>0?Number(process.argv[i+1]):v}
 const kit=process.argv.includes('--lv')?{lv:argOf('--lv',20),rank:argOf('--rank',2),up:argOf('--up',0)}:null
-export function play(hero,area,count=1,training=false,gear=kit,ai=0){
+export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={}){
  const normal=area==='story'
- const w=new Game({rng:seedRng(1135+hero+argOf('--seed',0)*101),online:!training})
+ const w=new Game({rng:seedRng(scenario.seed??(1135+hero+argOf('--seed',0)*101)),online:!training})
  // --own puts each hero's 25-level skill in the slot it suits best.
  const own=process.argv.includes('--own')
  const make=h=>{
@@ -40,7 +40,7 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
  }
  const p=w.join(make(hero)),all=[p]
  // --team 1,4,3 picks the party (leader first); otherwise the next heroes in order.
- const team=process.argv.includes('--team')?process.argv[process.argv.indexOf('--team')+1].split(',').map(Number):null
+ const team=scenario.team??(process.argv.includes('--team')?process.argv[process.argv.indexOf('--team')+1].split(',').map(Number):null)
  if(!training)for(let j=1;j<count;j++)all.push(w.join(make(team?.[j]??playable[(playable.indexOf(hero)+j)%playable.length])))
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
@@ -55,7 +55,7 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0){
  const trial={night:VIGIL,climb:TOWER,rift:RIFT}[area]
  // Compare boss floors with the same initial RNG state, independent of the
  // duration, loot rolls and actions spent on trash in earlier rooms.
- if(process.argv.includes('--last-floor')){
+ if(scenario.lastFloor??process.argv.includes('--last-floor')){
   assert(['M1','M2'].includes(area)&&!training&&!ai)
   w.begin(all,routes[area].at(-1),false)
  }else if(!normal)start(trial??routes[area][0])

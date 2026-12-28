@@ -1,3 +1,4 @@
+import {lens} from './gear-view.js'
 /** Phone pages: the main menu, the handbook, the vendors and the spoils of a
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
@@ -277,13 +278,17 @@ export function vendorPage(v){
  for(let i=0;i<8;i++){
   const X=a+i%4*each,Y=y+98+(i>>2)*304,cw=each-14
   if(i===7){
-   v.para('装备等级 '+itemTier(lv)+' 级，适合你的'+armorOf(p.hero)+'和'+kindOf(p.hero)+'。\n每件带 2 条固定词条和 '+rank+' 条随机词条。',X+10,Y+44,cw-20,22,dim,34,ui,7)
+   trim(g,X,Y,cw,290,'#564831',vert(g,Y,290,'#292521','#14161c'),6)
+   v.center(either('点图标看属性','Tap icons for stats'),X+cw/2,Y+51,25,gold,1,serif,600,cw-32)
+   score(g,X+28,Y+92,cw-56)
+   for(const [j,s] of [either('装备等级 '+itemTier(lv),'Gear level '+itemTier(lv)),either('固定属性  2 条','2 base stats'),either('随机附加 '+rank+' 条',rank+' bonus rolls')].entries())v.center(s,X+cw/2,Y+136+j*50,23,j===2?jade:pale,0,ui,500,cw-30)
    continue
   }
   const t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)},cur=worn(p,i)
   const up=!cur||cur.lv<t.lv&&cur.rank<=rank||cur.rank<rank&&cur.lv<=t.lv
   trim(g,X,Y,cw,290,up&&!shut?'#6f8f5a':'#4d4233',vert(g,Y,290,'#1c1c1d','#0e1014'),6,1.2)
   v.artIcon(t,X+14,Y+16,96,rarity[rank])
+  lens(v,'previewGear'+tier+i,t,X+14,Y+16,96,'shop')
   v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text('可提升',X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
   v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
   v.text(cur?'身上   '+ranks[cur.rank]+' '+cur.lv+' 级':'身上   空',X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
@@ -309,6 +314,7 @@ export function spoilsPage(v,r){
    const Y=y+170+i*126,c=rarity[t.rank]
    v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
    v.artIcon(t,b+18,Y+11,90,c)
+   lens(v,'inspectLoot'+i,t,b+18,Y+11,90,'loot')
    v.text(gearName(t),b+130,Y+40,30,c,'left',serif,600,1,W-150)
    v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique,'left',ui,400,0,W-150)
   })
