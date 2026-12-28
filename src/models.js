@@ -90,8 +90,9 @@ function freezeParts(root,keep=null){
    // A guard's shield is the weapon. Preserve its relief, rose and gold rim.
    const parent=o.parent.name,guard=[1,11].includes(root.userData.hero)&&parent==='heldR'
    const dyedFace=[0x2a2827,0x25252a,0x574638,0xf3ebe2,0xf6efe6].includes(o.userData.c)
-   const part=held(o)?(guard&&!dyedFace?0:1):['chest','hips'].includes(parent)&&o.userData.k!=='skin'?2:0
-   g.setAttribute('kitPart',new T.BufferAttribute(new Uint8Array(m).fill(part),1))
+   const part=o.userData.kit??(held(o)?(guard&&!dyedFace?0:1):['chest','hips'].includes(parent)&&o.userData.k!=='skin'?2:0)
+   const rim=held(o)&&(o.userData.c===whiteGold||o.userData.c===gilt||o.userData.k==='leather'||o.userData.k==='glow')
+   g.setAttribute('kitPart',new T.BufferAttribute(new Uint8Array(m).fill(rim?0:part),1))
   }
   g.setAttribute('substance',new T.BufferAttribute(typ,1));g.setAttribute('color',new T.BufferAttribute(colors,3))
   g.setAttribute('skinIndex',new T.BufferAttribute(ind,4));g.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
@@ -295,14 +296,27 @@ function head(b,h){
  lozenge(b,face,[0,.083,.142],[.018,.033,.022],z,'skin',1)
  link(b,0x863f39,[-.021,.047,.128],[.021,.047,.128],.005,.004,'skin')
 }
-// Two silhouettes for each hand. The same bones as the original halberd
+// Shared profiles for each hand. The same bones as the original halberd
 // and shield keep weapon trails and grip poses in combat unchanged.
 function polearm(grip,id){
- const blue=id===1,edge=blue?0x9cdeed:0xffce74,core=blue?0x247687:0x762819,light=blue?0x66faff:0xff882b
+ const blue=id%2===1,edge=blue?0x9cdeed:0xffce74,core=blue?0x247687:0x762819,light=blue?0x66faff:0xff882b
  link(grip,core,[0,-.7,0],[0,1.16,0],.029,.026)
  for(const y of [-.66,-.13,.13,.52,.93])pipe(grip,gilt,.038,.038,.052,[0,y,0])
  const head=bone(grip,'halberdHead',0,1.14,0)
  head.scale.setScalar(1.45)
+ if(id>=3){
+  // Bright split edges around a dark fuller. Keep the original head bone.
+  for(const side of [-1,1]){
+   const x=side*(blue?.18:.14)
+   const points=blue?[[0,.02],[x,.095],[x*1.22,.29],[x*.55,.21],[0,.51]]:
+    [[0,.02],[x*.68,.12],[x*1.6,.06],[x,.28],[x*.42,.29],[0,.53]]
+   extrude(head,edge,points,.026,[0,0,-.013])
+   tip(head,core,[0,0,.032],[x*.42,.17,.032],[0,.4,.032],.03)
+  }
+  link(head,gilt,[0,-.06,0],[0,.23,0],.042,.019)
+  lozenge(head,light,[0,.11,.047],[.032,.062,.026],z,'glow')
+  return
+ }
  const blade=blue?[[0,-.07],[.045,.06],[.16,.18],[.19,.38],[.11,.55],[.07,.37],[-.075,.16],[-.08,.08]]:
   [[0,-.06],[.105,.12],[.042,.24],[0,.57],[-.042,.24],[-.105,.12]]
  extrude(head,edge,blade,.034,[0,0,-.017])
@@ -319,11 +333,22 @@ function polearm(grip,id){
 }
 function shield(b,trim,ember,rose=false,fine=false,style=0){
  const pos=(b,x,y,z0)=>[x,y,z0]
- const pts=style===1?[[0,.49],[.30,.37],[.295,.16],[.21,-.23],[0,-.59],[-.21,-.23],[-.295,.16],[-.30,.37]]:
+ const pts=style===3?[[0,.53],[.13,.37],[.32,.42],[.29,.06],[.17,-.31],[0,-.56],[-.17,-.31],[-.29,.06],[-.32,.42],[-.13,.37]]:
+  style===4?[[0,.43],[.24,.36],[.36,.14],[.31,-.17],[.19,-.31],[0,-.44],[-.19,-.31],[-.31,-.17],[-.36,.14],[-.24,.36]]:
+  style===1?[[0,.49],[.30,.37],[.295,.16],[.21,-.23],[0,-.59],[-.21,-.23],[-.295,.16],[-.30,.37]]:
   style===2?Array.from({length:20},(_,j)=>[.349*Math.sin(j*PI/10),.436*Math.cos(j*PI/10)]):
   [[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
  extrude(b,rose?0xd69a86:0x574638,pts,.047,[0,0,-.045])
  for(const [s,c,k] of (rose?fine?[[.97,0xd69a86,.009],[.88,0xf3ebe2,.033]]:[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
+ if(style>=3){
+  for(const s of [-1,1]){
+   const x=s*(style===3?.245:.30)
+   curve(b,whiteGold,[[0,-.35,.086],[x*.81,-.08,.09],[x,.18,.064],[x*.6,.28,.061]],.012)
+   for(let j=0;j<3;j++)link(b,gilt,[x*.82,.18-j*.06,.09],[x*.55,.11-j*.06,.1],.019,.009)
+   if(style===3)tip(b,trim,[x*.95,.23,.055],[x*1.2,.34,.054],[x*1.4,.48,.04],.029)
+  }
+  if(style===4)ring(b,gilt,[0,0,.079],.257,.017,z,[1,1.05,1])
+ }
  if(rose&&fine){
   // A pink rose on crimson leaves, as on her portrait.
   const gold=0xc98a6c,at=(a,r)=>[r*Math.sin(a),.05+r*Math.cos(a)]
@@ -396,7 +421,31 @@ function sword(b,trim,fire){
 // These ornaments are fused into the held mesh at bind time. They add no
 // bones, so alternate weapons can share the painted body's skin indices.
 function inlay(b,h,t,g,style){
- const swept=style===1
+ const swept=style%2===1
+ if(style>=3&&h===3){
+  // A plate behind each row of knuckles and a contrasting wrist socket.
+  extrude(b,steel,[[-.117,.025],[.117,.025],[.142,-.08],[0,-.155],[-.142,-.08]],.04,[0,0,.055])
+  for(const s of [-1,1]){
+   tip(b,whiteGold,[s*.117,.028,.09],[s*.126,-.061,.104],[0,-.15,.108],.015)
+   if(swept)for(const dx of [.034,.10])
+    tip(b,t,[dx*s,-.08,.095],[dx*s,-.11,.202],[dx*s,-.23,.30-dx*.62],.033)
+   else tip(b,t,[s*.09,0,.06],[s*.164,.045,.04],[s*.149,.167,0],.035)
+  }
+  lozenge(b,g,[0,-.06,.11],[.049,.063,.027],z,'glow')
+  return
+ }
+ if(style>=3&&h===7){
+  // Resonator, curled horns and string pins.
+  extrude(b,raw,[[-.16,.166],[0,.022],[.16,.166],[.11,.234],[0,.193],[-.11,.234]],.057,[0,0,-.04])
+  for(const s of [-1,1]){
+   const x=s*(swept?.32:.27)
+   curve(b,t,[[0,.07,0],[x*.79,.21,0],[x,.51,0],[x*.63,.66,0],[x*.58,swept?.705:.58,0]],.031)
+   curve(b,whiteGold,[[0,.06,.034],[x*.64,.23,.035],[x*.79,.46,.034],[x*.51,.61,.034]],.009)
+   lozenge(b,g,[x,.51,.02],[.031,.061,.022],z,'glow')
+  }
+  for(let j=-3;j<=3;j++)oval(b,whiteGold,[.044*j,.505+.004*j*j,.032],[.012,.019,.014],z,'metal',6)
+  return
+ }
  if(h===3){
   // Knuckle guard or a pair of recurved talons.
   if(swept)for(const s of [-1,1])tip(b,t,[s*.046,-.06,.045],[s*.075,-.105,.155],[s*.054,-.19,.245],.027)
@@ -519,7 +568,9 @@ function trinket(b,h,t,g,fine=false,style=0){
  if(h===2||h===9){
   for(const s of [-1,1]){
    // Both profiles pass through the nocks used by drawBow's two-arm solve.
-   const path=style===1?[[0,.01*s,.02],[0,.24*s,.119],[0,.47*s,.06],[0,.68*s,-.307],[0,.885*s,-.20]]:
+   const path=style===3?[[0,.01*s,.02],[0,.24*s,.14],[0,.49*s,.021],[0,.68*s,-.307],[0,.92*s,-.235]]:
+    style===4?[[0,.01*s,.02],[0,.22*s,-.105],[0,.53*s,.06],[0,.68*s,-.307],[0,.795*s,-.424]]:
+    style===1?[[0,.01*s,.02],[0,.24*s,.119],[0,.47*s,.06],[0,.68*s,-.307],[0,.885*s,-.20]]:
     style===2?[[0,.01*s,.02],[0,.22*s,-.115],[0,.42*s,-.045],[0,.68*s,-.307],[0,.745*s,-.37]]:
     [[0,.01*s,.02],[0,.28*s,.03],[0,.55*s,-.119],[0,.68*s,-.307],[0,.80*s,-.268]]
    if(fine){
@@ -533,7 +584,14 @@ function trinket(b,h,t,g,fine=false,style=0){
    if(style){
     link(b,0x694330,[0,0,.02],path[1],.024,.017,'leather')
     const [x,y,q]=path[2]
-    if(style===1)tip(b,t,path[1],[.025,y,q+.12],[0,.67*s,q+.057],.032)
+    if(style>=3){
+     const fin=style===3?.24:.19
+     extrude(b,t,[[.24,.04],[.34,fin],[.58,fin-.03],[.44,.084],[.56,-.012],[.42,-.057]],.03,
+      [-.015*s,0,0],[0,half*s,half*s])
+     curve(b,whiteGold,[path[1],[0,.4*s,-.116],path[3]],.012)
+     lozenge(b,g,[0,.415*s,.064],[.041,.075,.041],z,'glow')
+     tip(b,whiteGold,[0,.57*s,-.116],path[3],path[4],.018)
+    }else if(style===1)tip(b,t,path[1],[.025,y,q+.12],[0,.67*s,q+.057],.032)
     else{
      curve(b,t,[path[1],[.012,.37*s,-.246],path[3]],.018)
      lozenge(b,g,[x,y,q],[.049,.081,.042],z,'glow')
@@ -609,8 +667,47 @@ function trimKit(shader,weapon,coat){
   if(kitPart>.5){
    vec4 hue=kitPart<1.5?weaponHue:coatHue;
    float light=dot(vColor.rgb,vec3(.32,.52,.16));
-   vColor.rgb=mix(vColor.rgb,hue.rgb*(.21+light*1.6)+.16*vColor.rgb,hue.a);
+   vec3 enamel=hue.rgb*(.24+light*1.64)+.18*vColor.rgb;
+   // Polished highlights keep their silver edge instead of taking the dye.
+   vColor.rgb=mix(vColor.rgb,mix(enamel,vColor.rgb,smoothstep(.46,.95,light)*.63),hue.a);
   }`)
+}
+// The two shoulders share a single skinned draw and the weapon material.
+// Reuse the bind pose and bone order without duplicating the body or cape.
+const pauldrons=new WeakMap()
+function shoulderKit(template,h,painted,coat){
+ const swept=coat%2===0
+ let cache=pauldrons.get(template)
+ if(!cache)pauldrons.set(template,cache=new Map())
+ if(cache.has(swept))return cache.get(swept)
+ const root=template.clone(true)
+ const heavy=h===1||h===11,scale=painted?(heavy?.86:.59):h===3?.84:.97
+ for(const s of [-1,1]){
+  const arm=root.getObjectByName(s===1?'armR':'armL')
+  const offset=painted?.024:.046
+  const at=(x,y,z)=>[s*(offset+x*scale),scale*y,scale*z]
+  const size=(x,y,z)=>[x*scale,y*scale,z*scale]
+  const bands=swept?2:3
+  for(let i=0;i<bands;i++){
+   const y=.022-i*.062,r=.142-i*.009
+   const p=at(.029,y,0)
+   oval(arm,steel,p,size(r,.105,.156),[0,0,s*.24],'metal',8).userData.kit=2
+   ring(arm,i?gilt:whiteGold,at(.029,y-.012,0),r*scale,.009*scale,[half,0,-s*.24],[1,.156/r,1])
+  }
+  if(swept){
+   for(let i=0;i<2;i++){
+    const j=i*.049
+    tip(arm,silver,at(.038,.055-j,.056),at(.135,.095-j,.022),at(.218,.166-1.6*j,-.067),.035*scale)
+   }
+  }else{
+   for(let i=-1;i<=1;i++)lozenge(arm,whiteGold,at(.152,.021,i*.064),size(.021,.032,.018))
+  }
+  lozenge(arm,gilt,at(.067,.002,.148),size(.047,.068,.023))
+  lozenge(arm,whiteGold,at(.067,.002,.164),size(.024,.042,.014))
+ }
+ const {geo}=freezeParts(root)
+ cache.set(swept,geo)
+ return geo
 }
 function makeHuman(h,painted=null,weapon=0){
  const [cloth,armor,trim,fire]=palettes[h],female=h===4||h===5||(h>=8&&h!==12),bulk=h===1?1.13:h===2?1.14:h===3?1.11:h===4?.91:h===11?.88:female?.811:.945
@@ -1312,7 +1409,8 @@ export function makeActor(kind,livery=0){
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
  const painted=isHuman?bodyFor(type):null,baseKey=painted?type+':painted':type
- const blade=isHuman&&weapon?1+weapon%2:0
+ const profiled=[1,2,3,7,9,11].includes(look)
+ const blade=isHuman&&weapon?(profiled?(weapon>=32?3+weapon%2:1+weapon%4):1+weapon%2):0
  const key=blade?baseKey+':blade'+blade:baseKey
  if(!prototypes.has(key)){
   const made=f(look,painted,blade)
@@ -1355,20 +1453,23 @@ export function makeActor(kind,livery=0){
    // Limit the torso by height and retain the raised shoulder plates (7).
    if(outfit){
     shader.uniforms.mailColor={value:enamel(outfit)}
+    shader.uniforms.mailCut={value:outfit%2}
     shader.uniforms.collar={value:painted.rig.neck*painted.k-.02}
     shader.vertexShader='attribute float _part; uniform float collar; varying vec3 plate;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n plate=vec3(position.xy,float((_part<.5&&position.y<collar)||abs(_part-7.)<.5));')
-    shader.fragmentShader='uniform vec3 mailColor; varying vec3 plate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+    shader.fragmentShader='uniform vec3 mailColor; uniform float mailCut; varying vec3 plate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      if(plate.z>.5){
       float x=abs(plate.x), y=plate.y;
       float sun=step(.5,mailColor.r);
       float seam=abs(y-1.28-x*.56);
       float rim=abs(x+.72*abs(y-1.34)-.107);
       float band=abs(y-1.085);
-      float d=min(band,mix(min(seam,abs(seam-.044)),rim,sun));
+      float d=min(band,mix(min(seam,abs(seam-.044)),rim,mailCut));
+      // Wear follows the original painted highlights, fixed to the cloth.
+      float wear=clamp(dot(diffuseColor.rgb,vec3(.32,.53,.15))*1.8,0.,1.);
       float edge=1.-smoothstep(.005,.009+min(.016,fwidth(d)),d);
       vec3 inlay=mix(vec3(.84,.95,1.),vec3(1.,.81,.36),sun);
       float relief=dot(diffuseColor.rgb,vec3(.36,.51,.13));
-      diffuseColor.rgb=mix(diffuseColor.rgb*.24+mailColor*(.18+relief*1.9),inlay*(.52+relief),edge);
+      diffuseColor.rgb=mix(diffuseColor.rgb*.24+mailColor*(.18+relief*1.9),inlay*(.42+relief),edge*(.72+.28*wear));
      }`)
    }
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
@@ -1387,6 +1488,13 @@ export function makeActor(kind,livery=0){
  }
  const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95,1,.79][look]:mobScale[type]||1.)
  space.add(props)
+ if(outfit&&isHuman){
+  const shoulders=new T.SkinnedMesh(shoulderKit(template,look,painted,outfit),bodyMat)
+  shoulders.bind(skeleton,props.bindMatrix)
+  shoulders.name='pauldrons';shoulders.frustumCulled=false
+  shoulders.castShadow=shoulders.receiveShadow=true
+  space.add(shoulders)
+ }
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  let cloth=isHuman&&!body?cape(look,ch):null
  const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()

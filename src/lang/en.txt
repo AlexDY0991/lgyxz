@@ -5674,6 +5674,9 @@ AI / 镜像	AI / Mirrors
 已固定	Pinned
 跟随装备	Worn gear
 拓印预览	Imprint preview
+查看当前	View current
+回到预览	To preview
+外观相同	Same look
 已拓印	Collected
 可拓印	Eligible
 使用中	Active

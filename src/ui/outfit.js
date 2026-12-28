@@ -25,10 +25,10 @@ export function outfit(v){
  const i=q.slot,slot=lookSlots[i],gear=worn(p,slot),pin=p.pins?.[i]??null
  // Wait for the server to return the print. Previewing never changes the profile.
  if(q.press&&q.uid&&!p.bag.some(t=>t.uid===q.uid)&&collected(p,i,q.id)){
-  q.press=false;q.choice=q.id;q.page=Math.floor((p.prints[i].indexOf(q.id)+1)/4)
+  q.press=false;q.compare=false;q.choice=q.id;q.page=Math.floor((p.prints[i].indexOf(q.id)+1)/4)
  }
  const press=q.press
- const reset=()=>{q.page=0;q.choice=undefined;q.uid=null}
+ const reset=()=>{q.page=0;q.choice=undefined;q.uid=null;q.compare=false}
  for(const [j,name] of ['穿戴','拓印'].entries())
   v.button('mode'+j,name,x+610+j*238,y+11,226,61,()=>{reset();q.press=!!j},false,press===!!j)
  labels.forEach((name,j)=>{
@@ -42,7 +42,7 @@ export function outfit(v){
  const choice=q.choice===undefined?pin:q.choice
  const picked=press?entries.find(a=>a.key===q.uid)?.t:null
  const err=t=>v.frame.trade?.mine.items.some(a=>a.uid===t.uid)?'这件物品正在交易中':imprintError(p,t)
- const preview=unpackLivery(appearance(p))
+ const current=appearance(p),preview=unpackLivery(current)
  if(picked)preview[i]=pattern(picked)
  if(!press)preview[i]=choice??pattern(gear)
  trim(g,x+26,y+97,524,609,'#655841',vert(g,y+97,609,'#101a21','#1a303b','#0c1117'),6)
@@ -58,14 +58,21 @@ export function outfit(v){
  }
  glowAt(g,'#010305',0,197,193,.95,32)
  g.restore()
- g.drawImage(v.app.engine.fitting(packLivery(preview),!!q.back,p.hero),cx-238,cy-238,476,476)
- v.center(picked?'拓印预览':!press&&choice!==pin?'试穿中':'当前穿戴',cx,y+596,22,jade,1,ui,500,440)
+ const next=packLivery(preview),trying=press?!!picked:choice!==pin
+ const canCompare=trying&&current!==next
+ const comparing=canCompare&&q.compare
+ const source=pin===null?'跟随装备':'已固定'
+ const state=!trying||comparing?source:next===current?'外观相同':press?'拓印预览':'试穿中'
+ g.drawImage(v.app.engine.fitting(comparing?current:next,!!q.back,p.hero),cx-238,cy-238,476,476)
+ v.center(state,cx,y+596,23,!trying||comparing?ivory:jade,1,ui,500,440)
  for(const [j,name] of ['正面','背面'].entries())
-  v.button('view'+j,name,cx-165+j*170,y+626,160,62,()=>q.back=!!j,false,!!q.back===!!j)
+  v.button('view'+j,name,cx-244+j*143,y+626,135,62,()=>q.back=!!j,false,!!q.back===!!j)
+ v.button('compare',comparing?'回到预览':'查看当前',cx+42,y+626,203,62,()=>q.compare=!q.compare,false,!!comparing,canCompare)
  entries.slice(q.page*4,q.page*4+4).forEach(({key,t},j)=>{
   const Y=y+188+j*84,selected=press?picked===t:choice===key,auto=key===null
   const name=auto?'跟随装备':gearName(t)
   const on=v.action('look'+j,name,X,Y,w,77,()=>{
+   q.compare=false
    if(press){q.uid=t.uid;q.id=pattern(t)}
    else q.choice=key
   })
@@ -83,17 +90,17 @@ export function outfit(v){
  }
  if(!entries.length)v.center('背包里没有该部位的装备',X+w/2,y+354,23,antique,0,ui,500,w-20)
  if(pages>1){
-  v.button('prev','上一页',X,y+528,148,59,()=>q.page--,false,false,q.page>0)
+  v.button('prev','上一页',X,y+528,148,59,()=>{q.page--;q.uid=null;q.compare=false},false,false,q.page>0)
   v.center((q.page+1)+' / '+pages,X+w/2,y+557,22,antique)
-  v.button('next','下一页',X+w-148,y+528,148,59,()=>q.page++,false,false,q.page<pages-1)
+  v.button('next','下一页',X+w-148,y+528,148,59,()=>{q.page++;q.uid=null;q.compare=false},false,false,q.page<pages-1)
  }
  score(g,X,y+602,w)
  if(press){
   v.para('拓印会消耗选中的装备，同款只需收录一次。',X,y+635,327,21,danger,27,ui,3)
-  v.button('consume','拓印此件',X+346,y+622,262,77,()=>confirmPrint(v,picked),true,false,!!picked&&!err(picked))
+  v.button('consume','拓印此件',X+346,y+622,262,77,()=>confirmPrint(v,picked),true,false,!!picked&&!comparing&&!err(picked))
  }else{
   v.para('固定后更换装备仍保留外观，不影响属性。',X,y+635,330,21,antique,27,ui,3)
-  v.button('applyLook',choice===pin?'使用中':choice===null?'恢复跟随':'固定外观',X+346,y+622,262,77,()=>v.gear({op:'pin',slot,pattern:choice}),true,false,choice!==pin)
+  v.button('applyLook',choice===pin?'使用中':choice===null?'恢复跟随':'固定外观',X+346,y+622,262,77,()=>v.gear({op:'pin',slot,pattern:choice}),true,false,!comparing&&choice!==pin)
  }
 }
 
