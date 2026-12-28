@@ -595,7 +595,7 @@ export class Theatre{
    // still moves with the live world; only its own animation waits.
    if(!still||!a.last)a.last=[e.a||0,e.speed||0,this.clock+e.id*.07,e.pose||'',e.phase||0]
    const [face,speed,clock,pose,phase]=a.last
-   a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e,flinch)
+   a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e,flinch,frame.threats,this.detail.reduced)
    if(creature&&e.dead&&!this.detail.reduced){
     a.fellAt??=this.clock
     const age=this.clock-a.fellAt

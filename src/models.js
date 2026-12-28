@@ -1,4 +1,5 @@
 import {validLivery,unpackLivery} from './livery.js'
+import {formFor,strikePose,collapse} from './foe-motion.js'
 import {monsterMotion} from './impact.js'
 import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
@@ -1009,7 +1010,12 @@ function makeBrute(type){
  oval(neck,mat,[0,rise,.241],[.166,.15,.213],[.24,0,0],'leather')
  oval(neck,mat,[0,rise-.066,.385],[.105,.102,.181],[.19,0,0],'leather')
  oval(neck,black,[0,rise-.1,.549],[.073,.044,.052],z,'skin')
- link(neck,0x2a181b,[0,rise-.119,.269],[0,rise-.146,.514],.061,.056,'leather')
+ if(drake){
+  const jaw=bone(neck,'jaw',0,rise-.119,.269)
+  link(jaw,0x2a181b,[0,0,0],[0,-.027,.245],.061,.056,'leather')
+  link(jaw,0xff6729,[0,.021,.019],[0,.02,.203],.044,.022,'glow')
+  for(const s of [-1,1])for(const z of [.10,.19])link(jaw,whiteGold,[s*.043,-.013,z],[s*.046,.067,z+.017],.018,.002)
+ }else link(neck,0x2a181b,[0,rise-.119,.269],[0,rise-.146,.514],.061,.056,'leather')
  for(const s of [-1,1]){
   const id=s<0?'L':'R'
   tip(neck,mat,[s*.069,rise+.049,.133],[s*.17,rise+.154,.12],[s*.24,rise+.246,.04],.078,'leather')
@@ -1387,9 +1393,9 @@ export function makeActor(kind,livery=0){
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light)}}
  const clips=isHuman?motion(all,look,h0):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
- let braced=0
+ let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0)=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1401,7 +1407,13 @@ export function makeActor(kind,livery=0){
   const breathing=Math.sin(sec*(rates[look]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
   const punch=phase>0?Math.sin(PI*phase):0
   const striking=!isHuman&&(action==='wind'||action==='slam')
-  const beat=striking?monsterMotion(action,phase,unit):null
+  // Keep the selected strike across release, when the server removes its marks.
+  // A cancelled cast, fracture or death must never resume a stored swing.
+  if(!striking||dying||unit?.stagger)form=''
+  else if(action==='wind')form=formFor(type,unit,marks)
+  const beat=form?[0,0]:striking?monsterMotion(action,phase,unit):null
+  if(type==='wisp')hips.position.z=0
+  if(all.jaw)all.jaw.rotation.x=0
   const windup=beat?beat[0]:action==='wind'?Math.sin(half*phase):0
   // Basic swings: a short pull-back, a fast strike and a slower settle read
   // as a hit; the symmetric bell used by skills reads as a wave.
@@ -1473,7 +1485,7 @@ export function makeActor(kind,livery=0){
    all.tail.rotation.y=.212*Math.sin(gait)+.117*Math.cos(sec*2.8)
    ch.rotation.y=-stride*.11+.34*windup-.48*swing
    // Hind legs load under the hips before a pounce, forelegs reach on release.
-   if(striking)hips.rotation.x+=.08*windup-.09*swing
+   if(striking&&!form)hips.rotation.x+=.08*windup-.09*swing
    if(type==='wyrm'){
     all.wingL.rotation.set(-.58+.25*Math.sin(sec*2.55),-.26,-.157-.28*Math.sin(sec*2.55))
     all.wingR.rotation.set(-.58+.25*Math.sin(sec*2.55),.26,.157+.28*Math.sin(sec*2.55))
@@ -1483,7 +1495,7 @@ export function makeActor(kind,livery=0){
     all['thigh'+k].rotation.x=step*.588-.079-d*.117*move
     all['calf'+k].rotation.x=.12+(Math.cos(gait)*d*s*move)*.364
     all['paw'+k].rotation.x=-step*.3
-    if(striking){
+    if(striking&&!form){
      const bend=l==='b'?.38*windup:.21*windup-.25*swing
      all['thigh'+k].rotation.x-=bend
      all['calf'+k].rotation.x+=1.55*bend
@@ -1491,10 +1503,12 @@ export function makeActor(kind,livery=0){
     }
    }
   }
+  if(form)strikePose(all,form,action,phase,reduced)
   if(!isHuman&&unit?.foe){
    const weight=unit.boss ? 1 : (unit.elite||unit.chief) ? .55 : 0
    const plant=weight*windup
    broken=damp(broken,unit.stagger&&!dying?1:0,1-Math.exp(-dt*12))
+   if(!reduced&&(broken>.001||loss>.001||flinch))collapse(all,type,broken,loss,flinch)
    // Recoil is local to the spine. Never carry the target off its floor mark.
    hips.position.y-=plant*.07+broken*(quad?.07:.14)
    ch.rotation.x+=.14*weight*swing+.3*broken-.19*flinch
@@ -1512,7 +1526,7 @@ export function makeActor(kind,livery=0){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,livery,finish,painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

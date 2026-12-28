@@ -3,6 +3,7 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {Vector3} from 'three'
 import {regionFloor} from './region-floor.js'
 import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
@@ -24,7 +25,7 @@ const BASKET={fire1:50,fire2:36,fire3:32}
 export class Details {
  constructor(canvas){
   this.canvas=canvas;this.g=canvas.getContext('2d')
-  this.spells=new SpellLayer();this.marks=[]
+  this.spells=new SpellLayer();this.marks=[];this.joint=new Vector3()
   this.floor=makeCanvas(1024,640);this.f=this.floor.getContext('2d')
   this.time=0;this.dpr=1;this.particles=[];this.fx=[];this.stride=new Map()
   this.hidden=false;this.reduced=false;this.W=1280;this.H=720
@@ -477,6 +478,34 @@ export class Details {
   }
   this.fx=this.fx.filter(o=>o.t<o.duration)
  }
+ // Use the actual skinned pose after rendering, not a fixed screen offset.
+ // At contact a few short, fading strokes leave the jaw or fists. They
+ // never extend to the edge of a hazard or replace its floor silhouette.
+ bossContact(g,u){
+  const actor=this.view.actors.get(u.id),form=actor?.attackForm
+  if(!actor?.group.visible||form!=='breath'&&form!=='pound')return
+  const fire=form==='breath',wind=u.pose==='wind',p=u.phase||0,s=this.scale
+  const power=wind?.54*px((p-.28)/.63):px(1-p*1.76)
+  if(power<=0)return
+  const tint=u.cast?.blue?ICE:fire?'#ff7831':ICE
+  for(const name of fire?['jaw']:['handL','handR']){
+   const bone=actor.space.getObjectByName(name)
+   const point=this.joint.set(0,fire?.05:-.21,fire?.225:.06)
+   point.applyMatrix4(bone.matrixWorld).project(this.view.cam)
+   const x=(1+point.x)*this.W*.5,y=(1-point.y)*this.H*.5
+   glowAt(g,tint,x,y,s*(fire?12:9),power*.91)
+   glowAt(g,'#fff4ce',x,y,s*4.2,power*.85)
+   if(wind||this.frame.threats?.length)continue
+   for(let i=0;i<9;i++){
+    const t=px(p*1.85+i*.042),angle=fire?u.a+.31*sin(7*i):i*2.4
+    const length=s*(fire?23:14)*(.8+.2*cos(i*13))
+    const dx=length*sin(angle),dy=length*cos(angle)*S+(fire?7*s:0)
+    const l=fire?.42:.16,k=Math.max(0,t-l)
+    const lift=fire?0:s*4*sin(PI*t)
+    line(g,[x+k*dx,y+k*dy-lift,x+t*dx,y+t*dy-lift],shade(i%3?tint:'#fff9d9',.8*(1-t)),s*(fire?1.14:.46))
+   }
+  }
+ }
  actorGlow(g,u){
   const h=this.time,s=this.scale,[x,y]=this.screen(u,13)
   if(x<-90||y<-120||x>this.W+120||y>this.H+100)return
@@ -502,6 +531,7 @@ export class Details {
    glowAt(g,c,x+cos(b)*17*s,y+4*s+sin(b)*9*s,5*s,.7);star(g,x+cos(b)*17*s,y+4*s+sin(b)*9*s,2.4*s,shade(c,.95),b)
   }
   if(u.boss){
+   if(!lean(this))this.bossContact(g,u)
    const c=({warden:ICE,whale:ICE,curator:LILAC,wyrm:FIRE,mute:ICE})[shape(u.model)]||GOLD
    glowAt(g,c,x,y-s*9,s*21,.103)
    if(u.cast)glowAt(g,u.cast.blue?ICE:c,x,y-s*6,s*(14+u.phase*13),.065+.28*u.phase)
