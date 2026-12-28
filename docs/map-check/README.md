@@ -2,6 +2,10 @@
 
 手机上向下滑动即可查看。点图片可以放大。以下是本地开发版截图，正式服尚未更新。
 
+## 第 20 轮 · 装备、拓印与拾取
+
+[11 位英雄、换装对照与预警中的掉落](20/README.md)
+
 ## 第 19 轮 · 专属技与时间提示
 
 [11 位英雄前后对照、裂隙与五人同屏](19/README.md)　·　[手机短片 MP4](https://raw.githubusercontent.com/AlexDY0991/lgyxz/codex/longge-map-screens-20261227/docs/map-check/19/battle.mp4)
