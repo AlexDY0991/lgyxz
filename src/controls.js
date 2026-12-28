@@ -1,4 +1,4 @@
-import {TouchPad} from './touch.js'
+import {TouchPad,candidates,nearestEnemy} from './touch.js'
 import {openArmory} from './ui/armory.js'
 import {Social} from './social.js'
 import {spellButtons} from './ui/atlas.js'
@@ -66,6 +66,7 @@ export class Controls extends Social {
     return
    }
    if(basic.includes(code)){this.skill(4+basic.indexOf(code));return}
+   if(code==='KeyY'){this.cycleTarget();return}
    if(code==='KeyF'){this.send({op:'use'});return}
    if(code==='KeyG'){this.track();return}
    if(code==='KeyX'||(code==='KeyS'&&this.settings.control==='mouse')){this.release();this.send({op:'stop'});return}
@@ -111,7 +112,7 @@ export class Controls extends Social {
    const aim=this.aim()
    if(e.altKey||e.button===1){this.send({op:'ping',...aim});return}
    const point=this.hotPoint,foe=this.hover
-   if(foe&&foe.foe){this.send({op:'go',id:foe.id,x:foe.x,y:foe.y})}
+   if(foe&&foe.foe){this.send({op:'go',id:foe.id,pin:true,x:foe.x,y:foe.y})}
    else if(foe?.player){
     this.tapPlayer(foe,this.ui.mouse.x,this.ui.mouse.y)
    }else if(point)this.send({op:'go',point:point.id,x:point.x,y:point.y})
@@ -155,7 +156,7 @@ export class Controls extends Social {
  release(){
   this.pad?.reset()
   this.keys?.clear();this.holdAttack=false;this.right=false;this.manual=null
-  if(this.frame)this.send({op:'input'})
+  if(this.frame)this.send({op:'input',cancel:true})
   this.lastInput='';this.nextSend=0
  }
  input(force=false){
@@ -193,6 +194,17 @@ export class Controls extends Social {
    let label= !this.ui.hidden&&Math.abs(q.x-b.x)<36/e.scale&&Math.abs(q.y-b.y+19/e.scale)<10/e.scale
    if((d<Math.max(9,min)||label)&&d<best){this.hotPoint=b;best=d;this.hover=null}
   }
+ }
+ cycleTarget(){
+  const f=this.frame
+  if(!f||f.me.dead||f.locked||this.rejoining)return
+  // Stable IDs, not distance order: moving enemies mustn't swap places
+  // in the cycle. Selecting alone never starts a walk.
+  const list=candidates(f,this.engine).sort((a,b)=>a.id-b.id)
+  if(!list.length)return
+  const i=list.findIndex(u=>u.id===(f.me.lock||f.me.target))
+  const q=i<0?nearestEnemy(f,this.engine):list[(i+1)%list.length]
+  this.send({op:'go',select:true,id:q.id,x:q.x,y:q.y})
  }
  aim(ground=false){
   if(this.pad&&!ground)return this.pad.aim()
@@ -267,12 +279,12 @@ export class Controls extends Social {
   let aim=this.pad&&i===4?step(me,me.a,68):this.aim()
   if(i<4){
    const key=me.book[i]
-   if((me.cd[key]||0)>f.t+.09)return
+   if((me.cd[key]||0)>f.t+.20)return
    if(['H04W','H04E','H05W','H05E','H10W','H11W','H13E','H04X','H10X','H11X'].includes(key)&&!manual&&this.allyId&&this.hover?.player!==true){
     const q=f.units.find(q=>q.id===this.allyId&&!q.dead)
     if(q)aim={x:q.x,y:q.y}
    }
-   this.send({op:'cast',i,...aim,manual})
+   this.send({op:'cast',i,...aim,manual,buffer:true})
   }else if(i===4)this.send({op:'roll',...aim})
   else this.send({op:i===5?'potion':'extra'})
  }

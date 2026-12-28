@@ -102,7 +102,7 @@ export class Game {
  }
  disconnect(p){
   if(p.disconnected)return
-  p.disconnected=true;p.expires=this.time+60;p.route=null;p.input={};p.lock=0;p.speed=0;p.pk=false
+  p.disconnected=true;p.buffer=null;p.pin=0;p.expires=this.time+60;p.route=null;p.input={};p.lock=0;p.speed=0;p.pk=false
   this.feud.dropped(p)
   this.withdraw(p)
  }
@@ -540,6 +540,7 @@ export class Game {
    // scene checks the step against speed and walls before accepting it.
    const drive=this.online&&finite(c.x)&&finite(c.y)
    const aim=finite(c.ax)&&finite(c.ay)?xy({x:c.ax,y:c.ay},p):where
+   if(c.cancel)p.buffer=null
    p.input={mx,my,run:!!c.run,attack:!!c.attack,aim,drive}
    if(mx||my){p.hold=null;p.lock=0;p.autoUse=null;p.route=null;p.engaged=Math.min(p.engaged,t+1.4)}
    if(drive)g.steer(p,c.x,c.y,mx,my)
@@ -582,22 +583,27 @@ export class Game {
   if(p.dead||g.reviveAt)return
   switch(c.op){
   case 'go':{
+   p.buffer=null
    let target=Number.isInteger(c.id)?g.foes(p).find(v=>v.id===c.id&&live(v)):null
    if(target){
-    p.route=null;p.lock=target.id;p.target=target.id;p.autoUse=null;p.engaged=t+5
-    if(target.dummy){g.rewardStep(p,0);target.aggro=p.id}
-   }else g.directions(p,where.x,where.y,c.point!==undefined&&!p.duel?c.point:null)
+    if(c.select&&dst(p,target)>=245)break
+    p.pin=c.pin||c.select?target.id:0
+    p.route=null;p.lock=c.select?0:target.id;p.target=target.id;p.autoUse=null;p.engaged=t+5
+    if(target.dummy&&!c.select){g.rewardStep(p,0);target.aggro=p.id}
+   }else if(!c.select)g.directions(p,where.x,where.y,c.point!==undefined&&!p.duel?c.point:null)
    break
   }
   case 'stop':
-   p.lock=0;p.autoUse=null;p.hold=null;p.target=0;p.engaged=0;p.input={};p.route=null;break
+   p.pin=0;p.buffer=null;p.lock=0;p.autoUse=null;p.hold=null;p.target=0;p.engaged=0;p.input={};p.route=null;break
   case 'attack':{
    const v=closest(g.foes(p),p,241)
-   if(v)p.lock=v.id
+   if(v){p.pin=0;p.lock=v.id}
    break
   }
   case 'cast':
-   g.cast(p,c.i,where);break
+   if(c.buffer)g.requestSkill(p,c.i,where)
+   else{p.buffer=null;g.cast(p,c.i,where)}
+   break
   case 'roll':
    g.dodge(p,where);break
   case 'potion':
@@ -672,7 +678,7 @@ export class Game {
   }
   this.feud.paint(p,roster)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
-   lock:p.lock,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan&&g.z.id===8,used:p.usedRevive,fell:fallView(g,p),
+   lock:p.lock||p.pin,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan&&g.z.id===8,used:p.usedRevive,fell:fallView(g,p),
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
   const party=this.partyOf(p)

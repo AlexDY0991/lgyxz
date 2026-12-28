@@ -5702,3 +5702,9 @@ AI / 镜像	AI / Mirrors
 退潮	Ebb
 十字浪	Crosscurrent
 龙息追焰	Dragonfire
+精准闪避	Perfect Dodge
+反击就绪	Counter ready
+切敌	Next
+切换目标，点敌人追击	Switch targets. Tap a foe to pursue.
+点敌人追击，Y 切换目标	Click to pursue. Y switches targets.
+青色读条可打断。技能可提前 0.2 秒按下。精准闪避后，1.5 秒内下一次普攻反击。	Interrupt teal casts. Queue a skill up to 0.2s early. After a perfect dodge, counter with a basic attack within 1.5s.

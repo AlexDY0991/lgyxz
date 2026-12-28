@@ -86,7 +86,7 @@ export class Journey extends Encounters {
   // ways round of nearly equal length would otherwise swap back and forth.
   const end=p.route?.at(-1)
   if(!end||dst(end,dest)>3)p.route=this.grid.path(p,dest)
-  p.lock=0;p.engaged=0;p.target=0;p.autoUse=action
+  p.pin=0;p.buffer=null;p.lock=0;p.engaged=0;p.target=0;p.autoUse=action
   p.hold=null
   if(!p.bot)this.fx('click',dest,{c:action?GOLD:MINT,source:p.id,r:9,personal:true})
  }
@@ -588,6 +588,7 @@ export class Journey extends Encounters {
   if(p.duel)return this.world.duels.fell(p)
   // 同气: friends of the fallen brace themselves.
   for(const q of this.friends(p))if(q!==p&&live(q)&&q.stat?.tal?.breath)q.state.breath={until:this.t+8,n:q.stat.tal.breath}
+  p.pin=0;p.buffer=null;delete p.state.counterUntil
   p.hp=0;p.dead=true;p.down=this.t;p.speed=0;p.hold=null;p.dash=null;p.route=null;p.lift=0
   this.fx('fall',p,{who:p.id,c:'#db7262',r:28})
   if(p.foeLast)this.world.feud.fell(p)
@@ -656,7 +657,7 @@ export class Journey extends Encounters {
  }
  channel(p,text,sec,fn){
   if(!live(p)||p.hold)return
-  p.hold={text,from:this.t,until:this.t+sec,fn};p.lock=0;p.route=null;p.speed=0
+  p.pin=0;p.buffer=null;p.hold={text,from:this.t,until:this.t+sec,fn};p.lock=0;p.route=null;p.speed=0
  }
  inspect(p,b){
   if(!live(p)||!b)return

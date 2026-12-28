@@ -160,7 +160,8 @@ export class Details {
     const r=sc*(u.radius||7)*(u.elite?1.44:1.17)
     if((hover||rival)&&!me){
      g.globalCompositeOperation='lighter'
-     arc(g,r,shade(c,.98),1.3);arc(g,r+4,shade(c,.47),.67)
+     const selected=this.me.lock===u.id
+     arc(g,r,selected?GOLD:shade(c,.98),selected?2.1:1.3);arc(g,r+4,shade(c,.47),.67)
      glowAt(g,c,0,0,r*1.21,.27)
     }else if(u.stagger||u.boss)glowAt(g,c,0,0,r*1.75,u.stagger?.31:.15)
     else if(me&&(frame.peers?.length>1||this.focusRing)){
@@ -820,7 +821,14 @@ export class Details {
     if(u.stack>0)for(let i=0;i<u.stack;i++)lozenge(g,x+(i-(u.stack-1)*.5)*9,y-6,3.25,'#ffeab1','#e8ab64')
     continue
    }
-   if(u.boss)continue
+   if(u.boss){
+    if(this.me.lock===u.id){
+     g.save();g.translate(x,Math.max(13,y))
+     poly(g,[-10,-10,0,-7,10,-10,0,2],'#28160b')
+     poly(g,[-7,-8,0,-5,7,-8,0,0],GOLD);g.restore()
+    }
+    continue
+   }
    // An idle foe shows only its name (unless names are switched off).
    const idle=u.foe&&!u.aggressive&&!u.elite&&u.hp===u.mhp&&!show
    if(idle&&this.hideNames)continue
@@ -832,6 +840,15 @@ export class Details {
    g.fillStyle='#131111';g.fillRect(X-1,Y-2,barW+2,5)
    g.fillStyle=u.player&&!u.foe?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
    g.fillStyle=u.player&&!u.foe?'#73c8bb':u.elite?'#ec8d54':'#d05a44';g.fillRect(X,Y-1,barW*health,3)
+   if(u.id===this.me.lock){
+    for(const side of [-1,1]){
+     const edge=side<0?X:X+barW
+     g.save();g.translate(edge,Y);g.scale(side,1)
+     poly(g,[1,0,11,-6,9,0,11,6],'#301b0e')
+     poly(g,[2,0,9,-4,7,0,9,4],GOLD)
+     g.restore()
+    }
+   }
    if(u.cast){
     const k=px((this.warnTime-u.cast.start)/(u.cast.end-u.cast.start))
     g.fillStyle=u.cast.blue?ICE:'#ebba7e';g.fillRect(X,Y+4,k*barW,1.5)

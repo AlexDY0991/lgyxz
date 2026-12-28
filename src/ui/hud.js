@@ -31,6 +31,7 @@ const extras={S1:['sap','琥珀树脂','获得 25% 生命护盾，持续 4 秒�
 function readout(frame){
  const a=frame.me.status||{},t=frame.t
  if(frame.me.hold)return frame.me.hold.text
+ if(a.counterUntil>t)return '反击就绪'
  if(a.retort)return '反震就绪'
  if(a.final)return '漂亮收场'
  if(a.roots)return '树甲生效'

@@ -1,7 +1,7 @@
 import {span} from '../tongue.js'
 import {level,required} from '../loot.js'
 import {reminders,badge} from './pocket.js'
-import {layout} from '../touch.js'
+import {layout,candidates} from '../touch.js'
 import {clamp,skills,dst,U} from '../core.js'
 import {zones} from '../world.js'
 import {arc,dot,line,glowAt,shade} from '../ink.js'
@@ -133,12 +133,28 @@ export function mobileHUD(v,f){
   const skill=skills[p.book[i]],icon=skill?.icon||['dodge','potion',f.zone===4?'sap':f.zone===6?'ink':'seed'][i-4]
   const cd=(i===4?(p.roll?0:p.rollAt):p.cd[skill?.id|| (i===5?'potion':'')])||0
   const count=i===4?p.roll:i===5?p.potion:i===6?p.extra:null
+  const counter=i===7&&p.status.counterUntil>f.t
+  if(counter){
+   g.save();g.translate(x,y)
+   arc(g,radius+7,gold,5,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp((p.status.counterUntil-f.t)/1.5,0,1))
+   g.restore()
+  }
   if(skill?.id==='T01'&&cd<=f.t&&p.status.rewindUntil>f.t){
    g.beginPath();g.arc(x,y,radius+6,-1.57,-1.57+Math.PI*2*(p.status.rewindUntil-f.t)/3)
    g.strokeStyle=jade;g.lineWidth=5;g.stroke()
   }
-  roundIcon(v,icon,x,y,radius,i===3||i===7?'#ffd285':i===5?'#e38365':antique,cd-f.t,i===7?'普攻':'',count,i===7?a.holdAttack:pad.cast?.i===i)
+  roundIcon(v,icon,x,y,radius,i===3||i===7?'#ffd285':i===5?'#e38365':antique,cd-f.t,i===7?counter?'反击':'普攻':'',count,i===7?a.holdAttack:pad.cast?.i===i)
  })
+ if(candidates(f,a.engine).length>1){
+  const x=buttons[7][0]-93,y=buttons[7][1]+96
+  v.action('cycle','切敌',x-42,y-42,84,84,()=>a.cycleTarget())
+  g.save();g.translate(x,y)
+  dot(g,0,0,39,'#10141bef')
+  arc(g,38,antique,1.6)
+  for(const side of [-1,1])line(g,[-7*side,-28,5*side,-28,10*side,-24],gold,2.5)
+  v.text('切敌',0,1,21,gold,'center',ui,500,0,66,true)
+  g.restore()
+ }
  if(pad.cast){
   const c=pad.cast
   v.text(c.cancel?'松开取消':'拖出圆环取消',w*.5,h-94,24,c.cancel?danger:ivory,'center',ui,600,1,260,true)

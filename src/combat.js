@@ -69,7 +69,7 @@ export function player(id,profile,bot=false){
 }
 export function rest(p,t,clear=false){
  setHero(p,true)
- Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
+ Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,pin:0,buffer:null,strike:null,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
   pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,dodgeCue:null,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
@@ -411,7 +411,9 @@ export class Combat {
    // hits share one notice; spawn protection, revives and DoT ticks do not.
    if(live(p)&&p.player&&time-p.lastDash<=.351&&!props.dot&&ratio>0&&p.dodgeCue!==p.lastDash){
     p.dodgeCue=p.lastDash
-    this.fx('number',p,{text:'闪避成功',style:'word',c:sky,who:p.id,source:p.id,personal:true})
+    const precise=time-p.lastDash<=.15&&e?.foe&&!e.dummy&&!e.player&&!p.duel&&!p.bot&&this.z.id!==RIFT
+    if(precise)p.state.counterUntil=time+1.5
+    this.fx('number',p,{text:precise?'精准闪避 · 反击':'闪避成功',style:'word',c:precise?GOLD:sky,who:p.id,source:p.id,personal:true})
    }
    if(live(p)&&time-p.lastDash<=.36&&!props.dot&&has(p,'GC02')&&ready(p,'GC02',time)){cd(p,'GC02',time,6);p.state.dodged=time+4}
    if(live(p)&&p.hero===3&&time-p.lastDash<=.355&&ready(p,'pass',time)&&!props.dot){
@@ -548,8 +550,10 @@ export class Combat {
   p.a=dir(p,v)
   const ranged=p.stat.reach>=6,c=playerColor(p)
   let crit=this.rng()<p.stat.crit
-  if(p.state.keen){crit=true;p.state.keen=false}
+  const {keen,counterUntil}=p.state
+  if(keen){crit=true;p.state.keen=false}
   const dawnUp=p.state.dawn>this.t,bash=p.hero===11&&p.stack>=5
+  const stack=p.stack,combo=p.combo,comboAt=p.comboAt
   if(bash)p.stack=0
   // Melee chains three swings; the third is a heavier finisher with a longer
   // recovery. Ranged fires a steady stream. Both stay near the old 0.7/s.
@@ -560,15 +564,27 @@ export class Combat {
   p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)
   p.target=v.id
   const span=dst(p,v)
+  // Only an uncommitted melee swing can be abandoned. A launched bolt,
+  // or a cut already on screen, retains its direction and one hit.
+  const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,bash,stack,combo,comboAt}
   // 茉莉: the farther the shot, the harder it lands (up to 40% at 8 yards).
   const far=p.hero===9?1+.4*clamp((span-3*U)/(5*U),0,1):1
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
-  else this.after(heavy?.12:.06,()=>this.fx('slash',p,{r:Math.min(span+10,heavy?54:46),a:p.a,angle:heavy?1.25:.97,c,source:p.id,basic:p.hero,heavy,flip:swing===2}),p)
+  else this.after(heavy?.12:.06,()=>{
+   if(cut.cancelled)return
+   cut.committed=true
+   this.fx('slash',p,{r:Math.min(span+10,heavy?54:46),a:cut.a,angle:heavy?1.25:.97,c,source:p.id,basic:p.hero,heavy,flip:swing===2})
+  },p)
   this.after(ranged?span/475+.05:heavy?.2:.13,()=>{
-   if(!live(v))return
+   if(cut?.cancelled||!live(v)||v.scene!==this)return
    const third=p.hero===12&&p.stack===2
    const damage=(bash?1.5:ranged?.56:heavy?.66:.42)+(third?.85:0)
-   const landed=this.hit(p,v,damage*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
+   const counter=counterUntil>this.t&&counterUntil===p.state.counterUntil&&v.foe&&!v.player&&!v.dummy&&!p.duel
+   const landed=this.hit(p,v,damage*(counter?1.2:1)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
+   if(landed&&counter){
+    delete p.state.counterUntil
+    this.fx('number',v,{text:'反击',style:'word',c:GOLD,who:v.id,source:p.id,personal:true})
+   }
    if(landed&&p.hero===12){
     p.stack=(p.stack+1)%3
     if(third){
@@ -610,6 +626,16 @@ export class Combat {
  }
  dodge(p,aim){
   if(!live(p)||p.roll<=0||p.dash||p.stun>this.t)return
+  p.buffer=null
+  const cut=p.strike
+  if(cut&&!cut.committed&&!p.duel&&!p.bot&&this.z.id!==RIFT){
+   cut.cancelled=true
+   // Return a finisher that never left the weapon. The attack timer stays.
+   p.combo=cut.combo;p.comboAt=cut.comboAt
+   if(cut.keen)p.state.keen=true
+   if(cut.bash)p.stack=Math.max(p.stack,cut.stack)
+  }
+  p.strike=null
   if(p.roll===2)p.rollAt=this.t+6*(1-(p.stat?.roll||0))
   p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19;p.hold=null
   if(p.data&&!p.bot)tally(p.data,'rolls')
@@ -638,6 +664,28 @@ export class Combat {
   else{p.data.potions--;touch(p.data)}
   cd(p,'potion',this.t,POTION_CD)
   this.heal(null,p,Math.round(p.mhp*remedy(p.stat.lv).percent/100*(1+(p.stat.tal?.wine||0))*(this.thin||1)))
+ }
+ /** A single intent, never a list of delayed commands. Only players using
+  * buffered controls opt in. Revalidate live state and cooldown on release. */
+ requestSkill(p,i,aim){
+  if(!Number.isInteger(i)||i<0||i>3||!live(p)||p.stun>this.t)return
+  const key=p.book[i],t=this.t
+  if(!skills[key]||p.duel&&p.duel.phase!=='fight')return
+  if(p.state.charge||key==='T01'){p.buffer=null;return this.cast(p,i,aim)}
+  const at=Math.max(p.busy||0,p.cool[key]||0,p.strike?.until||0,p.dash?p.dash.start+p.dash.duration:0)
+  if(at<=t&&!p.dash){p.buffer=null;return this.cast(p,i,aim)}
+  if(at-t>.2+1e-6||p.hold||this.bars(p,'cast'))return
+  p.buffer={i,key,aim,until:t+.2+1/30}
+ }
+ flushSkill(p){
+  const b=p.buffer
+  if(!b)return
+  if(this.t>b.until||p.book[b.i]!==b.key||p.state.charge||p.hold||p.disconnected||p.stun>this.t){
+   p.buffer=null;return
+  }
+  if(p.dash||p.busy>this.t||p.strike?.until>this.t||p.cool[b.key]>this.t)return
+  p.buffer=null
+  this.cast(p,b.i,b.aim)
  }
  /** Skill-specific behavior. All durations are seconds, positions are projected. */
  cast(p,index,aim){this.actor=p;try{this.perform(p,index,aim)}finally{this.actor=null}}
@@ -1249,14 +1297,16 @@ export class Combat {
    if(p.hp<p.mhp)this.heal(null,p,p.mhp*.065*dt,true)
   }
   if(t-p.lastHit>9&&p.bot&&!p.duel&&p.hp<p.mhp&&!this.bossActive)this.heal(null,p,p.mhp*.08*dt,true)
-  if(p.stun>t||p.hold?.until>t){p.speed=0;return}
+  if(p.stun>t||p.hold?.until>t){p.buffer=null;p.speed=0;return}
   if(p.hold&&t>=p.hold.until){
    const action=p.hold.fn;p.hold=null
    if(action)action()
    return
   }
   if(p.bot||p.disconnected)p.duel?this.world.duels.think(p):this.botInput(p,dt)
-  if(p.dash){this.slide(p,dt);return}
+  if(p.dash){this.slide(p,dt);if(!p.dash)this.flushSkill(p);return}
+  this.flushSkill(p)
+  if(p.dash||p.hold)return
   const aura=this.friends(p).some(g=>g.hero===10&&g!==p&&live(g)&&inside(p,g,8*U))?.1:0
   const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0)+aura)*(p.state.charge?.6:1)
   p.boost=pace // sent to the hero's own client, which walks ahead of us
@@ -1264,6 +1314,7 @@ export class Combat {
   const manual=q.mx||q.my
   let v=this.foes(p).find(v=>live(v)&&v.id===p.lock)
   if(!v)p.lock=0
+  if(p.pin&&!this.foes(p).some(u=>u.id===p.pin&&live(u)&&dst(p,u)<245))p.pin=0
   let moved=0
   // Walking budget for client-driven movement: what the hero could cover at
   // full speed (plus slack for network bunching), capped at half a second.
@@ -1278,8 +1329,15 @@ export class Combat {
   }else if(p.route?.length){
    moved=follow(this.grid,p,p.route,speed*dt)
    if(moved<.01)p.route=null
-  }else if(v&&p.lock&&!p.bot&&!inside(v,p,p.stat.reach*U)){
-   moved=this.chase(p,v,speed,dt,p.stat.reach*U+v.radius-5)
+  }else if(v&&p.lock&&!p.bot){
+   const melee=p.stat.reach<6&&!p.duel
+   const reach=(p.stat.reach+(p.state.dawn>t?3:0))*U+v.radius
+   const blocked=melee&&!this.grid.clear(p,v)
+   // Stay a stride inside reach while the target is moving. Never stop
+   // at a wall simply because the target on the other side is close.
+   if(blocked||dst(p,v)>reach-(melee&&v.speed>0?5:0)){
+    moved=this.chase(p,v,speed,dt,blocked?0:reach-(melee?8:5))
+   }
   }
   if(p.autoUse){
    const obj=this.point(p.autoUse)
@@ -1302,11 +1360,12 @@ export class Combat {
    }
   }
   if(p.state.block>t)p.a=p.state.guardAngle
-  if(p.attackAt<=t&&p.busy<=t&&!p.dash&&!p.hold){
+  if(p.attackAt<=t&&p.busy<=t&&!p.dash&&!p.hold&&!p.buffer){
    const range=(p.stat.reach+(p.state.dawn>t?3:0))*U
-   const prefer=id=>this.foes(p).find(e=>e.id===id&&live(e)&&inside(e,p,range))
-   const aim=q.attack&&q.aim?closest(this.foes(p),q.aim,36,u=>inside(u,p,range)):null
-   const opponent=aim||prefer(p.lock)||prefer(p.target)||closest(this.foes(p),p,range,u=>q.attack||p.bot||u.aggro&&!u.dummy)
+   const clear=u=>p.bot||p.duel||p.stat.reach>=6||this.grid.clear(p,u)
+   const prefer=id=>id&&this.foes(p).find(e=>e.id===id&&live(e)&&inside(e,p,range)&&clear(e))
+   const aim=q.attack&&q.aim?closest(this.foes(p),q.aim,36,u=>inside(u,p,range)&&clear(u)):null
+   const opponent=p.pin?prefer(p.pin):aim||prefer(p.lock)||prefer(p.target)||closest(this.foes(p),p,range,u=>(q.attack||p.bot||u.aggro&&!u.dummy)&&clear(u))
    if(opponent&&(p.lock||q.attack||p.engaged>t||p.bot||opponent.aggro&&moved<.1)&&!q.run)this.basic(p,opponent)
   }
  }

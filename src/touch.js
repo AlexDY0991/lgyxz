@@ -10,9 +10,24 @@ export function layout(ui){
    [x-316,y+44,45],[x-420,y+44,44],[x-320,y-65,44],[x,y,80]
   ]}
 }
-export function nearestEnemy(f){
- const enemies=f.units.filter(u=>u.foe&&!u.dead&&dst(f.me,u)<245)
- return enemies.find(q=>q.id===f.me.lock)||enemies.sort((a,b)=>dst(f.me,a)-dst(f.me,b))[0]
+export const candidates=(f,view)=>f.units.filter(u=>{
+ if(!u.foe||u.dead||u.gone||u.away||dst(f.me,u)>=245)return false
+ if(!view?.screen)return true
+ const [x,y]=view.screen(u.x,u.y)
+ return x>=0&&x<view.W&&y>=0&&y<view.H
+})
+export function nearestEnemy(f,view){
+ const p=f.me
+ let best,score=Infinity
+ for(const q of candidates(f,view)){
+  if(q.id===p.lock)return q
+  const d=dst(p,q)
+  // A small preference avoids flickering between two shoulder-to-shoulder
+  // foes. A nearby aggressor takes precedence over idle packs and dummies.
+  const s=d-(q.id===p.target?12:0)-(q.aggressive?42:0)+(q.dummy?40:0)
+  if(s<score){best=q;score=s}
+ }
+ return best
 }
 
 /** Fingers on the open map: one drags, two pinch, a still one taps. */
@@ -75,8 +90,8 @@ export class TouchPad{
   if(i===7){
    if(this.attackId!==null)return
    this.attackId=id;a.holdAttack=true
-   const foe=nearestEnemy(a.frame)
-   if(foe&&!this.mx&&!this.my)a.send({op:'go',id:foe.id,x:foe.x,y:foe.y})
+   const foe=nearestEnemy(a.frame,a.engine)
+   if(foe&&!this.mx&&!this.my)a.send({op:'go',id:foe.id,pin:foe.id===a.frame.me.lock,x:foe.x,y:foe.y})
    a.input(true)
   }else if(i>=4)a.skill(i)
   else if(i>=0){
@@ -91,7 +106,7 @@ export class TouchPad{
    const person=!a.frame.duel&&a.playerAt(at,20/a.engine.scale)
    if(person){a.tapPlayer(person,x,y);return}
    const unit=a.frame.units.find(q=>!q.pet&&(!q.player||q.foe)&&dst(at,{x:q.x,y:q.y-7})<Math.max(14,q.radius))
-   if(unit?.foe&&!unit.dead)a.send({op:'go',id:unit.id,...at})
+   if(unit?.foe&&!unit.dead)a.send({op:'go',id:unit.id,pin:true,...at})
    else{
     const point=a.frame.points.find(q=>dst(q,at)<24)
     if(point)a.send({op:'use',id:point.id})
@@ -122,7 +137,7 @@ export class TouchPad{
    const scale=shape?.[0]==='spot'?clamp(Math.hypot(c.dx,c.dy)/145,0,1):1
    return step(p,Math.atan2(c.dx,c.dy),r*scale)
   }
-  const q=nearestEnemy(a.frame)
+  const q=nearestEnemy(a.frame,a.engine)
   return q?{x:q.x,y:q.y}:step(p,this.mx||this.my?Math.atan2(this.mx,this.my):p.a,68)
  }
  up(id,x,y,cancel){

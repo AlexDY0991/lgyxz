@@ -138,7 +138,7 @@ export class Duels{
     p.mail.push({kind:'duel',mode:d.kind,win,why,name:named(q),hero:q.hero,secs,left:Math.round(100*Math.max(0,p.hp)/p.mhp)})
     if(d.kind==='arena'&&!q.bot&&this.world.people.has(p.id)){tally(p.data,'arena');if(win)tally(p.data,'arenaWin')}
    }
-   p.lock=0;p.target=0;p.hold=null;p.state={}
+   p.pin=0;p.buffer=null;p.lock=0;p.target=0;p.hold=null;p.state={}
    g.pending=g.pending.filter(v=>v.owner!==p);g.fields=g.fields.filter(f=>f.by!==p.id)
   }
   if(winner&&winner.scene===g){
