@@ -70,7 +70,7 @@ try{
    s.draw(mock,g,false,15)
    return {key:data.key,normal,reduced,cleared:!s.fx.length}
   }),group)
-  for(const q of checks)assert(q.normal&&q.cleared,JSON.stringify(q))
+  for(const q of checks)assert(q.normal&&q.cleared&&(!q.key.endsWith('X')||q.reduced),JSON.stringify(q))
   console.log(h.name,checks.map(q=>q.key).join(' '))
   const at={1:.68,2:.61,3:.58,4:.55,7:.59,8:.86,9:1.61,10:.94,11:.66,12:.66,13:.88}[n]
   await shots(n,replay(h.mastery.id,at))
