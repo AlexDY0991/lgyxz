@@ -30,7 +30,9 @@ assert.equal(surface(zones[52],773,2086),'frost')
 assert.equal(surface(zones[7],293,519),'cinder')
 assert.equal(shore(zone,{x:-7,y:30},20),null)
 assert.equal(shore(zone,{x:-30,y:8},20),null)
-const at=nav(11).nearest(378,377),water=shore(zones[11],at,26)
+assert.equal(surface(zones[11],346,348),'stone') // parapet
+assert.equal(shore(zones[11],{x:378,y:377},26),null)
+const at=nav(11).nearest(330,415),water=shore(zones[11],at,26)
 assert.equal(surface(zones[11],water.x,water.y),'water')
 const v=Object.assign(Object.create(Details.prototype),{marks:[],me:{id:3},frame:{},zone:zones[11],view:{},fx:[],particles:[],spells:{add(){return false}}})
 const hit={...at,type:'hit',source:3,heavy:true,r:19}

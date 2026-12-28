@@ -14,7 +14,7 @@ try{
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading)
  await page.evaluate(()=>{qaGame.drawing=false;qaGame.engine.shake=false})
  for(const [zone,kinds] of [[1,['stone']],[52,['frost']],[11,['water','stone']],[7,['cinder']]]){
-  const at=zone===11?{x:378,y:377}:nav(zone).nearest(...zones[zone].spawn)
+  const at=zone===11?{x:330,y:415}:nav(zone).nearest(...zones[zone].spawn)
   const actor=nav(zone).nearest(at.x+31,at.y+6)
   const {jpg,actual,remaining,error}=await page.evaluate(async({zone,at,actor})=>{
    const a=qaGame,e=a.engine,v=e.detail,z=a.demo.world.scene(zone).z

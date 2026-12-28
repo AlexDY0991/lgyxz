@@ -42,7 +42,12 @@ try{
    spells.draw(v,v.g,false,0)
    v.screen=screen
    const hits=seen.filter(p=>p.type==='hit')
+   // A weaker local skill retains the light even when a teammate's
+   // stronger burst arrives last. Do not allocate another point light.
+   for(const [u,flash] of [[me,.31],[f.units[1],.72]])e.event({type:'burst',x:u.x,y:u.y,source:u.id,flash,r:22,c:'#77bbff'})
    e.draw(f,focus,.016,true)
+   const dimmed=e.u.flash.value.x===me.x&&e.u.pulse.value>0&&e.u.pulse.value<.12&&e.u.sheen.value===0&&
+    e.u.haze.value.w===0&&e.scene.children.filter(u=>u.isPointLight).length===2
    const c=document.createElement('canvas'),g=c.getContext('2d')
    c.width=852;c.height=393;g.drawImage(document.getElementById('stage'),0,0,852,393);g.drawImage(v.canvas,0,0,852,393)
    const jpg=c.toDataURL('image/jpeg',.94).split(',')[1],risk=v.risk===mark
@@ -75,12 +80,12 @@ try{
    const actor=e.actors.get(foe.id),gone=!actor.group.visible
    foe.dead=false;e.draw(f,focus,.04,true)
    const revived=gone&&actor.group.visible&&actor.group.scale.x===1
-   return {jpg,risk,valid,budget,localized,revived,marks:v.marks.length,cleared:v.risk===null,hits:hits.length,own:hits.some(p=>p.source===me.id),
+   return {jpg,dimmed,risk,valid,budget,localized,revived,marks:v.marks.length,cleared:v.risk===null,hits:hits.length,own:hits.some(p=>p.source===me.id),
     casts:seen.length-hits.length,error:e.gpu.getContext().getError()}
   },zone)
   const {jpg,...report}=res
   console.log(zone,report)
-  assert.deepEqual(report,{risk:true,valid:true,budget:[116,5,3,'80','crit',true],localized:true,revived:true,marks:0,cleared:true,hits:7,own:true,casts:5,error:0})
+  assert.deepEqual(report,{dimmed:true,risk:true,valid:true,budget:[116,5,3,'80','crit',true],localized:true,revived:true,marks:0,cleared:true,hits:7,own:true,casts:5,error:0})
   fs.writeFileSync('qa/cap-battle-party-'+(mobile?'':'desktop-')+zone+'.jpg',Buffer.from(jpg,'base64'))
  }
  assert.deepEqual(errors,[])
