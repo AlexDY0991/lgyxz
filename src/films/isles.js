@@ -44,7 +44,7 @@ export const disc=(g,x,y,r,t,beat=0,cold=0)=>{
 export const title=(at,len,text,by)=>({at,len,text,by,size:.12,y:.83,gap:.4,pace:.06,gold:true,glow:'#ff9a3c'})
 
 // ---------------------------------------------------------------- 云海退潮
-// 好帅 sings three lines while the sun moves one notch at every stroke; at the
+// 柳行歌 sings three lines while the sun moves one notch at every stroke; at the
 // third stroke it does not move. Then the clouds drain and the islands are there.
 const EA=0,EB=8.2,EC=14.2,EEND=20.6,STROKES=[1.5,3.9,6.3],SEAT=[.285,.475,.235,.25]
 const seat=i=>{const a=PI+i/12*PI;return [SEAT[0]+cos(a)*SEAT[2],SEAT[1]+sin(a)*SEAT[3]]}
@@ -81,9 +81,9 @@ export const ebb={
    over(g,u,f){ripple(g,f,.30,.40,.9,u-2.6,{wide:.42,flat:.8});motes(g,u+40,f.W,f.H,{n:40,c:['#cfe4ff','#ffe2ae'],rise:-.012,drift:.03,a:.55,seed:5})}}
  ],
  captions:[
-  {at:STROKES[0]-.1,len:2.2,by:'好帅 唱',text:'钟敲一下，太阳走一格。'},
-  {at:STROKES[1]-.1,len:2.2,by:'好帅 唱',text:'敲满十二下，就过完一天。'},
-  {at:STROKES[2]-.1,len:1.75,by:'好帅 唱',text:'有个人，多敲了一下。'},
+  {at:STROKES[0]-.1,len:2.2,by:'柳行歌 唱',text:'钟敲一下，太阳走一格。'},
+  {at:STROKES[1]-.1,len:2.2,by:'柳行歌 唱',text:'敲满十二下，就过完一天。'},
+  {at:STROKES[2]-.1,len:1.75,by:'柳行歌 唱',text:'有个人，多敲了一下。'},
   {at:EB+1.1,len:2.1,text:'那天早上，云海退了。'},
   {at:EB+3.4,len:2.3,text:'底下，是一片沉了很久的岛。'},
   {at:EC+.5,len:2.0,text:'有一座钟楼，地图上没有。'},
@@ -280,7 +280,7 @@ export const dawn={
   {at:3.7,len:2.7,text:'他们关好门，互相道了别。'},
   {at:DB+1,len:3,text:'最后一个孩子，回头挥了挥手。'},
   {at:DC+.7,len:2.2,text:'天亮了，比从前都长。'},
-  {at:DC+3.4,len:2.5,text:'茉莉射出今天的第一箭。'},
+  {at:DC+3.4,len:2.5,text:'黎晓射出今天的第一箭。'},
   {at:DD+.6,len:2.2,text:'可是有一格，没有合上。'},
   title(TOLL14+.2,3.3,'第十四下')
  ],

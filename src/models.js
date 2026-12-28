@@ -242,7 +242,7 @@ function addHair(b,h){
   lozenge(b,0xe8f6ff,[.105,.235,.07],[.02,.02,.012],z,'glow')
  }
  if(h===9||h===11)for(let s of [-1,1])for(let i=0;i<6;i++){
-  // Long hair down the back: straight for 茉莉, waved for 乔乔.
+  // Long hair down the back: straight for 黎晓, waved for 顾山茶.
   const depth=-.14+i*.035,w=h===11?.03:0
   curve(b,i%2?(h===9?0x120c08:0x5e2414):base,[[.1*s,.21,depth],[.15*s+w,.1,depth-.02],[.14*s-w,-.02,depth-.03],[.16*s+w,-.15,depth-.08],[.13*s,-.26,depth-.12]],.025,'hair')
  }
@@ -410,7 +410,7 @@ function halberd(b,trim,fire){
   oval(h,gilt,[sd*.035,.2,0],[.022,.022,.022],z,'metal',6)
  }
 }
-/** 乔乔's slim arming sword: rose-gold guard, a long narrow blade. */
+/** 顾山茶's slim arming sword: rose-gold guard, a long narrow blade. */
 function sword(b,trim,fire){
  link(b,0x5a2a24,[0,-.12,0],[0,.08,0],.018,.016,'leather')
  oval(b,trim,[0,-.13,0],[.026,.026,.026],z,'metal',6)
@@ -476,7 +476,7 @@ function inlay(b,h,t,g,style){
 function trinket(b,h,t,g,fine=false,style=0){
  if(style)inlay(b,h,t,g,style)
  if(h===8&&fine){
-  // 大柒: a silver rod under a burst of ice, after her portrait.
+  // 温雪: a silver rod under a burst of ice, after her portrait.
   link(b,0xc9d6ea,[0,-.78,0],[0,.5,0],.014,.019);tip(b,0x9fd8ff,[0,-.76,0],[0,-.83,0],[0,-.92,0],.022,'glow')
   for(const y of [-.7,-.16,.14,.36,.5])pipe(b,0x8fa3c4,.025,.025,.022,[0,y,0],[1,1,1],z,'metal',10)
   for(const s of [0,PI])curve(b,0xe6eefb,Array.from({length:9},(_,i)=>[.034*Math.cos(s+i*.95),.3+i*.036,.034*Math.sin(s+i*.95)]),.007,'metal',18)
@@ -489,7 +489,7 @@ function trinket(b,h,t,g,fine=false,style=0){
   return
  }
  if(h===10&&fine){
-  // 璇儿: a silver rod held in coral, with a pearl conch lying across the top.
+  // 苏音: a silver rod held in coral, with a pearl conch lying across the top.
   const pearl=0xf3e8ee,rose=0xe9b4cf,sea=0x7fd6d2
   link(b,0xd5dcea,[0,-.80,0],[0,.46,0],.013,.018);tip(b,0xd5dcea,[0,-.78,0],[0,-.86,0],[0,-.93,0],.018)
   for(const y of [-.72,-.15,.13,.4])pipe(b,t,.024,.024,.02,[0,y,0],[1,1,1],z,'metal',10)
@@ -511,7 +511,7 @@ function trinket(b,h,t,g,fine=false,style=0){
   return
  }
  if(h===12&&fine){
-  // 小曹: a broad Miao sabre. Dark wrapped grip, bronze guard, red tassel.
+  // 裴燃: a broad Miao sabre. Dark wrapped grip, bronze guard, red tassel.
   const bronze=0xa98a58,wood=0x3a2018,red=0xb3261f
   link(b,wood,[0,-.2,0],[0,.13,0],.021,.024,'leather')
   for(const y of [-.15,-.09,.05,.1])pipe(b,bronze,.026,.026,.012,[0,y,0],[1,1,1],z,'metal',8)
@@ -529,7 +529,7 @@ function trinket(b,h,t,g,fine=false,style=0){
   return
  }
  if(h===4&&fine){
-  // 崔敏: a gilded sceptre, a scallop between coral branches inside a ring.
+  // 沈汐: a gilded sceptre, a scallop between coral branches inside a ring.
   const gold=0xc9a25a,coral=0xe58d86,pearl=0xf4ebe6,sea=0x8fd8e6
   link(b,0xa9834a,[0,-.80,0],[0,.5,0],.014,.021);tip(b,gold,[0,-.78,0],[0,-.86,0],[0,-.93,0],.02)
   for(const y of [-.7,-.16,.12,.34,.49])pipe(b,gold,.028,.028,.022,[0,y,0],[1,1,1],z,'metal',10)

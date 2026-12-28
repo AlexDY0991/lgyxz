@@ -110,7 +110,7 @@ export function handbook(v){
   const b=a+440,W=w-440
   v.text('钟敲了十三下',b,y+146,34,gold,'left',serif,600,3)
   let Y=y+216
-  for(const s of ['第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。','龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。'])Y+=v.para(s,b,Y,W,25,ivory,40,serif,5)+30
+  for(const s of ['第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。','龙骁踩上城墙，向全城保证，天亮前一定把港口拉回来。陆弦看了看天，把没说完的半句话咽了回去。'])Y+=v.para(s,b,Y,W,25,ivory,40,serif,5)+30
   v.text('“可这已经是第三个黄昏了。”',b-10,Y+6,26,antique,'left',serif,600,1)
   v.button('readKeys','查看操作',b,y+632,(W-14)/2,76,()=>go(1));v.button('readRoad','前往主线',b+(W+14)/2,y+632,(W-14)/2,76,()=>go(2),true)
  }else if(t===1){

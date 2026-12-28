@@ -13,7 +13,7 @@ try{
  await page.evaluate(d=>qaGame.vault.saveHero(0,d),createProfile(1,false,'星河'))
  await page.reload();await title()
  assert.equal(await page.evaluate(()=>document.documentElement.lang),'en')
- assert.equal(await page.evaluate(()=>TONGUE.tr('卓行')),'Zhuo Hang')
+ assert.equal(await page.evaluate(()=>TONGUE.tr('陆弦')),'Archer')
  await page.evaluate(()=>qaGame.language('zh'))
  await page.reload();await title()
  assert.equal(await page.evaluate(()=>qaGame.lang),'zh')

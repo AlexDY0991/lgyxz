@@ -54,7 +54,7 @@ const fell=p=>{p.hp=1;p.scene.down(p)}
  assert.deepEqual(w.snapshot(x).duel.wins,[0,1]);assert.equal(w.snapshot(x).duel.last,false);assert.equal(w.snapshot(a).duel.last,true)
  const hp=a.hp;a.scene.hit(z,a,1);assert.equal(a.hp,hp,'nothing lands between rounds')
  a.cool[a.book[3]]=1e9;run(w,REST+.2);assert.equal(d.phase,'ready');assert.equal(d.round,2)
- for(const p of all)assert.ok(!p.dead&&p.hp===p.mhp&&!p.cool[p.book[3]]&&(p.hero===8||!p.shield))  // 大柒 puts up her own ice shield
+ for(const p of all)assert.ok(!p.dead&&p.hp===p.mhp&&!p.cool[p.book[3]]&&(p.hero===8||!p.shield))  // 温雪 puts up her own ice shield
  assert.ok(dst(x,a)>250,'back at both ends')
  run(w,3.2);still(d);for(const p of d.sides[1])fell(p);run(w,REST+3.4);assert.deepEqual(d.wins,[1,1]);assert.equal(d.round,3);assert.equal(d.phase,'fight')
  still(d);for(const p of d.sides[0])fell(p);assert.equal(d.phase,'over');assert.equal(d.winner,1)

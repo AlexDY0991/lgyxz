@@ -50,7 +50,7 @@ for(const h of playable){
  for(const k of [...KINDS,...ARMOR])assert.ok(seen.has(k),h+' never finds '+k)
  assert.ok(own>1400*.4&&own<1400*.9,h+' own share '+own/1400)
 }
-assert.equal(fitsText(makeItem(3,0,20,rng,-1,9)),'适合 卓行、茉莉')
+assert.equal(fitsText(makeItem(3,0,20,rng,-1,9)),'适合 陆弦、黎晓')
 const bow=makeItem(2,0,20,rng,-1,2);assert.match(wearError(1,20,bow),/仅可用战盾/)
 const relic={...bow};delete relic.kind;delete relic.alt;assert.equal(wearError(1,20,relic),'');assert.equal(itemName(relic),'破晓圣锋')
 

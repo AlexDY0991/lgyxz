@@ -16,7 +16,7 @@ try{
  await cap('audit-code')
  assert.ok(await tab.locator('mark').count()>0)
  await tab.getByText('英雄与技能',{exact:true}).click()
- await tab.getByText('卓行',{exact:true}).click()
+ await tab.getByText('陆弦',{exact:true}).click()
  await cap('audit-hero')
  await tab.getByText('地图',{exact:true}).click()
  await tab.getByText('日蚀长廊',{exact:true}).click()

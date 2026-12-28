@@ -76,7 +76,7 @@
 兄弟同心	Brothers
 最大生命 +15%，护甲与魔抗 +20%	Max Health +15%, Armor and Magic Resist +20%
 伤害 +12%，暴击率 +5%	Damage +12%, Crit Chance +5%
-晨曲三重奏	Dawn Trio
+晨曲三重奏	Morning Trio
 伤害 +8%，技能急速 +5%	Damage +8%, Skill Haste +5%
 伤害 +8%，技能急速 +5%，治疗 +10%	Damage +8%, Skill Haste +5%, Healing +10%
 伤害 +15%，技能急速 +10%，魔抗 +15%	Damage +15%, Skill Haste +10%, Magic Resist +15%
@@ -875,7 +875,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 # src/films/isles.js
 云海退潮	The Sea of Clouds Recedes
 第二卷	Volume II
-好帅 唱	Haoshuai sings
+柳行歌 唱	Lark sings
 钟敲一下，太阳走一格。	The bell strikes once, the sun takes a step.
 敲满十二下，就过完一天。	Twelve strokes, and the day is done.
 有个人，多敲了一下。	Someone struck one more.
@@ -900,12 +900,12 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 他们关好门，互相道了别。	They closed their doors and said goodbye.
 最后一个孩子，回头挥了挥手。	The last child turned and waved.
 天亮了，比从前都长。	Day broke, longer than ever before.
-茉莉射出今天的第一箭。	Moli looses the first arrow of the day.
+黎晓射出今天的第一箭。	Dawn looses the first arrow of the day.
 可是有一格，没有合上。	But one mark on the dial never closed.
 
 # src/films/prologue.js
 第十三声	The Thirteenth Chime
-龙哥	Longge
+龙骁	Drake
 龙哥传说	Legends of Longge
 暮色停在钟鸣原野，已经三天。	Dusk has hung over the Chiming Fields for three days.
 云冠港的大钟，再没走过一格。	The great bell of Cloudcrown has not moved since.
@@ -1957,7 +1957,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 日坛重新燃起	The altar burns again
 他放下了钟锤。长街上的灯一盏一盏，跟着潮水走了。	He put down the hammer. One by one, the lamps of the long street left with the tide.
 他从你身边走过，说了一句话。只有你听见了。	He walked past and said something. Only you heard it.
-卓行好像听见了什么。“……没什么。风大。”	Zhuo Hang seemed to hear something. “…Nothing. Just the wind.”
+陆弦好像听见了什么。“……没什么。风大。”	Archer seemed to hear something. “…Nothing. Just the wind.”
 钟面上那一格没有合上。远处传来了第十四下。	One mark on the dial never closed. Far away, a fourteenth stroke rang out.
 先打倒操纵杆旁的守卫	Defeat the guards by the lever first
 这根已经拉下了	This one is already down
@@ -1999,7 +1999,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 先守住正在封印的星隙	Defend the rift being sealed first
 封住星隙	Seal the rift
 阻挡镜仆 18 秒	Hold off the Mirror Servants for 18 seconds
-萌萌摇了摇手铃：叮、叮——叮。	Mengmeng shook her bell: ding, ding—ding.
+龙小月摇了摇手铃：叮、叮——叮。	Luna shook her bell: ding, ding—ding.
 钟楼里应了一声：当、当——当。	The tower answered: dong, dong—dong.
 钟楼深处响了三下：当、当——当。	Three strokes from deep in the tower: dong, dong—dong.
 齿轮又停了	The gears stopped again
@@ -2335,29 +2335,29 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 爹爹回家了。门刚推开一半，你已经跑到了门口。	Daddy is home. The door is only half open, and you are already there.
 “不行呀。”你说，“门开一半，就抱不到爹爹啦。”	“No, no,” you say. “With the door half open, I can't hug Daddy.”
 窗里亮着灯，桌上摆着一副空碗筷。	A lamp in the window. One empty bowl on the table.
-龙哥张了张嘴，没接上话。	Longge opens his mouth, but finds no words.
-卓行：“我知道你想说什么……先停手。”	Zhuo Hang: “I know what you want to say… Stop first.”
-皓文：“出手容易，难的是收住。”	Haowen: “Striking is easy. Holding back is hard.”
-崔敏：“我会送他们回家，不是把他们关起来。”	Cuimin: “I would see them home. I wouldn't lock them up.”
-好帅：“这段词我找了很多年，原来是这么来的。”	Haoshuai: “I looked for these words for years. So this is where they came from.”
-大柒：“冻住是不疼了，可也好不了。”	Daqi: “Frozen, it stops hurting. It never heals, either.”
-茉莉：“天总要亮的，箭也总要离弦。”	Moli: “Day has to break. An arrow has to fly.”
-璇儿：“一直停在这一句，歌就唱不完了。”	Xuan'er: “If you stay on this line, the song never ends.”
-乔乔：“盾是挡在前面的，不是用来关人的。”	Qiaoqiao: “A shield stands in front of people. It isn't for locking them in.”
-小曹：“停在半空的，不算刀。”	Xiaocao: “A blade that stops in the air is no blade.”
-萌萌：“可是，他们会想回家的呀。”	Mengmeng: “But they'll want to go home.”
+龙骁张了张嘴，没接上话。	Drake opens his mouth, but finds no words.
+陆弦：“我知道你想说什么……先停手。”	Archer: “I know what you want to say… Stop first.”
+贺一鸣：“出手容易，难的是收住。”	Ace: “Striking is easy. Holding back is hard.”
+沈汐：“我会送他们回家，不是把他们关起来。”	Marina: “I would see them home. I wouldn't lock them up.”
+柳行歌：“这段词我找了很多年，原来是这么来的。”	Lark: “I looked for these words for years. So this is where they came from.”
+温雪：“冻住是不疼了，可也好不了。”	Winter: “Frozen, it stops hurting. It never heals, either.”
+黎晓：“天总要亮的，箭也总要离弦。”	Dawn: “Day has to break. An arrow has to fly.”
+苏音：“一直停在这一句，歌就唱不完了。”	Melody: “If you stay on this line, the song never ends.”
+顾山茶：“盾是挡在前面的，不是用来关人的。”	Camellia: “A shield stands in front of people. It isn't for locking them in.”
+裴燃：“停在半空的，不算刀。”	Blaze: “A blade that stops in the air is no blade.”
+龙小月：“可是，他们会想回家的呀。”	Luna: “But they'll want to go home.”
 没有人答得上来。	Nobody has an answer.
-龙哥：“少来这套。人多，扛得动。”	Longge: “Spare me. There are enough of us to carry it.”
-卓行：“写上我的名字。往后排，还有他们的。”	Zhuo Hang: “Write my name down. And after it, all of theirs.”
-皓文：“一把剑挡不住，就多来几把。”	Haowen: “If one sword won't stop it, bring a few more.”
-崔敏：“疼的话，就往我这边站。”	Cuimin: “If it hurts, stand closer to me.”
-好帅：“独唱太累了，这一段大家一起来。”	Haoshuai: “A solo is tiring. Everybody sings this part.”
-大柒：“都靠过来，挤一挤就不冷了。”	Daqi: “Come closer. It isn't cold when we huddle.”
-茉莉：“我平时站得远，这次走近一点。”	Moli: “I usually stand far off. This time I'll come near.”
-璇儿：“一个人驮不动，那就一起驮。”	Xuan'er: “Too heavy for one? Then we carry it together.”
-乔乔：“盾够大，都到后面来。”	Qiaoqiao: “The shield is big enough. Get behind it, all of you.”
-小曹：“一起接，就只是一刀。”	Xiaocao: “Taken together, it is only one cut.”
-萌萌：“大家手拉手，就不重啦！”	Mengmeng: “Hold hands, everyone, and it won't be heavy!”
+龙骁：“少来这套。人多，扛得动。”	Drake: “Spare me. There are enough of us to carry it.”
+陆弦：“写上我的名字。往后排，还有他们的。”	Archer: “Write my name down. And after it, all of theirs.”
+贺一鸣：“一把剑挡不住，就多来几把。”	Ace: “If one sword won't stop it, bring a few more.”
+沈汐：“疼的话，就往我这边站。”	Marina: “If it hurts, stand closer to me.”
+柳行歌：“独唱太累了，这一段大家一起来。”	Lark: “A solo is tiring. Everybody sings this part.”
+温雪：“都靠过来，挤一挤就不冷了。”	Winter: “Come closer. It isn't cold when we huddle.”
+黎晓：“我平时站得远，这次走近一点。”	Dawn: “I usually stand far off. This time I'll come near.”
+苏音：“一个人驮不动，那就一起驮。”	Melody: “Too heavy for one? Then we carry it together.”
+顾山茶：“盾够大，都到后面来。”	Camellia: “The shield is big enough. Get behind it, all of you.”
+裴燃：“一起接，就只是一刀。”	Blaze: “Taken together, it is only one cut.”
+龙小月：“大家手拉手，就不重啦！”	Luna: “Hold hands, everyone, and it won't be heavy!”
 有人站了过去，接着又是一个。	Someone steps over. Then another.
 
 # src/nav.js
@@ -2547,7 +2547,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 圣诞快乐。钟没响，灯先亮了。	Merry Christmas. The bell never rang, but the lights came on.
 圣诞树	Christmas Tree
 喷泉冻住了，镇上的人干脆把它当花盆，从雾沼那头扛回来一棵松树。	The fountain froze over, so the townsfolk made it a flowerpot and hauled in a pine from beyond the Mistmarsh.
-树顶那颗星是龙哥爬上去放的。他说，钟不走不要紧，灯得亮着。	Longge climbed up to put the star on top. The bell may stop, Longge said, but the lights must stay on.
+树顶那颗星是龙骁爬上去放的。他说，钟不走不要紧，灯得亮着。	Drake climbed up to put the star on top. The bell may stop, Drake said, but the lights must stay on.
 最底下挂着一张没有署名的卡片：“圣诞快乐，早点回家。”	At the very bottom hangs a card with no name: “Merry Christmas. Come home soon.”
 
 # src/signs.js
@@ -2782,11 +2782,11 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 传说特效	Legendary Effects
 套装以外的橙色装备都带 1 条特效，例如命中减速敌人时脚下生刺。相同特效只算一次。旧的橙装没有特效，去洗炼师处洗炼一次就会获得。	Every orange item outside the sets has 1 effect, such as thorns when you hit a slowed enemy. The same effect counts once. Older orange items have none. Reforge them once to add it.
 武器类型	Weapon Types
-战盾：龙哥、乔乔。长弓：卓行、茉莉。利刃：皓文、小曹。法杖：崔敏、大柒、萌萌。乐器：好帅、璇儿。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Longge, Qiaoqiao. Longbow: Zhuo Hang, Moli. Blade: Haowen, Xiaocao. Staff: Cuimin, Daqi, Mengmeng. Instrument: Haoshuai, Xuan'er. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
+战盾：龙骁、顾山茶。长弓：陆弦、黎晓。利刃：贺一鸣、裴燃。法杖：沈汐、温雪、龙小月。乐器：柳行歌、苏音。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Drake, Camellia. Longbow: Archer, Dawn. Blade: Ace, Blaze. Staff: Marina, Winter, Luna. Instrument: Lark, Melody. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
 装备词条	Gear Lines
 白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条。部位强化每级 +5%，上限 +15。从 +8 起消耗强化石，失败消耗金币与材料，等级不变。七个部位都到 +10，角色点亮冰辉；都到 +15，换成金焰，旁人也看得到。	Common to Rare gear has 2 fixed lines, Epic 3 and Legendary 4, plus random extra lines. Reforging rerolls the extra lines. Each slot upgrade adds 5%, up to +15. From +8 it takes Upgrade Stones. A failure uses up gold and materials but never lowers the level. With all seven slots at +10 your character shines with Frostglow, and at +15 with Goldflame. Others can see it too.
 背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。	When the bag is full, loot goes to the pickup tray. Locked, worn or loadout gear cannot be salvaged.
-同队且在同一张地图时生效：龙哥+萌萌「父女同心」；龙哥+皓文「兄弟同心」；茉莉、璇儿、大柒任意两人「晨曲三重奏」，三人齐聚更强；茉莉+乔乔「花与箭」。	Bonds work in one party on one map. Longge + Mengmeng: Father and Daughter. Longge + Haowen: Brothers in Arms. Any two of Moli, Xuan'er and Daqi: Dawn Trio, stronger with all three. Moli + Qiaoqiao: Flower and Arrow.
+同队且在同一张地图时生效：龙骁+龙小月「父女同心」；龙骁+贺一鸣「兄弟同心」；黎晓、苏音、温雪任意两人「晨曲三重奏」，三人齐聚更强；黎晓+顾山茶「花与箭」。	Bonds work in one party on one map. Drake + Luna: Father and Daughter. Drake + Ace: Brothers in Arms. Any two of Dawn, Melody and Winter: Morning Trio, stronger with all three. Dawn + Camellia: Flower and Arrow.
 委托与悬赏	Quests and Bounties
 完成新手指引、升到 5 级后，每天有三个委托，北京时间零点更新，完成自动发奖，三个都完成再得一份宝箱。悬赏从 7 级开始，按等级一张一张往后开，每张只能做一次，多数固定给一件精良或史诗装备。在菜单 → 委托里点「前往」，会一直追踪到完成。	After First Steps and level 5 you get three quests a day. They renew at midnight Beijing time and pay out by themselves; finish all three for a chest. Bounties start at level 7 and open one by one with your level. Each can be done once, and most give a fixed Rare or Epic item. Tap Go in Menu → Quests to follow one until it is done.
 词缀精英	Elites with Powers
@@ -3535,7 +3535,7 @@ O 好友	O for friends
 旅程记录	Travel Log
 钟敲了十三下	The bell struck thirteen
 第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。	On the twelfth stroke the sea flowed up into the sky. On the thirteenth, all of Cloudcrown Harbor left the ground. Everyone heard someone in the bell tower calling their own name.
-龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。	Longge stepped onto the wall and promised the whole city to bring the harbor back before dawn. Zhuo Hang looked at the sky and swallowed the rest of a sentence.
+龙骁踩上城墙，向全城保证，天亮前一定把港口拉回来。陆弦看了看天，把没说完的半句话咽了回去。	Drake stepped onto the wall and promised the whole city to bring the harbor back before dawn. Archer looked at the sky and swallowed the rest of a sentence.
 “可这已经是第三个黄昏了。”	“But this is already the third dusk.”
 查看操作	See the Controls
 前往主线	To the Story
@@ -4000,7 +4000,7 @@ Ctrl + 技能	Ctrl + skill
 16 级	Lv 16
 坏掉的日晷	The Broken Sundial
 泉水正从海面升起。鱼商指着飞过塔尖的鳕鱼，对你说，昨晚大钟多响了一声。	Spring water rises from the sea. The fishmonger points at the cod flying past the spire and says the great bell rang once too often last night.
-壁炉前的龙哥已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。	By the fireplace, Longge has promised the whole harbor to bring the city back before dawn. There is one small problem: dawn is not coming.
+壁炉前的龙骁已经向整座港口保证过，天亮前把城拉回来。只剩一个小问题，天根本不会亮。	By the fireplace, Drake has promised the whole harbor to bring the city back before dawn. There is one small problem: dawn is not coming.
 暮色停了整整三天。风里又传来第十三声钟鸣。	Dusk has hung here for three whole days. The wind brings the thirteenth chime again.
 云海退了潮，露出一串浮岛。滩上的脚印，全是走进去的。	The sea of clouds receded and left a string of floating isles. All the footprints on the beach lead inland.
 云海之下，有东西正背着一座钟楼游来。	Below the sea of clouds, something swims closer with a bell tower on its back.
@@ -4394,8 +4394,8 @@ Ctrl + 技能	Ctrl + skill
 先手护队	Lead the Charge
 先冲到钟侧，举盾后侧移，扭转回潮补伤害。	Charge to the side of the bell, step aside behind the shield, and turn the Returning Tide for more damage.
 6 秒	6 s
-卓行	Zhuo Hang
-逐潮射手	Tidechaser Archer
+陆弦	Archer
+逐潮射手	Tidechaser Marksman
 远程	Ranged
 持续输出	Steady damage
 三分线外	Beyond the Arc
@@ -4423,7 +4423,7 @@ Ctrl + 技能	Ctrl + skill
 压哨爆发	Last-Second Burst
 主动打断，攒满手感再重演三分。少了撤步要留闪避。	Interrupt, build full stacks, then replay the three-pointer. Without Step Back, save your roll.
 3 层	3 stacks
-皓文	Haowen
+贺一鸣	Ace
 疾袭斗士	Swift Fighter
 近战	Melee
 在敌人攻击判定前 0.35 秒内成功闪避，下次伤害技能追加 100%，并获自身 8% 生命护盾。冷却 6 秒。	Dodge within 0.35 seconds of a hit and your next damage skill deals 100% more, with a shield worth 8% of your health. 6-second cooldown.
@@ -4449,7 +4449,7 @@ Ctrl + 技能	Ctrl + skill
 棘角跃提供盾，落地连台，残像只复制伤害。	Thornleap gives a shield, land into the combo. The mirror only copies damage.
 连断两次	Double Interrupt
 架势接近身招，尖啸打远处读条，帮队友保命。	Stance for close moves, Shardscream for distant casts. Keeps your party alive.
-崔敏	Cuimin
+沈汐	Marina
 潮汐祭司	Tide Priest
 单体急救	Single-target rescue
 群体治疗	Group healing
@@ -4533,7 +4533,7 @@ Ctrl + 技能	Ctrl + skill
 谢幕爆发	Final Curtain
 复制扑击只多一段伤害，换位躲线后等待黑日。	Copying Pounce adds one hit. Trade places to avoid the lines and wait for the Black Sun.
 1.5 秒	1.5 s
-好帅	Haoshuai
+柳行歌	Lark
 吟游诗人	Bard
 增益	Support
 采风	Song Hunt
@@ -4561,7 +4561,7 @@ Ctrl + 技能	Ctrl + skill
 节拍支援	On the Beat
 保留加速和打断，打出破韧后合奏，队友集中爆发。	Keep speed and interrupts. Play together after a Break and strike as one.
 8 米	8 m
-大柒	Daqi
+温雪	Winter
 霜语法师	Frostwhisper Mage
 控制	Control
 范围	Area
@@ -4574,7 +4574,7 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 在指定位置引爆冰晶，3 码内造成 150% 伤害并减速 45%，持续 2 秒。	Detonate ice at a spot for 150% damage within 3 m and slow by 45% for 2 seconds.
 主力清怪，几乎每次都能减速。	Your main clearing skill, and it always slows.
 寒狱封锁	Frozen Prison
-在指定位置留下寒霜，0.9 秒后冻结 3.2 码内的敌人 1.5 秒并造成 120% 伤害（首领改为削韧）。大柒对冻结中的敌人多造成 25% 伤害。	Leave frost at a spot. After 0.9 seconds it freezes enemies within 3.2 m for 1.5 seconds and deals 120% (poise damage to bosses). Daqi deals 25% more to frozen enemies.
+在指定位置留下寒霜，0.9 秒后冻结 3.2 码内的敌人 1.5 秒并造成 120% 伤害（首领改为削韧）。温雪对冻结中的敌人多造成 25% 伤害。	Leave frost at a spot. After 0.9 seconds it freezes enemies within 3.2 m for 1.5 seconds and deals 120% (poise damage to bosses). Winter deals 25% more to frozen enemies.
 预判落点的控制，冻住后接 Q 和大招。	Lead the target, freeze it, then use Q and the ultimate.
 冰镜护身	Ice Mirror
 立刻凝成 18% 最大生命的寒冰护盾，2 秒内移速提高 30%。这层护盾碎裂时同样触发冰霜冲击。	Gain an ice shield worth 18% of max health and 30% move speed for 2 seconds. It also bursts when it shatters.
@@ -4590,11 +4590,11 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 打断特化	Caster Breaker
 用研修的打断替换护身，专门处理首领读条。	Take an extra interrupt instead of Ice Mirror for boss casts.
 10 秒	10 s
-茉莉	Moli
-破晓弓手	Daybreak Archer
+黎晓	Dawn
+破晓弓手	Daybreak Markswoman
 破甲	Armor breaking
 晨光破魔	Morning Light
-普攻离目标越远伤害越高，8 码处多 40%。普攻命中首领或精英时额外削韧 4 点，并让其 3 秒内受到茉莉的伤害提高 10%。	Basic attacks deal more from further away, up to 40% more at 8 m. Against bosses and elites they deal 4 poise damage and make the target take 10% more from Moli for 3 seconds.
+普攻离目标越远伤害越高，8 码处多 40%。普攻命中首领或精英时额外削韧 4 点，并让其 3 秒内受到黎晓的伤害提高 10%。	Basic attacks deal more from further away, up to 40% more at 8 m. Against bosses and elites they deal 4 poise damage and make the target take 10% more from Dawn for 3 seconds.
 先用 W 封住冲过来的怪，退到射程边缘再普攻。	Stop chargers with W, then shoot from the edge of your range.
 站最远的位置持续输出，R 开着时清怪也很快。	Shoot from as far as you can. With R on, you clear fast as well.
 光到了，箭就到了。	When the light arrives, so does the arrow.
@@ -4618,7 +4618,7 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 减速后站在外圈，R 开启时疯狂普攻。	Slow them, stay outside, and shoot as fast as you can with R.
 穿甲猎首	Armor Hunter
 多一个打断，专门处理首领读条和破韧。	One more interrupt for boss casts and Breaks.
-璇儿	Xuan'er
+苏音	Melody
 海歌者	Sea Singer
 浪花伴唱	Singing Waves
 8 码内的队友移速提高 10%。战斗中每 5 秒唱出一段浪花，为附近生命比例最低的队友回复 50% 法强的生命。	Companions within 8 m move 10% faster. In combat, every 5 seconds a wave heals the most wounded one for 50% Spell Power.
@@ -4645,12 +4645,12 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 灯下合唱	Chorus by Lamplight
 用引路星灯换珊瑚泉，更集中的爆发治疗。	Star lantern instead of the spring for stronger healing at once.
 5 秒	5 s
-乔乔	Qiaoqiao
+顾山茶	Camellia
 誓约守卫	Oath Guardian
 守护	Guarding
 嘲讽	Taunt
 山茶誓约	Camellia Oath
-6 码内的其他队友受到的伤害降低 10%。乔乔每次受到伤害积 1 层誓约（最多 5 层），满层后下一次普攻变为盾击：造成 150% 伤害，嘲讽 3 码内敌人 2 秒，并回复 6% 最大生命。	Other companions within 6 m take 10% less damage. Every hit on Qiaoqiao adds 1 oath, up to 5. At 5, the next basic attack becomes a bash: 150% damage, a 2-second taunt within 3 m, and 6% max health restored.
+6 码内的其他队友受到的伤害降低 10%。顾山茶每次受到伤害积 1 层誓约（最多 5 层），满层后下一次普攻变为盾击：造成 150% 伤害，嘲讽 3 码内敌人 2 秒，并回复 6% 最大生命。	Other companions within 6 m take 10% less damage. Every hit on Camellia adds 1 oath, up to 5. At 5, the next basic attack becomes a bash: 150% damage, a 2-second taunt within 3 m, and 6% max health restored.
 Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, sweep with E, and heal with the full bash.
 站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front. Shield others with W, raise the city with R.
 有我在，谁也别想碰你们。	Nobody touches you while I'm here.
@@ -4658,7 +4658,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 举盾向前冲撞 4 码，路径上的敌人受到 120% 伤害并眩晕 0.8 秒；首领改为削韧 15 点。	Charge 4 m for 120% damage and stun for 0.8 seconds. Bosses take 15 poise damage instead.
 开团进场，顺手打断小怪。	Starts the fight and interrupts monsters.
 守护之誓	Guardian Oath
-为自己和指定队友各套上 15% 乔乔最大生命的护盾，持续 4 秒，并嘲讽 4 码内的敌人 2 秒。	Shield yourself and a companion for 15% of Qiaoqiao's max health for 4 seconds, and taunt enemies within 4 m for 2 seconds.
+为自己和指定队友各套上 15% 顾山茶最大生命的护盾，持续 4 秒，并嘲讽 4 码内的敌人 2 秒。	Shield yourself and a companion for 15% of Camellia's max health for 4 seconds, and taunt enemies within 4 m for 2 seconds.
 护住脆皮，同时把怪拉回自己身上。	Protects the fragile and pulls monsters back to you.
 山茶旋舞	Camellia Whirl
 挥盾旋扫 3 码，造成 110% 伤害并减速 40%，持续 2 秒；之后 2 秒自身受到伤害降低 40%。	Sweep 3 m for 110% damage and slow by 40% for 2 seconds. Then take 40% less damage for 2 seconds.
@@ -4674,7 +4674,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 回壳硬抗	Hard Shell
 用回壳换旋舞，更硬但少了范围伤害。	Shell instead of Whirl: tougher, with less area damage.
 5 层	5 stacks
-小曹	Xiaocao
+裴燃	Blaze
 赤锋战士	Redblade Warrior
 连斩	Combo
 三叠劲	Three in a Row
@@ -4702,13 +4702,13 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 背水反击	Back to the Water
 用回壳换突进，顶住爆发后靠普攻回血。	Shell instead of the dash. Survive the burst, then heal with basic attacks.
 3 刀	3 cuts
-萌萌	Mengmeng
+龙小月	Luna
 苗疆蛊灵师	Miao Spirit Caller
 月蝶相随	Moon Moth
 月蝶跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蝶阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after falling.
 先挂蝶印，月蝶会帮你持续追击。	Mark them first, and the moth keeps after them.
 蝶蛊点名，惑心铃挑起内斗，蝶护保命。	Mark with the Moth, confuse with the Bell, live by the Guard.
-惑心铃打断小怪，蝶护救助队友，与龙哥同队激活父女同心。	Interrupt with the Bell, save others with Moth Guard.
+惑心铃打断小怪，蝶护救助队友，与龙骁同队激活父女同心。	Bell interrupts, Moth Guard saves. Bonds with Drake.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
 蝶蛊	Moth Charm
 对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蝶对其造成双倍伤害。	110% damage within 2 m of a spot and a moth mark. Your moth deals double damage to marked targets for 5 seconds.
@@ -4763,7 +4763,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 公共主城	City
 1 级	Lv 1
 1–12 人	1–12 players
-钟楼多响了一声，海水向天上流。龙哥当众拍板，要在天亮前把浮到半空的城拉回来。第一个麻烦是，天早就该亮了。	The bell struck once too often and the sea flowed up into the sky. Longge decided on the spot to bring the floating city back before dawn. The first problem: it should have been dawn long ago.
+钟楼多响了一声，海水向天上流。龙骁当众拍板，要在天亮前把浮到半空的城拉回来。第一个麻烦是，天早就该亮了。	The bell struck once too often and the sea flowed up into the sky. Drake decided on the spot to bring the floating city back before dawn. The first problem: it should have been dawn long ago.
 泉眼落地	Fountain Landing
 训练场	Training Grounds
 工坊	Workshop
@@ -4924,7 +4924,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 两人入圈分摊。4 人以上上轮两人都带脆弱。2–3 人仅主目标要轮换，搭档可继续分摊。	Two players share in the circle. With 4 or more, both who shared last carry Frailty. With 2–3, only the main target changes.
 低于 35% 生命时古龙吞光。站到亮坛背面躲冲击，再用打断或场地机关破韧，争取最后一轮输出。	Below 35% health the dragon devours the light. Hide behind a lit altar, then break it with interrupts or the devices for a last round of damage.
 基础传说率 55%。独立掉暮光龙瞳，10% 自然掉落，第 12 胜必得。	55% base chance of a Legendary. The Twilight Dragon Eye drops separately at 10%, and is certain on the 12th win.
-巨龙吐出被吞掉的清晨。港口迎来曙光，钟面却多出一个空刻度。	The dragon gives back the morning it swallowed. Dawn reaches the harbor, but the dial now has one empty mark more.
+巨龙吐出被吞掉的清晨。港口迎来曙光，钟面却多出一个空刻度。	The dragon gives back the morning it swallowed. Morning reaches the harbor, but the dial now has one empty mark more.
 26 级首访	First visit at Lv 26
 别走回头路，记住最后亮着的灯	Do not turn back, and remember the last lamp still lit
 长街	Long Street
@@ -4945,7 +4945,7 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 钟摆每隔一阵扫过大厅，地上会先亮一条长线。让开它，也可以把怪引到线上，让钟摆去砸。	The pendulum sweeps the hall now and then, and a long line shows where. Step off it, or lure monsters onto it.
 两根操纵杆	Two Levers
 先清掉两边的守卫，再在 20 秒内拉下东西两根操纵杆。分头去拉最省事。	Clear the guards on both sides, then pull the east and west levers within 20 seconds. It is easiest to split up.
-三块石头各唱一句，凑成一首歌，门就醒了。大柒、茉莉、璇儿在队里时，对应的那块一碰就响。	Three stones each sing a line. When they make one song, the door wakes. With Daqi, Moli or Xuan'er in the party, their stone sings at a touch.
+三块石头各唱一句，凑成一首歌，门就醒了。温雪、黎晓、苏音在队里时，对应的那块一碰就响。	Three stones each sing a line. When they make one song, the door wakes. With Winter, Dawn or Melody in the party, their stone sings at a touch.
 走针与数钟	Hand and Strokes
 长针绕钟面转，靠近中心跟着走，或者翻滚穿过。数钟时盯住发光的空刻度，第十三下之前全队站进去。	The long hand turns around the dial. Walk with it near the center, or roll through. While it counts, watch the glowing empty mark and get everyone inside before the thirteenth.
 至少 3 人开本。掉胸甲和武器，八套套装都有机会。	At least 3 players. Drops chests and weapons, with a chance at all eight sets.
@@ -5560,14 +5560,14 @@ AI / 镜像	AI / Mirrors
 闪避成功	Dodged
 晚了一步	Too late
 初战演练	First Battle
-击退幼龙	Drive off the drake
+击退幼龙	Drive off the young dragon
 躲开落火	Evade the flames
 借时间救人	Borrow time
 钟声又往前走了一格。	The clock ticks forward once more.
-命中幼龙，注意脚下。	You hit the drake. Watch your footing.
+命中幼龙，注意脚下。	You hit the young dragon. Watch your footing.
 晚了一步，红圈出现后再闪避。	Too late. Dodge when the red circle appears.
 闪避成功！	Dodged!
-第十三声钟响，幼龙扑向了同伴。	At the thirteenth chime, a drake dives at your ally.
+第十三声钟响，幼龙扑向了同伴。	At the thirteenth chime, a young dragon dives at your ally.
 已离开红圈，等落火消散。	You're clear. Wait for the fire to pass.
 红圈是落火范围，现在向同伴闪避。	Dodge toward your ally to escape the red circle.
 借来三秒，留在同伴身边完成救援。	Three seconds borrowed. Stay close to revive your ally.
@@ -5582,7 +5582,7 @@ AI / 镜像	AI / Mirrors
 再练一次	Try again
 回到六秒前	Six seconds earlier
 外观	Appearance
-龙哥外观	Longge · Appearance
+龙骁外观	Drake · Appearance
 只改变外观，不影响装备和属性	Cosmetic only. Gear and stats stay the same.
 盾牌	Shield
 披风	Cloak

@@ -7,7 +7,7 @@ for(const id of playable)assert.deepEqual(lacks(id).must,[],heroes[id-1].name)
 const sheet=playable.map(h=>[mainStat(h),armorOf(h),kindOf(h)].join(' '))
 assert.deepEqual(sheet,['str 重甲 战盾','str 布甲 长弓','str 皮甲 利刃','int 布甲 法杖','int 布甲 乐器','int 布甲 法杖','str 布甲 长弓','int 布甲 乐器','str 重甲 战盾','str 皮甲 利刃','int 布甲 法杖'])
 for(const id of playable)assert.equal(manner(id),id)
-// A stranger copied from 卓行 brings skills nobody has written yet.
+// A stranger copied from 陆弦 brings skills nobody has written yet.
 const n=heroes.length+1,no='H'+n,friend=JSON.parse(JSON.stringify(heroes[1]).replaceAll('H02',no))
 heroes.push(friend)
 let gaps=lacks(n).must.join('\n')

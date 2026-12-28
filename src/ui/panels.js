@@ -380,7 +380,7 @@ export class Panels extends RankBoard(Sheets) {
    const b=a+475
    this.text('钟敲了十三下',b,y+202,29,gold,'left',serif,600,3)
    this.para('第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。',b,y+269,447,18.3,ivory,31,serif,4)
-   this.para('龙哥踩上城墙，向全城保证，天亮前一定把港口拉回来。卓行看了看天，把没说完的半句话咽了回去。',b,y+392,442,18.3,ivory,31,serif,4)
+   this.para('龙骁踩上城墙，向全城保证，天亮前一定把港口拉回来。陆弦看了看天，把没说完的半句话咽了回去。',b,y+392,442,18.3,ivory,31,serif,4)
    this.text('“可这已经是第三个黄昏了。”',b-8,y+520,21,antique,'left',serif,600,1.26)
    this.button('readKeys','查看操作',b,y+577,171,41,()=>this.page=1)
    this.button('readRoad','前往主线',b+185,y+577,171,41,()=>this.page=2)

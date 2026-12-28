@@ -2,6 +2,7 @@
  * top of each other, none running out of its button or its panel.
  *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later] */
 import {strict as assert} from 'node:assert'
+import fs from 'node:fs'
 import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
@@ -11,6 +12,7 @@ import {startHost} from '../server.mjs'
 import {Guest,until} from './rooms.mjs'
 import {table} from '../tools/tongue.mjs'
 import {routes} from '../src/world.js'
+import {current} from '../src/ui/news.js'
 
 const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null,list=process.argv.includes('--list')
 const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8,()=>.5,set,13),uid:900+slot})
@@ -164,7 +166,7 @@ const online=async()=>{
   await page.fill('#acct-name','bell13');await page.fill('#acct-pass','secret1');await page.tap('#accept');await shut()
   await check('welcome');await tap('venture');await tap('create');await tap('pick13');await tap('enter');await check('name')
   await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','Bell');await page.tap('#accept');await shut();await tap('row0')
-  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone)
+  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone,null,{timeout:30000}) // software drawing is slow to load the first map
   await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
   const me=await page.evaluate(()=>({id:qaGame.frame.id,x:qaGame.frame.me.x,y:qaGame.frame.me.y}))
   const card=async g=>{await page.evaluate(id=>{const u=qaGame.frame.units.find(u=>u.id===id);qaGame.ui.openCard?qaGame.ui.openCard({id,name:u.name,hero:u.kind,lv:u.lv}):qaGame.openCard({id,name:u.name,hero:u.kind,lv:u.lv})},g.id);await page.waitForFunction(id=>qaGame.ui.card?.id===id&&qaGame.ui.card.info,g.id)}
@@ -186,7 +188,9 @@ const online=async()=>{
   b.send({op:'trade',act:'ask',id:me.id});await page.waitForTimeout(500);await check('trade-ask')
   await page.evaluate(id=>qaGame.send({op:'trade',act:'accept',id}),b.id);await page.waitForFunction(()=>qaGame.ui.panel==='trade').catch(()=>{});await check('trade');await page.evaluate(()=>qaGame.ui.back())
   for(const id of ['arena','ranks','quests']){await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);await check('online-'+id)}
-  await page.evaluate(()=>{qaGame.ui.close();return qaGame.showNews()});await has('news4');for(let i=0;i<5;i++){await tap('news'+i);await check('news'+i)}
+  await page.evaluate(()=>{qaGame.ui.close();return qaGame.showNews()});// Every notice that is on today: a dated one leaves the board by itself.
+  const board=Math.min(5,current(JSON.parse(fs.readFileSync('public/news.json','utf8')).items).length);assert.ok(board>0);await has('news'+(board-1));assert.equal(await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^news\d$/.test(a.id)).length),board)
+  for(let i=0;i<board;i++){await tap('news'+i);await check('news'+i)}
   // The flying game is a page inside the page.
   await page.evaluate(()=>{qaGame.ui.close();qaGame.ui.open('sky')});await page.waitForTimeout(500);await check('sky')
   if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='takeoff'))){

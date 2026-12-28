@@ -26,7 +26,7 @@ export class UI extends Panels {
   this.startTime=this.time;this.hidden=false
  }
  pickup(){later(this,'outfit','自动拾取',864,714,()=>import('./outfit.js'))?.pickup(this)}
- outfit(){later(this,'outfit','龙哥外观',1216,738,()=>import('./outfit.js'))?.outfit(this)}
+ outfit(){later(this,'outfit','龙骁外观',1216,738,()=>import('./outfit.js'))?.outfit(this)}
  news(){newsPanel(this)}
  jewels(){jewelDoor(this)}
  talents(){talentDoor(this)}

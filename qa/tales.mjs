@@ -16,7 +16,7 @@ for(const [name,r] of Object.entries(reels)){
  assert.ok(Math.abs(end-r.length)<.05&&r.length<30,name+' ends at '+end)
  let last=0;for(const c of r.captions){assert.ok(c.at>=last-.01,name+': two lines at once, '+c.text);last=c.at+c.len;assert.ok(last<=r.length+.01,c.text);assert.ok([...c.text].length<=14,c.text);assert.ok(c.len>=1.5,'too short to read: '+c.text)}
  // Who the keeper is stays unsaid until level 60.
- assert.ok(!r.captions.some(c=>/龙哥|未来|多年以后/.test(c.text+(c.by||''))),name)
+ assert.ok(!r.captions.some(c=>/龙哥|龙骁|未来|多年以后/.test(c.text+(c.by||''))),name)
 }
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0}),browser=await launch()
 try{

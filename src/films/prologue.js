@@ -9,7 +9,7 @@ const BEAT=.4878,CARD=3*BEAT                    // 123 beats a minute, as in m2
 // paintings); each keeps its painted version for when the video cannot load.
 const A=0,B=5.6,C=11.2,TOLL=C+3.9,D=17.1,E=22.1,EYE=E+1.2,F=27.7,ROAR=F+3.5,HUSH=F+5.05,G=HUSH+1.9,SOLO=G+5*CARD,WALL=SOLO+5*BEAT,END=WALL+5.4
 const face={1:[.56,.17],2:[.41,.26],3:[.585,.21],4:[.525,.17],7:[.62,.25],8:[.55,.26],9:[.49,.24],10:[.58,.24],11:[.5,.2],12:[.48,.25],13:[.52,.3]}
-// 茉莉 and 大柒 come last of the pairs, right before 龙哥.
+// 黎晓 and 温雪 come last of the pairs, right before 龙骁.
 const pairs=[[2,13],[12,3],[10,4],[7,11],[9,8]]
 const NIGHT={gain:[.5,.62,.98],lift:[.008,.014,.035]}
 
@@ -34,7 +34,7 @@ const pairShot=([l,r],i)=>({at:G+i*CARD,len:CARD+.02,ease:k=>k,panels:[panel(l,-
  over(g,u,film){plate(g,u,film,l,-1,0);plate(g,u,film,r,1,BEAT);motes(g,u+i*9,film.W,film.H,{n:26,c:[heroes[l-1].color,heroes[r-1].color],rise:.2,seed:i,a:.8})}})
 
 const nudge={9:-.055,3:-.005,12:-.01}
-// Everyone in full: 龙哥 in the middle and widest, 茉莉 and 大柒 at his sides.
+// Everyone in full: 龙骁 in the middle and widest, 黎晓 and 温雪 at his sides.
 // Newcomers go at either end; the outer ones share what is left of their side.
 const order=[2,10,7,11,9,1,8,13,4,12,3],MID=order.indexOf(1),wide=i=>[.156,.114][Math.abs(i-MID)]??.3008/((i<MID?MID:order.length-1-MID)-1)
 const left=order.map((_,i)=>order.slice(0,i).reduce((a,_,j)=>a+wide(j),.007))
@@ -85,7 +85,7 @@ export const prologue={
   {at:F,len:HUSH-F,clip:'throne',ease:k=>k*k,art:'land07',cam:sweep([.6,.3,.72],[.607,.16,.42]),off:sweep([0,.014],[0,-.01]),dolly:sweep(0,.34),fire:sweep(1.6,3.4),bloom:sweep(.45,1.1),
    gain:[1.1,.84,.78],roll:sweep(0,.045),fog:[.14,.05,.05,.4],over(g,u,f){motes(g,u*2.4+99,f.W,f.H,{n:90,rise:.22,size:1.3,seed:11})}},
   ...pairs.map(pairShot),
-  // 龙哥 alone, the shield toward us.
+  // 龙骁 alone, the shield toward us.
   {at:SOLO,len:WALL-SOLO,ease:k=>1-(1-k)**2,panels:[
     {art:'hero1',cam:[.5,.45,1.2],blur:4.6,gain:[.34,.26,.26],bloom:.2,off:[0,0]},
     {art:'hero1',wait:0,take:.3,sway:1.1,fire:.6,bloom:.3,face:face[1],slide:(k,all)=>({mid:[.36-.06*(1-k),.5],box:[-.2,.76,.13,.05],cam:[.53,.255+.03*all,1.3-.14*all],off:[-.026+.052*all,.01],dolly:.08+.2*all})}],
@@ -93,7 +93,7 @@ export const prologue={
     const {W,H}=f,q=px((u-.2)/.4),s=H*either(.2,.15),x=W*.795
     motes(g,u+5,W,H,{n:60,rise:.2,a:1,seed:21})
     g.save();g.globalAlpha=q;g.textAlign='center';g.textBaseline='middle';g.shadowColor='#000';g.shadowBlur=16;g.font='600 '+s+'px '+textFace;g.letterSpacing=s*.12+'px'
-    g.fillStyle=vert(g,H*.4,s,'#fffaf0','#efc987');g.fillText('龙哥',x+s*.06+(1-out(q))*60,H*.46)
+    g.fillStyle=vert(g,H*.4,s,'#fffaf0','#efc987');g.fillText('龙骁',x+s*.06+(1-out(q))*60,H*.46)
     g.font='600 '+s*either(.21,.3)+'px '+textFace;g.letterSpacing=s*.09+'px';g.fillStyle=heroes[0].color;g.fillText(heroes[0].role,x+s*.05,H*.61);g.restore()
    }},
   // Everyone, and the name.

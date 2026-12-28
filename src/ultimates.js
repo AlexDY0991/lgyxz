@@ -194,7 +194,7 @@ function garden(g,t,k,P,R,floor,low,{r}){
  g.restore()
 }
 
-/** Bubbles and a curl of tide under 璇儿's encore. */
+/** Bubbles and a curl of tide under 苏音's encore. */
 function tide(g,t,k,P,R,floor,low,{r}){
  if(floor)return
  const on=swell(k,.05,.4)

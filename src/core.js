@@ -43,7 +43,7 @@ export const playable=heroes.map((_,i)=>i+1).filter(n=>successor(n)===n)
 /** Whose body, moves and sounds a hero uses. A newcomer names an older friend
  * in `like` until a look of their own is made (docs/新角色流程.md). */
 export const manner=id=>heroes[id-1]?.like||id
-/** The order the friends are shown in: 龙哥, then 茉莉 and 大柒, then the rest. */
+/** The order the friends are shown in: 龙骁, then 黎晓 and 温雪, then the rest. */
 export const billing=[1,9,8,...playable.filter(n=>![1,9,8].includes(n))]
 // Only offered as a pairing with the hero's signature in the harbour.
 export const rewind={id:'T01',name:'回刻',slot:'普通',icon:'rewind',cd:30,

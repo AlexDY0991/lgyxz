@@ -168,7 +168,7 @@ export class Combat {
    cd(p,'GA06',this.t,6);this.splash(p,p,3*U,.8,sky)
   }
  }
- /** 大柒: an ice shield bursting slows and hurts everything close by. */
+ /** 温雪: an ice shield bursting slows and hurts everything close by. */
  frostNova(p){
   cd(p,'pass',this.t,10)
   this.fx('nova',p,{c:sky,r:3*U,flash:.3,shake:.4,source:p.id,key:'H08P'})
@@ -456,7 +456,7 @@ export class Combat {
   if(!props.must&&!props.dot&&!blow)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?(e?.boss?TUNE.hitRaid:TUNE.hitRaidTrash):TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv){const d=e.lv-p.stat.lv;damage*=clamp(1+(d>0?TUNE.gapIn:.07)*d,.6,2.2)}
-  // 替你挡: a heavy blow on a guarded friend lands on 乔乔 instead, halved.
+  // 替你挡: a heavy blow on a guarded friend lands on 顾山茶 instead, halved.
   const vow=p.state.vow
   if(vow?.end>time&&!props.dot&&!props.must&&damage>=p.mhp*.08){
    p.state.vow=null
@@ -509,7 +509,7 @@ export class Combat {
   return whole
  }
 
- /** 乔乔 shields the people near her: 10% less damage within 6 yards, and
+ /** 顾山茶 shields the people near her: 10% less damage within 6 yards, and
   * 30% less inside her 不落花城. */
  cover(p){
   let k=1,wall=1,slow=1
@@ -569,7 +569,7 @@ export class Combat {
   // Only an uncommitted melee swing can be abandoned. A launched bolt,
   // or a cut already on screen, retains its direction and one hit.
   const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,bash,stack,combo,comboAt}
-  // 茉莉: the farther the shot, the harder it lands (up to 40% at 8 yards).
+  // 黎晓: the farther the shot, the harder it lands (up to 40% at 8 yards).
   const far=p.hero===9?1+.4*clamp((span-3*U)/(5*U),0,1):1
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
   else this.after(heavy?.12:.06,()=>{

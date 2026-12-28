@@ -42,8 +42,8 @@ try{
  let num=0
  for(const [key,title,length] of [
   ['iron','铁背蟹  ·  冲撞范围与方向',46],['ray','灯鳐  ·  坠星落点',47],['soldier','失声巡守  ·  扇形劈击',34],
-  ['H02X','卓行  ·  空位',34],['H03X','皓文  ·  再来一次',30],['H04X','崔敏  ·  拉你一把',32],
-  ['H08X','大柒  ·  冰桥',39],['H13X','萌萌  ·  引路蝶',48]
+  ['H02X','陆弦  ·  空位',34],['H03X','贺一鸣  ·  再来一次',30],['H04X','沈汐  ·  拉你一把',32],
+  ['H08X','温雪  ·  冰桥',39],['H13X','龙小月  ·  引路蝶',48]
  ]){
   if(process.argv[3]&&process.argv[3]!==key)continue
   const monster=!key.startsWith('H'),d=new Playbill(monster?'H01Q':key),p=d.actor,b=p.scene

@@ -31,7 +31,7 @@ const strings={9:'根结还没有松开',10:'三面镜子尚未回应',11:'中�
 const demands={9:['knotL','knotR','root'],10:['mirror'],11:['soundW','soundE','seat'],13:['gear','tuneL','tuneR'],12:['sunW','sunE'],14:['disc','altarW','altarN','altarE'],41:['doorSmith','doorCloth','doorHome','again'],42:['ledger','clerk'],45:['leverE','leverW','winder'],46:['hymn1','hymn2','hymn3','hush'],48:['stele','porter'],49:['seatW','seatN','seatE','teller'],50:['chart1','chart2','chart3','reader']}
 // Floors where the lieutenant shows up late: the flag his fall sets.
 const wakes={42:'clerk',45:'winder',46:'hush',48:'porter',49:'teller',50:'reader'}
-// The song of 大柒, 茉莉 and 璇儿 opens the last door. Each stone knows a line,
+// The song of 温雪, 黎晓 and 苏音 opens the last door. Each stone knows a line,
 // and answers its own singer at once.
 const songs={hymn1:[8,'石头唱：“雪停了，门开着。”'],hymn2:[9,'石头唱：“天边白了，箭该走了。”'],hymn3:[10,'石头唱：“最后一句，要大家一起唱。”']}
 // What people behind the doors of 失钟镇 say. It is the same evening every time.
@@ -45,7 +45,7 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  41:'一户一户敲门：铁匠铺、布店、潮生家，问问今晚是什么日子',42:'清空大厅，翻开长桌上的点名册，再登上更楼',43:'清掉守卫，到中央叫住无名更夫',
  44:'清空前庭，打倒停摆的门将。钟摆扫过来时让开地上的长线',45:'打倒守卫，20 秒内拉下东西两根操纵杆',46:'让三块石头唱完一首歌，叫醒最后一扇门',47:'清掉守卫，到中央找第八守钟人',
  48:'把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快',49:'分头站上三座圆台，让它们同时亮起来',50:'到中间看星图，记住先后，再一颗一颗点亮',51:'清掉守卫，到中央唤醒判钟人'}
-// The blade 小曹 carries is the one this smith has been one blow short of.
+// The blade 裴燃 carries is the one this smith has been one blow short of.
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
 // Floors from 54 up bring their whole script along (frost.js, dune.js).
@@ -961,12 +961,12 @@ export class Journey extends Encounters {
    }
   }
  }
- /** He puts the hammer down. What he says on his way out is for 卓行 alone. */
+ /** He puts the hammer down. What he says on his way out is for 陆弦 alone. */
  farewell(){
   const all=text=>this.announce(text,'','learn'),heard=this.players.filter(p=>p.hero===2&&!p.disconnected)
   this.after(2.6,()=>all('他放下了钟锤。长街上的灯一盏一盏，跟着潮水走了。'))
   if(heard.length)this.after(6.4,()=>{
-   for(const p of this.players)if(!p.bot)this.note(p,heard.includes(p)?'他从你身边走过，说了一句话。只有你听见了。':'卓行好像听见了什么。“……没什么。风大。”','','learn')
+   for(const p of this.players)if(!p.bot)this.note(p,heard.includes(p)?'他从你身边走过，说了一句话。只有你听见了。':'陆弦好像听见了什么。“……没什么。风大。”','','learn')
   })
   this.after(heard.length?10.2:6.4,()=>all('钟面上那一格没有合上。远处传来了第十四下。'))
  }
@@ -1084,7 +1084,7 @@ export class Journey extends Encounters {
   if(this.z.id===49)votes(this,dt)
   if(this.z.id===44&&!this.greeted&&this.t-this.spawnTime>3.5&&this.players.length){
    this.greeted=true
-   this.announce(this.players.some(p=>p.hero===13)?'萌萌摇了摇手铃：叮、叮——叮。  钟楼里应了一声：当、当——当。':'钟楼深处响了三下：当、当——当。','','learn')
+   this.announce(this.players.some(p=>p.hero===13)?'龙小月摇了摇手铃：叮、叮——叮。  钟楼里应了一声：当、当——当。':'钟楼深处响了三下：当、当——当。','','learn')
   }
   if(this.gears&&this.t>=this.gears.until){this.gears=null;this.announce('齿轮又停了 · 两根操纵杆要在 20 秒内都拉下')}
   if(this.z.id===10&&this.correct&&!this.truth)for(const b of this.points)

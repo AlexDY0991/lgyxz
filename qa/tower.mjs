@@ -102,16 +102,16 @@ const quiet=(g,e)=>()=>{if(!e.cast)e.attackAt=g.t+99}
  const [w3,c3,g3,e3]=fight([1,4]);g3.rollCall(e3);run(w3,c3,2,quiet(g3,e3));g3.kill(e3,c3[0]);run(w3,c3,.2);assert(!g3.mobs.some(m=>m.jar&&!m.dead)&&c3.every(c=>!c.jar&&!(c.stun>g3.t)))
  const [,,g4,e4]=fight([1]);assert.equal(g4.rollCall(e4),false)
 }
-{// Below 30% he asks once; 大柒 answers if she is there. 卓行 alone hears the last line.
+{// Below 30% he asks once; 温雪 answers if she is there. 陆弦 alone hears the last line.
  const [w,crew,g,e]=fight([2,8,1],.2),out=[]
  e.attackAt=0;g.bossTurn(e,crew[0],frameDt);assert(e.asked);run(w,crew,4,()=>{quiet(g,e)();said(crew[2],out)})
- assert(out.some(s=>s.includes('你敲不敲')));assert(out.some(s=>s.startsWith('大柒：')))
+ assert(out.some(s=>s.includes('你敲不敲')));assert(out.some(s=>s.startsWith('温雪：')))
  g.kill(e,crew[0]);const a=[],b=[];run(w,crew,12,()=>{said(crew[0],a);said(crew[2],b)})
  assert(a.some(s=>s.includes('只有你听见了'))&&!b.some(s=>s.includes('只有你听见了')));assert(b.some(s=>s.includes('风大')))
 }
-{// He stays a stranger: no text of this place names 龙哥 as the keeper.
+{// He stays a stranger: no text of this place names 龙骁 (龙哥) as the keeper.
  assert.equal(new Set(playable.map(answer)).size,playable.length)
  const text=JSON.stringify([dungeons[5],floors.map(i=>zones[i])])+playable.map(answer)
- assert(!/未来|很多年以后|另一个龙哥|就是龙哥|老去的/.test(text))
+ assert(!/未来|很多年以后|另一个龙[哥骁]|就是龙[哥骁]|老去的/.test(text))
 }
 console.log('Eighth tower: pendulum, levers, song, hands, thirteen strokes and roll call PASS')

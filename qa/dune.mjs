@@ -79,6 +79,6 @@ import {world,run,sweep,adds,put,press,said,closes,fight,move,reach} from './sta
 }
 {
  const text=JSON.stringify([dungeons.filter(d=>['S5','M6'].includes(d.id)),...[...routes.S5,...routes.M6].map(i=>zones[i])])+readFileSync(new URL('../src/dune.js',import.meta.url),'utf8')
- assert(!/未来|很多年以后|另一个龙哥|就是龙哥|老去的|龙哥/.test(text))
+ assert(!/未来|很多年以后|老去的|龙哥|龙骁/.test(text))
 }
 console.log('The sands: the hooded buyer, three glasses, stalls and robes, sandbags, level floor, shadows, the last grain PASS')

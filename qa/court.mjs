@@ -133,10 +133,10 @@ const pans=(g,i)=>{const [x,y]=g.z.pans[i];return {x,y}}
  g.cancel(e);e.turned=true;verdict(g,e);const spots=g.threats.filter(h=>h.apart).map(h=>stand(g,crew.find(p=>p.id===h.follow),h,auto))
  for(const a of spots)for(const b of spots)if(a!==b)assert(dst(a,b)>38)
 }
-{// The end, and the secret: no text of this place names 龙哥 or says who sat there.
+{// The end, and the secret: no text of this place names 龙骁 (龙哥) or says who sat there.
  const [w,crew,g,e]=fight([1,4,8]),out=[];g.kill(e,crew[0]);run(w,crew,9,()=>said(crew[0],out));assert(out.some(s=>s.includes('第七口钟')))
  assert.equal(new Set(playable.map(vow)).size,playable.length)
  const text=JSON.stringify([dungeons[6],floors.map(i=>zones[i])])+playable.filter(h=>h!==1).map(vow)+readFileSync(new URL('../src/court.js',import.meta.url),'utf8')
- assert(!/未来|很多年以后|另一个龙哥|就是龙哥|老去的|龙哥/.test(text))
+ assert(!/未来|很多年以后|老去的|龙哥|龙骁/.test(text))
 }
 console.log('Court of seven: stone, ballots, stars, scale, shared verdict, six bells PASS')
