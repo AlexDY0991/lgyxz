@@ -9,7 +9,7 @@ import {geared} from './runs.mjs'
 import {zones} from '../src/world.js'
 
 const at=s=>Date.parse(s+'+08:00')
-for(const [when,on] of [['2026-12-22T23:59:59',false],['2026-12-23T00:00:00',true],['2026-12-25T12:00:00',true],['2026-12-30T23:59:59',true],['2026-12-31T00:00:00',false],['2027-12-25T12:00:00',false]])assert.equal(isWinter(at(when)),on,when)
+for(const [when,on] of [['2026-12-22T23:59:59',false],['2026-12-23T00:00:00',true],['2026-12-25T12:00:00',true],['2026-12-28T23:59:59',true],['2026-12-29T00:00:00',false],['2026-12-31T00:00:00',false],['2027-12-25T12:00:00',false]])assert.equal(isWinter(at(when)),on,when)
 assert(wintry(8,at('2026-12-25T12:00:00'))&&!wintry(1,at('2026-12-25T12:00:00')))
 assert(existsSync(new URL('../public/snow08.webp',import.meta.url)))
 
@@ -52,4 +52,4 @@ if(process.argv.includes('browser')){
   assert.deepEqual(bad,[])
  }finally{await browser.close()}
 }
-console.log('PASS winter: 23-30 December in Beijing, only the port, words, scene on and off')
+console.log('PASS winter: 23-28 December in Beijing, only the port, words, scene on and off')

@@ -17,7 +17,7 @@ for(const n of items){
 }
 assert.equal(today(Date.parse('2026-12-30T23:59:00+08:00')),'2026-12-30');assert.equal(today(Date.parse('2026-12-31T00:00:00+08:00')),'2026-12-31')
 const has=d=>current(items,d).some(n=>n.id==='winter2026')
-assert.deepEqual(['2026-12-22','2026-12-23','2026-12-30','2026-12-31'].map(has),[false,true,true,false])
+assert.deepEqual(['2026-12-22','2026-12-23','2026-12-28','2026-12-29'].map(has),[false,true,true,false])
 assert.deepEqual(current(null),[])
 
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
