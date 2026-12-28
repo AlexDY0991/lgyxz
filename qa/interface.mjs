@@ -111,7 +111,7 @@ try{
     u.close()
     if(id==='victory'){
      const f=a.frame
-     f.rewards={idx:2,seconds:251,entrants:3,prize:u.profile.bag[0],rel,pity:true,stone:4,forgeStone:1,gem:{count:1},gold:240,dust:18,mobXp:1260,xp:3600}
+     f.rewards={idx:2,cuts:{n:213,best:64},seconds:251,entrants:3,prize:u.profile.bag[0],rel,pity:true,stone:4,forgeStone:1,gem:{count:1},gold:240,dust:18,mobXp:1260,xp:3600}
      f.drops=[{rolling:false,id:891,start:f.t,origin:{x:f.me.x,y:f.me.y},item:f.rewards.prize,x:f.me.x+20,y:f.me.y}];f.rolls=[]
      a.winAt=0
     }

@@ -54,7 +54,7 @@ try{
    const draw=focus=>e.draw(f,focus,.12,true)
    for(let i=0;i<25;i++){
     draw(near)
-    if(f.units.every(u=>!!e.actors.get(u.id)?.painted===[1,4,8,9,10,11,12].includes(id)))break
+    if(f.units.every(u=>!!e.actors.get(u.id)?.painted===[1,4,7,8,9,10,11,12,13].includes(id)))break
     await new Promise(r=>setTimeout(r,100))
    }
    const model=e.actors.get(f.me.id).painted
@@ -68,7 +68,7 @@ try{
    label('原画',118,479,18);label('建模参考',390,479,18);label('模型正背面放大',852,479,18);label('默认距离',1334,479,18)
    return {model:!!model,gl:e.gpu.getContext().getError(),jpg:c.toDataURL('image/jpeg',.94).split(',')[1]}
   },{id,name,reference,zoom:defaults().zoom})
-  assert.equal(model,[1,4,8,9,10,11,12].includes(id));assert.equal(gl,0)
+  assert.equal(model,[1,4,7,8,9,10,11,12,13].includes(id));assert.equal(gl,0)
   if(dir)fs.writeFileSync(dir+'/hero-'+id+'.jpg',Buffer.from(jpg,'base64'))
   console.log('PASS',id,name,model?'GLB':'procedural')
  }

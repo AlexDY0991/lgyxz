@@ -72,7 +72,7 @@ const one=async(name,width,height,safe)=>{
   u.draw=function(t){
    const f=this.frame
    if(mock.roll)Object.assign(f,{rolls:[{id:7,item:robe,left:17,count:1,total:4}],lootResult:{line:'远山 掷出 87 点',details:'银铃 42'}})
-   f.rewards={idx:0,rel:boots,prize:blade,first:true,seconds:372,xp:6000,gold:80,dust:4,stone:2,forgeStone:1}
+   f.rewards={idx:0,cuts:{n:213,best:64},rel:boots,prize:blade,first:true,seconds:372,xp:6000,gold:80,dust:4,stone:2,forgeStone:1}
    return draw.call(this,t)
   }
  },{robe:mk(3,2),blade:mk(4,0),boots:mk(4,4,1)})

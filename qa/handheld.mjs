@@ -19,7 +19,7 @@ try{
   await page.touchscreen.tap(x,y);await page.waitForTimeout(280)
  }
  const shot=async name=>page.screenshot({path:'qa/cap-hand-'+name+'.jpg',quality:95})
- assert.deepEqual(await page.evaluate(()=>[qaGame.ui.canvas.width,...Array.from(document.fonts).map(f=>f.status)]),[2556,'loaded','loaded'])
+ assert.deepEqual(await page.evaluate(()=>[qaGame.ui.canvas.width,...Array.from(document.fonts).map(f=>f.status)]),[2556,'loaded','loaded','unloaded']) // the last is for reading, and comes with an English story
  await shot('home')
  const images=()=>assets.filter(r=>r.pathname.endsWith('.webp')).map(r=>r.pathname)
  assert.deepEqual(images(),['/public/land15.webp'])

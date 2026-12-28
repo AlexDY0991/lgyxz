@@ -7,7 +7,7 @@ import {clamp} from './core.js'
 /** 0 none · 1 light · 2 heavy or crit · 3 ultimate · 4 a kill · 5 a big kill */
 export function weigh(e,me){
  if(me==null||e.source!==me)return 0
- if(e.type==='death')return e.big?5:4
+ if(e.type==='death')return e.big?5:e.small?1:4
  if(e.type!=='hit')return 0
  if(e.heavy&&/R$/.test(e.key||''))return 3
  return e.heavy||e.crit?2:1

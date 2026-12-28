@@ -20,8 +20,9 @@ import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
 import {frost} from './frost.js'
 import {dune,burstRobe} from './dune.js'
 import {vigil} from './vigil.js'
-import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,lends} from './markcraft.js'
+import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,markKill,lends} from './markcraft.js'
 import {giveBack,KEEPERS} from './returns.js'
+import {fade,cut,spill} from './swarm.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -359,11 +360,15 @@ export class Journey extends Encounters {
  }
  kill(e,attacker){
   if(e.dead)return
+  if(e.shard){fade(this,e,attacker);if(attacker?.marks)markKill(this,attacker,e);return}
+  // One that falls before it could turn round still lets its shadows out.
+  if(e.nest)spill(this,e,attacker)
   this.cancel(e);e.dead=true;e.hp=0;e.deadAt=this.t;e.speed=0
   // The killing blow throws ordinary foes back before they fall.
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(attacker?.stat)this.spoils(attacker,e)
+  if(attacker?.player)cut(this,attacker)
   if(e===this.boss){this.victory();return}
   if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
   if(e.kind==='standin')burstRobe(this,e)
@@ -581,6 +586,7 @@ export class Journey extends Encounters {
     this.updateLevel(p,before);(p.deeds??=[]).push({k:'dungeon'})
     this.world.paid?.(p,run,result)
    }
+   if(run.cuts?.[p.id])result.cuts=run.cuts[p.id]
    p.rewards=result
    if(p.dead)rest(p,this.t,true)
    p.mail.push({kind:'victory',result})

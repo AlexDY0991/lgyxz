@@ -27,7 +27,7 @@ export class FirstChime{
   this.reset()
  }
  reset(){
-  const w=this.world=new Game({rng:seedRng(13)})
+  const w=this.world=new Game({rng:seedRng(13),swarm:false})
   const g=this.scene=w.scene(7)
   g.mobs=[];g.pets=[];g.points=[]
   const enter=(n,x,y)=>{

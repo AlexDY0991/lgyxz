@@ -189,12 +189,9 @@ export class Door {
  }
  play(row){
   if(!row||this.watching)return
-  // A first character's first steps open with the prologue, once.
-  if(this.fresh(row))return this.prologue().then(()=>{
-   if(this.ui.screen!=='roster')return
-   if(this.film==='seen')return this.story('opening',row)
-   this.enterRow(row)
-  })
+  // A first character's first steps open with the prologue, once. Whoever
+  // skips the film still plays the first chapter; it has its own way out.
+  if(this.fresh(row))return this.prologue().then(()=>{if(this.ui.screen==='roster')this.story('opening',row)})
   if(!this.net&&this.newLocal===row.slot){
    this.newLocal=null
    return this.story('opening',row)

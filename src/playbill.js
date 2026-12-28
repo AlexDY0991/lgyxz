@@ -34,7 +34,7 @@ export class Playbill{
   this.duration=hold[key]||2.68
   this.highlight=.39+ages[key];this.elapsed=0;this.bank=0;this.paused=false
   this.clean=false;this.raised=false
-  const world=this.world=new Game({rng:seedRng(948)}),p=this.actor=world.join(createProfile(hero,true))
+  const world=this.world=new Game({rng:seedRng(948),swarm:false}),p=this.actor=world.join(createProfile(hero,true))
   p.scene.leave(p)
   const b=world.scene(7)
   const range=close.includes(key)?(key==='H01P'?24:44):key==='H02P'||key==='H09P'?119:key==='H07P'?190:

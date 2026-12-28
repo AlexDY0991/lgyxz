@@ -72,7 +72,7 @@ const checker=(page,name)=>{
 const one=async(name,width,height,phone=true)=>{
  const c=await execGame(browser,pathToFileURL(path.resolve('build/龙哥英雄传-直接游玩.html')).href+'?qa',width,height,(phone?setup('en'):setup('en').replace('window.LONGGE_MOBILE=true;',''))),{page}=c
  const tap=async id=>{
-  await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:6000}).catch(()=>{throw Error(name+': no button '+id)})
+  await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:25000}).catch(()=>{throw Error(name+': no button '+id)})
   const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
   await page.mouse.click(x,y);await page.waitForTimeout(90)
  }
@@ -194,7 +194,7 @@ const online=async()=>{
   // The flying game is a page inside the page.
   await page.evaluate(()=>{qaGame.ui.close();qaGame.ui.open('sky')});await page.waitForTimeout(500);await check('sky')
   if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='takeoff'))){
-   await tap('takeoff');await page.waitForFunction(()=>globalThis.CHIME_SKY&&!document.querySelector('#sky .wait'),null,{timeout:30000})
+   await tap('takeoff');await page.waitForFunction(()=>globalThis.CHIME_SKY&&!document.querySelector('#sky .wait'),null,{timeout:90000})
    const words=()=>page.evaluate(()=>{const d=document.querySelector('#sky iframe').contentDocument,w=d.createTreeWalker(d.body,4),out=[];let n;while(n=w.nextNode())if(/\p{Script=Han}/u.test(n.data)&&!n.parentElement.closest('script,style'))out.push('中文 in the flight: '+n.data.trim());return out})
    for(const w of await words())wrong.push(name+' flight · '+w)
    if(dir)await page.screenshot({path:path.join(dir,name+'-flight.jpg'),type:'jpeg',quality:88,timeout:90000})

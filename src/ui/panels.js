@@ -294,8 +294,10 @@ export class Panels extends RankBoard(Sheets) {
   const a=x+36,b=x+367,g=this.g
   this.image('map'+code(zones[f.zone].art||f.zone),a,y+104,298,335,'cover',.51,.42)
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
-  this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2,255)
-  this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
+  const up=r.cuts?24:0
+  this.text(d.boss,a+21,y+371-up,23.5,ivory,'left',serif,600,2,255)
+  this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409-up,14.4,gold)
+  if(r.cuts)this.text('击倒 '+r.cuts.n+' · 最长连斩 '+r.cuts.best,a+21,y+415,14.4,pale,'left',ui,500,0,262)
   this.heading(r.training?'本地演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){

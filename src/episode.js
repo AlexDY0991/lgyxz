@@ -115,7 +115,7 @@ class Stage extends Journey{
 
 export class Episode extends Game{
  constructor(id,hero=1,{name='',motion=true,control='wasd',look=0}={}){
-  super({rng:seedRng(29)})
+  super({rng:seedRng(29),swarm:false})
   this.id=id;this.tale=tales[id];this.motion=motion;this.control=control;this.info=taleOf(id)
   // A hero's chapter is played as that hero, with the skills of one who has
   // been on the road for a while; the main story as whoever the player is.

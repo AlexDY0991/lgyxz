@@ -329,6 +329,8 @@ export class Combat {
   let amount=ratio*p.stat.power*reach*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
+  // 碎影 fall to any skill, and to the second plain blow at the latest.
+  if(v.shard)amount=Math.max(amount,v.mhp*(kind==='basic'||seep?.5:1))
   if(v.player){
    if(!p.duel)this.world.feud.struck(p,v)
    amount=this.hurt(v,p,0,{blow:amount*TUNE.pvp*this.world.duels.edge(p),physical:p.stat.main==='str'})
@@ -352,7 +354,7 @@ export class Combat {
    const k=(heavy?6.5:ctx?3.8:2.2)*(v.elite?.3:1)
    this.grid.move(v,Math.sin(a)*k,Math.cos(a)*k*S)
   }
-  this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:seep?'#ff9a5a':ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:kind==='crit'?'crit':ctx?.ult?'ult':'',source:p.id})
+  if(!v.shard||kind==='crit')this.fx('number',v,{text:String(Math.round(amount)),who:v.id,c:seep?'#ff9a5a':ctx?.ult||kind==='crit'?'#ffcd75':'#f3e8d4',style:kind==='crit'?'crit':ctx?.ult?'ult':'',source:p.id})
   if(v.dummy)v.hp=v.mhp
   if(first)ctx.seen.add(v.id)
   if(broken&&direct&&has(p,'GR02')){

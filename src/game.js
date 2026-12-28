@@ -18,6 +18,7 @@ import { Duels } from './duel.js'
 import { Feud } from './feud.js'
 import { PK_OPEN } from './pk.js'
 import { fallView } from './fallen.js'
+import { rushView } from './swarm.js'
 
 const rallyMin=z=>!z.party?1:soloRaid(z.region)?2:TUNE.raidMin
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER,RIFT],layers)
@@ -40,6 +41,7 @@ const packUnit=(u,t)=>{
  if(u.scale)v.scale=u.scale
  if(u.boss)v.boss=true
  if(u.elite)v.elite=true
+ if(u.shard)v.shard=true
  if(u.chief)v.chief=true
  if(u.affix)v.affix=u.affix
  if(u.aggro)v.aggressive=true
@@ -70,9 +72,11 @@ const packUnit=(u,t)=>{
 export {frameDt}
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false,marks=true}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false,marks=true,swarm=marks}={}){
   // marks: false leaves 钟印 out, for tests that measure one floor by itself.
   this.marks=marks
+  // swarm: the 碎影 packs carry and the count of 连斩 (swarm.js), likewise.
+  this.swarm=swarm
   // preview: regions not open yet (world.js closed) can be visited, offline.
   this.preview=preview&&!online;this.gems=GEMS_OPEN||this.preview
   // With onError set (the server), a map that throws is contained; see tick.
@@ -714,7 +718,7 @@ export class Game {
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:p.duel?undefined:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:big?g.fields.filter(near):g.fields,threats:big?g.threats.filter(near):g.threats,rescues:g.rescues,
-   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo||undefined,trial:g.z.trial?g.play.view(g,p):undefined,marks:marksView(g,p),star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
+   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo||undefined,trial:g.z.trial?g.play.view(g,p):undefined,marks:marksView(g,p),rush:rushView(g,p),star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,mirrors:prep.mirrors?.length,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),

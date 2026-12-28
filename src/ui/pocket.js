@@ -302,11 +302,14 @@ export function spoilsPage(v,r){
  const a=x+34,iw=390,b=a+iw+34,W=w-iw-102,H=470
  v.image('map'+code(zones[f.zone].art||f.zone),a,y+98,iw,H,'cover',.51,.42)
  v.rect(a,y+300,iw,H-202,vert(g,y+300,H-202,'#05070800','#07090afa'));trim(g,a,y+98,iw,H,'#a27a49',null,6,1.6)
- v.text(d.boss,a+24,y+424,34,ivory,'left',serif,600,2,iw-48)
- v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600,0,162)
+ // One more line at the foot when there is a count to show: the rest move up.
+ const up=r.cuts?26:0
+ v.text(d.boss,a+24,y+424-up,34,ivory,'left',serif,600,2,iw-48)
+ v.text('用时  '+timer(r.seconds),a+24,y+474-up,26,gold,'left',number,600,0,162)
  const best=p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds
- if(!r.training)v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474,22,best>=r.seconds?jade:antique,'right',ui,500,0,171)
- v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518,22,pale,'left',ui,400,0,iw-48)
+ if(!r.training)v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474-up,22,best>=r.seconds?jade:antique,'right',ui,500,0,171)
+ if(r.cuts)v.text('击倒 '+r.cuts.n+' · 最长连斩 '+r.cuts.best,a+24,y+534,21,gold,'left',ui,500,0,iw-48)
+ v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518-up,22,pale,'left',ui,400,0,iw-48)
  title(v,r.training?'演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
  if(r.training)v.para('演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
  else{

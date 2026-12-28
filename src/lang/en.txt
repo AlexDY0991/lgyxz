@@ -6766,3 +6766,9 @@ AI / 镜像	AI / Mirrors
 信物	Keepsakes
 完成对应的故事后得到	You get it by finishing its story
 每看完一章人物章，会留下一件信物。带着它进副本，会先敲响那个人的钟。	Every hero's chapter leaves a keepsake. Carry it into a dungeon, and that hero's bell rings first.
+碎影	Shade
+连斩 {} · 钟鸣	Combo {} · Bell
+钟鸣	Bell!
+连斩 {}	Combo {}
+击倒 {} · 最长连斩 {}	{} down · Best combo {}
+最长连斩 {}	Best combo {}

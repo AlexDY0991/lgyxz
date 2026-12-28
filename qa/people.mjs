@@ -75,7 +75,7 @@ try{
  b.send({op:'friendAccept',name:'银铃号'})
  await page.waitForFunction(()=>qaGame.friendData?.friends.length===1);await tap('who-close')
  await touch(b.id,15);await tap('whoChat')
- await page.waitForFunction(()=>document.querySelector('#dm-who b')?.textContent==='远山')
+ await page.waitForFunction(()=>document.querySelector('#dm-who b')?.textContent==='远山 ⧉')
  await page.fill('#dm-text','一起去打鹿王吗？');await page.tap('#accept')
  await until(()=>b.got.some(m=>m.type==='whisper'&&!m.mine&&m.text.includes('鹿王')),'whisper arrives')
  b.send({op:'whisper',name:'银铃号',text:'好，我开盾先上，你跟在后面。'})

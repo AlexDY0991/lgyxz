@@ -11,6 +11,7 @@ import * as T from 'three'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
 import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
+import { makeShard } from './shard.js'
 import { askBody } from './bodies.js'
 import { Details } from './weather.js'
 import { Fixtures,prepareTownsfolk } from './props.js'
@@ -401,8 +402,9 @@ export class Theatre{
  cast(e){
   let a=this.understudy
   if(a?.type===e.model&&current(a)&&!e.livery){this.understudy=null;return a}
-  askBody(e.model)
-  a=hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery);a.type=e.model;a.group=new T.Group()
+  const shade=typeof e.model==='string'&&e.model.startsWith('shard')
+  if(!shade)askBody(e.model)
+  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery);a.type=e.model;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
   a.extent=extent

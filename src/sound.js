@@ -113,6 +113,14 @@ export class Bells {
  cue(id,amount=1,e={},self=false){
   if(!this.active||!this.ctx||e.silent)return
   // 数钟: the strokes count up in pitch, the thirteenth falls.
+  // 连斩: each cut is the next note up, the tenth rings the bell (swarm.js).
+  if(e.peal){this.chime(196,.1*amount);this.chime(293.66,.06*amount,.02);this.chime(98,.12*amount,.01);return}
+  if(e.note!=null&&self){
+   const t=this.ctx.currentTime
+   if(this.gates.note>t)return
+   this.gates.note=t+.045
+   this.chime(392*2**([0,2,4,7,9,12,14,16,19,21][e.note%10]/12),.034*amount);this.voice(2100,.09,.07*amount,0,'wind',700);return
+  }
   if(e.toll){this.chime(e.toll>12?73:98+e.toll*3.4,e.toll>12?.15:.085);return}
   if(e.basic&&(id==='slash'||id==='bolt'||id==='hit'))return this.basicCue(id,amount,e,self)
   const c=this.ctx,t=c.currentTime

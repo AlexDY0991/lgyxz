@@ -93,7 +93,8 @@ export class Details {
    break
   case 'burst':this.burst(o,14,c,46,.79,5);break
   case 'rise':case 'heal':this.burst(o,13,c,52,.8,0,.26);break
-  case 'death':case 'fall':this.burst(o,24,c,45,1,8)
+  case 'death':case 'fall':this.burst(o,o.small?9:24,c,o.small?62:45,o.small?.6:1,8)
+   if(o.small)break
    if(o.a!=null)this.spray(o,o.big?34:15,c,o.big?150:105)
    break
   case 'firework':this.burst(o,78,c,124,1.31,54,.8);break
@@ -893,7 +894,7 @@ export class Details {
    }
   }
   for(const u of f.units){
-   if(u.gone||u.pet||f.hush)continue
+   if(u.gone||u.pet||u.shard||f.hush)continue
    const me=u.id===this.me.id,show=this.hover===u.id||this.me.lock===u.id
    if(u.dead){
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)

@@ -16,6 +16,28 @@ function bell(v,m,x,y,r,t){
  })
 }
 const pips=(g,x,y,lv,c,k=7)=>{for(let i=0;i<MARK_MAX;i++)lozenge(g,x+(i-(MARK_MAX-1)/2)*k*2.7,y,k,i<lv?c:'#4a4550',i<lv?'#fff6':'#17151d')}
+/** 连斩: how many in a row, how long is left to go on, how far to the bell. */
+export function rushHud(v,f){
+ const p=v.app.pad,g=v.g,now=v.time
+ let r=v.rushAt
+ if(f.rush){if(!r||f.rush.n!==r.n)r=v.rushAt={n:f.rush.n,at:now,left:f.rush.left};r.seen=now;r.left=f.rush.left}
+ if(!r)return
+ const gone=f.rush?0:(now-r.seen)/.7
+ if(gone>=1){v.rushAt=null;return}
+ const n=r.n,x=p?v.W-124:v.W-172,y=p?318:286,pop=Math.max(0,1-(now-r.at)/.22),big=n%10===0&&now-r.at<.9
+ const c=n>=50?'#ff9a6a':n>=30?'#ffc46b':n>=10?'#ffe0a0':'#f3e8d4',k=1+.32*pop*pop+(big?.12:0)
+ g.save();g.globalAlpha*=1-gone
+ glowAt(g,c,x,y-8,p?62:52,.16+.3*pop)
+ g.translate(x,y);g.scale(k,k)
+ v.text(String(n),0,0,p?50:42,c,'center',number,700,0,160,true);g.restore()
+ g.save();g.globalAlpha*=1-gone
+ v.text(big?'钟鸣':'连斩',x,y+(p?33:26),p?19:14.5,big?gold:ivory,'center',serif,600,3,130,true)
+ // Ten beads: the tenth is the bell.
+ const lit=n%10||(big?10:0),w=p?11.5:9.6
+ for(let i=0;i<10;i++)i===9?star(g,x+4.5*w,y+(p?53:42),i<lit?7:5,i<lit?gold:'#6b6170'):dot(g,x+(i-4.5)*w,y+(p?53:42),2.6,i<lit?c:'#5a5262')
+ const part=f.rush?r.left/5:0;v.rect(x-w*5,y+(p?63:52),w*10*Math.max(0,part),2,shade(c,.8))
+ g.restore()
+}
 let key='',from=0
 export function markHud(v,f){
  const m=f.marks,p=v.app.pad

@@ -8,6 +8,7 @@ import {echoHp,echoLift} from './echo.js'
 import {answer,vow} from './moments.js'
 import {affixes,handAt} from './signs.js'
 import {burnTick} from './markcraft.js'
+import {brood,spill,tickShade} from './swarm.js'
 import {weigh,verdict,bells,bear,headcount} from './court.js'
 
 // name, model, size, health per recommended power, archetype, elite
@@ -22,7 +23,7 @@ export const beasts={
  siren:['逆潮咏者','scribe',1.44,11,'arc',true],anchor:['抛锚人','warden',.63,10,'rush',true],
  acolyte:['龙侍','soldier',1.11,4.65,'slash'],drake:['蚀日幼龙','wyrm',.42,3.6,'fan'],
  devour:['吞火者','warden',.69,14.6,'arc',true],sunwing:['暮翼','wyrm',.64,15.7,'fan',true],
- dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
+ shard:['碎影','shard',.56,.06,'nip'],dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
  stag:['荆冠鹿王','stag',1.12,0,'boss'],curator:['无面馆长','curator',1.13,0,'boss'],
  warden:['守钟巨像','warden',1.15,0,'boss'],wyrm:['蚀日古龙','wyrm',1.03,0,'boss'],
  whale:['负钟巨鲸','whale',1.17,0,'boss'],watch:['无名更夫','watch',1.12,0,'boss'],
@@ -127,6 +128,7 @@ export class Encounters extends Combat {
    // A floor's lieutenant: a named, much tougher elite that guards the way on.
    if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70})
    if(!i)this.rollChampion(g,e)
+   if(!i&&e.affix!=='hoard')e.nest=brood(this,g)
    // Out in the open a chief is a field boss with a signature skill.
    if(!i&&g.chief?.skill&&!this.z.dungeon&&fieldBoss[g.chief.skill]){
     e.sig=g.chief.skill;e.sigAt=this.t+fieldBoss[e.sig].first;e.calls=fieldBoss[e.sig].calls.map(c=>[...c])
@@ -259,6 +261,7 @@ export class Encounters extends Combat {
   if(e.dash){this.slide(e,dt);return}
   if(e.stagger>this.t||e.stun>this.t){e.speed=0;return}
   if(e.stagger){e.stagger=0;e.tough=e.mtough;e.attackAt=this.t+.55}
+  if(e.shard){tickShade(this,e,dt);return}
   if(e.cast){this.tickCast(e);return}
   if(e.dummy){
    if(e.aggro&&this.t>=e.attackAt){
@@ -302,6 +305,7 @@ export class Encounters extends Combat {
    e.lane=null;e.retreat=null;e.chain=null
   }
   e.aggro=target.id
+  if(e.nest)spill(this,e,target)
   if(!e.boss&&target.player)e.tags.set(target.id,this.t)
   if(e.boss){this.bossTurn(e,target,dt);return}
   if(e.sig&&this.signature(e,target))return
