@@ -2,6 +2,12 @@
 
 手机上向下滑动即可查看。点图片可以放大。以下是本地开发版截图，正式服尚未更新。
 
+## 第 17 轮 · 区域光色与地图校正
+
+[七个区域短片和十组前后对照](17/README.md)　·　[直接播放 MP4](https://raw.githubusercontent.com/AlexDY0991/lgyxz/codex/longge-map-screens-20261227/docs/map-check/17/battle.mp4)
+
+![时间裂隙对照](17/70.jpg)
+
 ## 第 16 轮 · 角色审核与地图清晰度
 
 [单独看 11 位英雄原画、建模参考、实装正背面和默认距离](16/README.md)
