@@ -2,6 +2,28 @@
 
 手机上向下滑动即可查看。点图片可以放大。以下是本地开发版截图，正式服尚未更新。
 
+## 第 14 轮 · 切敌、接技能和精准反击
+
+[手机看 4.3 秒战斗录像（MP4，静音）](https://raw.githubusercontent.com/AlexDY0991/lgyxz/codex/longge-map-screens-20261227/docs/map-check/14-battle.mp4)
+
+先看右边怪物的血条，两侧的金色箭头表示选中了它。手机点普攻旁的「切敌」，电脑按 Y。普攻挥出时可以提前按一次技能，角色会在允许施放时接上。
+
+![手机切敌](14-phone-zh-target.jpg)
+![接上技能](14-phone-zh-skill.jpg)
+
+再看右下角。精准闪避后，普攻变成「反击」，金圈显示剩余时间。1.5 秒内打中怪物的第一记有效普攻可多造成 20% 伤害。
+
+![精准闪避](14-phone-zh-counter.jpg)
+![反击命中](14-phone-zh-hit.jpg)
+![英文手机版](14-phone-en-counter.jpg)
+
+电脑端的锁敌标记和反击提示如下。
+
+![电脑切敌](14-desktop-zh-target.jpg)
+![电脑英文反击](14-desktop-en-counter.jpg)
+
+本地浏览器使用手机和电脑视口。脚本安排怪物位置和攻击时机，通过触摸和键鼠触发游戏内操作。影片每秒导出 15 帧，不代表手机实机帧率。
+
 ## 第 13 轮 · 怪物走位、连招和两座首领
 
 [手机看 15.4 秒战斗录像（MP4，静音）](https://raw.githubusercontent.com/AlexDY0991/lgyxz/codex/longge-map-screens-20261227/docs/map-check/13-battle.mp4)
