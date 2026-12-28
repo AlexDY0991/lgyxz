@@ -195,8 +195,11 @@ export class Base {
   const rnd=seedRng(322)
   this.dust=Array.from({length:126},()=>({x:rnd(),y:rnd(),z:rnd(),q:rnd()*tau}))
  }
- resize(w,h,dpr){
-  this.scale=Math.min(w/1336,h/790,1.6)
+ resize(w,h,dpr,style){
+  // Keep the canvas full bleed. Fit centred sheets inside both landscape notches.
+  const l=parseFloat(style?.paddingLeft)||0,r=parseFloat(style?.paddingRight)||0,b=parseFloat(style?.paddingBottom)||0
+  this.scale=Math.min(Math.max(1,w-2*Math.max(l,r))/1336,Math.max(1,h-b)/790,1.6)
+  this.safeL=l/this.scale;this.safeR=r/this.scale;this.safeBottom=b/this.scale
   this.W=w/this.scale;this.H=h/this.scale
   const ratio=Math.min(dpr,this.app.mobile?3:2,Math.sqrt(4400000/(w*h)))
   this.canvas.width=Math.floor(w*ratio);this.canvas.height=Math.floor(h*ratio)
@@ -221,10 +224,8 @@ export class Base {
     size=Math.min(22,Math.round(size*1.22))
     if(!appleTouch)weight=Math.max(weight,500)
    }
-   if(size<24){
-    if(font===serif)font=ui
-    if(appleTouch&&font===ui)weight=weight>400?500:400
-   }
+   if((size<24||appleTouch)&&font===serif)font=ui
+   if(appleTouch)weight=weight>400?500:400
   }
   return weight+' '+size+'px '+font
  }
@@ -291,6 +292,10 @@ export class Base {
   const g=this.g
   gild(g,x,y,w,w,focus,3.5)
   this.image(key,x+4,y+4,w-8,w-8)
+  if(w>=40){
+   this.rect(x+4,y+4,w-8,w-8,vert(g,y,w,'#ffe2ad26','#ffde9400','#100a072e'))
+   this.rect(x+6,y+4,w-12,1.5,focus?'#fff3bb':'#f9d59e66')
+  }
   if(color)trim(g,x+2.7,y+2.7,w-5.4,w-5.4,color,null,2,.89)
   if(focus){sides(g,x,y,w,w,true);this.rect(x+6,y+w-2,w-12,1.38,gold)}
  }

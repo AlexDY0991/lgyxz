@@ -1,3 +1,4 @@
+import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
 import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
@@ -259,10 +260,30 @@ function storage(v,p,x,y,w,wide){
  if(q.bulk)return bulkActions(v,p,list,b,y,bank,hub,pending,per)
  if(t&&wide)compare(v,p,t,b,y,bank)
  else if(t)itemInfo(v,p,t,b,y,bank)
+ else if(!bank&&!pending){
+  const width=wide?652:552,mid=b+width/2
+  v.center('当前穿戴',mid,y+62,29,gold,2)
+  score(v.g,mid-175,y+103,350)
+  lookSlots.forEach((slot,i)=>{
+   const item=worn(p,slot),Y=y+135+i*117,c=item?rarity[item.rank]:dim
+   v.rect(b,Y,width,102,horiz(v.g,b,width,'#7853314d','#45332913'))
+   v.rect(b,Y,3,102,c)
+   if(item)v.artIcon(gearIcon(item),b+16,Y+10,82,c)
+   else v.center('空位',b+57,Y+51,21,dim)
+   v.text(item?gearName(item):slotNames[slot],b+119,Y+32,26,c,'left',serif,500,0,width-130)
+   const pin=p.pins?.[i]!=null
+   v.text(slotNames[slot],b+119,Y+72,21,antique,'left',ui,400,0,130)
+   v.text(pin?'已固定':'跟随装备',b+width-18,Y+72,21,pin?jade:dim,'right',ui,400,0,width-280)
+  })
+  v.center(list.length?'选择装备查看详情':'背包为空',mid,y+405,24,pale,0,ui,400,width-20)
+  score(v.g,mid-175,y+459,350)
+  v.center('金币  '+coin(p.gold)+'       星尘  '+coin(p.dust),mid,y+506,24,ivory,0,ui,400,width-20)
+  v.center('强化石  '+p.forgeStone+'       洗炼石  '+p.stone,mid,y+557,24,antique,0,ui,400,width-20)
+ }
  else{
-  v.center(bank?'共享仓库':pending?'待取装备':'背包装备',b+276,y+142,32,gold,2)
+  v.center(bank?'共享仓库':'待取装备',b+276,y+142,32,gold,2)
   score(v.g,b+100,y+187,350)
-  v.center(list.length?'选择装备查看详情':bank?'仓库暂无物品':pending?'暂无待取物品':'背包为空',b+276,y+248,24,dim,0,ui)
+  v.center(list.length?'选择装备查看详情':bank?'仓库暂无物品':'暂无待取物品',b+276,y+248,24,dim,0,ui)
   if(!bank){
    v.center('金币  '+coin(p.gold)+'       星尘  '+coin(p.dust),b+276,y+360,24,ivory,0,ui)
    v.center('强化石  '+p.forgeStone+'       洗炼石  '+p.stone,b+276,y+418,24,antique,0,ui)

@@ -2,7 +2,7 @@ import {clamp,dst,step,U} from './core.js'
 
 // HUD coordinates, independent of the screen's pixel density.
 export function layout(ui){
- const h=ui.H,w=ui.W,left=ui.safeL+28,right=w-ui.safeR-28
+ const h=ui.H-(ui.safeBottom||0),w=ui.W,left=ui.safeL+28,right=w-ui.safeR-28
  const x=right-99,y=h-150
  return {left,right,stick:{x:left+166,y:h-185},
   buttons:[

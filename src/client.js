@@ -1,3 +1,4 @@
+import {castView} from './cast-view.js'
 import {forceWinter} from './season.js'
 import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
@@ -48,12 +49,7 @@ export class Client extends Wire {
  }
  resize(){
   const w=window.innerWidth,h=window.innerHeight,dpr=devicePixelRatio||1
-  this.ui.resize(w,h,dpr)
-  if(this.mobile){
-   const style=getComputedStyle(document.body)
-   this.ui.safeL=(parseFloat(style.paddingLeft)||0)/this.ui.scale
-   this.ui.safeR=(parseFloat(style.paddingRight)||0)/this.ui.scale
-  }
+  this.ui.resize(w,h,dpr,this.mobile?getComputedStyle(document.body):null)
   this.engine?.resize(w,h,dpr,this.settings.quality);this.demoWidth()
   this.lastPaint=0
  }
@@ -344,6 +340,10 @@ export class Client extends Wire {
    const up=f.units.filter(u=>u.player&&!u.dead&&!u.foe),mate=up.find(u=>u.id===this.allyId)||up[0]
    if(mate){focus.x=mate.x;focus.y=mate.y}
   }
+  const moving=this.settings.control==='wasd'&&['KeyW','KeyA','KeyS','KeyD'].some(code=>this.keys.has(code))
+  const busy=!opts.motion||this.demo||!u.inGame||document.hidden||this.rejoining||this.typing||moving||
+   this.pad?.moveId!=null||this.pad?.attackId!=null||this.pad?.cast||this.holdAttack||this.manual||this.right
+  focus.near=castView(this.castView,f,this.queue,now,busy)
   for(let event of this.queue){
    e.event(event)
    if(!u.paused&&!document.hidden){

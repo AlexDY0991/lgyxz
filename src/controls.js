@@ -24,6 +24,11 @@ export class Controls extends Social {
   this.keys=new Set();this.pointer={x:0,y:0,seen:false};this.nextSend=0;this.nextPoint=0
   this.lastInput='';this.holdAttack=false;this.right=false;this.manual=null
   const c=this.ui.canvas
+  this.castView={}
+  // Cancel before touch controls consume the event. Picking still uses the
+  // transform of the displayed frame until the next draw.
+  const cancel=()=>{this.castView.active=null}
+  for(const type of ['pointerdown','keydown','wheel','visibilitychange'])document.addEventListener(type,cancel,{capture:true,passive:true})
   if(this.mobile)this.pad=new TouchPad(this,shapes)
   // Audio must begin inside a user gesture. TouchPad consumes pointer events,
   // so capture them before the canvas and retry on touch release for WebKit.

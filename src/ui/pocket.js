@@ -297,11 +297,11 @@ export function spoilsPage(v,r){
  const a=x+34,iw=390,b=a+iw+34,W=w-iw-102,H=470
  v.image('map'+code(zones[f.zone].art||f.zone),a,y+98,iw,H,'cover',.51,.42)
  v.rect(a,y+300,iw,H-202,vert(g,y+300,H-202,'#05070800','#07090afa'));trim(g,a,y+98,iw,H,'#a27a49',null,6,1.6)
- v.text(d.boss,a+24,y+424,34,ivory,'left',serif,600,2)
- v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600)
+ v.text(d.boss,a+24,y+424,34,ivory,'left',serif,600,2,iw-48)
+ v.text('用时  '+timer(r.seconds),a+24,y+474,26,gold,'left',number,600,0,162)
  const best=p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds
- v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474,22,best>=r.seconds?jade:antique,'right')
- v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518,22,pale)
+ if(!r.training)v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474,22,best>=r.seconds?jade:antique,'right',ui,500,0,171)
+ v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518,22,pale,'left',ui,400,0,iw-48)
  title(v,r.training?'演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
  if(r.training)v.para('演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
  else{
@@ -310,18 +310,27 @@ export function spoilsPage(v,r){
    v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
    v.artIcon(gearIcon(t),b+18,Y+11,90,c)
    v.text(gearName(t),b+130,Y+40,30,c,'left',serif,600,1,W-150)
-   v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique)
+   v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique,'left',ui,400,0,W-150)
   })
-  const Y=y+(r.rel?448:330)
+  const Y=y+(r.rel?477:407)
+  const xp=[['怪群经验',r.mobXp],['通关经验',r.xp]].filter(([,n])=>n)
+  xp.forEach(([name,n],i)=>{
+   const width=W/xp.length,X=b+i*width
+   v.rect(X,Y-61,width-6,39,horiz(g,X,width,'#31555572','#25434a18'))
+   v.text(name,X+12,Y-41,21,jade,'left',ui,500,0,width-159)
+   v.text('+'+coin(n),X+width-18,Y-41,25,ivory,'right',number,600,0,134)
+  })
   if(r.capped)v.text('已满级，装备与材料照常结算',a+20,y+549,21,jade,'left',ui,500,0,iw-40)
-  if(!r.rel)v.text(pityText(p,r.idx),b,y+452,24,pale)
-  ;[['怪群经验',r.mobXp,ivory],['通关经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
-   const X=b+i*W/all.length
-   v.text(name,X,Y,21,dim,'left',ui,500,0,W/all.length-4);v.text('+'+coin(n),X,Y+36,29,c,'left',number,600,0,W/all.length-4)
+  if(!r.rel)v.text(pityText(p,r.idx),b,y+309,22,pale,'left',ui,400,0,W)
+  ;[['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
+   const width=W/all.length,X=b+(i+.5)*width
+   if(i)v.rect(X-width/2,Y-9,1,54,'#92704791')
+   v.center(name,X,Y,21,antique,0,ui,500,width-16)
+   v.center('+'+coin(n),X,Y+36,29,c,0,number,600,width-16)
   })
  }
  const left=f.drops?.filter(q=>!q.rolling).length||0,rolling=f.rolls?.length||0
- if(left||rolling)v.text('场上还有 '+left+' 件没捡'+(rolling?'，'+rolling+' 件在掷骰':'')+'，离开前记得拾取。',b,y+546,23,gold,'left',ui,600,0,W)
+ if(left||rolling)v.text('场上还有 '+left+' 件没捡'+(rolling?'，'+rolling+' 件在掷骰':'')+'，离开前记得拾取。',b,y+560,23,gold,'left',ui,600,0,W)
  const raid=regroup(r),next=r.idx<2&&p.quest!==127,ahead=level(p)>=11?5:2,each=(w-68+12)/4,B=y+602
  v.button('loot',left||rolling?'返回拾取':'查看背包',a,B,each-12,86,()=>left||rolling?v.close():v.open('bag'))
  v.button('retry',raid?'重新集结':'再次挑战',a+each,B,each-12,86,()=>{if(raid){v.open('party');v.partyAt=d.id}else v.propose({op:'retry'})})

@@ -33,6 +33,7 @@ function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
   v.text(caption,0,r*.54,19,ivory,'center',serif,600,.4,r*1.55,true)
  }
  g.restore();arc(g,r-2,rim,2)
+ arc(g,r,pressed?'#fff6cc':'#ffe0a898',1.6,3.63,5.29)
  if(count!==null){
   dot(g,r*.68,r*.64,17,'#141416');g.save();g.translate(r*.68,r*.64);arc(g,17,rim,1.6)
   v.center(String(count),0,1,24,ivory,0,number,600);g.restore()
@@ -43,13 +44,13 @@ function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
 
 export function mobileHUD(v,f){
  if(v.panel)return
- const {left:l,right:r,stick,buttons}=layout(v),a=v.app,pad=a.pad,g=v.g,p=f.me,w=v.W,h=v.H
+ const {left:l,right:r,stick,buttons}=layout(v),a=v.app,pad=a.pad,g=v.g,p=f.me,w=v.W,h=v.H-v.safeBottom
  const button=(id,label,x,y,W,H,cb,primary=false)=>v.button(id,label,x,y,W,H,cb,primary)
  const show=key=>()=>{if(key==='sheet')v.peek=null;v.open(key)}
  const health=(x,y,len,q)=>{
   v.rect(x,y,len,13,'#110d0fee')
   v.rect(x+1,y+1,(len-2)*clamp(q.hp/q.mhp,0,1),11,horiz(g,x,len,'#a22d31','#f07555'))
-  if(q.shield)v.rect(x,y+14,len*Math.min(1,q.shield/q.mhp),4,'#8cdafa')
+  if(q.shield)v.rect(x+1,y+8,(len-2)*Math.min(1,q.shield/q.mhp),4,'#8cdafa')
  }
  if(f.trial?.over)return trialBar(v,f)
  const duel=versusBar(v,f),now=reminders(v),shut=[]
@@ -58,7 +59,8 @@ export function mobileHUD(v,f){
   shut.push([w/2-400,0,800,130])
  }
  if(!duel){
- v.rect(l,20,380,89,horiz(g,l,380,'#0b0e11ef','#0b0e11b0','#0b0e1100'))
+ v.rect(l,17,380,96,horiz(g,l,380,'#0b0e11ef','#0b0e11da','#0b0e1100'))
+ v.rect(l+42,17,296,2,horiz(g,l+42,296,'#94623a','#e4bc81','#70432900'))
  roundIcon(v,'face'+p.model,l+42,65,41,gold)
  v.action('sheet','角色',l,14,315,92,show('sheet'))
  v.text(p.name,l+98,42,24,ivory,'left',serif,600,1,158,true)
@@ -72,7 +74,9 @@ export function mobileHUD(v,f){
   const x=r-216-(actions.length-1-i)*82,y=55
   const cb=key==='friends'?()=>a.friends():show(key)
   v.action('touch-'+key,label,x-39,10,78,93,cb)
-  dot(g,x,y-10,31,'#121215d6');mark(g,icon,x,y-10,36,gold,1.45)
+  dot(g,x,y-10,31,'#121215e8')
+  g.save();g.translate(x,y-10);arc(g,30,'#a57a47',1.6);arc(g,27,'#ffdc967f',1,3.4,5.6);g.restore()
+  mark(g,icon,x,y-10,36,gold,1.45)
   v.text(label,x,y+34,19,ivory,'center',serif,600,1,72,true)
   badge(v,x+26,y-31,now[key])
  }

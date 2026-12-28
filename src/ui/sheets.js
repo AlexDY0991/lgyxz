@@ -55,15 +55,17 @@ const brief=['atk','mag','str','int','arm','res','hp','haste','crit','cdmg']
 
 export class Sheets extends HUD {
  shell(title,sub,w=1090,h=677){
-  const g=this.g,x=Math.round((this.W-w)/2),y=Math.round((this.H-h)/2)
+  const g=this.g,x=Math.round((this.W-w)/2),y=Math.round((this.H-this.safeBottom-h)/2)
   this.rect(0,0,this.W,this.H,'#04060996')
   g.save();g.shadowColor='#000d';g.shadowBlur=48;g.shadowOffsetY=10
   trim(g,x-1,y-1,w+2,h+2,'#0d0a09','#101014',10);g.restore()
   trim(g,x,y,w,h,vert(g,y,h,'#b79a6c','#403a34','#766347'),vert(g,y,h,'#1d1b1b','#101418','#101115','#181619'),9,1.31)
   trim(g,x+5,y+5,w-10,h-10,'#4e4131',null,6,.84)
   g.save();cutPath(g,x+6,y+6,w-12,h-12,6);g.clip()
-  g.globalAlpha=.099;this.image('surface3',x,y,w,h)
+  g.globalAlpha=.064;this.image('surface3',x,y,w,h)
   g.globalAlpha=.96;glowAt(g,'#43321f',x+208,y+3,w*.46,.28,h*.45)
+  this.rect(x+6,y+6,w-12,69,horiz(g,x,w,'#8e5a2c42','#50382719','#221b1600'))
+  this.rect(x+25,y+25,3,30,vert(g,y+25,30,'#916239','#ffe2a9','#916239'))
   g.restore()
   sides(g,x,y,w,h)
   line(g,[x+26,y+76,x+w-26,y+76],horiz(g,x+15,w-30,'#b79a6b','#625139','#796446'),.87)
@@ -481,6 +483,7 @@ export class Sheets extends HUD {
   for(let [j,s] of entries.entries()){
    const l=a+j*124+(j===4?21:0),ay=y+149,active=q.i===j
    const on=this.action('slot'+j,s.name,l,ay,97,97,()=>{if(j!==4)q.i=j;q.view=s.id},null)
+   if(active)this.rect(l-7,ay-6,110,144,vert(this.g,ay,138,'#ae753839','#8f613317','#a5723000'))
    this.artIcon(s.icon,l+14,ay,67,active?gold:faint,on||active)
    this.keyTag(l+47,ay+64,j===4?36:23,j===4?'被动':keys[j],active)
    this.center(s.name,l+47,ay+97,15.4,active?gold:pale,.2,serif,600,108)
@@ -534,7 +537,7 @@ export class Sheets extends HUD {
   },true,false,valid&&!q.locked)
   const s=skills[q.view]||entries[0]
   this.artIcon(s.icon,b,y+103,66,gold)
-  this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3)
+  this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3,rw-84)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
   this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)

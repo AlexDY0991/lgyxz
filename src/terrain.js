@@ -531,7 +531,8 @@ export class Theatre{
   // projected effects and hit coordinates on the same orthographic camera.
   const near=!this.detail.reduced&&focus.near
   if(near)this.pan(near.x,near.y,dt,0,0,true,near.zoom)
-  else this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap)
+  else this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap||this.wasNear)
+  this.wasNear=!!near
   let best=null,p=1e8
   for(let q of this.fires||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}
   this.torch.intensity=best?10.5+1.4*Math.cos(this.clock*13):0

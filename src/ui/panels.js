@@ -297,7 +297,7 @@ export class Panels extends RankBoard(Sheets) {
   const a=x+36,b=x+367,g=this.g
   this.image('map'+code(zones[f.zone].art||f.zone),a,y+104,298,335,'cover',.51,.42)
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
-  this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2)
+  this.text(d.boss,a+21,y+371,23.5,ivory,'left',serif,600,2,255)
   this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409,14.4,gold)
   this.heading(r.training?'本地演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
@@ -309,18 +309,20 @@ export class Panels extends RankBoard(Sheets) {
    if(rel)rows.push([gearIcon(rel),gearName(rel),(r.pity?'保底套装   ·   ':'套装部件   ·   ')+slotNames[rel.slot],rarity[4]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
     const yy=y+162+i*72
+    this.rect(b,yy-2,450,62,horiz(g,b,450,'#98613242','#5f442117'))
+    this.rect(b+64,yy+3,2,51,c)
     this.artIcon(icon,b,yy,58,c)
-    this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15)
-    this.text(sub,b+75,yy+43,13.8,pale)
+    this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15,368)
+    this.text(sub,b+75,yy+43,13.8,pale,'left',ui,400,0,368)
    }
-   if(!rel)this.text(pityText(p,r.idx),b,y+262,14.5,pale)
-   this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:'')+(r.gem?'     宝石 ×'+r.gem.count:''),b,y+318,15.2,jade)
+   if(!rel)this.text(pityText(p,r.idx),b,y+262,14.5,pale,'left',ui,400,0,448)
+   this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:'')+(r.gem?'     宝石 ×'+r.gem.count:''),b,y+318,15.2,jade,'left',ui,400,0,448)
    this.text(r.capped?'已满级，装备与材料照常结算':'已入账',b,y+370,14,jade,'left',ui,500,0,448)
    this.text((r.mobXp?'怪群经验 +'+r.mobXp+'  ':'')+(r.xp?'通关经验 +'+r.xp+'  ':'')+r.gold+' 金币  '+r.dust+' 星尘',b,y+395,16.3,gold,'left',ui,500,0,448)
-   this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds),b,y+426,14,dim)
+   this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds),b,y+426,14,dim,'left',ui,400,0,448)
   }
   const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length
-  if(unclaimed||rolling)this.text('场上还有 '+unclaimed+' 件可拾取'+(rolling?'，'+rolling+' 件分配中':'')+'。离开副本前请拾取。',b,y+346,14.5,gold)
+  if(unclaimed||rolling)this.text('场上还有 '+unclaimed+' 件可拾取'+(rolling?'，'+rolling+' 件分配中':'')+'。离开副本前请拾取。',b,y+346,14.5,gold,'left',ui,400,0,448)
   this.button('loot',unclaimed||rolling?'返回战场':'查看行装',a,y+473,153,48,()=>unclaimed||rolling?this.close():this.open('bag'))
   this.button('retry',regroup(r)?'重新集结':'再次挑战',a+165,y+473,153,48,()=>{
    if(regroup(r)){this.open('party');this.partyAt=d.id}
