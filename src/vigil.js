@@ -236,7 +236,7 @@ function clockStrike(g){
  }
  if(g.t<wave.end)return
  s.strikes++
- for(const h of wave.marks)g.fx('nova',h,{r:h.r,c:violet,flash:.26})
+ for(const h of wave.marks)g.fx('nova',h,{r:h.r,c:violet,flash:.26,beat:'rift'})
  for(const p of crew){
   if(p.invuln>g.t||!wave.marks.some(h=>expose(p,h)))continue
   s.cracks++

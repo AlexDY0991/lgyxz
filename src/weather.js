@@ -3,6 +3,7 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {timeStroke,counterMark,supportFloor,interruptMark} from './time-art.js'
 import {Vector3} from 'three'
 import {regionFloor} from './region-floor.js'
 import {hot} from './regions.js'
@@ -60,6 +61,11 @@ export class Details {
  }
  event(o){
   if(!o.type||!Number.isFinite(o.x)||!Number.isFinite(o.y))return
+  if(o.beat){
+   this.fx.push({...o,type:'timing',t:0,duration:o.beat==='rewind'?.61:o.beat==='counter'?.31:.24})
+   if(this.fx.length>148)this.fx.shift()
+   if(o.type!=='number')return
+  }
   imprint(this,o)
   if(this.spells.add(o))return
   const duration=o.duration||life[o.type]||.42,c=o.c||GOLD
@@ -390,12 +396,23 @@ export class Details {
   g.save();g.translate(x,y);g.scale(1,S);g.globalAlpha=px(1.8-f*1.7)
   if(z.to){
    g.rotate(Math.atan2((z.to.y-z.y)/S,z.to.x-z.x))
+   if(z.bridge){
+    // The spell draws the ice. These outer dotted rails mark the four
+    // additional units that still grant speed to allies.
+    const w=r+4*s,d=dst(z,z.to)*s
+    g.setLineDash([4*s,3*s])
+    for(const side of [-1,1])line(g,[0,w*side,d,w*side],shade(ICE,.78),1.35)
+    g.restore();return
+   }
    const d=dst(z,z.to)*s
    for(let j=0;j<9;j++){
     let h=sin(j*13.41+now)*r*.88,u=.34*d*cos(j*.8+now)
     line(g,[u,h,u+.68*d,h+sin(now+j)*r*.17],shade(c,.33),1+sin(j*1.9))
    }
    g.fillStyle=shade(c,.12);g.fillRect(0,-r,d,r*2);g.restore();return
+  }
+  if(z.support){
+   supportFloor(g,r,z.support,lean(this));g.restore();return
   }
   if(z.type==='eclipse'||z.type==='ink')dot(g,0,0,r,shade('#1c0d21',.33+.34*f))
   else{glowAt(g,c,0,0,r*1.48,.21);dot(g,0,0,r,shade(c,.089))}
@@ -470,6 +487,7 @@ export class Details {
   this.spells.draw(this,g,false,dt)
   this.advanceParticles(g,dt);g.restore()
   this.yule?.air(this,g)
+  counterMark(this,g)
   if(frame.threats?.length)foreground(this,g)
   if(!this.hidden)this.names(g)
   for(const v of this.fx)if(v.type==='number'){
@@ -520,10 +538,19 @@ export class Details {
    g.restore()
   }
   if(u.chorus)glowAt(g,GOLD,x,y-4*s,11*s,.21)
-  if(u.charge!==undefined){ // 晨星箭 being drawn: a star that swells, then steadies
-   const f=u.charge,a=PI/2-(u.a||0),X=x+cos(a)*13*s,Y=y+sin(a)*9*s-4*s,r=s*(4+9*f)
-   for(let i=0;i<6;i++){const q=1-wrap(h*1.7+i/6,1),b=i*1.05+h;line(g,[X+cos(b)*30*s*q,Y+sin(b)*22*s*q,X+cos(b)*24*s*q,Y+sin(b)*17*s*q],shade(GOLD,.8*(1-q)),1.3)}
-   glowAt(g,GOLD,X,Y,r*2.2,.4+.5*f);star(g,X,Y,r*(f>=1?1.1+.12*sin(h*25):1),shade('#fffbe6',.95),h*.8)
+  if(u.charge!==undefined){ // 晨星箭 follows the actual draw direction and release
+   const f=px(u.charge),a=Math.atan2(S*cos(u.a),sin(u.a))
+   g.save();g.translate(x,y-3*s);g.scale(s,s);g.rotate(a)
+   if(u.id!==this.me?.id)g.globalAlpha*=this.risk?.24:.55
+   const n=6-13*f,d=18+7*f
+   for(const side of [-1,1]){
+    line(g,[16,0,14,side*9,6,side*16,4,side*20],GOLD,1.18)
+    line(g,[4,side*20,n,0],shade('#fff5cb',.81),.56)
+    line(g,[n,0,n-4,side*2.3],GOLD,1)
+   }
+   line(g,[n,0,d,0],'#fff7e2',.93)
+   glowAt(g,GOLD,d,0,6+8*f,.38+.33*f)
+   star(g,d,0,3+5*f,'#fffee3',0);g.restore()
   }
   if(u.vow)for(let i=0;i<3;i++){const b=h*2+i*2.09;glowAt(g,'#ff8f9c',x+cos(b)*15*s,y+sin(b)*8*s,5*s,.8)}
   if(u.tune)for(let i=0;i<2;i++){ // 换个调: quick gold sparks, or a slow blue drift
@@ -559,6 +586,10 @@ export class Details {
   if(!e.to&&(x<-r*2||x>this.W+r*2||y<-r*2||y>this.H+r*2))return
   g.save();g.globalAlpha=px(fade*1.6)
   switch(e.type){
+  case 'timing':
+   g.translate(x,y);g.scale(s,s)
+   timeStroke(g,e,k,lean(this),this.reduced)
+   break
   case 'slash':{
    g.translate(x,y-s*9);g.scale(1,S)
    const a=PI*.5-(e.a||0),len=(e.angle||1)*2.09,b=a-len*.48+len*p
@@ -873,6 +904,7 @@ export class Details {
     continue
    }
    if(u.boss){
+    interruptMark(this,g,u,x,y,10)
     if(this.me.lock===u.id){
      g.save();g.translate(x,Math.max(13,y))
      poly(g,[-10,-10,0,-7,10,-10,0,2],'#28160b')
@@ -882,9 +914,10 @@ export class Details {
    }
    // An idle foe shows only its name (unless names are switched off).
    const idle=u.foe&&!u.aggressive&&!u.elite&&u.hp===u.mhp&&!show
-   if(idle&&this.hideNames)continue
+   if(idle&&this.hideNames&&!u.cast)continue
    const health=px(u.hp/u.mhp)
    const barW=Math.round((u.chief?118:u.elite?70:u.player?51:35)*clamp(s/4,.81,1.35))
+   interruptMark(this,g,u,x,y,barW/2)
    let Y=Math.max(y,12),X=Math.floor(x-barW/2)
    if(!idle){
    g.save();g.shadowColor='#020203';g.shadowBlur=4;g.shadowOffsetY=1

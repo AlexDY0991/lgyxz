@@ -1,5 +1,6 @@
 /** Telegraphs that resolve with Combat.expose. Never use this for stack,
  * support, light, or other mechanics that have their own rules. */
+import {dialTicks} from './time-art.js'
 import {S,dst} from './core.js'
 import {expose} from './combat.js'
 import {PI,tau,px,shade,line,arc,poly,glowAt,star} from './ink.js'
@@ -74,7 +75,8 @@ export function drawStrike(vis,h,g){
  const span=(b-a)*f*.5
  for(const [l,u] of [[a,a+span],[b-span,b]])arc(g,r,ivory,1.8+hot,l,u)
  if(inner)arc(g,inner,'#93ffdb',1.6)
- if(!quick)arc(g,inner+(r-inner)*f,shade(c,.84),1.5,a,b)
+ if(h.rift)dialTicks(g,r,inner,f,quick)
+ else if(!quick)arc(g,inner+(r-inner)*f,shade(c,.84),1.5,a,b)
  if(cone){
   g.rotate((a+b)/2)
   const d=r*.68,m=Math.min(10,d*h.angle*.6)
@@ -93,6 +95,17 @@ export function foreground(vis,g){
  const s=vis.scale,t=vis.warnTime
  g.save()
  for(const h of vis.frame.threats){
+  // Keep the linked rings visible above allied magic. Do not turn solo
+  // footprints or the three separate hour plates into a group call.
+  if((h.share||h.shape==='soak')&&h.need>1&&t<h.end){
+   const [x,y]=vis.screen(h),r=h.r*s
+   g.save();g.translate(x,y+r*S)
+   for(const dx of [-4,4]){
+    g.save();g.translate(dx,0)
+    arc(g,6,dark,5);arc(g,6,'#ffe69c',2.3);g.restore()
+   }
+   g.restore()
+  }
   if(h.cue!=='arc'||h.end-t>.44)continue
   const [x,y]=vis.screen(h),u=px((h.end-t)/.44),v=vis.reduced?0:u*u*s
   const X=x+22*v,Y=y-112*v

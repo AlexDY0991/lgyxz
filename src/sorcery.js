@@ -755,7 +755,7 @@ function summon(g,e,P,t,k,x,y,floor,low,vis){
   return
  }
  if(id[0]==='H'){
-  if(t<.4&&!vis.reduced&&(!low||e.source===vis.me?.id))flourish(g,e,P,t,low)
+  if(!id.endsWith('X')&&t<.4&&!vis.reduced&&(!low||e.source===vis.me?.id))flourish(g,e,P,t,low)
  }else if(t<.42){
   const v=t/.42
   light(g,P[0],0,-13,26,.61*(1-v))
@@ -774,14 +774,26 @@ function summon(g,e,P,t,k,x,y,floor,low,vis){
  if(atTarget)g.translate(x,y)
  if(ultimate(g,e,t,k,P,false,low,kit,x,y))return
  switch(id){
+ case 'H09X':{
+  // Brief fletching at the start. The bow itself follows live charge.
+  const actor=vis.actors.get(e.source)
+  if(actor?.charge===undefined)break
+  shift(g,actor.x-e.x,actor.y-e.y-16,1,1,Math.atan2(S*cos(actor.a),sin(actor.a)))
+  const d=16*(1-out(k))
+  for(const s of [-1,1])line(g,[-d-5,s*(8+d*.5),-d+2,s*3,-d+6,s*3],col(P[2],life),1.1)
+  g.restore();break
+ }
  case 'H03X':{
   // Two forearm trails close on the foe as the back strike lands.
-  const u=px(t/.17)
+  const u=px(t/.17),start=px(u-.57+k*.36)
   for(const side of [-1,1]){
-   const q=curve(low?5:10,v=>[x*u*v,y*u*v-13+side*11*sin(v*PI)])
-   ribbon(g,q,5,P,life,.4,z)
+   const q=curve(low?4:8,v=>{
+    const l=lerp(start,u,v)
+    return [x*l,y*l-13+side*9*sin(l*PI)]
+   })
+   ribbon(g,q,2.3,P,life*.72,.4,z)
+   if(t>=.17)line(g,[x+side*16,y-18,x+side*9,y-13,x+side*16,y-8],col(P[2],1-k),1.4)
   }
-  if(t>=.17)glint(g,x,y-13,16*(1-k),8*(1-k),P,-.4)
   break
  }
  case 'H04X':
@@ -790,16 +802,30 @@ function summon(g,e,P,t,k,x,y,floor,low,vis){
    const q=curve(low?6:14,v=>[sign*16*sin(PI*v),-34*v+5-6*k])
    ribbon(g,q,5,P,.89,.4,z)
   }
+  // The crest closes around the ally being pulled, not the initial point.
+  for(const s of [-1,1]){
+   shift(g,s*11,-12,1,s)
+   arc(g,7+4*(1-k),P[1],1.4,-1.32,2.53)
+   arc(g,4+2*(1-k),P[2],.85,1,4.2)
+   g.restore()
+  }
   glint(g,0,-28-k*7,8,6,P)
   g.restore();break
- case 'H13R':case 'H13W':case 'H13X':{
+ case 'H13X':{
+  const beat=wrap(t+.6,1),pulse=sin(PI*beat)
   fade(g,life)
-  if(id==='H13X'){
-   const beat=wrap(t+.6,1)
-   if(t>=.4&&beat<.38)glint(g,0,-18,19*(1-beat/.38),9,P,.35)
+  for(const s of [-1,1]){
+   const u=vis.reduced?0:t*2.35
+   const d=16+7*pulse
+   butterfly(g,s*d*cos(u),-20+s*11*sin(u*2),vis.reduced?1:.45+.54*Math.abs(sin(t*8)),P,s>0?1:0)
+   if(!low)star(g,s*14*cos(u-.42),-20+s*10*sin((u-.42)*2),2,P[1],u)
   }
+  g.restore();break
+ }
+ case 'H13R':case 'H13W':{
+  fade(g,life)
   for(let j=0;j<(low?5:12);j++){
-   const u=t*2+j*2.4,r=(id==='H13X'?U*1.4:R)*(.4+.6*(j%5)/4)
+   const u=t*2+j*2.4,r=R*(.4+.6*(j%5)/4)
    const x=r*cos(u),y=S*r*sin(u)-17+8*sin(t*5+j),w=.35+.65*Math.abs(sin(t*9+j))
    butterfly(g,x,y,w,P,j)
   }
@@ -809,10 +835,14 @@ function summon(g,e,P,t,k,x,y,floor,low,vis){
  case 'H01W':case 'H03W':case 'F01':case 'H08E':case 'H11W':case 'H11X':{
   fade(g,life)
   if(id==='H11X'){
-   for(let j=0;j<5;j++){
-    const b=tau*j/5+t*.8
-    shift(g,16*cos(b),-15+16*sin(b),1,1,b)
-    poly(g,[0,0,5,-3,10,0,5,3],col(P[1],.78));g.restore()
+   for(const s of [-1,1]){
+    shift(g,0,-9,s,1)
+    for(let j=0;j<(low?2:3);j++){
+     const d=15-j*5
+     poly(g,[6,0,17,-d*.5,24-j*3,-d-6,19-j*2,-d,12,0],col(P[1],.65))
+     line(g,[7,1,16,-d*.5,24-j*3,-d-6],P[2],.66)
+    }
+    g.restore()
    }
   }
   if(id!=='F01'&&id!=='H08E')g.translate(14*cos(a),14*S*sin(a))
@@ -848,12 +878,24 @@ function summon(g,e,P,t,k,x,y,floor,low,vis){
   break
  }
  case 'H04W':gale(g,t,k,P,R,low);break
- case 'H04E':case 'H07W':case 'H07X':{
-  const slow=id==='H07X'&&vis.actors.get(e.source)?.tune===2
+ case 'H07X':{
+  const slow=vis.actors.get(e.source)?.tune===2
   if(slow)P=night
+  const count=slow?2:4,spin=vis.reduced?0:t*(slow?-1.24:3.15)
+  fade(g,life);g.scale(1,S)
+  for(let i=0;i<count;i++){
+   const b=i*tau/count+spin,r=slow?38:29+i%2*6
+   for(let j=0;j<(low?1:3);j++)arc(g,r+2.1*j,col(P[1],.72-.16*j),.78,b-(slow?1.82:.86),b)
+   shift(g,r*cos(b),r*sin(b)-12,1,1/S)
+   note(g,0,0,slow?3.7:2.8,P,t)
+   g.restore()
+  }
+  g.restore();break
+ }
+ case 'H04E':case 'H07W':{
   fade(g,life)
   for(let j=0;j<4;j++){
-   const b=j*PI*.5+t*(slow?-1.3:2.8)
+   const b=j*PI*.5+t*2.8
    const q=curve(14,f=>[R*.79*cos(b+f*2),R*.79*S*sin(b+f*2)-j*5-f*6])
    ribbon(g,q,id==='H04E'?6.3:2.6,P,.69,.35,z+j)
    if(id!=='H04E')note(g,q.at(-2),q.at(-1),2.89,P,t)
@@ -1073,8 +1115,11 @@ function paint(g,e,vis,floor,low){
  let opacity=ally?(guard?.72:low?.31:.53):1
  if(ally&&!guard&&vis.risk)opacity*=.29
  else if(danger)opacity*=ally?.56:.84
+ if(ally&&!guard&&vis.crowded)opacity*=floor?.65:.54
  g.globalAlpha=opacity*(vis.reduced?.72:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
+ if(e.key==='H13P'&&e.type==='bolt'||e.key==='H03X'&&e.type==='slash')g.globalAlpha*=.58
+ if(e.key==='H08X'&&e.type==='wave')g.globalAlpha*=.52
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
  case 'cast':summon(g,e,P,t,k,x,y,floor,low,vis);break
@@ -1123,6 +1168,12 @@ export class SpellLayer{
   const life=lifespan(e)
   if(!life)return false
   const fx=this.fx
+  // Recasting replaces the old link / stance, but not delayed damage.
+  if(e.type==='cast'&&['H01X','H02X','H07X','H10X','H12X'].includes(e.key)){
+   const i=fx.findIndex(q=>q.type==='cast'&&q.key===e.key&&q.source===e.source&&
+    (e.key!=='H02X'||e.ally===q.ally))
+   if(i>=0)fx.splice(i,1)
+  }
   // The counter can release before the full stance expires.
   if(e.key==='H12X'&&e.type==='slash'){
    const i=fx.findIndex(q=>q.type==='cast'&&q.key===e.key&&q.source===e.source)
@@ -1138,6 +1189,9 @@ export class SpellLayer{
  draw(vis,g,floor,dt=0){
   if(!this.fx.length)return
   const low=vis.reduced||vis.view.quality==='low'||vis.view.strained||this.fx.length>25
+  let casts=0
+  for(const e of this.fx)if(e.type==='cast'&&e.age<1&&++casts===4)break
+  vis.crowded=casts>=4
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
   // Reserve hit slots for the local hero. Cull repeated ally impacts before
   // doing any drawing, but keep the timing of every event and all casts.
@@ -1153,7 +1207,10 @@ export class SpellLayer{
     else if(own)show=hits++<cap
     else show=shared-- > 0
    }else if(low&&!own&&!e.mob&&e.basic)show=extras++<4
-   if(show)paint(g,e,vis,floor,low)
+   if(show){
+    const compact=!own&&vis.crowded&&!e.mob&&!vis.actors.get(e.source)?.foe&&e.ally!==vis.me?.id
+    paint(g,e,vis,floor,low||compact)
+   }
    if(!floor)e.age+=dt
   }
   g.restore()

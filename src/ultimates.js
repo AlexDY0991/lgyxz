@@ -222,17 +222,25 @@ export function butterfly(g,x,y,open,P,i){
 }
 /** 都到我身后: a planted tower shield, and the ground it shelters lit gold. */
 function bulwark(g,e,t,k,P,floor,low,{shield}){
- const a=PI/2-e.a,on=out(px(t*5))*px((1-k)*6),R=6*U*on
+ const a=PI/2-e.a,on=out(px(t*5))*px((1-k)*6),R=6*U
  if(floor){
   g.save();g.scale(1,S);g.rotate(a+PI);g.globalAlpha*=on
   const h=g.createRadialGradient(0,0,0,0,0,R+1)
   h.addColorStop(0,col(P[1],.34));h.addColorStop(.8,col(P[0],.16));h.addColorStop(1,col(P[1],.3))
-  g.beginPath();g.moveTo(0,0);g.arc(0,0,R,-1.65,1.65);g.closePath();g.fillStyle=h;g.fill()
-  arc(g,R,col(P[2],.8),.7,-1.65,1.65)
-  for(const s of [-1,1])line(g,[0,0,R*cos(1.65),s*R*sin(1.65)],col(P[1],.6),.5)
+  g.beginPath();g.moveTo(0,0);g.arc(0,0,R,1.45-PI,PI-1.45);g.closePath();g.fillStyle=h;g.fill()
+  // Match the planted six-unit shelter, including its protected base.
+  const span=PI-1.45
+  arc(g,R,col(P[2],.8),.7,-span,span)
+  for(const s of [-1,1])line(g,[14*cos(span),s*14*sin(span),R*cos(span),s*R*sin(span)],col(P[1],.6),.6)
+  arc(g,14,P[1],1,span,tau-span)
+  for(let i=-4;i<=4;i++){
+   const b=i*.35
+   arc(g,R-3,col(P[1],.74),1.8,b-.13,b+.13)
+   dot(g,(R-3)*cos(b),(R-3)*sin(b),.89,P[2])
+  }
   // Chevrons walk outward: this way, behind me.
-  for(let i=0;i<4;i++){
-   const d=R*wrap(i/4+t*.28,1),w=d*.32
+  for(let i=0;i<(low?1:2);i++){
+   const d=R*(low?.46:wrap(i/2+t*.28,1)),w=d*.32
    line(g,[d-w*.35,-w,d,0,d-w*.35,w],col(P[2],.5*px(d/20)*px((R-d)/16)),.9)
   }
   g.restore();return
@@ -253,16 +261,20 @@ function openShot(g,t,k,P,floor){
   arc(g,R*.8,col(P[1],.35),.5)
   for(let i=0;i<4;i++){g.rotate(PI/2);arc(g,R,col(P[2],.95),1.5,-.42,.42);line(g,[R-5,0,R+3,0],col(P[1],.9),1)}
  }else{
-  const y=-49-2*Math.abs(sin(t*3.4))
+  const y=-37-2*Math.abs(sin(t*3.4))
   light(g,P[0],0,y,13,.6);g.translate(0,y)
-  g.save();g.scale(1,.36);arc(g,7,'#ffb45a',1.6);g.restore()
-  poly(g,[-4,6,4,6,0,11],col(P[2],.95))
+  // The two halves close as the six-second opening runs out.
+  for(const s of [-1,1]){
+   const x=s*(4+6*(1-k))
+   line(g,[x,-5,s*3,0,x,5],P[1],1.4)
+  }
+  poly(g,[0,-5,2.4,0,0,6,-2.4,0],P[2])
  }
  g.restore()
 }
 /** 冰桥: a slab of ice racing out along the line, frost rising off its edges. */
 function icebridge(g,t,k,P,x,y,floor,low,{r}){
- const go=out(px(t*3.2)),on=px((1-k)*7),L=Math.hypot(x,y/S)*go,a=Math.atan2(y/S,x),w=17
+ const go=out(px(t*3.2)),on=px((1-k)*7),L=Math.hypot(x,y/S)*go,a=Math.atan2(y/S,x),w=16
  g.save();g.globalAlpha*=on
  if(floor){
   g.scale(1,S);g.rotate(a);const top=[],low2=[]
@@ -271,10 +283,15 @@ function icebridge(g,t,k,P,x,y,floor,low,{r}){
   poly(g,top.concat(low2),h)
   line(g,top,col(P[2],.95),1);line(g,low2,col(P[2],.8),.7)
   for(let i=0;i<9;i++){const d=L*(i+.4)/9,s=i%2?1:-1;line(g,[d,s*w,d+7*r(i),s*w*.3,d+16*r(i+3),-s*w*(.2+.5*r(i+6))],col(P[2],.6),.45)}
-  const f=wrap(t*.8,1);line(g,[L*f,-w*.8,L*px(f+.12),w*.8],col('#ffffff',.5*sin(f*PI)),2.4)
+  // Direction of travel, with small lights running between the two rails.
+  if(L>36)for(let i=0;i<3;i++){
+   const f=low?(i+.55)/3:wrap(t*.31+i/3,1)
+   const d=6+(L-12)*f
+   line(g,[d-4,-6,d+2,0,d-4,6],col(P[2],.9*sin(f*PI)),1.6)
+  }
  }else{
   const c=cos(a),s=sin(a)
-  for(let i=0;i<(low?8:18);i++){
+  for(let i=0;i<(low?4:10);i++){
    const d=L*r(i+30),side=(i%2?1:-1)*(w+2),X=c*d-s*side,Y=(s*d+c*side)*S,h=(5+9*r(i+50))*go
    poly(g,[X-1.7,Y,X-.3,Y-h,X+1.9,Y+.5],col(P[i%3?1:2],.75))
    if(i%3===0){const f=wrap(t*.6+r(i),1);star(g,X,Y-22*f,1.5,col(P[2],.9*(1-f)),t+i)}
@@ -286,11 +303,18 @@ function icebridge(g,t,k,P,x,y,floor,low,{r}){
 function duet(g,t,k,P,x,y,floor,low,{ribbon,curve,note}){
  const on=px(t*3)*px((1-k)*9),d=Math.hypot(x,y)
  g.save();g.globalAlpha*=on
- if(floor)for(const [X,Y] of [[0,0],[x,y]]){g.save();g.translate(X,Y);g.scale(1,S);arc(g,13+sin(t*4),col(P[1],.75),1);arc(g,17,col(P[0],.4),.5,t,t+4.4);g.restore()}
+ if(floor)for(const [X,Y] of d>8?[[0,0],[x,y]]:[[0,0]]){g.save();g.translate(X,Y);g.scale(1,S);arc(g,13+sin(t*4),col(P[1],.75),1);arc(g,17,col(P[0],.4),.5,t,t+4.4);g.restore()}
  else if(d>8){
   const nx=-y/d,ny=x/d,at=(f,s)=>{const w=s*sin(f*PI*3+t*4)*5*sin(f*PI);return [x*f+nx*w,y*f+ny*w-16-9*sin(f*PI)]}
   for(const s of [-1,1])ribbon(g,curve(low?12:22,f=>at(f,s)),s>0?2.6:1.8,P,.85,.5,s+2)
-  for(let i=0;i<4;i++){const f=wrap(t*.38+i/4,1),q=at(i%2?f:1-f,i%2?1:-1);note(g,q[0],q[1]-3,2.7,P,t+i)}
+  for(const s of [-1,1]){
+   const f=low?.31:wrap(t*.42,1),q=at(s>0?f:1-f,s)
+   note(g,q[0],q[1]-3,2.7,P,t+s)
+   if(!low){
+    const z=at(s>0?px(f-.09):px(1.09-f),s)
+    star(g,z[0],z[1],2.6,P[2],t)
+   }
+  }
  }
  g.restore()
 }
@@ -298,7 +322,14 @@ function duet(g,t,k,P,x,y,floor,low,{ribbon,curve,note}){
 function sheathe(g,t,k,P,floor,{glint}){
  g.save()
  if(floor){g.scale(1,S);arc(g,12+30*(1-k),col(P[1],.9),1.6);arc(g,12,col(P[2],.7),.6);light(g,P[0],0,0,30,.5*k)}
- else{line(g,[-13,-5,12,-17],col(P[2],.5+.4*k),1.1);glint(g,-13+25*k,-5-12*k,9+9*k,6+4*k,P,t*3)}
+ else{
+  g.translate(-12,-6);g.rotate(-.46)
+  line(g,[0,0,16,0],'#9e281e',3.2)
+  line(g,[0,-1,16,-1,28+6*k,0],P[2],.9)
+  line(g,[16,-4,16,4],P[1],1.7)
+  for(let i=0;i<3;i++)line(g,[2+i*4,-2,4+i*4,2],P[1],.85)
+  glint(g,16+6*k,0,8+6*k,4+3*k,P,.46)
+ }
  g.restore()
 }
 /** Draws the ultimate's own picture; true when the caller should stop there. */

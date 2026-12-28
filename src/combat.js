@@ -583,7 +583,7 @@ export class Combat {
    const landed=this.hit(p,v,damage*(counter?1.2:1)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
    if(landed&&counter){
     delete p.state.counterUntil
-    this.fx('number',v,{text:'反击',style:'word',c:GOLD,who:v.id,source:p.id,personal:true})
+    this.fx('number',v,{text:'反击',beat:'counter',style:'word',c:GOLD,who:v.id,source:p.id,personal:true})
    }
    if(landed&&p.hero===12){
     p.stack=(p.stack+1)%3
@@ -705,7 +705,7 @@ export class Combat {
    if(rift&&p.boons.shelter)this.guard(p,p,p.mhp*.2,6,mint)
    if(rift&&p.boons.surge)this.splash(p,p,4*U,1.6,mint)
    p.busy=this.t+.18;animate(p,'guard',this.t,.4)
-   this.fx('ward',p,{c:mint,r:28,who:p.id})
+   this.fx('ward',p,{c:mint,r:28,who:p.id,beat:'rewind'})
    this.fx('number',p,{text:'回刻',c:GOLD,style:'word',who:p.id})
    return
   }
@@ -1012,7 +1012,7 @@ export class Combat {
    this.guard(p,q,stat.power*1.5,4,coral);q.state.song=t+3;break
   }
   case 'H10E':
-   this.field('sanctuary',spot,3*U,4,coral)
+   this.field('sanctuary',spot,3*U,4,coral,{support:'heal'})
    for(let i=0;i<4;i++)later(.15+i,()=>{
     for(const v of unitsIn(this.foes(p),spot,3*U)){this.slowMob(v,.3,1.1);hit(v,.4)}
     for(const q of unitsIn(this.friends(p),spot,3*U))this.heal(p,q,stat.power*.35)
@@ -1039,7 +1039,7 @@ export class Combat {
   case 'H11R':{
    const o=at(p)
    p.state.bastion=t+5;p.state.bastionAt=o
-   this.field('sanctuary',o,3.5*U,5,rose)
+   this.field('sanctuary',o,3.5*U,5,rose,{support:'guard'})
    ring(o,3.5*U,1.8,rose,v=>{if(!v.boss){v.taunt=p.id;v.tauntEnd=t+2}})
    later(5,()=>ring(o,3.5*U,1.5,rose))
    break
