@@ -1064,10 +1064,16 @@ function paint(g,e,vis,floor,low){
   if(actor)to=actor
  }
  const x=to?to.x-e.x:0,y=to?to.y-e.y:0
- const ally=!e.mob&&!!e.source&&e.source!==vis.me?.id
+ const ally=!e.mob&&!!e.source&&e.source!==vis.me?.id&&!vis.actors.get(e.source)?.foe
  shift(g,u,v,h)
  const danger=vis.frame.threats?.length&&!floor&&!e.mob
- g.globalAlpha=(ally?low?.31:.53:1)*(vis.reduced?.72:1)*(danger?ally?.56:.84:1)
+ // Preserve the monster's attack, the local player and support aimed at
+ // them. Thin out overlapping ally flourishes inside a live danger area.
+ const guard=ally&&e.ally===vis.me?.id
+ let opacity=ally?(guard?.72:low?.31:.53):1
+ if(ally&&!guard&&vis.risk)opacity*=.29
+ else if(danger)opacity*=ally?.56:.84
+ g.globalAlpha=opacity*(vis.reduced?.72:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
@@ -1143,7 +1149,7 @@ export class SpellLayer{
    const own=e.source===vis.me?.id
    let show=true
    if(e.type==='hit'){
-    if(floor)show=!low&&(e.heavy||e.crit)
+    if(floor)show=!low&&(e.heavy||e.crit)&&(own||!vis.risk)
     else if(own)show=hits++<cap
     else show=shared-- > 0
    }else if(low&&!own&&!e.mob&&e.basic)show=extras++<4

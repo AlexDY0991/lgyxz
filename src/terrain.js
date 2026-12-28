@@ -3,6 +3,7 @@
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
+import {flare,brighter,fadeLight,lightLevel,contact} from './battle-light.js'
 import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
@@ -61,7 +62,9 @@ uniform float dim;
 uniform float vivid;
 uniform float wind;
 uniform float heat;
-uniform float rainy;
+uniform vec4 haze;
+uniform float radius;
+uniform float sheen;
 uniform vec4 light[8];
 uniform vec2 flash;
 uniform vec3 accent;
@@ -125,8 +128,22 @@ void main(){
    color+=vec3(1.0,.46,.13)*power*exp(-dot(dif,dif)/(L.z*L.z))*(.22+l);
   }
  }
- vec2 offset=(m-flash)*vec2(.86,1.27);
- color+=accent*max(0.,pulse)*exp(-dot(offset,offset)/1850.)*(l+.37);
+ // Use the painted luminance for the dry bounce. Break the reflection
+ // with the same wave field that perturbs the water; skip lava.
+ if(pulse>.0){
+  vec2 offset=(m-flash)*vec2(1.,1.4793)/radius;
+  float pool=max(0.,1.-dot(offset,offset));
+  float bounce=pool*pool*(.26+1.12*l)*(.78+.44*n);
+  if(sheen>.0&&mask.r>.01&&heat==.0){
+   vec2 streak=vec2(offset.x*3.4+(wave-.5)*.54,(offset.y-.42)*.67);
+   bounce+=mask.r*max(0.,1.-dot(streak,streak))*smoothstep(.24,.82,wave)*.94;
+  }
+  color+=accent*pulse*bounce;
+ }
+ // Atmospheric perspective on the far edge of the painted plane only.
+ // Keep the route through the middle, all models and telegraphs sharp.
+ float farBank=1.-smoothstep(.0,.44,screen.y);
+ color=mix(color,haze.rgb,haze.w*farBank*(.38+.55*cloud+.35*n));
  // Low moving shafts in open air, with shadowed negative space at the edges.
  float rays=.56*valueNoise(vec2((m.x+m.y*.67)*.020+sin(t*.35)*.28,t*.061))+.44*valueNoise(vec2((m.x+m.y*.67)*.047-t*.05,t*.032));
  float halo=smoothstep(.48,1.,rays)*wind*.105*pow(max(.0,1.0-screen.y),1.4);
@@ -153,6 +170,13 @@ function dynamicTexture(z){
    ctx.closePath();ctx.fill()
   }
  }
+ // Match the capsule used by ground marks. A bridge painted across
+ // water should neither ripple nor shimmer under a spell.
+ ctx.save();ctx.scale(1,S);ctx.shadowBlur=0;ctx.lineCap='round';ctx.strokeStyle='black'
+ for(const paths of [z.bridges,z.walkways])for(const [x,y,u,v,width] of paths||[]){
+  ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y/S);ctx.lineTo(u,v/S);ctx.stroke()
+ }
+ ctx.restore()
  const texture=new T.CanvasTexture(c);texture.flipY=false;return texture
 }
 function lighting(){
@@ -179,6 +203,7 @@ const KEEP=6
 const tags=['surface0','surface1','surface2','surface3']
 // Sun, sky, reflected ground, sun power, edge light, edge power.
 // Warm edges separate white cloth from snow. Fire needs a cooler fill.
+const haze={sun:[.92,.72,.48,.16],sea:[.46,.69,.74,.29],ice:[.62,.78,.95,.23],fire:[.87,.33,.16,.2]}
 const clearColors={
  sun:[0xffe0ad,0xadc7e7,0x4d4135,2.48,0xb0d7ff,1.32],
  sea:[0xffe5bc,0xa9cae2,0x433d39,2.4,0x88e1ef,1.39],
@@ -209,7 +234,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,rainy:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,haze:new T.Vector4(),radius:32,sheen:0,light:Array.from({length:8},()=>new T.Vector4()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -272,6 +297,7 @@ export class Theatre{
   u.tiles.value.set(0,0,MW/w,MH/h);u.have.value.set(big?0:1,0,0,0);u.size.value.set(w,h)
   u.dynamics.value=dynamicTexture(z)
   this.back.visible=true;this.zone=z;this.big=big;this.u.dim.value=z.dim||.99
+  this.light=this.nextLight=null;u.pulse.value=this.spark.intensity=0
   this.look(focus)
   this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=z.mood==='fire'?1:0
   const [key,sky,earth,intensity,rim,power]=clearColors[z.mood]||clearColors.sun
@@ -464,11 +490,8 @@ export class Theatre{
  toMap(x,y){return {x:this.x+x/this.scale,y:this.y+y/this.scale}}
  screen(x,y){return [(x-this.x)*this.scale,(y-this.y)*this.scale]}
  event(e){
-  if(e.flash){
-   this.u.flash.value.set(e.x,e.y);this.u.accent.value.set(e.c||'#ffd39c')
-   this.u.pulse.value=Math.max(this.u.pulse.value,e.flash)
-   this.spark.color.set(e.c||'#ffd39c');this.spark.position.set(e.x/U,.9,e.y/(S*U))
-  }
+  const flash=flare(e,this.me)
+  if(flash&&this.sees(e))this.nextLight=brighter(this.nextLight,flash)
   if(e.shake&&this.shake!==false)this.tremor=Math.max(this.tremor,e.shake)
   if(e.type==='hit'&&e.who!=null&&e.a!=null){
    const w=weigh(e,this.me),old=this.kicks.get(e.who)
@@ -504,7 +527,21 @@ export class Theatre{
   for(let q of this.fires||[]){const d=(focus.x-q[0])**2+(focus.y-q[1])**2;if(d<p){best=q;p=d}}
   this.torch.intensity=best?10.5+1.4*Math.cos(this.clock*13):0
   if(best)this.torch.position.set(best[0]/U,1.05,best[1]/(S*U))
-  this.u.t.value=this.clock;this.u.pulse.value*=Math.exp(-dt*6.0);this.spark.intensity=this.u.pulse.value*9
+  const low=this.quality==='low'||this.strained,warning=!!frame.threats?.length
+  const light=this.light=brighter(fadeLight(this.light,dt),this.nextLight)
+  this.nextLight=null
+  const level=lightLevel(light,warning,low,this.detail.reduced)
+  const u=this.u
+  u.t.value=this.clock;u.pulse.value=level;u.sheen.value=low?0:1
+  this.spark.intensity=level*12
+  if(level){
+   u.flash.value.set(light.x,light.y);u.accent.value.set(light.c);u.radius.value=light.radius
+   this.spark.color.copy(u.accent.value)
+   this.spark.position.set(light.x/U,1.28,light.y/(S*U))
+  }
+  u.haze.value.fromArray(haze[this.zone.mood]||haze.sun)
+  if(low||this.detail.reduced)u.haze.value.w=0
+  else if(warning)u.haze.value.w*=.4
   // Effects for actors that left sight also have a finite lifetime.
   for(const [id,kick] of this.kicks)if(this.clock-kick.t>.31)this.kicks.delete(id)
   const living=new Set()
@@ -561,7 +598,10 @@ export class Theatre{
    a.contact.visible=!e.dead
    // The shadow stays on the floor and contracts during a leap.
    const footprint=a.extent/(1+Math.max(0,e.lift||0)*.45)
-   a.contact.scale.set(footprint,footprint*(e.player?.84:1.01),1)
+   contact(light,e,low?0:level,footprint,a.contact.position)
+   const width=footprint*(creature&&e.elite?1.16:1)
+   a.contact.scale.set(width,footprint*(e.player?.84:1.01),1)
+   if(a.finish)a.finish.value=creature&&!e.dead?(e.boss?2:e.elite?1:0):0
    a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))

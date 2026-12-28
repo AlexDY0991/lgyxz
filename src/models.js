@@ -1263,6 +1263,22 @@ function dyed(shader,coat){
    diffuseColor.rgb=mix(mix(coatTone,diffuseColor.rgb,coatAmt.x),coatGlow,wisp);
    float roughnessFactor=`)
 }
+// Warm worn edges distinguish elites even with names hidden. Bosses
+// pick up cooler steel along their silhouette. Reuse the baked occlusion
+// and patina in forgedSurface, without a second mesh or texture fetch.
+function finishFoe(shader,finish){
+ shader.uniforms.foeRank=finish
+ shader.fragmentShader='uniform float foeRank;\n'+shader.fragmentShader
+  .replace('float metalnessFactor=',`
+    roughnessFactor-=.09*steel*smoothstep(.13,.67,patina);
+    float metalnessFactor=`)
+  .replace('outgoingLight+=edgelight*fres*edge;',`
+    outgoingLight+=edgelight*fres*edge;
+    vec3 metalRim=mix(vec3(1.,.53,.15),vec3(.42,.77,1.),step(1.5,foeRank));
+    float bevel=smoothstep(-.58,.46,normal.y)*(.36+.64*smoothstep(.12,.53,patina));
+    outgoingLight+=metalRim*min(foeRank,1.)*bevel*(1.25*fres+.29*sheen)*(1.-wisp);
+    outgoingLight+=edgelight*(.06*steel+.025*step(7.5,materialID))*sheen;`)
+}
 const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
 // Skirt panels are pushed by whichever leg reaches them: the front ones by a
@@ -1308,7 +1324,15 @@ export function makeActor(kind,livery=0){
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
  const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0}}:null
- const bodyMat=mat?.clone();if(bodyMat)bodyMat.onBeforeCompile=light?shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit);lit(shader,light)}:coat?shader=>{mat.onBeforeCompile(shader);dyed(shader,coat)}:mat.onBeforeCompile
+ const finish=isHuman?null:{value:0}
+ const bodyMat=mat?.clone()
+ if(bodyMat){
+  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit);lit(shader,light)}
+  else{
+   bodyMat.customProgramCacheKey=()=>coat?'coated-beast':'beast'
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);finishFoe(shader,finish)}
+  }
+ }
  const props=new T.SkinnedMesh(geo,bodyMat)
  props.add(root);root.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(skel)
@@ -1488,7 +1512,7 @@ export function makeActor(kind,livery=0){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,livery,painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,livery,finish,painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

@@ -3,6 +3,7 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
 import {span,own,either} from './tongue.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
@@ -124,12 +125,12 @@ export class Details {
   }
   for(const x of frame.fields||[])this.field(x,g,frame.t)
   groundMarks(this,g,dt)
+  this.risk=imminent(frame.threats,this.me)
   this.spells.draw(this,g,true)
   // Between two frames from the server the clock hands keep turning.
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
   const now=frame.t+Math.min(.15,t-this.beatAt)
   this.warnTime=this.liveTime??frame.t
-  this.risk=imminent(frame.threats,this.me)
   for(const x of frame.threats||[]){
    if(x.cue||x.rift)drawStrike(this,x,g)
    else this.warning(x,g,x.hand?now:frame.t)
@@ -648,10 +649,11 @@ export class Details {
   const s=this.scale,t=this.time,m=this.zone.mood,w=this.W,h=this.H,mode=m==='sun'?0:m==='fire'?1:m==='sea'?2:3
   const ash=mode===1,rain=mode===2
   g.save()
-  const density=this.view.quality==='high'?this.air.length:this.view.quality==='low'?52:122
-  if(view.quality!=='low'){
+  const danger=!!this.frame.threats?.length
+  const density=airBudget(view,this.reduced,danger)
+  if(!lean(this)){
    // Light shafts drift with the canopy. Keep their contrast below telegraphs.
-   if(mode===0&&!this.yule){
+   if(mode===0&&!this.yule&&!danger){
     g.save()
     g.globalCompositeOperation='lighter'
     for(let i=0;i<3;i++){
@@ -671,11 +673,13 @@ export class Details {
   }
   // Thin moving pockets of mist. Map-anchored parallax keeps the foreground
   // separate from distant haze without stretching the landscape illustration.
-  for(let i=0;i<8;i++){
+  const banks=lean(this)?0:danger?2:6
+  for(let i=0;i<banks;i++){
    const q=this.air[i],width=w*(.28+q.z*.46),height=width*.39
    const x=wrap(q.x*w+sin(t*.048+i)*70-view.x*s*.21+t*8,w+width)-width
    const y=wrap(q.y*h+cos(t*.063+q.z)*65-view.y*s*.17,h+height)-height
-   g.globalAlpha=(rain?.128:ash?.127:mode===3?.055:.079)*(.83+.17*cos(t*.4+i))
+   const edge=px(Math.abs((y+.5*height)/h-.48)*2)
+   g.globalAlpha=(danger?.18:1)*(.27+edge)*(rain?.128:ash?.127:mode===3?.055:.079)*(.83+.17*cos(t*.4+i))
    g.drawImage(cloudLayer(ash?1:0),x,y,width,height)
   }
   g.globalAlpha=1
@@ -840,6 +844,14 @@ export class Details {
    g.fillStyle='#131111';g.fillRect(X-1,Y-2,barW+2,5)
    g.fillStyle=u.player&&!u.foe?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
    g.fillStyle=u.player&&!u.foe?'#73c8bb':u.elite?'#ec8d54':'#d05a44';g.fillRect(X,Y-1,barW*health,3)
+   if(u.elite&&u.foe){
+    // A split brass inlay, centered above the bar. The ends stay clear
+    // for the two selection arrows. No reliance on red / green contrast.
+    const top=Y-2
+    poly(g,[x-13,top,x-4,top-1,x,top-5,x+4,top-1,x+13,top,x+5,top+2,x,top+5,x-5,top+2],'#362114')
+    poly(g,[x-12,top,x-3,top,x,top-4,x+3,top,x+12,top,x+3,top+1,x,top+4,x-3,top+1],'#f9c273')
+    lozenge(g,x,top,1.6,'#632e17')
+   }
    if(u.id===this.me.lock){
     for(const side of [-1,1]){
      const edge=side<0?X:X+barW
