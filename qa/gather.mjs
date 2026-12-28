@@ -69,3 +69,8 @@ g.t+=1;sweep();assert(!has(rare));assert.equal(p.data.bag.at(-1).page,2)
 assert.equal(bag(),37);assert(g.fxQueue.some(f=>f.type==='loot'&&f.rare&&f.personal))
 const expired=mat();expired.expires=w.time;g.t+=3;sweep();assert.equal(p.data.stone,start+7)
 console.log('PASS gather thresholds, manual overrides, legacy migration, privacy, full bag, walls, distance, trade, expiry, ownership, rolls and PK')
+// Identical auto-loot receipts must both survive before a snapshot is flushed.
+p.mail=[]
+for(let i=0;i<2;i++){mat(2);g.t+=2;sweep()}
+assert.deepEqual(p.mail.map(q=>q.materials),[2,2])
+assert.equal(p.data.stone,start+11)
