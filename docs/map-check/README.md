@@ -2,6 +2,10 @@
 
 手机上向下滑动即可查看。点图片可以放大。以下是本地开发版截图，正式服尚未更新。
 
+## 第 19 轮 · 专属技与时间提示
+
+[11 位英雄前后对照、裂隙与五人同屏](19/README.md)　·　[手机短片 MP4](https://raw.githubusercontent.com/AlexDY0991/lgyxz/codex/longge-map-screens-20261227/docs/map-check/19/battle.mp4)
+
 ## 第 18 轮 · 怪物与首领起手、命中、收招
 
 [五种攻击对比和破韧演示](18/README.md)　·　[手机短片 MP4](https://raw.githubusercontent.com/AlexDY0991/lgyxz/codex/longge-map-screens-20261227/docs/map-check/18/battle.mp4)
