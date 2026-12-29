@@ -68,9 +68,16 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.hips.position.y+=.52*loss;b.hips.rotation.x*=1-loss
   b.cap.rotation.set(-.12*move+.1*late,0,.09*slow-.2*turn);b.bud.rotation.set(-.35*move+.12*late-.4*windup,0,.2*slow)
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['arm'+s].rotation.set(-.2-1.1*windup+.9*swing,0,k*(.3+.55*air+.5*windup));b['thigh'+s].rotation.x=.5*air-.1;b['calf'+s].rotation.x=.3*air}
+ }else if(type==='hound'){
+  // Fold the ears before a pounce and prick one to listen at rest.
+  const fold=(.38*windup+.19*move+.5*loss)
+  b.earL.rotation.set(-fold-.13*late,.19*turn,.09+.08*slow)
+  b.earR.rotation.set(-fold-.09*slow,.16*turn,-.1+.07*late)
+  b.tail.rotation.x=-.12+.09*late-.36*windup
  }else if(type==='soldier'){
-  // The bell is too heavy for him: it swings when he walks and when he stops.
-  b.neck.rotation.z+=(.13*Math.sin(gait)*move+.035*slow)*alive;b.neck.rotation.x+=.05*Math.cos(gait*2)*move
+  // The cracked bell lags behind the belt, then swings forward on release.
+  b.beltBell.rotation.set(-.17-.36*move*Math.sin(gait-.6)-.54*swing,.16*slow,.19*late-.3*turn)
+  b.neck.rotation.z+=(.048*Math.sin(gait)*move+.016*slow)*alive;b.neck.rotation.x+=.05*Math.cos(gait*2)*move
   b.scarf.rotation.set(-.15-.62*move-.1*late,.12*slow,.16*late-.25*turn)
  }else if(type==='mirror'){
   // Never a hurried step. The head tilts, as if looking for its best side.
