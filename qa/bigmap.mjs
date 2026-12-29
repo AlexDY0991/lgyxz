@@ -182,7 +182,12 @@ console.log('Field physics: '+Object.keys(wet).length+' water samples blocked, 2
  p.x=boss.x;p.y=boss.y;p.mhp=p.hp=1e7;boss.hp=boss.mhp*.3
  for(let i=0;i<40;i++)w.tick()
  const names=new Set(z.packs.flatMap(v=>v.enemies||[])),came=p.scene.mobs.filter(m=>!had.has(m))
- assert.ok(came.length,'the field boss calls for help');assert.ok(came.every(m=>names.has(m.type)||names.has(m.kind)),came.map(m=>m.kind||m.type).join())
+ // Waking the pack spills shadows independently of the boss's call.
+ const help=came.filter(m=>m.calledBy===boss.id),shadows=came.filter(m=>m.shard)
+ assert.deepEqual(help.map(m=>m.kind).sort(),['crystal','skiff'])
+ assert.ok(help.every(m=>names.has(m.kind)))
+ assert.ok(shadows.length&&shadows.every(m=>m.kind==='shade'&&m.group===boss.group+'~'&&!m.calledBy))
+ assert.equal(came.length,help.length+shadows.length)
  console.log('Islands: '+(z.points.length+z.packs.length)+' points and '+z.sites.length+' places reachable, water blocked, closed below the cap')
 }
 // Exploration: every named place and hidden cache can be reached; walking in
