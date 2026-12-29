@@ -10,6 +10,7 @@ import {glowAt,shade} from '../ink.js'
 import {questTabs,offerTale} from './nightdoor.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui} from './base.js'
 
+const VOLUMES=['第一卷 · 没有亮的天','第二卷 · 不肯放手的人','第三卷 · 没有人听见的话']
 /** One tile of the sheet with the nine keepsakes. */
 export function keepIcon(v,id,x,y,size,lit=true){
  const img=v.media.get('keeps'),g=v.g,k=KEEPS[id];if(!img||!k)return
@@ -22,9 +23,9 @@ export function talePage(v){
  const p=v.profile,g=v.g,lv=level(p),n=TALES.filter(t=>told(p,t.id)).length,{x,y}=v.shell('故事',n+' / '+TALES.length,1240,724),l=x+34,w=540,r=l+w+26,rw=1240-68-w-26
  questTabs(v,x,y,2)
  const all=TALES.filter(t=>t.part),own=TALES.filter(t=>t.hero),next=TALES.find(t=>!told(p,t.id)&&!shut(p,t,lv))
- // Two volumes, five chapters each; it opens on the one being read.
- const two=all.length>5,vol=two?v.volume??(next?.part>5?1:0):0,main=all.slice(vol*5,vol*5+5),top=two?152:102,step=two?109:118
- if(two)for(const [i,name] of ['第一卷 · 没有亮的天','第二卷 · 不肯放手的人'].entries())v.button('vol-'+i,name,l+i*(w/2+4),y+94,w/2-4,48,()=>{v.volume=i;v.refresh()},vol===i)
+ // Five chapters to a volume; it opens on the one being read.
+ const vols=Math.ceil(all.length/5),two=vols>1,vol=two?v.volume??Math.floor(((next?.part||1)-1)/5):0,main=all.slice(vol*5,vol*5+5),top=two?152:102,step=two?109:118,bw=(w+8)/vols
+ if(two)for(const [i,name] of VOLUMES.slice(0,vols).entries())v.button('vol-'+i,vols>2?name.split(' · ')[1]:name,l+i*bw,y+94,bw-8,48,()=>{v.volume=i;v.refresh()},vol===i)
  main.forEach((t,i)=>{
   const h=step-10,Y=y+top+i*step,done=told(p,t.id),why=shut(p,t,lv),now=t===next,on=v.action('tale-'+t.id,t.name,l,Y,w,h,()=>start(v,t))
   g.save();g.beginPath();g.roundRect(l,Y,w,h,7);g.clip()

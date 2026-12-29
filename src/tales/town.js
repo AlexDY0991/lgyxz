@@ -43,7 +43,7 @@ function* first(e,ace,a,smithy){
  e.look(240,470,1.15,0);e.fade(0,2);yield .8
  e.title('第八章 · 明天会来','水底下的镇子，家家亮着灯',3.2);yield 3.2
  yield e.say([ace,'这水底下，怎么是干的？'],[a,'好香。有人在做饭。'],['me','前面那个点灯的……'],['me','阿芯！'])
- e.look(undefined,.9);yield .8;e.bark('me','（她没有回头。）',2);e.quiet=false
+ e.look(undefined,.9);yield .8;e.bark('me','（他没有回头。）',2);e.quiet=false
  const lines=talk(e,smithy),where={forge:[272,178],boy:null,mother:[626,360]},label={forge:'铁匠',boy:'提灯的小孩',mother:'门口的女人'};let left=['forge','boy','mother']
  while(left.length){
   e.goal('问问今晚是什么日子','还有 '+left.length+' 个人')
@@ -104,9 +104,9 @@ function* third(e,ace,a){
  yield e.say(...said,['me','（她进屋去了。桌上，摆着两副碗筷。）'],['mother','不知道怎么了。'],['mother','今晚，多盛了一碗。'])
  // The lamplighter, at the last lamp.
  e.look(undefined,.8);e.quiet=false;s.wick.path=[];s.wick.moving=false;Object.assign(s.wick,{x:712,y:122,name:'点灯的人'});e.goal('追上那个点灯的','镇子东北角，最后一盏灯',698,134);yield reach(e,698,134,32);e.goal();e.quiet=true;s.wick.path=[];Object.assign(s.wick,{x:716,y:120,moving:false});e.look(706,122,1.8,.9);yield .8
- yield e.say(['me','阿芯。'],['wick','嘘，别挡着光。'],['wick','还差一盏。'],['me','是我。'],['wick','你是……来投宿的？'],['me','（她不认得你了。）'],['me','（你摸出那块打火石，放在她手心里。）'],['wick','咦。'],['wick','缺一个角。'])
+ yield e.say(['me','阿芯。'],['wick','嘘，别挡着光。'],['wick','还差一盏。'],['me','是我。'],['wick','你是……来投宿的？'],['me','（他不认得你了。）'],['me','（你摸出那块打火石，放在他手心里。）'],['wick','咦。'],['wick','缺一个角。'])
  e.toll(s.wick,8,20);g.fx('rise',s.wick,{c:'#ffcf73',r:20});yield .7
- yield e.say(['me','（她从兜里掏出另一块。合上，刚刚好。）'],['wick','……'],['wick','我不记得你。'],['wick','可是我的手记得。'],['me','跟我回去。'],['wick','不行呀。'],['wick','我一走，他们今晚就没有灯了。'],['wick','你去把天点亮。'],['wick','天亮了，我就不用点灯啦。'])
+ yield e.say(['me','（他从兜里掏出另一块。合上，刚刚好。）'],['wick','……'],['wick','我不记得你。'],['wick','可是我的手记得。'],['me','跟我回去。'],['wick','不行呀。'],['wick','我一走，他们今晚就没有灯了。'],['wick','你去把天点亮。'],['wick','天亮了，我就不用点灯啦。'])
  e.toll({x:730,y:60},1,120);yield .6;yield e.say(['gong','天干物燥……'],['gong','那个小孩的灯，是你动的？'],['gong','上来。']);e.fade(1,.7);yield .9
 }
 

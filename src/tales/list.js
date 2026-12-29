@@ -35,7 +35,13 @@ export const WHOLE=[
  {id:'whale',part:7,lv:23,name:'第七章 · 驮着钟楼的鲸',line:'“太重了。我驮不动了。”'},
  {id:'town',part:8,lv:26,name:'第八章 · 明天会来',line:'同一个晚上，你走了三遍。只有你记得。'},
  {id:'stones',part:9,lv:28,name:'第九章 · 七把凿子',line:'“谁也没有先停。”'},
- {id:'last',part:10,lv:30,name:'第十章 · 第十四下',line:'“名单上要是有你的朋友，你敲不敲？”'}
+ {id:'last',part:10,lv:30,name:'第十章 · 第十四下',line:'“名单上要是有你的朋友，你敲不敲？”'},
+ // 第三卷 · 霜钟雪岭, 沉日沙海.
+ {id:'dusk',part:11,lv:31,name:'第十一章 · 停了很多年的傍晚',line:'“饭在锅里，还热着。慢慢走，不着急。”'},
+ {id:'inn',part:12,lv:33,name:'第十二章 · 住店只收时辰',line:'“灯亮着，就算数。”'},
+ {id:'mute',part:13,lv:35,name:'第十三章 · 那一声“不”',line:'他说过的。声音太小，没有人听见。'},
+ {id:'market',part:14,lv:37,name:'第十四章 · 昨天卖多少钱',line:'最贵的，是别人刻了名字的小钟。'},
+ {id:'sands',part:15,lv:40,name:'第十五章 · 最后一粒沙',line:'“第十三盏灯，点在这里。”'}
 ]
 /** What the journal shows: as far as the level cap reaches. */
 export const TALES=WHOLE.filter(t=>t.lv<=LEVEL_CAP)
@@ -58,8 +64,9 @@ export const chapterNow=(p,lv)=>p&&!p.trial?TALES.find(t=>t.part&&!passed(p,t.id
 export function arrive(p,id){
  if(id==='opening'&&!p.trial&&!told(p,id)&&!p.quest&&!p.tasks.includes('g1'))p.pos={zone:8,x:424,y:462}
 }
-/** 阿芯 stands at the gate until the morning nobody remembers him. */
-export const wickHere=p=>!told(p,'morning')
+/** 阿芯 stands at the gate until the morning nobody remembers him,
+ * and again once he has been brought home. */
+export const wickHere=p=>!told(p,'morning')||told(p,'sands')
 /** Open and not yet played: the first one is what the screen suggests. */
 export const waiting=(p,lv)=>p&&!p.trial?TALES.filter(t=>!told(p,t.id)&&!shut(p,t,lv)):[]
 export const keepsOf=p=>TALES.filter(t=>t.keep&&told(p,t.id)).map(t=>t.keep)

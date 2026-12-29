@@ -3,7 +3,7 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
-import {annals,tale,learnPage,granny,wick} from './annals.js'
+import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
 import {taleOf,chapterNow,wickHere,told} from './tales/list.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
@@ -685,7 +685,7 @@ export class Journey extends Encounters {
    }else if(b.id==='wick'){
     const t=this.nextTale(p)
     if(t)p.mail.push({kind:'tale',id:t.id,say:t.id!=='luna'?'':p.hero===13?'“你那只小月蛾还停在我灯上。它是不是不认得路？”':'“小月又往外跑了。有只月蛾没回家，她说要送它。”'})
-    else{p.chat=((p.chat??-1)+1)%wick.length;p.mail.push({kind:'story',title:NPCS.wick.name,sub:NPCS.wick.role,text:'“'+wick[p.chat]+'”'})}
+    else{const say=told(p.data,'sands')?wickHome:wick;p.chat=((p.chat??-1)+1)%say.length;p.mail.push({kind:'story',title:NPCS.wick.name,sub:NPCS.wick.role,text:'“'+say[p.chat]+'”'})}
    }else if(!then){
     p.chat=((p.chat??-1)+1)%granny.length
     p.mail.push({kind:'story',title:b.name,sub:NPCS[b.id].role,text:'“'+granny[p.chat]+'”'})

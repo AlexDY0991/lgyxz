@@ -7160,7 +7160,7 @@ AI / 镜像	AI / Mirrors
 好香。有人在做饭。	Smells good. Somebody's cooking.
 前面那个点灯的……	That one up ahead, lighting the lamps…
 阿芯！	Wick!
-（她没有回头。）	(She didn't look back.)
+（他没有回头。）	(He didn't look back.)
 提灯的小孩	A Child with a Lantern
 门口的女人	A Woman at Her Door
 问问今晚是什么日子	Ask what day it is tonight
@@ -7228,11 +7228,11 @@ AI / 镜像	AI / Mirrors
 还差一盏。	One more to go.
 是我。	It's me.
 你是……来投宿的？	Are you… looking for a room?
-（她不认得你了。）	(She doesn't recognize you.)
-（你摸出那块打火石，放在她手心里。）	(You take out the flint and lay it in her palm.)
+（他不认得你了。）	(He doesn't recognize you.)
+（你摸出那块打火石，放在他手心里。）	(You take out the flint and lay it in his palm.)
 咦。	Huh.
 缺一个角。	It's missing a corner.
-（她从兜里掏出另一块。合上，刚刚好。）	(She takes another from her pocket. The two fit together exactly.)
+（他从兜里掏出另一块。合上，刚刚好。）	(He takes another from his pocket. The two fit together exactly.)
 我不记得你。	I don't remember you.
 可是我的手记得。	But my hands do.
 跟我回去。	Come home with me.
@@ -7544,3 +7544,530 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 月	month
 月卡由 Apple 自动续订，注销账号不会取消。请先在“设置 → Apple 账户 → 订阅”里取消。	The Monthly Pass renews through Apple, and deleting this account does not cancel it. Cancel it first in Settings → Apple Account → Subscriptions.
 登录账号进入联网世界，就能在这里开通月卡。	Log in and enter the online world to subscribe here.
+等车的姑娘	Girl Waiting for a Cart
+背柴的人	Woodcutter
+卖昨天的人	Yesterday Seller
+第十一章	Chapter Eleven
+停了很多年的傍晚	The Evening That Never Ended
+雪停在半空里，灯亮着，没有人出门	The snow hangs in the air. The lamps are lit. Nobody is outside
+第十四下，是从这边传来的。	The fourteenth stroke came from this way.
+这雪，怎么不往下落？	Why isn't this snow falling?
+你看地上。	Look at the ground.
+（一行很小的脚印。每隔几步，就有一滴灯油。）	(A line of tiny footprints. Every few steps, a drop of lamp oil.)
+……阿芯来过。	...Wick was here.
+（风来了）	(Here comes the wind)
+寒气	Cold
+别停！到灯那边去！	Keep moving! Get to the lamp!
+风一来，就躲到灯旁边	When the wind comes, stay by a lamp
+只有亮着的灯，能挡住寒气	Only a lit lamp keeps the cold away
+点亮下一盏灯	Light the next lamp
+3 盏	3 lamps
+灯芯是新剪的。他刚走不久。	The wick is freshly trimmed. He only just left.
+又一盏。他一个人，走了这么远。	Another one. He came all this way alone.
+……前面是片林子。	...There are trees ahead.
+“……那天，他说什么来着？”	“...What was it he said that day?”
+里面有车轮声	Cart wheels inside
+……等我。	...Wait for me.
+他说的是，等我。	That's what he said. Wait for me.
+他说完就上了车。我站在这儿，一直想，他到底说了什么。	Then he got on the cart. I've stood here ever since, trying to remember what he said.
+多久了？	How long has it been?
+雪还没停。那就是，还没多久吧。	It's still snowing. So it can't have been long.
+“……家里，是不是还有人？”	“...Is there someone at home?”
+里面有小孩在笑	A child laughing inside
+哎呀。	Oh no.
+我闺女，五岁。我出来给她拾柴的。	My little girl. She's five. I came out to get her firewood.
+我怎么……把她给忘了？	How could I... forget her?
+快回去吧。	Go home. Hurry.
+哎，哎！这就回！	Yes, yes! I'm going!
+“……我在这儿，敲什么？”	“...What was I ringing here?”
+里面有很多人在喊	Many people shouting inside
+想起来了。	I remember now.
+那天，山上有人在喊。喊得很大声。	Someone was shouting on the mountain that day. Very loudly.
+我们都听见了。没有一个人，上去看一眼。	We all heard it. Not one of us went up to look.
+喊的什么？	What did they shout?
+……这个，不在我的钟里。	...That isn't in my bell.
+它在最上面。埋着呢。	It's at the very top. Buried.
+树上挂的，全是小钟。	Little bells, all over the trees.
+每一口都刻着名字。	Every one has a name on it.
+（你碰了碰最近的一口。）	(You touch the nearest one.)
+（没有响。可是手指头底下，有人在说话。）	(It doesn't ring. But under your fingertip, someone is talking.)
+时间没有丢。	Time isn't lost.
+他们把昨天，锁在钟里了。	They locked their yesterdays in the bells.
+问问他怎么了	Ask what's wrong
+（他站在雪里，睫毛上全是霜。）	(Someone stands in the snow, lashes white with frost.)
+找到他的那口钟	Find the right bell
+……不是我的。	...That's not mine.
+还给他	Give it back
+挂上去的，就别拿下来	What's hung up stays up
+它们要把钟抢回去	They want the bells back
+还有一口在响	One is still ringing
+西边那棵树上	On the tree to the west
+这口很旧了。绳子都换过好几回。	This one's old. The cord's been changed many times.
+（你擦掉上面的雪。）	(You wipe the snow away.)
+（刻着两个字：潮生。）	(One name is carved there: Tide.)
+潮生？港口的潮生婆婆？	Tide? Granny Tide, at the harbor?
+她的昨天，怎么在这儿？	Why is her yesterday here?
+……我有一句话，要带给她。	...I have something to tell her.
+当天晚上	That night
+十二盏。都亮着。	Twelve lamps. All lit.
+婆婆，有人托我带一样东西。	Granny, someone asked me to bring you something.
+给我？	For me?
+我这把年纪，还有谁惦记我。	At my age? Who'd still be thinking of me?
+把钟放在她手里	Put the bell in her hand
+那晚，涨大潮。	There was a great tide that night.
+爹说，再下一网就回。我在船上，看见镇子的灯，一盏一盏地灭。	One more net, Papa said, then home. From the boat I watched the town's lamps go out, one by one.
+我六岁。我记了一辈子。	I was six. I've carried it all my life.
+我一直以为，娘在怪我，回家晚了。	I always thought Mama was angry that I came home late.
+她没有。	She wasn't.
+她让我跟你说……	She asked me to tell you...
+饭在锅里，还热着。	Supper's in the pot. It's still warm.
+让你慢慢走，不着急。	Take your time. There's no hurry.
+哎，娘。我听见了。	Yes, Mama. I heard you.
+阿鲤也说了。他不等你啦，他先去看海。	Little Li says he's done waiting. He's gone ahead to see the sea.
+这小子。	That boy.
+说好了，要我带他去的。	He promised I could take him.
+（她把那口小钟贴在耳边，听了很久很久。）	(She holds the little bell to her ear and listens for a long, long time.)
+对了。前几天夜里，有个孩子来借火。	Oh, yes. A few nights ago, a child came to borrow a light.
+这么高，背着个灯架子。	About this tall, with a lamp frame on his back.
+他说什么了？	What did he say?
+他说，十二盏都收好了。	He said all twelve were taken care of.
+还差一盏，在很冷很冷的地方。	One more to go, somewhere very, very cold.
+（港口从来只有十二盏灯。）	(The harbor has only ever had twelve lamps.)
+第十三盏灯，点在哪里？	Where is the thirteenth lamp?
+“……手，没有知觉了……”	“...can't feel my hands...”
+……暖和。	...It's warm.
+我爹送我出门那天，也是这个味道。	It tasted like this the day my father saw me off.
+他站在雪里，一直没回头。……是我没回头。	He stood in the snow and never looked back. ...No. I was the one who never looked back.
+你把那一天，付给他了？	And you paid with that day?
+掌柜说，不想疼，就把它留下。	The innkeeper said, if it hurts, leave it here.
+“……她出嫁，我不敢多喝……”	“...her wedding day... just one small cup...”
+甜的。	It's sweet.
+我闺女出嫁那天，我多喝了一杯，睡了一下午。	The day my daughter married, I had one cup too many and slept all afternoon.
+醒过来，花轿已经走远了。	When I woke, the bridal chair was long gone.
+我想，要是没有那天，就不会难过了。	I thought, without that day, I wouldn't be sad.
+……可是没有那天，我连她穿红衣裳的样子，都想不起来了。	...But without that day, I can't even picture her in red.
+“……三天没吃东西了。多放辣……”	“...three days without food. Extra chili...”
+好！够辣！	Ha! Now that's hot!
+那年翻船，我们七个人，分一碗面。	The year our boat went over, seven of us shared one bowl of noodles.
+我喝的是汤。面，他们都夹给我了。	I said I only wanted the soup. They gave me all the noodles.
+……这也能忘？	...How could I forget that?
+我真该死。	Shame on me.
+第十二章	Chapter Twelve
+住店只收时辰	Rooms Paid in Hours
+风雪路走到头，有一家不打烊的客栈	Where the snow road ends, there is an inn that never closes
+我们没带多少钱。	We don't have much money.
+不收钱。	I don't take money.
+只收时辰。	Only hours.
+什么意思？	Meaning what?
+哪一天你不想要了，留在柜上。	Any day you'd rather not keep, leave it at the counter.
+然后，好好睡一觉。	Then sleep well.
+（你看那些客人。一个都没醒过。）	(You look at the guests. Not one of them has ever woken.)
+听听客人在念什么	Listen to what the guests murmur
+3 人醒了	3 awake
+（他在睡梦里，把手缩进袖子。）	(In his sleep, he pulls his hands into his sleeves.)
+（他嘴角是笑的，眼泪一直往下流。）	(He is smiling, and his tears won't stop.)
+（他抱着空碗，不肯松手。）	(He hugs an empty bowl and won't let go.)
+端给他	Take it over
+……不是这个味道。	...That's not the taste.
+端错了，会吵醒它们	The wrong bowl wakes them
+客官，别吵着别人。	Please, don't disturb the others.
+……你们，是来砸店的？	...Did you come to wreck my inn?
+还有一张桌子	One more table
+楼梯旁边，凳子特别矮	By the stairs, with a very low stool
+这桌没有人。	Nobody's sitting here.
+（桌上有一只小茶杯，一圈灯油的印子。）	(A small teacup, and a ring of lamp oil.)
+（还有掌柜的账本，摊开着。）	(And the innkeeper's ledger, lying open.)
+“阿芯。住一晚。”	“Wick. One night.”
+“付：别人记得他的那些年。”	“Paid: every year that anyone remembers him.”
+谁是阿芯？	Who's Wick?
+掌柜的。他换走了什么？	Innkeeper. What did he get for it?
+一个清晨。	One early morning.
+他说，有个地方，天一直不亮。	He said there was a place where morning wouldn't come.
+他说他个子小，记得他的人不多，不值什么钱。	He said he was small and few people remembered him, so it couldn't be worth much.
+我说，够了。	I told him it was enough.
+把那一页还给我。	Give me back that page.
+卖了。一个戴兜帽的客人，出了大价钱。	Sold. A guest in a hood paid a great deal for it.
+那就把门打开。让他们走。	Then open the door. Let them go.
+走？	Go?
+外头的雪，还没停呢。	The snow hasn't stopped yet.
+我的客人，一个都不许走。	No guest of mine is leaving.
+今晚的账，今晚结。	Tonight's bill is settled tonight.
+先熄灯。睡着了，就不冷了。	Lights out first. You won't feel the cold once you're asleep.
+把炉子点起来	Light the stoves
+火光照到他，他身上的冰就会化	Firelight will melt the ice on him
+盖印	Stamp
+点起炉子	Light the stoves
+3 只	3
+冰化了，放手打	The ice is gone. Hit him!
+打火石	Flint
+别点！……会化的！	Don't light it! ...It'll melt!
+外头没有路！你们走不出去！	There's no road out there! You'll never make it!
+那年我说，路好走，你去吧……	That year I said, the road's fine, off you go...
+……那年，也是这么大的雪。	...It snowed like this that year, too.
+有个客人说，家里有人等。非走不可。	A guest said someone was waiting at home. He had to go.
+我说，行，路好走，你去吧。	I said, all right, the road's fine, off you go.
+开春，雪化了一点。	In spring, some of the snow melted.
+他就在门口。离我的灯，三十步。	He was just outside. Thirty steps from my lamp.
+我就想，再也不让人走了。	So I thought, never again. Nobody leaves.
+睡着的人，不会冻死在外头。	People who are asleep don't freeze out there.
+你不是在留客。	You weren't keeping guests.
+你是在等他回来，好把灯点得再亮一点。	You were waiting for him to come back, so you could turn the lamp up a little brighter.
+三十步。	Thirty steps.
+我要是出去看一眼，就好了。	If only I'd gone out to look.
+掌柜的，结账！	Innkeeper! The bill!
+我付的那一天，还给我吧。疼就疼点。	Give me back that day I paid. If it hurts, it hurts.
+我也要。我想再看看我闺女。	Mine too. I want to see my daughter again.
+……外头的雪……	...But the snow...
+我们送。一个一个送到家。	We'll walk them home. Every one of them.
+把你的炉子都搬到门口。	Move your stoves out to the door.
+路上就看得见了。	Then they'll see the road.
+哎。这就搬。	Yes. Right away.
+点灯那孩子，临走问了我一句话。	The lamp boy asked me something before he left.
+他说，叔叔，要是没有人记得我了……	Mister, he said, if nobody remembers me...
+那我点的灯，还算不算数？	Do the lamps I lit still count?
+你怎么说的？	What did you say?
+我说，灯亮着，就算数。	I said, if they're lit, they count.
+他高兴得很。冒着雪，往南边去了。	He was so happy. He went south, straight into the snow.
+那个阿芯，到底是谁？	Who is this Wick?
+是一个，你也认识的人。	Someone you know, too.
+那一页纸，被卖到哪里去了？	Where was that page sold?
+“饭在锅里，还热着。慢慢走，不着急。”	“Supper's in the pot. It's still warm. Take your time.”
+“灯亮着，就算数。”	“If they're lit, they count.”
+第十三章	Chapter Thirteen
+那一声“不”	The One Who Said No
+他说过的。声音太小，没有人听见。	He did say it. Too softly for anyone to hear.
+第十四章	Chapter Fourteen
+昨天卖多少钱	The Price of Yesterday
+最贵的，是别人刻了名字的小钟。	The dearest are the small bells with names on them.
+第十五章	Chapter Fifteen
+“第十三盏灯，点在这里。”	“This is where the thirteenth lamp goes.”
+太阳不落的地方，夜市照样开张	Where the sun never sets, the night market opens anyway
+昨天！刚摘的昨天！	Yesterdays! Fresh-picked yesterdays!
+头一回出海的、娶媳妇的、挨打的，都有！	First voyages, weddings, good hidings, I've got them all!
+他们在卖什么？	What are they selling?
+别看。那架子上挂的，全是小钟。	Don't look. Those are all little bells on that rack.
+问问那个摊主	Ask the stallkeeper
+客官，买还是卖？	Buying or selling, friend?
+卖了会怎么样？	What happens if I sell?
+不怎么样。就是轻省。	Nothing much. You feel lighter.
+我把我娘走的那天卖了。现在一点都不难受。	I sold the day my mother died. Doesn't hurt a bit now.
+那你娘长什么样？	What did she look like?
+你这人，怎么问这个。	What kind of question is that?
+“这口多少钱？”	“How much is this one?”
+“我的能卖多少？”	“What would mine fetch?”
+“我不买，也不卖。”	“I'm not buying or selling.”
+那口？三个时辰。	That one? Six hours.
+刻了名字的贵。里头有人哭的，更贵。	Named ones cost more. If someone's crying inside, more again.
+（他上下打量你）你这身上，全是硬货。	(He looks you up and down) You're carrying the good stuff.
+不过我劝你别卖。卖了头一个，就想卖第二个。	But don't sell, if you ask me. Sell one and you'll want to sell another.
+我就是这么摆上摊的。	That's how I ended up with a stall.
+那你来干什么？	Then why are you here?
+来找一页纸。	I'm looking for a page.
+……嘘！小声点。	...Shh! Keep it down.
+有没有人，买走过一页账本？	Did anyone buy a page from a ledger?
+贵的都让他收走了。	He takes all the expensive ones.
+戴兜帽的。一晚上来三个，长得都一样。	The one in the hood. Three come every night, all alike.
+只有一个是真的。他兜里那口钟，走一步，响一下。	Only one is real. The bell in his pocket rings with every step.
+跟上戴兜帽的客人	Follow the hooded guest
+3 个路口	3 crossings
+听，哪一个会响	Listen. Which one rings?
+是哪一个？	Which one?
+兜里那口钟，走一步，响一下	His pocket bell rings with every step
+左边的	The left one
+中间的	The middle one
+右边的	The right one
+空的。里面什么都没有！	Empty. There's nothing inside!
+认错人了	Wrong one
+他往上头去了！	He's going up there!
+快，拐弯了！	Quick, he turned!
+拦路的	Blocked
+他们不想让你跟上	They don't want you to follow
+跟进去	Go in after him
+欢迎，欢迎。	Welcome, welcome.
+别急着动手。先谈价钱。	No need to fight. Let's talk price first.
+阿芯那一页，在你这儿。	You have Wick's page.
+那可是好东西。	Ah, now that's a fine piece.
+一个人，把自己整个儿卖了。我收了这么多年，头一回见。	Someone who sold himself, all of him. I'd never seen that before.
+还给我。	Give it back.
+拿东西来换。	Trade me something.
+你身后那位的昨天，我看就不错。	Your friend's yesterday would do nicely.
+你身后这两位的昨天，我看就不错。	Your two friends' yesterdays would do nicely.
+不好意思，你是哪位？	I'm sorry, who are you?
+……把他的，也还回来。	...You're giving that back, too.
+五口钟，只有一口不晃	Five bells. Only one is still
+站到不晃的那口旁边	Stand by the one that doesn't swing
+过秤	On the Scales
+甩袖	Sleeve Sweep
+收摊	Closing Time
+他失手了，快！	He missed! Now!
+找到不晃的那口钟	Find the bell that doesn't swing
+好眼力。……这笔算我亏。	Sharp eyes. ...I'll take the loss.
+你怎么听得出来？！	How can you tell?!
+别砸！都是付过钱的！	Don't break them! They're paid for!
+……我刚才，是不是说了什么蠢话？	...Did I just say something stupid?
+没有。	No.
+拿走吧，都拿走。	Take them. Take them all.
+反正，我也不知道收来干什么。	I never knew what they were for anyway.
+不是你要的？	They weren't for you?
+我就是个跑腿的。	I only run errands.
+有人在收。不还价，也不挑。	Somebody is buying. Never haggles, never picks and chooses.
+我送过去，他就一口一口地听。听完了，把名字念一遍。	I deliver, and he listens to them, one by one. Then he reads the name aloud.
+念完了，就搁在那儿，再也不碰。	After that he sets it down and never touches it again.
+他是谁？	Who is he?
+没见过脸。	Never saw his face.
+声音挺累的。	He sounds tired.
+拿回那一页	Take back the page
+（一页很薄的纸。写满了字。）	(A very thin page, covered in writing.)
+上面写的什么？	What does it say?
+你看不见？	You can't see it?
+白的呀。一个字都没有。	It's blank. Not a word on it.
+我看也是白的。	Looks blank to me, too.
+（只有你看得见。）	(Only you can see it.)
+那种东西，要有人认得他，才看得见。	You can only read a page like that if you know the person.
+光一个人认得，还不够。	One person knowing him isn't enough.
+得念出来。念给忘了他的人听。	It has to be read aloud, to those who forgot him.
+点灯的孩子，来过这儿吗？	Did the lamp boy come here?
+来过。	He did.
+我说，你那页我收了，没得后悔。	I told him, I have your page now, there's no taking it back.
+他说，不后悔。	He said he didn't want it back.
+他就问我一件事。他说，叔叔，沙漠里的灯，归谁收？	He only asked me one thing. Mister, who looks after the lamps in the desert?
+（他还在找，那第十三盏。）	(He's still looking for the thirteenth.)
+我说，往太阳那头走。那边有个老头，天天不让太阳落山。	I said, walk toward the sun. There's an old man there who never lets it set.
+那种地方，还要什么灯。	Who needs a lamp in a place like that?
+……要的。	...Someone does.
+他就是去了，才知道那儿最黑。	He had to go there to find out it's the darkest place of all.
+这些钟，怎么办？	What about all these bells?
+一口一口，送回去。	We take them back. One by one.
+那个人收走这么多昨天，是想找谁的？	All those yesterdays. Whose is he looking for?
+钟楼就在上面。没有人敢出声	The tower is just above. No one dares make a sound
+这儿怎么连——	Why is it so qui—
+（咔。）	(Crack.)
+（头顶上，一整片雪，裂开了一道缝。）	(Overhead, a crack runs through a whole field of snow.)
+（有人拉住你的袖子，冲你摇了摇头。）	(Someone catches your sleeve and shakes their head.)
+（不能出声。）	(Not a sound.)
+（风吹过来，满树的小钟都在晃。风停了，它们也停。）	(The wind blows and every little bell sways. It stops, and so do they.)
+（……有风的时候，就听不见脚步了。）	(...When there's wind, no one can hear footsteps.)
+有风才走，风停站住	Walk with the wind. Stop when it stops
+走到东北角的台阶上	Reach the steps in the northeast
+趁着风走	Move with the wind
+风停了就别动	No wind, no moving
+看上面的风：有风再推摇杆	Watch the wind bar: push the stick only when it blows
+看上面的风：有风再走	Watch the wind bar: move only when it blows
+有风	Wind
+风停了，别动	Still. Don't move
+（咔——）	(Crack—)
+它们听见你了	They heard you
+（台阶上，放着一只碗。）	(There's a bowl on the steps.)
+（碗里结了冰。看不出放了多少年。）	(It has frozen over. No telling how many years ago.)
+（碗边上，压着一张字条。）	(A note is tucked under the rim.)
+“他今天也没有吃。”	“He didn't eat today, either.”
+（这是谁，给谁送的饭？）	(Who left this? And for whom?)
+（他背着一口钟。）	(He carries a bell on his back.)
+（他看着你，慢慢竖起一根手指。）	(He looks at you and slowly raises one finger.)
+（用口型）他说什么？	(Mouthing) What did he say?
+（他说，别出声。）	(He said, don't make a sound.)
+他竖起手指，就停手	When he raises a finger, stop attacking
+动手的人，会把雪震下来	Any blow will bring down the snow
+看他的手	Watch his hand
+拖钟	Bell Drag
+雪落	Snowfall
+裂冰	Cracking Ice
+（他把手放下来了。）	(He lowers his hand.)
+（他松了一口气。）	(He breathes out.)
+（他的手在抖。）	(His hand is shaking.)
+（他坐在雪里，抱着那口钟，像抱着一个孩子。）	(He sits in the snow, holding the bell as if it were a child.)
+（他用手指，在雪上写字。）	(He writes in the snow with his finger.)
+“我是第四个。”	“I am the fourth.”
+“那天在庭上，他们说，凿掉他的名字。”	“That day at the court, they said to carve out his name.”
+“我说了：不。”	“I said: no.”
+“声音太小。没有人听见。”	“Too softly. No one heard.”
+“他们以为，我点了头。”	“They thought I had agreed.”
+第八副碗筷，是你摆的。	You're the one who set the eighth place at the table.
+“他也是要吃饭的。”	“He has to eat, too.”
+“我每天给他送。送到楼底下。”	“I took him a bowl every day. As far as the foot of his tower.”
+“我不敢上去。”	“I never dared go up.”
+你为什么把钟埋了？	Why did you bury the bell?
+“我只说过一次不。”	“I only said no once.”
+“钟一响，我就想起来，我没有说第二次。”	“When the bell rings, I remember that I didn't say it twice.”
+那，我们替你说。	Then we'll say it for you.
+上山的路上，我们都听见了。	We all heard you on the way up.
+你写字的声音，挺大的。	You write pretty loudly.
+大家都有一句，当时没说出口的。	We each have one we never said out loud.
+那天他们叫我去守城门，别管城外的人。……不！	They told me to hold the gate and leave the people outside. ...No!
+他们说花早就落了，让我把盾收起来。——不！	They said the flowers had fallen, so put the shield away. —No!
+他们说没有这间铺子，没有这个人。我说，不！	They said there was no such shop and no such man. I say no!
+他们让我把第八段删了。嘿。不！	They told me to cut the eighth verse. Ha. No!
+他们说，唱到这里就好。……不。不！	They said, that's enough singing. ...No. No!
+他们说天不会亮了，别射了。不。	They said dawn wasn't coming, so stop shooting. No.
+他们说救不过来了，放手吧。不！	They said it was too late to save him, let go. No!
+他们说云里没有人！不——！	They said there's nobody in the clouds! Nooo!
+有人说，忘了就算了。——不！	They said, if you've forgotten, let it be. —No!
+把那个字，敲出来	Ring that word out
+扶着他的手，一起	Hold his hand. Together
+到你了。	Your turn.
+……不。	...No.
+大点声。	Louder.
+不	NO
+雪停了	The snow has stopped
+……听见了吗？	...Did you hear it?
+听见了。整座山都听见了。	We did. The whole mountain did.
+原来，这么大声。	So that's how loud it is.
+我还以为，会把天震塌。	I thought it would bring down the sky.
+没塌。你看，亮了。	It didn't. Look. It's getting light.
+那天，要是有第二个人开口……	If only a second person had spoken that day...
+今天有八个。	Today there were eight.
+那边是什么？山底下，全是金色的。	What's that? It's all gold down there.
+沙海。	The desert.
+雪盖着的时候，我都忘了，它在那儿。	Under all that snow, I forgot it was there.
+老五在那边。他最怕一件事。	The Fifth is there. There's one thing he fears most.
+怕什么？	What?
+怕时间，会用完。	That time will run out.
+有个点灯的孩子，也往那边去了。	A lamp boy went that way, too.
+他路过的时候，上来看过我。	He stopped by to see me.
+他什么都没说。把碗里的冰倒了，给我添了一碗热的。	He didn't say a word. He tipped out the ice and filled my bowl with something hot.
+要是那天，多一个人开口，会怎么样？	What if one more person had spoken up that day?
+太阳挂在那儿，很多年没有落下去	The sun has hung there for years and never set
+……阿芯。	...Wick.
+老爷爷刚睡着。	Grandpa just fell asleep.
+（钟楼底下，点着一盏很小的灯。）	(At the foot of the tower, one tiny lamp is burning.)
+（在这么大的太阳底下，几乎看不见。）	(Under such a big sun, you can hardly see it.)
+第十三盏。	The thirteenth.
+我找了好久呢。	I looked for a long time.
+这儿天天都是白天，为什么要点灯？	It's always day here. Why light a lamp?
+他怕黑呀。	He's scared of the dark.
+怕黑的人，在白天也怕的。	If you're scared of the dark, you're scared in the daytime, too.
+谁在动我的沙子？	Who's touching my sand?
+老爷爷，是我。昨天给你添油的。	It's me, Grandpa. I filled your lamp yesterday.
+我不认得你。	I don't know you.
+嗯，你每次都这么说。没事的。	Mm-hm. You always say that. It's okay.
+他一翻沙漏，就从头开始了。	When he turns the hourglass, it all starts over.
+我认识他，好多好多次了。	I've met him so, so many times.
+漏完了……要漏完了！	It's running out... it's running out!
+按住沙漏，别让他翻过来	Hold the hourglass. Don't let him turn it
+站到沙漏旁边，用手扶稳	Stand by it and hold it steady
+再来一遍。	Again.
+刚才那一下，不算。	That one didn't count.
+从头，从头开始！	Start over, start over!
+落沙	Falling Sand
+翻过来，就还有！	Turn it, and there's more!
+沙瀑	Sandfall
+快，扶住那只沙漏	Quick, hold that hourglass
+他愣住了，放手打	He's stunned. Hit him!
+3 只沙漏已经扶稳	3 hourglasses steady
+他要翻过来了	He's about to turn it
+扶稳	Steady
+稳住了！一只！	Got it! That's one!
+不翻了。让它自己漏。	No more turning. Let it run.
+……它在漏。我听见它在漏……	...It's running. I can hear it running...
+好了。又有了。	There. Now there's more.
+快没了。	Almost gone.
+你们看，就剩这么一点了。	Look. Only this much left.
+你怕什么？	What are you afraid of?
+漏完了，就什么都没有了。	When it runs out, there's nothing left.
+老四埋了钟。老八举着手。……我呢，我就想让这一个时辰，长一点。	The Fourth buried his bell. The Eighth kept his hand raised. ...Me, I only wanted this hour to last a little longer.
+那天晚上，我们八个，还坐在一张桌上。	That night, all eight of us were still at one table.
+就是这个时辰。	It was this very hour.
+漏完了，他们就都走了。	When it ran out, they all left.
+老爷爷。	Grandpa.
+我点灯的时候，最喜欢灯灭的那一下。	You know my favorite part of a lamp? When it goes out.
+……灭了，有什么好。	...What's good about that?
+灭了，就是天亮了呀。	It means it's morning.
+你一直不让它灭，天怎么知道，该亮了呢？	If you never let it go out, how will morning know it's time?
+……这回，我想记住。	...I'd like to remember this one.
+看着它落下去	Watch it set
+什么都不用做，陪他站一会儿	Nothing to do. Just stand with him a while
+完了？	Is that all?
+你听。	Listen.
+天黑了	Night falls
+很多年来的头一回	For the first time in years
+星星。	Stars.
+这么多。	So many.
+我都忘了。	I'd forgotten.
+原来后头，还有这么好看的。	All this time, something so beautiful was waiting behind it.
+一粒漏完了……	One grain runs out...
+是轮到下一粒了。	...and it's the next one's turn.
+第五口钟，响了。	The fifth bell is ringing.
+雪山那边，也有一声。在应它。	There's one from the mountains, too. It's answering.
+老四？……他肯出声了？	The Fourth? ...He spoke?
+他说了第二遍。山都听见了。	He said it a second time. The whole mountain heard.
+……好。好。	...Good. Good.
+那这个，该给你们了。	Then this belongs to you.
+（一页旧纸。从一本书上撕下来的。）	(An old page, torn out of a book.)
+（《八钟志》，第八页。）	(The Book of Eight Bells, page eight.)
+“一人敲第十三下，是借。”	“Struck by one, the thirteenth stroke borrows.”
+“八人同敲，是还。”	“Struck by eight, it gives back.”
+他不是犯了错。	He didn't do anything wrong.
+他只是，没有等到另外七个人。	He was only waiting for seven others who never came.
+天黑啦。那这盏，不用收了。	It's dark now. So this one can stay.
+为什么？	Why?
+晚上，就是要有灯的呀。	Because it's night. Night needs a lamp.
+老爷爷，这盏给你。油在下面，三天添一次。	This one's for you, Grandpa. The oil's underneath. Fill it every three days.
+……哎。	...I will.
+阿芯。十三盏，都点完了。	Wick. All thirteen are lit.
+回家了。	Let's go home.
+他们不认得我的。	They don't know me there.
+我认得。	I do.
+……他半夜来磨过剪子。剪灯芯的那种。	...He came at midnight to have his scissors sharpened. The kind for trimming wicks.
+我说不收钱。他非要给我修炉门。	I said no charge. He insisted on fixing my furnace door.
+赊过我一盒火绒。说好了，天亮就还。	He got a box of tinder from me on credit. Promised to pay at daybreak.
+……天亮了，我怎么没去找他要？	...Day broke. Why did I never go and ask him for it?
+十二盏灯。我每晚都数。	Twelve lamps. I count them every night.
+是他点的。每一盏，都是他点的。	He lit them. Every one of them.
+我数灯，其实是在数他，走到哪儿了。	I wasn't counting lamps. I was counting how far he'd got.
+天刚黑。灯，一盏都没有亮	Just after dark. Not one lamp is lit
+你先进去。	You go in first.
+我在外头站一会儿。	I'll stay out here a bit.
+万一，他们问我找谁……	What if they ask who I'm looking for...
+（你牵住他的手。小小的，全是灯油味。）	(You take his hand. It's small and smells of lamp oil.)
+带他进城	Take him into town
+回来啦！哟，这是谁家的孩子？	You're back! Oh, whose boy is this?
+冻成这样。快，上我炉子边来。	Look at you, frozen stiff. Come and sit by my furnace.
+孩子，你找谁？	Who are you looking for, child?
+我……走错了。	I... came to the wrong place.
+他没有走错。	No, he didn't.
+我念一样东西，你们听。	Listen. I'm going to read you something.
+念那一页	Read the page
+“阿芯。云冠港，点灯的。”	“Wick. Lamplighter of Cloudcrown Harbor.”
+“家里没有别人。住在第十二盏灯下面。”	“No family. Lives under the twelfth lamp.”
+“天黑以前出门。从城门口，点到码头。”	“Leaves before dark. Lights them all, from the gate to the pier.”
+“他点灯的时候，会数数。”	“He counts while he lights them.”
+……我有两把钥匙。	...I had two keys.
+一把，在我这儿。	One is here with me.
+这几个月，我天天想，另一把给了谁。	For months I've wondered who I gave the other one to.
+（他蹲下来，看着那孩子的眼睛。）	(He crouches and looks the boy in the eye.)
+门，你替我守住了。	You kept the gate for me.
+……对。就是这个。	...Yes. This is it.
+（你口袋里，一直只有一把钥匙。）	(There was only ever one key in your pocket.)
+给。	Here.
+（他从怀里，摸出了另一把。磨得发亮。）	(He takes out the other one. It's worn to a shine.)
+你说，你走了，门就交给我。	You said the gate was mine to watch while you were gone.
+我每天都去看的。	I checked it every day.
+没有人记得我，门也得有人看呀。	Even if nobody remembers me, somebody has to watch the gate.
+哎哟，我的阿芯！	Oh, my Wick!
+你们……	You...
+（他用袖子擦了一下脸。灯油蹭了一脸。）	(He wipes his face on his sleeve and smears lamp oil all over it.)
+还差四盏没点呢。	There are still four to light.
+把灯点完	Light the rest
+4 盏	4 lamps
+一起点	Together
+十！	Ten!
+十一！	Eleven!
+……十二。	...Twelve.
+十二盏。一盏不少。	Twelve lamps. Not one missing.
+婆婆，我也数对啦。	I counted right, too, Granny.
+（夜深了。阿芯的灯架子底下，压着一本册子。）	(Late at night. There's a book tucked under Wick's lamp frame.)
+（是他从沙漏集市，捡回来的。）	(He found it at the Hourglass Bazaar.)
+（一本点名册。）	(It's a roll book.)
+（全是名字。每一个后面，都只划了一笔。念过一遍，就不再念了。）	(It's full of names, with one stroke after each. Read once, and never again.)
+（只有一个名字不一样。）	(All but one.)
+（那一行后面，密密麻麻，划了几千笔。）	(After that name there are strokes and strokes, thousands of them.)
+（墨全糊在一起。看不清，写的是谁。）	(The ink has run. You can't make out whose name it is.)
+有人在找一个人。	Someone is looking for somebody.
+每天找一遍，找了几千天。	Once a day, for thousands of days.
+……不是钟声。	...That's not a bell.
+是有人，在点名。	Someone is calling the roll.
+那个名字，今晚又被念了一遍。没有人答：“到。”	Tonight that name was called again. Nobody answered, “Here.”
+没有人听见的话	Unheard
+婆婆现在数到十二，就喊我去吃饭。	Now when Granny counts to twelve, she calls me in for supper.
+沙漠里那盏，我托人三天添一次油。	Someone fills the one in the desert for me, every three days.
+你那块打火石还在吧？……那就好。	You still have your flint, right? ...Good.
