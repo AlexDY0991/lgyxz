@@ -4,7 +4,7 @@
 import {either} from '../tongue.js'
 import {heroes} from '../core.js'
 import {level} from '../loot.js'
-import {TALES,KEEPS,told,shut,keepsOf,keepOf} from '../tales/list.js'
+import {TALES,KEEPS,told,shut,keepsOf,keepOf,CARD_SHUT} from '../tales/list.js'
 import {BELLS} from '../marks.js'
 import {glowAt,shade} from '../ink.js'
 import {questTabs,offerTale} from './nightdoor.js'
@@ -35,7 +35,7 @@ export function talePage(v){
   const [chapter,name]=t.name.split(' · ')
   v.text(chapter,l+22,Y+22,20,why?dim:antique,'left',serif,600,2,330)
   v.text(name,l+22,Y+50,28,why?dim:done?'#cfe4d8':ivory,'left',serif,700,1.5,360)
-  v.text(why||t.line,l+22,Y+79,18.5,why?'#b98a6a':pale,'left',ui,500,0,390)
+  v.text(why||t.line,l+22,Y+79,18.5,why===CARD_SHUT?gold:why?'#b98a6a':pale,'left',ui,500,0,390)
   if(done)mark(g,'check',l+w-34,Y+28,26,jade,1.8)
   else if(why)mark(g,'lock',l+w-34,Y+28,24,dim)
   else{glowAt(g,'#ffcf73',l+w-34,Y+28,30,.5+.2*Math.sin(v.time*3));mark(g,'play',l+w-34,Y+28,26,gold,1.8)}

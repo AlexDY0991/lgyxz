@@ -2,10 +2,10 @@
  * pages, and what the two modes draw over the world, are a part of their own
  * (beyond.js, see build.mjs) that comes in when first needed. */
 import {later} from './later.js'
-import {level} from '../loot.js'
+import {level,toll} from '../loot.js'
 import {talentLeft,TALENT_LV} from '../talents.js'
 import {closed,zones} from '../world.js'
-import {waiting,shut,told} from '../tales/list.js'
+import {waiting,shut,told,CARD_SHUT} from '../tales/list.js'
 import {heroes} from '../core.js'
 import {span,either,tr} from '../tongue.js'
 import {timer} from './base.js'
@@ -25,6 +25,12 @@ export const todayDoor=v=>door(v,'今日活动','todayPage')
 export const feudDoor=v=>door(v,'野外 PK','feudPage')
 /** 故事 is a part of its own as well. */
 export const taleDoor=v=>{seenTale(v);later(v,'tales','故事',1240,724,()=>import('./tales.js'))?.talePage(v)}
+/** 月卡, and what a place shows in its stead when only the card is missing. */
+export const cardDoor=v=>later(v,'card','月卡',1240,724,()=>import('./cardpage.js'))?.cardPage(v)
+export function cardGate(v,need,x,y,w,h){
+ if(!toll(v.profile,need))return false
+ v.button('toCard','月卡开放 · 去看看',x,y,w,h,()=>v.open('card'),true);return true
+}
 /** 见闻录: who was met on the road, and the sentences heard to their end. */
 export const wayDoor=v=>later(v,'ways','见闻录',1240,724,()=>import('./waypage.js'))?.wayPage(v)
 /** The chapter that has opened and was not looked at yet, for the screen. */
@@ -33,6 +39,7 @@ const fresh=v=>v.app.online||v.app.world?waiting(v.profile,level(v.profile))[0]:
 export function offerTale(v,t,say=''){
  const p=v.profile,why=!t?'':shut(p,t,level(p)),done=t&&told(p,t.id)
  if(!t)return
+ if(why===CARD_SHUT)return v.open('card')
  if(why)return v.notice(why)
  v.ask(t.name,[say&&either('阿芯：','Wick: ')+tr(say),...[t.line,t.hero&&'这一章，你就是'+heroes[t.hero-1].name+'。',done?'已经看过，可以重看。':t.part?'大约 5 分钟。第一次看完有奖励。':'大约 3 分钟。第一次看完有奖励。'].filter(Boolean).map(s=>tr(s))].filter(Boolean).join(either('',' ')),()=>v.app.playTale(t.id),done?'重看':'开始')
 }

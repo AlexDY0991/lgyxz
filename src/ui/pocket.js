@@ -4,7 +4,7 @@ import {lens} from './gear-view.js'
  * is what stays readable on a six inch screen. */
 import {either,tr} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,clearKey,regroup,crewText,clamp} from '../core.js'
-import {pityText,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
+import {pityText,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft,full} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory} from './armory.js'
@@ -63,7 +63,7 @@ export function campMenu(v){
  v.text(v.frame.me.name,l+22,y+474,31,ivory,'left',serif,600,1,W-120,true)
  v.text('Lv.'+lv,l+W-22,y+475,25,gold,'right',number,700)
  v.text(h.name+'  ·  '+h.role,l+22,y+513,22,antique,'left',ui,500,0,W-44)
- const from=required(lv),to=required(lv+1),part=to>from?clamp((p.xp-from)/(to-from),0,1):1
+ const from=required(lv),to=required(lv+1),part=to>from&&!full(p)?clamp((p.xp-from)/(to-from),0,1):1
  v.rect(l+22,y+541,W-44,9,'#1b1712');v.rect(l+22,y+541,(W-44)*part,9,horiz(g,l+22,W-44,'#a57a3e','#ffdf9c'))
  v.text('经验',l+22,y+571,20,dim);v.text(Math.floor(part*100)+'%',l+W-22,y+571,20,antique,'right',number,600)
  score(g,l+14,y+594,W-28)
@@ -76,12 +76,12 @@ export function campMenu(v){
  const open=id=>()=>v.open(id)
  const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],...(gemsOn(v)?[['jewels','gem','宝石',open('gems'),now.gems]]:[]),
   ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],['rift','bell','时间裂隙',open('rift')],...beyondOn(v)&&(level(p)>=TRIAL_LV||a.scout)?[['night','bell','守夜',open('night')]]:[],
-  ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends]]:[]),
+  ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends],['card','coin','月卡',open('card')]]:[]),
   ['help','book','手册',()=>{v.open('codex');if(now.help)v.page=7},now.help],['pref','gear','设置',open('settings')],
   net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
  const cols=tiles.length>15?6:5,tw=(4*198+33-11*(cols-1))/cols,half=407,th=152
  tiles.forEach(([id,icon,label,cb,n],i)=>{
-  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'||id==='night'||id==='rift'
+  const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'||id==='night'||id==='rift'||id==='card'
   const on=v.action(id,label,X,Y,tw,th,cb)
   trim(g,X,Y,tw,th,on?gold:star?'#a27a49':'#4d4233',vert(g,Y,th,star?'#4a3322':'#22211f','#121317'),6,star?1.6:1.2)
   glowAt(g,star?'#d28a45':'#8f6b42',X+tw/2,Y+62,66,.2,52)

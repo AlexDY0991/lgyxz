@@ -1,7 +1,7 @@
 import {english,own,either} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
-import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
+import {level,reach,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
 import {knackSkill} from '../knacks.js'
 import {lootStrip} from './dungeon-loot.js'
 import {tabs,room} from './armory.js'
@@ -9,7 +9,7 @@ import {routes,levels,zones,openDungeons} from '../world.js'
 import {deeds,banner} from './people.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
-import {trialPanel,talentsOn,talentsWait} from './nightdoor.js'
+import {trialPanel,cardGate,talentsOn,talentsWait} from './nightdoor.js'
 import {badge} from './pocket.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim} from './base.js'
 
@@ -214,7 +214,7 @@ export function partyPage(v,captions){
  // A call for the night modes is answered on their own page.
  const night=group&&zones[group.id]?.trial
  const ids=dungeonIds,reg=group&&!night?zones[group.id].region:ids.includes(v.partyAt)?v.partyAt:'S1',i=ids.indexOf(reg)
- const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),required=needsParty(reg),ok=level(p)>=need,ready=group?.ready.includes(f.id)
+ const zone=routes[reg][0],d=dungeons[i],need=levels[reg],raid=isRaid(i),required=needsParty(reg),ok=reach(p)>=need,ready=group?.ready.includes(f.id)
  const open=openDungeons(v.app.scout)
  picker(v,'dun',open.map(q=>dungeons[q].name),open.indexOf(i),r,y+102,w,66,j=>{v.partyAt=ids[open[j]]},!group)
  v.image('map'+code(routes[reg].at(-1)),r,y+184,w,222,'cover',.5,.41)
@@ -226,6 +226,7 @@ export function partyPage(v,captions){
  const echo=echoOf(v,p,i,group),hard=echoLines(echo)
  echoPick(v,p,i,group,r+w-262,y+194,252,62,25,echo?gold:ivory)
  if(aiChoices(v,reg,zone,echo,r,y+641,w,73))return
+ if(!group&&cardGate(v,need,r,y+641,w,73))return
  v.para(hard?hard[0]:captions[i+1],r,y+437,w,23,hard?danger:pale,30,ui,2)
  lootStrip(v,i,echo,r,y+482,w,78)
  const label=need+' 级开启',go=c=>v.propose(c)

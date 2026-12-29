@@ -30,6 +30,23 @@
    列表里没有这个套装 ID，就先做完第一部分的第 2 步，再刷新页面。
 
 
+二之二、建月卡（只做一次，和第一个带月卡的版本一起送审）
+
+1. App Store Connect → 你的 App → 左侧“订阅” → 新建订阅群组，名称填 Monthly Pass。
+2. 进群组 → 新建订阅：参考名称填 月卡；产品 ID 填 com.pipimj.longge.monthly（一个字母都不能差，建完不能改）。
+3. 订阅时限选 1 个月；价格选美国 4.99 美元，其他地区用苹果自动换算的。
+4. 本地化加两种：简体中文 名称“月卡”，说明“开放 21 级以后的主线、地图和副本”；
+   英文 名称 Monthly Pass，说明 Story, maps and dungeons past level 20。订阅群组也要填本地化名称。
+5. 审核信息里上传一张月卡页面的截图，保存，状态变成“准备提交”。
+6. 左侧“App 信息” → App Store 服务器通知：生产环境和沙盒的网址都填
+   https://game.pipimj.com/apple 版本选第 2 版。退款和续订靠它通知游戏服务器。
+7. 提交 App 版本时，在版本页面的“App 内购买项目和订阅”里勾上月卡。第一次必须和新版本一起送审。
+8. App 描述最后加一行使用条款网址：
+   https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
+测月卡不花钱：TestFlight 里开通走的是沙盒，不会真扣款，而且到期很快，方便看续订和到期。
+
+
 三、归档并上传
 
 1. Xcode 顶部的设备选成 Any iOS Device (arm64)。选着具体手机或模拟器时，归档可能是灰的。

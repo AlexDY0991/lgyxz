@@ -1,5 +1,5 @@
 import {span} from '../tongue.js'
-import {level,required} from '../loot.js'
+import {level,required,full} from '../loot.js'
 import {reminders,badge} from './pocket.js'
 import {layout,candidates} from '../touch.js'
 import {clamp,skills,dst,U} from '../core.js'
@@ -66,7 +66,7 @@ export function mobileHUD(v,f){
  if(!a.episode)v.action('sheet','角色',l,14,315,92,show('sheet'))
  v.text(p.name,l+98,42,24,ivory,'left',serif,600,1,158,true)
  v.text('Lv.'+p.stat.lv,l+298,43,19,gold,'right',number,600)
- const lv=level(v.profile),from=required(lv),to=required(lv+1),part=to>from?clamp((v.profile.xp-from)/(to-from),0,1):1
+ const lv=level(v.profile),from=required(lv),to=required(lv+1),part=to>from&&!full(v.profile)?clamp((v.profile.xp-from)/(to-from),0,1):1
  v.rect(l+98,79,203,5,'#110d0fcc');v.rect(l+98,79,203*part,5,horiz(g,l+98,203,'#a57a3e','#ffdf9c'))
  health(l+98,63,203,p)
  v.text(p.hp+' / '+p.mhp,l+98,99,19,ivory,'left',number,500,.4,200,true)

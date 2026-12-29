@@ -3,7 +3,7 @@ import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
 import {heroes,clamp} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,affixLines,gearScore,scoreOf,REROLL_STONES,rerollGold} from '../gear.js'
-import {MAX_LEVEL,aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold} from '../loot.js'
+import {aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,full} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {ASCEND_LV,ascend,ascendTo,ascendCost} from '../gear.js'
 import {gemsOn} from './jewelcase.js'
@@ -69,7 +69,7 @@ function equipped(v,p,x,y,w){
  v.text(p.name||h.name,x+30,y+500,36,ivory,'left',serif,600,2,315,true)
  v.text('Lv. '+st.lv,x+w-29,y+500,29,gold,'right',number,600)
  v.text([h.job,h.role,armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
- const lo=required(st.lv),fraction=st.lv>=MAX_LEVEL?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
+ const lo=required(st.lv),fraction=full(p)?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
  v.rect(x+29,y+580,w-58,5,'#504637');v.rect(x+29,y+580,(w-58)*fraction,5,gold)
  const b=x+w+57
  if(t){
@@ -93,7 +93,7 @@ function equipped(v,p,x,y,w){
   v.text(q.stat.source,b,y+492,21,gold,'left',ui,500,0,552)
   v.para(STAT_HELP[q.stat.key]||'',b,y+536,552,22,pale,32,ui,3)
  }else{
-  v.text(st.lv>=MAX_LEVEL?'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
+  v.text(full(p)?'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
   if(who&&!p.bot&&!p.away&&v.app.online)v.button('askTrade','请求交易',b,y+542,553,75,()=>v.app.send({op:'trade',act:'ask',id:p.id}),true)
   else if(!who){
    v.button('detailsBag','更换装备',b,y+542,265,75,()=>openArmory(v,1))

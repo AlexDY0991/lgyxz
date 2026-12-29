@@ -12,7 +12,7 @@ import {lift} from './lift.mjs'
 lift(import.meta.url,40)
 assert.equal(BELLS.length,24);assert.equal(new Set(BELLS.map(b=>b.name)).size,24);assert.equal(PRIZES.length,6)
 for(const b of BELLS){assert.ok(b.last&&b.text&&b.near&&b.lv>=31,b.id);assert.ok(nav(b.zone).open(b.x,b.y),b.id+' can be reached')}
-const hero=()=>{const d=createProfile(4,false,'归钟');d.xp=required(40);d.gold=0;return d},rng=seedRng(8)
+const hero=()=>{const d=createProfile(4,false,'归钟');d.xp=required(40);d.card=9e15;d.gold=0;return d},rng=seedRng(8)
 {
  const d=hero();assert.equal(giveBack(d,rng),null)
  d.seen.push('belln1','belln2','belln3');assert.equal(bellsHeld(d).length,3);assert.equal(bellState(d,BELLS[0]),1)

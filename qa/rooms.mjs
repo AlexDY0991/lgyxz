@@ -5,6 +5,7 @@
 import WebSocket from 'ws'
 import {PROTOCOL,PARTY_MAX,LEVEL_CAP,LATER} from '../src/core.js'
 import {startHost} from '../server.mjs'
+import {Cards} from '../src/cards.js'
 import {createSecret,readProfile} from '../src/saves.js'
 import {createProfile,cap} from '../src/loot.js'
 import {Records,digest} from '../src/records.js'
@@ -80,6 +81,8 @@ function seed(file,key,hero,name,slot=0){
  const db=new Records(file),p=createProfile(hero,false,name)
  p.xp=cap;p.gold=500
  assert.ok(db.create(digest(key),slot,p))
+ // With a monthly card, as anyone at the cap has.
+ new Cards(db.db);db.db.prepare('INSERT OR REPLACE INTO card VALUES(?,?,?,0,?,?)').run('test-'+digest(key).slice(0,12),digest(key),Date.now()+864e6,'Production',Date.now())
  db.close()
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){

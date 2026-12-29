@@ -10,7 +10,7 @@ import {lift} from './lift.mjs'
 
 lift(import.meta.url,40)
 const idx=id=>dungeons.findIndex(d=>d.id===id),rng=seedRng(3)
-const hero=(lv,id=1)=>{const p=createProfile(id,false,'测试');p.xp=required(lv);return p}
+const hero=(lv,id=1)=>{const p=createProfile(id,false,'测试');p.xp=required(lv);p.card=9e15;return p}
 const open=(p,id='S3')=>echoTop(p,idx(id),id,level(p))
 // Not before level 31, not before the dungeon was beaten, then one step at a time.
 let p=hero(ECHO_LV-1);p.wins[idx('S3')]=1;assert.equal(open(p),0)

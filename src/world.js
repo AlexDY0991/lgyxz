@@ -16,6 +16,8 @@ export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP||L
  * a level that is not open yet stay out, unless scouting (?isles). */
 export const openDungeons=scout=>dungeons.map((d,i)=>i).filter(i=>scout||!closed.has(dungeons[i].id))
  .sort((a,b)=>(dungeons[a].id[0]==='M')-(dungeons[b].id[0]==='M')||a-b)
+/** From which level somebody may enter a zone. */
+export const needOf=z=>z.minLevel??(z.depth>1?bands[z.id][0]:levels[z.region])
 export function packLevels(z){
  if(z.packLevels)return z.packLevels
  const b=bands[z.id],out={}

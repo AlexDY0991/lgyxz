@@ -8,7 +8,7 @@
  *   duel     one match: spar, arena or coach
  *   forge    one upgrade at the smith */
 import {zones,packLevels,closed} from './world.js'
-import {killXp,level,guideStep} from './loot.js'
+import {killXp,level,levelNeed,reach,guideStep} from './loot.js'
 import {SLOTS} from './gear.js'
 import {LEVEL_CAP} from './core.js'
 import {GEM_LV} from './gems.js'
@@ -135,10 +135,12 @@ const board=[
 export const bounties=board.filter(b=>b.lv<=LEVEL_CAP)
 export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,dust:3,stone:2,...b.goal.k==='boss'?{forge:1}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
 /** What a finished story pays, once: the main chapters like a big bounty. */
-export const talePay=t=>({xp:Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,dust:t.part?4:3,stone:t.part?3:2,...t.part>1?{rank:3}:{}})
+/** From the second volume on a chapter is worth about a whole level, so the
+ * story carries half of the climb. */
+export const talePay=t=>({xp:t.part>5?levelNeed(t.lv):Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,dust:t.part?4:3,stone:t.part?3:2,...t.part>1?{rank:3}:{}})
 /** The first bounty not finished, whatever level it asks for. */
 export const bountyOf=p=>bounties.find(b=>!p.tasks.includes(b.id))||null
-export const bountyOpen=p=>{const b=bountyOf(p);return b&&level(p)>=b.lv&&!guideStep(p)?b:null}
+export const bountyOpen=p=>{const b=bountyOf(p);return b&&reach(p)>=b.lv&&!guideStep(p)?b:null}
 
 /** Words for a goal: what to do, and what to know about it. */
 export function goalText(g){

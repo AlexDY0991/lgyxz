@@ -1,7 +1,7 @@
 /** The whole story as a list: what the journal shows, from which level, and
  * what is left in the hero's hand afterwards. The stories themselves are in
  * the files beside this one and load only when played. */
-import {LEVEL_CAP} from '../core.js'
+import {LEVEL_CAP,FREE_LEVEL} from '../core.js'
 /** 信物: a small thing from every hero's chapter. Each answers to one bell
  * (marks.js): carried into a dungeon, it calls that bell to the first deal. */
 export const KEEPS={
@@ -41,8 +41,10 @@ export const WHOLE=[
 export const TALES=WHOLE.filter(t=>t.lv<=LEVEL_CAP)
 export const taleOf=id=>WHOLE.find(t=>t.id===id)
 export const told=(p,id)=>!!p?.tasks?.includes('tale.'+id)
+export const CARD_SHUT='月卡开放'
 /** A main chapter also waits for the one before it. */
 export function shut(p,t,lv){
+ if(t.lv>FREE_LEVEL&&!p.card&&lv>=FREE_LEVEL)return CARD_SHUT
  if(lv<t.lv)return t.lv+' 级开放'
  const before=t.part>1&&TALES.find(q=>q.part===t.part-1)
  return before&&!told(p,before.id)?'先看完'+before.name.split(' · ')[0]:''

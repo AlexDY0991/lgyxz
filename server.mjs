@@ -18,7 +18,8 @@ import {playable,successor,PROTOCOL} from './src/core.js'
 import {Records,digest,GONE} from './src/records.js'
 import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Mirrors} from './src/mirrors.js'
-import {Accounts,callerOf,accountKey} from './src/accounts.js'
+import {Accounts,Limiter,callerOf,accountKey} from './src/accounts.js'
+import {Cards} from './src/cards.js'
 import {Words} from './src/words.js'
 import {Wards,REASONS,FOREVER,when} from './src/wards.js'
 import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
@@ -123,7 +124,7 @@ export async function startHost(opts={}){
  const file=opts.file||mode.GAME_DB||resolve(root,'state','campaign.sqlite')
  const slots=Number(opts.slots||mode.GAME_ROOMS||24)
  const db=new Records(file),members=new Map()
- const accounts=new Accounts(db.db),mirrors=new Mirrors(db.db,accounts)
+ const accounts=new Accounts(db.db),cards=new Cards(db.db,opts.apple),mirrors=new Mirrors(db.db,accounts)
  const online=new Map() // account name -> member
  const wards=new Wards(db.db),words=new Words()
  // Everyone seen lately, by the number the players know them under, so that
@@ -320,7 +321,43 @@ export async function startHost(opts={}){
    catch(e){console.error('Account request failed',e.message);reply(500,{ok:false,error:'服务器暂时无法处理，请稍后再试。'})}
   })
  }
+ /** 月卡: the page hands over what the App Store signed for it (/card), and
+  * Apple reports renewals and refunds itself (/apple). See src/cards.js. */
+ const cardTries=new Limiter(60)
+ const refresh=owner=>{const m=playing.get(owner);if(m)world.card(m.p,cards.until(owner))}
+ const cardRoute=(req,res,apple)=>{
+  const reply=(code,obj)=>{
+   res.statusCode=code;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store')
+   res.end(JSON.stringify(obj))
+  }
+  const from=callerOf(req)
+  if(!String(req.headers['content-type']||'').startsWith('application/json')||!apple&&!checkOrigin(req,origin))return reply(403,{ok:false,error:'来源不被允许。'})
+  if(cardTries.blocked(from))return reply(429,{ok:false,error:'尝试次数过多，请十分钟后再试。'})
+  let size=0,chunks=[]
+  req.on('data',b=>{size+=b.length;if(size>65536){reply(413,{ok:false,error:'请求过大。'});req.destroy()}else chunks.push(b)})
+  req.on('end',()=>{
+   if(size>65536)return
+   try{
+    let c
+    try{c=JSON.parse(Buffer.concat(chunks).toString('utf8'))}catch{return reply(400,{ok:false,error:'请求格式不对。'})}
+    if(apple){
+     const r=cards.notice(c)
+     if(!r)cardTries.fail(from)
+     if(r?.owner)refresh(r.owner)
+     return reply(r?200:400,{ok:!!r})
+    }
+    if(typeof c?.key!=='string'||!secretRE.test(c.key)){cardTries.fail(from);return reply(200,{ok:false,error:'请先登录。'})}
+    const r=cards.accept(c.jws,digest(c.key))
+    if(!r.ok)cardTries.fail(from)
+    if(r.owner)refresh(r.owner)
+    // known: the purchase is on record, here or with its own account.
+    reply(200,r.ok?{ok:true,until:r.until}:{ok:false,known:!!r.owner,error:r.error})
+   }catch(e){console.error('Card request failed',e.message);reply(500,{ok:false,error:'服务器暂时无法处理，请稍后再试。'})}
+  })
+ }
  const web=createServer((req,res)=>{
+  if(req.url==='/card'&&req.method==='POST')return cardRoute(req,res)
+  if(req.url==='/apple'&&req.method==='POST')return cardRoute(req,res,true)
   if(req.url==='/account'&&req.method==='POST')return accountRoute(req,res)
   publicFile(req,res)
  })
@@ -392,7 +429,7 @@ export async function startHost(opts={}){
   const names=db.roster(row.owner).map(r=>r.name),near=accounts.friends(row.name)
   showOut(row.owner,'这个账号已注销。')
   for(const c of clears.values())for(const q of c.team)if(names.includes(q.name))q.name=GONE
-  db.erase(row.owner,row.name)
+  db.erase(row.owner,row.name);cards.erase(row.owner)
   hall.chat=hall.chat.filter(e=>e.owner!==row.owner)
   for(const [id,f] of faces)if(f.owner===row.owner)faces.delete(id)
   rebuildRanks()
@@ -541,7 +578,7 @@ export async function startHost(opts={}){
  }
  const attach=(ws,m,resumed=false)=>{
   m.ws=ws;m.received=-1;ws.member=m
-  send(ws,{type:'welcome',base:share,id:m.p.id,account:m.account?m.username:null,name:m.p.data.name,resumed})
+  send(ws,{type:'welcome',base:share,id:m.p.id,account:m.account?m.username:null,name:m.p.data.name,resumed,tag:cards.tagOf(m.owner)})
   send(ws,{type:'chatlog',list:hall.chat.filter(e=>!m.blocks.has(e.owner)).slice(-12).map(e=>e.msg)})
   if(m.account){accounts.markSeen(m.account);friendList(m)}
   deliver(m)
@@ -573,6 +610,7 @@ export async function startHost(opts={}){
    if(playing.has(s.owner))return tell('这个账号已有角色在游戏中。')
    if(world.people.size>=world.capacity)return tell('服务器人数已满，请稍后再试。')
    arrive(profile,c.after)
+   const until=cards.until(s.owner);if(until)profile.card=until
    const p=world.join(profile,profile.name),tag=tagOf(s.owner,c.slot)
    const m={p,tag,owner:s.owner,slot:c.slot,bank:db.loadBank(s.owner),bankV:-1,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
     account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[],cardTimes:[],blocks:wards.blocks(s.owner)}
@@ -695,7 +733,7 @@ export async function startHost(opts={}){
  const reviewClock=setInterval(review,opts.reviewMs||3000),tidyClock=setInterval(()=>{try{wards.tidy()}catch(e){reportError(e,'举报')}},86400000)
  let step=0
  const pulse=setInterval(()=>{
-  if(++step%6===0)for(const m of online.values())if(m.ws)accounts.markSeen(m.account)
+  if(++step%6===0){for(const m of online.values())if(m.ws)accounts.markSeen(m.account);for(const owner of playing.keys())refresh(owner)}
   for(let ws of wss.clients){
    // A phone building the flying scenery is busy, not gone (see fly).
    if(!ws.alive&&!(ws.busy>Date.now())){ws.terminate();continue}

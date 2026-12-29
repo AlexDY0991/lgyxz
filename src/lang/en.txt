@@ -7497,3 +7497,50 @@ AI / 镜像	AI / Mirrors
 被凿掉的那两个字，是谁的名字？	Whose name did they cut away?
 没有亮的天	No Dawn
 不肯放手的人	Never Let Go
+没有核对到有效的购买记录。	No valid purchase was found.
+这笔购买还没有对应的游戏账号。	This purchase is not linked to a game account yet.
+这张月卡属于另一个游戏账号，请登录开通时的账号。	This card belongs to another game account. Log in with the account that bought it.
+月卡已生效	Monthly Pass active
+21 级以后的旅程开放了	The road past level 20 is open
+月卡已到期	Monthly Pass ended
+等级和装备都为你留着	Your level and gear are kept
+凭月卡进入	Monthly Pass needed
+凭月卡继续往前走，点这里看看	Go on with the Monthly Pass. Tap to see
+没有找到可以恢复的月卡。	No pass to restore was found.
+请先登录。	Please log in first.
+连不上游戏服务器。付款不会丢，联网后点“恢复购买”。	Can't reach the game server. Your payment is safe: tap Restore once you are online.
+月卡开放	Monthly Pass
+月卡开放 · 去看看	Monthly Pass · See more
+主线第二卷，第六到第十章	Story volume two, chapters 6 to 10
+昨天开始丢失。云海那头，有人一直在数钟	Yesterdays go missing. Beyond the clouds, someone keeps counting bells
+等级上限 30，新地图坠星群岛	Level cap 30 and a new map, the Fallen Star Isles
+四个野外首领，新的悬赏和委托	Four field bosses, new bounties and commissions
+三座新副本	Three new dungeons
+失钟镇、第八座钟楼、七人庭	Lostbell Town, Eighth Bell Tower, Court of Seven
+每个人的第五招，25 级解锁	A fifth skill for every hero at level 25
+新的装备、特效和套装	New gear, effects and sets
+正在打开 App Store…	Opening the App Store…
+正在查询…	Checking…
+这笔购买在等待批准，批准后会自动生效。	Waiting for approval. It starts by itself once approved.
+App Store 暂时没有回应，请稍后再试。	The App Store did not answer. Please try again later.
+月卡已生效，祝你一路顺风。	Your pass is active. Safe travels.
+这张月卡已经到期。	This pass has ended.
+月卡	Monthly Pass
+1–20 级一直免费。月卡开放后面的旅程。	Levels 1–20 are always free. The pass opens the road beyond.
+同一个账号，手机和网页通用。到期后等级和装备都保留。	One account, phone and web. Level and gear stay yours when it ends.
+月卡生效中	Pass active
+月卡 · 1 个月	Monthly Pass · 1 month
+月卡在 iPhone 版里开通。开通后用同一个账号登录，这里马上就能用。	Get the pass in the iPhone app. Log in here with the same account and it works right away.
+隐私政策	Privacy policy
+请稍候…	One moment…
+开通月卡	Subscribe
+恢复购买	Restore purchase
+管理订阅	Manage subscription
+自动续订：确认购买时从你的 Apple 账户扣款，到期前 24 小时内自动续订一个月。不想续订，请至少提前 24 小时在“管理订阅”里取消。	Renews automatically. Your Apple Account is charged at confirmation, then every month within 24 hours before the period ends. To stop, cancel in Manage subscription at least 24 hours before.
+使用条款	Terms of use
+{} 年 {} 月 {} 日	{}/{}/{}
+本期到 {}	Paid until {}
+1 个月	1 month
+月	month
+月卡由 Apple 自动续订，注销账号不会取消。请先在“设置 → Apple 账户 → 订阅”里取消。	The Monthly Pass renews through Apple, and deleting this account does not cancel it. Cancel it first in Settings → Apple Account → Subscriptions.
+登录账号进入联网世界，就能在这里开通月卡。	Log in and enter the online world to subscribe here.

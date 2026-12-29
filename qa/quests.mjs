@@ -38,7 +38,7 @@ for(let lv=8;lv<20;lv++)assert.ok(3*dailyPay(lv).xp<.7*(required(lv+1)-required(
 
 // A hero in the field, past the first steps.
 let clock=noon
-const hero=(lv,name='试剑')=>{const d=geared(1,lv,2,4);d.trial=false;d.name=name;d.quest=127;d.tasks=guide.map(s=>s.id);d.pos={zone:1,x:1700,y:2190,m:1};return d}
+const hero=(lv,name='试剑')=>{const d=geared(1,lv,2,4);d.trial=false;d.name=name;d.quest=127;d.tasks=guide.map(s=>s.id);d.pos={zone:1,x:1700,y:2190,m:1};d.card=9e15;return d}
 const field=(lv,seed=5,rng=seedRng(seed))=>{const w=new Game({rng,online:true,now:()=>clock}),p=w.join(hero(lv));return {w,p,g:p.scene}}
 const run=(w,s)=>{for(let i=0;i<s/frameDt;i++){w.tick();w.flush()}}
 const fell=(g,p,e)=>{e.tags.set(p.id,g.t);e.hp=0;g.kill(e,p)}

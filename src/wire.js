@@ -50,6 +50,7 @@ export class Wire extends Controls {
    }else if(m.type==='welcome'){
     accepted=true;clearTimeout(timer)
     sentAt=null;nextPing=0;this.latency=0;this.pings=[]
+    if(m.tag)import('./shop.js').then(s=>s.welcome(this,m.tag)).catch(()=>{})
     this.roomBase=m.base||'';this.rejoining=false;this.inWorld=true;this.seq=0
     this.justJoined=m.resumed?'已重新连接':'欢迎，'+m.name
     if(this.modal)this.closeModal()

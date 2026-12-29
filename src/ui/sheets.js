@@ -13,7 +13,7 @@ import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,l
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons} from '../core.js'
 import {knackSkill} from '../knacks.js'
 import {typeOf,powerText,materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
-import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
+import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost,full} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
@@ -380,8 +380,8 @@ export class Sheets extends HUD {
   this.rect(ax+3,y+383,294,82,vert(g,y+383,82,'#0d0e1200','#0d0e12e8'));g.restore()
   this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
   this.text(h.name+'  ·  '+h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
-  const lv=st.lv,lo=required(lv),hi=required(lv+1),part=lv>=MAX_LEVEL?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
-  this.text(lv>=MAX_LEVEL?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
+  const lv=st.lv,lo=required(lv),hi=required(lv+1),part=full(p)?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
+  this.text(full(p)?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
   this.rect(ax,y+507,300,5,'#3a332a');this.rect(ax,y+507,300*part,5,'#c9a55f')
   this.heading('技能等级',ax,y+545,300,'')
   const names=this.app.pad?['1','2','3','4']:spellButtons(this.app.settings.control)

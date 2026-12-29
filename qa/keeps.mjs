@@ -3,14 +3,14 @@
 import {strict as assert} from 'node:assert'
 import {Game,frameDt} from '../src/game.js'
 import {geared} from './runs.mjs'
-import {seedRng} from '../src/core.js'
+import {seedRng,LEVEL_CAP} from '../src/core.js'
 import {createProfile,level,required,guideStep} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {arrive,TALES,KEEPS,taleOf,told,shut,waiting,keepsOf,keepOf} from '../src/tales/list.js'
 import {talePay} from '../src/quests.js'
 import {BELLS,dealMarks,blankMarks} from '../src/marks.js'
 
-const hero=(lv,h=12)=>{const d=createProfile(h,false,'Rowan');d.xp=required(lv);return d}
+const hero=(lv,h=12)=>{const d=createProfile(h,false,'Rowan');d.xp=required(lv);d.card=9e15;return d}
 const world=(d,seed=3)=>{const w=new Game({rng:seedRng(seed),online:true});return [w,w.join(d)]}
 {// The list opens step by step.
  const d=hero(1);assert.deepEqual(waiting(d,1).map(t=>t.id),['opening']);assert.equal(shut(d,taleOf('bells'),4),'5 级开放')
@@ -29,8 +29,9 @@ const world=(d,seed=3)=>{const w=new Game({rng:seedRng(seed),online:true});retur
  assert(told(d,'opening')&&d.keep==='flint'&&keepOf(d)==='flint')
  const once=sum();w.send(p,{op:'tale',id:'opening'});assert.equal(sum(),once,'a second time pays nothing')
  const n=d.bag.length+d.serial;w.send(p,{op:'tale',id:'bells'});assert(told(d,'bells')&&d.bag.length+d.serial>n,'a later main chapter also gives a piece of gear')
- // The first chapter is worth a level; the later ones help, they do not carry.
- for(const t of TALES)assert(level({xp:required(t.lv)+talePay(t).xp})<=t.lv+(t.lv===1?1:0),t.id)
+ // The first chapter is worth a level, and so is each one from volume two on
+ // (half the way there is the story); the others help, they do not carry.
+ for(const t of TALES)if(t.lv<LEVEL_CAP)assert.equal(level({xp:required(t.lv)+talePay(t).xp}),t.lv+(t.lv===1||t.part>5?1:0),t.id)
 }
 {// From chapter one into the world: the port, 阿芯, 小月's chapter, then the bells.
  const run=(w,s)=>{for(let i=0;i<s/frameDt;i++){w.tick();w.flush()}},fresh=skip=>{const d=createProfile(12,false,'Rowan');if(!skip)arrive(d,'opening');const w=new Game({rng:seedRng(3),online:true}),p=w.join(d);w.send(p,{op:'tale',id:'opening',skip});return [w,p,d]}

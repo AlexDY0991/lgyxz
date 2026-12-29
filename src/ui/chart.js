@@ -3,7 +3,8 @@
 import {WAYS} from '../ways.js'
 import {span} from '../tongue.js'
 import {clamp,code,dst,sizeOf} from '../core.js'
-import {level} from '../loot.js'
+import {level,reach} from '../loot.js'
+import {cardGate} from './nightdoor.js'
 import {regions,routes,levels,zones,bands,packLevels,explored} from '../world.js'
 import {walkMask} from './hud.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,dust,pale,vert,horiz,trim,score} from './base.js'
@@ -155,7 +156,7 @@ export function travelMap(v,groups){
  let drop=0
  groups.forEach((id,i)=>{
   if(slim&&cut(i)){drop+=rule;v.rect(l+20,head+i*pitch+drop-rule/2-3,LEFT-50,1,'#8d765155')}
-  const need=levels[id],Y=head+i*pitch+drop,on=z.region===id,open=level(p)>=need,home=zones[f.zone].region===id
+  const need=levels[id],Y=head+i*pitch+drop,on=z.region===id,open=reach(p)>=need,home=zones[f.zone].region===id
   v.action('region'+id,regions[id].name,l,Y,LEFT-10,tall,()=>{v.mapAt=home?f.zone:routes[id][0]})
   if(on){v.rect(l,Y,LEFT-10,tall,horiz(g,l,LEFT-10,'#a9763dbb','#a9763d00'));v.rect(l,Y,4,tall,gold)}
   const tint=home?jade:open?antique:danger
@@ -190,7 +191,7 @@ export function travelMap(v,groups){
   const Y=168+i*76
   v.button('quick'+i,q.name,a,Y,w,68,()=>{c.pick=q;c.x=q.x;c.y=q.y;hold(v,z)},false,c.pick?.key===q.key)
  })
- const need=z.minLevel??levels[z.region],open=level(p)>=need,q=c.pick
+ const need=z.minLevel??levels[z.region],open=reach(p)>=need,q=c.pick
  if(q){
   const Y=v.H-338
   trim(g,a-8,Y,w+10,146,'#8d7651','#0d1117e6',6)
@@ -199,6 +200,7 @@ export function travelMap(v,groups){
  }
  v.button('followGoal','追踪任务',a,v.H-176,w,68,()=>{v.close();v.app.track()})
  if(here&&q)v.button('goPick','前往',a,v.H-98,w,80,()=>{v.close();v.app.send({op:'go',x:q.x,y:q.y,...q.go})},true)
+ else if(cardGate(v,need,a,v.H-98,w,80)){}
  else v.button('depart',!open?need+' 级开启':z.trial?'继续旅程':z.dungeon?'查看副本':here?'继续探索':'启程前往',a,v.H-98,w,80,()=>{
   if(z.trial)v.close()
   else if(z.dungeon){v.open('party');v.partyAt=z.region}

@@ -4,10 +4,10 @@ import {talePay} from './quests.js'
 import {lookSlots,pattern,appearance,collected} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
-import { finish,guide,level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
+import { finish,guide,level,reach,toll,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
-import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
+import { zones,regions,routes,levels,layers,bands,closed,needOf } from './world.js'
 import {GEMS_OPEN} from './gems.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,raidSeats,raidAllies,raidRole,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
@@ -110,13 +110,28 @@ export class Game {
  }
  join(profile,name=''){
   if(this.people.size>=this.capacity)throw Error('服务器人数已满，请稍后再试')
+  if(this.preview)profile.card=1e15
   let q=player(this.alloc(),profile)
   this.people.set(q.id,q)
   q.alias=String(name||profile.name||'').slice(0,14);q.savedAt=this.time
   const home=profile.pos?.zone
-  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)&&(!closed.has(z.region)||this.preview)
+  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)&&(!closed.has(z.region)||this.preview)&&!toll(profile,needOf(z))
   this.scene(kept?home:1).enter(q,kept?profile.pos:undefined)
   return q
+ }
+ /** 月卡 bought, renewed or run out (server.mjs): until when, or 0. Whoever
+  * stands past the free land when it ends is brought back to the harbour; a
+  * dungeon under way may be finished. */
+ card(p,until=0){
+  const d=p.data,had=!!d.card
+  if((d.card||0)===until)return
+  if(until)d.card=until;else delete d.card
+  touch(d)
+  if(until&&!had)p.scene.note(p,'月卡已生效 · 21 级以后的旅程开放了','bell5','loot')
+  if(!until&&had){
+   p.scene.note(p,'月卡已到期 · 等级和装备都为你留着','g13')
+   if(!p.scene.z.dungeon&&toll(d,needOf(p.scene.z)))this.returnHome(p)
+  }
  }
  disconnect(p){
   if(p.disconnected)return
@@ -274,8 +289,9 @@ export class Game {
   if(p.bot||!allowed.includes(id))return
   const g=p.scene,z=zones[id]
   if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
-  const need=z.minLevel??(z.depth>1?bands[id][0]:levels[z.region])
+  const need=needOf(z)
   if(closed.has(z.region)&&!this.preview)return
+  if(toll(p.data,need))return g.note(p,z.place+' · 凭月卡进入','g13')
   if(level(p.data)<need&&!this.preview)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
@@ -320,7 +336,7 @@ export class Game {
   const party=p&&this.partyOf(p),prep=party?.prep
   if(!prep||prep.host!==p.id||p.bot)return
   const z=zones[prep.id],need=z.minLevel??levels[z.region],least=rallyMin(z)
-  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&!this.feud.held(q)&&level(q.data)>=need)
+  const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&!this.feud.held(q)&&reach(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   const most=z.trial?trialMax(prep.id):crewMax(z.region)
   if(team.length>most){p.scene.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人');return}
@@ -334,7 +350,7 @@ export class Game {
  begin(members,id,training,echo=0,ai=0,mirrors=[]){
   const z=zones[id]
   if(!members.some(p=>!p.bot))return
-  if(id===RIFT&&(members.length>trialMax(id)||ai||echo||training||members.some(p=>p.bot||level(p.data)<z.minLevel)))return
+  if(id===RIFT&&(members.length>trialMax(id)||ai||echo||training||members.some(p=>p.bot||reach(p.data)<z.minLevel)))return
   if(ai){
    if(training||!Number.isInteger(ai)||ai<1||ai>raidSeats(z.region,members.map(q=>q.hero)))return
    // Fresh, transient heroes. No account, party membership or persistent inventory.
@@ -545,7 +561,7 @@ export class Game {
   if(q?.mirror)return this.tell(p,'镜像只借用战斗属性，无法查看装备')
   if(!q?.data)return this.tell(p,'找不到这位玩家，对方可能已下线')
   const d=q.data,bag=d.equip.map(u=>d.bag.find(t=>t.uid===u)).filter(Boolean)
-  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,up:d.up.slice(),inlay:d.inlay.slice(),pts:(d.pts||[0,0,0,0]).slice(),
+  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,...d.card?{card:1}:{},up:d.up.slice(),inlay:d.inlay.slice(),pts:(d.pts||[0,0,0,0]).slice(),
    bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:!!q.bot}})
  }
  /** A story (episode.js) played to its end, on the player's own machine: kept
@@ -602,7 +618,7 @@ export class Game {
   if(c.op==='mark'){pickMark(g,p,c.i);return}
   // 守夜战 and 回响之塔 put a hero back where the call came from.
   if(c.op==='return'&&g.z.trial){
-   const at=p.data.pos,z=zones[at?.zone],ok=z&&!z.dungeon&&(!closed.has(z.region)||this.preview)
+   const at=p.data.pos,z=zones[at?.zone],ok=z&&!z.dungeon&&(!closed.has(z.region)||this.preview)&&!toll(p.data,needOf(z))
    this.detach(p);this.scene(ok?at.zone:8).enter(p,ok&&(!z.big||at.m===1)?at:null);return
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}

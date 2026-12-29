@@ -31,7 +31,7 @@ async function open(row,pass){
 }
 
 /** Failed attempts per name and per address, forgotten after ten minutes. */
-class Limiter{
+export class Limiter{
  constructor(max,ms=600000,now=Date.now){this.max=max;this.ms=ms;this.now=now;this.map=new Map()}
  blocked(k){const e=this.map.get(k);if(!e)return false;if(this.now()-e.t>this.ms){this.map.delete(k);return false}return e.n>=this.max}
  fail(k){const e=this.map.get(k);if(!e||this.now()-e.t>this.ms)this.map.set(k,{n:1,t:this.now()});else e.n++

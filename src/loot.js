@@ -5,7 +5,7 @@ import {lookSlots,pattern,collected} from './livery.js'
  * This module is also run by the room host. Transactions operate on the
  * server's own copy of a profile. All instance IDs are allocated there.
  */
-import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
+import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,FREE_LEVEL,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder,ascend,ascendTo,ascendCost} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
 import {echoPay} from './echo.js'
@@ -37,6 +37,13 @@ const ladder=[0,0]
 for(let n=1;n<MAX_LEVEL;n++)ladder[n+1]=ladder[n]+levelNeed(n)
 export const required=n=>ladder[clamp(n,1,MAX_LEVEL)]
 export const cap=required(MAX_LEVEL)
+/** 月卡. `card` is set by the host for as long as it runs and is never read
+ * from a save. `reach` is the level that opens doors, `full` whether hunting
+ * still raises the hero, `toll` whether only the card is missing. */
+const paid=p=>!!p.card||p.trial||MAX_LEVEL<=FREE_LEVEL
+export const reach=p=>paid(p)?level(p):Math.min(level(p),FREE_LEVEL)
+export const full=p=>level(p)>=(paid(p)?MAX_LEVEL:FREE_LEVEL)
+export const toll=(p,need)=>need>FREE_LEVEL&&!paid(p)&&level(p)>=FREE_LEVEL
 export const level=p=>{let n=1;while(n<MAX_LEVEL&&p.xp>=ladder[n+1])n++;return n}
 /** Saves from before the hunting curve keep their level and progress. */
 export function migrateXp(xp){
@@ -126,7 +133,7 @@ export function record(p,title,line,icon='g15'){
  p.journal.unshift({title,line,icon});p.journal.length=Math.min(p.journal.length,48);touch(p)
 }
 export function grant(p,xp=0,gold=0,dust=0){
- p.xp=Math.min(cap,p.xp+xp);p.gold+=gold;p.dust+=dust;touch(p)
+ p.xp=paid(p)?Math.min(cap,p.xp+xp):Math.max(p.xp,Math.min(required(FREE_LEVEL),p.xp+xp));p.gold+=gold;p.dust+=dust;touch(p)
 }
 export function milestone(p,i){
  if(p.quest&(1<<i))return null
@@ -478,7 +485,7 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=fals
  if(!q)grant(p,0,gold,dust)
  // A repeat clear below the cap is worth about two minutes of hunting.
  const mobXp=progress?.paid||0
- if(!q&&lv<MAX_LEVEL)grant(p,Math.max(0,(progress?.unit??killXp(lv))*25-mobXp))
+ if(!q&&!full(p))grant(p,Math.max(0,(progress?.unit??killXp(lv))*25-mobXp))
  const xp=p.xp-start
  p.wins[i]++
  const key=clearKey(d.id,solo,ai),best=p.best[key]

@@ -141,7 +141,7 @@ try{
   // Today's best save opens unchanged and keeps climbing.
   const top=createProfile(1,true);top.trial=false;top.name='老玩家'
   const back=S.readProfile(structuredClone(top));assert.equal(L.level(back),LEVEL_CAP);assert.deepEqual(back.bag,top.bag)
-  assert.equal(L.stats(back).power,stats(top).power);L.grant(back,L.levelNeed(LEVEL_CAP));assert.equal(L.level(back),LEVEL_CAP+1)
+  assert.equal(L.stats(back).power,stats(top).power);back.card=9e15;L.grant(back,L.levelNeed(LEVEL_CAP));assert.equal(L.level(back),LEVEL_CAP+1)
   for(const h of playable){
    const e=L.createProfile(h,true);e.trial=false;e.name='新王';e.pts=[0,0,0,0]
    assert.equal(L.level(e),cap);assert.deepEqual(S.readProfile(structuredClone(e)).bag,e.bag)

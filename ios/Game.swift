@@ -1,3 +1,4 @@
+import StoreKit
 import UIKit
 import WebKit
 
@@ -56,6 +57,88 @@ final class Haptics: NSObject, WKScriptMessageHandler {
     }
 }
 
+/// The monthly card (src/shop.js). The App Store sells it and signs what was
+/// bought; the page passes that on to the game server, which checks the
+/// signature (src/cards.js). A purchase is finished only once the server has it.
+@MainActor
+final class Shop: NSObject, WKScriptMessageHandlerWithReply {
+    private static let card = "com.pipimj.longge.monthly"
+    weak var page: WKWebView?
+    private var updates: Task<Void, Never>?
+
+    override init() {
+        super.init()
+        // Renewals, and purchases approved later, arrive by themselves.
+        updates = Task { [weak self] in
+            for await result in Transaction.updates where result.unsafePayloadValue.productID == Shop.card {
+                guard let self else { return }
+                _ = try? await self.page?.evaluateJavaScript("window.longgeCard?.('\(result.jwsRepresentation)') === 1")
+            }
+        }
+    }
+
+    deinit { updates?.cancel() }
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
+        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any], let op = body["op"] as? String else {
+            replyHandler(nil, "unknown")
+            return
+        }
+        let text = body["value"] as? String ?? ""
+        Task {
+            do { replyHandler(try await self.answer(op, text), nil) }
+            catch { replyHandler(["error": true], nil) }
+        }
+    }
+
+    private func answer(_ op: String, _ value: String) async throws -> [String: Any] {
+        switch op {
+        case "price":
+            guard let product = try await Product.products(for: [Shop.card]).first else { return ["error": true] }
+            return ["price": product.displayPrice]
+        case "buy":
+            guard let tag = UUID(uuidString: value),
+                  let product = try await Product.products(for: [Shop.card]).first else { return ["error": true] }
+            switch try await product.purchase(options: [.appAccountToken(tag)]) {
+            case .success(let result): return ["list": [result.jwsRepresentation]]
+            case .pending: return ["pending": true]
+            case .userCancelled: return ["cancelled": true]
+            @unknown default: return ["error": true]
+            }
+        case "restore":
+            try await AppStore.sync()
+            return ["list": await held()]
+        case "held":
+            return ["list": await held()]
+        case "finish":
+            for await result in Transaction.unfinished where String(result.unsafePayloadValue.id) == value {
+                await result.unsafePayloadValue.finish()
+            }
+            return ["ok": true]
+        case "open":
+            let pages = ["manage": "https://apps.apple.com/account/subscriptions",
+                         "terms": "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"]
+            guard let address = pages[value], let url = URL(string: address) else { return ["error": true] }
+            return ["ok": await UIApplication.shared.open(url)]
+        default:
+            return ["error": true]
+        }
+    }
+
+    /// What this Apple Account holds now, and anything not yet handed over.
+    private func held() async -> [String] {
+        var list: [String] = []
+        for await result in Transaction.currentEntitlements where result.unsafePayloadValue.productID == Shop.card {
+            list.append(result.jwsRepresentation)
+        }
+        for await result in Transaction.unfinished where result.unsafePayloadValue.productID == Shop.card {
+            if !list.contains(result.jwsRepresentation) { list.append(result.jwsRepresentation) }
+        }
+        return list
+    }
+}
+
 final class World: UIViewController, WKNavigationDelegate {
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask { .landscape }
     override var prefersStatusBarHidden: Bool { true }
@@ -64,6 +147,7 @@ final class World: UIViewController, WKNavigationDelegate {
 
     private enum Source { case server, bundledOnline, offline }
     private var game: WKWebView!
+    private let shop = Shop()
     private var endpoint = URL(string: "https://game.pipimj.com/")!
     private var source = Source.server
     private var starting = false
@@ -144,8 +228,10 @@ final class World: UIViewController, WKNavigationDelegate {
         config.defaultWebpagePreferences.preferredContentMode = .mobile
         let flags = "window.LONGGE_MOBILE=true;window.LONGGE_OFFLINE=\(next == .offline);"
         config.userContentController.add(Haptics(), name: "haptic")
+        config.userContentController.addScriptMessageHandler(shop, contentWorld: .page, name: "shop")
         config.userContentController.addUserScript(WKUserScript(source: flags, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         game = WKWebView(frame: view.bounds, configuration: config)
+        shop.page = game
         game.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         game.navigationDelegate = self
         // WebKit estimates navigation. Reserve the last 10% for the game's

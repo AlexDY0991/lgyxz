@@ -12,14 +12,14 @@ import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
-import {taleDoor,wayDoor,trialPanel,beyondOn} from './nightdoor.js'
+import {taleDoor,wayDoor,cardDoor,cardGate,trialPanel,beyondOn} from './nightdoor.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {lootStrip} from './dungeon-loot.js'
 import {armorOf,armored,itemTier,kindOf} from '../gear.js'
-import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,required,gearName,rarity,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,reach,required,gearName,rarity,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
@@ -110,13 +110,13 @@ export class Panels extends RankBoard(Sheets) {
   const ax=x+32,bx=ax+207,cx=bx+690,mid=650
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
   const goal=f.objective
-  const gateLv=n.minLevel??levels[n.region],open=level(p)>=gateLv
+  const gateLv=n.minLevel??levels[n.region],open=reach(p)>=gateLv
   const shown=regionalList(this.app),pitch=Math.min(55,(shown.length>8?536-3*50:552-3*42)/shown.length),gap=shown.length>8?50:42,tall=Math.min(50,pitch-1)
   for(const [i,k] of shown.entries()){
    const band='PSM'.indexOf(k[0]),offset=shown.filter((q,j)=>j<i&&q[0]===k[0]).length
    const pivot=y+107+gap*band+pitch*(i-offset)
    if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–'+PARTY_MAX+' 人','独行',crewText('M1')][band])
-   const l=pivot+31+pitch*offset,a=regions[k],lock=level(p)<levels[k]
+   const l=pivot+31+pitch*offset,a=regions[k],lock=reach(p)<levels[k]
    const on=this.action('region'+k,a.name,ax-5,l,180,tall+1,()=>{
     this.mapAt=z.region===k?f.zone:routes[k][0]
    })
@@ -162,7 +162,7 @@ export class Panels extends RankBoard(Sheets) {
   }
   let dest=n.dungeon?ids[0]:n.id
   let label=!open?gateLv+' 级开启':here&&!n.dungeon?'继续探索':n.dungeon?'查看副本':'启程'
-  this.button('depart',label,cx,y+554,248,47,()=>{
+  if(!cardGate(this,gateLv,cx,y+554,248,47))this.button('depart',label,cx,y+554,248,47,()=>{
    if(n.dungeon){this.open('party');this.partyAt=n.region;return}
    if(here&&!n.dungeon){this.close();return}
    this.propose({op:'travel',zone:dest})
@@ -249,9 +249,10 @@ export class Panels extends RankBoard(Sheets) {
   const echo=echoOf(this,p,idx,group),hard=echoLines(echo)
   echoPick(this,p,idx,group,b+l-182,y+158,172,38,16,echo?gold:ivory)
   if(aiChoices(this,region,zid,echo,b,y+597,l,47))return
+  if(!group&&cardGate(this,need,b,y+597,l,47))return
   this.para(hard?hard[0]:captions[idx+1],b,y+326,l,15.5,hard?danger:ivory,23,ui,2)
   lootStrip(this,idx,echo,b,y+361,l,61)
-  const ok=level(p)>=need,mine=group?.ready.includes(f.id)
+  const ok=reach(p)>=need,mine=group?.ready.includes(f.id)
   if(!net){
    if(raid){
     this.heading('演练人数',b,y+440,l,'含你自己')
@@ -516,10 +517,11 @@ export class Panels extends RankBoard(Sheets) {
  questPanel(){questPage(this)}
  tales(){taleDoor(this)}
  ways(){wayDoor(this)}
+ cardPanel(){cardDoor(this)}
  camp(){
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
-  const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((10+(net?2:0)+(night?1:0))/2)-4)*61
+  const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((10+(net?3:0)+(night?1:0))/2)-4)*61
   const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626+extra)
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
@@ -536,7 +538,7 @@ export class Panels extends RankBoard(Sheets) {
    ...night?[['night','守夜战与回响之塔',()=>this.open('night')]]:[],
    ['export',net?'保管登录密钥':'导出本地存档',()=>net?this.app.accountKey():this.app.exportSave()],
    ['home','保存并回到标题',()=>this.app.homeAsk()]]
-  if(net)entries.splice(6,0,['ranks','排行榜  ·  L',()=>this.open('ranks')],['friends','好友  ·  O',()=>{this.close();this.app.friends()}])
+  if(net)entries.splice(6,0,['ranks','排行榜  ·  L',()=>this.open('ranks')],['friends','好友  ·  O',()=>{this.close();this.app.friends()}],['card','月卡',()=>this.open('card')])
   for(let [i,[id,label,cb]] of entries.entries())this.button(id,label,i%2?b:a,y+292+(i>>1)*61,290,46,cb,!i)
   score(g,a,y+543+extra,w-80)
   this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576+extra,15,dim,.45)

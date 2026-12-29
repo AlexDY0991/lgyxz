@@ -5,7 +5,8 @@ import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../trial
 import {blessing,RIFT,ROOMS} from '../boons.js'
 export {todayPage} from './today.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
-import {level} from '../loot.js'
+import {level,reach} from '../loot.js'
+import {cardGate} from './nightdoor.js'
 import {ORANGE,RED,PK_LV,CALM} from '../pk.js'
 import {zones} from '../world.js'
 import {either} from '../tongue.js'
@@ -99,13 +100,14 @@ export function nightPage(v){
  })
 }
 function trialButtons(v,id,X,Q,w){
- const f=v.frame,a=v.app,call=f.prep,there=call?.id===id,need=zones[id].minLevel,ok=level(v.profile)>=need
+ const f=v.frame,a=v.app,call=f.prep,there=call?.id===id,need=zones[id].minLevel,ok=reach(v.profile)>=need
  const crew=a.online&&f.party?f.peers.filter(m=>!m.away&&!m.bot).length:1,leader=f.party?.leader===f.id,most=trialMax(id),go=c=>v.propose(c)
  if(there){
   const mine=call.ready.includes(f.id),host=call.host===f.id
   v.button('ready',mine?host?'取消召集':'取消确认':'确认参加',X+18,Q,mine?210:w-36,70,()=>mine?a.send({op:'unready'}):go({op:'party',act:'ready'}),!mine,false,ok)
   if(mine)v.button('launch',host?'立即出发 · '+call.ready.length+' 人':'等待队长 · '+call.left+' 秒',X+240,Q,w-258,70,()=>go({op:'launch'}),true,false,host&&call.ready.length>=2)
- }else if(!ok)v.button('night'+id,need+' 级开启',X+18,Q,w-36,70,()=>{},false,false,false)
+ }else if(cardGate(v,need,X+18,Q,w-36,70)){}
+ else if(!ok)v.button('night'+id,need+' 级开启',X+18,Q,w-36,70,()=>{},false,false,false)
  else{
   const team=crew>=2,half=(w-48)/2
   v.button('night'+id,'单人进入',X+18,Q,team?half:w-36,70,()=>go({op:'travel',zone:id,training:'solo'}),!team,false,!call)

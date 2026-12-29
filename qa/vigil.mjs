@@ -15,7 +15,7 @@ lift(import.meta.url,40)
 let clock=Date.UTC(2027,2,3,4)
 const world=(n=1,lv=35,online=false)=>{
  const g=new Game({rng:seedRng(n+lv),now:()=>clock,online}),crew=[]
- for(let i=0;i<n;i++){const d=createProfile([1,4,9,2,5][i],false,'守夜'+i);d.xp=required(lv);d.gold=0;d.potions=1;d.quest=127;d.tasks=guide.map(s=>s.id);crew.push(g.join(d))}
+ for(let i=0;i<n;i++){const d=createProfile([1,4,9,2,5][i],false,'守夜'+i);d.xp=required(lv);d.card=9e15;d.gold=0;d.potions=1;d.quest=127;d.tasks=guide.map(s=>s.id);crew.push(g.join(d))}
  return {g,crew,p:crew[0]}
 }
 const party=(g,crew)=>{g.send(crew[0],{op:'party',act:'create'});for(const q of crew.slice(1)){g.send(crew[0],{op:'party',act:'invite',id:q.id});g.send(q,{op:'party',act:'accept',party:crew[0].party})}}

@@ -2,15 +2,15 @@
  * Event scripts and objective selection. Each public region lives once in
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
-import {soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {annals,tale,learnPage,granny,wick} from './annals.js'
-import {taleOf,chapterNow,wickHere} from './tales/list.js'
+import {taleOf,chapterNow,wickHere,told} from './tales/list.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
-import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price,BELL_XP} from './loot.js'
+import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {echoHit,ECHO_MAX} from './echo.js'
@@ -186,7 +186,7 @@ export class Journey extends Encounters {
   if(level(p)>=DAILY_FROM&&!guideStep(p)){
    const day=dayOf(this.world.now())
    if(p.daily?.day!==day){
-    p.daily=rollDaily(day,p.name,level(p));touch(p)
+    p.daily=rollDaily(day,p.name,reach(p));touch(p)
     this.note(q,'今日委托已更新 · 打开菜单 → 委托','g13','learn')
    }
   }
@@ -273,7 +273,7 @@ export class Journey extends Encounters {
    return go(title,foe?hint:'它刚被打倒，过一会儿会再出现',foe||{x:den.x,y:den.y},z,step)
   }
   if(goal.k==='elite'){
-   const best=huntingGround(lv,z)
+   const best=huntingGround(reach(p.data),z)
    if(!bands[z])return travel(best)
    const near=this.mobs.filter(v=>live(v)&&v.elite&&!v.chief&&v.lv<=lv+2&&v.lv>=lv-6).sort((a,b)=>dst(a,p)-dst(b,p))[0]
    return go(title,near?near.name+(near.affix?'  ·  '+affixes[near.affix].hint:'  ·  体型更大，名字是金色'):'附近没有精英，边刷怪边等它出现',near||this.huntSpot(p),z,step)
@@ -286,7 +286,7 @@ export class Journey extends Encounters {
  /** What to suggest while the story waits for a level: the bounty first, then
   * today's hunts. Field bosses only once the hero can face one alone. */
  suggest(p){
-  const d=p.data,b=bountyOpen(d),lv=level(d)
+  const d=p.data,b=bountyOpen(d),lv=reach(d)
   if(b&&(b.goal.k!=='boss'||p.party||lv>b.lv))return this.quest(p,'b')
   const i=d.daily?d.daily.list.findIndex(g=>g.got<g.n&&['site','elite'].includes(g.k)):-1
   return i<0?null:this.quest(p,'d'+i)
@@ -467,7 +467,7 @@ export class Journey extends Encounters {
    const track=run.xp.get(q.id)
    if(!track||!live(q)||dst(q,e)>=157&&!(this.t-e.tags.get(q.id)<20))continue
    const p=q.data,before=level(p),start=p.xp
-   if(before>=MAX_LEVEL)continue
+   if(full(p))continue
    if(e.chief?track.chiefs>=2:track.packs>=12)continue
    if(e.chief)track.chiefs++
    else track.packs++
@@ -502,7 +502,7 @@ export class Journey extends Encounters {
   // is slower, not richer; field foes are tougher and pay for it.
   const scale=gap>=3?Math.max(.2,1-.25*(gap-2)):gap<0?1+Math.min(.16,-.08*gap):1
   const pay=Math.min(lv,before+2),field=this.z.dungeon?1:TUNE.fieldHp
-  if(before<MAX_LEVEL){
+  if(!full(p)){
    const xp=Math.round(killXp(pay)*(e.elite?5:1)*scale*party*rich*field)
    grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
    this.updateLevel(q,before)
@@ -1295,7 +1295,7 @@ export class Journey extends Encounters {
   const hunt=n=>{
    const todo=this.suggest(p)
    if(todo)return todo
-   const best=huntingGround(lv,z)
+   const best=huntingGround(reach(p.data),z)
    if(best!==z)return travel(gateTo(z,best),best,'前往'+placeText(best)+'刷怪')
    return g('刷怪升到 '+n+' 级','同级怪经验最多，精英给五倍；组队有经验加成',this.huntSpot(p))
   }
@@ -1336,7 +1336,9 @@ export class Journey extends Encounters {
    if(z!==8)return travel(null,8,'回云冠港交付钟片')
    return g('交付最后一块钟片','到演武场按 F 完成交付','spar')
   }
-  if(lv<MAX_LEVEL)return hunt(MAX_LEVEL)
+  if(!full(p.data))return hunt(MAX_LEVEL)
+  // The free road ends here: once the epilogue is told, the next chapter waits behind the card.
+  if(toll(p.data,FREE_LEVEL+1)&&told(p.data,'lamp'))return {...g('第二卷 · 坠星群岛','凭月卡继续往前走，点这里看看'),open:'card'}
   const todo=this.suggest(p)
   if(todo)return todo
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))

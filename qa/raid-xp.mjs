@@ -9,7 +9,7 @@ if(process.argv.includes('lift'))lift(import.meta.url,30)
 
 function run(id,lv,{story=false,training=false,start=required(lv)}={}){
  const w=new Game({online:true,rng:seedRng(22)}),data=createProfile(1,false,'测试')
- data.xp=start
+ data.xp=start;data.card=9e15
  if(!story)data.quest=127
  const p=w.join(data),path=routes[id],i=dungeonIds.indexOf(id)
  w.begin([p],path[0],training)

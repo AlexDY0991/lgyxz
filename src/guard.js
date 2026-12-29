@@ -56,6 +56,7 @@ export function farewell(app,who){
  style()
  app.dialog('注销账号',
   '<p>账号「'+esc(who)+'」下的全部角色、装备、仓库、好友、私信和排行成绩将被永久删除，<b>无法恢复</b>。</p>'+
+  '<p>月卡由 Apple 自动续订，注销账号不会取消。请先在“设置 → Apple 账户 → 订阅”里取消。</p>'+
   '<div class="rows"><label>当前密码<input id="bye-pass" type="password" maxlength="64" autocomplete="current-password"></label>'+
   '<label>输入「注销」二字确认<input id="bye-word" maxlength="6" autocomplete="off" spellcheck="false"></label></div>',
   async()=>{
