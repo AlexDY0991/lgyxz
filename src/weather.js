@@ -10,6 +10,7 @@ import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
 import {span,own,either} from './tongue.js'
+import {briarRims} from './briar.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
 import {SpellLayer,hues} from './sorcery.js'
 import {worn,rimed} from './knack-art.js'
@@ -515,6 +516,7 @@ export class Details {
   this.advanceParticles(g,dt);g.restore()
   this.yule?.air(this,g)
   counterMark(this,g)
+  briarRims(this,g,frame)
   if(frame.threats?.length)foreground(this,g)
   if(!this.hidden)this.names(g)
   for(const v of this.fx)if(v.type==='number'){
