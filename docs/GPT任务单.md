@@ -133,6 +133,16 @@
 | 12-29 | 三只初遇怪第三版，制作人已同意照此方向继续。未动其他怪物和角色资源。 | e7341e4 | [同机位对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/look-3.jpg) · [原速与慢放](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/foes-3.mp4) | 浏览器脚本实拍，真机未测，后续进度见第二批。 |
 | 12-29 | 八名首发英雄的首次绝活教学增加中英文短提示；龙骁狼群战六组界面检查通过。 | afc4879 | [龙魂提示](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/knack-3.jpg) | 只覆盖第一章此处，其他英雄未逐一实拍。 |
 | 12-29 | 制作人同意沿用第三版方向。完成铁背蟹、针尾铃蜂、织星蛾、鸣风鹿、灯鳐，调整蓄力和出手方向。 | 0fdd49f | [五怪对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field.jpg) · [出招图](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field-action.jpg) · [原速短片](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field.mp4) | 桌面浏览器模拟手机横屏，真机未测。未消耗混元次数。 |
+| 12-29 | 倒影书库的镜仆、影书吏、无面馆长与馆长的倒影。加入按地图统计覆盖率的脚本。 | a2dcc5c | [新旧对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/library.jpg) · [书库录像](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/library.mp4) | 浏览器测试镜头，未测真机。 |
+| 12-29 | 龙侍、龙类、守钟巨像及换色。固定刷怪表的 13 套基础造型全部重做。 | 2bd09d7 | [十三套总览](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/bestiary.jpg) · [对照与半血](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/guard.jpg) · [战斗录像](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/guard.mp4) | [按地图和怪物列出的明细](第27轮怪物覆盖.md)。其他首领和机制单位另算。 |
+
+### 第 27 轮 · 倒影书库与最后三套共用造型
+
+- 影书吏换用折冠、毛笔、朱印和活动卷轴，镜仆改用开裂铜镜、长戟和漆甲。馆长用白瓷面具、双悬书与钥匙，只有真身半血以下出现裂光。馆长和倒影都是 7,524 面。
+- 龙侍改为骨盔漆甲，8,684 → 6,002 面。龙的双段翼、喉甲、背鳞、鬃毛和日冕重新制作，12,640 → 7,752 面。守钟巨像的铜锈、钟沿、肩甲、红绸和半血裂痕重新制作，10,108 → 7,732 面。小怪与首领保留各自的缩放和配色，只有首领出现半血提示。未用混元，未改角色资源、数值、碰撞或判定。
+- 固定刷怪表合计 54 个条目，含精英与复用外观，详见[统计方法、完整名单与剩余工作](第27轮怪物覆盖.md)。移交时从 `claude/keen-sagan-reuaam` 的 6e47e66 取临时副本，只覆盖三个怪物源文件和相关测试。后续核对到 f79ff45，仅新增公告改动。Claude 该版已开放到 30 级，本分支仍保留 20 级上限，不回写等级、月卡、剧情或服务器。
+- 本分支两批分别跑过 `npm test`、`node build.mjs`、`node qa/weak-network.mjs`，首屏 gzip 分别为 291,933 和 291,935 字节。Claude 的临时副本跑过覆盖表、58 个造型条目的七阶段动作、`qa/foe-motion.mjs`、`qa/battle-cues.mjs`、`qa/beats.mjs` 和 `qa/swarm.mjs`。未在这个副本跑完整回归。
+- 拍摄时设置 `SHARP=1.7 CAST=mirror,scribe,curator SCENES=6,10` 或 `SHARP=1.7 CAST=acolyte,wing,anchor SCENES=7,1` 后运行 `node qa/first-foes.mjs 输出目录`。首领阶段对照用 `TAKE=wyrm,warden node qa/foe-stage.mjs 输出目录`。原速录像用 `ARCHIVE=1 MOVIE=1` 或 `GUARD=1 MOVIE=1` 运行 `node qa/foe-clip.mjs 输出目录`。均为桌面浏览器模拟横屏，真机帧率未测。没有部署、合入或发布。
 
 ### 第 27 轮 · 第二批五种怪物
 
@@ -141,7 +151,7 @@
 - 首次回放中铁背蟹和织星蛾出招时大幅侧转。已在 `habit` 收住侧转，保留蟹钳开合、蛾翼收展、鹿铃与灯笼的摆动。未改碰撞、技能范围、伤害、血量、剧情和预警时间。
 - `node build.mjs` 后以 `CAST=bee,iron,wind SCENES=1 SHARP=1.7 node qa/first-foes.mjs build/road` 和 `CAST=moth,ray,bee SCENES=7 SHARP=1.7 node qa/first-foes.mjs build/air` 拍默认视距。站位仅为对照。用 `FIELD=1 MOVIE=1 node qa/foe-clip.mjs build/field` 拍五场测试遭遇，镜头拉近，检查蓄力、招式、命中掉血和收招。
 - `node qa/first-foes-check.mjs` 覆盖首批 3 种和本批共用模型的 18 个敌人条目，含后续未开放地图。检查面数、骨骼和七阶段变换，并检查本批冲撞与飞行施法的躯干朝向。`npm test` 和 `node qa/weak-network.mjs` 通过，首屏 gzip 291,935 字节。
-- 下一组为倒影书库，先把镜仆的镜面、影书吏的卷轴、无面馆长的面具和悬书在默认视距下区分开。龙侍 8,684 面，碎晶翼兽沿用古龙的 12,640 面，随后需要为小怪减面。荆冠鹿王归 Claude，蚀日古龙是否使用混元仍由 Claude 统筹。
+- 当时计划的下一组为倒影书库，先把镜仆的镜面、影书吏的卷轴、无面馆长的面具和悬书在默认视距下区分开。龙侍 8,684 面，碎晶翼兽沿用古龙的 12,640 面，随后需要为小怪减面。荆冠鹿王归 Claude，蚀日古龙是否使用混元仍由 Claude 统筹。
 
 ### 第 27 轮 · 第三版样张
 
