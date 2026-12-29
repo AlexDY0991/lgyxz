@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {Vector3} from 'three'
 import {makeActor} from '../src/models.js'
 import {formFor} from '../src/foe-motion.js'
-import {takes,take} from './foe-takes.mjs'
+import {takes,take,isles} from './foe-takes.mjs'
 
 const forms=['cut','needle','fan','pound','breath']
 const joints=actor=>actor.mesh.skeleton.bones
@@ -140,3 +140,33 @@ for(const [i,form] of [[3,'sweep'],[4,'snap']]){
  actor.dispose()
 }
 console.log('PASS boss sweeps with a shared label and distinct skeletons')
+
+// Sample the shaft in the head's frame, so a raised weapon cannot slip
+// into the face during the transition from the pull-back to the strike.
+for(const row of isles){
+ const {m,d,b,p,duration}=take(row),a=makeActor(m.model)
+ const pose=(action,t)=>{
+  a.pose(0,0,2,.016,action,t,false,m,0,b.threats)
+  a.space.updateMatrixWorld(true)
+  return sample(a)
+ }
+ same(pose('wind',1),pose('slam',0))
+ if(m.kind!=='whale'){
+  const brim=m.kind==='watch',head=joint(a,brim?'hat':'neck'),shaft=joint(a,'stave')
+  assert.equal(shaft.parent.name,'handR')
+  const grip={watch:-.62,keeper:-.404,judge:-.526}[m.kind]
+  for(const phase of ['wind','slam'])for(let n=0;n<=40;n++){
+   pose(phase,n/40)
+   for(let y=grip;y<.85;y+=.04){
+    const q=head.worldToLocal(shaft.localToWorld(new Vector3(0,y,0)))
+    if(q.y<-.05||q.y>.42)continue
+    assert.ok(Math.hypot(q.x,q.z)>(brim?.49:.25),m.kind+' shaft near face '+phase+' '+n)
+   }
+  }
+ }
+ const hp=p.hp
+ for(let i=0;i<Math.ceil((duration+.73)*20);i++)d.advance(.05)
+ assert.ok(p.hp<hp&&m.swing?.name===row[2])
+ a.dispose()
+ console.log('PASS',m.kind,'cast, release continuity and contact')
+}

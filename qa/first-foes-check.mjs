@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {makeActor} from '../src/models.js'
 import {beasts} from '../src/encounters.js'
+import {Playbill} from '../src/playbill.js'
 import {updated} from './foe-coverage.mjs'
 
 // Include alternate coats and other encounters that reuse this batch's rigs.
@@ -9,19 +10,19 @@ const field=Object.keys(beasts).filter(k=>updated.has(beasts[k][1].split('.')[0]
 for(const kind of field){
  const model=beasts[kind][1],base=model.split('.')[0],actor=makeActor(model),g=actor.mesh.geometry
  const faces=g.index.count/3
- assert.ok(faces>0&&faces<=8000,kind+' triangle budget')
+ assert.ok(faces>0&&faces<=(['whale','keeper','judge','watch'].includes(kind)?25000:8000),kind+' triangle budget')
  assert.ok(g.attributes.color.count===g.attributes.position.count)
  for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite))
  g.computeBoundingBox()
- if(['moth','wisp','ray','scribe','warden'].includes(base))assert.ok(g.boundingBox.min.y>0,kind+' below ground')
+ if(['whale','moth','wisp','ray','scribe','warden'].includes(base))assert.ok(g.boundingBox.min.y>0,kind+' below ground')
  else assert.ok(Math.abs(g.boundingBox.min.y)<.02,kind+' bind pose off ground')
  const bones=actor.mesh.skeleton.bones
- const u={foe:true,id:22,model,hp:100,mhp:100}
+ const u={foe:true,boss:beasts[kind][4]==='boss',id:22,model,hp:100,mhp:100}
  if(['mirror','scribe','soldier','curator','acolyte'].includes(base))assert.equal(actor.space.getObjectByName('stave').parent.name,'handR')
- const joint={warden:'sashR',wyrm:'spanR',mirror:'knot',scribe:'pages',curator:'stoleL',crab:'thumbR',elk:'chime',ray:'lure'}[base]
+ const joint={watch:'hook',keeper:'needle',judge:'beam',whale:'seaBell',warden:'sashR',wyrm:'spanR',mirror:'knot',scribe:'pages',curator:'stoleL',crab:'thumbR',elk:'chime',ray:'lure'}[base]
  const angles=[]
  const straight=['crab','elk','moth','ray'].includes(base)
- const shape=['soldier','mirror','curator','acolyte','wyrm'].includes(base)?'cone':['wisp','crab','elk','moth','scribe'].includes(base)?'line':'circle'
+ const shape=['watch','judge','soldier','mirror','curator','acolyte','wyrm'].includes(base)?'cone':['wisp','crab','elk','moth','scribe'].includes(base)?'line':'circle'
  const chest=actor.space.getObjectByName('chest')
  for(const phase of ['idle','walk','wind','slam','hit','down','recover']){
   const marks=phase==='wind'?[{source:22,shape}]:[]
@@ -40,7 +41,6 @@ for(const kind of field){
  if(joint)assert.ok(angles.some(q=>q.angleTo(angles[0])>.15),joint+' never moved')
  if(['curator','warden','wyrm'].includes(base)){
   // A small enemy sharing a boss mesh must never display the boss phase.
-  u.boss=beasts[kind][4]==='boss'
   const crack=actor.space.getObjectByName('wound')
   for(const hp of [50,49,100]){
    u.hp=hp
@@ -52,3 +52,26 @@ for(const kind of field){
  console.log('PASS',kind,faces,'triangles,',bones.length,'bones, 7 phases')
  actor.dispose()
 }
+
+// Check server snapshot tags and reuse one skeleton in both directions.
+const demo=new Playbill('H01R'),p=demo.actor
+const outfits={
+ scribe:'brush pages scroll writ',librarian:'edict pages scroll veil',siren:'fork scroll tide',
+ drowned:'chimes fork reedHat',verger:'edict reedHat tablet',juror:'chimes edict tablet veil',
+ hanger:'brush chimes reedHat writ',mourner:'brush pages tide writ',buyer:'chimes fork scroll veil'
+}
+const keys=Object.keys(outfits)
+assert.deepEqual(field.filter(k=>beasts[k][1].split('.')[0]==='scribe').sort(),keys.slice().sort())
+assert.equal(new Set(Object.values(outfits)).size,keys.length)
+const items=[...new Set(Object.values(outfits).join(' ').split(' '))].sort()
+const ids=new Map(keys.map(k=>[k,p.scene.spawn(k,{x:p.x+15,y:p.y},'demo').id]))
+const frame=demo.advance(.05),actor=makeActor('scribe')
+for(const k of [...keys,...keys.slice().reverse()]){
+ const u=frame.units.find(q=>q.id===ids.get(k))
+ assert.equal(u.model,beasts[k][1])
+ actor.pose(0,0,1,.033,'',0,false,u,0,[])
+ const active=items.filter(name=>actor.space.getObjectByName(name).scale.x>.1)
+ assert.equal(active.join(' '),outfits[k],k+' inherited the wrong outfit')
+}
+actor.dispose()
+console.log('PASS nine scribe outfits on one skeleton')

@@ -20,8 +20,8 @@ export const beasts={
  moth:['织星蛾','moth',1.29,2.1,'heal'],mirror:['镜仆','mirror',1.14,3.55,'fan'],
  scribe:['影书吏','scribe',1.10,2.8,'line'],wing:['碎晶翼兽','wyrm.ice',.48,10,'fan','F04'],
  ray:['灯鳐','ray',.94,7.1,'arc','F03'],spike:['棘胆狼王','hound',1.45,6.6,'rush',true],
- thorn:['覆根领主','crab.root',1.51,12,'rush',true],librarian:['守书镜仆','scribe',1.29,9.7,'arc',true],
- siren:['逆潮咏者','scribe',1.44,11,'arc',true],anchor:['抛锚人','warden',.63,10,'rush',true],
+ thorn:['覆根领主','crab.root',1.51,12,'rush',true],librarian:['守书镜仆','scribe.glass',1.29,9.7,'arc',true],
+ siren:['逆潮咏者','scribe.tide',1.44,11,'arc',true],anchor:['抛锚人','warden',.63,10,'rush',true],
  acolyte:['龙侍','acolyte',1.11,4.65,'slash'],drake:['蚀日幼龙','wyrm',.42,3.6,'fan'],
  devour:['吞火者','warden.brass',.69,14.6,'arc',true],sunwing:['暮翼','wyrm.night',.64,15.7,'fan',true],
  shade:['碎影','shard',1.02,.06,'nip'],dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','curator',.74,2.9,'line'],
@@ -31,13 +31,13 @@ export const beasts={
  // 坠星群岛, levels 21-30.
  shell:['潮壳蟹','crab',.86,3.5,'rush'],spark:['陨火虫','wisp',1.12,2,'line'],
  miner:['星矿工','soldier',1.06,3.7,'slash'],shard:['晶脊狼','hound',1.02,2.6,'leap'],
- drowned:['溺钟人','scribe',1.12,3,'fan'],echoes:['昨日之影','soldier',1.08,3.6,'slash'],
+ drowned:['溺钟人','scribe.wreck',1.12,3,'fan'],echoes:['昨日之影','soldier',1.08,3.6,'slash'],
  lantern:['引灯蛾','moth',1.34,2.3,'heal'],skiff:['云鳐','ray',.72,3.3,'arc'],
  crystal:['晶壳巨蟹','crab',1.5,9.5,'rush',true],dial:['铜晷守卫','warden.brass',.66,11,'rush',true],
  keeper:['第八守钟人','keeper',1.12,0,'boss'],jar:['空时钟罩','jar',1,1,'slash'],
- upstream:['逆流幼龙','wyrm.ice',.5,9.5,'fan',true],verger:['守名人','scribe',1.4,10.5,'arc',true],
+ upstream:['逆流幼龙','wyrm.ice',.5,9.5,'fan',true],verger:['守名人','scribe.vigil',1.4,10.5,'arc',true],
  // 七人庭.
- juror:['陪审影','scribe',1.06,3.2,'line'],gavel:['执槌卫','warden.night',.64,11,'rush',true],judge:['判钟人','judge',1.12,0,'boss'],
+ juror:['陪审影','scribe.seal',1.06,3.2,'line'],gavel:['执槌卫','warden.night',.64,11,'rush',true],judge:['判钟人','judge',1.12,0,'boss'],
  // 霜钟雪岭, 31-35. A model after the dot is the same shape in another coat.
  snowmoss:['雪苔团','moss.rime',.8,1.9,'leap'],frostwolf:['霜狼','hound.ice',1.04,2.7,'leap'],
  snowmoth:['雪蛾','moth.rime',1.32,2.3,'heal'],frozen:['冻住的旅人','soldier.ice',1.08,3.7,'slash'],

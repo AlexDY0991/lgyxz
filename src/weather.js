@@ -952,6 +952,14 @@ export class Details {
    }
    const height=(({wolf:18,crab:16,hound:17,wisp:21,ray:21,elk:39,stag:47,warden:60,wyrm:62,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52})[shape(u.model)]||29)*stature(u)
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
+   // A large boss can be standing inside the view with its head above it.
+   // Clamp only the interrupt cue. Don't resurrect a bar or an offscreen cast.
+   if(u.boss&&u.cast?.blue&&y<12){
+    const [bx,by]=this.screen(u)
+    if(bx>=0&&bx<=W&&by>=0&&by<=H)
+     interruptMark(this,g,u,clamp(bx,14,W-14),Math.min(38,Math.max(12,by-24)),10)
+    continue
+   }
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)
    if(bub){

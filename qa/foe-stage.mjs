@@ -15,6 +15,9 @@ try{
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading,null,{timeout:90000})
  await page.evaluate(()=>{qaGame.drawing=false;qaGame.engine.shake=false})
  const cases=[
+  ['watch',216,19],['keeper',242,24],['judge',245,25],
+  ['ink',297,16,'scribe','librarian','siren','drowned'],
+  ['court',302,16,'verger','juror','hanger','mourner','buyer'],
   ['stag',177,22],['curator',193,20],['warden',258,33],['wyrm',298,36],['whale',312,42],
   ['field',210,14,'hound','bee','wind','iron'],['archive',207,13,'soldier','moth','scribe','ray'],
   ['pack',376,0,'hound','soldier','wind','bee','iron']

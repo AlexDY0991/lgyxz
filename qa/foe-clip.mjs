@@ -5,15 +5,16 @@ import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {animate} from '../src/combat.js'
-import {take,takes} from './foe-takes.mjs'
+import {take,takes,isles} from './foe-takes.mjs'
 // FIRST=1 uses three introductory enemies and the same live cast checks.
 // FIELD=1 covers the gate encounter, the young stag and the lantern ray.
 // ARCHIVE=1 runs all three casts in the actual library courtyard.
 const archive=!!process.env.ARCHIVE,field=!!process.env.FIELD
 const guard=!!process.env.GUARD
-const first=archive||guard||field||!!process.env.FIRST
+const officers=!!process.env.ISLES
+const first=officers||archive||guard||field||!!process.env.FIRST
 const edition=guard?'龙侍与守卫':archive?'倒影书库':field?'第二批':'第三版'
-const opening=guard?[
+const opening=officers?isles:guard?[
  ['acolyte','龙侍','劈击',26,184],['wing','碎晶翼兽','碎晶扇浪',47,211],
  ['anchor','抛锚人','蓄势冲撞',53,219],takes[3],takes[4]
 ]:archive?[
@@ -53,7 +54,7 @@ try{
     g.fillStyle='#edbf74';g.fillRect(28,342,2,24)
     g.font='500 19px "Noto Sans CJK SC",sans-serif';g.fillStyle='#fff1da'
     g.fillText(title+'    /    '+label,43,361)
-    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(first?(prior?'对照版':'第 27 轮 · '+edition):prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
+    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(first?(prior?'对照版':edition):prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
     pics.push(c.toDataURL('image/jpeg',.94).split(',')[1])
    }
    if(e.gpu.getContext().getError())throw Error('WebGL error')
@@ -64,6 +65,7 @@ try{
  for(const row of first?opening:takes){
   if(process.env.TAKE&&!process.env.TAKE.split(',').includes(row[0]))continue
   const {d,b,p,m,focus,title,kind,cast,duration}=take(row)
+  if(officers)focus.y-=kind==='whale'?14:6
   if(guard)focus.y-=m.boss?8:6
   if(archive)focus.y-=kind==='curator'?3:8
   if(field)focus.y-=kind==='moth'||kind==='bee'?14:6
@@ -81,7 +83,7 @@ try{
   }
   assert(loaded&&touched&&ready&&m.swing.name===cast&&p.hp<p.mhp)
   if(kind==='curator')assert(b.mobs.some(u=>u.kind==='double'),'missing reflection')
-  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior,first,edition})
+  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior,first,edition:officers?'第 28 轮 · 首领':'第 27 轮 · '+edition})
   for(const [i,pic] of pics.entries()){
    const write=k=>fs.writeFileSync(out+'/'+k+'.jpg',Buffer.from(pic,'base64'))
    if(list[i].tag)write(kind+'-'+list[i].tag)

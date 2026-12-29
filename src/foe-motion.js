@@ -34,16 +34,35 @@ const smooth=(p,a,b)=>{
 // Express the pole axis in the actor's forward frame. A wrist bend alone
 // would turn the tip skyward when the shoulder rotates through the strike.
 const up=new Vector3(0,1,0),aim=new Vector3(),parent=new Quaternion(),grip=new Quaternion(),still=new Quaternion()
-function staff(b,a,h){
+function staff(b,a,h,arc=2.51){
  const mix=Math.min(1,a+h)
  if(!mix)return
  parent.copy(b.hips.quaternion).multiply(b.chest.quaternion).multiply(b.armR.quaternion).multiply(b.foreR.quaternion)
- const pitch=-.46+2.51*h/mix
+ const pitch=-.46+arc*h/mix
  aim.set(.19+.17*h,Math.cos(pitch),Math.sin(pitch)).normalize()
  grip.setFromUnitVectors(up,aim).premultiply(parent.invert())
  b.handR.quaternion.slerp(grip,mix)
  // The weapon leans away from the face at rest and lies true in a stroke.
  b.stave?.quaternion.slerp(still,mix)
+}
+
+// Read the model tag carried by each snapshot, including when a pooled
+// actor is reused for a different outfit. Never infer identity from text.
+const regalia={
+ scribe:['brush','writ','scroll','pages'],
+ 'scribe.glass':['veil','edict','scroll','pages'],
+ 'scribe.tide':['tide','fork','scroll'],
+ 'scribe.wreck':['reedHat','fork','chimes'],
+ 'scribe.vigil':['reedHat','edict','tablet'],
+ 'scribe.seal':['veil','tablet','chimes','edict'],
+ 'scribe.rime':['reedHat','writ','chimes','brush'],
+ 'scribe.ice':['tide','writ','brush','pages'],
+ 'scribe.night':['chimes','veil','fork','scroll']
+}
+const pieces=[...new Set(Object.values(regalia).flat())]
+function dressScribe(b,model){
+ const active=regalia[model]||regalia.scribe
+ for(const key of pieces)b[key].scale.setScalar(active.includes(key)?1:.0001)
 }
 
 /** How each kind carries itself between blows: what hops, what floats, and
@@ -65,7 +84,44 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   w.open=(w.open||0)+(open-(w.open||0))*Math.min(1,dt*3)
   b.wound.scale.setScalar(Math.max(.001,w.open*(1+.05*Math.sin(sec*5)+.1*windup)))
  }
- if(type==='moss'){
+ if(type==='whale'){
+  b.chest.rotation.y*=1-.89*aim
+  b.pagoda.rotation.set(-.067*Math.sin(1.65*sec)-.08*move,.028*late,-.04*slow)
+  b.seaBell.rotation.set(.33*slow+.24*windup-.52*swing,0,.22*late-.53*turn)
+  b.finL.rotation.z+=.19*windup-.29*swing;b.finR.rotation.z=-b.finL.rotation.z
+ }else if(type==='watch'||type==='keeper'||type==='judge'){
+  for(const side of ['L','R']){
+   const s=side==='L'?-1:1
+   b['train'+side].rotation.set(-.17*move-.039*late-.17*swing,0,s*(.034*slow+.17*windup))
+  }
+  b.stave.rotation.set(.143,0,-.39)
+  // Draw the weapon outside the headdress. The opposite arm braces the
+  // gong, counterweight or edict instead of raising both hands overhead.
+  b.armR.rotation.x+=1.02*windup
+  b.armR.rotation.z+=.79*windup+.11*swing
+  b.foreR.rotation.x+=.47*windup
+  b.armL.rotation.x+=1.62*windup+1.28*swing
+  b.foreL.rotation.x+=.37*windup-.39*swing
+  b.armL.rotation.z-=.31*windup+.28*swing
+  b.chest.rotation.y*=1-.61*aim
+  staff(b,windup,Math.max(0,swing),type==='judge'?1.32:type==='watch'?1.73:2.1)
+  if(type==='watch'){
+   b.gong.rotation.set(-.32-.26*windup+.31*swing,.27*late,0)
+   b.hook.rotation.set(.31*late+.32*move+.27*swing,.13*slow,.28+.19*slow)
+   b.hat.rotation.set(.11*slow+.23*windup,.11*late,-.14*turn)
+  }else if(type==='keeper'){
+   b.dial.rotation.z=.071*late
+   b.needle.rotation.z=-sec*.38-.68*windup
+   b.weight.rotation.set(.19+.23*late+.47*swing,0,.13*slow-.23*turn)
+  }else{
+   b.bench.rotation.set(-.144*windup+.27*swing,.103*late,.061*slow)
+   for(let i=0;i<7;i++)b['seat'+i].rotation.y=.18*Math.sin(sec*1.37-i*.74)-.12*(i-3)
+   const tilt=.19*late+.33*windup-.48*swing
+   b.beam.rotation.z=tilt+.13
+   b.panL.rotation.z=b.panR.rotation.z=-tilt
+   b.decree.rotation.z=-.27+.14*late
+  }
+ }else if(type==='moss'){
   // It has hardly any legs, so it hops, and everything on it lands late.
   const hop=Math.abs(Math.sin(gait*.5)),air=hop*move*alive
   const flat=(.06*slow*(1-move)-.12*(1-hop)*move+.1*air-.16*windup+.13*swing)*alive-.55*loss
@@ -97,10 +153,14 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.knot.rotation.set(-.22*late+.48*move,.09*slow,.27*slow-.41*turn)
   b.tails.rotation.set(-.08-.45*move-.06*late-.2*windup,0,.07*slow-.2*turn)
  }else if(type==='scribe'){
+  dressScribe(b,unit?.model)
+  b.tide.rotation.set(.13*late-.19*windup,0,.07*slow)
+  b.chimes.rotation.z=.18*late-.25*turn
+  b.tablet.rotation.z=-.31+.13*late-.2*swing
   b.hips.position.y+=(.07*slow+.05*windup)*alive;b.hips.rotation.x+=.12*move;b.hips.rotation.y*=.3
   b.chest.rotation.y*=1-.83*aim
   b.scroll.rotation.set(-.69+.17*late-.28*windup,.19,-.089*slow)
-  b.scroll.scale.y=.86+.11*slow+.34*windup-.15*swing
+  b.scroll.scale.y*=.86+.11*slow+.34*windup-.15*swing
   b.pages.rotation.set(.06*late,.4*Math.sin(sec*.8)+(windup+swing)*1.4,.1*slow);b.pages.position.y=.28+.05*late+.16*windup-.5*loss
  }else if(type==='acolyte'){
   b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)

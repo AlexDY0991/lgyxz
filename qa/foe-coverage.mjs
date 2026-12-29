@@ -13,7 +13,8 @@ export const updated=new Set([
  'moss','hound','soldier',
  'wisp','crab','elk','moth','ray',
  'mirror','scribe','curator',
- 'acolyte','wyrm','warden'
+ 'acolyte','wyrm','warden',
+ 'watch','keeper','judge','whale'
 ])
 const model=k=>beasts[k][1].split('.')[0]
 const covered=k=>updated.has(model(k))
@@ -57,6 +58,8 @@ function report(){
   const maps=list.filter(z=>z.region===region),ids=roster(maps)
   if(ids.length)console.log('|',maps[0].place,'|',ratio(ids,covered),'|',ids.filter(k=>!covered(k)).map(k=>beasts[k][0]).join('、')||'无','|')
  }
+ const bosses=Object.keys(beasts).filter(k=>beasts[k][4]==='boss')
+ console.log('首领',ratio(bosses,covered),'另计，待处理',bosses.filter(k=>!covered(k)).map(k=>beasts[k][0]).join('、'))
  const other=Object.keys(beasts).filter(k=>!all.includes(k)&&!['dummy','boss'].includes(beasts[k][4]))
  console.log('\n刷怪表外另计 '+other.map(k=>beasts[k][0]).join('、')+'。')
  assert.deepEqual(pending,[],'unreviewed pack enemies: '+pending.join(', '))

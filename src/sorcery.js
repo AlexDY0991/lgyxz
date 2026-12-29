@@ -1167,7 +1167,7 @@ function paint(g,e,vis,floor,low){
  g.restore()
 }
 export class SpellLayer{
- constructor(){this.fx=[];this.serial=0;preloadDecals()}
+ constructor(){this.fx=[];this.serial=0;this.casters=new Set();preloadDecals()}
  clear(){this.fx.length=0}
  add(e){
   const life=lifespan(e)
@@ -1192,11 +1192,17 @@ export class SpellLayer{
   return true
  }
  draw(vis,g,floor,dt=0){
-  if(!this.fx.length)return
+  if(!this.fx.length){vis.crowded=false;return}
   const low=vis.reduced||vis.view.quality==='low'||vis.view.strained||this.fx.length>25
   let casts=0
-  for(const e of this.fx)if(e.type==='cast'&&e.age<1&&++casts===4)break
+  this.casters.clear()
+  for(const e of this.fx)if(e.type==='cast'&&e.age<1){
+   casts++
+   const source=vis.actors.get(e.source)
+   if(!e.mob&&source?.player&&!source.foe)this.casters.add(e.source)
+  }
   vis.crowded=casts>=4
+  const pressure=vis.risk&&this.casters.size>=6
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
   // Reserve hit slots for the local hero. Cull repeated ally impacts before
   // doing any drawing, but keep the timing of every event and all casts.
@@ -1214,7 +1220,18 @@ export class SpellLayer{
    }else if(low&&!own&&!e.mob&&e.basic)show=extras++<4
    if(show){
     const compact=!own&&vis.crowded&&!e.mob&&!vis.actors.get(e.source)?.foe&&e.ally!==vis.me?.id
-    paint(g,e,vis,floor,low||compact)
+    // During a raid warning, give other allied flourishes one small
+    // coloured stroke at the caster's feet. The underlying fields, local
+    // effects, support directed at us and hostile casts keep their layers.
+    if(pressure&&compact&&e.type==='cast'&&vis.actors.get(e.source)?.player){
+     if(floor){
+      const [x,y]=vis.screen(vis.actors.get(e.source))
+      shift(g,x,y,vis.scale,vis.scale*S)
+      g.globalAlpha=peak(e.age/e.life)*.48
+      arc(g,8,e.p[1],1.2,.25,PI-.25)
+      g.restore()
+     }
+    }else paint(g,e,vis,floor,low||compact)
    }
    if(!floor)e.age+=dt
   }

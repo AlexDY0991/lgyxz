@@ -521,4 +521,69 @@ function ray(){
  return freezeParts(b.root)
 }
 
-export const FAR={wyrm,warden,crab,wisp,moth,moon:moonMoth,elk,ray}
+// Floating bell shrine. The hull is a series of transverse sections. Pale
+// grooves follow the throat, beneath a saddle that carries a two-tier belfry.
+function whale(){
+ const root=bone(null,'base'),hips=bone(root,'hips',0,.927,0),chest=bone(hips,'chest')
+ const head=bone(chest,'neck',0,0,.417),tail=bone(hips,'tail',0,0,-.423)
+ const blue=0x18394b,turquoise=0x417f82,cream=0xbbc6ae,light=0xa8f5dc,brass=0xc19857
+ const sections=[[-.701,.154,.16],[-.55,.254,.236],[-.31,.367,.291],[0,.465,.368],[.26,.471,.374],[.431,.44,.356],[.553,.377,.315],[.622,.299,.247],[.661,.051,.044]]
+ const paint=(x,y,a,i)=>{
+  const m=.47+.24*sin(i*1.8+4*a)+.136*cos(i*3+13*a)
+  return new Color(blue).lerp(new Color(turquoise),m*.75).lerp(new Color(cream),Math.max(0,Math.min(1,-y*2.4-.31)))
+ }
+ mantle(chest,'leather',sections.length-1,32,(i,x,y,a)=>{
+  const [z,w,h]=sections[i]
+  return [x*w,y*h,z,paint(x,y,a,i)]
+ })
+ const brow=[[-.181,.432,.333],[.001,.453,.354],[.153,.446,.367],[.302,.422,.32],[.417,.351,.279],[.484,.232,.233],[.526,.098,.104],[.531,.008,.012]]
+ mantle(head,'leather',brow.length-1,32,(i,x,y,a)=>{
+  const [z,w,h]=brow[i]
+  return [x*w,y*h-.014,z,paint(x,y,a,i)]
+ })
+ for(let i=-6;i<=6;i++){
+  const x=i*.054,c=Math.sqrt(1-(x/.47)**2)
+  curve(head,i%3?0x526867:brass,[[x,-.066,c*.521],[x,-.217*c,c*.452],[x,-.323*c,c*.285],[x,-.362*c,.024]],.009,'leather',9)
+ }
+ for(const s of [-1,1]){
+  const fin=bone(chest,s<0?'finL':'finR',s*.339,-.037,.14)
+  const wing=(u,v)=>[s*(.97*u+.05*v),.15*sin(PI*u)-.278*u-.082*v,.06-.419*u*u-(.043+.358*sin(PI*u)**.7)*v]
+  panel(fin,wing,20,10,(u,v)=>new Color(blue).lerp(new Color(turquoise),u*.62+.19*cos(13*v)).lerp(new Color(cream),v===1?.92:0))
+  curve(fin,brass,row(u=>wing(u,0),15),.012,'metal',15)
+  for(let i=0;i<7;i++)lozenge(fin,light,wing(.256+i*.093,.339+.177*sin(.48*i)),[.017,.017,.024],O,'glow')
+  lock(tail,blue,turquoise,[[0,.043,-.556],[s*.232,.19,-.746],[s*.493,.323,-.807],[s*.704,.449,-.826]],[.103,.182,.126,.003],.52,10,'leather')
+  curve(head,0x415459,[[0,-.064,.534],[s*.256,-.064,.481],[s*.418,-.064,.279],[s*.449,-.066,.086]],.017,'leather',9)
+  oval(head,INK,[s*.414,.021,.299],[.053,.059,.088],[.21,s*.42,0],'metal',11)
+  oval(head,light,[s*.439,.034,.331],[.031,.023,.047],[.21,s*.42,0],'glow',9)
+  curve(head,brass,[[s*.343,.138,.364],[s*.456,.117,.232],[s*.477,.076,.029],[s*.403,.182,-.081]],.015,'metal',10)
+  for(let i=0;i<6;i++)lozenge(head,i%2?cream:brass,[s*(.372-.029*i),.202+.024*i,.202-.039*i],[.014,.016,.022])
+  curve(chest,brass,[[s*.264,.193,-.382],[s*.398,.171,-.19],[s*.457,.028,.031],[s*.446,-.123,.21]],.023,'metal',12)
+ }
+ lock(tail,blue,turquoise,[[0,0,.142],[0,0,-.129],[0,.033,-.339],[0,.082,-.601],[0,.136,-.714]],[.281,.247,.155,.122,.072],.92,12,'leather')
+ const tower=bone(chest,'pagoda',0,.316,-.111)
+ for(let i=0;i<2;i++){
+  const r=i?.264:.385,y=i?.441:.124
+  // Curved tile roofs, with a gold ridge and lifted corners.
+  for(let j=0;j<4;j++){
+   const a=j*half
+   const roof=(u,v)=>{
+    const x=(u-.5)*2*r*v,z=r*v
+    return [x*cos(a)+z*sin(a),y+.234*(1-v)**2+.069*v*(2*u-1)**4,z*cos(a)-x*sin(a)]
+   }
+   panel(tower,roof,16,7,(u,v)=>new Color(0x19272d).lerp(new Color(0x538881),.35+.23*cos(u*TAU*8)+.27*v))
+   curve(tower,brass,row(u=>roof(u,1)),.012,'metal',8)
+   curve(tower,brass,row(v=>roof(0,v)),.009,'metal',8)
+   const x=(cos(a)+sin(a))*r*.592,z=(cos(a)-sin(a))*r*.592
+   link(tower,0x832f21,[x,y-.176,z],[x,y+.084,z],.029,.024,'leather')
+   lozenge(tower,0xffbc62,[x,y-.063,z],[.04,.061,.039],O,'glow')
+  }
+ }
+ const bell=bone(tower,'seaBell',0,.461,.061)
+ latheShell(bell,brass,[[0,.024],[-.062,.083],[-.141,.096],[-.183,.125]],'metal',15)
+ lozenge(bell,light,[0,-.208,.007],[.033,.053,.033],O,'glow')
+ link(tower,brass,[0,.62,0],[0,.861,0],.049,.006)
+ lozenge(tower,light,[0,.808,0],[.042,.066,.041],O,'glow')
+ return freezeParts(root)
+}
+
+export const FAR={whale,wyrm,warden,crab,wisp,moth,moon:moonMoth,elk,ray}
