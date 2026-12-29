@@ -124,9 +124,10 @@ export class Social extends Door {
    const dock=document.createElement('section');dock.id='chatdock'
    const bar=document.createElement('div');bar.id='chatbar';bar.hidden=true
    // A tap instead of typing, for when there is a fight on. The tap that opens
-   // the chat lands here too, a moment later: it says nothing.
+   // the chat may end on a word: only a touch that began there counts.
    const quick=document.createElement('div');quick.id='chatquick';quick.hidden=true
-   for(const word of ['集合','救我','开打','等一下','打得好','谢谢']){const b=document.createElement('button');b.type='button';b.textContent=word;b.onclick=()=>{if(performance.now()-this.chatAt>450)this.sendChat(tr(word))};quick.append(b)}
+   let held=null
+   for(const word of ['集合','救我','开打','等一下','打得好','谢谢']){const b=document.createElement('button');b.type='button';b.textContent=word;b.onpointerdown=()=>{held=b};b.onclick=e=>{if(held===b||!e.detail)this.sendChat(tr(word));held=null};quick.append(b)}
    bar.innerHTML='<button id="chat-world">世界</button><button id="chat-party">队伍</button><button id="chat-send">发送</button><button id="chat-close" aria-label="收起聊天">×</button>'
    dock.append(log,quick,bar);document.body.append(dock)
    $('chat-send').before(line)
@@ -277,7 +278,7 @@ export class Social extends Door {
  openChat(){
   if(!this.online)return this.ui.notice('联机时才能聊天')
   this.socialSetup()
-  this.release();this.typing=true;this.followChat=true;this.chatAt=performance.now()
+  this.release();this.typing=true;this.followChat=true
   const line=$('chatline');line.hidden=false
   if(this.mobile){
    $('chatdock').classList.add('active');$('chatbar').hidden=$('chatquick').hidden=false

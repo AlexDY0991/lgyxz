@@ -21,7 +21,7 @@ export const rigs={
   hips:.58,chest:.68,neck:.945,crown:1.114,
   shoulder:[.13,.885],elbow:[.205,.745],wrist:[.29,.595],fingers:[.325,.498],
   hip:[.105,.55],knee:.31,ankle:.085,toe:.06,
-  tint:.92,metal:.2,grips:'LR',handZ:.06,legZ:0,split:.07,waist:.69,armpit:[.105,.15],
+  tint:.92,metal:.2,grips:'LR',handZ:.06,legZ:0,split:.07,waist:.69,armpit:[.105,.15],seam:[-.13,.17],
   // Dark armour shows added light most.
   aura:.5,cape:{top:[.8,-.085],fold:[.45,-.095]}},
  7:{live:true,file:'lark',height:1.136,stand:1.9,

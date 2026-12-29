@@ -13,8 +13,8 @@ try{
  const {page}=c
  await enterOnline(c,'场景回归','试镜',1)
  await page.waitForFunction(()=>qaGame.ui.screen==='play')
- const expected=zones[8].points.filter(b=>NPCS[b.id]).length
- const count=()=>c.requests.filter(url=>/\/npc\d+\.webp/.test(url)).length
+ const arts=zones[8].points.filter(b=>NPCS[b.id]).map(b=>NPCS[b.id].art),expected=arts.length
+ const count=()=>c.requests.filter(url=>arts.some(a=>url.includes('/'+a+'.webp'))).length
  assert.equal(count(),0)
  assert.ok(!c.requests.some(url=>url.includes('waycamp.webp')))
  let release
@@ -31,7 +31,7 @@ try{
    }
    qaGame.send({op:'travel',zone:8})
   })
-  await page.waitForFunction(n=>performance.getEntriesByType('resource').filter(r=>/\/npc\d+\.webp/.test(r.name)).length===n,expected,{timeout:5000})
+  await page.waitForFunction(arts=>performance.getEntriesByType('resource').filter(r=>arts.some(a=>r.name.includes('/'+a+'.webp'))).length===arts.length,arts,{timeout:5000})
   assert.equal(count(),expected)
  }finally{release()}
  await page.waitForFunction(()=>globalThis.firstTown!==undefined)

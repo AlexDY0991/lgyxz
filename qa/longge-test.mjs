@@ -61,7 +61,7 @@ try{
  await c.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===1&&a.space.getObjectByName('mantle')))
  assert.equal(c.requests.filter(r=>r.includes('/models/drake.glb?v=')).length,1)
  // Heroes nobody on the map is playing are not downloaded.
- assert.deepEqual(c.requests.filter(r=>r.includes('/models/')&&!r.includes('longge')),[])
+ assert.deepEqual(c.requests.filter(r=>r.includes('/models/')&&!r.includes('drake')),[])
  await c.test(null)
  await c.page.screenshot({path:'build/longge-game.jpg',quality:95})
  // Another finished hero brings only their own file. A world of their own: a
