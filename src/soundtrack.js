@@ -1,5 +1,6 @@
 // A single foreground voice, two decoded music buffers at most. Resource
 // URLs are revisioned on the server and data URIs in the iOS fallback.
+import {english} from './tongue.js'
 const asset=k=>globalThis.CHIME_FILES?.['audio:'+k]
 export class Soundtrack{
  constructor(ctx,master){
@@ -12,6 +13,8 @@ export class Soundtrack{
   this.music.gain.setTargetAtTime(volume,this.ctx.currentTime,.12)
  }
  buffer(key){
+  // English lines are files of their own; whoever has none keeps the first.
+  if(english()&&asset('en_'+key))key='en_'+key
   if(!asset(key))return Promise.resolve(null)
   let entry=this.cache.get(key)
   if(entry){this.cache.delete(key);this.cache.set(key,entry);return entry.load}

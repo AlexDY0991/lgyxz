@@ -4,6 +4,7 @@ import {Game,frameDt} from './game.js'
 import {dir,seedRng,playable,lerp,clamp} from './core.js'
 import {createProfile} from './loot.js'
 import {expose,at,animate} from './combat.js'
+import {english} from './tongue.js'
 
 const gold='#ffd482',mint='#83efdc',red='#ff654a'
 // Short, self-contained calls from the existing cast, in seconds. Keep the
@@ -14,6 +15,10 @@ const calls={
  9:['ult9',0,1.19],10:['ult10',.77,1.91],11:['ult11',.91,2.08],
  12:['pick12',0,1.03],13:['ult13',.6,2.03]
 }
+const englishCalls={
+ 1:['en_ult1',0,1.17],7:['en_ult7',0,.8],8:['en_ult8',0,1.45],9:['en_ult9',1.08,2.24],
+ 10:['en_ult10',0,1.62],11:['en_ult11',.48,1.2],12:['en_ult12',0,1.34],13:['en_ult13',.6,2.32]
+}
 function ease(t){
  const x=clamp(t,0,1)
  return x*x*(3-2*x)
@@ -22,7 +27,7 @@ export class FirstChime{
  constructor(hero,motion=true){
   this.motion=motion
   this.hero=playable.includes(hero)?hero:1
-  this.voice=calls[this.hero]||calls[1]
+  this.voice=english()&&englishCalls[this.hero]||calls[this.hero]||calls[1]
   this.width=346;this.focus={x:435,y:296,dy:0,dx:0};this.slow=1
   this.reset()
  }
