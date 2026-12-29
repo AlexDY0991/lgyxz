@@ -7,20 +7,22 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {Episode,speaker} from '../src/episode.js'
 import {tales} from '../src/tales/index.js'
-import {TALES,KEEPS} from '../src/tales/list.js'
-import {heroes} from '../src/core.js'
+import {TALES,WHOLE,KEEPS} from '../src/tales/list.js'
+import {heroes,LEVEL_CAP} from '../src/core.js'
 import {play} from './tale-hand.mjs'
 
-assert.deepEqual(TALES.map(t=>t.id).sort(),Object.keys(tales).sort(),'the journal and the stories are one list')
-assert(TALES.every((t,i)=>!i||t.lv>=TALES[i-1].lv),'in the order they open')
-assert.deepEqual(TALES.filter(t=>t.part).map(t=>t.part),[1,2,3,4,5])
+assert.deepEqual(WHOLE.map(t=>t.id).sort(),Object.keys(tales).sort(),'the journal and the stories are one list')
+assert(WHOLE.every((t,i)=>!i||t.lv>=WHOLE[i-1].lv),'in the order they open')
+assert.deepEqual(TALES,WHOLE.filter(t=>t.lv<=LEVEL_CAP),'nothing above the cap is offered')
+assert.deepEqual(WHOLE.filter(t=>t.part).map(t=>t.part),WHOLE.filter(t=>t.part).map((_,i)=>i+1),'the chapters are numbered without a gap')
+assert(WHOLE.filter(t=>t.part).length>=5)
 const own=TALES.filter(t=>t.hero);assert.equal(new Set(own.map(t=>t.hero)).size,own.length)
 assert.deepEqual(TALES.map(t=>t.keep).filter(Boolean).sort(),Object.keys(KEEPS).sort(),'every keepsake can be earned')
 
 // Those who have no portrait on purpose: a voice, what has no face, two beasts.
 const FACELESS=['none','curator','dragon','whale','child']
 const only=process.argv[2]
-for(const t of TALES){
+for(const t of WHOLE){
  if(t.id==='opening'||only&&t.id!==only)continue
  for(const h of t.hero?[t.hero]:[1,7,13]){
   const who=t.name+'（'+heroes[h-1].name+'）',e=new Episode(t.id,h,{name:'Rowan'}),bad=new Set(),spoke=new Set();let met=0
@@ -42,4 +44,4 @@ for(const t of TALES){
  }
  for(const a of tales[t.id].art||[])assert(fs.existsSync('public/'+a+'.webp')||fs.existsSync('public/'+a),t.id+' 缺图 '+a)
 }
-console.log('PASS 故事',TALES.length+' 段')
+console.log('PASS 故事',WHOLE.length+' 段')

@@ -38,6 +38,7 @@ const packUnit=(u,t)=>{
  if(u.load)v.load=u.load.name
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
  if(u.double)v.double=v.shade=true
+ if(u.ghost)v.ghost=u.ghost
  if(u.bot)v.bot=true
  if(u.duel&&u.duel.phase!=='over')v.duel=u.duel.id
  if(u.scale)v.scale=u.scale

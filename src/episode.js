@@ -18,18 +18,20 @@ import {taleOf} from './tales/list.js'
 
 const ease=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)}
 /** Whoever has a painted figure for the map (public/npc*.webp). */
-const CAST={1:'drake',11:'camellia',13:'luna'}
+const CAST={1:'drake',3:'ace',11:'camellia',13:'luna'}
 const FACE={
  wick:{name:'阿芯',bust:'bustwick',c:'#ffcf73'},
  // The people of the port (npcs.js) speak with their painted figures.
  smith:{name:'老铁',figure:'npc1',c:'#e0a070'},sage:{name:'石翁',figure:'npc2',c:'#8fd0d8'},trader:{name:'红绫',figure:'npc3',c:'#ff8f8f'},
  banker:{name:'钱掌柜',figure:'npc4',c:'#d9c39a'},reader:{name:'书蕴',figure:'npc5',c:'#b9a2ff'},captain:{name:'云帆船长',figure:'npc6',c:'#ff9b7a'},
  spark:{name:'小焰',figure:'npc7',c:'#ffc46b'},watch:{name:'钟楼巡守',figure:'npc8',c:'#a9c99a'},granny:{name:'潮生婆婆',figure:'npc9',c:'#9fc3cf'},
+ // 失钟镇, and the one who keeps it.
+ gong:{name:'更夫',figure:'npcgong',c:'#c9b98f'},forge:{name:'铁匠',figure:'npcforge',c:'#e0a070'},boy:{name:'小满',figure:'npcahe',c:'#ffb37a'},mother:{name:'潮生娘',figure:'npcmother',c:'#a9c4e8'},keeper:{name:'第八守钟人',figure:'npckeeper',c:'#9fb0e8'},
  // Nobody anyone has met.
  none:{name:'？？？',c:'#9fb4ff'},curator:{name:'无面馆长',c:'#c0b4ff'},dragon:{name:'古龙',c:'#ffb070'},whale:{name:'鲸',c:'#8fd8e8'},wounded:{name:'受伤的守夜人',figure:'npc8',c:'#a9c99a'},child:{name:'小孩',c:'#ffcf9a'}
 }
 /** Everybody who can speak: a hero by number, somebody by name. */
-export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:[2,3,4,5,6].includes(who)?null:'bust'+who,face:'face'+who,c:heroes[who-1].color,hero:who}
+export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:[2,3,4,5,6].includes(who)?null:'bust'+who,...(who===3?{figure:'npcace'}:{}),face:'face'+who,c:heroes[who-1].color,hero:who}
 
 /** A map with nobody on it but the people of the story. */
 class Stage extends Journey{
@@ -126,7 +128,7 @@ export class Episode extends Game{
   // the borrowed gear; the player keeps the look they came in with.
   kit.pins=own?[0,0]:unpackLivery(look)
   this.actor=player(this.alloc(),kit)
-  this.flares=[];this.meters=new Map()
+  this.flares=[];this.prints=[];this.meters=new Map()
   this.actor.alias='';this.people.set(this.actor.id,this.actor)
   this.crew=[];this.used={};this.casts=0;this.touched=null
   this.lines=null;this.line=0;this.barkNow=null;this.titleNow=null;this.hintNow=null;this.goalNow=null
@@ -143,7 +145,7 @@ export class Episode extends Game{
  stage(id,at){
   const p=this.actor,old=p.scene,g=new Stage(this,zones[id])
   if(old){old.leave(p);this.scenes.delete(old)}
-  this.flares=[];this.meters.clear()
+  this.flares=[];this.prints=[];this.meters.clear()
   for(const q of this.crew)this.people.delete(q.id)
   this.crew=[];this.extras=[];this.lamps=[];this.pilot=null;this.cam=null;this.goalNow=null;this.each=null;this.way=null;this.tip=null
   this.scenes.add(g);g.enter(p,at);if(at.a!==undefined)p.a=at.a
@@ -221,6 +223,15 @@ export class Episode extends Game{
  /** Light that fades again, or goes on until its own `until` is moved.
   * look: 1 a mote in the air, 0 light on the ground only, 2 a pool with an edge. */
  flare(x,y,sec=6,r=44,k=.7,c=this.tint,look=1){const q={x,y,r,k,c,look,from:this.time,until:this.time+sec};this.flares.push(q);return q}
+ /** A line of footprints along a path; returns them, to be lit one by one. */
+ tread(path,{gap=11,size=1,lit=0,c='#9fc4ff',cut=false,wander=2}={}){
+  const out=[];let left=0,side=1
+  for(let i=1;i<path.length;i++){
+   const [x0,y0]=path[i-1],[x1,y1]=path[i],d=Math.hypot(x1-x0,(y1-y0)/S),a=Math.atan2(x1-x0,(y1-y0)/S)
+   for(let q=left;q<d;q+=gap){const f=q/d,w=Math.sin((q+i*37)*.09)*wander;out.push([x0+(x1-x0)*f+w,y0+(y1-y0)*f,a,side,size,lit,c,cut&&side>0]);side=-side;left=q+gap-d}
+  }
+  this.prints.push(...out);return out
+ }
  /** The colour of this story's own light, as red, green, blue. */
  tint=undefined
  /** A small bar at the top: how warm, how long, how much. No value removes it. */
@@ -349,6 +360,7 @@ export class Episode extends Game{
   this.flares=this.flares.filter(q=>q.until>this.time)
   for(const q of this.flares)f.lights.unshift([q.x,q.y,q.r,q.k*clamp((q.until-this.time)*1.2,0,1)*clamp((this.time-q.from)*4,0,1),q.c,q.look])
   if(s)f.lights.unshift([s.x,s.y,26,.7])
+  if(this.prints.length)f.prints=this.prints
   return f
  }
 }

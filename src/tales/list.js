@@ -15,7 +15,8 @@ export const KEEPS={
  frost:{name:'化了一半的霜花',line:'冻得住一时。剩下的，得让它自己长好。',art:7,bell:'frost'},
  dragon:{name:'城门的钥匙',line:'“咚，咚咚。听见这个，就是我回来了。”',art:8,bell:'dragon'}
 }
-export const TALES=[
+/** Written so far, open or not. */
+export const WHOLE=[
  {id:'opening',part:1,lv:1,name:'第一章 · 多出来的一下',line:'钟停在第十三下。天，已经三天没有亮。',keep:'flint'},
  {id:'luna',hero:13,lv:3,name:'月蛾认得路',line:'最小的那只还没回家。她要送它回去。',keep:'moon'},
  {id:'bells',part:2,lv:5,name:'第二章 · 叫醒三口钟',line:'钟没有坏。它一直在喊人。'},
@@ -28,9 +29,13 @@ export const TALES=[
  {id:'morning',part:4,lv:16,name:'第四章 · 藏起来的清晨',line:'古龙肚子里有光。',keep:''},
  {id:'winter',hero:8,lv:17,name:'冻住就不疼了',line:'三个伤员，一双手。',keep:'frost'},
  {id:'drake',hero:1,lv:19,name:'谁来守门',line:'他守了一辈子门，今天要交给别人。',keep:'dragon'},
- {id:'lamp',part:5,lv:20,name:'尾声 · 灯是谁点的',line:'天亮了。你去找一个人。'}
-].filter(t=>t.lv<=LEVEL_CAP)
-export const taleOf=id=>TALES.find(t=>t.id===id)
+ {id:'lamp',part:5,lv:20,name:'尾声 · 灯是谁点的',line:'天亮了。你去找一个人。'},
+ // 第二卷 · 坠星群岛.
+ {id:'shore',part:6,lv:21,name:'第六章 · 只进不出的脚印',line:'他替你挡了一下。第二天早上，他自己忘了。'}
+]
+/** What the journal shows: as far as the level cap reaches. */
+export const TALES=WHOLE.filter(t=>t.lv<=LEVEL_CAP)
+export const taleOf=id=>WHOLE.find(t=>t.id===id)
 export const told=(p,id)=>!!p?.tasks?.includes('tale.'+id)
 /** A main chapter also waits for the one before it. */
 export function shut(p,t,lv){

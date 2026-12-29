@@ -7,6 +7,7 @@ import {wayArt,wareArt,wayWords} from './wayside-art.js'
 import {timeStroke,counterMark,supportFloor,interruptMark} from './time-art.js'
 import {Vector3} from 'three'
 import {regionFloor} from './region-floor.js'
+import {footprints} from './story-art.js'
 import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
@@ -125,6 +126,7 @@ export class Details {
   }
   if(view.u.scenery.value)regionFloor(g,view)
   this.yule?.floor(this,g)
+  footprints(g,this,frame.prints)
   for(const b of frame.points||[]){
    const [x,y]=this.screen(b)
    if(x<-150||y<-200||x>w+150||y>h+200||b.spent&&!b.marked)continue

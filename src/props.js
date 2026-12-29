@@ -296,7 +296,7 @@ function townsfolk({art,size}){
  fig.center.set(.5,size?0:NPC_FOOT/NPC_H);size?fig.scale.set(...size,1):fig.scale.set(h*NPC_W/NPC_H,h,1);fig.renderOrder=2
  const shade=new T.Mesh(SHADE,new T.MeshBasicMaterial({map:shadowBlob(),transparent:true,depthWrite:false}))
  shade.rotation.x=-Math.PI/2;shade.position.y=.012;if(size)shade.scale.set(size[0]*.62,1.1,1)
- group.air=!!size;group.add(shade,fig);group.figure=fig;group.base=fig.scale.clone()
+ group.air=!!size;group.add(shade,fig);group.figure=fig;group.shade=shade;group.base=fig.scale.clone()
  return group
 }
 export class Fixtures {
@@ -347,9 +347,13 @@ export class Fixtures {
    else q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)
    if(b.kind==='extra'){
     // Somebody passing through: a hop at every step, and a size of their own.
-    q.scale.setScalar(b.tall||1);q.figure.position.y=b.moving?.1*Math.abs(Math.sin(t*9+b.pace)):0;q.figure.material.rotation=b.moving?.05*Math.sin(t*9+b.pace):0
+    q.scale.setScalar(b.tall||1);q.figure.position.y=b.moving?.1*Math.abs(Math.sin(t*9+(b.pace||0))):0;q.figure.material.rotation=b.moving?.05*Math.sin(t*9+(b.pace||0)):0
    }
-   const m=frame.tone;m?q.figure.material.color.setRGB(m[0]*1.25,m[1]*1.2,Math.min(1,m[2]*1.1)):q.figure.material.color.setHex(0xffffff)
+   const m=frame.tone,mat=q.figure.material
+   if(b.ghost){
+    // Somebody's yesterday: seen through, in the colour of its light.
+    mat.blending=T.AdditiveBlending;mat.color.setRGB(...b.ghost);mat.opacity=(b.fadeTo??1)*(.72+.12*Math.sin(t*1.7+b.x*.05));q.shade.visible=false
+   }else m?mat.color.setRGB(m[0]*1.25,m[1]*1.2,Math.min(1,m[2]*1.1)):mat.color.setHex(0xffffff)
   }
   let list=frame.points||[]
   if(frame.star)list=list.concat([{id:'star',...frame.star}])
