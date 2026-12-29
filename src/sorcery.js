@@ -1207,7 +1207,7 @@ export class SpellLayer{
    const source=vis.actors.get(e.source)
    if(!e.mob&&source?.player&&!source.foe)this.casters.add(e.source)
   }
-  vis.crowded=casts>=4
+  vis.crowded=casts>=4||this.casters.size>=3
   const pressure=vis.risk&&this.casters.size>=6
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
   // Reserve hit slots for the local hero. Cull repeated ally impacts before
