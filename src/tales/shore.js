@@ -114,7 +114,7 @@ function* again(e,ace,name){
  yield e.say([ace,'我追着你出来的。你一个人往雾里走，叫你也不……'],[ace,'……'],[ace,'那个人，怎么有点眼熟？'],['me','是你。昨晚的你。'],[ace,'他在干什么？'],['me','替我挡了一下。然后，等着我夸他。'])
  for(const [r,a] of [[70,1.4],[84,1.9],[104,6.28]]){v.anim='attack';v.animEnd=g.t+.5;g.fx('slash',v,{r,a:v.a,angle:a,c:'#9fffd2',heavy:true});e.toll(v,3+Math.round(r/30),r);yield .62}
  yield .5;yield e.say([ace,'……好看。'],[ace,'原来我昨天，这么厉害。'],['me','特别厉害。'],[ace,'可惜了。'],[ace,'我自己没看着。'],['me',keep[e.hero]])
- g.fx('nova',v,{c:'#8ff0c8',r:70,flash:.5});g.fx('rise',v,{c:'#8ff0c8',r:40});g.mobs=[];e.each=null;glow.until=e.time+.8;e.flare(c.x,c.y,7.4,16,.75,[1,.74,.34],1);e.toll(c,8,30);yield 1
+ g.fx('nova',v,{c:'#8ff0c8',r:70,flash:.5});g.fx('rise',v,{c:'#8ff0c8',r:40});g.mobs=[];e.each=null;glow.until=e.time+.8;e.flare(c.x,c.y,7.4,16,.6,[1,.74,.34],0);const own=e.hang(c.x,c.y+2,{lit:.7,size:1.15});e.toll(c,8,30);yield 1
  e.title('影子散了，地上多了一口很小的钟','钟身上刻着一个名字：'+name,3.8,true);yield 3.6
  e.bark(ace,'我的名字？',1.8);yield 1.2
  // Somebody else has come for it.
@@ -123,7 +123,7 @@ function* again(e,ace,name){
  e.each=()=>{for(const q of [...steps,...back])if(q[4]<1&&(who.home?back:steps).includes(q)&&dst({x:q[0],y:q[1]},who)<12){q[4]=1.3;q[5]=.55}}
  g.fx('smoke',who,{c:'#39425e',r:60});e.look(c.x+34,c.y-34,1.32,1.6);yield 1.2
  e.go(who,in_.slice(1),46);for(let n=0;n<8;n++){e.toll(who,[2,5,3,6,4,7,5,8][n],20);yield .5}
- g.fx('rise',c,{c:'#ffd482',r:24});e.toll(c,9,34);yield 1.3
+ g.fx('rise',c,{c:'#ffd482',r:24});e.bells=e.bells.filter(b=>b!==own);e.toll(c,9,34);yield 1.3
  who.home=true;e.go(who,out.slice(1),46);e.look(c.x+70,c.y-44,1.2,2.6);for(let n=0;n<8;n++){e.toll(who,5+n*3%5,18);yield .55}
  g.fx('smoke',who,{c:'#39425e',r:70});g.points=g.points.filter(b=>b!==who);e.extras=e.extras.filter(b=>b!==who);yield .9
  yield e.say([ace,'他身上，挂满了那种小钟。'],['me','你看他的脚印。'],['me','一行进来。'],['me','一行出去。'],[ace,'整片滩上，只有他能走回来？'])

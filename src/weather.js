@@ -7,7 +7,7 @@ import {wayArt,wareArt,wayWords} from './wayside-art.js'
 import {timeStroke,counterMark,supportFloor,interruptMark} from './time-art.js'
 import {Vector3} from 'three'
 import {regionFloor} from './region-floor.js'
-import {footprints} from './story-art.js'
+import {footprints,storyThings} from './story-art.js'
 import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
@@ -876,6 +876,7 @@ export class Details {
    if([...this.shut||[],...kept].some(k=>q[0]<k[0]+k[2]&&q[0]+q[2]>k[0]&&q[1]<k[1]+k[3]&&q[1]+q[3]>k[1]))return false
    kept.push(q);return true
   }
+  if(f.tale)storyThings(g,this,f,t)
   // Loose lights of a story: a mote in the air over the ground they colour.
   for(const [x,y,r,k,c,look] of f.tale&&f.lights||[])if(c&&look){
    if(look===2){const [u,v]=this.screen({x,y}),[w]=this.screen({x:x+r*.74,y});g.save();g.translate(u,v);g.scale(1,S);arc(g,w-u,'rgba(205,216,255,'+.34*k+')',2.2);g.restore();continue}

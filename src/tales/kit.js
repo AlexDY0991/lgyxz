@@ -26,7 +26,7 @@ export function* knock(e,at,r=60){
 }
 
 /** 贺一鸣 has no painted body yet: he walks through a story as a painted figure. */
-export const stand=(e,h,at,more)=>h===ACE?e.cast(ACE,at,more):e.friend(h,at)
+export const stand=(e,h,at,more)=>h===ACE?e.cast(ACE,at,more):e.friend(h,at,more?.follow?'follow':'')
 export function walk(e,q,path,speed=70){
  if(q.kind==='extra')return e.go(q,path,speed)
  const [x,y]=path.at(-1);Object.assign(q,{act:'hold',post:{x,y}})

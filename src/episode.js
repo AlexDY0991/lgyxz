@@ -128,7 +128,7 @@ export class Episode extends Game{
   // the borrowed gear; the player keeps the look they came in with.
   kit.pins=own?[0,0]:unpackLivery(look)
   this.actor=player(this.alloc(),kit)
-  this.flares=[];this.prints=[];this.meters=new Map()
+  this.flares=[];this.prints=[];this.bells=[];this.chains=[];this.meters=new Map()
   this.actor.alias='';this.people.set(this.actor.id,this.actor)
   this.crew=[];this.used={};this.casts=0;this.touched=null
   this.lines=null;this.line=0;this.barkNow=null;this.titleNow=null;this.hintNow=null;this.goalNow=null
@@ -145,7 +145,7 @@ export class Episode extends Game{
  stage(id,at){
   const p=this.actor,old=p.scene,g=new Stage(this,zones[id])
   if(old){old.leave(p);this.scenes.delete(old)}
-  this.flares=[];this.prints=[];this.meters.clear()
+  this.flares=[];this.prints=[];this.bells=[];this.chains=[];this.meters.clear()
   for(const q of this.crew)this.people.delete(q.id)
   this.crew=[];this.extras=[];this.lamps=[];this.pilot=null;this.cam=null;this.goalNow=null;this.each=null;this.way=null;this.tip=null
   this.scenes.add(g);g.enter(p,at);if(at.a!==undefined)p.a=at.a
@@ -223,6 +223,8 @@ export class Episode extends Game{
  /** Light that fades again, or goes on until its own `until` is moved.
   * look: 1 a mote in the air, 0 light on the ground only, 2 a pool with an edge. */
  flare(x,y,sec=6,r=44,k=.7,c=this.tint,look=1){const q={x,y,r,k,c,look,from:this.time,until:this.time+sec};this.flares.push(q);return q}
+ /** A small bell with a name on it. h: how high it hangs, 0 on the ground. */
+ hang(x,y,more={}){const b={x,y,h:0,lit:0,...more};this.bells.push(b);return b}
  /** A line of footprints along a path; returns them, to be lit one by one. */
  tread(path,{gap=11,size=1,lit=0,c='#9fc4ff',cut=false,wander=2}={}){
   const out=[];let left=0,side=1
@@ -361,6 +363,8 @@ export class Episode extends Game{
   for(const q of this.flares)f.lights.unshift([q.x,q.y,q.r,q.k*clamp((q.until-this.time)*1.2,0,1)*clamp((this.time-q.from)*4,0,1),q.c,q.look])
   if(s)f.lights.unshift([s.x,s.y,26,.7])
   if(this.prints.length)f.prints=this.prints
+  if(this.bells.length)f.bells=this.bells
+  if(this.chains.length)f.chains=this.chains
   return f
  }
 }

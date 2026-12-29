@@ -31,7 +31,8 @@ export const WHOLE=[
  {id:'drake',hero:1,lv:19,name:'谁来守门',line:'他守了一辈子门，今天要交给别人。',keep:'dragon'},
  {id:'lamp',part:5,lv:20,name:'尾声 · 灯是谁点的',line:'天亮了。你去找一个人。'},
  // 第二卷 · 坠星群岛.
- {id:'shore',part:6,lv:21,name:'第六章 · 只进不出的脚印',line:'他替你挡了一下。第二天早上，他自己忘了。'}
+ {id:'shore',part:6,lv:21,name:'第六章 · 只进不出的脚印',line:'他替你挡了一下。第二天早上，他自己忘了。'},
+ {id:'whale',part:7,lv:23,name:'第七章 · 驮着钟楼的鲸',line:'“太重了。我驮不动了。”'}
 ]
 /** What the journal shows: as far as the level cap reaches. */
 export const TALES=WHOLE.filter(t=>t.lv<=LEVEL_CAP)

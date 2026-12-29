@@ -13,4 +13,5 @@ import {eighth} from './eighth.js'
 import {morning} from './morning.js'
 import {lamp} from './lamp.js'
 import {shore} from './shore.js'
-export const tales={opening,luna,dawn,blaze,camellia,melody,lark,winter,drake,bells,eighth,morning,lamp,shore}
+import {whale} from './whale.js'
+export const tales={opening,luna,dawn,blaze,camellia,melody,lark,winter,drake,bells,eighth,morning,lamp,shore,whale}
