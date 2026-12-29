@@ -28,6 +28,7 @@ try{
   const focus={x,y}
   await page.evaluate(async({frame,focus,width})=>{
    const a=qaGame,e=a.engine
+   e.resize(852,393,window.devicePixelRatio,'high')
    e.targetWidth=width;e.quality='high';e.strained=false;e.detail.hidden=e.detail.hideNames=true
    await e.setZone(a.demo.world.scene(frame.zone).z,focus)
    await e.settle(frame,focus)

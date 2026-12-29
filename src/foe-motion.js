@@ -74,9 +74,13 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.earL.rotation.set(-fold-.13*late,.19*turn,.09+.08*slow)
   b.earR.rotation.set(-fold-.09*slow,.16*turn,-.1+.07*late)
   b.tail.rotation.x=-.12+.09*late-.36*windup
+  b.mandible.rotation.x=.046+.042*(1+slow)+.135*move+.17*windup+.37*Math.max(0,swing)
  }else if(type==='soldier'){
   // The cracked bell lags behind the belt, then swings forward on release.
   b.beltBell.rotation.set(-.17-.36*move*Math.sin(gait-.6)-.54*swing,.16*slow,.19*late-.3*turn)
+  b.crest.rotation.set(-.09*late+.22*move-.26*windup+.32*swing,.17*slow-.32*turn,0)
+  b.cord.rotation.set(.19*late+.62*move+.11*windup,.12*slow,.086*late+.21*move-.24*turn)
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;b['lappet'+i].rotation.x=-.29-move*(.12+.16*Math.sin(gait+a))-.09*windup}
   b.neck.rotation.z+=(.048*Math.sin(gait)*move+.016*slow)*alive;b.neck.rotation.x+=.05*Math.cos(gait*2)*move
   b.scarf.rotation.set(-.15-.62*move-.1*late,.12*slow,.16*late-.25*turn)
  }else if(type==='mirror'){

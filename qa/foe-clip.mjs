@@ -6,6 +6,9 @@ import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {animate} from '../src/combat.js'
 import {take,takes} from './foe-takes.mjs'
+// FIRST=1 uses three introductory enemies and the same live cast checks.
+const first=!!process.env.FIRST
+const opening=[['moss','苔团','飞扑',42,185],['hound','暮林狼','飞扑',42,185],['soldier','失声巡守','劈击',26,185]]
 const out=process.argv[2],prior=process.argv[3],movie=!!process.env.MOVIE
 fs.mkdirSync(out,{recursive:true})
 const browser=await launch()
@@ -19,7 +22,7 @@ try{
   a.drawing=false;e.shake=false
   const c=document.createElement('canvas'),g=c.getContext('2d')
   c.width=852;c.height=392
-  window.film=async({list,focus,title,prior})=>{
+  window.film=async({list,focus,title,prior,first})=>{
    const f=list[0].frame
    e.targetWidth=focus.width;e.quality='high';e.strained=false
    await e.setZone(a.demo.world.scene(f.zone).z,focus)
@@ -37,7 +40,7 @@ try{
     g.fillStyle='#edbf74';g.fillRect(28,342,2,24)
     g.font='500 19px "Noto Sans CJK SC",sans-serif';g.fillStyle='#fff1da'
     g.fillText(title+'    /    '+label,43,361)
-    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
+    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(first?(prior?'对照版':'第 27 轮 · 第三版'):prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
     pics.push(c.toDataURL('image/jpeg',.94).split(',')[1])
    }
    if(e.gpu.getContext().getError())throw Error('WebGL error')
@@ -45,7 +48,7 @@ try{
   }
  })
  let num=0
- for(const row of takes){
+ for(const row of first?opening:takes){
   if(process.env.TAKE&&!process.env.TAKE.split(',').includes(row[0]))continue
   const {d,b,p,m,focus,title,kind,cast,duration}=take(row)
   const list=[]
@@ -61,7 +64,7 @@ try{
    if(movie||tag||!i){list.push({frame:structuredClone(frame),label,tag,dt});dt=0}
   }
   assert(loaded&&touched&&ready&&m.swing.name===cast&&p.hp<p.mhp)
-  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior})
+  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior,first})
   for(const [i,pic] of pics.entries()){
    const write=k=>fs.writeFileSync(out+'/'+k+'.jpg',Buffer.from(pic,'base64'))
    if(list[i].tag)write(kind+'-'+list[i].tag)
@@ -69,7 +72,7 @@ try{
   }
   console.log(kind,m.swing.at,pics.length,num)
  }
- if(movie&&(!process.env.TAKE||process.env.TAKE==='break')){
+ if(movie&&!first&&(!process.env.TAKE||process.env.TAKE==='break')){
   const {d,b,p,m,focus}=take(takes[2]),list=[],seen=new Set()
   b.cancel(m);m.attackAt=Infinity
   for(let i=0;i<56;i++){
