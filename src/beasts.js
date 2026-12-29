@@ -14,6 +14,7 @@
 import {BoxGeometry,BufferGeometry,Float32BufferAttribute,Color,Vector3} from 'three'
 import {bone,piece,oval,pipe,ring,link,curve,extrude,tip,lozenge,latheShell,webbing,row,freezeParts} from './models.js'
 import {FAR} from './beasts-far.js'
+import {stagKing} from './stagking.js'
 const PI=Math.PI,half=PI/2,TAU=2*PI,O=[0,0,0],sin=Math.sin,cos=Math.cos
 /** What the right hand holds leans away from the face, or the camera above
  * would see the weapon and not the one who carries it. */
@@ -618,87 +619,6 @@ function acolyte(){
  return freezeParts(b.root)
 }
 
-function stag(){
- const b=beast({hip:.72,neck:[.136,.218],spread:.177}),{hips,chest,head,tail}=b
- const pine=0x102428,lichen=0x37615a,ash=0x8b9983,bark=0x372921,heart=0xffb04d,jade=0x99ffdf
- // Barrel, loin and folded shoulder muscles under an uneven winter coat.
- wash(oval(hips,pine,[0,.041,-.291],[.266,.309,.384],O,'pelt',20),lichen)
- wash(oval(chest,pine,[0,.012,-.185],[.293,.31,.565],O,'pelt',20),0x556454)
- wash(oval(chest,pine,[0,.057,.072],[.331,.413,.335],O,'pelt',18),lichen)
- lock(head,pine,ash,[[0,-.14,-.101],[0,.203,.048],[0,.459,.178],[0,.6,.211]],[.259,.231,.163,.103],.96,16)
- // Long porcelain nasal bridge and the dark seams of the eye sockets.
- const mask=[[.761,.042,.061,.198],[.685,.144,.142,.218],[.582,.157,.183,.247],[.511,.127,.154,.325],[.423,.095,.117,.424],[.349,.073,.08,.497],[.318,.047,.047,.497]]
- mantle(head,'leather',mask.length-1,24,(i,x,z,a)=>{
-  const [y,w,d,f]=mask[i]
-  return [w*x,y+.02*z,f+d*z,new Color(0x615b4d).lerp(new Color(0xfff1ca),saturate(.34+z*.72+.09*sin(a*7)))]
- })
- oval(head,INK,[0,.359,.554],[.077,.048,.045],[.42,0,0],'leather',10)
- lozenge(head,jade,[0,.679,.365],[.034,.101,.03],[.41,0,0],'glow')
- const wound=bone(head,'wound',0,.67,.2)
- for(const s of [-1,1]){
-  const side=s<0?'L':'R'
-  const stroke=(c,t,ps,r,f=.66,n=7,k='pelt')=>lock(head,c,t,ps.map(([x,y,z])=>[x*s,y,z]),r,f,n,k)
-  stroke(INK,bark,[[.046,.632,.392],[.132,.596,.362],[.18,.652,.223]],[.017,.046,.009])
-  stroke(jade,0xfff4ae,[[.075,.592,.404],[.122,.593,.393],[.154,.609,.35]],[.002,.019,.002],.81,7,'glow')
-  stroke(bronze,PALE,[[.034,.409,.54],[.076,.52,.462],[.044,.602,.422],[.119,.704,.322],[.187,.812,.192]],[.004,.012,.014,.023,.003],.84,7,'metal')
-  stroke(pine,ash,[[.085,.609,.21],[.266,.656,.107],[.423,.767,.041]],[.036,.077,.002],.53)
-  // Coarse outer guard hairs and finer windswept strands at the shoulder.
-  for(let i=0;i<23;i++){
-   const t=i/22,a=.08+t*2.82,r=.12+.053*sin(7*i),x=sin(a),z=cos(a)
-   const y=.501-.13*(i%3)+.04*sin(i),p=[s*.117*x,y,.127+.14*z]
-   const l=.29+.21*(i%3)/2+.102*cos(i*1.94)
-   lock(head,i%3?pine:0x273d39,i%5?lichen:ash,[p,[s*.27*x,y-.045,.09+.24*z],[s*(.32+r)*x,y-.177,.019+.349*z],[s*(.37+r)*x,y-l,-.176+.451*z]],[.048,.096,.059,.001],.49,7)
-  }
-  for(let i=0;i<12;i++){
-   const f=i/11,y=.27-.118*(i%3),z=.19-.671*f
-   lock(chest,pine,i%4?lichen:0x687766,[[s*.132,y,z],[s*.289,y+.032,z-.09],[s*.366,y-.135,z-.185],[s*(.394+.07*sin(4*i)),y-.302-.15*sin(i),z-.358]],[.048,.118,.084,.002],.54,6)
-  }
-  // Asymmetric old boughs. Side shoots turn in depth, with a broken gilded tip.
-  const h=s>0?.06:0
-  const limb=(p,w)=>stroke(bark,0xbc9454,p,w,.88,9,'leather')
-  const branch=[[.097,.674,.201],[.221,.804,.163],[.372,.883,.059],[.618,1.033,.074],[.809,1.108+h,-.087],[.954,1.352,-.137],[1.173,1.479+h,-.121]]
-  limb(branch,[.086,.092,.071,.06,.048,.036,.004])
-  limb([branch[2],[.293,1.119,.058],[.434,1.298+h,-.079],[.414,1.48,-.212],[.274,1.625+h,-.135]],[.054,.052,.031,.019,.002])
-  limb([branch[4],[.705,1.31+h,-.141],[.672,1.543,-.047],[.804,1.686-h,.017]],[.036,.036,.021,.003])
-  limb([branch[3],[.641,1.187,.236],[.849,1.301,.336],[.932,1.478-h,.376]],[.041,.032,.022,.002])
-  limb([branch[5],[1.13,1.33,-.24],[1.281,1.39,-.317]],[.025,.02,.002])
-  for(let i=0;i<6;i++){
-   const [x,y,z]=branch[i+1],a=i*1.7
-   limb([[x,y,z],[x+.042*cos(a),y+.114,z+.065*sin(a)],[x+.124*cos(a),y+.221,z+.117*sin(a)]],[.028,.018,.001])
-   for(let j=0;j<3;j++){
-    const k=i+3*j+s
-    stroke(0x21382b,j===1?0xadb26b:0x658761,[[x,y,z],[x+.061*sin(k),y+.035,z+.084*cos(k)],[x+.157*sin(k),y+.124+.067*cos(k*3),z+.147*cos(k)]],[.021,.053,.002],.31,5)
-   }
-  }
-  curve(wound,heart,branch.slice(0,5).map(([x,y,z])=>[s*x,y-.67,z-.144]),.017,'glow',10)
-  const bell=bone(head,'bell'+side,.811*s,1.108+h,-.087)
-  link(bell,bronze,O,[0,-.195,0],.009,.009)
-  latheShell(bell,bronze,[[-.155,.026],[-.181,.06],[-.264,.076],[-.299,.11],[-.319,.107]],'metal',16)
-  lozenge(bell,jade,[0,-.336,0],[.033,.058,.035],O,'glow')
-  const silk=bone(head,'silk'+side,.959*s,1.349,-.131)
-  const tie=(u,v)=>[s*(.058*sin(7*v)+.089*(u-.5)),v*(-.67+.09*s)+.052*u*v**5,.034*sin(PI*u)-.24*v*v]
-  webbing(silk,0x932e23,tie,5,12,'sail')
-  curve(silk,bronze,row(t=>tie(.116,t),10),.006,'metal',8)
-  for(const l of ['f','b']){
-   const id=l+side,up=b['up'+id],low=b['low'+id],paw=b['paw'+id],f=l==='f'
-   wash(oval(up,pine,[0,-.09,0],[.152,.246,.167],O,'pelt',12),lichen)
-   link(up,lichen,[0,-.044,0],low.position.toArray(),f?.132:.159,.069,'pelt',10)
-   link(low,bark,O,paw.position.toArray(),.072,.046,'leather')
-   for(let i=0;i<3;i++)ring(low,bronze,[0,-.106-.035*i,f?.026:-.044],.066,.011,[half,0,0])
-   latheShell(paw,INK,[[.081,.046],[0,.073,.087,.014],[f?-.132:-.087,.086,.119,.028]],'leather',10)
-  }
- }
- // Suspended temple chime between the two antlers.
- const shrine=bone(head,'shrine',0,1.464,-.117)
- for(const s of [-1,1])curve(head,bronze,[[s*.407,1.478,-.212],[s*.191,1.426,-.172],[0,1.464,-.117]],.012,'metal',9)
- latheShell(shrine,0x3b6059,[[-.05,.07],[-.143,.136],[-.307,.145],[-.363,.184]],'metal',16)
- latheShell(shrine,bronze,[[.047,.017],[-.064,.107],[-.101,.195],[-.112,.184]],'metal',16)
- for(const y of [-.151,-.33,-.362])ring(shrine,bronze,[0,y,0],y===-.151?.134:.169,.014,[half,0,0])
- lozenge(shrine,jade,[0,-.408,0],[.068,.099,.063],O,'glow')
- for(let i=0;i<7;i++)lock(tail,pine,ash,[O,[(i-3)*.048,.089,-.219],[(i-3)*.102,-.129,-.427],[(i-3)*.133,-.384,-.513+.075*sin(i)]],[.047,.084,.057,.004],.63)
- return freezeParts(b.root)
-}
-
 function curator(){
  const b=walker({hip:.92,waist:.16,neck:.52,arm:[.25,.4],reach:[.36,.34]}),{hips,chest,head}=b
  const ink=0x14202a,teal=0x254856,porcelain=0xf0e6d2,light=0xa9f2e6
@@ -952,4 +872,4 @@ function judge(){
  return freezeParts(b.root)
 }
 
-export const BEASTS={watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag,curator,...FAR}
+export const BEASTS={watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}
