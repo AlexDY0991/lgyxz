@@ -42,7 +42,7 @@ function scroll(b,s,x,y,z,r,turn=1,w=.012,bend=.0){
 /** A flat pad of pine, as old masters paint it: a lobed dome, dark below, lit
  * on top, with short needles that break its edge. */
 function cloud(b,p,r,seed=0){
- const pos=[],col=[],nor=[],uv=[],idx=[],low=C(0x0a130d),mid=C(0x1b2f20),high=C(0x47583a),R=2,M=12
+ const pos=[],col=[],nor=[],uv=[],idx=[],low=C(0x0a130d),mid=C(0x1b2f20),high=C(0x47583a),R=2,M=8
  const add=(x,y,z,n,c)=>{pos.push(x,y,z);nor.push(n.x,n.y,n.z);col.push(c.r,c.g,c.b);uv.push(0,0)}
  const spot=(t,a)=>{const e=r*t*(.86+.16*sin(3*a+seed)+.09*sin(7*a+seed*2)),bump=.05*sin(5*a+seed+t*6);return [p[0]+cos(a)*e*1.39,p[1]+r*(.16*(1-t*t)+bump*t+.19*cos(a)*t),p[2]+sin(a)*e*.53]}
  const face=(t,a)=>new T.Vector3(cos(a)*t,.95-.5*t,sin(a)*t).normalize()
@@ -50,7 +50,7 @@ function cloud(b,p,r,seed=0){
  for(let i=0;i<=R;i++)for(let j=0;j<M;j++){const t=1-i/R*.8,a=j*TAU/M;add(...spot(t,a),face(t,a),low.clone().lerp(i<2?mid:high,Math.min(1,.1+i*.16)))}
  add(p[0],p[1]+r*.16,p[2],new T.Vector3(0,1,0),mid);const crown=pos.length/3-1
  for(let j=0;j<M;j++){idx.push(0,1+j,1+(j+1)%M);idx.push(1+R*M+j,crown,1+R*M+(j+1)%M);for(let i=0;i<R;i++){const h=1+i*M+j,q=1+i*M+(j+1)%M;idx.push(h,h+M,q,q,h+M,q+M)}}
- for(let i=0;i<11;i++){
+ for(let i=0;i<8;i++){
   const t=i<6?.95:.1+.78*((i*7)%20)/20,a=i*2.4+seed,o=spot(t,a),n=face(t,a)
   for(let j=0;j<3;j++){const e=a+(j-1)*.55,l=r*(.34+.12*((i+j)%3)),w=r*.042,up=t>.9?.18+.18*(j%2):.43,h=pos.length/3,ux=cos(e),uz=sin(e)
    add(o[0]-uz*w,o[1],o[2]+ux*w,n,mid);add(o[0]+uz*w,o[1],o[2]-ux*w,n,mid);add(o[0]+ux*l,o[1]+up*l,o[2]+uz*l,n,high);idx.push(h,h+1,h+2,h+1,h,h+2)}
