@@ -5,7 +5,7 @@ import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
 import {forgedSurface} from './surface.js'
-import {cel,inkline} from './toon.js'
+import {cel} from './toon.js'
 import {BEASTS} from './beasts.js'
 /**
  * The Thirteenth Chime • original characters
@@ -87,7 +87,9 @@ export function freezeParts(root,keep=null){
   const g=o.geometry;g.applyMatrix4(o.matrixWorld)
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   const m=g.attributes.position.count,c=col(o.userData.c),colors=new Float32Array(m*3),typ=new Float32Array(m),ind=new Uint16Array(m*4),weights=new Float32Array(m*4),bi=bones.indexOf(o.parent)
-  for(let i=0;i<m;i++){colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;typ[i]=fabrics[o.userData.k];ind[i*4]=bi;weights[i*4]=1}
+  // A part may bring its own paint, one tone to a point.
+  const own=o.userData.tones;if(own)colors.set(own)
+  for(let i=0;i<m;i++){if(!own){colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b}typ[i]=fabrics[o.userData.k];ind[i*4]=bi;weights[i*4]=1}
   if(root.userData.hero){
    // A guard's shield is the weapon. Preserve its relief, rose and gold rim.
    const parent=o.parent.name,guard=[1,11].includes(root.userData.hero)&&parent==='heldR'
@@ -1324,8 +1326,6 @@ export function makeActor(kind,livery=0){
   shoulders.castShadow=shoulders.receiveShadow=true
   space.add(shoulders)
  }
- const inks=space.children.filter(m=>m.isSkinnedMesh).map(m=>inkline(m,isHuman?0x0d0a12:0x1c0709))
- space.add(...inks)
  const hips=all.hips,ch=all.chest,hd=all.neck,h0=hips.position.y
  // A larger head reads as drawn, and shows which friend it is on a phone.
  if(isHuman&&hd)hd.scale.setScalar(body?1.24:1.1)
@@ -1468,7 +1468,7 @@ export function makeActor(kind,livery=0){
   space.scale.setScalar(size*altScale)
  }
  let altScale=1
- return {space,pose,mesh,size,livery,finish,inks,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

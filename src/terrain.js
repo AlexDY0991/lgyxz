@@ -22,7 +22,7 @@ import { Fixtures,prepareTownsfolk } from './props.js'
 import { wintry } from './season.js'
 import { Yuletide,winterGLSL,GRADE,LAMPS } from './yuletide.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
-import { screenInk,inkWidth,stature } from './toon.js'
+import { stature } from './toon.js'
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
@@ -318,7 +318,6 @@ export class Theatre{
   const ratio=Math.max(.58,Math.min(dpr,q==='high'?1.7:q==='normal'?1.1:.82,Math.sqrt((q==='high'?3.5e6:q==='normal'?2.25e6:1.3e6)/(W*H))))
   this.gpu.setPixelRatio(ratio);this.gpu.setSize(W,H,false)
   this.detail.resize(W,H,ratio)
-  screenInk.value.set(W,H);inkWidth.value=q==='low'?1:1.35
   const size=this.gpu.getDrawingBufferSize(new T.Vector2());this.covers.size(size.x,size.y)
  }
  async setZone(z,focus,report,quiet){
