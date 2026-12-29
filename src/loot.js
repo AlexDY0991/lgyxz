@@ -1,3 +1,4 @@
+import {passed} from './tales/list.js'
 import {lookSlots,pattern,collected} from './livery.js'
 /**
  * Account progression and settlement. No browser objects, no networking.
@@ -45,7 +46,9 @@ export function migrateXp(xp){
  return Math.round(required(lv)+clamp(part,0,.999)*levelNeed(lv))
 }
 // The story pays roughly an eighth of the climb; the rest is hunting.
-const storyXp=[700,4000,6000,7000,8000,6000,3000]
+// The three bells of the field pay a share each as they are mended.
+export const BELL_XP=1000
+const storyXp=[700,4000-3*BELL_XP,6000,7000,8000,6000,3000]
 export const mainQuest=spec.xp.map((q,i)=>{const r=[...q];r[3]=storyXp[i];return r})
 /** What each step of the main story asks, in plain words (tracker and journal). */
 export const questLines=['熟悉战斗：到演武场试招，或去钟鸣原野打一场','修好钟鸣原野的三座钟铃，击败铁背蟹和鸣风鹿','通关副本「棘冠兽穴」','在坠星海崖点亮星灯，击败碎晶翼兽','通关副本「倒影书库」','封住坠星海崖的两处星隙','回云冠港，到演武场交付最后一块钟片']
@@ -109,10 +112,10 @@ export const guide=[
  {id:'g1',title:'施放 3 次技能',hunt:true,hint:'使用任意主动技能',done:p=>count(p,'casts')>=3,xp:200,gold:20},
  {id:'g2',title:'翻滚一次',hint:'翻滚期间可躲避伤害',done:p=>count(p,'rolls')>=1,xp:150,gold:20},
  {id:'g3',title:'击败 10 只怪物',hint:'精英怪提供额外经验',done:p=>count(p,'kills')>=10,xp:400,gold:40,zone:1},
- {id:'g4',title:'购买 1 件装备',hint:'前往云冠港寻找红绫',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
- {id:'g5',title:'换上新装备',hint:'在行装中更换装备',done:p=>count(p,'equips')>=1,xp:150,gold:30},
- {id:'g6',title:'在铸匠铺强化一次',hint:'更换装备保留部位强化等级',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
- {id:'g7',title:'升至 5 级',hunt:true,hint:'组队击杀可获得经验加成',done:p=>level(p)>=5,xp:0,gold:60}
+ {id:'g4',title:'去红绫那儿挑件装备',hint:'“外头不太平，挑件合身的再走。”',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
+ {id:'g5',title:'换上新装备',hint:'打开背包，换上刚买的那件',done:p=>count(p,'equips')>=1,xp:150,gold:30},
+ {id:'g6',title:'请老铁敲一锤',hint:'“拿来，我让它长点脾气。” 换装备也不会白敲',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
+ {id:'g7',title:'去找阿芯',hint:'城门口点灯的孩子，有话要跟你说',done:p=>passed(p,'luna')||level(p)>=5,xp:0,gold:60,zone:8,at:'wick'}
 ]
 export const guideStep=p=>guide.find(s=>!p.tasks.includes(s.id))
 /** Running counts the tutorial reads (kills, rolls, purchases...). */

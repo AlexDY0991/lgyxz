@@ -8,6 +8,7 @@ export const NPCS={
  library:{art:'npc5',name:'书蕴',role:'记忆馆 · 技能与洗点'},
  pier:{art:'npc6',name:'云帆船长',role:'飞艇码头 · 副本'},
  fair:{art:'npc7',name:'小焰',role:'帆布摊 · 庆典烟花'},
+ wick:{art:'npcwick',name:'阿芯',role:'点灯的人',tall:.8},
  journey:{art:'npc8',name:'钟楼巡守',role:'地图与去处'},
  // Sits in the aircraft, so this picture is wide: size in world units.
  pilot:{art:'npc10',name:'凌空',role:'试飞员 · 飞行挑战',size:[5,2.16]},

@@ -7279,3 +7279,24 @@ AI / 镜像	AI / Mirrors
 （楼下，阿鲤正提着灯，朝这边挥手。）	(Down below, Little Li holds up his lantern and waves to you.)
 如果明天真的来了，他们还会在吗？	If tomorrow truly comes, will they still be here?
 阿鲤	Little Li
+十二盏灯，我一晚上点三遍。风大的时候，四遍。	Twelve lamps. I light them three times a night. Four, when it's windy.
+小月说，云里那个人不坏。我信她。	Luna says whoever's up in the clouds isn't bad. I believe her.
+你走远了也别怕。往回看，最先看见的一定是我的灯。	Don't worry when you're far away. Look back, and the first thing you'll see is my lamp.
+跟着左上角的目标走，故事会一章一章打开	Follow the goal at the top left. The story opens chapter by chapter
+“你那只小月蛾还停在我灯上。它是不是不认得路？”	“That little moth of yours is still sitting on my lamp. Do you think it's lost?”
+“小月又往外跑了。有只月蛾没回家，她说要送它。”	“Luna's run off again. One of the moths didn't get home, and she wants to take it there.”
+风铃又响了	The wind bell rings again
+30 金	30 gold
+升到 3 级{}	Reach level 3{}
+打倒路边的怪物，阿芯在城门口等你	Defeat the monsters along the road. Wick is waiting at the gate
+主线新的一章开始了，点这里继续	A new chapter of the main story is open. Tap here to go on
+去红绫那儿挑件装备	Get gear from Scarlet
+“外头不太平，挑件合身的再走。”	“It's rough out there. Find something that fits before you go.”
+打开背包，换上刚买的那件	Open your bag and put on what you just bought
+请老铁敲一锤	Have Old Iron strike a blow
+“拿来，我让它长点脾气。” 换装备也不会白敲	“Hand it over. I'll give it a temper.” Upgrades stay when you change gear
+去找阿芯	Find Wick
+城门口点灯的孩子，有话要跟你说	The boy who lights the lamps at the gate has something to tell you
+阿芯：	Wick:
+大约 3 分钟。第一次看完有奖励。	About 3 minutes. The first time through earns a reward.
+城门灯下	Under the Gate Lamps

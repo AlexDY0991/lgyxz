@@ -1,10 +1,10 @@
 import {readGather} from './gather.js'
-import {KEEPS,taleOf,shut,keepsOf} from './tales/list.js'
+import {KEEPS,taleOf,shut,keepsOf,told} from './tales/list.js'
 import {talePay} from './quests.js'
 import {lookSlots,pattern,appearance,collected} from './livery.js'
 import { Drops } from './drops.js'
 import { Journey } from './journey.js'
-import { finish,level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
+import { finish,guide,level,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
 import { zones,regions,routes,levels,layers,bands,closed } from './world.js'
@@ -550,11 +550,15 @@ export class Game {
  }
  /** A story (episode.js) played to its end, on the player's own machine: kept
   * in the log and paid once, when its level and the chapter before it fit. */
- tale(p,id){
+ tale(p,id,skip){
   const d=p.data,t=taleOf(id)
+  if(skip){if(t&&!p.bot&&!d.trial&&!told(d,id)&&finish(d,'pass.'+t.id))touch(d);return}
   if(!t||p.bot||d.trial||shut(d,t,level(d))||!finish(d,'tale.'+t.id))return
   if(t.keep&&!d.keep)d.keep=t.keep
-  touch(d);p.scene.pay(p,'故事完成 · '+t.name.split(' · ').at(-1),talePay(t),t.lv)
+  const pay=talePay(t)
+  // Chapter one has already taught striking, a skill and the dodge.
+  if(id==='opening'&&level(d)<6)for(const s of guide.slice(0,3))if(finish(d,s.id)){pay.xp+=s.xp;pay.gold+=s.gold}
+  touch(d);p.scene.pay(p,'故事完成 · '+t.name.split(' · ').at(-1),pay,t.lv)
   if(t.keep)p.scene.note(p,'得到信物 · '+KEEPS[t.keep].name,'bell5','loot')
  }
  send(p,c){
@@ -603,7 +607,7 @@ export class Game {
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
   if(c.op==='lootVote'){this.distribution.vote(p,c.id,c.choice);return}
-  if(c.op==='tale'){this.tale(p,c.id);return}
+  if(c.op==='tale'){this.tale(p,c.id,c.skip===true);return}
   if(c.op==='keep'){const d=p.data;if(!c.id&&d.keep||c.id!==d.keep&&keepsOf(d).includes(c.id)){if(c.id)d.keep=c.id;else delete d.keep;touch(d)}return}
   if(c.op==='quest'){p.focus=typeof c.id==='string'?c.id.slice(0,24):'';return}
   if(c.op==='use'){g.interact(p,c.id);return}

@@ -15,7 +15,7 @@ import {talentDoor,riftDoor,nightDoor,bellDoor,feudDoor,todayDoor} from './night
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,billing,debut,dungeonIds} from '../core.js'
-import {active,level} from '../loot.js'
+import {guideStep,active,level} from '../loot.js'
 const pages={gearView:'gearView',lootBook:'lootBook',pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',rift:'rifts',night:'nights',bells:'bells',feud:'feuds',today:'todays',tales:'tales',ways:'ways'}
 export class UI extends Panels {
  get inGame(){const e=this.app.episode;return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo&&!(e&&(e.talking||e.ending||e.quiet&&!e.actor.dealt))}
@@ -73,7 +73,9 @@ export class UI extends Panels {
   if(which==='gems')this.jewel=null
   if(which==='bells')this.bellAt=undefined
   if(which==='trade')this.tradeState={page:0}
-  if(which==='merchant'){this.showGearShop=false;this.shopTier=0}
+  if(which==='merchant'){
+   // The first errand is a piece of gear: open on that shelf.
+   this.showGearShop=!p.trial&&guideStep(p)?.id==='g4';this.shopTier=0}
   if(which==='bag'){
    const it=p.bag.find(t=>t.uid===p.equip[0])||p.bag[0]
    this.inv={uid:it?.uid,page:it?.page||0,offset:0,slot:it?.slot||0}

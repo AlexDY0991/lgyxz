@@ -12,10 +12,10 @@ export function coach(v,f,buttons,left,right,moving){
  const g=v.g,beat=.5+.5*Math.sin(v.time*4.6),c=shade('#ffe39a',.45+.5*beat)
  const near=f.units.some(u=>u.foe&&!u.dead&&Math.hypot(u.x-f.me.x,u.y-f.me.y)<130)
  let [at,text]=taught[s.id]||[]
- if(at===undefined&&(s.id==='g3'||s.id==='g7')&&near){if((p.counts?.kills||0)>=4)return;[at,text]=[7,'按住不放，连续攻击']}
+ if(at===undefined&&s.id==='g3'&&near){if((p.counts?.kills||0)>=4)return;[at,text]=[7,'按住不放，连续攻击']}
  if(at===undefined){
   // Everything else is somewhere else: the line on the left walks there.
-  if(moving||near||!f.objective||s.id==='g7'&&(p.counts?.kills||0)>=12)return
+  if(moving||near||!f.objective)return
   g.save();g.beginPath();g.roundRect(left-5-3*beat,111-3*beat,380+6*beat,90+6*beat,10);g.strokeStyle=c;g.lineWidth=3;g.stroke();g.restore()
   say(v,left+184,232,'点这里，自动走过去');return
  }

@@ -3,13 +3,14 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
-import {annals,tale,learnPage,granny} from './annals.js'
+import {annals,tale,learnPage,granny,wick} from './annals.js'
+import {taleOf,chapterNow,wickHere} from './tales/list.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
-import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price} from './loot.js'
+import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,tally,guide,guideStep,price,BELL_XP} from './loot.js'
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {echoHit,ECHO_MAX} from './echo.js'
@@ -172,7 +173,7 @@ export class Journey extends Encounters {
   const i=guide.indexOf(s)+1
   this.note(q,'新手指引 '+i+' / '+guide.length+' · '+s.title+(s.xp?' · '+s.xp+' 经验':'')+(s.gold?' · '+s.gold+' 金':''),'g15','loot')
   this.updateLevel(q,before)
-  if(i===guide.length)this.note(q,'新手指引完成 · 接下来刷怪升级，按 M 看各地推荐等级','g13','learn')
+  if(i===guide.length)this.note(q,'新手指引完成 · 跟着左上角的目标走，故事会一章一章打开','g13','learn')
  }
  /** Every half second or so: a new day's commissions, and deeds done outside
   * the hunt (a match, a dungeon, the forge) that wait here to be counted. */
@@ -681,6 +682,10 @@ export class Journey extends Encounters {
    if(a){
     learnPage(p.data,a);touch(p.data)
     p.mail.push({kind:'story',title:a.title,page:a.id,then})
+   }else if(b.id==='wick'){
+    const t=this.nextTale(p)
+    if(t)p.mail.push({kind:'tale',id:t.id,say:t.id!=='luna'?'':p.hero===13?'“你那只小月蛾还停在我灯上。它是不是不认得路？”':'“小月又往外跑了。有只月蛾没回家，她说要送它。”'})
+    else{p.chat=((p.chat??-1)+1)%wick.length;p.mail.push({kind:'story',title:NPCS.wick.name,sub:NPCS.wick.role,text:'“'+wick[p.chat]+'”'})}
    }else if(!then){
     p.chat=((p.chat??-1)+1)%granny.length
     p.mail.push({kind:'story',title:b.name,sub:NPCS[b.id].role,text:'“'+granny[p.chat]+'”'})
@@ -819,9 +824,15 @@ export class Journey extends Encounters {
   record(p.data,'踏遍'+this.z.name,'找到了全部 '+all+' 处地点与宝箱 · 150 金 · 8 星尘','g16')
   this.note(p,'踏遍'+this.z.name+' · 150 金 · 8 星尘','g15','loot')
  }
+ /** The story to go on with: 小月's first, as a last lesson, then the main one. */
+ nextTale(p){
+  const d=p.data,lv=level(d)
+  return guideStep(d)?.id==='g7'&&lv>=3?taleOf('luna'):chapterNow(d,lv)
+ }
  visiblePoints(p){
   return this.points.filter(b=>{
    if(b.way)return true
+   if(b.id==='wick'&&!wickHere(p.data))return false
    // A hidden cache shows only up close, and stays gone once searched.
    if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
@@ -1118,6 +1129,7 @@ export class Journey extends Encounters {
     for(const p of present)if(v.people.has(p.id)){
      const repeat=flag(p,v.id)
      finish(p.data,v.id)
+     if(bell&&!repeat&&!completed(p,1)){const was=level(p.data);grant(p.data,BELL_XP,30);this.note(p,'风铃又响了 · '+BELL_XP+' 经验 · 30 金','g15','loot');this.updateLevel(p,was)}
      if(bell&&repeat){grant(p.data,0,35,1);this.note(p,'再次守住风铃 · 35 金 · 1 星尘','g15','loot')}
      if(present.length>=2&&repeat&&completed(p,bell?1:3)&&!completed(p,bell?2:4))this.rewardStep(p,bell?2:4)
      this.progress(p)
@@ -1258,6 +1270,8 @@ export class Journey extends Encounters {
   const lv=level(p.data),gs=p.data.trial?null:guideStep(p.data)
   if(gs){
    const tag='  '+(guide.indexOf(gs)+1)+' / '+guide.length
+   // Whoever skipped chapter one may still be short of 小月's level.
+   if(gs.id==='g7'&&lv<3)return z===1?g('升到 3 级'+tag,'打倒路边的怪物，阿芯在城门口等你',this.huntSpot(p)):travel(gateTo(z,1),1,'升到 3 级'+tag)
    if(gs.zone&&gs.zone!==z)return travel(gateTo(z,gs.zone),gs.zone,gs.title+tag)
    if(gs.at)return g(gs.title+tag,gs.hint,gs.at)
    const best=lv<11?1:5
@@ -1274,6 +1288,9 @@ export class Journey extends Encounters {
    if(q)return q
    p.focus=''
   }
+  // The main story comes first as soon as its next chapter opens.
+  const next=chapterNow(p.data,lv)
+  if(next)return {...g(next.name,'主线新的一章开始了，点这里继续'),tale:next.id}
   // Hunting is the main road; the story only waits for the level it needs.
   const hunt=n=>{
    const todo=this.suggest(p)
@@ -1283,8 +1300,7 @@ export class Journey extends Encounters {
    return g('刷怪升到 '+n+' 级','同级怪经验最多，精英给五倍；组队有经验加成',this.huntSpot(p))
   }
   if(!completed(p,0)){
-   if(z===8)return g('到演武场试招','港口西北角，打一下训练木桩','spar')
-   if(z!==1)return travel(null,1)
+   if(z!==1)return travel(gateTo(z,1),1)
    if(this.groupAlive('first'))return target('first','击退苔团','沿路往东北走，打倒 2 只苔团')
    return target('bridge','清理石桥','到东边的石桥，打赢一场战斗')
   }
@@ -1292,6 +1308,9 @@ export class Journey extends Encounters {
    if(z!==1)return travel(null,1)
    const bells=['bell1','bell2','bell3'],b=oneOf(p,bells)
    if(b){
+    // The foes of the broken tower are level ten: the crab first, then a few
+    // bounties, and up there from level seven.
+    if(b==='bell3'&&lv<7){if(lv>=5&&!flag(p,'iron'))return target('crab','击败铁背蟹','它缩进壳里时打不动，等它出壳再打');return hunt(lv<5?5:7)}
     const done=bells.filter(k=>flag(p,k)).length,[head,where]=this.point(b).name.split(' · ')
     return g('修复'+head+(where?'（'+where+'）':'')+'  '+done+' / 3','走到铃旁按 F，守住它直到修好',b)
    }

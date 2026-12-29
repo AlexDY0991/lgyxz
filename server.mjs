@@ -23,6 +23,7 @@ import {Words} from './src/words.js'
 import {Wards,REASONS,FOREVER,when} from './src/wards.js'
 import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
 import {level,touch} from './src/loot.js'
+import {arrive} from './src/tales/list.js'
 import {SKY_OPEN,SKY_TOP,COURSES,judge,keep,skyBoards} from './src/sky.js'
 const ownFile=fileURLToPath(import.meta.url),base=dirname(ownFile)
 const root=basename(base)==='build'?dirname(base):base
@@ -571,6 +572,7 @@ export async function startHost(opts={}){
    if(!profile)return tell('找不到这个角色。')
    if(playing.has(s.owner))return tell('这个账号已有角色在游戏中。')
    if(world.people.size>=world.capacity)return tell('服务器人数已满，请稍后再试。')
+   arrive(profile,c.after)
    const p=world.join(profile,profile.name),tag=tagOf(s.owner,c.slot)
    const m={p,tag,owner:s.owner,slot:c.slot,bank:db.loadBank(s.owner),bankV:-1,version:-1,received:-1,receipts:[],saved:0,ws:null,chatTimes:[],socialTimes:[],
     account:s.account,username:s.display,display:profile.name,dmTimes:[],historyTimes:[],cardTimes:[],blocks:wards.blocks(s.owner)}

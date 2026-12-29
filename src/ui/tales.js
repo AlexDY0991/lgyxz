@@ -1,13 +1,13 @@
 /** 故事: the four chapters and the epilogue on the left, the eight heroes' own
  * chapters on the right, and below them what they left behind. A part of its
  * own (build.mjs), same page on phones and desktops. */
-import {either,tr} from '../tongue.js'
+import {either} from '../tongue.js'
 import {heroes} from '../core.js'
 import {level} from '../loot.js'
 import {TALES,KEEPS,told,shut,keepsOf,keepOf} from '../tales/list.js'
 import {BELLS} from '../marks.js'
 import {glowAt,shade} from '../ink.js'
-import {questTabs} from './nightdoor.js'
+import {questTabs,offerTale} from './nightdoor.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui} from './base.js'
 
 /** One tile of the sheet with the nine keepsakes. */
@@ -17,11 +17,7 @@ export function keepIcon(v,id,x,y,size,lit=true){
  g.beginPath();g.roundRect(x,y,size,size,size*.09);g.clip();g.drawImage(img,k.art%3*n,Math.floor(k.art/3)*n,n,n,x,y,size,size);g.restore()
 }
 export const keepText=id=>id==='flint'?'带着进副本：每一局可以多换一次牌':KEEPS[id]?'带着进副本：第一次选钟印，必有一张'+BELLS[KEEPS[id].bell].name+'的牌':''
-function start(v,t){
- const p=v.profile,why=shut(p,t,level(p)),done=told(p,t.id)
- if(why)return v.notice(why)
- v.ask(t.name,[t.line,t.hero&&'这一章，你就是'+heroes[t.hero-1].name+'。',done?'已经看过，可以重看。':'大约 5 分钟。第一次看完有奖励。'].filter(Boolean).map(s=>tr(s)).join(either('',' ')),()=>v.app.playTale(t.id),done?'重看':'开始')
-}
+const start=offerTale
 export function talePage(v){
  const p=v.profile,g=v.g,lv=level(p),n=TALES.filter(t=>told(p,t.id)).length,{x,y}=v.shell('故事',n+' / '+TALES.length,1240,724),l=x+34,w=540,r=l+w+26,rw=1240-68-w-26
  questTabs(v,x,y,2)

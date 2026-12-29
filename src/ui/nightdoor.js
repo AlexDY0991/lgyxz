@@ -5,8 +5,9 @@ import {later} from './later.js'
 import {level} from '../loot.js'
 import {talentLeft,TALENT_LV} from '../talents.js'
 import {closed,zones} from '../world.js'
-import {waiting} from '../tales/list.js'
-import {span} from '../tongue.js'
+import {waiting,shut,told} from '../tales/list.js'
+import {heroes} from '../core.js'
+import {span,either,tr} from '../tongue.js'
 import {timer} from './base.js'
 
 /** Whether level 31 content shows for this player: open, or a look round offline. */
@@ -28,6 +29,13 @@ export const taleDoor=v=>{seenTale(v);later(v,'tales','故事',1240,724,()=>impo
 export const wayDoor=v=>later(v,'ways','见闻录',1240,724,()=>import('./waypage.js'))?.wayPage(v)
 /** The chapter that has opened and was not looked at yet, for the screen. */
 const fresh=v=>v.app.online||v.app.world?waiting(v.profile,level(v.profile))[0]:null
+/** Asks before a chapter begins; `say` is what the one who sends you says. */
+export function offerTale(v,t,say=''){
+ const p=v.profile,why=!t?'':shut(p,t,level(p)),done=t&&told(p,t.id)
+ if(!t)return
+ if(why)return v.notice(why)
+ v.ask(t.name,[say&&either('阿芯：','Wick: ')+tr(say),...[t.line,t.hero&&'这一章，你就是'+heroes[t.hero-1].name+'。',done?'已经看过，可以重看。':t.part?'大约 5 分钟。第一次看完有奖励。':'大约 3 分钟。第一次看完有奖励。'].filter(Boolean).map(s=>tr(s))].filter(Boolean).join(either('',' ')),()=>v.app.playTale(t.id),done?'重看':'开始')
+}
 const seenTale=v=>{const t=fresh(v);if(t&&v.taleSeen!==t.id){v.taleSeen=t.id;v.app.vault.put('taleSeen',t.id)}}
 export function talePill(v,f,x,y){
  if(f.surge||f.way||f.boss||f.duel||f.pk?.red||v.app.episode||zones[f.zone].dungeon||zones[f.zone].arena)return

@@ -2,7 +2,7 @@ import {lens} from './gear-view.js'
 /** Phone pages: the main menu, the handbook, the vendors and the spoils of a
  * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
  * is what stays readable on a six inch screen. */
-import {either} from '../tongue.js'
+import {either,tr} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,clearKey,regroup,crewText,clamp} from '../core.js'
 import {pityText,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf} from '../gear.js'
@@ -289,9 +289,9 @@ export function vendorPage(v){
   trim(g,X,Y,cw,290,up&&!shut?'#6f8f5a':'#4d4233',vert(g,Y,290,'#1c1c1d','#0e1014'),6,1.2)
   v.artIcon(t,X+14,Y+16,96,rarity[rank])
   lens(v,'previewGear'+tier+i,t,X+14,Y+16,96,'shop')
-  v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text('可提升',X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
+  v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text(either('可提升','↑'),X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
   v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
-  v.text(cur?'身上   '+ranks[cur.rank]+' '+cur.lv+' 级':'身上   空',X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
+  v.text(cur?either('身上   '+ranks[cur.rank]+' '+cur.lv+' 级','Worn: '+tr(ranks[cur.rank])+' Lv '+cur.lv):either('身上   空','Worn: none'),X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
   v.text(gc+' 金'+(dc?'  +  '+dc+' 星尘':''),X+16,Y+184,23,p.gold>=gc&&p.dust>=dc?gold:danger,'left',ui,600,0,cw-30)
   v.button('buy'+tier+i,shut?'10 级开放':'购买',X+14,Y+212,cw-28,64,()=>v.gear({op:'buy',tier,i}),false,false,!shut&&p.gold>=gc&&p.dust>=dc)
  }

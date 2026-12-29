@@ -5,6 +5,8 @@ import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
 import {touchHint} from './touch.js'
 import {staged} from './reels.js'
+import {arrive,taleOf} from './tales/list.js'
+import {offerTale} from './ui/nightdoor.js'
 import {Wire} from './wire.js'
 import {UI} from './ui/ui.js'
 import {Media,Base} from './ui/base.js'
@@ -127,7 +129,7 @@ export class Client extends Wire {
   const e=this.episode;if(!e)return
   if(e.row&&!this.scout&&e.id==='opening')this.vault.put('firstChime',e.row.hero||e.hero)
   // Played to its end: the character is paid on the next step into the world.
-  if(e.row&&e.ending)this.taleDone=e.id
+  if(e.row)this[e.ending?'taleDone':'taleSkip']=e.id
   this.endEpisode()
   if(!e.row)return this.ui.present('home')
   // The lobby may have dropped while the story ran: knock again, then enter.
@@ -237,6 +239,7 @@ export class Client extends Wire {
   }
   this.slot=slot;this.playTime=0;this.online=false;this.dirty=false;this.ec=0;this.world=new this.sim.Game({preview:this.scout})
   this.world.names={taken:name=>this.vault.heroes.some((h,i)=>h&&i!==slot&&String(h.name).toLowerCase()===name.toLowerCase())}
+  arrive(p,this.taleDone)
   this.actor=this.world.join(p)
   this.vault.bank.v||=0;this.actor.bank=this.vault.bank;this.bankSaved=this.vault.bank.v
   this.actor.savedAt=0;this.savedVersion=-1;this.lastSave=0
@@ -279,6 +282,7 @@ export class Client extends Wire {
   if(this.queue.length>160)this.queue.splice(0,this.queue.length-160)
   if(!this.loading&&this.justJoined){this.ui.notice(this.justJoined);this.justJoined=null}
   if(!this.loading&&this.taleDone&&!this.episode){const id=this.taleDone;this.taleDone=null;this.send({op:'tale',id})}
+  if(!this.loading&&this.taleSkip&&!this.episode){const id=this.taleSkip;this.taleSkip=null;this.send({op:'tale',id,skip:true})}
   for(let m of f.mail){
    if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode,m.materials)
    else if(m.kind==='victory'){
@@ -289,6 +293,7 @@ export class Client extends Wire {
    else if(m.kind==='peek'){u.peek=m.data;if(u.panel!=='sheet')u.open('sheet');else if(this.pad)openArmory(u,0)}
    else if(m.kind==='duel'){u.duelEnd={...m,at:u.time};if(u.panel)u.close();this.cue(m.win?'victory':'shatter')}
    else if(m.kind==='story'){u.storyAt=m;u.open('story')}
+   else if(m.kind==='tale')offerTale(u,taleOf(m.id),m.say)
   }
   if(this.following){
    const w=this.following

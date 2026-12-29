@@ -4,9 +4,9 @@ import {strict as assert} from 'node:assert'
 import {Game,frameDt} from '../src/game.js'
 import {geared} from './runs.mjs'
 import {seedRng} from '../src/core.js'
-import {createProfile,level,required} from '../src/loot.js'
+import {createProfile,level,required,guideStep} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
-import {TALES,KEEPS,taleOf,told,shut,waiting,keepsOf,keepOf} from '../src/tales/list.js'
+import {arrive,TALES,KEEPS,taleOf,told,shut,waiting,keepsOf,keepOf} from '../src/tales/list.js'
 import {talePay} from '../src/quests.js'
 import {BELLS,dealMarks,blankMarks} from '../src/marks.js'
 
@@ -31,6 +31,19 @@ const world=(d,seed=3)=>{const w=new Game({rng:seedRng(seed),online:true});retur
  const n=d.bag.length+d.serial;w.send(p,{op:'tale',id:'bells'});assert(told(d,'bells')&&d.bag.length+d.serial>n,'a later main chapter also gives a piece of gear')
  // The first chapter is worth a level; the later ones help, they do not carry.
  for(const t of TALES)assert(level({xp:required(t.lv)+talePay(t).xp})<=t.lv+(t.lv===1?1:0),t.id)
+}
+{// From chapter one into the world: the port, 阿芯, 小月's chapter, then the bells.
+ const run=(w,s)=>{for(let i=0;i<s/frameDt;i++){w.tick();w.flush()}},fresh=skip=>{const d=createProfile(12,false,'Rowan');if(!skip)arrive(d,'opening');const w=new Game({rng:seedRng(3),online:true}),p=w.join(d);w.send(p,{op:'tale',id:'opening',skip});return [w,p,d]}
+ const [w,p,d]=fresh();assert.equal(p.scene.z.id,8,'starts beside 阿芯');assert(p.scene.visiblePoints(p).some(b=>b.id==='wick'))
+ assert.equal(guideStep(d).id,'g4','what chapter one taught is not asked again');for(const k of ['buys','equips','ups']){d.counts[k]=1;run(w,1)}
+ assert.equal(guideStep(d).id,'g7');assert.equal(level(d),3,'just enough for 小月');assert.equal(p.scene.goal(p).id,'wick')
+ p.mail.length=0;p.scene.inspect(p,p.scene.point('wick'));assert(p.mail.some(m=>m.kind==='tale'&&m.id==='luna'))
+ w.send(p,{op:'tale',id:'luna'});run(w,1);assert.equal(guideStep(d),undefined);assert.equal(p.scene.goal(p).zone,1,'on to the field, no grinding first')
+ d.xp=required(5);assert.equal(p.scene.goal(p).tale,'bells','the next chapter is the goal as soon as it opens')
+ w.send(p,{op:'tale',id:'bells',skip:true});assert(!p.scene.goal(p).tale&&!told(d,'bells')&&waiting(d,5).some(t=>t.id==='bells'),'skipped: not asked again, still there to play')
+ assert(readProfile(JSON.parse(JSON.stringify(d))).tasks.includes('pass.bells'));d.tasks.push('tale.morning');assert(!p.scene.visiblePoints(p).some(b=>b.id==='wick'),'nobody remembers him')
+ // Whoever skips chapter one learns the same things in the field.
+ const [,q,u]=fresh(true);assert.equal(q.scene.z.id,1);assert.equal(u.xp,0);assert.equal(guideStep(u).id,'g1');assert.equal(q.scene.goal(q).tale,undefined)
 }
 {// Carried by choice, and only what was earned.
  const [w,p]=world(hero(9)),d=p.data;for(const id of ['opening','luna','dawn'])w.send(p,{op:'tale',id})

@@ -200,7 +200,7 @@ export class Door {
  }
  enterRow(row){
   this.slotNow=row.slot
-  if(this.net){this.wantedZone=null;this.ui.present('loading');this.lobbySend({op:'play',slot:row.slot});return}
+  if(this.net){this.wantedZone=null;this.ui.present('loading');this.lobbySend({op:'play',slot:row.slot,after:this.taleDone||undefined});return}
   this.enter(row.slot)
  }
  /** Esc menu: save and go back to the character list. */

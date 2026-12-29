@@ -345,6 +345,7 @@ export class Fixtures {
    const breathe=Math.sin(t*1.9+b.x)*.008
    if(q.air)q.figure.position.y=.2+breathe*7
    else q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)
+   if(n.tall&&b.kind==='service')q.scale.setScalar(n.tall)
    if(b.kind==='extra'){
     // Somebody passing through: a hop at every step, and a size of their own.
     q.scale.setScalar(b.tall||1);q.figure.position.y=b.moving?.1*Math.abs(Math.sin(t*9+(b.pace||0))):0;q.figure.material.rotation=b.moving?.05*Math.sin(t*9+(b.pace||0)):0

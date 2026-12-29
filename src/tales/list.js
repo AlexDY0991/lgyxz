@@ -45,6 +45,17 @@ export function shut(p,t,lv){
  const before=t.part>1&&TALES.find(q=>q.part===t.part-1)
  return before&&!told(p,before.id)?'先看完'+before.name.split(' · ')[0]:''
 }
+/** Skipped on purpose: still there to be played, but nobody asks again. */
+export const passed=(p,id)=>told(p,id)||!!p?.tasks?.includes('pass.'+id)
+/** The main chapter the hero is up to, once its level is reached. */
+export const chapterNow=(p,lv)=>p&&!p.trial?TALES.find(t=>t.part&&!passed(p,t.id)&&!shut(p,t,lv))||null:null
+/** Chapter one ends beside 阿芯 at the gate, and that is where a new hero steps
+ * into the world. */
+export function arrive(p,id){
+ if(id==='opening'&&!p.trial&&!told(p,id)&&!p.quest&&!p.tasks.includes('g1'))p.pos={zone:8,x:424,y:462}
+}
+/** 阿芯 stands at the gate until the morning nobody remembers him. */
+export const wickHere=p=>!told(p,'morning')
 /** Open and not yet played: the first one is what the screen suggests. */
 export const waiting=(p,lv)=>p&&!p.trial?TALES.filter(t=>!told(p,t.id)&&!shut(p,t,lv)):[]
 export const keepsOf=p=>TALES.filter(t=>t.keep&&told(p,t.id)).map(t=>t.keep)

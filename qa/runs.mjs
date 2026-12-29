@@ -98,6 +98,8 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
    if(s?.id==='g6')go(p,{op:'gear',action:{op:'upgrade',i:0}})
    if(s?.id==='g2'&&p.roll>0)go(p,{op:'roll',x:p.x+20,y:p.y})
   }
+  // A story played to its end reports itself; here it is taken as played.
+  if(!p.bot&&normal){const t=guideStep(d)?.id==='g7'&&z===8&&level(d)>=3&&dst(p,g.point('wick'))<40?'luna':goal.tale;if(t){go(p,{op:'tale',id:t});return}}
   // Like a player: wear whatever is better, enhance with spare coin.
   if(!p.bot&&normal&&!d.trial&&g.t-p.lastHit>3&&Math.floor(time*2)%20===0){
    const t=d.bag.find(t=>t.page<2&&better(d,t))

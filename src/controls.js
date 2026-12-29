@@ -1,6 +1,8 @@
 import {TouchPad,candidates,nearestEnemy} from './touch.js'
 import {openArmory} from './ui/armory.js'
 import {Social} from './social.js'
+import {offerTale} from './ui/nightdoor.js'
+import {taleOf} from './tales/list.js'
 import {spellButtons} from './ui/atlas.js'
 import {clamp,dir,dst,step,skills,S,U} from './core.js'
 import {zones} from './world.js'
@@ -269,6 +271,7 @@ export class Controls extends Social {
   const f=this.frame,g=f.objective
   if(f.me.dead){this.send({op:'use'});return}
   if(f.clear){this.ui.open('victory');return}
+  if(g.tale){offerTale(this.ui,taleOf(g.tale));return}
   if(g.x==null){
    if(g.open){this.ui.open(g.open);return}
    if(g.zone!==f.zone){this.ui.open('map');this.ui.mapAt=g.zone}
