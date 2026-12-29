@@ -52,7 +52,7 @@
 
 #### 12 月 29 日制作人补充 · 混元额度与怪物分工
 
-- 小怪全部用代码制作，包括首批三只。重点怪物可以用混元，由 Claude 统筹，荆冠鹿王仍归 Claude。现有样张仍待确认。
+- 小怪全部用代码制作，包括首批三只。重点怪物可以用混元，由 Claude 统筹，荆冠鹿王仍归 Claude。制作人已看过第三版样张，同意继续推进。
 - 混元每天 5 次。按制作人当前流程，白模 1 次、纹理 1 次。当天从零制作且不返工时可完成 2 只，余 1 次。当天已生成的白模和角色也要计入额度，先核对制作人手头的文件和剩余次数。
 - 建议先在游戏常用视角检查白模轮廓、四肢间隙和活动部件，合格后再做纹理。优先预留 1 次返工。若无需返工且白模可以跨天继续贴图，可将余量用于下一只的白模。
 - 建议优先荆冠鹿王（第二章、棘冠兽穴，后续群岛剧情也用到）和蚀日古龙（第四章、黑日王座）。无面馆长可先用代码做面具、悬书和钥匙。这是候选顺序，未分配或消耗次数。制作人或 Claude 已有的模型优先复用。
@@ -130,10 +130,20 @@
 | 12-29 | 移植荆棘边界、落脚提示与两项检查，保留当前地图事件。45,630 次几何比较、6 类蓄力和荆棘边缘测试通过 | daf7a1d | [第 26 轮机制对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/61bc80f/docs/map-check/26/briar.jpg) | 本轮三怪样张进行中，真机未测 |
 | 12-29 | 首批三只第二版样张，等制作人确认，暂缓扩展及合入。苔团 5,488 面、暮林狼 7,276 面、失声巡守 4,576 面。 | 7a8e5fd | [三版对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/974edf00fd83d379aa7983253eb8d210f506b14d/docs/map-check/27/compare.jpg) · [三处实景](https://raw.githubusercontent.com/AlexDY0991/lgyxz/974edf00fd83d379aa7983253eb8d210f506b14d/docs/map-check/27/scenes.jpg) · [5 秒动作](https://raw.githubusercontent.com/AlexDY0991/lgyxz/4494ed9566fc7cf720542405981835abed2f0cec/docs/map-check/27/motion.mp4) | 浏览器默认视距、脚本摆位，真机未测。苔团的轮廓和狼毛质感仍需评估。 |
 | 12-29 | 21–30 级第一轮自动验收。首发 8 人各打通群岛登陆点首组两只怪、失钟镇，以及轮流带队打通第八座钟楼和七人庭。 | 39048f2 | 见下文 | 未通读英文，未测全岛任务衔接、真人操作、真机帧率或弱装备队伍。未改难度。 |
-| 12-29 | 三只初遇怪第三版，待制作人确认。未动其他怪物和角色资源。 | e7341e4 | [同机位对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/look-3.jpg) · [原速与慢放](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/foes-3.mp4) | 浏览器脚本实拍，真机未测，暂不推广到其余怪物。 |
+| 12-29 | 三只初遇怪第三版，制作人已同意照此方向继续。未动其他怪物和角色资源。 | e7341e4 | [同机位对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/look-3.jpg) · [原速与慢放](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/foes-3.mp4) | 浏览器脚本实拍，真机未测，后续进度见第二批。 |
 | 12-29 | 八名首发英雄的首次绝活教学增加中英文短提示；龙骁狼群战六组界面检查通过。 | afc4879 | [龙魂提示](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/knack-3.jpg) | 只覆盖第一章此处，其他英雄未逐一实拍。 |
+| 12-29 | 制作人同意沿用第三版方向。完成铁背蟹、针尾铃蜂、织星蛾、鸣风鹿、灯鳐，调整蓄力和出手方向。 | 0fdd49f | [五怪对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field.jpg) · [出招图](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field-action.jpg) · [原速短片](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field.mp4) | 桌面浏览器模拟手机横屏，真机未测。未消耗混元次数。 |
 
-### 第 27 轮 · 第三版待审
+### 第 27 轮 · 第二批五种怪物
+
+- 沿用 Claude 的 6b9b23c 和本分支的三只初遇怪。铁背蟹 4,272 面，针尾铃蜂 4,536 面，织星蛾 6,312 面，鸣风鹿 3,708 面，灯鳐由 8,640 面降到 4,620 面。两种昆虫增加了翅面细节，五种合计从 29,026 面降至 23,448 面。数量按每种各一只计算，未测真机帧率。
+- 破钟蟹甲、铜铃蜂尾、星纹蛾翼、斑鹿青绸、鳐鱼挑灯全用代码。灯鳐从 `BEASTS` 取新模型，未改 Claude 的 `models.js`。龙小月的月蛾独立保留，和 d32ce4b 的几何属性数组、索引完全一致。覆根领主、潮壳蟹、陨火虫、引灯蛾、云鳐等共用模型同步更新，未单独制作变体。
+- 首次回放中铁背蟹和织星蛾出招时大幅侧转。已在 `habit` 收住侧转，保留蟹钳开合、蛾翼收展、鹿铃与灯笼的摆动。未改碰撞、技能范围、伤害、血量、剧情和预警时间。
+- `node build.mjs` 后以 `CAST=bee,iron,wind SCENES=1 SHARP=1.7 node qa/first-foes.mjs build/road` 和 `CAST=moth,ray,bee SCENES=7 SHARP=1.7 node qa/first-foes.mjs build/air` 拍默认视距。站位仅为对照。用 `FIELD=1 MOVIE=1 node qa/foe-clip.mjs build/field` 拍五场测试遭遇，镜头拉近，检查蓄力、招式、命中掉血和收招。
+- `node qa/first-foes-check.mjs` 覆盖首批 3 种和本批共用模型的 18 个敌人条目，含后续未开放地图。检查面数、骨骼和七阶段变换，并检查本批冲撞与飞行施法的躯干朝向。`npm test` 和 `node qa/weak-network.mjs` 通过，首屏 gzip 291,935 字节。
+- 下一组为倒影书库，先把镜仆的镜面、影书吏的卷轴、无面馆长的面具和悬书在默认视距下区分开。龙侍 8,684 面，碎晶翼兽沿用古龙的 12,640 面，随后需要为小怪减面。荆冠鹿王归 Claude，蚀日古龙是否使用混元仍由 Claude 统筹。
+
+### 第 27 轮 · 第三版样张
 
 - 继续从 Claude 的 6b9b23c 核对，未使用混元。苔团改成连续岩面与贴地蕨叶，5,948 面。暮林狼以连续截面塑造吻部与腰背，新增活动下颌，7,210 面。失声巡守加入盔缨、甲裙与腰带的独立运动，5,858 面。没有改战斗规则、血量或伤害。正常视距下狼背仍能看见成束的毛发，巡守腰铃的裂口比较小。
 - `SHARP=1.7 node qa/first-foes.mjs` 对照默认视距，`FIRST=1 MOVIE=1 node qa/foe-clip.mjs build/foes27` 以战斗测试镜头录制三场独立出招，断言蓄力、出手、收招、招式名称和掉血。每秒 20 帧，91 帧后半速重放。场景站位与实战回放均为浏览器测试，不代表真实野外刷怪位置。
