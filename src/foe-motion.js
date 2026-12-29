@@ -49,8 +49,16 @@ function staff(b,a,h){
 /** How each kind carries itself between blows: what hops, what floats, and
  * what trails half a beat behind the rest. Runs before the strike poses. */
 export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
+ // The generic torso swing sweeps across the target. Keep charges and
+ // flying casts facing down the warning lane through release.
+ const aim=Math.min(1,Math.max(0,windup+swing))
+ if(type==='crab'||type==='elk'||type==='moth'||type==='ray')b.chest.rotation.y*=1-aim
  const alive=1-loss,slow=Math.sin(sec*2.1),late=Math.sin(sec*2.1-.9)
  if(b.stave)b.stave.rotation.set(-.2,0,-.4)
+ if(type==='curator'||type==='scribe'||type==='mirror'){
+  b.stave.position.set(.02,-.045,.076)
+  b.stave.rotation.x=.13
+ }
  if(b.wound){
   // What breaks at half strength stays broken, and throbs before each blow.
   const open=unit?.boss&&unit.hp<unit.mhp*.5?1:0,w=b.wound.userData
@@ -68,19 +76,39 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.hips.position.y+=.52*loss;b.hips.rotation.x*=1-loss
   b.cap.rotation.set(-.12*move+.1*late,0,.09*slow-.2*turn);b.bud.rotation.set(-.35*move+.12*late-.4*windup,0,.2*slow)
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['arm'+s].rotation.set(-.2-1.1*windup+.9*swing,0,k*(.3+.55*air+.5*windup));b['thigh'+s].rotation.x=.5*air-.1;b['calf'+s].rotation.x=.3*air}
+ }else if(type==='hound'){
+  // Fold the ears before a pounce and prick one to listen at rest.
+  const fold=(.38*windup+.19*move+.5*loss)
+  b.earL.rotation.set(-fold-.13*late,.19*turn,.09+.08*slow)
+  b.earR.rotation.set(-fold-.09*slow,.16*turn,-.1+.07*late)
+  b.tail.rotation.x=-.12+.09*late-.36*windup
+  b.mandible.rotation.x=.046+.042*(1+slow)+.135*move+.17*windup+.37*Math.max(0,swing)
  }else if(type==='soldier'){
-  // The bell is too heavy for him: it swings when he walks and when he stops.
-  b.neck.rotation.z+=(.13*Math.sin(gait)*move+.035*slow)*alive;b.neck.rotation.x+=.05*Math.cos(gait*2)*move
+  // The cracked bell lags behind the belt, then swings forward on release.
+  b.beltBell.rotation.set(-.17-.36*move*Math.sin(gait-.6)-.54*swing,.16*slow,.19*late-.3*turn)
+  b.crest.rotation.set(-.09*late+.22*move-.26*windup+.32*swing,.17*slow-.32*turn,0)
+  b.cord.rotation.set(.19*late+.62*move+.11*windup,.12*slow,.086*late+.21*move-.24*turn)
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;b['lappet'+i].rotation.x=-.29-move*(.12+.16*Math.sin(gait+a))-.09*windup}
+  b.neck.rotation.z+=(.048*Math.sin(gait)*move+.016*slow)*alive;b.neck.rotation.x+=.05*Math.cos(gait*2)*move
   b.scarf.rotation.set(-.15-.62*move-.1*late,.12*slow,.16*late-.25*turn)
  }else if(type==='mirror'){
   // Never a hurried step. The head tilts, as if looking for its best side.
   b.neck.rotation.z+=(.16*Math.sin(sec*.9)*(1-move)-.12*windup)*alive;b.neck.rotation.y+=.22*Math.sin(sec*.9-.6)*(1-move)*alive
+  b.knot.rotation.set(-.22*late+.48*move,.09*slow,.27*slow-.41*turn)
   b.tails.rotation.set(-.08-.45*move-.06*late-.2*windup,0,.07*slow-.2*turn)
  }else if(type==='scribe'){
   b.hips.position.y+=(.07*slow+.05*windup)*alive;b.hips.rotation.x+=.12*move;b.hips.rotation.y*=.3
+  b.chest.rotation.y*=1-.83*aim
+  b.scroll.rotation.set(-.69+.17*late-.28*windup,.19,-.089*slow)
+  b.scroll.scale.y=.86+.11*slow+.34*windup-.15*swing
   b.pages.rotation.set(.06*late,.4*Math.sin(sec*.8)+(windup+swing)*1.4,.1*slow);b.pages.position.y=.28+.05*late+.16*windup-.5*loss
- }else if(type==='acolyte')b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)
- else if(type==='stag'){
+ }else if(type==='acolyte'){
+  b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1
+   b['flap'+side].rotation.set(.16*Math.sin(gait+.6)*move*sign-.061*slow,0,sign*(.13*move+.057*late))
+  }
+ }else if(type==='stag'){
   // He holds his head low while he waits; the bells answer every step.
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['bell'+s].rotation.set(.3*Math.sin(gait-.7)*move+.16*late-.5*windup+.6*swing,0,.12*slow*k-.4*turn)}
  }else if(type==='wyrm'){
@@ -89,16 +117,46 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['span'+s].rotation.set(0,k*(.16*windup-.3*Math.max(0,swing)-.8*loss),k*(.2*beat-.1*windup+.2*Math.max(0,swing)-.5*loss))}
   b.tail2.rotation.set(.1*late,(.3*Math.sin(gait-.9)*move+.3*Math.sin(sec*1.4-.8)-.5*swing)*alive,0)
  }else if(type==='warden'){
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1
+   b['sash'+side].rotation.set(-.14*move-.16*slow-.27*swing,.17*turn,sign*(.14*late+.1*windup))
+  }
   // Hung from nothing, it still sways, and the clapper keeps the other time.
   b.hips.rotation.z+=.05*slow*alive;b.clapper.rotation.set((.3*Math.sin(gait*.7-.8)*move+.5*windup-1.1*swing)*alive,0,(.24*Math.sin(sec*2.1-1.3)-.6*turn)*alive)
  }else if(type==='crab'){
   // Sideways feet: one set lifts while the other stands.
   const s=Math.sin(gait*2);b.legA.rotation.set(0,.24*s*move,.05*Math.max(0,s)*move);b.legB.rotation.set(0,-.24*s*move,-.05*Math.max(0,-s)*move)
-  b.hips.position.y+=(.03*Math.abs(s)*move-.07*windup)*alive;b.neck.rotation.set(0,.1*slow,0);b.chest.rotation.x=.12*windup-.2*swing
+  b.hips.position.y+=(.03*Math.abs(s)*move+.058*windup)*alive
+  b.neck.rotation.set(0,.1*slow*(1-aim),0);b.chest.rotation.x=.046*windup-.07*swing
+  for(const side of ['L','R']){
+   const arm=b['arm'+side]
+   arm.rotation.y=arm.rotation.y*(1-aim)+(side==='L'?-1:1)*(.48*windup-.26*swing)
+   arm.rotation.x=-.43*windup+.14*swing
+  }
+  const pinch=(.065*slow-.44*windup+.25*swing)*alive
+  b.thumbL.rotation.y=-pinch;b.thumbR.rotation.y=pinch
+ }else if(type==='moth'){
+  // Fold the forewings over the silk, then fan them out as the volley fires.
+  b.finL.rotation.z=b.finL.rotation.z*(1-.83*aim)-.92*windup+.15*swing
+  b.finR.rotation.z=-b.finL.rotation.z
+  b.chest.rotation.x-=.32*swing
+ }else if(type==='ray'){
+  b.finL.rotation.z+=.37*windup-.42*swing
+  b.finR.rotation.z=-b.finL.rotation.z
+  b.lure.rotation.set((.21*late+.36*windup-.54*swing)*alive,0,(.11*slow-.48*turn)*alive)
  }else if(type==='wisp')b.chest.rotation.z+=.09*Math.sin(sec*3.1)*alive
  else if(type==='elk'){
+  b.chime.rotation.set((.28*Math.sin(gait-.62)*move+.52*windup-.6*swing)*alive,0,(.08*late-.41*turn)*alive)
   b.mane.rotation.set(-.1*move-.05*late,.1*Math.sin(sec*1.7)-.3*turn,.05*slow)
  }else if(type==='curator'){
+  b.chest.rotation.y*=1-.8*aim
+  for(const side of ['L','R']){
+   const s=side==='L'?-1:1,volume=b['volume'+side]
+   volume.rotation.set(-.37-.17*windup+.11*late,-s*.51,s*(.31+.08*slow+.14*swing))
+   volume.position.y=.298+s*.042*late+.092*windup
+   volume.position.z=.053+.187*swing
+   b['stole'+side].rotation.set(-.15*move-.031*late-.264*swing,0,s*(.061*slow+.21*windup))
+  }
   const open=1+.03*slow+.16*windup-.1*Math.max(0,swing)
   b.fan.scale.set(open,open,1);b.fan.rotation.set(-.1*move-.16*windup+.2*swing+.5*loss,0,.03*late)
  }

@@ -6,6 +6,22 @@ import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {animate} from '../src/combat.js'
 import {take,takes} from './foe-takes.mjs'
+// FIRST=1 uses three introductory enemies and the same live cast checks.
+// FIELD=1 covers the gate encounter, the young stag and the lantern ray.
+// ARCHIVE=1 runs all three casts in the actual library courtyard.
+const archive=!!process.env.ARCHIVE,field=!!process.env.FIELD
+const guard=!!process.env.GUARD
+const first=archive||guard||field||!!process.env.FIRST
+const edition=guard?'龙侍与守卫':archive?'倒影书库':field?'第二批':'第三版'
+const opening=guard?[
+ ['acolyte','龙侍','劈击',26,184],['wing','碎晶翼兽','碎晶扇浪',47,211],
+ ['anchor','抛锚人','蓄势冲撞',53,219],takes[3],takes[4]
+]:archive?[
+ ['mirror','镜仆','碎晶扇浪',48,214],['scribe','影书吏','针雨',52,212],['curator','无面馆长','抄写 · 墨刃',65,312]
+]:field?[
+ ['iron','铁背蟹','蓄势冲撞',56,233],['bee','针尾铃蜂','针雨',50,221],
+ ['moth','织星蛾','针雨',51,231],['wind','鸣风鹿','蓄势冲撞',55,226],['ray','灯鳐','坠星',51,223]
+]:[['moss','苔团','飞扑',42,185],['hound','暮林狼','飞扑',42,185],['soldier','失声巡守','劈击',26,185]]
 const out=process.argv[2],prior=process.argv[3],movie=!!process.env.MOVIE
 fs.mkdirSync(out,{recursive:true})
 const browser=await launch()
@@ -19,7 +35,7 @@ try{
   a.drawing=false;e.shake=false
   const c=document.createElement('canvas'),g=c.getContext('2d')
   c.width=852;c.height=392
-  window.film=async({list,focus,title,prior})=>{
+  window.film=async({list,focus,title,prior,first,edition})=>{
    const f=list[0].frame
    e.targetWidth=focus.width;e.quality='high';e.strained=false
    await e.setZone(a.demo.world.scene(f.zone).z,focus)
@@ -37,7 +53,7 @@ try{
     g.fillStyle='#edbf74';g.fillRect(28,342,2,24)
     g.font='500 19px "Noto Sans CJK SC",sans-serif';g.fillStyle='#fff1da'
     g.fillText(title+'    /    '+label,43,361)
-    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
+    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(first?(prior?'对照版':'第 27 轮 · '+edition):prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
     pics.push(c.toDataURL('image/jpeg',.94).split(',')[1])
    }
    if(e.gpu.getContext().getError())throw Error('WebGL error')
@@ -45,9 +61,12 @@ try{
   }
  })
  let num=0
- for(const row of takes){
+ for(const row of first?opening:takes){
   if(process.env.TAKE&&!process.env.TAKE.split(',').includes(row[0]))continue
   const {d,b,p,m,focus,title,kind,cast,duration}=take(row)
+  if(guard)focus.y-=m.boss?8:6
+  if(archive)focus.y-=kind==='curator'?3:8
+  if(field)focus.y-=kind==='moth'||kind==='bee'?14:6
   const list=[]
   let dt=0,touched=false,loaded=false,ready=false
   for(let i=0;i<Math.ceil((duration+.73)*20);i++){
@@ -61,7 +80,8 @@ try{
    if(movie||tag||!i){list.push({frame:structuredClone(frame),label,tag,dt});dt=0}
   }
   assert(loaded&&touched&&ready&&m.swing.name===cast&&p.hp<p.mhp)
-  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior})
+  if(kind==='curator')assert(b.mobs.some(u=>u.kind==='double'),'missing reflection')
+  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior,first,edition})
   for(const [i,pic] of pics.entries()){
    const write=k=>fs.writeFileSync(out+'/'+k+'.jpg',Buffer.from(pic,'base64'))
    if(list[i].tag)write(kind+'-'+list[i].tag)
@@ -69,7 +89,7 @@ try{
   }
   console.log(kind,m.swing.at,pics.length,num)
  }
- if(movie&&(!process.env.TAKE||process.env.TAKE==='break')){
+ if(movie&&!first&&(!process.env.TAKE||process.env.TAKE==='break')){
   const {d,b,p,m,focus}=take(takes[2]),list=[],seen=new Set()
   b.cancel(m);m.attackAt=Infinity
   for(let i=0;i<56;i++){

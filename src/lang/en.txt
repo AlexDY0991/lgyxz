@@ -8071,3 +8071,11 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 婆婆现在数到十二，就喊我去吃饭。	Now when Granny counts to twelve, she calls me in for supper.
 沙漠里那盏，我托人三天添一次油。	Someone fills the one in the desert for me, every three days.
 你那块打火石还在吧？……那就好。	You still have your flint, right? ...Good.
+举盾攒满三颗龙魂，再用伤害技能放龙。	Block to fill all 3 souls, then use a damage skill.
+光圈合拢时放招，踩准四次全队加速。	Cast as the rings meet. Four beats speed up the party.
+命中小怪三次冻结，再打一下碎冰。	Hit a foe 3 times to freeze it. Hit again to shatter.
+在五米外普攻，攒满五道晨光再放招。	Attack from over 5 m away. Cast at 5 charges.
+前三招各唱一次，最后一音决定效果。	Use each of your first 3 skills. The last sets the song.
+命中或挨打攒花瓣，满五瓣普攻回血。	Deal or take hits. At 5 petals, attack to heal allies.
+连续命中升温，刀热满后放伤害技能。	Keep hitting to build heat. Use a damage skill at full heat.
+打带蝶印的敌人，攒满六只月蛾再放招。	Hit marked foes. Cast a damage skill at 6 moths.

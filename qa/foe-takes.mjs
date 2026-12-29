@@ -12,13 +12,14 @@ export const takes=[
 export function take([kind,title,cast,dist,width]){
  const d=new Playbill('H01R'),p=d.actor
  p.scene.leave(p)
- const b=d.world.scene(kind==='warden'?3:7)
+ const archive=['curator','scribe','mirror'].includes(kind)
+ const b=d.world.scene(archive?6:kind==='warden'?3:7)
  b.clear=true;b.pending=[];b.mobs=[];b.threats=[];b.pets=[]
  b.enter(p,{x:407,y:315})
  p.attackAt=Infinity;p.hp=p.mhp;p.a=2.19;p.invuln=0
  const m=b.spawn(kind,step(p,p.a,dist),'demo')
- const boss=kind==='warden'||kind==='wyrm'
- Object.assign(m,{boss,a:dir(m,p),aggro:p.id,mhp:10000,hp:kind==='wyrm'?4500:10000,
+ const boss=kind==='warden'||kind==='wyrm'||kind==='curator'
+ Object.assign(m,{boss,a:dir(m,p),aggro:p.id,mhp:10000,hp:kind==='wyrm'||kind==='curator'?4500:10000,
   // The dragon is shown past its turn at half health (swarm.js halfway).
   turned:true,step:kind==='warden'?3:kind==='wyrm'?1:0,round:0,attackAt:0,kiteAt:99})
  b.tickMob(m,1/30)
