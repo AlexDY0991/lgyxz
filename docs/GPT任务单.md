@@ -130,8 +130,17 @@
 | 12-29 | 移植荆棘边界、落脚提示与两项检查，保留当前地图事件。45,630 次几何比较、6 类蓄力和荆棘边缘测试通过 | daf7a1d | [第 26 轮机制对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/61bc80f/docs/map-check/26/briar.jpg) | 本轮三怪样张进行中，真机未测 |
 | 12-29 | 首批三只第二版样张，等制作人确认，暂缓扩展及合入。苔团 5,488 面、暮林狼 7,276 面、失声巡守 4,576 面。 | 7a8e5fd | [三版对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/974edf00fd83d379aa7983253eb8d210f506b14d/docs/map-check/27/compare.jpg) · [三处实景](https://raw.githubusercontent.com/AlexDY0991/lgyxz/974edf00fd83d379aa7983253eb8d210f506b14d/docs/map-check/27/scenes.jpg) · [5 秒动作](https://raw.githubusercontent.com/AlexDY0991/lgyxz/4494ed9566fc7cf720542405981835abed2f0cec/docs/map-check/27/motion.mp4) | 浏览器默认视距、脚本摆位，真机未测。苔团的轮廓和狼毛质感仍需评估。 |
 | 12-29 | 21–30 级第一轮自动验收。首发 8 人各打通群岛登陆点首组两只怪、失钟镇，以及轮流带队打通第八座钟楼和七人庭。 | 39048f2 | 见下文 | 未通读英文，未测全岛任务衔接、真人操作、真机帧率或弱装备队伍。未改难度。 |
+| 12-29 | 三只初遇怪第三版，待制作人确认。未动其他怪物和角色资源。 | e7341e4 | [同机位对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/look-3.jpg) · [原速与慢放](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/foes-3.mp4) | 浏览器脚本实拍，真机未测，暂不推广到其余怪物。 |
+| 12-29 | 八名首发英雄的首次绝活教学增加中英文短提示；龙骁狼群战六组界面检查通过。 | afc4879 | [龙魂提示](https://raw.githubusercontent.com/AlexDY0991/lgyxz/6f675135cca6a97c3186f9a53acd1f0c484f73c0/docs/map-check/27/knack-3.jpg) | 只覆盖第一章此处，其他英雄未逐一实拍。 |
 
-### 第 27 轮 · 样张待审
+### 第 27 轮 · 第三版待审
+
+- 继续从 Claude 的 6b9b23c 核对，未使用混元。苔团改成连续岩面与贴地蕨叶，5,948 面。暮林狼以连续截面塑造吻部与腰背，新增活动下颌，7,210 面。失声巡守加入盔缨、甲裙与腰带的独立运动，5,858 面。没有改战斗规则、血量或伤害。正常视距下狼背仍能看见成束的毛发，巡守腰铃的裂口比较小。
+- `SHARP=1.7 node qa/first-foes.mjs` 对照默认视距，`FIRST=1 MOVIE=1 node qa/foe-clip.mjs build/foes27` 以战斗测试镜头录制三场独立出招，断言蓄力、出手、收招、招式名称和掉血。每秒 20 帧，91 帧后半速重放。场景站位与实战回放均为浏览器测试，不代表真实野外刷怪位置。
+- 手机提示移到摇杆与药水之间。玩家可点开详情，点说明卡片收起，日后仍能点底部绝活条重看。`node qa/knack-phone.mjs` 推进至第一章狼群战并调出首次提示。龙骁在 852×393、932×430、667×375 中英文六组检查通过，包含技能键避让、命中区域、详情展开和重新打开。整段前 15 分钟与通篇英文审校仍待完成。
+- `npm test`、`node qa/first-foes-check.mjs`、`node qa/foe-motion.mjs`、`node qa/tongue.mjs` 通过。`node qa/weak-network.mjs` 并发时在第 58 行等待在线状态超时一次，最终构建单独跑通过，首屏 gzip 291,935 字节。没有修改检查阈值。
+
+### 第 27 轮 · 第二版记录
 
 以 Claude 的 6b9b23c 为基线，保留新版龙骁、地图、光照和战斗判定。制作人反馈怪物和游戏风格不搭。第一版狼鬃仍偏硬，苔团像修剪整齐的绿球。第二版调整狼的背线、耳朵和尾巴，苔团露出湿石和侧生菌，巡守穿旧甲、挂裂钟。样张通过前不套用到其他怪物，荆冠鹿王仍由 Claude 负责。
 
