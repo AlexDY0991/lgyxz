@@ -51,3 +51,25 @@ for(const [kind,cue,duration] of [['moss','leap',.79],['soldier','cone',.72],['m
  g.mobs=[]
 }
 console.log('PASS',tests,'geometry comparisons, 6 live wind-ups, cancellation, timing and motion')
+
+// The stag can drop another patch before the first disappears. Count one
+// foot marker, including at the exact edge, using a projected Y coordinate.
+{
+ const {briarRims}=await import('../src/briar.js')
+ const v={W:852,H:392,scale:2,screen:p=>[p.x*2,p.y*2]}
+ const f={type:'briar',damage:.047,x:110,y:100,r:31,start:1,end:7}
+ const me={x:110,y:100+37*S,radius:6},arcs=[]
+ const g=new Proxy({arc:(x,y,r)=>arcs.push(r)},{get:(o,k)=>o[k]??(()=>{})})
+ const check=(t,fields,unit,want,radii)=>{
+  arcs.length=0
+  assert.equal(briarRims(v,g,{t,fields,me:unit}),want)
+  assert.deepEqual(arcs,radii)
+ }
+ check(7,[f,{...f,y:109}],me,true,[62,62,12])
+ check(1,[f],{...me,y:me.y+.01},false,[62])
+ check(2,[f],{...me,dead:true},false,[62])
+ check(7.01,[f],me,false,[])
+ check(0,[f],me,false,[])
+ check(6,[{...f,type:'sanctuary'},{...f,damage:0}],me,false,[])
+ console.log('PASS briar edge, overlap, damage window and foot marker')
+}
