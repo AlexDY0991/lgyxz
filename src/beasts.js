@@ -14,6 +14,7 @@
 import {BoxGeometry,BufferGeometry,Float32BufferAttribute,Color,Vector3} from 'three'
 import {bone,piece,oval,pipe,ring,link,curve,extrude,tip,lozenge,latheShell,webbing,row,freezeParts} from './models.js'
 import {FAR} from './beasts-far.js'
+import {stagKing} from './stagking.js'
 const PI=Math.PI,half=PI/2,TAU=2*PI,O=[0,0,0],sin=Math.sin,cos=Math.cos
 /** What the right hand holds leans away from the face, or the camera above
  * would see the weapon and not the one who carries it. */
@@ -907,4 +908,4 @@ function judge(){
  return freezeParts(b.root)
 }
 
-export const BEASTS={watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag,curator,...FAR}
+export const BEASTS={watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}
