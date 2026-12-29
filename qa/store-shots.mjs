@@ -45,12 +45,19 @@ for(const key of wanted.split(',')){
    db.close()}
   // The others are in the world before the camera is, so nobody's arrival fills the chat.
   for(let i=1;i<team.length;i++){const g=await new Guest(host.url,team[i],NAMES[team[i]],keys[i]).join();if(g.error)throw Error(g.error);guests.push(g)}
-  const ctx=await browser.newContext({viewport:{width:956,height:440},deviceScaleFactor:3,isMobile:true,hasTouch:true,locale:en?'en-US':'zh-CN'})
+  const ctx=await browser.newContext({viewport:{width:956,height:440},deviceScaleFactor:Number(process.env.SHARP)||3,isMobile:true,hasTouch:true,locale:en?'en-US':'zh-CN'})
   await ctx.addInitScript(`window.LONGGE_MOBILE=true;if(self===top){localStorage.setItem('longge.chimes.v3.lang','"${lang}"');localStorage.setItem('longge.chimes.v3.config',JSON.stringify({sound:false,quality:'high',hints:false}))}`)
   const page=await ctx.newPage();page.setDefaultTimeout(55000);page.on('pageerror',e=>errors.push(e.message))
   await page.goto(host.url+'/?qa')
   const tap=async id=>{await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id);const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await page.touchscreen.tap(x,y);await page.waitForTimeout(400)}
-  let n=0;const shot=async(tag='')=>{await page.screenshot({path:out+'/'+key+tag+'-'+(++n)+'.png'})}
+  let n=0;const shot=async(tag='')=>{
+   // Long captures can span a trip back to port. Do not label that a fight.
+   if(!tag&&!s.calm&&!s.pick){
+    const zone=await page.evaluate(()=>qaGame.frame?.zone)
+    if(zone!==(s.room||s.zone))throw Error('scene changed during capture: '+zone)
+   }
+   await page.screenshot({path:out+'/'+key+tag+'-'+(++n)+'.png'})
+  }
   await tap('venture');await page.fill('#acct-name','storefront');await page.fill('#acct-pass','pass123456');await page.tap('#accept');await page.waitForSelector('#veil',{state:'hidden'})
   await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'));await tap('venture')
   if(s.pick){

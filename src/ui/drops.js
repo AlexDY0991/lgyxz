@@ -29,6 +29,8 @@ export function ground(view,f){
  const held=view.beat?.beat==='fell'?(performance.now()-view.beat.at-1500)/1000:99
  if(held<=0)return
  const motion=view.app.settings.motion,danger=!!f.threats?.length
+ // Phones draw at about half size: bigger plates, further apart.
+ const big=view.app.pad,row=big?38:26,tall=big?35:23
  const occupied=[]
  const reserved=f.rolls?.length||f.lootResult
  const panelTop=Math.max(248,view.H-333)
@@ -37,8 +39,6 @@ export function ground(view,f){
   for(let y=f.rolls?.length&&f.lootResult?134:235;y<379;y+=row)occupied.push({x,y,w:460})
  }
  const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
- // Phones draw at about half size: bigger plates, further apart.
- const big=view.app.pad,row=big?38:26,tall=big?35:23
  // Reserve the feet and the selection point even before a strike starts.
  // Otherwise the same loot button can move under a finger on warning frames.
  const feet=f.me&&!f.me.dead&&pos(f.me.x,f.me.y)

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {ground} from '../src/ui/drops.js'
 import {Game} from '../src/game.js'
 import {playable,seedRng,step} from '../src/core.js'
 import {addItem,active} from '../src/loot.js'
@@ -72,6 +73,19 @@ use(b,blue);use(a,blue)
 assert.equal(bag(b),8);assert.equal(bag(a),9)
 const purple=drop(3)
 assert.equal(w.snapshot(b).rolls.length,1)
+// Render the actual rolling drop at the new card location. A label
+// beneath the buttons could otherwise turn a pickup into a vote.
+for(const pad of [true,false]){
+ const frame=w.snapshot(b),labels=[],blank=()=>{}
+ const canvas=new Proxy({globalAlpha:1,createLinearGradient:()=>({addColorStop:blank}),createRadialGradient:()=>({addColorStop:blank})},{get:(g,k)=>g[k]??blank})
+ const engine={screen:(x,y)=>x===frame.me.x&&y===frame.me.y?[850,450]:[1490,260]}
+ const view={g:canvas,app:{pad,engine,settings:{motion:false}},scale:1,W:1704,H:786,safeR:0,
+  artIcon:blank,rect:blank,center:blank,action:(id,name,x,y,w,h)=>{if(id===purple.id)labels.push([y,h])}}
+ globalThis.document={createElement:()=>({getContext:()=>canvas})}
+ try{ground(view,frame)}finally{delete globalThis.document}
+ assert.equal(labels.length,1)
+ if(pad)assert.ok(labels[0][0]>=379||labels[0][0]+labels[0][1]<=235)
+}
 assert.equal(w.snapshot(outsider).rolls.length,0)
 use(b,purple);vote(outsider,purple);vote(a,purple);vote(a,purple,'pass')
 assert.equal(bag(b),8);assert.equal(w.snapshot(a).rolls[0].choice,'need')
