@@ -11,6 +11,7 @@ import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons} from '../core.js'
+import {knackSkill} from '../knacks.js'
 import {typeOf,powerText,materials,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,REROLL_STONES,rerollGold,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
 import {MAX_LEVEL,auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
@@ -482,14 +483,14 @@ export class Sheets extends HUD {
   const left=pointsLeft(p),st=stats(p)
   if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','天赋'+(n?'  ·  可点 '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
   this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'技能点 剩余 '+left+'   ·   每级伤害 +'+Math.round(SKILL_STEP*100)+'%  冷却 −'+Math.round(SKILL_CD*100)+'%')
-  const entries=book.map(k=>skills[k]).concat([h.passiveSkill])
+  const craft=knackSkill(h,p.hero),entries=book.map(k=>skills[k]).concat(craft?[h.passiveSkill,craft]:[h.passiveSkill]),gap=craft?101:124
   for(let [j,s] of entries.entries()){
-   const l=a+j*124+(j===4?21:0),ay=y+149,active=q.i===j
-   const on=this.action('slot'+j,s.name,l,ay,97,97,()=>{if(j!==4)q.i=j;q.view=s.id},null)
+   const l=a+j*gap+(j>3?craft?12:21:0),ay=y+149,active=q.i===j
+   const on=this.action('slot'+j,s.name,l,ay,97,97,()=>{if(j<4)q.i=j;q.view=s.id},null)
    if(active)this.rect(l-7,ay-6,110,144,vert(this.g,ay,138,'#ae753839','#8f613317','#a5723000'))
    this.artIcon(s.icon,l+14,ay,67,active?gold:faint,on||active)
-   this.keyTag(l+47,ay+64,j===4?36:23,j===4?'被动':keys[j],active)
-   this.center(s.name,l+47,ay+97,15.4,active?gold:pale,.2,serif,600,108)
+   this.keyTag(l+47,ay+64,j>3?36:23,j>3?j>4?'绝活':'被动':keys[j],active)
+   this.center(s.name,l+47,ay+97,15.4,active?gold:pale,.2,serif,600,gap-6)
    if(j<4&&!training){
     const lv=p.pts[j]+1,max=SKILL_CAP[j]+1,bonus=st.skill[j]
     this.center('Lv '+lv+' / '+max+(bonus?'  +'+bonus:''),l+40,ay+121,13,lv>1||bonus?jade:dim,0,number,500)
@@ -497,7 +498,7 @@ export class Sheets extends HUD {
      {title:'升级 '+keys[j]+' 栏技能',detail:'这一栏的技能 +1 级：伤害、治疗、护盾 +'+Math.round(SKILL_STEP*100)+'%，冷却 −'+Math.round(SKILL_CD*100)+'%。换技能时等级留在栏位上。',note:'剩余 '+left+' 点'})
    }
   }
-  this.divider(a+494,y+151,108)
+  this.divider(a+(craft?405:494),y+151,craft?212:108)
   this.heading('本职招式',a,y+294,617,'选中两招互换')
   const put=s=>{
    q.view=s.id
@@ -538,10 +539,10 @@ export class Sheets extends HUD {
    this.gear({op:training?'loan':'book',ids:q.ids.slice()})
    if(training)this.close()
   },true,false,valid&&!q.locked)
-  const s=skills[q.view]||entries[0]
+  const s=q.view==='knack'&&craft||skills[q.view]||entries[0]
   this.artIcon(s.icon,b,y+103,66,gold)
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3,rw-84)
-  this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
+  this.text(s===craft?'绝活   ·   只有'+h.name+'会':s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
   this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+h.role,b,y+351,16.4,gold,'left',serif,600,1)
   this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)

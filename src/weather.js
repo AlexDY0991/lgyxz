@@ -11,7 +11,8 @@ import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
 import {span,own,either} from './tongue.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
-import {SpellLayer} from './sorcery.js'
+import {SpellLayer,hues} from './sorcery.js'
+import {worn,rimed} from './knack-art.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
 import {handAt,affixes} from './signs.js'
@@ -139,6 +140,7 @@ export class Details {
   groundMarks(this,g,dt)
   this.risk=imminent(frame.threats,this.me)
   this.spells.draw(this,g,true)
+  this.carry(g,true)
   // Between two frames from the server the clock hands keep turning.
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
   const now=frame.t+Math.min(.15,t-this.beatAt)
@@ -194,6 +196,28 @@ export class Details {
    g.restore()
   }
   if(this.preview)this.previewArea(g)
+ }
+ /** 绝活: what heroes carry while it fills, and the frost on foes. */
+ carry(g,floor){
+  const f=this.frame
+  if(f.hush||f.tale)return
+  const low=this.reduced||this.view.quality==='low'||this.view.strained
+  for(const u of f.units){
+   if(u.dead||u.gone||!(u.knack||u.rime&&!floor||u.kind===7&&u.id===this.me?.id&&!f.duel))continue
+   const [x,y]=this.screen(u,(u.lift||0)*12)
+   if(x<-60||x>this.W+60||y<-60||y>this.H+90)continue
+   const mine=u.id===this.me?.id
+   g.save();g.translate(x,y);g.scale(this.scale,this.scale);g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
+   if(!mine&&u.player)g.globalAlpha=this.risk||this.crowded?.4:.7
+   if(u.rime)rimed(g,u,hues(8),this.time)
+   else worn(g,u,hues(u.kind),this.time,this.beatNow(f.t),floor,low,mine)
+   g.restore()
+  }
+ }
+ /** The room's clock, carried on smoothly between two of its frames. */
+ beatNow(t){
+  if(t!==this.tickT){this.tickT=t;this.tickAt=this.time}
+  return t+Math.min(.2,this.time-this.tickAt)
  }
  /** The ground under a fully forged hero: a frosted ring, or a burning seal. */
  halo(g,u,x,y){
@@ -487,6 +511,7 @@ export class Details {
   }
   for(const v of this.fx)if(v.type!=='number'){this.visual(g,v);v.t+=dt}
   this.spells.draw(this,g,false,dt)
+  this.carry(g,false)
   this.advanceParticles(g,dt);g.restore()
   this.yule?.air(this,g)
   counterMark(this,g)
@@ -933,7 +958,7 @@ export class Details {
     if((f.peers||[]).length>1){
      g.save();g.translate(x,y-2);poly(g,[-4,-4,4,-4,0,1],'#ffdb91');g.restore()
     }
-    if(u.stack>0)for(let i=0;i<u.stack;i++)lozenge(g,x+(i-(u.stack-1)*.5)*9,y-6,3.25,'#ffeab1','#e8ab64')
+    if(u.stack>0&&u.kind!==11&&u.kind!==12)for(let i=0;i<u.stack;i++)lozenge(g,x+(i-(u.stack-1)*.5)*9,y-6,3.25,'#ffeab1','#e8ab64')
     continue
    }
    if(u.boss){

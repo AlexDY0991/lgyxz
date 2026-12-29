@@ -31,7 +31,7 @@ export function spill(g,e,target){
  g.fx('nova',e,{c:TINTS[tintOf(g.z)],r:24,flash:.16,silent:true})
  for(let i=0;i<n;i++){
   const a=dir(e,target)+(i-(n-1)/2)*(5/n)+(g.rng()-.5)*.4,r=20+g.rng()*16
-  const v=g.spawn(SHADE,e,e.group+'~');v.shard=true;v.model=SHADE+tintOf(g.z);v.lv=e.lv
+  const v=g.spawn('shade',e,e.group+'~');v.shard=true;v.model=SHADE+tintOf(g.z);v.lv=e.lv
   v.aggro=target.id;v.radius=4;v.turn=g.rng()<.5?-1:1;v.biteAt=g.t+1.1+g.rng()*1.2;v.pace=39+g.rng()*13
   g.impel(v,step(e,a,r+4),r,.34+g.rng()*.12,.9)
  }

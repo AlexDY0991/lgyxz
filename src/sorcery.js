@@ -6,6 +6,7 @@
 import { decal, painted, preloadDecals } from './decals.js'
 import {plume} from './spindrift.js'
 import {ultimate,calm,butterfly} from './ultimates.js'
+import {knackArt,knackLife} from './knack-art.js'
 import {S,U,clamp,lerp,seedRng,manner} from './core.js'
 import {tau,PI,sin,cos,px,out,wrap,makeCanvas,glowAt as light,shade as col,line,path,arc,star,poly,dot} from './ink.js'
 const white='#fff6d8'
@@ -21,6 +22,7 @@ const heroOf=k=>typeof k==='string'&&/^H\d\d/.test(k)?Number(k.slice(1,3)):0
 // Monster strikes: each kind of attack reads differently at a glance.
 const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#fff6c8'],rush:['#8a2f10','#ff8a3a','#ffe6c2'],
  fan:['#5a2fd8','#b58cff','#f4e8ff'],arc:['#1d6fd6','#7fe4ff','#f0ffff'],heal:jade,slash:['#a31c10','#ff5a34','#ffe1c0']}
+export const hues=h=>gamut[manner(h)]||sun
 function family(e){
  if(e.mob)return beasts[e.mob]||beasts.slash
  return other[e.key]||gamut[manner(heroOf(e.key)||e.basic||e.hero)]||(e.c?[e.c,e.c,white]:sun)
@@ -36,6 +38,7 @@ const lengths={
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
  if(e.type==='cast')return lengths[e.key]
+ if(e.type==='knack')return knackLife[e.key]
  if(e.type==='hit')return e.source?(e.crit?.43:.31):0
  if(!e.key&&!e.basic&&!e.echo)return 0
  switch(e.type){
@@ -1122,6 +1125,7 @@ function paint(g,e,vis,floor,low){
  if(e.key==='H08X'&&e.type==='wave')g.globalAlpha*=.52
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
+ case 'knack':knackArt(g,e,P,t,k,x,y,floor,low);break
  case 'cast':summon(g,e,P,t,k,x,y,floor,low,vis);break
  case 'hit':
   if(floor){

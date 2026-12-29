@@ -110,8 +110,30 @@ export class Bells {
    ring(hero===7?392:hero===13?587:330,.18,.03,.016)
   }
  }
+ /** 绝活: what each burst sounds like; a small bell when the vessel is full. */
+ knackCue(e,amount,self){
+  const k=amount*(self?1:.4),v=(hz,d,p,at=0,type='sine',end=hz,attack)=>this.voice(hz,d,p*k,at,type,end,attack),c=(hz,p,at=0)=>this.chime(hz,p*k,at)
+  switch(e.key){
+  case 'full':if(self){c(659,.05);c(988,.045,.09)}break
+  case 'beat':if(self)c([392,440,523,587][e.note%4||0],.07);break
+  case 'note':if(self)c([523,659,784][e.i||0],.06);break
+  case 'freeze':v(2600,.16,.12,0,'wind',1100);c(1760,.018);break
+  case 'H01K':v(104,1.05,.16,0,'sawtooth',46,.05);v(156,.8,.07,.03,'sawtooth',62,.05);v(520,1,.34,0,'wind',150,.05);v(62,.8,.22,.12,'sine',34);break
+  case 'H01G':c(196,.13);c(392,.08);v(1900,.2,.22,0,'wind',500);v(110,.4,.18,0,'sawtooth',60);break
+  case 'H07K':c([659,784,988][e.i||0],.034);break
+  case 'H07F':[392,523,659,784].forEach((h,i)=>c(h,.06,i*.05));v(90,.5,.16,0,'sine',48);break
+  case 'H08K':v(3100,.28,.2,0,'wind',900,.003);c(1568,.03);c(2093,.02,.04);v(150,.2,.1,0,'triangle',60);break
+  case 'H08S':v(3400,.12,.1,0,'wind',1500,.003);break
+  case 'H09K':c(784,.06);c(1175,.05,.03);v(2400,.7,.2,0,'wind',420,.01);v(130,.5,.16,0,'sine',52);break
+  case 'H10K':[[523,440,349],[392,494,587],[523,659,784]][e.song||0].forEach((h,i)=>c(h,.07,i*.11));if(!e.song)v(420,1.1,.24,.1,'wind',130,.15);break
+  case 'H11K':v(120,.5,.2,0,'sine',44,.004);v(900,.7,.18,0,'wind',260);c(330,.06,.03);break
+  case 'H12K':v(74,.9,.3,0,'sine',28,.004);v(620,.9,.42,0,'wind',90,.004);v(170,.35,.12,0,'sawtooth',48,.004);break
+  case 'H13K':v(1300+130*(e.i||0),.24,.05,0,'wind',700);c(880+90*(e.i||0),.016,.02);break
+  }
+ }
  cue(id,amount=1,e={},self=false){
   if(!this.active||!this.ctx||e.silent)return
+  if(id==='knack')return this.knackCue(e,amount,self)
   // 数钟: the strokes count up in pitch, the thirteenth falls.
   // 连斩: each cut is the next note up, the tenth rings the bell (swarm.js).
   // A boss steps forward, turns, falls: a low bell, a cracked one, the whole tower.

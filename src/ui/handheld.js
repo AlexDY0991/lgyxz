@@ -2,6 +2,7 @@ import {english,own,either} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {level,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
+import {knackSkill} from '../knacks.js'
 import {lootStrip} from './dungeon-loot.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
@@ -29,17 +30,18 @@ export function skillPage(v){
  if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
- book.map(k=>skills[k]).concat(h.passiveSkill).forEach((s,i)=>{
-  const X=a+i*136,sel=s.id===q.view
-  v.action('slot'+i,s.name,X,y+93,128,155,()=>select(s,i))
-  if(sel||q.i===i)v.rect(X,y+90,128,165,vert(v.g,y+90,165,'#b77c3947','#9063331a','#986e4200'))
+ const craft=knackSkill(h,p.hero),gap=craft?113:136,tw=gap-8
+ book.map(k=>skills[k]).concat(h.passiveSkill,craft||[]).forEach((s,i)=>{
+  const X=a+i*gap-(craft?11:0),sel=s.id===q.view
+  v.action('slot'+i,s.name,X+(craft?11:0),y+93,tw,155,()=>select(s,i))
+  if(sel||q.i===i)v.rect(X+(craft?11:0),y+90,tw,165,vert(v.g,y+90,165,'#b77c3947','#9063331a','#986e4200'))
   v.artIcon(s.icon,X+21,y+97,86,q.i===i?gold:dim,sel||q.i===i)
-  const lines=english()?v.lines(s.name,125,21,ui,500):[s.name]
+  const lines=english()?v.lines(s.name,tw-3,21,ui,500):[s.name]
   if(lines.length>1){
-   v.center(lines[0],X+64,y+195,21,sel?gold:ivory,0,ui,500,122)
-   v.center(lines.slice(1).join(' '),X+64,y+218,21,sel?gold:ivory,0,ui,500,122)
-  }else v.center(lines[0],X+64,y+206,22,sel?gold:ivory,0,serif,600,122)
-  v.center(i===4?'被动':s.id==='T01'?(q.locked?'本局招式':'演武场试用'):'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+244,20,q.i===i?jade:antique,0,ui,500,120)
+   v.center(lines[0],X+64,y+195,21,sel?gold:ivory,0,ui,500,tw-4)
+   v.center(lines.slice(1).join(' '),X+64,y+218,21,sel?gold:ivory,0,ui,500,tw-4)
+  }else v.center(lines[0],X+64,y+206,22,sel?gold:ivory,0,serif,600,tw-2)
+  v.center(i>3?i>4?'绝活':'被动':s.id==='T01'?(q.locked?'本局招式':'演武场试用'):'Lv. '+(1+st.pts[i])+(st.skill[i]?' +'+st.skill[i]:''),X+64,y+244,20,q.i===i?jade:antique,0,ui,500,120)
  })
  const labels=training?['招式选择','推荐搭配']:['招式选择','推荐搭配','我的预设']
  tabs(v,'skillTab',labels,tab,a,y+266,664,i=>q.tab=i,64)
@@ -76,11 +78,11 @@ export function skillPage(v){
    v.button('clearSet'+i,'清除',a+548,Y,111,67,()=>v.ask('清除预设','清除「'+label+'」的装备和招式配置？',()=>{v.back();v.gear({op:'clear',i})}),false,false,ok&&!!set)
   }
  }
- const s=skills[q.view],passive=s.id===h.passiveSkill.id,ult=s.id===h.skills[3].id||s.slot==='终极'
+ const s=q.view==='knack'&&craft||skills[q.view],passive=s===craft||s.id===h.passiveSkill.id,ult=s.id===h.skills[3].id||s.slot==='终极'
  const slot=ult?3:q.i===3?0:q.i,at=book.indexOf(s.id),ok=!passive&&known(s.id)
  v.artIcon(s.icon,b,y+106,92,gold)
  v.text(s.name,b+113,y+133,30,gold,'left',serif,600,0,wide-128)
- v.text(passive?'英雄被动':(ult?'终极技能':'普通技能')+'     冷却 '+s.cd+' 秒',b+113,y+178,22,jade)
+ v.text(s===craft?'只有'+h.name+'会的绝活':passive?'英雄被动':(ult?'终极技能':'普通技能')+'     冷却 '+s.cd+' 秒',b+113,y+178,22,jade)
  const deep=v.para(s.detail,b,y+246,wide-16,24,ivory,37,ui,5)
  if(s.id==='T01')v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,2)
  if(s.id===h.mastery?.id)v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,1)

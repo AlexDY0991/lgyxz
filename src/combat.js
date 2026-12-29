@@ -10,6 +10,7 @@ import { bondsFor,applyBonds } from './bonds.js'
 import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
+import { knackCast,knackLand,knackHurt,knackFell,knackTick,knacked,bloom,answer,haste } from './knack.js'
 import { applyMarks,markBasic,markSkill,markCast,markRoll,markHurt,markKill,markEdge,markHaste,markTick } from './markcraft.js'
 
 /** 晨星箭 draws this long, in seconds. */
@@ -71,7 +72,7 @@ export function player(id,profile,bot=false){
 export function rest(p,t,clear=false){
  setHero(p,true)
  Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,pin:0,buffer:null,strike:null,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
-  pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,companionAt:0,
+  pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,knack:0,hotAt:0,mothAt:0,soulAt:0,companionAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,dodgeCue:null,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
   nextPing:0,flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,opening:0,budget:0,drove:0,fix:(p.fix|0)+1})
@@ -314,7 +315,7 @@ export class Combat {
   const marked=p.hero===9&&v.sunBy===p.id&&v.sunMark>this.t
   const seep=kind==='burn'
   // Tag the impact before a skill or proc can independently roll a crit.
-  const basic=kind==='basic'||kind==='crit'||kind==='followup'
+  const basic=kind==='basic'||kind==='crit'||kind==='followup',swing=!ctx&&(kind==='basic'||kind==='crit')
   // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
   if(kind!=='basic'&&kind!=='crit'&&!seep&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
   // 陨火: the first damaging skill soon after a roll hits harder throughout.
@@ -368,7 +369,8 @@ export class Combat {
    }
    if(m.record)m.total+=amount
   }
-  if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;this.kill(v,p)}
+  if(ctx||swing)knackLand(this,p,v,ctx,swing)
+  if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;if(!v.dead){this.kill(v,p);knackFell(this,p,v)}}
   if(first&&p.marks)markSkill(this,p,v,ctx)
   if(!direct)return amount
   const t=this.t
@@ -446,6 +448,7 @@ export class Combat {
   }
   if(p.state.sheath>time&&!props.dot&&!props.must){p.draw(true,e);return}
   const block=p.state.block>time&&e&&angleDist(dir(p,e),p.state.guardAngle)<1.78
+  if(block&&!props.dot&&!props.must&&answer(this,p,e))return
   // Physical blows can be dodged outright.
   if(props.physical&&!props.must&&p.stat?.dodge&&this.rng()<p.stat.dodge){
    this.fx('number',p,{text:'闪避',style:'word',c:sky,who:p.id});return
@@ -475,6 +478,7 @@ export class Combat {
   }
   if(!props.must&&!props.dot&&damage>p.mhp*.2&&has(p,'GC03')&&ready(p,'GC03',time)){cd(p,'GC03',time,18);damage*=.5;this.fx('number',p,{text:'余温',c:'#ffb67a',style:'word',who:p.id})}
   const whole=damage
+  if(!props.dot&&!props.must&&p.player)knackHurt(this,p,e,block||p.shield>0)
   if((block||p.shield>0)&&!props.must){
    if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
    if(has(p,'GA02')&&ready(p,'GA02',time)){p.state.roots=true;cd(p,'GA02',time,6)}
@@ -496,7 +500,7 @@ export class Combat {
    this.fx('number',p,{text:'眩晕',style:'word',c:'#ffd27a',who:p.id})
   }
   if(damage<.1)return blow?whole:undefined
-  if(p.hero===11&&!props.dot&&p.stack<5&&++p.stack===5)this.fx('number',p,{text:'誓约已满',c:rose,style:'word',who:p.id})
+  if(p.hero===11&&p.duel&&!props.dot&&p.stack<5&&++p.stack===5)this.fx('number',p,{text:'誓约已满',c:rose,style:'word',who:p.id})
   p.hp=Math.max(0,p.hp-damage);p.flash=this.t+.15
   if(!blow){
    this.fx('number',p,{text:'−'+Math.round(damage),who:p.id,c:'#fc9179',style:'hurt'})
@@ -570,7 +574,7 @@ export class Combat {
   const heavy=swing===3
   p.combo=swing;p.comboAt=this.t
   animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,ranged?.42:heavy?.5:.38)
-  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)*(p.marks?markHaste(this,p):1)
+  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*haste(p)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)*(p.marks?markHaste(this,p):1)
   p.target=v.id
   const span=dst(p,v)
   // Only an uncommitted melee swing can be abandoned. A launched bolt,
@@ -602,7 +606,8 @@ export class Combat {
      this.heal(p,p,p.mhp*.04)
     }
    }
-   if(bash){
+   if(bash&&knacked(this,p))bloom(this,p,v)
+   else if(bash){
     this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,silent:true,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
     for(const u of unitsIn(this.foes(p),p,3*U))if(!u.boss){u.taunt=p.id;u.tauntEnd=this.t+2}
     this.heal(p,p,p.mhp*.06)
@@ -763,6 +768,7 @@ export class Combat {
    ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
   this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   if(p.marks)markCast(this,p,key,ult,isDamaging,ctx)
+  knackCast(this,p,{key,index,harm:isDamaging,ult,a,spot,target})
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
@@ -1298,6 +1304,7 @@ export class Combat {
   }
   if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6*(1-(p.stat?.roll||0))}
   if(p.marks)markTick(this,p,dt)
+  if(p.knack||p.stack)knackTick(this,p,dt)
   if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
   if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
   if(p.hero===10&&p.engaged>t&&ready(p,'pass',t)){

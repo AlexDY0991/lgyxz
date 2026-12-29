@@ -349,7 +349,7 @@ export class Base {
   // Keep feedback off the inventory controls and their material costs.
   const compact=this.app.pad&&(this.panel==='bag'||this.panel==='sheet')
   const inventory=this.panel==='bag'||compact
-  let rise=0
+  let rise=this.risen=0
   for(const n of this.notes.slice(inventory||this.app.pad&&this.panel?-1:-3).reverse()){
    let t=this.time-n.t,alpha=px((life(n)-.04-t)*2)*px(t*9+.16),size=n.mode==='level'||n.mode==='learn'?17:15.6
    if(this.app.pad&&this.panel&&n.t<this.panelAt)continue
@@ -358,7 +358,7 @@ export class Base {
    const x=inventory?this.bounds.x+(compact?954:380):w/2
    const rows=n.mode==='brief'?this.lines(n.text,len-46,size,ui,500).slice(0,3):[n.text],step=size*1.42,tall=34+(rows.length-1)*step
    const y=(inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-rise:h-(this.panel?68:162)-rise-6*px(t))-(rows.length-1)*step
-   rise+=tall+3
+   this.risen=rise+=tall+3
    g.save();g.globalAlpha=alpha
    this.rect(x-len/2-20,y-17,len+40,tall,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))
    if(n.icon)this.artIcon(n.icon,x-len/2+14,y-13,26)

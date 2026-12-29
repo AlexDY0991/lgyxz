@@ -110,7 +110,7 @@ export class HUD extends Atlas {
   const pass=readout(f)
   if(pass)this.text(pass,x0+width-6,y0-24,13.1,jade,'right',ui,400,.3,157,true)
   const extrasInfo=extras[zones[f.zone].region]
-  const list=me.book.map(k=>skills[k])
+  const list=me.book.map(k=>skills[k]);this.slotAt=[x0,y0,52,k]
   const keys=spellButtons(this.app.settings.control)
   const med=remedy(lv)
   const pot={icon:'potion',name:med.name+'  '+me.potion+' / '+MAX_POTIONS,cd:POTION_CD,detail:'恢复 '+med.percent+'% 最大生命 · 冷却 '+POTION_CD+' 秒。'+(f.training?'演练专用补给。':'云冠港 · 红绫处购买。')}

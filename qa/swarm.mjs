@@ -60,7 +60,7 @@ assert.ok(start(20,{swarm:false}).g.mobs.every(v=>!v.nest))
 // 连斩: ten notes, a bell on the tenth, over after five seconds without a cut.
 {
  const {w,p,g,run}=start(20,{marks:false,swarm:true});for(const m of g.mobs)m.gone=true;run(.1);p.invuln=1e9
- const spawn=(x=30)=>{const v=g.spawn('shard',{x:p.x+x,y:p.y},'none~');v.shard=true;v.fadeAt=1e9;v.stun=1e9;v.model='shard2';return v}
+ const spawn=(x=30)=>{const v=g.spawn('shade',{x:p.x+x,y:p.y},'none~');v.shard=true;v.fadeAt=1e9;v.stun=1e9;v.model='shard2';return v}
  const notes=[];const fx=g.fx;let rung=[]
  g.fx=function(t,o,d={}){if(t==='death'&&d.small)notes.push(d.note);if(d.peal)rung.push(d.peal);return fx.call(this,t,o,d)}
  for(let i=0;i<9;i++)g.kill(spawn(),p)

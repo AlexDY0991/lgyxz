@@ -92,7 +92,7 @@ const bout=(have,duo=[],hero=1,sec=36)=>{
   for(const [i,e] of foes.entries()){e.hp=Math.max(e.hp,2e7);e.aggro=p.id;e.stagger=0;e.tough=e.mtough;if(dst(e,p)>70)Object.assign(e,g.grid.nearest(p.x+20*(i-1.5),p.y+14));if(e.burn)o.burning+=e.burn.n}
   const f=foes[0]
   if(n%9===0)w.send(p,{op:'go',id:f.id,x:f.x,y:f.y})
-  if(n%31===0)w.send(p,{op:'cast',i:Math.floor(n/31)%4,x:f.x,y:f.y})
+  if(n%13===0)w.send(p,{op:'cast',i:Math.floor(n/13)%4,x:f.x,y:f.y})
   if(n%97===0){const x=p.x;w.send(p,{op:'roll',x:f.x,y:f.y})}
   if(n%45===0)g.hurt(p,f,.02,{physical:true})
  })

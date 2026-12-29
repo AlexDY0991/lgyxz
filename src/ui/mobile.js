@@ -183,5 +183,5 @@ export function mobileHUD(v,f){
  trialBar(v,f)
  if(!duel&&!v.card&&!a.episode)coach(v,f,buttons,l,r,!!f.path?.length)
  drawCard(v,f)
- v.markAt={x:l+4,y:204};markBar(v,f);beatCard(v)
+ v.slotAt=buttons;v.markAt={x:l+4,y:204};markBar(v,f);beatCard(v)
 }

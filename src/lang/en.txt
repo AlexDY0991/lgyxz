@@ -6807,3 +6807,39 @@ AI / 镜像	AI / Mirrors
 你站过的地方，它都记得。	It remembers every place you have stood.
 沙子往上流。	The sand runs upward.
 沙漏倒了过来，重新开始。	The hourglass turns over and begins again.
+
+# src/knacks.js, src/ui/knackdial.js
+对着敌人举盾得 1 颗龙魂，还会把他们的攻击引过来；每挡下一次再得 1 颗，护盾挡下的也算。刚举起盾的一瞬间挡下，不受伤，还会立刻反击，多得 2 颗。攒满 3 颗，下一个伤害招式会放出一条龙，撞穿一整条直线。	Raise your shield at a foe for 1 dragon soul and draw attacks to you; every blow it or a ward stops is 1 more. Stop one the instant the shield goes up: no damage, an instant counter, and 2 extra. At 3, your next attack skill sends a dragon down the whole line.
+脚下的光圈每 1.2 秒合拢一次。合拢的一刻放招就是踩准，音符会追着敌人打；踩空会少一格。踩准 4 次，全队加速，并震开一圈声浪。	The ring at your feet closes every 1.2 seconds. Use a skill as it closes and notes chase your foes; miss and you lose one step. Hit 4 beats to speed up the party and burst a ring of sound.
+每次打中敌人都会结一层霜。小怪 3 层冻住，再打一下就碎；首领 8 层直接炸开。结了霜的敌人倒下时，会把旁边的也炸碎。	Every hit leaves a layer of frost. Three layers freeze a common foe, and the next hit shatters it; a boss cracks at eight. A frosted foe that falls shatters those beside it.
+在 5 米外用普攻打中，攒 1 道晨光；挨打会掉 1 道。攒满 5 道，下一个伤害招式射出破晓，贯穿一整条直线。	Land a basic attack from 5 yards or more to gather 1 ray of light; being hit costs 1. At 5, your next attack skill looses Daybreak through everything in a line.
+前三招各是一个音，三个都唱过就成一首歌。最后一个音决定是哪首：第一招是浪歌，打伤敌人；第二招是护歌，给全队护盾；第三招是愈歌，给全队回血。	Your first three skills are three notes. Sing all three and they make a song, named by the last: skill 1 strikes foes, skill 2 shields the party, skill 3 heals the party.
+招式打中敌人或自己挨打，都会攒花瓣，护盾挡下的也算。满 5 瓣，下一次普攻变成落英：砸开周围的敌人并嘲讽他们，再给身边队友回血。	Skills that land and hits you take both gather petals, even when a ward stops the blow. At 5, your next basic attack bursts: it slams and taunts foes around you and heals nearby allies.
+打中敌人，刀会变热，越热出手越快，停手会凉。烧满后，下一个伤害招式爆燃：炸开一圈火，而且几乎立刻就能再放一次。	Hits heat your blade; the hotter it is, the faster you strike. Rest and it cools. At full heat, your next attack skill erupts in a ring of fire and is ready again almost at once.
+打中带蝶印的敌人，或附近有敌人倒下，就多一只小月蛾。养满 6 只，下一个伤害招式放它们一起扑上去，并给自己和最虚弱的队友回血。	Hit a foe with your butterfly mark, or see one fall nearby, to gain a small moth. At 6, your next attack skill sends them all in, healing you and your weakest ally.
+龙魂	Dragon Souls
+龙啸	Dragon's Roar
+踩点	On the Beat
+踩准	On beat
+满拍	Full Bar
+结霜	Frostbite
+晨光	Dawnlight
+成歌	Three-Note Song
+花瓣	Petals
+落英	Petalfall
+刀热	Blade Heat
+爆燃	Eruption
+养蛾	Moth Swarm
+扑火	To the Flame
+浪歌	Song of Waves
+护歌	Song of Shelter
+愈歌	Song of Healing
+绝活	Signature
+龙反	Dragon Counter
+{}独有，一开始就会，不用学也不能换。	{} alone has this. Known from the start; it cannot be swapped.
+只有{}会的绝活	{}'s signature
+只有{}会	Only {}
+{}的绝活	{}'s signature
+再唱一个	One more
+下一击	Next hit
+{}已满	{} full

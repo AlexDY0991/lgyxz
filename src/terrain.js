@@ -3,6 +3,9 @@
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
+// The dial of 绝活 and the face behind a big skill come with the 3D view.
+export {knackHud} from './ui/knackdial.js'
+export {cutIn} from './ui/cutin.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'
 import {flare,brighter,fadeLight,lightLevel,contact} from './battle-light.js'
 import {fitting} from './tryon.js'

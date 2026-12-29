@@ -29,8 +29,8 @@ export function rushHud(v,f){
  const c=n>=50?'#ff9a6a':n>=30?'#ffc46b':n>=10?'#ffe0a0':'#f3e8d4',k=1+.32*pop*pop+(big?.12:0)
  g.save();g.globalAlpha*=1-gone
  glowAt(g,c,x,y-8,p?62:52,.16+.3*pop)
- g.translate(x,y);g.scale(k,k)
- v.text(String(n),0,0,p?50:42,c,'center',number,700,0,160,true);g.restore()
+ const foot=p?23:19;g.translate(x,y+foot);g.scale(k,k) // it grows upward, away from its word
+ v.text(String(n),0,-foot,p?50:42,c,'center',number,700,0,160,true);g.restore()
  g.save();g.globalAlpha*=1-gone
  v.text(big?'钟鸣':'连斩',x,y+(p?33:26),p?19:14.5,big?gold:ivory,'center',serif,600,3,130,true)
  // Ten beads: the tenth is the bell.
