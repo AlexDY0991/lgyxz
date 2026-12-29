@@ -169,7 +169,19 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
    b['flap'+side].rotation.set(.16*Math.sin(gait+.6)*move*sign-.061*slow,0,sign*(.13*move+.057*late))
   }
  }else if(type==='stag'){
-  // He holds his head low while he waits; the bells answer every step.
+  // Brace low, then carry the antlers forward down the charge lane.
+  b.chest.rotation.y*=1-.95*aim
+  b.hips.position.z=-.21*windup+.066*swing
+  b.hips.rotation.x+=.145*windup-.082*swing
+  b.neck.rotation.x+=.79*windup-.09*swing-.081*slow
+  b.neck.rotation.y*=1-aim
+  b.shrine.rotation.set(-.52*windup+.33*swing+.12*late,0,.091*slow-.32*turn)
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1
+   b['silk'+side].rotation.set(.24*move+.23*late+.85*swing,.21*slow,sign*(.23+.12*late+.31*windup))
+   b['thighf'+side].rotation.x+=.38*windup-.54*swing
+   b['calff'+side].rotation.x-=.24*windup-.26*swing
+  }
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['bell'+s].rotation.set(.3*Math.sin(gait-.7)*move+.16*late-.5*windup+.6*swing,0,.12*slow*k-.4*turn)}
  }else if(type==='wyrm'){
   // The outer half of each wing and the end of the tail follow half a beat late.
@@ -315,7 +327,16 @@ export function strikePose(b,form,action,p,reduced){
 // upright. A dead creature folds and stops beating its wings before sinking.
 export function collapse(b,type,broken,loss,flinch){
  const drop=broken*(1-loss),fold=drop*.62+loss
- if(type==='warden'||poles.has(type)){
+ if(type==='stag'){
+  b.neck.rotation.x+=.61*drop+.16*flinch
+  b.hips.rotation.x-=.93*loss
+  b.hips.rotation.z+=1.27*loss-.13*drop
+  b.hips.position.y+=.21*loss
+  for(const s of ['L','R']){
+   b['thighf'+s].rotation.x-=.49*fold
+   b['calff'+s].rotation.x+=1.22*fold
+  }
+ }else if(type==='warden'||poles.has(type)){
   b.armR.rotation.x+=.57*drop-.33*flinch
   b.armL.rotation.x+=.21*drop+.14*flinch
   b.foreR.rotation.x+=.42*drop

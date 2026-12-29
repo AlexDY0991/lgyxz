@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
+import {duel} from './stag-reel.mjs'
 import {animate} from '../src/combat.js'
 import {take,takes,isles} from './foe-takes.mjs'
 // FIRST=1 uses three introductory enemies and the same live cast checks.
@@ -62,7 +63,21 @@ try{
   }
  })
  let num=0
- for(const row of first?opening:takes){
+ if(process.env.STAG){
+  const {frames,focus}=duel()
+  const list=[]
+  let dt=0
+  const ids=[]
+  for(const [i,q] of frames.entries()){
+   dt+=q.dt
+   if(movie||[0,19,28,32,38,40,52,54,67,69,85,89,94,101].includes(i)){
+    ids.push(i);list.push({...q,dt});dt=0
+   }
+  }
+  const pics=await page.evaluate(args=>film(args),{list,focus,title:'荆冠鹿王',first:true,edition:prior?'第 28 轮':'第 29 轮'})
+  for(const [i,pic] of pics.entries())fs.writeFileSync(out+'/'+String(ids[i]).padStart(4,'0')+'.jpg',Buffer.from(pic,'base64'))
+  console.log('PASS stag',pics.length)
+ }else for(const row of first?opening:takes){
   if(process.env.TAKE&&!process.env.TAKE.split(',').includes(row[0]))continue
   const {d,b,p,m,focus,title,kind,cast,duration}=take(row)
   if(officers)focus.y-=kind==='whale'?14:6
@@ -91,7 +106,7 @@ try{
   }
   console.log(kind,m.swing.at,pics.length,num)
  }
- if(movie&&!first&&(!process.env.TAKE||process.env.TAKE==='break')){
+ if(movie&&!process.env.STAG&&!first&&(!process.env.TAKE||process.env.TAKE==='break')){
   const {d,b,p,m,focus}=take(takes[2]),list=[],seen=new Set()
   b.cancel(m);m.attackAt=Infinity
   for(let i=0;i<56;i++){

@@ -1,0 +1,173 @@
+/** Camera-space brush ribbons, actual joint paths and contact debris.
+ * Only samples the rendered pose. No timer, hit prediction or lighting pass. */
+import {S,U} from './core.js'
+import {px,out,PI,tau,sin,cos,shade,line,poly,glowAt} from './ink.js'
+const up=Math.sqrt(1-S*S)
+const n=i=>.5+.5*sin(i*71.29+cos(i*23.31)*5.09)
+const copper=['#cc4416','#ffab41','#fff7cc'],jade=['#067668','#57e6cb','#fff9c5']
+const ice=['#1c71ca','#73ddff','#efffff'],plum=['#71339b','#d598ff','#fff1ff']
+const palettes=[null,copper,ice,jade,ice,jade,plum,copper,ice,copper,plum,copper,copper,jade]
+
+// A pointed, curved cut drawn in passes from dark lacquer to a warm tip.
+// The slit opens from the contact and closes from the trailing end.
+function brush(g,r,k,tone,tilt,width){
+ const travel=out(px(k*2.35)),a=px((k-.16)*1.21),b=.28+.72*travel
+ const f=(1-k)**.65
+ g.save();g.rotate(tilt);g.scale(r,r)
+ for(let j=0;j<7;j++){
+  const h=(j===0?.205:j===1?.123:j===2?.028:.011)*width*f
+  const offset=j<3?0:(j%2?-1:1)*(.09+.16*n(j))*width
+  const start=a+.1*n(j)*j/7,end=b-.14*n(j+9)*j/7
+  if(end<=start)continue
+  const x=t=>2*t-1,y=t=>.58*x(t)**2-.124+offset+.035*sin(15*t+j)*(j<3?0:1)
+  const p=(start+end)*.5,c=2*y(p)-(y(start)+y(end))*.5
+  g.beginPath();g.moveTo(x(start),y(start))
+  g.quadraticCurveTo(x(p),c+h,x(end),y(end))
+  g.quadraticCurveTo(x(p),c-h*.48,x(start),y(start))
+  g.fillStyle=shade(tone[j>2?1:j],f*(j===0?.58:j<=2?.96:.68));g.fill()
+ }
+ g.restore()
+}
+function fragments(g,k,r,seed,P,count,fall){
+ const progress=out(k)
+ for(let j=0;j<count;j++){
+  const z=seed+j*7,a=(n(z)-.5)*2.72+(j%5===0?PI:0)
+  const d=(.12+progress*(.62+n(z+1)))*r
+  const x=d*cos(a),y=d*sin(a)*.84+r*k*k*fall
+  const l=r*(.038+.169*n(z+2))*(1-k)
+  g.save();g.translate(x,y);g.rotate(a+(j%3?0:5*k))
+  const w=l*(j%3?.103:.37)
+  poly(g,[-l,0,l*.17,-w,l*.58,0,0,w],P[j%2+1])
+  if(j%3===0)poly(g,[-l,0,l*.17,-w,l*.58,0],P[0])
+  g.restore()
+ }
+}
+// Local hits only. Use the attack bearing and keep the centre of the
+// target legible, even when the weapon arrives during a boss cast.
+export function contactStroke(g,e,k,P,vis){
+ const hero=e.hero,melee=hero===1||hero===3||hero===11||hero===12
+ const heavy=e.heavy||e.crit,angle=Math.atan2(cos(e.a)*S,sin(e.a))
+ const radius=(heavy?35:21)*(e.crit?1.16:1),bias=e.salt%2?1:-1
+ const f=1-k
+ g.save()
+ g.globalAlpha*=vis.risk?.57:1
+ g.translate(0,vis.actors.get(e.who)?.boss?-8:0)
+ g.rotate(angle)
+ // One short, dark value step makes the edge survive pale maps.
+ g.globalCompositeOperation='source-over'
+ if(melee){
+  brush(g,radius*1.31,k,P,bias*(.51-.37*k),1)
+  if(heavy)brush(g,radius*.98,px(k*1.38),P,-bias*.58,.58)
+ }else if(hero===2||hero===9){
+  poly(g,[-radius*f,0,0,-2*f,radius*.8*f,0,0,2*f],P[1])
+ }else{
+  for(let i=0;i<3;i++)brush(g,radius*.74,k,P,i*tau/3+k,.55)
+ }
+ g.globalCompositeOperation='lighter'
+ glowAt(g,P[0],0,0,radius*.94,.42*f*f)
+ glowAt(g,P[1],0,0,radius*1.62,f**5*.77,radius*.056)
+ fragments(g,k,radius,e.salt,P,heavy?14:7,.44)
+ if(heavy&&k<.36){
+  const d=radius*(1-k/.36)
+  poly(g,[-.64*d,0,0,-1.34,1.23*d,0,0,1.34],P[2])
+ }
+ g.restore()
+}
+
+// Convert a point along a bone's local Y axis to map space. Reproject
+// history each frame so that a camera pan cannot stretch a sword trail.
+function tip(b,y){
+ const m=b.matrixWorld.elements
+ return {x:U*(m[12]+m[4]*y),y:U*((m[14]+m[6]*y)*S-(m[13]+m[5]*y)*up)}
+}
+function trail(g,v,a,bone,length,P,strength){
+ const t=v.time,head=tip(bone,length),base=tip(bone,.12*length)
+ let h=a.inkHistory
+ if(!h||h.joint!==bone||t-h.at>.12||t<h.at||Math.hypot(h.x-head.x,h.y-head.y)>77)
+  h=a.inkHistory={joint:bone,path:[]}
+ const path=h.path
+ if(t!==h.at)path.push({head,base,t})
+ h.at=t;h.x=head.x;h.y=head.y
+ while(path.length>10||path[0]?.t<t-.145)path.shift()
+ if(path.length<2)return
+ g.save();g.globalCompositeOperation='lighter'
+ let prev
+ for(const q of path){
+  const [x,y]=v.screen(q.head),[u,w]=v.screen(q.base),f=px(1-(t-q.t)/.145)
+  const cx=x+(u-x)*.52*f,cy=y+(w-y)*.52*f
+  if(prev){
+   const [X,Y,A,B]=prev
+   g.globalAlpha=f*strength
+   poly(g,[X,Y,x,y,cx,cy,A,B],shade(P[0],.34))
+   line(g,[X,Y,x,y],P[1],v.scale*f*.86)
+   line(g,[X*.89+A*.11,Y*.89+B*.11,x*.89+cx*.11,y*.89+cy*.11],P[2],.89)
+  }
+  prev=[x,y,cx,cy]
+ }
+ g.restore()
+}
+function coronation(g,v,a,u){
+ const t=v.time,k=u.pose==='wind'?px(u.phase):0
+ const [x,y]=v.screen(tip(a.chime,-.29))
+ g.save();g.translate(x,y);g.scale(v.scale,v.scale)
+ g.globalCompositeOperation='lighter'
+ const r=10+4*sin(PI*k),power=.17+.56*k
+ glowAt(g,'#36e3cb',0,0,19,power)
+ for(let i=0;i<9;i++){
+  const θ=t*.69+i*tau/9
+  const d=r+.8*cos(t*3+θ)
+  g.beginPath();g.arc(0,0,d,θ,θ+.44)
+  g.strokeStyle=shade('#ffe9a1',power);g.lineWidth=.42;g.stroke()
+  const j=θ+.53
+  glowAt(g,'#ffe07a',cos(j)*d,sin(j)*d,1.61,power)
+ }
+ g.restore()
+}
+// Front layer after the 3D scene, below warning symbols, names and damage.
+export function weaponPaths(v,g){
+ const view=v.view
+ if(v.reduced||view.strained||view.quality==='low'||!view.actors)return
+ for(const u of v.frame.units){
+  const me=u.id===v.me?.id
+  if(!me&&!u.boss)continue
+  const a=view.actors.get(u.id)
+  if(!a?.group.visible)continue
+  const stag=u.model==='stag'
+  if(stag&&!u.dead&&!u.stagger){
+   a.chime??=a.space.getObjectByName('shrine')
+   if(a.chime)coronation(g,v,a,u)
+  }
+  const active=me?['attack','attack2','attack3','Q','E','R'].includes(u.pose):u.pose==='slam'||u.pose==='wind'&&u.phase>.67
+  if(!active||u.dead||u.stagger){a.inkHistory=null;continue}
+  a.sweepBone??=a.space.getObjectByName(me?'heldR':stag?'shrine':'stave')||false
+  if(!a.sweepBone)continue
+  trail(g,v,a,a.sweepBone,me?1.21:stag?-.36:.817,me?palettes[u.kind]||copper:stag?jade:ice,v.risk?.41:.91)
+ }
+}
+
+// A broken bell sheds cold splinters. A defeated chief releases the light
+// in its core as rising gilt leaves. Never create a ring on the playfield.
+export function release(g,e,k,small,reduced){
+ if(small||reduced||e.small||!e.fracture&&!e.big)return
+ const dead=e.type==='death',P=dead?copper:ice,d=out(k),f=1-k
+ g.save();g.globalCompositeOperation='lighter';g.globalAlpha*=f
+ g.translate(0,-15)
+ if(dead){
+  glowAt(g,'#ffae43',0,-24*d,18,.63*f,52*d)
+  for(let i=0;i<21;i++){
+   const a=i*81.13,x=(12+23*n(i))*sin(a+d*1.85)*d
+   const y=-d*(19+43*n(i+1))+6*cos(a+d*3)
+   g.save();g.translate(x,y);g.rotate(a+5*d)
+   const l=(1.15+3*n(i+5))*f
+   poly(g,[-l,0,0,-l*.42,l,0,.09*l,l*.35],P[1+(i%2)])
+   g.restore()
+  }
+ }else{
+  for(let j=0;j<3;j++){
+   g.save();g.rotate(j*tau/3+.41)
+   fragments(g,k,28,j*11,P,6,.43);g.restore()
+  }
+  glowAt(g,'#71efff',0,0,58*f,.59*f,2.4)
+ }
+ g.restore()
+}

@@ -1,3 +1,4 @@
+import {contactStroke} from './combat-strokes.js'
 /**
  * Spell painting in projected map coordinates. The server supplies the actual
  * strike shape, timing and endpoints. Art has no access to saves or hit tests.
@@ -1140,7 +1141,9 @@ function paint(g,e,vis,floor,low){
    const radius=(e.r||13)*(e.crit?1.62:1)
    g.translate(0,-12);fade(g,1-k)
    const accent=!low&&!ally&&e.hero&&Number.isFinite(e.a)&&(e.heavy||e.crit)
-   if(accent)contact(g,e,k,radius,P)
+   if(!low&&e.source===vis.me?.id&&e.hero&&Number.isFinite(e.a)){
+    contactStroke(g,e,k,P,vis)
+   }else if(accent)contact(g,e,k,radius,P)
    if(!low&&(e.crit||e.heavy)){
     const a=PI*.5-(e.a||0)
     for(let i=0;i<(accent?4:8);i++){

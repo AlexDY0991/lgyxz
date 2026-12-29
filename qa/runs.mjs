@@ -235,7 +235,7 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
   if(p.scene.z.id!==zPrev){summary[p.scene.z.id]=w.time|0;zPrev=p.scene.z.id;changes++}
   if(p.scene.bossActive)battle+=frameDt
   let down=all.filter(v=>v.dead).length
-  if(down&&!p.hadDown)deaths++
+  if(down&&!p.hadDown){deaths++;scenario.onDown?.(zPrev,Math.floor(w.time))}
   p.hadDown=!!down
   if(normal?p.data.quest===127:p.scene.clear){done=true;break}
   if(deaths>(normal?60:count>1?14:6)||changes>(normal?60:13))break

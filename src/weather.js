@@ -1,3 +1,4 @@
+import {release,weaponPaths} from './combat-strokes.js'
 /**
  * Ground geometry is projected onto a transparent pass under the animated
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
@@ -533,6 +534,7 @@ export class Details {
    }
   }
   for(const v of this.fx)if(v.type!=='number'){this.visual(g,v);v.t+=dt}
+  weaponPaths(this,g)
   this.spells.draw(this,g,false,dt)
   this.carry(g,false);this.road(g,false)
   this.advanceParticles(g,dt);g.restore()
@@ -717,7 +719,10 @@ export class Details {
   }
   case 'meteor':case 'burst':case 'break':case 'death':case 'nova':case 'fall':case 'wings':case 'smoke':{
    g.translate(x,y)
-   if(e.fracture||e.type==='death'){finishMark(g,e,s,k,lean(this),this.reduced);break}
+   if(e.fracture||e.type==='death'){
+    g.save();g.scale(s,s);release(g,e,k,lean(this)||!!this.risk,this.reduced);g.restore()
+    finishMark(g,e,s,k,lean(this),this.reduced);break
+   }
    if(e.type==='smoke'){g.globalAlpha=.36*fade;g.drawImage(cloudLayer(1),-r,-r*1.5,r*2,r);break}
    if(e.type==='meteor'||e.type==='nova'||e.type==='break'){
     const wide=e.type==='meteor'?27:17
