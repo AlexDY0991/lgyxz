@@ -1,7 +1,6 @@
 # 英文词表：中文 <Tab> 英文。{} 是会变的部分；英文里要换顺序就写 {2} {1}。
 # [y|ies] 按前面的数字选单数或复数，[s] 等于 [|s]。
 # 改完运行 node tools/tongue.mjs 看还缺哪些。
-
 # src/accounts.js
 找不到用户「{}」。	No user named “{}” was found.
 不能添加自己。	You cannot add yourself.
@@ -24,7 +23,6 @@
 恢复密钥不正确。	Wrong recovery key.
 这个密钥没有绑定账号，可以直接注册。	No account uses this key. You can simply register.
 未知操作。	Unknown action.
-
 # src/annals.js
 钟推着太阳走	The Bell Moves the Sun
 钟楼巡守	Tower Warden
@@ -68,7 +66,6 @@
 大潮那晚我六岁，跟着我爹的船出了海。回来的时候，镇子不见了。	I was six on the night of the great tide, out at sea on my father's boat. When we came back, the town was gone.
 镇子我找着了，门也在那儿。可我都八十了，我娘还是三十岁。	I found the town, and the door is still there. But I am eighty now, and my mother is still thirty.
 往北沿着白石道走，就是失钟镇的门。你要是进去，替我看看我娘。	Follow the white stone road north to the gate of Lostbell Town. If you go in, look in on my mother for me.
-
 # src/bonds.js
 父女同心	Father & Daughter
 护甲与魔抗 +15%	Armor and Magic Resist +15%
@@ -97,7 +94,6 @@
 伤害 +15%，技能急速 +10%，最大生命 +8%	Damage +15%, Skill Haste +10%, Max Health +8%
 全员	Everyone
 三人	Three together
-
 # src/boons.js
 磨刃	Whetstone
 伤害提高 8%	Damage +8%
@@ -127,7 +123,6 @@
 移速提高 8%，翻滚恢复加快 15%	Move Speed +8%, rolls recover 15% faster
 不息	Unresting
 倒下后原地站起来一次	Get back up on the spot once
-
 # src/cinema.js
 过场动画 {}	Cutscene {}
 跳过	Skip
@@ -136,7 +131,6 @@
 序章	Prologue
 （音乐与音效已关闭）	(music and sound are off)
 播放	Play
-
 # src/client.js
 浏览器存档不可用，请用导入与导出功能保留进度。	This browser cannot save. Please keep your progress with Export and Import.
 显卡环境中断。已保留进度，请刷新浏览器或降低画质后重试。	The graphics driver stopped. Your progress is safe. Please refresh, or lower the quality and try again.
@@ -147,7 +141,6 @@
 游戏出现意外。请刷新页面读取进度。{}	Something went wrong. Please refresh the page to load your progress. {}
 版本同步失败，请刷新游戏。	Version sync failed. Please refresh the game.
 未能打开游戏。{}	The game could not be opened. {}
-
 # src/combat.js
 抵抗	Resisted
 眩晕	Stunned
@@ -181,14 +174,11 @@
 月蛾	Moon Moth
 影狼	Shadow Wolf
 替身	Decoy
-
 # src/controls.js
 辅助目标	Assist target
 取消辅助目标	Clear assist target
-
 # src/core.js
 {} 人	{} player[s]
-
 # src/court.js
 石碑动了	The stele is moving
 站在旁边别离开，人越多走得越快	Stay beside it. More people push it faster
@@ -278,7 +268,6 @@
 按刚才的先后，走到星上互动	Go to the stars in that order and interact
 每人记一颗，轮到了就互动。忘了就回中间再看一遍	Each of you remember one star and interact on your turn. Forgot? Look again in the middle
 走到中间的星盘互动	Go to the disc in the middle and interact
-
 # src/door.js
 浏览器未允许全屏，可使用系统全屏快捷键	The browser refused full screen. Use your system's full-screen shortcut.
 确认	OK
@@ -395,7 +384,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 返回标题？	Return to title?
 会保留已取得的进度，但本次副本将中断，队友可能需要重新集结。	Your progress is kept, but this dungeon run will end and your party may need to regroup.
 保存并退出	Save and quit
-
 # src/drops.js
 待取区	pickup tray
 背包	Bag
@@ -412,7 +400,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 按 B 换上	Press B to equip
 拾取 {} {}{}	Picked up {} {}{}
 在行装中换上	Put it on in your Bag
-
 # src/duel.js
 现在不能应战	You cannot accept a duel now
 正在比试中	Already in a duel
@@ -437,7 +424,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 离开了切磋范围，5 秒内不回来算认输	Left the duel area. Return within 5 seconds or you forfeit.
 {} 离开了范围	{} left the duel area
 时间到	Time is up
-
 # src/dune.js
 先跟着兜帽买主，走到钟库门前	First follow the Hooded Buyer to the vault door
 跟着兜帽买主走，别离太远。他停下来回头时，站到亮圈外面	Follow the Hooded Buyer without falling too far behind. When he stops to look back, stand outside the circle of light
@@ -601,14 +587,12 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 哪只快空了就去翻哪只，互动	Turn whichever is nearly empty with Use
 到沙袋堆互动 扛一袋，送到闸口。扛着的人不能出手，其他人护着他	Tap Use at the sandbag pile to lift one, then carry it to a gate. The carrier cannot attack, so the others guard them
 到沙袋堆互动 扛一袋，送到闸口	Tap Use at the sandbag pile, then carry it to a gate
-
 # src/echo.js
 小怪倒下时会炸开	Small foes explode when they fall
 首领出手更快	Bosses act faster
 血药效果降低三成	Health potions heal 30% less
 怪物生命 +{}%、伤害 +{}%	Monster health +{}%, damage +{}%
 金币星尘 +{}%，强化石 +{}，更容易出传说和套装	Gold and Stardust +{}%, Upgrade Stones +{}, better odds for Legendary and set gear
-
 # src/encounters.js
 苔团	Mossling
 针尾铃蜂	Needletail Bellbee
@@ -816,10 +800,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 靠近救援	Go close and tap Use to revive
 去燃烧的日坛互动，消耗光种保住它	Tap Use at the burning altar and spend a light seed to save it
 到鸣钟边互动，赶在落星前击碎护壳	Tap Use at the ringing bell and break the shell before the star falls
-
 # src/film.js
 第	No.
-
 # src/films/bells.js
 雪停过的傍晚	The Evening the Snow Stopped
 第三卷	Volume III
@@ -871,7 +853,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 八人同敲，是还。	Struck by eight, it gives back.
 有个名字，被点了几千次。	One name was called thousands of times.
 墨迹糊住了，看不清。	The ink has run. No one can read it.
-
 # src/films/isles.js
 云海退潮	The Sea of Clouds Recedes
 第二卷	Volume II
@@ -902,7 +883,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 天亮了，比从前都长。	Day broke, longer than ever before.
 黎晓射出今天的第一箭。	Dawn looses the first arrow of the day.
 可是有一格，没有合上。	But one mark on the dial never closed.
-
 # src/films/prologue.js
 第十三声	The Thirteenth Chime
 龙骁	Drake
@@ -914,7 +894,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 那是守钟人的警告：抬头，看天。	A keeper's warning: look up at the sky.
 有巨龙，吞掉了清晨。	A dragon has swallowed the morning.
 而有人，应声而来。	And someone answers the call.
-
 # src/frontier.js
 雪停在半空里。山那边，一直是同一个傍晚。	The snow hangs still in the air. Beyond the ridge it is always the same evening.
 太阳挂在沙丘上，很多年没有落下去。	The sun has hung over the dunes for years and never set.
@@ -1035,7 +1014,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 钟在，夜就守得住。	While the bell stands, the night will hold.
 回响之塔	Tower of Echoes
 一层一声，数到听不见为止。	One toll for each floor. Count until you can hear no more.
-
 # src/frost.js
 三只火盆都要点着，还要打倒封门的雪客	Light all three braziers and defeat the Snow Guest at the gate
 清掉火盆旁的敌人，按 F 点火。风雪刮起来时，回到亮着的火盆旁边	Clear the foes by the brazier, then press F to light it. When the blizzard comes, go back to a burning brazier
@@ -1203,7 +1181,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 互动 转镜子，五面都要照到。光断在哪，就去转哪一面	Tap Use to turn a mirror. The light must pass all five. Wherever it breaks off, turn that one
 树上的小钟刻着你们的名字。走近互动 看是谁的，本人来敲才会响，大家的钟要同时响着	The little bells in the trees bear your names. Go close and tap Use to see whose it is. It only rings for its owner, and all of your bells must ring at the same time
 走到松树旁互动，看看这口钟刻着谁的名字	Go to a pine and tap Use to see whose name is on its bell
-
 # src/game.js
 服务器人数已满，请稍后再试	The server is full. Please try again later.
 你已经在队伍里	You are already in a party
@@ -1294,7 +1271,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 在队伍中查看	See the Party page
 在队伍中创建队伍	Create a party on the Party page
 在队伍中确认	Confirm on the Party page
-
 # src/gear.js
 武器	Weapon
 头盔	Helmet
@@ -1697,7 +1673,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 洗炼石：小首领 1 颗，尾王 {} 颗；小怪 4%、精英 25%	Reforge Stones: 1 per miniboss, {} from the final boss; monsters 4%, elites 25%
 强化石：精英 {}，小首领 {}，尾王 {} 掉 {} 颗	Upgrade Stones: elites {}, minibosses {}, final boss {} for {}
 小怪 {} 掉装备，精英 35%。尾王另掉优秀、精良各 1 件。	Monsters {} to drop gear, elites 35%. The final boss also drops 1 Uncommon and 1 Rare.
-
 # src/gems.js
 红宝石	Ruby
 黄玉	Topaz
@@ -1719,7 +1694,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 需要 3 颗 {}	You need 3 {}
 合成 {} ×{}	Combined into {} ×{}
 {} 换成 {}	{} changed into {}
-
 # src/guard.js
 举报「{}」	Report “{}”
 补充说明（选填）	Details (optional)
@@ -1741,7 +1715,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 正在注销…	Deleting…
 账号已注销，全部数据已删除	Account deleted. All of its data is gone
 永久注销	Delete forever
-
 # src/journey.js
 根结还没有松开	The roots have not loosened yet
 三面镜子尚未回应	The three mirrors have not answered
@@ -2173,7 +2146,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 可以刷怪、重复守铃、找遗箱，或在旅图中去别处	Fight, guard the chimes again, look for chests, or travel from the Map
 刷怪、开遗箱，或在旅图中去别处	Fight, open chests, or travel from the Map
 到海崖中央的大钟旁互动	Tap Use at the great bell in the middle of the cliffs
-
 # src/loot.js
 赤露散	Red Dew Powder
 赤露饮	Red Dew Draught
@@ -2301,7 +2273,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 保底套装	guaranteed set piece
 套装	Set piece
 强化石 ×{}	Upgrade Stone ×{}
-
 # src/manners.js
 辱骂骚扰	Harassment
 色情低俗	Sexual content
@@ -2309,7 +2280,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 作弊外挂	Cheating
 名字不当	Bad name
 其他	Other
-
 # src/moments.js
 有个声音说：“留下来，就停在这里。”	A voice says: “Stay. Let it all stop here.”
 城墙上站满了人，一个不少。古龙倒下的那一晚，谁也没提要走。	The walls are full of people, no one missing. On the night the dragon fell, nobody spoke of leaving.
@@ -2359,10 +2329,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 裴燃：“一起接，就只是一刀。”	Blaze: “Taken together, it is only one cut.”
 龙小月：“大家手拉手，就不重啦！”	Luna: “Hold hands, everyone, and it won't be heavy!”
 有人站了过去，接着又是一个。	Someone steps over. Then another.
-
 # src/nav.js
 入口不在步道上 {}	The entrance is off the path {}
-
 # src/npcs.js
 老铁	Old Iron
 铸匠	Smith
@@ -2389,7 +2357,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 归钟人阿禾	Ahe the Bell Returner
 归还小钟	Return little bells
 驼铃老沙	Old Sha of the Camel Bells
-
 # src/quests.js
 雪线上的脚印	Footprints on the Snowline
 木屋的猎人说，北坡的狼群这几天一直往南看，像是在等什么人下山。先把它们赶回林子里。	The hunter at the cabin says the wolves on the north slope keep staring south, as if waiting for someone to come down. Drive them back into the woods.
@@ -2481,7 +2448,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 洗炼石 ×{}	Reforge Stone ×{}
 宝石 ×{}	Gem ×{}
 装备	Gear
-
 # src/ranks.js
 等级	Level
 综合	Overall
@@ -2501,10 +2467,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 攻击力	Attack
 属性	Stats
 法术强度	Spell Power
-
 # src/records.js
 已注销	Deleted
-
 # src/returns.js
 石头跑进门，喊的第一句话是：“娘，我赶上晚饭了！”	Shitou runs through the door, and the first thing he shouts is: “Mama, I'm in time for supper!”
 老魏掀开锅盖，热气把眼镜全糊白了。他也不擦，就那么笑。	Old Wei lifts the lid, and the steam whitens his glasses. He does not wipe them. He just laughs.
@@ -2537,19 +2501,16 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 强化石 ×12、洗炼石 ×8	Upgrade Stone ×12, Reforge Stone ×8
 传说装备一件	One Legendary item
 送回 {} 口	{} returned
-
 # src/saves.js
 存档格式损坏	The save file is damaged
 无法读取这份存档，请选择游戏导出的原始 JSON 文件。	This save cannot be read. Please choose the original JSON file exported by the game.
 仓库数据损坏	The storage data is damaged
-
 # src/season.js
 圣诞快乐。钟没响，灯先亮了。	Merry Christmas. The bell never rang, but the lights came on.
 圣诞树	Christmas Tree
 喷泉冻住了，镇上的人干脆把它当花盆，从雾沼那头扛回来一棵松树。	The fountain froze over, so the townsfolk made it a flowerpot and hauled in a pine from beyond the Mistmarsh.
 树顶那颗星是龙骁爬上去放的。他说，钟不走不要紧，灯得亮着。	Drake climbed up to put the star on top. The bell may stop, Drake said, but the lights must stay on.
 最底下挂着一张没有署名的卡片：“圣诞快乐，早点回家。”	At the very bottom hangs a card with no name: “Merry Christmas. Come home soon.”
-
 # src/signs.js
 生命低于一半后出手更快	Attacks faster below half health
 每隔一阵张开护壳，破韧或等它收起	Raises a shell now and then. Break it or wait it out
@@ -2562,7 +2523,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 打中人会回血，躲开它的攻击	Heals when it hits. Dodge its attacks
 携宝	Treasure Bearer
 见人就跑，追上它有好东西	It runs from everyone. Catch it for a good reward
-
 # src/sky.js
 落日海岸	Sunset Coast
 红杉谷	Redwoods
@@ -2571,7 +2531,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 霓虹雨夜	Neon Rain
 雪岭之巅	Snow Peak
 {} 关	{} course[s]
-
 # src/social.js
 在线	Online
 队友	Party
@@ -2646,10 +2605,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 网络正在重连，请稍后再发。	Reconnecting. Please send it again in a moment.
 请输入私信内容。	Please type a message.
 还没有私信，打个招呼吧。	No messages yet. Say hello.
-
 # src/stagecraft.js
 守着这一层的人来了	The guardian of this floor is here
-
 # src/talents.js
 打得更狠	Hit harder
 锋芒	Keen Edge
@@ -2687,7 +2644,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 这个天赋已经点满	This talent is already full
 先点上一个：{}	First learn the one above: {}
 没有剩余的天赋点，升级可得	No talent points left. You get them by leveling up
-
 # src/touch.js
 原地复苏一次	Revive here once
 复苏并返回	Revive and return
@@ -2703,14 +2659,12 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 打开旅图	Open the map
 在旅图中	on the map
 点按任务	Tap the quest
-
 # src/trade.js
 有物品已装备、上锁、用于预设或不在背包里，交易取消	Some items are equipped, locked, in a loadout or not in the bag. Trade canceled
 交易物品重复，交易取消	Duplicate items. Trade canceled
 金币不足，交易取消	Not enough gold. Trade canceled
 {}的背包放不下，交易取消	The bag of {} is full. Trade canceled
 对方	the other player
-
 # src/trio.js
 坦克	Tank
 输出	Damage
@@ -2723,7 +2677,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 {} 离开了，3v3 匹配已取消	{} left. The 3v3 search was canceled
 中途离开	Left early
 你离开了 3v3，机器人接替了你	You left the 3v3. A bot took your place
-
 # src/ui/airfield.js
 飞行挑战在联机时开放	The Flight Challenge needs online play
 登录账号、进入联机后，再来找凌空。	Sign in, go online, then come back to Lingkong.
@@ -2755,7 +2708,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 队伍准备出发，请返回确认	Your party is about to leave. Please go back and confirm
 没有打开，请检查网络后重试	Could not open. Please check your network and try again
 重试	Try again
-
 # src/ui/annals.js
 一二三四五六七八	12345678
 也就是说	In other words
@@ -2772,7 +2724,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 这一页被人撕走了，还没有人见过它。	Someone tore this page out. No one has seen it yet.
 带我过去	Take me there
 查看副本	See the dungeon
-
 # src/ui/answers.js
 拾取与掷骰	Loot and Rolls
 金币、星尘自动入账。装备和个人材料落地保留 5 分钟，靠近后可拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。	Gold and Stardust are added automatically. Gear and personal materials stay on the ground for 5 minutes; walk close to pick them up. In a party, everyone has 30 seconds to roll or pass on Epic and Legendary gear. The highest roll wins and ties are drawn by lot. No answer counts as a pass. Gear that everyone passes on, and Rare or lower, goes to whoever picks it up first.
@@ -2794,7 +2745,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 钟鸣原野有人时，大约每十五分钟来一次兽潮，会提前四十秒通知地点和等级。一共三波，最后一波有头领。出过手的人都能领奖，参战的人越多，怪物也越多。四分钟内没打完，兽潮会散去，没有奖励。	When players are in the Chiming Fields, a Beast Tide comes about every fifteen minutes. Its place and level are announced forty seconds ahead. There are three waves, and a leader in the last. Everyone who fought is rewarded, and more fighters mean more monsters. If it is not beaten in four minutes, the tide scatters without a reward.
 宝石镶嵌	Gem Setting
 20 级开放，在菜单或锻造里打开。宝石镶在七个部位上，换装备时保留，取下免费。每个部位有三个孔：第一个免费，第二个花金币，第三个还要强化到 +10。同一部位不能镶两颗同种。三颗同级同种合成高一级，也可以花金币换种类。来自野外精英、副本首领和每日委托宝箱。	Opens at level 20 in the menu or in Forge. Gems sit in your seven gear slots, stay when you change gear, and can be removed for free. Each slot has three sockets: the first is free, the second costs gold, the third also needs +10. One slot cannot hold two gems of a kind. Three equal gems combine into the next level, and gold can change their kind. They come from field elites, dungeon bosses and the daily quest chest.
-
 # src/ui/armory.js
 角色	Character
 仓库	Storage
@@ -2893,7 +2843,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 确认洗炼	Confirm Reforge
 消耗 {} 颗洗炼石与 {} 金币，重新生成「{}」的额外词条。	Use {} Reforge Stone[s] and {} gold to reroll the extra lines of “{}”.
 查看装备	See gear
-
 # src/ui/atlas.js
 专属被动	Passive
 {} 秒冷却	{} s cooldown
@@ -2934,7 +2883,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 选定 {}	Choose {}
 下一步为角色取名	Next, name your character
 钟声从海底传来。	A bell rings from the bottom of the sea.
-
 # src/ui/beyond.js
 天赋	Talents
 可用天赋点	Talent points
@@ -2998,7 +2946,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 归还 {} 口小钟	Return {} little bell[s]
 去营地找归钟人归还	Return them to Ahe or Old Sha in camp
 身上没有小钟	No little bells on you
-
 # src/ui/chart.js
 传送点	Portals
 出口	Exits
@@ -3032,7 +2979,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 继续探索	Keep exploring
 启程前往	Travel
 定位	Center
-
 # src/ui/colosseum.js
 黑日斗场	Black Sun Arena
 把对方的生命打空就获胜	Bring your opponent to zero health to win
@@ -3116,7 +3062,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 等队长再开一场	The leader starts the next one
 再打一场机器人	Fight bots again
 再来一场	Play again
-
 # src/ui/deal.js
 已确认	Confirmed
 已锁定	Locked
@@ -3141,7 +3086,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 锁定	Lock
 等待对方	Waiting
 确认交易	Confirm Trade
-
 # src/ui/demo.js
 演武场	Training Grounds
 {} 位英雄	{} heroes
@@ -3157,7 +3101,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 空格 暂停	Space: pause
 R 重放	R: replay
 H 隐藏界面	H: hide
-
 # src/ui/drops.js
 个人掉落	Personal drop
 不占背包格	Takes no bag space
@@ -3183,10 +3126,8 @@ H 隐藏界面	H: hide
 {} 人已选	{} chose
 已选择掷骰	You rolled
 点击前往拾取或靠近互动	Tap to go and pick it up
-
 # src/ui/echo.js
 共鸣 关	Resonance off
-
 # src/ui/handheld.js
 招式书	Skill Book
 离港后恢复原配置	Your own setup returns when you leave
@@ -3278,7 +3219,6 @@ H 隐藏界面	H: hide
 {} 人已确认	{} confirmed
 至少 3 人组队	Needs a party of 3
 至少 2 人组队	Needs a party of 2
-
 # src/ui/hud.js
 琥珀树脂	Amber Resin
 获得 25% 生命护盾，持续 4 秒。	A shield worth 25% of your health for 4 seconds.
@@ -3343,7 +3283,6 @@ O 好友	O for friends
 在暗坛互动 点亮，也可使用道具引导 1.3 秒远程救火。	Tap Use at a dark altar to light it, or use the item for 1.3 seconds to save the fire from afar.
 互动 回入口	Tap Use: to the entrance
 互动 原地复苏一次	Tap Use: revive here once
-
 # src/ui/jewels.js
 宝石跟着部位走，换装备不用重镶	Gems belong to the slot and stay when you change gear
 试玩角色不能镶嵌宝石	Trial characters cannot set gems
@@ -3376,11 +3315,9 @@ O 好友	O for friends
 空孔	Empty
 点上面的宝石，再点“镶到{}”。	Tap a gem above, then tap “Set into {}”.
 同一个部位不能镶两颗同种宝石。	A slot cannot hold two gems of the same kind.
-
 # src/ui/later.js
 正在打开…	Opening…
 没有打开，请检查网络	Could not open. Please check your network
-
 # src/ui/mobile.js
 菜单	Menu
 {} 码	{} m
@@ -3392,12 +3329,10 @@ O 好友	O for friends
 普攻	Attack
 松开取消	Release to cancel
 拖出圆环取消	Drag out of the circle to cancel
-
 # src/ui/news.js
 现在没有新公告	No notices right now
 今天不再弹出	Not again today
 知道了	Got it
-
 # src/ui/panels.js
 修好三座钟铃，越往东北怪物越强。地图上的问号是还没去过的地点，角落里还藏着只在近处才看得见的宝箱。	Repair the three chimes. Monsters get stronger toward the northeast. Question marks are places you have not visited, and some chests only show when you are close.
 近身时先把树脂留给自己。红线锁定后，带鹿王撞上树柱。	Up close, keep the resin for yourself. Once the red line locks, lead the Stag into a pillar.
@@ -3632,7 +3567,6 @@ Ctrl + 技能	Ctrl + skill
 本机自动存档	Saved on this device
 档案残片	Archive Fragment
 收起	Close
-
 # src/ui/people.js
 需同图	Must share a map
 私信	Message
@@ -3647,7 +3581,6 @@ Ctrl + 技能	Ctrl + skill
 {} 邀请你组队	{} invites you to a party
 还有 {} 条	{} more
 同意	Agree
-
 # src/ui/pocket.js
 队伍副本	Dungeons
 设置	Settings
@@ -3714,7 +3647,6 @@ Ctrl + 技能	Ctrl + skill
 ，{} 件在掷骰	, {} being rolled for
 返回拾取	Back to Loot
 查看背包	See Bag
-
 # src/ui/quests.js
 每日零点更新	Renewed at midnight, Beijing time
 每日委托	Daily Quests
@@ -3729,7 +3661,6 @@ Ctrl + 技能	Ctrl + skill
 剩	Left:
 即将到达	Arriving soon
 {}/3 波	Wave {}/3
-
 # src/ui/rankboard.js
 早前记录	Earlier record
 {}月{}日	{}/{}
@@ -3763,7 +3694,6 @@ Ctrl + 技能	Ctrl + skill
 还没有人通关这个副本	No one has cleared this dungeon yet
 还没有角色上榜	No characters are ranked yet
 还没有通关	Not cleared yet
-
 # src/ui/sheets.js
 套装「{}」	Set “{}”
 推荐装备	Suggested gear
@@ -3896,13 +3826,11 @@ Ctrl + 技能	Ctrl + skill
 推荐	Suggested
 确认后生效	Applied when confirmed
 尚缺 {}	Missing {}
-
 # src/ui/ui.js
 通关结算	Results
 正在重连	Reconnecting
 保留当前位置 60 秒	Your place is kept for 60 seconds
 按 Esc 离开	Press Esc to leave
-
 # src/ui/versus.js
 正在比试	In a duel
 需在主城	City only
@@ -3915,7 +3843,6 @@ Ctrl + 技能	Ctrl + skill
 剩余生命 {}%	Health left {}%
 3v3 匹配中	Searching for 3v3
 竞技场匹配中	Searching for a duel
-
 # src/vigil.js
 守阶人	Keeper of the Stairs
 踏沙的巨鹿	Giant Deer of the Sands
@@ -3962,18 +3889,15 @@ Ctrl + 技能	Ctrl + skill
 打倒剩下的敌人	Defeat the foes that are left
 准备好就开始	Starts when you are ready
 钟蓄满了，到钟旁互动 敲响	The bell is charged. Go there and tap Use to ring it
-
 # src/wards.js
 禁言	Mute
 封号	Ban
 忽略	Ignore
 永久	permanently
 {} 月 {} 日 {}:{}	{}/{} {}:{} (UTC+8)
-
 # src/weather.js
 你的钟	Your bell
 {}级	Lv {}
-
 # src/wire.js
 连接中断，角色已安全保存	Connection lost. Your character is saved
 已重新连接	Reconnected
@@ -3985,7 +3909,6 @@ Ctrl + 技能	Ctrl + skill
 手机没有连上网络。请打开 Wi-Fi 或移动数据后重试。	Your phone is offline. Please turn on Wi-Fi or mobile data and try again.
 能打开网页，但进不了游戏。常见原因是当前 Wi-Fi、VPN 或代理拦截了游戏连接，请换成移动数据或关闭 VPN 后重试。	The page opens but the game cannot connect. Often the Wi-Fi, a VPN or a proxy blocks it. Please switch to mobile data or turn off the VPN.
 连不上游戏服务器。可能正在更新，请过一分钟重试；一直不行就换个网络。	Cannot reach the game server. It may be updating. Please try again in a minute, or use another network.
-
 # src/world.js
 旅人的遗箱	A Traveler's Chest
 唤醒首领	Wake the boss
@@ -4215,7 +4138,6 @@ Ctrl + 技能	Ctrl + skill
 暮色漫过来，熟悉的路上换了一批更凶的东西。	Dusk has washed over the familiar roads and brought something fiercer.
 天彻底黑了。这里的怪物只在长夜里出没。	It is completely dark. The monsters here only come out in the long night.
 三局两胜	Best of three
-
 # server.mjs
 发言太快了，稍等一下。	You are talking too fast. Please wait a moment.
 你还没有队伍。	You do not have a party.
@@ -4278,7 +4200,6 @@ Ctrl + 技能	Ctrl + skill
 登录超时。	Sign-in timed out.
 登录或处理请求失败，请稍后重新连接。	Signing in failed. Please reconnect in a moment.
 存档	Save
-
 # sky/pad.js
 左边摇杆	Left stick
 左右转向，向上升高，向下降低	Steer left and right, push up to climb and down to dive
@@ -4293,7 +4214,6 @@ Ctrl + 技能	Ctrl + skill
 {} 名	No. {}
 本关排名第	Rank on this course
 最好成绩仍排第	Best rank
-
 # sky/game/js/levels.js
 飞越围挡，钻过龙门架	Over the barriers, under the gantries
 倒木、横枝与巨杉之间	Fallen trunks, branches and giant redwoods
@@ -4307,7 +4227,6 @@ Ctrl + 技能	Ctrl + skill
 曜石灰	Obsidian Gray
 星光银	Starlight Silver
 极地白	Polar White
-
 # sky/game/js/main.js
 第三人称	Third person
 引擎盖第一人称	First person
@@ -4363,7 +4282,6 @@ Ctrl + 技能	Ctrl + skill
 {} 秒内	Within {} s
 声音开	Sound on
 加载失败：{}	Loading failed: {}
-
 # src/design.json
 重装战士	Heavy Guardian
 承伤	Tanking
@@ -5019,7 +4937,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 中间的星盘会按先后点亮几颗星，照着顺序走到星上互动。一共三段，每人记一颗最省事。	The disc in the middle lights some stars in order. Go to them in that order and interact. Three parts; it is easiest if each of you remembers one star.
 清掉火盆旁的敌人，互动 点火。风雪刮起来时，回到亮着的火盆旁边。	Clear the foes by the brazier, then tap Use to light it. When the blizzard comes, go back to a burning brazier.
 到沙袋堆互动 扛一袋，送到闸口。扛着的人不能出手，其他人护着他。	Tap Use at the sandbag pile to lift one, then carry it to a gate. The carrier cannot attack, so the others guard them.
-
 # src/maps/field.json
 旧驿道	Old Post Road
 守夜人营地	Night Watch Camp
@@ -5071,7 +4988,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 断钟守卫	Broken Bell Guard
 沙骨巨兽	Sandbone Behemoth
 钟楼守望者	Belfry Watcher
-
 # src/maps/isles.json
 守夜人新营	New Night Watch Camp
 陨星洼	Meteor Hollow
@@ -5121,7 +5037,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 搁浅的潮主	Stranded Tide Lord
 星矿监工	Star Mine Overseer
 第八座钟楼的门人	Gatekeeper of the Eighth Belfry
-
 # src/maps/sands.json
 沙海大路	Desert Highway
 下城残街	Lower Town Ruins
@@ -5205,7 +5120,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 集市的账房	The Bazaar's Bookkeeper
 倒走的日晷	Backward Sundial
 第五座钟楼的门人	Doorman of the Fifth Tower
-
 # src/maps/snow.json
 石板大路	Flagstone Highway
 林间空地	Forest Clearing
@@ -5287,14 +5201,12 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 静湖冰蟹	Still Lake Ice Crab
 敲冰的修士	The Ice-Tapping Monk
 埋钟人	The One Who Buries Bells
-
 # index.html
 动作角色扮演游戏，方向键选择，回车确认。J 打开手册，Esc 返回。	Action role-playing game. Arrow keys to choose, Enter to confirm. J opens the handbook, Esc goes back.
 启动进度	Loading progress
 请旋转设备，横屏游玩	Please turn your device sideways
 正在点亮港灯	Lighting the harbor lamps
 此游戏需要 JavaScript。	This game needs JavaScript.
-
 # sky/game/page.html
 Dream ST 无限海岸飞行游戏画面	Dream ST Endless Coast flight
 无限海岸	Endless Coast
@@ -5336,12 +5248,10 @@ Alex Chen 签名	Signature of Alex Chen
 重新开始	Start again
 正在生成海岸线…	Building the coastline…
 一直停在这里？请用新版 Chrome、Edge 或 Safari 打开，并开启硬件加速。	Stuck here? Please use a recent Chrome, Edge or Safari with hardware acceleration on.
-
 # sky/pad.html
 返回龙哥传说	Back to Legends of Longge
 拖动摇杆：左右转向，上下升降	Drag the stick: left and right to turn, up and down to climb and dive
 自动前进。氮气充满后点一下冲刺	You move forward by yourself. When the nitro is full, tap it to dash
-
 # 只在运行时拼出来的话
 {}被关起来了	{} is locked in
 这个副本最多 {} 人	At most {} players in this dungeon
@@ -5768,7 +5678,6 @@ AI / 镜像	AI / Mirrors
 装备等级 {}	Gear level {}
 固定属性	Base stats
 2 条	2 stats
-
 # src/marks.js, src/markcraft.js, src/ui/markpage.js
 冻住	Frozen
 满钟	Full Peal
@@ -6807,7 +6716,6 @@ AI / 镜像	AI / Mirrors
 你站过的地方，它都记得。	It remembers every place you have stood.
 沙子往上流。	The sand runs upward.
 沙漏倒了过来，重新开始。	The hourglass turns over and begins again.
-
 # src/knacks.js, src/ui/knackdial.js
 对着敌人举盾得 1 颗龙魂，还会把他们的攻击引过来；每挡下一次再得 1 颗，护盾挡下的也算。刚举起盾的一瞬间挡下，不受伤，还会立刻反击，多得 2 颗。攒满 3 颗，下一个伤害招式会放出一条龙，撞穿一整条直线。	Raise your shield at a foe for 1 dragon soul and draw attacks to you; every blow it or a ward stops is 1 more. Stop one the instant the shield goes up: no damage, an instant counter, and 2 extra. At 3, your next attack skill sends a dragon down the whole line.
 脚下的光圈每 1.2 秒合拢一次。合拢的一刻放招就是踩准，音符会追着敌人打；踩空会少一格。踩准 4 次，全队加速，并震开一圈声浪。	The ring at your feet closes every 1.2 seconds. Use a skill as it closes and notes chase your foes; miss and you lose one step. Hit 4 beats to speed up the party and burst a ring of sound.
@@ -7023,7 +6931,7 @@ AI / 镜像	AI / Mirrors
 我不怕死，我就怕——	I'm not afraid of dying. I'm afraid——
 ——就怕没人告诉我娘。	——no one will tell my mother.
 铁匠	Blacksmith
-潮生娘	Chaosheng's Mother
+潮生娘	Tide's Mother
 第六章	Chapter Six
 他替你挡了一下。第二天早上，他自己忘了。	He took a blow for you. By morning, he had forgotten it.
 那我来记。记性不好的人，得有人替他记着。	Then I'll remember it. A man with a bad memory needs someone to keep it for him.
@@ -7223,3 +7131,151 @@ AI / 镜像	AI / Mirrors
 一盏接一盏，正在亮。	One after another, they're coming on.
 （有人在点灯。）	(Somebody is lighting the lamps.)
 水底下的灯，是谁一盏一盏点起来的？	Who is lighting the lamps beneath the water?
+第八章	Chapter Eight
+明天会来	Tomorrow Will Come
+同一个晚上，你走了三遍。只有你记得。	You walk through the same evening three times. Only you remember.
+炉子别灭。明早，还要交一口钟。	Keep the furnace going. There's one more bell due tomorrow morning.
+明早？	Tomorrow morning?
+是啊，明早。	That's right, tomorrow morning.
+师傅，你手里打的这把刀……	Master, that blade you're working on…
+好看吧？就差最后一锤了。	A beauty, isn't it? One last blow to go.
+柄上，怎么没有印？	Why is there no mark on the hilt?
+还没想好呢。你说，刻个什么好？	I haven't decided. What do you think it should be?
+（他手里那把刀，跟这把一模一样。印，也是有的。）	(The blade in his hand is the same as this one. And this one has a mark.)
+你看我的灯！	Look at my lantern!
+走快一点，鱼就会游！	If you walk faster, the fish swims!
+真的在游。	It really is swimming.
+等天亮了，姐姐就带我去看海。	My sister's taking me to see the sea as soon as it's light.
+你姐姐叫什么？	What's your sister's name?
+潮生呀。她跟爹出海去了。	Tide. She's out at sea with Papa.
+客人，路上看见我家潮生了吗？	Traveler, did you see my Tide on the road?
+六岁，这么高。天黑就回来。	Six years old, about this tall. She'll be back by dark.
+……今晚，是什么日子？	…What day is it tonight?
+大潮呀。	It's the spring tide.
+锅里给她留了饭。我再去热一热。	I've kept some supper for her. I'll go and warm it again.
+（滩上那位婆婆说过，大潮那晚，她六岁。）	(The old woman on the beach said she was six on the night of the spring tide.)
+（她今年，八十了。）	(She is eighty now.)
+水底下的镇子，家家亮着灯	A town beneath the water, with a light in every window
+这水底下，怎么是干的？	We're under the water. Why is it dry?
+好香。有人在做饭。	Smells good. Somebody's cooking.
+前面那个点灯的……	That one up ahead, lighting the lamps…
+阿芯！	Wick!
+（她没有回头。）	(She didn't look back.)
+提灯的小孩	A Child with a Lantern
+门口的女人	A Woman at Her Door
+问问今晚是什么日子	Ask what day it is tonight
+还有 {} 个人	{} more to ask
+天干物燥——小心火烛——	Dry weather, dry wood—— Mind your candles——
+呜……	Waah…
+我的鱼，灭了……	My fish went out…
+十二下。该停了。	That's twelve. It should stop now.
+（所有人都停住了。笑到一半，哭到一半。）	(Everyone has stopped. Halfway through a laugh. Halfway through a sob.)
+你刚才说过这句。	You just said that.
+说过什么？	Said what?
+（一模一样。一个字都没变。）	(Exactly the same. Not one word has changed.)
+（只有我记得。）	(Only I remember.)
+（没赶上。……再来一次。）	(Too late. …Once more.)
+第十下，他会摔倒	At the tenth stroke, he will fall
+赶在那之前，站到井的东边去	Get to the east side of the well before then
+去接住阿鲤	Go and catch Little Li
+井的东边，他摔倒的地方	East of the well, where he falls
+哇——	Whoa——
+……没摔？	…I didn't fall?
+接住了。	Got you.
+灯也没灭！	And my lantern's still lit!
+每次跑到这儿，它都会灭的。	It goes out every time I get here.
+每次？	Every time?
+咦。我怎么会说“每次”？	Huh. Why did I say “every time”?
+它们冲着那盏灯来的！	They're coming for that lantern!
+护住阿鲤的灯	Protect Little Li's lantern
+别让它们碰到他	Don't let them reach him
+阿鲤的灯	Little Li's lantern
+它还亮着！	It's still lit!
+我要给姐姐看。	I'm going to show my sister.
+明天，我——	Tomorrow, I——
+（所有的灯都灭了。）	(Every light has gone out.)
+（只有他手里那一盏，没有。）	(Except the one in his hand.)
+你来啦！	You came!
+……你认得我？	…You know me?
+不认得。	No.
+可是，我好像等了你很久。	But I think I've been waiting for you for a long time.
+（别人都和昨晚一样。只有他，变了一点点。）	(Everyone else is the same as last night. Only he has changed, just a little.)
+去潮生家门口	Go to Tide's door
+（怎么告诉她？）	(How do I tell her?)
+“她很好。”	“She's doing well.”
+“她八十岁了。”	“She's eighty.”
+“她天黑就回。”	“She'll be back by dark.”
+她很好。	She's doing well.
+她在海边，每天都在等你们。	She's by the sea. She waits for you every day.
+等我们？	Waits for us?
+不是我们在等她吗？	Aren't we the ones waiting for her?
+她八十岁了。	She's eighty.
+这孩子，净说胡话。	What a thing to say, child.
+……她，牙口还好吗？	…Does she still have her teeth?
+还好。	She does.
+那，饭要煮软一点。	Then I should cook the rice a little softer.
+她天黑就回。	She'll be back by dark.
+哎。	Ah.
+谢谢你。每次有人这么说，我心里就踏实一点。	Thank you. It eases my heart every time someone tells me that.
+……我怎么说，每次？	…Why did I say “every time”?
+（她进屋去了。桌上，摆着两副碗筷。）	(She goes inside. Two bowls are set on the table.)
+不知道怎么了。	I don't know why.
+今晚，多盛了一碗。	Tonight I filled one bowl too many.
+点灯的人	The Lamplighter
+追上那个点灯的	Catch up with the lamplighter
+镇子东北角，最后一盏灯	The last lamp, in the northeast corner of town
+嘘，别挡着光。	Shh, you're in the light.
+还差一盏。	One more to go.
+是我。	It's me.
+你是……来投宿的？	Are you… looking for a room?
+（她不认得你了。）	(She doesn't recognize you.)
+（你摸出那块打火石，放在她手心里。）	(You take out the flint and lay it in her palm.)
+咦。	Huh.
+缺一个角。	It's missing a corner.
+（她从兜里掏出另一块。合上，刚刚好。）	(She takes another from her pocket. The two fit together exactly.)
+我不记得你。	I don't remember you.
+可是我的手记得。	But my hands do.
+跟我回去。	Come home with me.
+不行呀。	I can't.
+我一走，他们今晚就没有灯了。	If I go, they won't have any lights tonight.
+你去把天点亮。	You go and bring the daylight.
+天亮了，我就不用点灯啦。	Once it's light, I won't have to do the lamps anymore.
+天干物燥……	Dry weather…
+那个小孩的灯，是你动的？	That boy's lantern. Was that you?
+上来。	Come up here.
+我花了多少年，才让这一晚，一点都不变。	Do you know how many years it took me to keep this night from ever changing?
+他们每天都高高兴兴的。到第十三下，就忘了。	They're happy every day. At the thirteenth stroke, they forget.
+阿鲤每天都摔一跤。	Little Li falls down every day.
+摔一跤，总好过没有明天。	Falling down is better than having no tomorrow.
+他敲两下，停一下	Two beats, then a rest
+停的那一下，是你的	The rest is yours
+他敲完一轮，要歇一口气	After each round he has to catch his breath
+咚	Dong
+咚咚	Dong-Dong
+更声	Watchman's Beat
+……几更了。	…What hour is it?
+……别停。	…Don't stop.
+……天，快亮了吗。	…Is it nearly dawn?
+落灯	Falling Lanterns
+我也想过，告诉他们。	I thought about telling them, too.
+有一年，我说了。	One year, I did.
+他们哭了一晚上。	They cried all night long.
+第十三下一响，又全忘了。	At the thirteenth stroke, they forgot it all.
+就我一个人记得，他们哭过。	I was the only one who remembered they had cried.
+从那以后，我就不说了。	I never told them again.
+可是阿鲤的灯，今晚没有灭。	But Little Li's lantern didn't go out tonight.
+还亮着？	Is it still lit?
+还亮着。	It's still lit.
+（他望着楼下那一点光，看了很久。）	(He looks down at that one small light for a long time.)
+这么多年，头一回。	First time in all these years.
+你要是真想让明天来，去滩上的名字石。	If you truly want tomorrow to come, go to the name stones on the beach.
+那儿有八块石头。	There are eight of them.
+有一块，是平的。	One is smooth.
+谁的名字？	Whose name was it?
+不能说。一说，他就听见了。	I can't say. If I did, he would hear it.
+……还有一句。	…One more thing.
+借来的日子，是要还的。	Borrowed days have to be paid back.
+明天来的那天，这镇子，也就该走了。	On the day tomorrow comes, this town will have to go.
+（楼下，阿鲤正提着灯，朝这边挥手。）	(Down below, Little Li holds up his lantern and waves to you.)
+如果明天真的来了，他们还会在吗？	If tomorrow truly comes, will they still be here?
+阿鲤	Little Li
