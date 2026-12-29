@@ -519,36 +519,64 @@ function scribe(){
 }
 
 function acolyte(){
- const b=walker({neck:.44,arm:[.27,.35]}),{hips,chest,head}=b,scale=0x9c3428,deep=0x4c1f24,bone0=0xf0dcb0,glow=0xffb03a,iron=0x3b3136
- // A dragon's skull worn as a helmet: snout over the brow, horns behind.
- oval(head,deep,[0,.1,0],[.17,.2,.17],O,'cloth',12);oval(head,INK,[0,.07,.115],[.12,.13,.075],O,'cloth',10)
- latheShell(head,bone0,[[.34,.03,.04,-.02],[.31,.14,.16,-.02],[.21,.205,.22],[.13,.2,.215,.01]],'cloth',18);link(head,bone0,[0,.22,.12],[0,.17,.4],.135,.075,'cloth',10);oval(head,bone0,[0,.185,.4],[.082,.05,.06],O,'cloth',10)
+ const b=walker({neck:.44,arm:[.253,.361]}),{hips,chest,head}=b
+ const bone0=0xe3c99c,iron=0x2e2d35,ox=0x802f23,ember=0xffaa4c,leather=0x452124
+ // The acolyte wears a weathered skull over a visor, antlers worn to
+ // different widths. Nothing under the snout but two narrow embers.
+ wash(oval(head,INK,[0,.111,.012],[.169,.206,.174],O,'leather',12),leather)
+ const snout=[[-.207,.016,.021,.192],[-.142,.163,.116,.211],[.041,.209,.122,.231],[.16,.191,.108,.206],[.229,.113,.09,.181],[.354,.095,.072,.136],[.412,.112,.066,.127],[.433,.015,.009,.119]]
+ mantle(head,'leather',snout.length-1,16,(i,x,y,a)=>{
+  const [z,w,h,mid]=snout[i]
+  const t=.53+.32*y+.116*cos(7*a+i)+.026*i
+  return [x*w,mid+y*h,z,new Color(0x6c4833).lerp(new Color(bone0),saturate(t))]
+ })
  for(const s of [-1,1]){
-  oval(head,INK,[s*.034,.2,.45],[.013,.018,.012],O,'cloth',6);oval(head,glow,[s*.105,.2,.19],[.042,.028,.04],[0,.4*s,.5*s],'glow',9);tip(head,bone0,[s*.06,.26,.24],[s*.13,.265,.18],[s*.22,.3,.04],.045,'cloth')
-  for(let i=0;i<4;i++)link(head,0xfff6e0,[s*(.1-i*.012),.15,.2+i*.065],[s*(.1-i*.012),.055,.215+i*.065],.021,.002,'cloth')
-  curve(head,bone0,[[s*.11,.28,.0],[s*.27,.4,-.12],[s*.36,.5,-.34],[s*.33,.66,-.56]],.052,'cloth');tip(head,0x6d4a33,[s*.336,.63,-.52],[s*.31,.74,-.63],[s*.25,.87,-.7],.048,'cloth');tip(head,bone0,[s*.17,.12,.0],[s*.27,.09,-.09],[s*.35,.12,-.22],.05,'cloth');curve(head,GOLD,[[s*.2,.33,-.05],[s*.235,.355,-.075]],.062)
+  oval(head,INK,[s*.052,.154,.406],[.017,.028,.019],[0,.23*s,-.42*s],'cloth',7)
+  oval(head,INK,[s*.141,.193,.18],[.056,.053,.067],[0,-.42*s,0],'cloth',9)
+  oval(head,ember,[s*.156,.067,.151],[.047,.016,.024],[0,s*.58,.42*s],'glow',8)
+  for(let j=0;j<3;j++)lock(head,0x91704c,bone0,[[s*.092,.127,.251+j*.06],[s*.099,.083,.249+j*.06],[s*.076,.049-.042*(j===2),.229+j*.06]],[.021,.016,.001],.83,5,'leather')
+  lock(head,0xb7935c,bone0,[[s*.064,.271,.171],[s*.211,.302,.072],[s*.332,.309,-.033]],[.045,.049,.002],.6,7,'leather')
+  curve(head,0x673c26,[[0,.348,.064],[s*.065,.327,.128],[s*.046,.288,.199],[s*.018,.278,.204]],.008,'metal',5)
+  const antler=[[s*.112,.26,-.02],[s*.21,.352,-.105],[s*.291,.406,-.291],[s*.39,.49,-.372],[s*.41,.633,-.547],[s*.356,.758,-.581]]
+  lock(head,0x997552,bone0,antler,s<0?[.081,.067,.049,.033,.025,.002]:[.081,.068,.049,.033,.023,.006],.96,9,'leather')
+  lock(head,0x987252,bone0,[antler[2],[s*.351,.578,-.194],[s*.327,.642,-.165]],[.039,.023,.002],1,7,'leather')
+  link(head,bronze,antler[1],[s*.237,.37,-.165],.074,.069)
+  for(let i=0;i<4;i++)lock(head,leather,0xc84e2b,[[s*.131,.246-i*.054,-.055],[s*.24,.176-i*.054,-.232],[s*(.265+.028*i),.286-i*.103,-.495]],[.072,.077,.002],.6)
  }
- for(let i=0;i<4;i++)tip(head,i%2?scale:bone0,[0,.31-i*.02,.12-i*.1],[0,.42-i*.02,.03-i*.11],[0,.47-i*.03,-.1-i*.12],.042,'cloth')
- // Scales in rows across the shoulders and down the back.
- latheShell(chest,deep,[[.4,.15],[.31,.28,.23],[.12,.255,.215],[-.04,.2,.17],[-.1,.215,.18]],'metal',18)
- for(let r=0;r<4;r++)for(let i=0;i<6-(r%2);i++){const a=(i-(5-(r%2))/2)*.36;for(const back of [0,PI])leaf(chest,(i+r)%2?scale:0xc2492f,[sin(a+back)*(.25-.018*r),.34-r*.115,cos(a+back)*(.205-.012*r)],.13,.17,a+back,PI,'metal')}
- lozenge(chest,glow,[0,.22,.235],[.055,.08,.03],O,'glow');ring(chest,GOLD,[0,.22,.225],.085,.014)
- latheShell(chest,0xc93b2b,[[.5,.27,.25,-.05],[.42,.2,.18],[.36,.23,.2]],'cloth',18,.07)
- ring(hips,GOLD,[0,.06,0],.215,.03,[half,0,0],[1,.86,1]);lozenge(hips,GOLD,[0,.05,.2],[.07,.085,.03])
- for(let i=0;i<6;i++){const a=(i+.5)*TAU/6,back=cos(a)<-.2;extrude(hips,i%2?0xb23429:0x8b2826,[[-.13,.05],[.13,.05],[.15,back?-.55:-.38],[0,back?-.68:-.5],[-.15,back?-.55:-.38]],.016,[sin(a)*.17,.03,cos(a)*.145],[0,a,0],'cloth')}
- // A tail, with a spade of bone at the end of it.
- const tail=bone(hips,'tail',0,0,-.14)
- curve(tail,deep,[[0,0,0],[0,-.22,-.22],[0,-.36,-.48],[.06,-.28,-.72]],.055,'leather',14);leaf(tail,bone0,[.06,-.3,-.7],.16,.26,PI,-1.0)
- boots(b,deep,iron,1.05)
+ // Offset rows of lacquer scales, bound to the torso rather than the skirt.
+ brocade(chest,[[.465,.094,iron],[.369,.241,ox],[.209,.256,iron],[.116,.209,leather],[-.119,.173,leather]])
+ for(let j=0;j<3;j++)for(let i=-4;i<=4;i++){
+  const a=i*.433+.091*(j%2),r=.223+.042*sin(1.38+j*.9),y=.349-j*.118
+  const pos=(u,v)=>[sin(a+.229*u)*(r+.013*v),y-.147*v+.031*u*u*v,cos(a+.229*u)*(r+.014*v)*.9]
+  webbing(chest,(i+j)%2?ox:0x592724,(u,v)=>pos(u*2-1,v),5,3,'metal')
+  curve(chest,(i+j)%3?0x9a6136:bronze,[-1,0,1].map(u=>pos(u,1)),.007,'metal',3)
+ }
+ brocade(hips,[[.188,.183,iron],[.11,.207,bronze],[.071,.209,leather],[-.267,.301,ox],[-.362,.315,leather]])
+ lozenge(hips,bronze,[0,.101,.187],[.094,.078,.021])
+ const tail=bone(hips,'tail',0,0,-.143)
+ lock(tail,leather,ox,[O,[0,-.174,-.192],[0,-.321,-.41],[.068,-.354,-.648],[.081,-.275,-.815]],[.083,.071,.048,.036,.013],1,8,'leather')
+ lock(tail,bronze,bone0,[[.064,-.337,-.637],[.082,-.285,-.793],[.069,-.178,-.901]],[.032,.073,.001],.46,7,'metal')
+ boots(b,leather,iron)
  for(const s of [-1,1]){
   const k=s<0?'L':'R',arm=b['arm'+k],fore=b['fore'+k],hand=b['hand'+k]
-  for(let j=0;j<3;j++)latheShell(arm,j%2?0xc2492f:scale,[[.15-j*.075,.05],[.11-j*.075,.15+j*.012],[.02-j*.075,.205+j*.01],[-.01-j*.075,.2+j*.01]].map(([h,r])=>[h,r,r,0,s*(.05+.01*j)]),'metal',12,.06)
-  tip(arm,bone0,[s*.1,.1,0],[s*.23,.2,-.02],[s*.31,.36,-.08],.055,'cloth');pipe(arm,0x7a3a30,.088,.08,.3,[0,-.18,0],[1,1,1],O,'leather')
-  pipe(fore,iron,.105,.075,.28,[0,-.15,0]);for(let i=0;i<3;i++)tip(fore,bone0,[s*.07,-.06-i*.08,-.03],[s*.14,-.05-i*.08,-.07],[s*.19,.0-i*.08,-.12],.028,'cloth');ring(fore,GOLD,[0,-.27,0],.08,.015,[half,0,0]);oval(hand,deep,[0,-.05,.02],[.085,.095,.085],O,'leather')
+  const flap=bone(hips,'flap'+k,s*.172,.085,.112)
+  lock(flap,0xa13620,leather,[O,[s*.072,-.198,.048],[s*.141,-.344,.086],[s*.183,-.501,.038],[s*.119,-.549,-.047]],[.089,.108,.113,.056,.001],.42,7,'sail')
+  for(let j=0;j<3;j++){
+   const p=(r,y,z)=>[s*(r+j*.03),y-.064*j,z]
+   lock(arm,iron,j%2?bronze:ox,[p(-.139,.041,0),p(.022,.076,0),p(.154,.045,-.034),p(.296,.121,-.132)],[.096,.163,.134,.003],.61,8,'metal')
+  }
+  lock(arm,0x8a5a34,bone0,[[s*.074,.063,0],[s*.177,.203,-.067],[s*.21,.282,-.155]],[.058,.035,.002],.93,7,'leather')
+  pipe(arm,leather,.1,.078,.263,[0,-.201,0],[1,1,1],O,'leather',9)
+  brocade(fore,[[.033,.096,iron],[-.04,.119,bronze],[-.069,.116,iron],[-.22,.092,iron],[-.269,.084,bronze],[-.292,.08,leather]],1,12)
+  for(let i=0;i<3;i++)lock(fore,iron,bronze,[[s*.077,-.055-i*.072,-.038],[s*.145,-.044-i*.07,-.073],[s*.19,-.003-i*.071,-.112]],[.037,.029,.001],.59,5,'metal')
+  wash(oval(hand,INK,[0,-.046,.019],[.081,.094,.081],O,'leather',8),leather)
  }
- // The glaive: a long curved blade that still smoulders along its edge.
- const h=held(b);link(h,0x3a2320,[0,-.64,0],[0,.5,0],.026,.026,'leather');for(const y of [-.3,0,.3])ring(h,GOLD,[0,y,0],.032,.01,[half,0,0]);lozenge(h,GOLD,[0,.52,0],[.075,.06,.05])
- extrude(h,0x8a8078,[[-.04,.54],[.07,.54],[.16,.78],[.15,1.02],[.03,1.24],[.045,1.0],[.0,.78]],.026,[0,0,-.013]);extrude(h,glow,[[.07,.54],[.185,.78],[.175,1.03],[.03,1.25],[.135,1.0],[.14,.79]],.016,[0,0,-.008],O,'glow',.003);tip(h,bone0,[-.02,.6,0],[-.13,.68,0],[-.17,.82,0],.035,'cloth')
+ const h=held(b)
+ link(h,0x482b20,[0,-.637,0],[0,.543,0],.027,.023,'leather')
+ for(const y of [-.623,-.218,.328,.489])link(h,bronze,[0,y,0],[0,y+.071,0],.035,.035)
+ lock(h,0x453d3b,0xffdfa6,[[0,.523,0],[.068,.764,0],[.121,.931,0],[.105,1.086,0],[.012,1.261,0]],[.05,.093,.084,.052,.002],.23,8,'metal')
+ curve(h,ember,[[.032,.54,0],[.166,.773,0],[.207,.93,0],[.164,1.086,0],[.012,1.261,0]],.011,'glow',9)
+ lock(h,bronze,bone0,[[0,.531,0],[-.113,.621,0],[-.127,.767,0]],[.047,.029,.002],.69,7,'metal')
  return freezeParts(b.root)
 }
 

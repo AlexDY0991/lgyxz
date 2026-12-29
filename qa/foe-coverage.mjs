@@ -12,7 +12,8 @@ import {pathToFileURL} from 'node:url'
 export const updated=new Set([
  'moss','hound','soldier',
  'wisp','crab','elk','moth','ray',
- 'mirror','scribe','curator'
+ 'mirror','scribe','curator',
+ 'acolyte','wyrm','warden'
 ])
 const model=k=>beasts[k][1].split('.')[0]
 const covered=k=>updated.has(model(k))
@@ -30,9 +31,11 @@ function report(){
  for(const z of list)assert.ok(levels[z.region],z.name+' needs a level band')
  const groups=[
   ['当前开放至 '+LEVEL_CAP+' 级',list.filter(z=>!closed.has(z.region))],
-  ...[30,40].map(limit=>['至 '+limit+' 级',list.filter(z=>levels[z.region]<=limit)])
+  ...[20,30,40].filter(limit=>limit!==LEVEL_CAP).map(limit=>['至 '+limit+' 级',list.filter(z=>levels[z.region]<=limit)])
  ]
  const all=roster(list)
+ // Fail if a newly added pack silently bypasses the reviewed shapes.
+ const pending=all.filter(k=>!covered(k))
  console.log('| 范围 | 已换造型的刷怪条目 | 已重做的基础造型 |')
  console.log('| --- | --- | --- |')
  for(const [label,maps] of groups){
@@ -56,5 +59,6 @@ function report(){
  }
  const other=Object.keys(beasts).filter(k=>!all.includes(k)&&!['dummy','boss'].includes(beasts[k][4]))
  console.log('\n刷怪表外另计 '+other.map(k=>beasts[k][0]).join('、')+'。')
+ assert.deepEqual(pending,[],'unreviewed pack enemies: '+pending.join(', '))
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)report()

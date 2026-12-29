@@ -102,8 +102,13 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.scroll.rotation.set(-.69+.17*late-.28*windup,.19,-.089*slow)
   b.scroll.scale.y=.86+.11*slow+.34*windup-.15*swing
   b.pages.rotation.set(.06*late,.4*Math.sin(sec*.8)+(windup+swing)*1.4,.1*slow);b.pages.position.y=.28+.05*late+.16*windup-.5*loss
- }else if(type==='acolyte')b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)
- else if(type==='stag'){
+ }else if(type==='acolyte'){
+  b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1
+   b['flap'+side].rotation.set(.16*Math.sin(gait+.6)*move*sign-.061*slow,0,sign*(.13*move+.057*late))
+  }
+ }else if(type==='stag'){
   // He holds his head low while he waits; the bells answer every step.
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['bell'+s].rotation.set(.3*Math.sin(gait-.7)*move+.16*late-.5*windup+.6*swing,0,.12*slow*k-.4*turn)}
  }else if(type==='wyrm'){
@@ -112,6 +117,10 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['span'+s].rotation.set(0,k*(.16*windup-.3*Math.max(0,swing)-.8*loss),k*(.2*beat-.1*windup+.2*Math.max(0,swing)-.5*loss))}
   b.tail2.rotation.set(.1*late,(.3*Math.sin(gait-.9)*move+.3*Math.sin(sec*1.4-.8)-.5*swing)*alive,0)
  }else if(type==='warden'){
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1
+   b['sash'+side].rotation.set(-.14*move-.16*slow-.27*swing,.17*turn,sign*(.14*late+.1*windup))
+  }
   // Hung from nothing, it still sways, and the clapper keeps the other time.
   b.hips.rotation.z+=.05*slow*alive;b.clapper.rotation.set((.3*Math.sin(gait*.7-.8)*move+.5*windup-1.1*swing)*alive,0,(.24*Math.sin(sec*2.1-1.3)-.6*turn)*alive)
  }else if(type==='crab'){

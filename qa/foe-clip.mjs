@@ -10,9 +10,13 @@ import {take,takes} from './foe-takes.mjs'
 // FIELD=1 covers the gate encounter, the young stag and the lantern ray.
 // ARCHIVE=1 runs all three casts in the actual library courtyard.
 const archive=!!process.env.ARCHIVE,field=!!process.env.FIELD
-const first=archive||field||!!process.env.FIRST
-const edition=archive?'倒影书库':field?'第二批':'第三版'
-const opening=archive?[
+const guard=!!process.env.GUARD
+const first=archive||guard||field||!!process.env.FIRST
+const edition=guard?'龙侍与守卫':archive?'倒影书库':field?'第二批':'第三版'
+const opening=guard?[
+ ['acolyte','龙侍','劈击',26,184],['wing','碎晶翼兽','碎晶扇浪',47,211],
+ ['anchor','抛锚人','蓄势冲撞',53,219],takes[3],takes[4]
+]:archive?[
  ['mirror','镜仆','碎晶扇浪',48,214],['scribe','影书吏','针雨',52,212],['curator','无面馆长','抄写 · 墨刃',65,312]
 ]:field?[
  ['iron','铁背蟹','蓄势冲撞',56,233],['bee','针尾铃蜂','针雨',50,221],
@@ -60,6 +64,7 @@ try{
  for(const row of first?opening:takes){
   if(process.env.TAKE&&!process.env.TAKE.split(',').includes(row[0]))continue
   const {d,b,p,m,focus,title,kind,cast,duration}=take(row)
+  if(guard)focus.y-=m.boss?8:6
   if(archive)focus.y-=kind==='curator'?3:8
   if(field)focus.y-=kind==='moth'||kind==='bee'?14:6
   const list=[]
