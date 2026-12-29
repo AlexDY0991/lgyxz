@@ -55,6 +55,10 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
  if(type==='crab'||type==='elk'||type==='moth'||type==='ray')b.chest.rotation.y*=1-aim
  const alive=1-loss,slow=Math.sin(sec*2.1),late=Math.sin(sec*2.1-.9)
  if(b.stave)b.stave.rotation.set(-.2,0,-.4)
+ if(type==='curator'||type==='scribe'||type==='mirror'){
+  b.stave.position.set(.02,-.045,.076)
+  b.stave.rotation.x=.13
+ }
  if(b.wound){
   // What breaks at half strength stays broken, and throbs before each blow.
   const open=unit?.boss&&unit.hp<unit.mhp*.5?1:0,w=b.wound.userData
@@ -90,9 +94,13 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
  }else if(type==='mirror'){
   // Never a hurried step. The head tilts, as if looking for its best side.
   b.neck.rotation.z+=(.16*Math.sin(sec*.9)*(1-move)-.12*windup)*alive;b.neck.rotation.y+=.22*Math.sin(sec*.9-.6)*(1-move)*alive
+  b.knot.rotation.set(-.22*late+.48*move,.09*slow,.27*slow-.41*turn)
   b.tails.rotation.set(-.08-.45*move-.06*late-.2*windup,0,.07*slow-.2*turn)
  }else if(type==='scribe'){
   b.hips.position.y+=(.07*slow+.05*windup)*alive;b.hips.rotation.x+=.12*move;b.hips.rotation.y*=.3
+  b.chest.rotation.y*=1-.83*aim
+  b.scroll.rotation.set(-.69+.17*late-.28*windup,.19,-.089*slow)
+  b.scroll.scale.y=.86+.11*slow+.34*windup-.15*swing
   b.pages.rotation.set(.06*late,.4*Math.sin(sec*.8)+(windup+swing)*1.4,.1*slow);b.pages.position.y=.28+.05*late+.16*windup-.5*loss
  }else if(type==='acolyte')b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)
  else if(type==='stag'){
@@ -132,6 +140,14 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.chime.rotation.set((.28*Math.sin(gait-.62)*move+.52*windup-.6*swing)*alive,0,(.08*late-.41*turn)*alive)
   b.mane.rotation.set(-.1*move-.05*late,.1*Math.sin(sec*1.7)-.3*turn,.05*slow)
  }else if(type==='curator'){
+  b.chest.rotation.y*=1-.8*aim
+  for(const side of ['L','R']){
+   const s=side==='L'?-1:1,volume=b['volume'+side]
+   volume.rotation.set(-.37-.17*windup+.11*late,-s*.51,s*(.31+.08*slow+.14*swing))
+   volume.position.y=.298+s*.042*late+.092*windup
+   volume.position.z=.053+.187*swing
+   b['stole'+side].rotation.set(-.15*move-.031*late-.264*swing,0,s*(.061*slow+.21*windup))
+  }
   const open=1+.03*slow+.16*windup-.1*Math.max(0,swing)
   b.fan.scale.set(open,open,1);b.fan.rotation.set(-.1*move-.16*windup+.2*swing+.5*loss,0,.03*late)
  }

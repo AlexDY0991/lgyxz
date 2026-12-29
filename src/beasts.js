@@ -3,16 +3,16 @@
  *   moss     苔团      a damp walking stone with a fern
  *   hound    暮林狼    a winter wolf with twigs in its mane
  *   soldier  失声巡守  an empty suit of lamellar armour with a split bell
- *   mirror   镜仆      a butler with a mirror where the face should be
- *   scribe   影书吏    a hood over nothing, a quill, and pages that follow it
+ *   mirror   镜仆      bronze mirror guard with a shattered halberd
+ *   scribe   影书吏    a sealed face, an ink brush, a floating scroll
  *   acolyte  龙侍      a warrior under a dragon's skull
  *   stag     荆冠鹿王  a white stag crowned with thorns; broken bells hang in it
- *   curator  无面馆长  a blank porcelain mask before a fan of torn-out pages
+ *   curator  无面馆长  a porcelain mask between two open books
  *
  * Bones carry the names models.js poses, so all of them walk and strike with
  * the motions that are there. +Z is forward, +X the weapon hand. */
 import {BoxGeometry,BufferGeometry,Float32BufferAttribute,Color,Vector3} from 'three'
-import {bone,piece,oval,pipe,ring,link,curve,extrude,tip,lozenge,latheShell,freezeParts} from './models.js'
+import {bone,piece,oval,pipe,ring,link,curve,extrude,tip,lozenge,latheShell,webbing,row,freezeParts} from './models.js'
 import {FAR} from './beasts-far.js'
 const PI=Math.PI,half=PI/2,TAU=2*PI,O=[0,0,0],sin=Math.sin,cos=Math.cos
 /** What the right hand holds leans away from the face, or the camera above
@@ -369,58 +369,152 @@ function soldier(){
  return freezeParts(b.root)
 }
 
-function mirror(){
- const b=walker({neck:.47,arm:[.215,.36]}),{hips,chest,head}=b,coat=0x242f49,edge=0x5d7fb8,shirt=0xf0ecf6,glass=0xa9dcff,frame=0xd9a944
- // Where a face would be: an oval mirror, taller than any head.
- for(const [r,c,z,k] of [[.265,frame,.02,'metal'],[.225,0x5c7fb0,.05,'metal']])oval(head,c,[0,.26,z],[r*.86,r*1.22,.05],O,k,20)
- oval(head,glass,[0,.26,.075],[.175,.255,.035],O,'glow',20);for(const [x,w] of [[-.06,.03],[.0,.014]])extrude(head,0xffffff,[[x-w,.12],[x+w,.12],[x+w+.12,.42],[x-w+.12,.42]],.006,[0,0,.108],O,'glow',.001)
- oval(head,0x2a2650,[0,.26,-.035],[.2,.28,.05],O,'metal',16)
- for(let i=0;i<14;i++){const a=i*TAU/14;oval(head,PALE,[sin(a)*.238,.26+cos(a)*.336,.03],[.026,.026,.03],O,'metal',7)}
- for(const s of [-1,1]){curve(head,frame,[[0,.58,.02],[s*.1,.66,.02],[s*.2,.62,.02],[s*.17,.54,.02],[s*.11,.57,.02]],.022);curve(head,frame,[[0,-.05,.02],[s*.09,-.09,.02],[s*.13,-.02,.02]],.02)}
- lozenge(head,0x9be9ff,[0,.67,.03],[.04,.075,.035],O,'glow')
- // Ruff, bow, shirt front, tail coat.
- for(const [y,r] of [[.46,.15],[.425,.2],[.39,.235]])latheShell(chest,shirt,[[y+.02,r*.5],[y,r],[y-.03,r*.55]],'cloth',26,.16)
- latheShell(chest,coat,[[.39,.12],[.33,.23,.17],[.15,.215,.175],[-.04,.155,.135],[-.12,.18,.155]],'cloth',18);extrude(chest,shirt,[[-.095,.36],[.095,.36],[.03,-.06],[-.03,-.06]],.02,[0,0,.155],[-.05,0,0],'cloth')
- for(const s of [-1,1]){extrude(chest,edge,[[0,0],[s*.13,.05],[s*.15,-.1],[s*.02,-.36]],.018,[s*.035,.31,.165],[-.05,s*.2,0],'cloth');tip(chest,0xc93a52,[0,.33,.2],[s*.07,.355,.2],[s*.125,.33,.19],.045,'cloth');oval(chest,frame,[s*.075,.02,.165],[.016,.016,.012],O,'metal',7)}
- oval(chest,0xc93a52,[0,.33,.205],[.028,.032,.025],O,'cloth')
- const tails=bone(hips,'tails',0,.02,-.12)
- for(const s of [-1,1]){extrude(tails,coat,[[-.13,.1],[.12,.1],[.13,-.3],[.05,-.74],[-.07,-.5]],.02,[s*.1,0,0],[.17,PI+.25*s,0],'cloth');extrude(tails,edge,[[.1,.1],[.125,.1],[.14,-.3],[.055,-.75],[.035,-.7],[.11,-.3]],.022,[s*.1,0,-.005],[.17,PI+.25*s,0],'cloth')}
- latheShell(hips,0x1c2236,[[.08,.165,.14],[-.06,.19,.16],[-.14,.17,.15]],'cloth',14)
- for(const k of ['L','R']){
-  const s=k==='L'?-1:1,arm=b['arm'+k],fore=b['fore'+k],hand=b['hand'+k]
-  pipe(b['leg'+k],0x1c2236,.085,.06,.34,[0,-.165,0],[1,1,1],O,'cloth');pipe(b['calf'+k],0x1c2236,.062,.04,.3,[0,-.15,0],[1,1,1],O,'cloth');tip(b['calf'+k],INK,[0,-.33,-.03],[0,-.34,.1],[0,-.31,.22],.055,'leather')
-  oval(arm,edge,[s*.02,.01,0],[.12,.1,.12],O,'cloth',12);for(let i=0;i<5;i++){const a=i*TAU/5;link(arm,frame,[s*.02+cos(a)*.08,-.01,sin(a)*.08],[s*.02+cos(a)*.11,-.09,sin(a)*.11],.012,.008)}
-  pipe(arm,coat,.08,.062,.32,[0,-.16,0],[1,1,1],O,'cloth');pipe(fore,coat,.065,.085,.25,[0,-.13,0],[1,1,1],O,'cloth');latheShell(fore,shirt,[[-.24,.06],[-.265,.1],[-.29,.07]],'cloth',16,.12);oval(hand,shirt,[0,-.05,.015],[.055,.085,.05],O,'cloth')
+// The archive. A layer of ink silk shared by all three uniforms.
+// Each row is height, radius, colour, centre Z. Folds taper at the waist.
+const bronze=0xb89054,verdigris=0x407c78,parchment=0xe8ce98,cinnabar=0xa1412d
+function brocade(b,rows,depth=.84,n=24){
+ mantle(b,'cloth',rows.length-1,n,(i,x,z,a)=>{
+  const [y,r,tone,dz=0]=rows[i],fold=sin(7*a+i*.21),w=r*(1+.056*fold)
+  const shade=new Color(tone).multiplyScalar(.87+.32*fold+.145*cos(3*a-i*.38)+.074*sin(13*a+i)*cos(17*a-i))
+  return [w*x,y+.021*fold*i/rows.length,w*z*depth+dz,shade]
+ })
+}
+function archiveCoat(b,top,hem,wide=false){
+ const {hips,chest}=b
+ brocade(chest,[[.47,.111,hem],[.37,.26,top],[.29,.256,top],[.14,.216,top],[-.027,.168,hem],[-.08,.175,hem]])
+ for(const s of [-1,1]){
+  const k=s<0?'L':'R',arm=b['arm'+k],fore=b['fore'+k],hand=b['hand'+k]
+  const edge=[[s*.087,.452,.08],[s*.173,.332,.164],[s*.099,.225,.201],[-s*.109,.038,.139]]
+  lock(chest,parchment,bronze,edge,[.043,.039,.029,.015],.3,7,'sail')
+  curve(chest,bronze,edge,.011,'metal',6)
+  brocade(arm,[[.079,.048,hem],[.026,.122,top],[-.172,.113,top],[-.34,.084,hem]],1,12)
+  const r=wide?(s>0?.151:.21):.108
+  brocade(fore,[[.044,.083,top],[-.113,r*.87,top],[-.211,r,hem],[-.23,r,bronze],[-.245,r,hem],[-.29,r*1.07,top],[-.298,r*1.05,bronze],[-.303,.041,INK]],1,14)
+  oval(hand,0x393539,[0,-.039,.026],[.067,.095,.064],O,'leather',8)
+  for(let j=-1;j<=1;j++)link(hand,0x88745d,[j*.025,-.074,.061],[j*.022,-.127,.03],.018,.009,'leather',5)
  }
- // A tray's worth of broken glass on a long silver stem.
- const h=held(b);link(h,0xaab6d6,[0,-.6,0],[0,.62,0],.018,.018);for(const y of [-.58,.3,.6])oval(h,frame,[0,y,0],[.035,.025,.035]);oval(h,frame,[0,.8,0],[.16,.2,.03],O,'metal',16);oval(h,glass,[0,.8,.018],[.125,.16,.022],O,'glow',16);oval(h,glass,[0,.8,-.018],[.125,.16,.022],O,'glow',16)
- for(let i=0;i<5;i++){const a=(i-2)*.62;tip(h,0xd6f0ff,[sin(a)*.14,.8+cos(a)*.18,0],[sin(a)*.24,.8+cos(a)*.3,0],[sin(a)*(.3+.06*(i%2)),.8+cos(a)*(.42+.08*(i%2)),0],.045)}
+ latheShell(hips,0x563232,[[.177,.189,.16],[.083,.198,.174]],'leather',16)
+ for(const y of [.182,.115])latheShell(hips,bronze,[[y,.199,.18],[y-.012,.199,.18]],'metal',16)
+ lozenge(hips,bronze,[0,.142,.183],[.087,.067,.025])
+ lozenge(hips,verdigris,[0,.142,.204],[.042,.043,.015],O,'glow')
+}
+
+function mirror(){
+ const b=walker({neck:.45,arm:[.244,.358]}),{hips,chest,head}=b,coat=0x225455,hem=0x192832
+ archiveCoat(b,coat,hem)
+ // Scaled lames over a robe, with the old glass peeking out between.
+ for(let i=0;i<9;i++){
+  const a=(i-4)*.636
+  const plate=(u,v)=>{
+   const t=a+(u-.5)*.669,r=.209+v*.12
+   return [r*sin(t),.092-.41*v+.025*cos(PI*u*2)*v,r*cos(t)*.88-.027*v]
+  }
+  webbing(hips,i%2?0x182f35:0x24494b,plate,5,4,'leather')
+  curve(hips,bronze,row(u=>plate(u,.916),4),.009,'metal',4)
+  curve(hips,0x628882,row(v=>plate(.94,v),4),.009,'metal',4)
+  lozenge(hips,bronze,plate(.5,.692),[.021,.034,.023])
+ }
+ // A polished convex bronze mirror. The highlight and tarnish are part of
+ // the surface, including on the reverse. The bright split is filled with gold.
+ const plate=[[-.075,.01],[-.057,.65],[0,.98],[.054,1],[.07,.93],[.065,.86],[.089,.79],[.109,.6],[.122,.38],[.132,.2],[.134,.004]]
+ mantle(head,'metal',plate.length-1,32,(i,x,y,a)=>{
+  const [z,r]=plate[i],line=x*r-.58*y*r
+  const c=i<6?new Color(i===3||i===5?bronze:0x453e34).multiplyScalar(.9+.29*cos(8*a)):new Color(0x193341)
+   .lerp(new Color(0xa1dcdb),.48+.46*y*r)
+   .lerp(new Color(0xe5f6e6),Math.exp(-45*(line+.26)**2)*.93)
+  return [.259*x*r,.211+.268*y*r,z,c]
+ })
+ curve(head,0x373337,[[.097,.45,.079],[.046,.345,.126],[.083,.263,.135],[-.021,.217,.136],[.013,.144,.136],[-.061,.005,.094]],.012,'metal',10)
+ curve(head,PALE,[[.079,.27,.138],[.169,.237,.109],[.222,.281,.077]],.007,'metal',5)
+ for(let j=0;j<12;j++){
+  const a=j*PI/6
+  lozenge(head,j%3?bronze:PALE,[sin(a)*.254,.211+cos(a)*.264,.053],[.026,j%3?.031:.067,.025],[0,0,-a])
+ }
+ const tails=bone(hips,'tails',0,.046,-.104)
+ for(const s of [-1,1]){
+  const id=s<0?'L':'R',leg=b['leg'+id],boot=b['calf'+id]
+  lock(head,0x4c3b31,bronze,[[s*.21,.299,0],[s*.301,.381,-.046],[s*.316,.499,-.079],[s*.284,.569,-.103]],[.027,.035,.024,.001],.56,7,'metal')
+  curve(head,bronze,[[s*.233,.134,0],[s*.306,.066,0],[s*.304,-.064,-.013]],.01,'metal',5)
+  lozenge(head,0x8ae1d6,[s*.304,-.083,-.013],[.028,.067,.028],O,'glow')
+  lock(chest,hem,verdigris,[[s*.08,.38,0],[s*.214,.397,0],[s*.327,.398,-.029],[s*.398,.442,-.058]],[.09,.133,.099,.002],.57,8,'metal')
+  curve(chest,bronze,[[s*.094,.441,.031],[s*.24,.439,.094],[s*.386,.445,-.033]],.016,'metal',6)
+  lock(tails,coat,hem,[[s*.09,.073,0],[s*.171,-.16,-.062],[s*.198,-.408,-.142],[s*.323,-.622,-.289],[s*.28,-.711,-.344]],[.101,.129,.086,.048,.002],.32,7,'sail')
+  brocade(leg,[[.084,.093,hem],[-.154,.11,coat],[-.322,.077,hem],[-.37,.069,hem]],1,12)
+  latheShell(boot,0x322928,[[.026,.074],[-.18,.056],[-.323,.059]],'leather',10)
+  latheShell(boot,bronze,[[-.03,.079],[-.055,.077]],'metal',10)
+  oval(boot,0x221e21,[0,-.344,.045],[.069,.059,.139],O,'leather',10)
+ }
+ brocade(hips,[[.101,.192,coat],[-.081,.216,hem],[-.208,.235,coat],[-.224,.242,bronze],[-.257,.25,hem]])
+ // A halberd of mirror shards for the actual cone-shaped sweep.
+ const h=held(b)
+ link(h,0x593825,[0,-.59,0],[0,.831,0],.021,.026,'leather')
+ for(const y of [-.58,.38,.66,.771])link(h,bronze,[0,y,0],[0,y+.06,0],.034,.034)
+ for(const s of [-1,1]){
+  lock(h,verdigris,PALE,[[0,.666,0],[s*.088,.718,0],[s*.139,.838,0],[s*.128,.958,0]],[.028,.043,.034,.002],.52,6,'metal')
+ }
+ lock(h,0x2c5662,0xe9ffdd,[[0,.733,0],[0,.923,0],[.031,1.215,0]],[.038,.079,.003],.55,6,'metal')
+ const tassel=bone(h,'knot',0,.682,0)
+ lock(tassel,cinnabar,0x70221b,[O,[.076,-.073,0],[.109,-.18,-.055],[.145,-.298,-.028]],[.041,.023,.053,.008],.55,6,'sail')
  return freezeParts(b.root)
 }
 
-function scribe(){
- const b=walker({hip:.86,neck:.44,arm:[.22,.33]}),{hips,chest,head}=b,robe=0x2c2b49,deep=0x1a1830,trim=0x7a69b4,paper=0xf2e6c4,glow=0xd6a4ff
- // No legs: the robe narrows to a wisp of ink and never touches the floor.
- latheShell(hips,robe,[[.12,.19,.16],[-.08,.27,.23],[-.3,.31,.27,-.02],[-.48,.24,.21,-.06],[-.62,.12,.11,-.13],[-.72,.02,.02,-.22]],'cloth',22,.05)
- for(let i=0;i<7;i++){const a=i*TAU/7;tip(hips,i%2?deep:trim,[sin(a)*.24,-.3,cos(a)*.2-.03],[sin(a)*.27,-.52,cos(a)*.22-.08],[sin(a)*.17,-.72-.05*(i%3),cos(a)*.13-.2],.065,'cloth')}
- latheShell(chest,robe,[[.44,.13,.12],[.34,.25,.2],[.14,.23,.19],[-.05,.18,.155]],'cloth',18,.03);extrude(chest,trim,[[-.05,.4],[.05,.4],[.075,-.2],[0,-.3],[-.075,-.2]],.02,[0,0,.18],[-.05,0,0],'cloth');for(let i=0;i<3;i++)link(chest,PALE,[-.03,.26-i*.13,.215-i*.004],[.03,.26-i*.13,.215-i*.004],.01,.01,'metal')
- latheShell(chest,deep,[[.47,.17],[.41,.3,.25],[.31,.36,.29],[.24,.34,.28]],'cloth',20,.06);ring(chest,GOLD,[0,.25,0],.345,.014,[half,0,0],[1,.82,1])
- // The hood: wide at the mouth, its long point folded over behind.
- latheShell(head,robe,[[.36,.05,.05,-.1],[.31,.15,.14,-.05],[.2,.225,.215],[.05,.25,.235],[-.08,.235,.22]],'cloth',20,.02);curve(head,robe,[[0,.33,-.08],[0,.46,-.16],[0,.46,-.33],[0,.33,-.46]],.075,'cloth');oval(head,GOLD,[0,.29,-.48],[.045,.055,.045])
- oval(head,0x0b0814,[0,.1,.13],[.185,.21,.125],O,'cloth',16);ring(head,trim,[0,.1,.17],.195,.03,[-.08,0,0],[.96,1.12,1],'cloth')
- for(const s of [-1,1])extrude(head,glow,[[0,0],[s*.085,.05],[s*.075,-.012],[s*.03,-.03]],.016,[s*.028,.105,.248],[0,s*.2,0],'glow',.003)
- for(const s of [-1,1]){
-  const k=s<0?'L':'R',arm=b['arm'+k],fore=b['fore'+k],hand=b['hand'+k]
-  // Sleeves much too long, dark inside.
-  pipe(arm,robe,.1,.1,.33,[0,-.15,0],[1,1,1],O,'cloth');latheShell(fore,robe,[[.03,.09],[-.12,.13],[-.27,.2,.18,-.03],[-.36,.23,.2,-.07]],'cloth',16,.04);latheShell(fore,0x120d22,[[-.355,.22,.19,-.07],[-.2,.1]],'cloth',14);ring(fore,trim,[0,-.35,-.065],.225,.017,[half,0,0],[1,.88,1],'cloth');oval(hand,0x8b7fae,[0,-.07,.02],[.045,.075,.04],O,'cloth')
-  for(let i=-1;i<2;i++)link(hand,0x8b7fae,[i*.022,-.12,.03],[i*.03,-.2,.05],.014,.005,'cloth')
+// Vertical ink columns, a cinnabar seal and a reinforced edge. Reuse the
+// curved paper surface to place the lettering, never a flat decal.
+function manuscript(b,shape,cols){
+ const paper=(u,v)=>{const [x,y,z]=shape(u,v);return [x,y,z+.005]}
+ webbing(b,parchment,shape,8,6,'sail')
+ for(let i=0;i<cols;i++){
+  const u=(i+1)/(cols+1)
+  for(const [a,z] of [[.17,.46],[.51,.83-.05*(i%3)]])curve(b,0x503d30,[paper(u,a),paper(u,(a+z)/2),paper(u,z)],.004,'cloth',2)
  }
- // A quill as long as a spear, wet at the point.
- const h=held(b);link(h,0xe9dcc0,[0,-.5,0],[0,.9,.0],.017,.012,'cloth');extrude(h,paper,[[0,.12],[.12,.3],[.17,.6],[.13,.9],[.02,1.12],[-.05,.95],[-.1,.7],[-.09,.62],[-.13,.52],[-.09,.3]],.016,[0,0,-.008],O,'cloth',.005);extrude(h,trim,[[.03,.62],[.165,.62],[.13,.9],[.02,1.12],[.0,.9]],.02,[0,0,-.01],O,'cloth',.004);tip(h,GOLD,[0,-.46,0],[0,-.58,0],[0,-.72,0],.026);oval(h,glow,[0,-.72,0],[.028,.04,.028],O,'glow',8)
- // The open book, and the pages that have left it.
- for(const s of [-1,1]){extrude(b.handL,0x7c2f45,[[0,0],[s*.23,.02],[s*.23,.32],[0,.3]],.02,[0,-.14,.16],[-1.05,s*-.22,0],'leather');extrude(b.handL,paper,[[0,.012],[s*.21,.03],[s*.21,.3],[0,.285]],.026,[0,-.125,.165],[-1.05,s*-.3,0],'cloth')}
+ const p=paper(.19,.84)
+ piece(b,box(.036,.039,.009),cinnabar,p,O,[1,1,1],'cloth')
+}
+function scribe(){
+ const b=walker({hip:.926,neck:.435,arm:[.239,.332]}),{hips,head,chest}=b,robe=0x41405a,deep=0x191927
+ archiveCoat(b,robe,deep,true)
+ brocade(hips,[[.116,.194,deep],[-.155,.27,robe],[-.389,.303,deep,-.048],[-.604,.209,0x313443,-.115],[-.744,.087,deep,-.214],[-.806,.005,INK,-.39]])
+ for(let i=0;i<11;i++){
+  const a=i*TAU/11,p=(r,y,z)=>[sin(a)*r,y,z+cos(a)*r*.84]
+  lock(hips,0x4e4959,i%4?INK:bronze,[p(.217,-.201,0),p(.316,-.373,-.046),p(.242,-.631,-.159),p(.19,-.783-.055*sin(4*a),-.48)],[.054,.084,.047,.002],.48,6,'sail')
+ }
+ // The face is a sealed slip hanging from a folded scholar's cap.
+ wash(oval(head,0x110f1b,[0,.112,0],[.193,.211,.202],O,'cloth',14),0x3e3850)
+ brocade(head,[[.483,.001,deep,-.087],[.464,.09,deep,-.087],[.401,.163,robe,-.064],[.282,.187,deep],[.25,.216,bronze],[.231,.221,deep],[.201,.228,deep]],.97,16)
+ const slip=(u,v)=>[(u-.5)*.161+.027*sin(5*v),.272-.369*v,.22+.042*sin(PI*v)]
+ manuscript(head,slip,2)
+ lozenge(head,bronze,[0,.275,.231],[.052,.048,.022])
+ for(const s of [-1,1]){
+  lock(head,deep,0x81716a,[[s*.14,.236,0],[s*.227,.269,-.067],[s*.322,.312,-.181],[s*.403,.41,-.27]],[.055,.047,.054,.002],.44,6,'sail')
+  oval(head,0xb1e4de,[s*.101,.135,.17],[.039,.011,.022],[0,.48*s,.23*s],'glow',7)
+  lock(chest,0x7b6866,deep,[[s*.077,.445,-.015],[s*.242,.381,-.032],[s*.332,.217,-.17],[s*.318,.169,-.391]],[.111,.139,.102,.002],.61,7,'pelt')
+ }
+ // Silk cords streaming back from the seal.
+ for(const side of [-1,1]){
+  for(let j=0;j<2;j++)lock(head,j?cinnabar:bronze,j?0x4a1815:parchment,[[side*.162,.227,0],[side*.256,.172,-.075],[side*.301,.121,-.24],[side*(.38+.045*j),.17-.061*j,-.454],[side*.349,.068-.081*j,-.657]],[.018,.039,.025,.037,.001],.34,6,'sail')
+  lock(chest,0x3e3538,bronze,[[side*.092,.415,.041],[side*.171,.426,.141],[side*.296,.326,.135],[side*.374,.287,.051]],[.039,.054,.038,.01],.55,8,'metal')
+ }
+ // Long brush with a split, ink-wet point.
+ const h=held(b)
+ link(h,0x673822,[0,-.53,0],[0,.746,0],.022,.044,'leather')
+ for(const y of [-.53,.31,.643])link(h,bronze,[0,y,0],[0,y+.093,0],.051,.049)
+ lock(h,0xeee0bd,INK,[[0,.74,0],[0,.799,0],[0,.934,0],[.042,1.029,0],[.047,1.166,0]],[.041,.088,.083,.043,.002],1,10)
+ lozenge(h,0x91dbc9,[.049,1.228,0],[.019,.041,.018],O,'glow')
+ // A bamboo scroll that unfurls over the off hand.
+ const scroll=bone(b.handL,'scroll',-.06,.079,.214)
+ const leaf=(u,v)=>[(u-.5)*.483,.202-.43*v,.04*cos(u*TAU)+.062*sin(v*PI)]
+ manuscript(scroll,leaf,6)
+ for(const v of [0,1]){
+  const y=.202-v*.43
+  link(scroll,bronze,[-.293,y,.038],[.293,y,.038],.021,.021)
+  link(scroll,parchment,[-.244,y,.038],[.244,y,.038],.041,.041,'cloth')
+ }
  const pages=bone(chest,'pages',0,.28,0)
- for(let i=0;i<6;i++){const a=PI+(i-2.5)*.56,r=.5+.05*(i%2),y=.16*sin(i*2.1);piece(pages,box(.15,.21,.006),i%3===1?0xfffaf0:paper,[sin(a)*r,y,cos(a)*r*.8],[.3*cos(i*2),a+.3*sin(i),.4*sin(i*1.7)],[1,1,1],'cloth')}
+ for(let i=0;i<5;i++){
+  const a=PI+(i-2)*.731,y=.217*sin(i*2.02),r=.572
+  const tile=(u,v)=>[sin(a)*r+(u-.5)*.129+.06*v,y+.154-.323*v,cos(a)*r+.064*sin(v*PI)]
+  manuscript(pages,tile,1)
+ }
  return freezeParts(b.root)
 }
 
@@ -495,39 +589,88 @@ function stag(){
 }
 
 function curator(){
- const b=walker({hip:.92,waist:.16,neck:.52,arm:[.25,.4],reach:[.36,.34]}),{hips,chest,head}=b,robe=0x1d3f4e,deep=0x10262f,lining=0xb9863a,porc=0xf7f1e6,paper=0xefe0bc,glow=0x8fe6ff
- // A mask of porcelain with nothing painted on it, and one long crack.
- latheShell(head,deep,[[.38,.05,.05,-.05],[.33,.15,.15,-.04],[.2,.205,.2,-.02],[.03,.21,.205],[-.1,.17,.17]],'cloth',18);oval(head,porc,[0,.12,.09],[.165,.235,.13],O,'cloth',20)
- curve(head,0x2a5670,[[.03,.35,.115],[.055,.25,.2],[.01,.17,.222],[.045,.07,.215],[.02,-.02,.19]],.007,'cloth');for(const [x,y] of [[.055,.25],[.045,.07]])link(head,0x2a5670,[x,y,.205],[x+.055,y+.03,.175],.005,.002,'cloth')
- ring(head,GOLD,[0,.12,.075],.19,.024,O,[.94,1.3,1]);lozenge(head,glow,[0,.42,.1],[.04,.085,.035],O,'glow')
- // At half strength the mask gives way: the cracks run on and light comes out.
- const wound=bone(head,'wound',0,.12,.13)
- curve(wound,0xc8f6ff,[[.03,.23,.03],[.055,.13,.09],[.01,.05,.105],[.045,-.05,.1],[.02,-.16,.07]],.016,'glow');for(const [x,y,u,v] of [[.055,.13,.13,.17],[.01,.05,-.11,.09],[.045,-.05,.13,-.09],[.03,-.1,-.07,-.17],[-.05,.07,-.09,.18]])link(wound,0xc8f6ff,[x,y,.095],[u,v,.045],.012,.004,'glow')
- for(let i=0;i<5;i++){const a=i*1.3+.4;extrude(wound,porc,[[0,0],[.06,.02],[.03,.08]],.012,[sin(a)*.3,cos(a)*.34,.06+.02*i],[a,a*2,a],'cloth')}
- // Quills stuck through the bun like a crown.
- for(let i=0;i<7;i++){const a=(i-3)*.34;link(head,GOLD,[sin(a)*.1,.28,-.1],[sin(a)*.32,.28+cos(a)*.42,-.17],.011,.008);leaf(head,i%2?0xffffff:0x9db8d0,[sin(a)*.2,.3+cos(a)*.17,-.15],.1,.44,0,-.1,'cloth',-a)}
- // Behind him, a fan of pages torn from every book he could not finish.
- const fan=bone(chest,'fan',0,.42,0)
- for(let row=0;row<2;row++)for(let i=0;i<(row?9:7);i++){const n=row?9:7,a=(i-(n-1)/2)*(row?.31:.34),r=row?.62:.38;piece(fan,box(.19,row?.4:.32,.008),(i+row)%3?paper:0xfffaf0,[sin(a)*r,cos(a)*r,-.27-row*.05],[.05,0,-a],[1,1,1],'cloth');if(row&&i%2===0)oval(fan,glow,[sin(a)*(r+.25),cos(a)*(r+.25),-.32],[.026,.026,.02],O,'glow',7);for(let j=0;j<3;j++)link(fan,0x8f7a58,[sin(a)*r-cos(a)*.06+sin(a)*(j-1)*.07,cos(a)*r+sin(a)*.06+cos(a)*(j-1)*.07,-.262-row*.05],[sin(a)*r+cos(a)*.06+sin(a)*(j-1)*.07,cos(a)*r-sin(a)*.06+cos(a)*(j-1)*.07,-.262-row*.05],.006,.006,'cloth')}
- curve(fan,GOLD,Array.from({length:9},(_,i)=>{const a=(i-4)*.36;return [sin(a)*.3,cos(a)*.3,-.24]}),.02)
- // A narrow robe with a train; gold down the front.
- latheShell(chest,robe,[[.5,.09],[.42,.2,.16],[.34,.27,.2],[.14,.215,.18],[-.05,.165,.145]],'cloth',20);latheShell(chest,0xf4ead2,[[.56,.24,.22,-.03],[.47,.1],[.44,.14]],'cloth',24,.09)
- for(const s of [-1,1])extrude(chest,lining,[[0,0],[s*.05,.0],[s*.17,.34],[s*.09,.36]],.018,[0,.05,.165],[-.09,0,0],'cloth');lozenge(chest,glow,[0,.1,.2],[.045,.075,.025],O,'glow')
- latheShell(hips,robe,[[.12,.165,.145],[-.1,.23,.2],[-.45,.33,.3,-.03],[-.8,.45,.42,-.09],[-.9,.53,.52,-.13]],'cloth',26,.05);latheShell(hips,lining,[[-.8,.455,.425,-.09],[-.85,.5,.48,-.11]],'cloth',26,.05);latheShell(hips,deep,[[.13,.17,.15],[-.05,.25,.23,-.03],[-.4,.36,.34,-.08],[-.58,.4,.4,-.12]].map(q=>[q[0],q[1],q[2],(q[3]||0)-.035]),'cloth',22,.07)
- extrude(hips,0xf4ead2,[[-.07,.1],[.07,.1],[.13,-.78],[0,-.88],[-.13,-.78]],.018,[0,0,.17],[-.21,0,0],'cloth');for(let i=0;i<5;i++)lozenge(hips,i%2?GOLD:glow,[0,-.02-i*.16,.2+i*.034],[.032,.05,.014],[-.21,0,0],i%2?'metal':'glow')
- // On his back, a clock face with every hour filled in and no hands.
- const back=bone(hips,'dial',0,-.36,-.452);back.rotation.set(.44,PI,0)
- ring(back,GOLD,O,.215,.016);ring(back,GOLD,O,.15,.009);for(let i=0;i<12;i++){const a=i*TAU/12;link(back,i%3?GOLD:glow,[sin(a)*.165,cos(a)*.165,0],[sin(a)*(i%3?.195:.205),cos(a)*(i%3?.195:.205),0],.011,.011,i%3?'metal':'glow')}
- for(const s of [-1,1])curve(back,GOLD,[[s*.05,.22,.0],[s*.1,.36,.07],[s*.05,.5,.15]],.011);lozenge(back,GOLD,O,[.035,.055,.012])
+ const b=walker({hip:.92,waist:.16,neck:.52,arm:[.25,.4],reach:[.36,.34]}),{hips,chest,head}=b
+ const ink=0x14202a,teal=0x254856,porcelain=0xf0e6d2,light=0xa9f2e6
+ archiveCoat(b,teal,ink,true)
+ // Fluted robe, split mantle and the keeper's long embroidered stole.
+ brocade(hips,[[.102,.198,ink],[-.209,.266,teal],[-.53,.384,ink,-.048],[-.729,.411,teal,-.081],[-.761,.439,bronze,-.089],[-.79,.451,ink,-.104],[-.863,.486,teal,-.118],[-.887,.514,bronze,-.12]],.92,28)
  for(const s of [-1,1]){
-  const k=s<0?'L':'R',arm=b['arm'+k],fore=b['fore'+k],hand=b['hand'+k]
-  latheShell(arm,robe,[[.09,.03],[.06,.11],[-.05,.13],[-.35,.09]],'cloth',14);tip(arm,lining,[s*.03,.05,0],[s*.16,.14,-.02],[s*.27,.3,-.08],.06,'cloth')
-  latheShell(fore,robe,[[.02,.09],[-.14,.12],[-.3,.2,.18,-.05],[-.42,.27,.23,-.12]],'cloth',16,.05);latheShell(fore,lining,[[-.38,.255,.22,-.1],[-.425,.275,.235,-.12]],'cloth',16,.05);latheShell(fore,deep,[[-.415,.26,.22,-.12],[-.2,.1]],'cloth',14)
-  oval(hand,porc,[0,-.06,.02],[.045,.08,.035],O,'cloth');for(let i=-1;i<2;i++)link(hand,porc,[i*.024,-.11,.025],[i*.036,-.24,.05],.014,.005,'cloth')
+  const side=s<0?'L':'R'
+  const stole=bone(hips,'stole'+side,s*.078,.097,.198)
+  const seam=(u,v)=>[s*(.067*v+.084*v*v+.147*(u-.5)),.01-.876*v+.057*cos(PI*u)*v**4,.178*v+.056*sin(v*PI)]
+  webbing(stole,0x762c2c,seam,5,8,'sail')
+  for(const edge of [0,1])curve(stole,bronze,row(t=>seam(edge,t),6),.009,'metal',6)
+  for(let i=0;i<4;i++)lozenge(stole,i===2?0xa6bfa7:bronze,seam(.5,.168+i*.22),[.038,.057,.019])
+  // Carved pauldrons sweep back in layers. No separate cape over the books.
+  for(let i=0;i<3;i++){
+   const y=.358-i*.059
+   lock(chest,i===1?bronze:ink,i===1?PALE:verdigris,[[s*.067,y,.039],[s*.223,y+.054,.015],[s*.328,y+.046,-.014],[s*(.55-.041*i),y+.215-i*.03,-.147]],[.112,.139,.113,.001],.5,7,'metal')
+  }
+  lock(head,0x222633,ink,[[s*.092,.233,-.023],[s*.189,.076,-.025],[s*.199,-.137,-.066],[s*.231,-.397,-.277]],[.064,.101,.064,.002],.75)
  }
- // The key to the library, taller than its door.
- const h=held(b);link(h,GOLD,[0,-.8,0],[0,.78,0],.024,.024);for(const [y,w] of [[-.76,.17],[-.62,.12]])link(h,GOLD,[0,y,0],[w,y,0],.026,.02);for(const y of [-.45,.2,.68])ring(h,PALE,[0,y,0],.036,.016,[half,0,0])
- for(let i=0;i<3;i++){const a=(i-1)*1.25;ring(h,GOLD,[sin(a)*.15,.95+cos(a)*.13,0],.125,.026)}oval(h,glow,[0,.95,0],[.07,.07,.05],O,'glow',10)
+ // The white face has no eyes. A fired seam continues into bright branches
+ // at half health. The smaller reflections never get this signal.
+ wash(oval(head,ink,[0,.132,-.056],[.203,.252,.211],O,'cloth',12),teal)
+ const mask=[[.369,.021,.023],[.331,.13,.096],[.24,.174,.136],[.137,.166,.157],[.036,.142,.149],[-.059,.087,.104],[-.115,.019,.044]]
+ mantle(head,'cloth',mask.length-1,18,(i,x,z)=>{
+  const [y,w,d]=mask[i]
+  return [w*x,y,.128+d*z,new Color(0x957d67).lerp(new Color(porcelain),Math.max(0,z))]
+ })
+ const fracture=[[-.036,.336,.224],[.022,.238,.268],[-.021,.165,.283],[.057,.089,.276],[.03,.042,.281],[.062,-.019,.23]]
+ curve(head,0x513532,fracture,.01,'cloth',9)
+ const wound=bone(head,'wound',0,.139,.21)
+ curve(wound,light,fracture.map(([x,y,z])=>[x,y-.139,z-.193]),.016,'glow',9)
+ for(const s of [-1,1]){
+  link(wound,light,[-.021,.026,.09],[s*.134,.085,.031],.014,.005,'glow')
+  for(let i=0;i<3;i++)lozenge(wound,porcelain,[s*(.226+.044*sin(i*4)),.148-.138*i,.141+i*.013],[.027,.061,.02],[.47,s*i,.3+i])
+  curve(head,bronze,[[s*.052,.36,.134],[s*.183,.269,.102],[s*.191,.074,.1],[s*.099,-.064,.131],[0,-.134,.151]],.014,'metal',9)
+ }
+ // A black crown held by a jade pin. Five narrow gilt ribs above the face.
+ brocade(head,[[.612,.001,ink,-.055],[.591,.132,ink,-.055],[.56,.133,bronze,-.046],[.417,.099,teal,-.042],[.346,.167,ink,-.023],[.309,.172,bronze,-.015]],.89,12)
+ link(head,bronze,[-.311,.471,0],[.311,.471,0],.012,.012)
+ for(let i=-2;i<=2;i++){
+  const x=.064*i
+  lock(head,bronze,PALE,[[x,.259,.151],[x*1.17,.359,.157],[x*1.51,.455-.032*Math.abs(i),.112]],[.026,.022,.001],.47,5,'metal')
+ }
+ lozenge(head,light,[0,.364,.16],[.038,.069,.019],O,'glow')
+ // The old catalogue travels with him. An incomplete brass arch and two
+ // suspended volumes open out as the caster borrows the player's spell.
+ const fan=bone(chest,'fan',0,.384,-.252)
+ const arc=(a,r)=>[sin(a)*r,.116+cos(a)*r,-.098]
+ for(const r of [.63,.689])curve(fan,r>.66?bronze:0x57847d,row(u=>arc((u-.5)*3.97,r),22),.013,'metal',22)
+ for(let i=-8;i<=8;i++){
+  const a=i*.233
+  link(fan,bronze,arc(a,.612),arc(a,i%2?.677:.745),.012,.008,'metal',5)
+  if(!(i%2))lozenge(fan,i%4?bronze:light,arc(a,.752),[.029,.053,.017],[0,0,-a],i%4?'metal':'glow')
+ }
+ for(const s of [-1,1]){
+  const volume=bone(fan,'volume'+(s<0?'L':'R'),s*.641,.298,.053)
+  for(const j of [-1,1]){
+   const shape=(u,v)=>[j*(.012+.177*u),.158-.31*v,.101*sin(2.43*u)+.017*v]
+   const cover=(u,v)=>[j*.218*u,.18-.36*v,-.017+.069*u]
+   webbing(volume,0x672d23,cover,3,3,'leather')
+   manuscript(volume,shape,3)
+  }
+  link(volume,bronze,[0,-.209,-.006],[0,.193,-.006],.018,.018)
+  lozenge(volume,light,[0,-.243,0],[.029,.062,.025],O,'glow')
+  for(let i=0;i<3;i++){
+   const a=s*(.398+.286*i),r=.539
+   const [x,y,z]=arc(a,r)
+   const slip=(u,v)=>[x+.096*(u-.5)+sin(a)*(.153-.32*v),y+cos(a)*(.153-.32*v),z+.073+.051*sin(PI*v)]
+   manuscript(fan,slip,1)
+  }
+ }
+ // A patinated key, with a square hole and asymmetric teeth.
+ const h=held(b)
+ link(h,0x785030,[0,-.73,0],[0,.776,0],.034,.036)
+ for(const y of [-.68,-.571,-.469])link(h,bronze,[0,y,0],[y===-.571?.084:.161,y,0],.033,.034)
+ for(const y of [-.364,.319,.617])link(h,bronze,[0,y,0],[0,y+.069,0],.046,.046)
+ const corners=[[0,.66,0],[.208,.868,0],[0,1.073,0],[-.208,.868,0],[0,.66,0]]
+ for(let i=0;i<4;i++){
+  link(h,bronze,corners[i],corners[i+1],.032,.032,'metal',6)
+  lozenge(h,PALE,corners[i],[.045,.052,.038])
+ }
+ lozenge(h,light,[0,.868,0],[.046,.093,.035],O,'glow')
  return freezeParts(b.root)
 }
 export const BEASTS={moss,hound,soldier,mirror,scribe,acolyte,stag,curator,...FAR}
