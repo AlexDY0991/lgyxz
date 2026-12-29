@@ -26,10 +26,10 @@ function hood(b,color,edge,light){
  }
 }
 function host(){
- const b=frame(0x672825,0x38282a,true),{head,chest,hips}=b
- // Fox fur, a quilted red jacket, and a leather apron under a brass key belt.
- brocade(hips,[[.18,.198,old],[.02,.312,red],[-.21,.381,red],[-.311,.4,ink],[-.366,.423,straw],[-.412,.417,old]],.93,32)
- wash(oval(chest,0x582324,[0,.153,0],[.352,.337,.341],O,'cloth',22),0x95392c)
+ const b=frame(0x23444a,0x192431,true),{head,chest,hips}=b
+ // An indigo crossover jacket, brass key belt and the counting house apron.
+ brocade(hips,[[.18,.198,old],[.02,.312,iron],[-.21,.381,0x265058],[-.311,.4,ink],[-.366,.423,straw],[-.412,.417,old]],.93,32)
+ wash(oval(chest,0x183039,[0,.153,0],[.352,.337,.341],O,'cloth',22),0x38736d)
  webbing(hips,0x483431,(u,v)=>[(u-.5)*(.339+.137*v),.151-.791*v+.026*sin(u*8),.327+.049*sin(PI*v)-.091*v*v],8,10)
  for(let i=0;i<4;i++){
   const x=(i-1)*.059-.129,y=.05-.033*i
@@ -37,17 +37,33 @@ function host(){
   link(hips,gold,[x,.08,.358],[x,y-.111,.38],.009,.009)
   slab(hips,gold,[x+.016,y-.097,.38],[.042,.026,.019])
  }
- wash(oval(head,0x312021,[0,.248,0],[.236,.194,.251],O,'cloth',16),red)
- for(let j=0;j<24;j++){
-  const a=j*PI/12
-  wash(oval(head,0x836a58,[.212*sin(a),.191+.022*sin(4*a),.211*cos(a)],[.066,.072,.057],O,'pelt',7),frost)
-  lock(chest,0x825d48,frost,[[.19*sin(a),.472,.145*cos(a)],[.3*sin(a),.42,.258*cos(a)],[.495*sin(a),.287,.386*cos(a)]],[.048,.113,.018],.65)
+ // Crossed lapels with an asymmetric brass clasp. The narrow rectangular
+ // cap and long hairpin keep their silhouette from the overhead camera.
+ for(const side of [-1,1]){
+  const path=[[.15*side,.468,.094],[.131*side,.387,.236],[.018*side,.247,.341],[-.19*side,.065,.323]]
+  curve(chest,ink,path,.047,'cloth',15)
+  curve(chest,straw,path.map(([x,y,z])=>[x,y,z+.043]),.008,'metal',15)
+  lock(head,ink,0x423737,[[side*.132,.226,.068],[side*.173,.126,.107],[side*.145,-.011,.156]],[.034,.046,.003],.73)
  }
- for(let j=-5;j<=5;j++){
-  const x=j*.023
-  lock(head,0x52443d,j%3?0xcbbfa9:frost,[[x,.047,.152],[x*1.3,-.043,.231],[x*1.32,-.143,.317],[x*.6,-.309+.033*Math.abs(j),.362]],[.023,.051,.038,.001],.71)
+ for(let j=0;j<3;j++)link(chest,gold,[.088,.155-j*.061,.352],[.164,.169-j*.061,.322],.009,.016)
+ const skin=0xa66444
+ wash(oval(head,0x613828,[0,.102,.046],[.159,.189,.165],O,'skin',16),skin)
+ oval(head,skin,[0,.077,.197],[.035,.046,.037],O,'skin')
+ for(const s of [-1,1]){
+  oval(head,ink,[s*.063,.115,.192],[.05,.015,.013],[0,0,s*.16],'skin')
+  oval(head,fire,[s*.058,.113,.204],[.021,.008,.007],O,'glow',7)
+  lock(head,ink,0x594238,[[s*.017,.133,.207],[s*.069,.16,.193],[s*.133,.168,.151]],[.012,.019,.001],.77)
+  lock(head,ink,0x4e3424,[[s*.008,.034,.213],[s*.095,.013,.194],[s*.151,-.035,.221]],[.019,.024,.002],.6)
  }
- for(const s of [-1,1])oval(head,fire,[s*.065,.105,.16],[.029,.012,.013],O,'glow',7)
+ lock(head,ink,0x4b382b,[[0,-.016,.162],[.011,-.077,.202],[.065,-.172,.28]],[.065,.05,.003],.57)
+ slab(head,ink,[0,.284,-.015],[.39,.186,.361],[.12,0,0],'cloth')
+ slab(head,0x234245,[0,.398,-.055],[.297,.109,.277],[.24,0,0],'cloth')
+ slab(head,old,[0,.221,.003],[.412,.055,.379],O,'cloth')
+ slab(head,gold,[0,.232,.201],[.071,.071,.023],[0,0,.785])
+ slab(head,0x489c86,[0,.232,.216],[.045,.045,.012],[0,0,.785])
+ link(head,gold,[-.341,.389,0],[.306,.367,0],.014,.009)
+ ring(head,gold,[-.349,.39,0],.033,.011)
+ for(let i=0;i<4;i++)link(head,red,[-.35,.368,0],[-.364+i*.01,.193,.034],.008,.004,'cloth')
  const book=bone(b.handL,'ledger',0,0,.132)
  for(const s of [-1,1]){
   const page=bone(book,'folio'+(s<0?'L':'R'))

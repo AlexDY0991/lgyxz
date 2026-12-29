@@ -1115,7 +1115,8 @@ function paint(g,e,vis,floor,low){
  let opacity=ally?(guard?.72:low?.31:.53):1
  if(ally&&!guard&&vis.risk)opacity*=.29
  else if(danger)opacity*=ally?.56:.84
- if(ally&&!guard&&vis.crowded)opacity*=floor?.65:.54
+ if(ally&&!guard&&vis.crowded)opacity*=floor?.52:.31
+ if(vis.crowded&&!e.mob&&!floor&&!guard&&['burst','hit','nova'].includes(e.type))opacity*=ally?.46:.76
  g.globalAlpha=opacity*(vis.reduced?.72:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
  if(e.key==='H13P'&&e.type==='bolt'||e.key==='H03X'&&e.type==='slash')g.globalAlpha*=.58

@@ -40,8 +40,9 @@ try{
    for(let j=0;j<8;j++)frame.units.push({id:1050+j,foe:true,model:'shard2',shard:true,name:'碎影',scale:beasts.shade[2],hp:6,mhp:6,x:x+30*(j-3.5),y:y+24+(j%2)*6,a:0,speed:0,radius:4})
    frame.units.push({...frame.me,x,y:y+48})
   }
-  const turn=!!process.env.TURN
-  const images=await page.evaluate(async({frame,focus,turn,boss})=>{
+  const fall=kind==='stag'&&!!process.env.FALL,turn=!!process.env.TURN&&!fall
+  if(fall){focus.width=334;focus.y=y-8}
+  const images=await page.evaluate(async({frame,focus,turn,boss,fall})=>{
    const a=qaGame,e=a.engine,v=e.detail
    e.targetWidth=focus.width;e.quality='high';e.strained=false;v.hidden=v.hideNames=true
    await e.setZone(a.demo.world.scene(frame.zone).z,focus)
@@ -49,20 +50,21 @@ try{
    const c=document.createElement('canvas'),g=c.getContext('2d')
    c.width=852;c.height=392
    const pics=[]
-   for(let i=0;i<(turn?26:boss?2:1);i++){
+   for(let i=0;i<(fall?11:turn?26:boss?2:1);i++){
     frame.t=1+i*.06;e.clock=2+i*.06
     for(const u of frame.units){
      if(boss)u.hp=i>=(turn?9:1)?39:91
+     if(fall)u.dead=i>0
      if(turn)u.a=-.84+i*.057
     }
-    e.draw(frame,focus,turn?.06:1,true)
+    e.draw(frame,focus,fall?.08:turn?.06:1,true)
     if(e.gpu.getContext().getError())throw Error('WebGL')
     if(!frame.units.every(q=>e.actors.get(q.id)?.group.visible))throw Error('missing subject')
     g.drawImage(document.getElementById('stage'),0,0,c.width,c.height)
     pics.push(c.toDataURL('image/jpeg',.97).split(',')[1])
    }
    return pics
-  },{frame,focus,turn,boss})
+  },{frame,focus,turn,boss,fall})
   for(const [i,s] of images.entries())fs.writeFileSync(dir+'/'+kind+'-'+String(i).padStart(2,'0')+'.jpg',Buffer.from(s,'base64'))
   console.log(kind,images.length)
  }

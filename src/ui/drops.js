@@ -32,6 +32,10 @@ export function ground(view,f){
  const occupied=[]
  const reserved=f.rolls?.length||f.lootResult
  const panelTop=Math.max(248,view.H-333)
+ if(big&&reserved){
+  const x=view.W-view.safeR-460
+  for(let y=f.rolls?.length&&f.lootResult?134:235;y<379;y+=row)occupied.push({x,y,w:460})
+ }
  const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
  // Phones draw at about half size: bigger plates, further apart.
  const big=view.app.pad,row=big?38:26,tall=big?35:23
@@ -81,7 +85,7 @@ export function ground(view,f){
   if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
   const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+span(label)*21:42+span(label)*13
-  const right=reserved&&y>panelTop-140?view.W-349:view.W-5
+  const right=!big&&reserved&&y>panelTop-140?view.W-349:view.W-5
   const left=clamp(x-w/2,5,right-w)
   let top=y+5
   for(let j=0;j<18;j++){
@@ -101,38 +105,39 @@ export function ground(view,f){
   view.center(label,left+w/2+(dock?15:big?7:4),top+tall/2+.5,big?22:13.2,hover?ivory:c,.4,ui,600,w-(dock?40:24))
  }
 }
-/** The same choice for thumbs: a card at the top centre with two big buttons. */
+/** Use the gap below the minimap. Even on the shortest phone the top
+ * skill starts at 386, and the safe-area inset is already in virtual units. */
 function shareOut(v,r,result,pending){
- const g=v.g,w=560,x=v.W/2-w/2,left=r?.left
+ const g=v.g,w=428,x=v.W-v.safeR-w-22,left=r?.left,y=235
  if(v.panel){
   if(r&&!r.choice&&v.panel!=='confirm')v.button('rollBack','返回掷骰  '+left+' 秒',v.W/2-150,4,300,60,()=>v.close(),true)
   return
  }
- let y=124
  if(r){
   const t=r.item,c=rarity[t.rank],need=pending.filter(q=>!q.choice).length,me=v.frame.me,why=wearError(me.model,me.stat.lv,t)
-  trim(g,x,y,w,226,c,vert(g,y,226,'#1a1917f7','#0c0f16f7'),8,1.6)
-  v.rect(x+3,y+3,w-6,122,horiz(g,x,w,shade(c,.26),shade(c,.02)))
-  v.rect(x+3,y+3,(w-6)*left/30,5,left<=6?danger:c)
-  v.artIcon(t,x+18,y+20,94,c)
-  v.text(gearName(t),x+130,y+40,29,c,'left',serif,600,.7,300)
-  v.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级',x+130,y+74,22,ivory,'left',ui,500,0,300)
-  v.text(why?fitsText(t)||why:'评分 '+gearScore(t)+(t.power?'   特效「'+POWERS[t.power].name+'」':''),x+130,y+104,21,why?danger:antique,'left',ui,500,0,300)
-  v.text(left+' 秒',x+w-20,y+40,26,left<=6?danger:gold,'right',number,600)
-  if(need>1)v.text('还有 '+(need-1)+' 件',x+w-20,y+104,20,antique,'right')
+  trim(g,x,y,w,144,c,vert(g,y,144,'#1a1917f7','#0c0f16f7'),8,1.6)
+  v.rect(x+3,y+3,w-6,69,horiz(g,x,w,shade(c,.26),shade(c,.02)))
+  v.rect(x+3,y+3,(w-6)*left/30,4,left<=6?danger:c)
+  v.artIcon(t,x+12,y+12,55,c)
+  v.text(gearName(t),x+78,y+25,24,c,'left',serif,600,.5,245)
+  const note=why?fitsText(t)||why:'评分 '+gearScore(t)+(t.power?' · '+POWERS[t.power].name:'')
+  v.text(ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级 · '+note,x+78,y+54,19,why?danger:antique,'left',ui,500,0,need>1?238:336)
+  v.text(left+' 秒',x+w-13,y+25,23,left<=6?danger:gold,'right',number,600,0,79)
+  if(need>1)v.text('还有 '+(need-1)+' 件',x+w-13,y+54,19,antique,'right',ui,500,0,90)
   const choose=choice=>()=>{
    if(v.time<(v.nextVote||0))return
    v.nextVote=v.time+.28;v.app.send({op:'lootVote',id:r.id,choice})
   }
   if(!r.choice){
-   v.button('need'+r.id,'掷骰',x+18,y+140,w*.58-24,70,choose('need'),true)
-   v.button('pass'+r.id,'放弃',x+w*.58+6,y+140,w*.42-24,70,choose('pass'))
-  }else v.center((r.choice==='need'?'已掷骰':'已放弃')+'，等待队友  '+r.count+' / '+r.total,x+w/2,y+176,24,jade,0,ui,600)
-  y+=238
+   v.button('need'+r.id,'掷骰',x+9,y+73,225,63,choose('need'),true)
+   v.button('pass'+r.id,'放弃',x+242,y+73,w-251,63,choose('pass'))
+  }else v.center((r.choice==='need'?'已掷骰':'已放弃')+'，等待队友  '+r.count+' / '+r.total,x+w/2,y+104,22,jade,0,ui,600,w-23)
  }
  if(result){
-  trim(g,x,y,w,86,'#716044','#0b0e14f2',6)
-  v.text(result.line,x+20,y+30,24,gold,'left',serif,600,0,w-40);v.text(result.details,x+20,y+62,20,pale,'left',ui,500,0,w-40)
+  const top=r?134:y,W=r?w-193:w
+  trim(g,x,top,W,83,'#716044','#0b0e14f2',6)
+  v.text(result.line,x+12,top+26,21,gold,'left',ui,600,0,W-24)
+  v.text(result.details,x+12,top+57,19,pale,'left',ui,500,0,W-24)
  }
 }
 export function distribution(view,f){

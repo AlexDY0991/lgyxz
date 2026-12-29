@@ -42,17 +42,17 @@ function scroll(b,s,x,y,z,r,turn=1,w=.012,bend=.0){
 /** A flat pad of pine, as old masters paint it: a lobed dome, dark below, lit
  * on top, with short needles that break its edge. */
 function cloud(b,p,r,seed=0){
- const pos=[],col=[],nor=[],uv=[],idx=[],low=C(0x0a130d),mid=C(0x1b2f20),high=C(0x47583a),R=2,M=8
+ const pos=[],col=[],nor=[],uv=[],idx=[],low=C(0x0a130d),mid=C(0x1b2f20),high=C(0x47583a),R=2,M=12
  const add=(x,y,z,n,c)=>{pos.push(x,y,z);nor.push(n.x,n.y,n.z);col.push(c.r,c.g,c.b);uv.push(0,0)}
- const spot=(t,a)=>{const e=r*t*(.86+.16*sin(3*a+seed)+.09*sin(7*a+seed*2)),bump=.05*sin(5*a+seed+t*6);return [p[0]+cos(a)*e,p[1]+r*(.24*(1-t*t)+bump*t),p[2]+sin(a)*e*.8]}
+ const spot=(t,a)=>{const e=r*t*(.86+.16*sin(3*a+seed)+.09*sin(7*a+seed*2)),bump=.05*sin(5*a+seed+t*6);return [p[0]+cos(a)*e*1.39,p[1]+r*(.16*(1-t*t)+bump*t+.19*cos(a)*t),p[2]+sin(a)*e*.53]}
  const face=(t,a)=>new T.Vector3(cos(a)*t,.95-.5*t,sin(a)*t).normalize()
  add(p[0],p[1]-r*.1,p[2],new T.Vector3(0,-1,0),low)
  for(let i=0;i<=R;i++)for(let j=0;j<M;j++){const t=1-i/R*.8,a=j*TAU/M;add(...spot(t,a),face(t,a),low.clone().lerp(i<2?mid:high,Math.min(1,.1+i*.16)))}
- add(p[0],p[1]+r*.24,p[2],new T.Vector3(0,1,0),mid);const crown=pos.length/3-1
+ add(p[0],p[1]+r*.16,p[2],new T.Vector3(0,1,0),mid);const crown=pos.length/3-1
  for(let j=0;j<M;j++){idx.push(0,1+j,1+(j+1)%M);idx.push(1+R*M+j,crown,1+R*M+(j+1)%M);for(let i=0;i<R;i++){const h=1+i*M+j,q=1+i*M+(j+1)%M;idx.push(h,h+M,q,q,h+M,q+M)}}
  for(let i=0;i<11;i++){
   const t=i<6?.95:.1+.78*((i*7)%20)/20,a=i*2.4+seed,o=spot(t,a),n=face(t,a)
-  for(let j=0;j<3;j++){const e=a+(j-1)*.55,l=r*(.2+.06*((i+j)%3)),w=r*.036,up=t>.9?.3+.2*(j%2):.95,h=pos.length/3,ux=cos(e),uz=sin(e)
+  for(let j=0;j<3;j++){const e=a+(j-1)*.55,l=r*(.34+.12*((i+j)%3)),w=r*.042,up=t>.9?.18+.18*(j%2):.43,h=pos.length/3,ux=cos(e),uz=sin(e)
    add(o[0]-uz*w,o[1],o[2]+ux*w,n,mid);add(o[0]+uz*w,o[1],o[2]-ux*w,n,mid);add(o[0]+ux*l,o[1]+up*l,o[2]+uz*l,n,high);idx.push(h,h+1,h+2,h+1,h,h+2)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
@@ -93,7 +93,14 @@ export function stagKing(){
   limb(main[3],[s*.9,1.0,.24],[s*1.06,1.05,.33],[s*1.14,1.18,.36],.025)
   limb(main[4],[s*1.18,1.17,.1],[s*1.36,1.22,.12],[s*1.5,1.36,.08],.024)
   limb([s*.48,1.33,.09],[s*.36,1.42,.12],[s*.33,1.55,.1],[s*.37,1.66,.05],.018)
-  for(const [x,y,z,r,q] of [[.27,1.36,.15,.13,1],[.47,1.64,-.03,.17,2],[.83,1.68,-.1,.19,3],[.73,1.14,.5,.14,4],[1.14,1.19,.36,.15,5],[1.5,1.37,.08,.18,6],[1.3,1.67,-.12,.2,7],[1.05,1.36,-.02,.13,8],[.37,1.67,.05,.11,9]])cloud(head,[s*x,y,z],r,q*1.7)
+  for(const [x,y,z,r,q] of [[.27,1.36,.15,.13,1],[.47,1.64,-.03,.17,2],[.83,1.68,-.1,.19,3],[.73,1.14,.5,.14,4],[1.14,1.19,.36,.15,5],[1.5,1.37,.08,.18,6],[1.3,1.67,-.12,.2,7],[1.05,1.36,-.02,.13,8],[.37,1.67,.05,.11,9]]){
+   cloud(head,[s*x,y,z],r,q*1.7)
+   if(q%2===0){
+    const tip=[s*(x+.147),y-.08,z+.017]
+    limb([s*x,y-.06,z],[s*(x+.04),y-.132,z],[s*(x+.086),y-.126,z],tip,.014)
+    cloud(head,tip,r*.69,q*2.2)
+   }
+  }
   // One vine climbs each; gold keeps the old wood together.
   const pine=new T.CatmullRomCurve3(main.map(V)),vine=[];for(let i=0;i<=30;i++){const u=.06+.78*i/30,p=pine.getPoint(u),a=u*30,r=.058-.026*u;vine.push([p.x+s*r*.3*cos(a),p.y+r*sin(a),p.z+r*cos(a)]);if(i%4===2)loft(head,[0x26352b,0x6d7a58],[[p.x,p.y+r*sin(a),p.z+r*cos(a)],[p.x+s*.02,p.y+(r+.035)*sin(a),p.z+(r+.035)*cos(a)],[p.x+s*.05,p.y+(r+.06)*sin(a),p.z+(r+.06)*cos(a)]],[.009,.006,.001],undefined,{k:'leather',m:5,n:4})}
   curve(head,0x2c4034,vine,.0085,'leather',46)

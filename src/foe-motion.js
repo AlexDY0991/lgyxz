@@ -360,7 +360,11 @@ export function collapse(b,type,broken,loss,flinch){
  if(type==='stag'){
   b.neck.rotation.x+=.61*drop+.16*flinch
   b.hips.rotation.x-=.93*loss
-  b.hips.rotation.z+=1.27*loss-.13*drop
+  // Fold the legs under the torso. Counter-roll the neck so the lower
+  // antler never spears through the floor as the shoulders tip.
+  b.hips.rotation.z+=.73*loss-.13*drop
+  b.neck.rotation.z-=.64*loss
+  b.neck.rotation.x+=.47*loss
   b.hips.position.y+=.21*loss
   for(const s of ['L','R']){
    b['thighf'+s].rotation.x-=.49*fold

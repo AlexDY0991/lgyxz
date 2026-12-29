@@ -5825,7 +5825,7 @@ AI / 镜像	AI / Mirrors
 快进来。门有我和龙骁。	Come in, quickly. Drake and I have the gate.
 都进来，别挤。门我看着。	Inside, all of you. No pushing. I've got the gate.
 去桥头帮忙	Help at the bridge
-守门的人只有一个	One man is holding the gate alone
+守门的人只有一个	Only one guard holds the gate
 推动摇杆，跑到桥头	Push the stick and run to the bridge
 按 W A S D，跑到桥头	Press W A S D and run to the bridge
 有东西跟着他们进来了。	Something followed them in.

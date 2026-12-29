@@ -21,7 +21,7 @@ function portrait(v,id,x,y,w){
 function seal(v,q,t,i,mine){
  const id=q.hero,g=v.g,[dark,,light]=tones[id],end=mine?LONG:SIDE
  const k=px(t/.09)*px((end/1000-t)/.16)
- const s=Math.min(v.H/392,v.W/820),x=(v.safeL||0),y=v.H*.32+i*42*s
+ const s=Math.min(v.H/392,v.W/820),x=(v.safeL||0),y=v.app.pad&&v.frame?.boss?120:v.H*.32+i*42*s
  g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha=k
  poly(g,[0,0,176,0,150,37,0,37],wash(g,0,0,172,0,dark,shade(dark,.9),shade(dark,0)))
  line(g,[0,0,148,0],light,.7)
@@ -130,6 +130,11 @@ export function cutIn(v,f){
   mine.small||=!!(f.boss||f.threats?.length||f.trial||f.duel||f.pk?.on||!v.app.settings.motion||v.app.pad?.moveId!=null)
   if(mine.small)seal(v,mine,(now-mine.at)/1000,0,true)
   else scroll(v,mine,now-mine.at)
+ }
+ // The roster occupies the next two rows in a raid.
+ if(v.app.pad&&f.boss){
+  if(!mine&&v.cuts.length){const q=v.cuts.at(-1);seal(v,q,(now-q.at)/1000,0,false)}
+  return
  }
  if(mine&&!mine.small)return
  let i=mine?1:0

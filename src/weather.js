@@ -1,3 +1,4 @@
+import {FightLabels} from './fight-labels.js'
 import {backdrop,wake} from './ultimate-stage.js'
 import {release,weaponPaths} from './combat-strokes.js'
 /**
@@ -13,7 +14,7 @@ import {footprints,storyThings} from './story-art.js'
 import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
 import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
-import {span,own,either} from './tongue.js'
+import {tr,span,own,either} from './tongue.js'
 import {briarRims} from './briar.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
 import {SpellLayer,hues} from './sorcery.js'
@@ -545,8 +546,36 @@ export class Details {
   counterMark(this,g)
   briarRims(this,g,frame)
   if(frame.threats?.length)foreground(this,g)
+  const party=!this.hidden&&(this.crowded||frame.units.filter(q=>q.player&&!q.foe&&!q.dead).length>=3)
+  this.labels=party?new FightLabels(this.W,this.H):null
+  if(this.labels){
+   for(const [x,y,w,h] of this.shut||[])this.labels.hold(x+w/2,y+h/2,w,h)
+   if(frame.boss)this.labels.hold(this.W/2,.09*this.H,this.W*.47,.18*this.H)
+  }
   if(!this.hidden)this.names(g)
-  for(const v of this.fx)if(v.type==='number'){
+  let numbers=this.fx
+  if(party&&!this.hideText){
+   // Sum only other players' damage to one enemy in the same time
+   // window. Healing, status text and the local player's totals stay separate.
+   const merged=new Map()
+   numbers=[]
+   for(const e of this.fx)if(e.type==='number'){
+    const source=this.actors.get(e.source),ally=e.source!==this.me.id&&source?.player&&!source.foe
+    if(ally&&this.actors.get(e.who)?.foe&&/^\d+$/.test(e.text)){
+     const prev=merged.get(e.who)
+     if(prev&&Math.abs(prev.t-e.t)<.45){
+      prev.text=String(+prev.text+ +e.text);prev.t=Math.min(prev.t,e.t)
+     }else{
+      const total={...e,team:true,style:'',c:'#d3ddea'}
+      merged.set(e.who,total);numbers.push(total)
+     }
+     e.t+=dt
+    }else numbers.push(e)
+   }
+   const priority=e=>e.source===this.me.id?0:e.team?2:1
+   numbers.sort((a,b)=>priority(a)-priority(b)||a.t-b.t)
+  }
+  for(const v of numbers)if(v.type==='number'){
    if(!this.hidden&&!this.hideText)this.textHit(g,v)
    v.t+=dt
   }
@@ -753,7 +782,7 @@ export class Details {
   const word=e.style==='word'||e.style==='xp',critical=e.style==='crit'
   const mine=e.source!=null&&e.source===this.me?.id
   const numeric=e.source!=null&&/^\d+$/.test(e.text)
-  const quiet=numeric&&!mine&&(lean(this)||this.frame?.threats?.length)
+  const quiet=e.team||numeric&&!mine&&(lean(this)||this.frame?.threats?.length)
   const flash=this.reduced||quiet?0:sin(px(f/.32)*PI)
   const boost=critical?1.56:e.style==='ult'?1.24:word?1.06:1
   const size=clamp(this.W/108,12,16)*boost*(1+flash*(critical?.29:.15))*(quiet?.9:1)
@@ -763,6 +792,14 @@ export class Details {
   g.font=(word?'500 ':'600 ')+size+'px '+(word?uiFace:'"Avenir Next",Georgia,serif')
   g.textAlign='center';g.lineJoin='round'
   g.strokeStyle='#241516';g.lineWidth=critical?3.4:2.4
+  if(this.labels){
+   const width=g.measureText(tr(e.text)).width+9+(critical?size*1.9:0)
+   const suffix=mine&&e.count>1?Math.max(32,size*2.1):0
+   const side=x<this.W/2?-1:1
+   const at=this.labels.place(tx+(e.team?side*46:0),Math.max(this.H*.16+size*.5,ty-size*.38),width+suffix,size+5,side,e.team?2:mine?6:3)
+   if(!at){g.restore();return}
+   g.translate(at[0]-tx-suffix/2,at[1]-ty+size*.38)
+  }
   let ink=e.c
   if(critical&&!quiet){
    ink=g.createLinearGradient(0,ty-size*.78,0,ty)
@@ -951,6 +988,10 @@ export class Details {
     }
    }
   }
+  if(this.labels)for(const boss of f.units)if(boss.boss&&!boss.dead&&!boss.gone){
+   const [x,y]=this.screen(boss)
+   this.labels.hold(x,y-28*s,Math.min(this.W*.2,52*s),52*s)
+  }
   for(const u of f.units){
    if(u.gone||u.pet||u.shard||f.hush)continue
    const me=u.id===this.me.id,show=this.hover===u.id||this.me.lock===u.id
@@ -1019,6 +1060,7 @@ export class Details {
    interruptMark(this,g,u,x,y,barW/2)
    let Y=Math.max(y,12),X=Math.floor(x-barW/2)
    if(!idle){
+   this.labels?.hold(x,Y,barW+12,7)
    g.save();g.shadowColor='#020203';g.shadowBlur=4;g.shadowOffsetY=1
    g.fillStyle='#131111';g.fillRect(X-1,Y-2,barW+2,5)
    g.fillStyle=u.player&&!u.foe?'#3c5553':'#422325';g.fillRect(X,Y-1,barW,3)
@@ -1048,11 +1090,22 @@ export class Details {
    }
    // During overlapping strikes keep bars, cast progress and marked
    // targets, but clear ordinary enemy names from the warning area.
-   const crowded=this.mobile&&f.threats?.length>1
+   const crowded=this.mobile&&(this.labels||f.threats?.length>1)
    if(crowded&&u.foe&&!u.player&&!u.elite&&!u.chief&&!show)continue
    const mine=this.me?.stat?.lv||1,tone=u.lv>mine+2?'#ff9a7a':u.lv<mine-2?'#a9a49a':u.affix?affixes[u.affix]?.c||GOLD:u.elite?GOLD:'#eee5d6'
    // On a phone an ordinary foe says its name only while it is the target.
-   if(show||u.elite||!this.hideNames&&(u.player||u.foe&&!this.mobile||u.folk))text((!crowded&&!f.tale&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!f.tale&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':''),x,Y-11,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
+   if(show||u.elite||!this.hideNames&&(u.player||u.foe&&!this.mobile||u.folk)){
+    const label=(!crowded&&!f.tale&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!f.tale&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':'')
+    const tx=x,ty=Y-11
+    if(this.labels){
+     g.save();g.font='500 '+size+'px '+uiFace
+     const w=g.measureText(tr(label)).width+7;g.restore()
+     // Omit only the caption if there is no space by its own bar.
+     if(this.labels.boxes.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&ty-size*.6<b[3]&&ty+size*.6>b[1]))continue
+     this.labels.hold(tx,ty,w,size+3)
+    }
+    text(label,tx,ty,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
+   }
   }
   if(f.way&&!f.hush&&!f.tale)wayWords(g,f.way,t,{screen:(o,h)=>this.screen(o,h),W,size,phone:this.mobile})
  }
