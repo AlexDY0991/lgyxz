@@ -2,6 +2,8 @@
 # Blocks, water split at bridge decks, points and packs, in map units (3600 x 2400).
 # Run: python3 tools/mapedit/field.py
 import json,math,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from covers import note
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','src','maps','field.json')
 W,H=3600,2400
 # Obstacles traced against the painted plate (1 unit = 1 px of the 3600 x 2400
@@ -237,7 +239,7 @@ covers=[
 ]
 data={'w':W,'h':H,'art':30,'spawn':[1700,2190],
  'floors':[[10,70,3590,70,3590,2390,10,2390]],
- 'block':blocks,'holes':bases,'covers':covers,
+ 'block':blocks,'holes':bases,
  # The birch and the camp fir have dense crowns. Allow the local hero's
  # silhouette to show through these two cards only.
  'canopies':[0,7],
@@ -247,6 +249,7 @@ data={'w':W,'h':H,'art':30,'spawn':[1700,2190],
  'fire':[[345,600,24,.45],[2150,1950,30,.5],[770,700,14,.35],[2135,335,14,.35],[3060,860,14,.4],[925,1405,12,.35]],
  'decks':decks,'sites':sites,
  'points':points,'packs':[p for p,_ in packs],'packLevels':{p['id']:lv for p,lv in packs}}
+note('field',covers)
 ids=[p['id'] for p in data['packs']];assert len(ids)==len(set(ids)),ids
 json.dump(data,open(OUT,'w'),ensure_ascii=False,separators=(',',':'))
 print('blocks',len(blocks),'packs',len(ids))

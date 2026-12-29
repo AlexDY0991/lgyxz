@@ -267,8 +267,8 @@ export class HUD extends Atlas {
    lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
    this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
    const rows=this.lines(goal.hint,262,13.56).slice(0,3),down=(rows.length-1)*18;this.goalDown=down
-   rows.forEach((row,i)=>this.text(row,56,106+i*18,13.56,'#d3cdc1','left',ui,400,.2,310,true))
-   if(goal.step)this.text(goal.step,41,131+down,12.2,'#b79c76','left',ui,400,.2,300,true)
+   rows.forEach((row,i)=>this.text(row,56,106+i*18,13.56,'#ebe5d9','left',ui,500,.2,310,true))
+   if(goal.step)this.text(goal.step,41,131+down,12.6,'#dfc598','left',ui,500,.2,300,true)
   }
   if(b)this.bossBar(f,b)
   // Every party mate: health live on this map, the map's name elsewhere.

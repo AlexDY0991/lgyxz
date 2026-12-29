@@ -8,6 +8,11 @@ export const appleTouch=/iPhone|iPod|iPad/.test(device?.userAgent)||device?.plat
 export const textFace=appleTouch?'Cinzel,"PingFang SC",system-ui,sans-serif':'Cinzel,LonggeSerif,"Songti SC","STSong","SimSun",serif',uiFace='"PingFang SC","Microsoft YaHei",system-ui,sans-serif'
 const colors=new Map(),mist=[]
 export const shade=(c,a)=>c+Math.round(px(a)*255).toString(16).padStart(2,'0')
+/** The ground is bright. Every warning first darkens the floor it lies on, so
+ * its colour reads the same on snow, sand, autumn grass and night stone. */
+export function sink(g,a=.3){g.fillStyle='rgba(16,6,22,'+a+')';g.fill('evenodd')}
+/** A dark casing under a thin coloured outline (the path is already set). */
+export function casing(g,c,w){g.strokeStyle='rgba(16,6,22,.72)';g.lineWidth=w+2.4;g.stroke();g.strokeStyle=c;g.lineWidth=w;g.stroke()}
 export function makeCanvas(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function glow(c){
  if(!colors.has(c)){

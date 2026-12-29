@@ -21,8 +21,14 @@ export function cel(shader,edge=[1,.93,.8]){
    vec3 own=totalEmissiveRadiance;
    float have=dot(max(vec3(0.),outgoingLight-own),W)/max(.05,value);
    float mid=smoothstep(.4,.6,have),top=smoothstep(1.05,1.22,have);
+   #if NUM_DIR_LIGHTS>0
+    // The sun decides which side is bright. The sky fills every shadow in
+    // these scenes, so brightness alone would leave a body one flat colour.
+    float sunny=dot(normalize(normal),directionalLights[0].direction);
+    mid*=smoothstep(-.16,.14,sunny);top=max(top*.5,smoothstep(.66,.8,sunny))*mid;
+   #endif
    vec3 hue=mix(vec3(.58,.6,.92),vec3(1.05,1.,.93),mid);
-   vec3 flatten=paint*(mix(.62,1.,mid)+.3*top)*hue+own;
+   vec3 flatten=paint*(mix(.66,.97,mid)+.27*top)*hue+own;
    outgoingLight=mix(outgoingLight,flatten,.86);
    float side=1.-clamp(abs(normal.z),0.,1.);
    float lip=smoothstep(.55,.78,side)*smoothstep(-.4,.4,normal.y+.4*normal.x);

@@ -4,6 +4,8 @@
 # art/sands/plan.jpg, 1536 x 1024) and scaled to map units (3600 x 2400).
 # Run: python3 tools/mapedit/frontier.py, then look at both with floor.py
 import json,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from covers import note
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
 W,H,K=3600,2400,3600/1536
 u=lambda v:round(v*K)
@@ -178,8 +180,9 @@ sands=dict(art=53,spawn=(395,900),
 
 for name,m in (('snow',snow),('sands',sands)):
     data={'w':W,'h':H,'art':m['art'],'spawn':[u(m['spawn'][0]),u(m['spawn'][1])],'floors':[up(p) for p in m['floors'].values()],'ways':[[u(w[0]/2),*up(w[1:])] for w in m['ways']],
-     'block':[up(p) for p in m['block'].values()],'fire':[[u(x),u(y),r,k] for x,y,r,k in m['fire']],'decks':{k:up(v) for k,v in m['decks'].items()},'covers':[up(p) for p in m.get('covers',{}).values()],
+     'block':[up(p) for p in m['block'].values()],'fire':[[u(x),u(y),r,k] for x,y,r,k in m['fire']],'decks':{k:up(v) for k,v in m['decks'].items()},
      'sites':m['sites'],'points':m['points'],'packs':[p for p,_ in m['packs']],'packLevels':{p['id']:lv for p,lv in m['packs']}}
+    note(name,[up(p) for p in m.get('covers',{}).values()])
     ids=[p['id'] for p in data['packs']];assert len(ids)==len(set(ids)),ids
     json.dump(data,open(os.path.join(ROOT,'src','maps',name+'.json'),'w'),ensure_ascii=False,separators=(',',':'))
     print(name,'floors',len(m['floors']),'packs',len(ids),'foes',sum(len(p['enemies']) for p in data['packs']))

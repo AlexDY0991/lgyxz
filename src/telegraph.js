@@ -3,7 +3,7 @@
 import {dialTicks} from './time-art.js'
 import {S,dst} from './core.js'
 import {expose} from './combat.js'
-import {PI,tau,px,shade,line,arc,poly,glowAt,star} from './ink.js'
+import {sink,PI,tau,px,shade,line,arc,poly,glowAt,star} from './ink.js'
 const dark='#160f21',ivory='#fff4d9'
 const progress=(h,t)=>px((t-h.start)/Math.max(.001,h.end-h.start))
 
@@ -19,9 +19,13 @@ export function clearance(h,me){
  const margin=h.shape==='line'&&!dst(h,h.to)?0:me?.radius||0
  return {r:h.r+margin,inner:h.shape==='ring'?Math.max(0,h.inner-margin):0}
 }
-function edge(g,c,w){
+/** Outline in two tones. A dashed one keeps its dark line whole, so the shape
+ * can be followed even where the ground has the colour of the dashes. */
+function edge(g,c,w,dashes=null){
  g.strokeStyle=shade(dark,.8);g.lineWidth=w+2;g.stroke()
+ if(dashes)g.setLineDash(dashes)
  g.strokeStyle=c;g.lineWidth=w;g.stroke()
+ if(dashes){g.strokeStyle=shade(ivory,.5);g.lineWidth=w*.4;g.stroke()}
 }
 function capsule(g,len,r){
  g.beginPath()
@@ -38,12 +42,12 @@ export function drawStrike(vis,h,g){
  const quick=vis.reduced||vis.view.strained||vis.view.quality==='low'
  g.save();g.translate(x,y);g.scale(1,S);g.lineJoin='round'
  const held=h.follow&&(vis.frame.t<h.freeze)
- if(held)g.setLineDash([7,5])
+ const dashes=held?[9,5]:null
  if(rail){
   const len=dst(h,h.to)*s
   g.rotate(Math.atan2((h.to.y-h.y)/S,h.to.x-h.x))
-  capsule(g,len,r)
-  g.fillStyle=shade(c,.15+.16*f+.1*hot);g.fill();edge(g,c,w)
+  capsule(g,len,r);sink(g,.22+.1*f)
+  g.fillStyle=shade(c,.24+.14*f+.1*hot);g.fill();edge(g,c,held?w+.9:w,dashes)
   g.setLineDash([])
   // A single crossbar meets the end of the corridor at release.
   const nose=(len+2*r)*f-r
@@ -61,7 +65,7 @@ export function drawStrike(vis,h,g){
  if(cone)g.moveTo(0,0)
  g.arc(0,0,r,a,b)
  if(inner){g.moveTo(inner,0);g.arc(0,0,inner,0,tau,true)}
- g.closePath()
+ g.closePath();sink(g,.22+.1*f)
  if(quick)g.fillStyle=shade(c,.16+.15*f+.11*hot)
  else{
   const wash=g.createRadialGradient(0,0,inner,0,0,r)
@@ -70,7 +74,7 @@ export function drawStrike(vis,h,g){
   wash.addColorStop(1,shade(c,.46+.15*hot))
   g.fillStyle=wash
  }
- g.fill('evenodd');edge(g,c,w);g.setLineDash([])
+ g.fill('evenodd');edge(g,c,held?w+.9:w,dashes);g.setLineDash([])
  // Keep the safe hole empty. Opposed clock hands meet on the outer rim.
  const span=(b-a)*f*.5
  for(const [l,u] of [[a,a+span],[b-span,b]])arc(g,r,ivory,1.8+hot,l,u)

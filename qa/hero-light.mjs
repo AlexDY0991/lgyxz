@@ -26,7 +26,7 @@ try{
    await e.settle(f,focus)
    for(let i=0;i<18;i++){
     e.draw(f,focus,.2,true)
-    if(lineup.every(q=>e.actors.get(q.id)?.painted===[1,4,8,9,10,11,12].includes(q.model)))break
+    if(lineup.every(q=>e.actors.get(q.id)?.painted===[1,4,7,8,9,10,11,12,13].includes(q.model)))break
     await new Promise(resolve=>setTimeout(resolve,120))
    }
    e.draw(f,focus,.02,true)
@@ -34,7 +34,7 @@ try{
     painted:lineup.map(q=>e.actors.get(q.id)?.painted),err:e.gpu.getContext().getError()}
   },group)
   assert.equal(data.err,0)
-  assert.deepEqual(data.painted,group.map(n=>[1,4,8,9,10,11,12].includes(n)))
+  assert.deepEqual(data.painted,group.map(n=>[1,4,7,8,9,10,11,12,13].includes(n)))
   fs.writeFileSync('qa/cap-light-'+group[0]+'.jpg',Buffer.from(data.jpg,'base64'))
   console.log('PASS stage lighting',group)
  }

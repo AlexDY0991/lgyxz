@@ -1,11 +1,12 @@
 import {validLivery,unpackLivery} from './livery.js'
-import {formFor,strikePose,collapse} from './foe-motion.js'
+import {formFor,strikePose,collapse,habit} from './foe-motion.js'
 import {monsterMotion} from './impact.js'
 import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
 import {forgedSurface} from './surface.js'
 import {cel,inkline} from './toon.js'
+import {BEASTS} from './beasts.js'
 /**
  * The Thirteenth Chime • original characters
  * Metric armatures authored with +Z forward. Rigid armour is skinned to the
@@ -42,40 +43,40 @@ export function setFabric(t){
  cloakBase.onBeforeCompile=s=>{s.uniforms.brocade={value:tex[2]};s.fragmentShader='uniform sampler2D brocade;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb*=.23+1.5*texture2D(brocade,vUv).r;')}
  cloakBase.defines={USE_UV:''}
 }
-function bone(p,n,x=0,y=0,z=0){
+export function bone(p,n,x=0,y=0,z=0){
  const b=new T.Bone();b.name=n;b.position.set(x,y,z);if(p)p.add(b);return b
 }
-function piece(b,geom,c,P=z,R=z,S=[1,1,1],k='metal'){
+export function piece(b,geom,c,P=z,R=z,S=[1,1,1],k='metal'){
  const m=new T.Mesh(geom,mat);m.position.set(...P);m.rotation.set(...R);m.scale.set(...S)
  m.userData={c,k};b.add(m);return m
 }
-function lozenge(b,c,p,s,r=z,k='metal',l=0){
+export function lozenge(b,c,p,s,r=z,k='metal',l=0){
  return piece(b,new T.IcosahedronGeometry(1,l),c,p,r,s,k)
 }
-function oval(b,c,p,s,r=z,k='metal',d=10){
+export function oval(b,c,p,s,r=z,k='metal',d=10){
  return piece(b,new T.SphereGeometry(1,d,Math.max(5,d>>1)),c,p,r,s,k)
 }
-function pipe(b,c,top,btm,h,p,s=[1,1,1],r=z,k='metal',n=12){
+export function pipe(b,c,top,btm,h,p,s=[1,1,1],r=z,k='metal',n=12){
  return piece(b,new T.CylinderGeometry(top,btm,h,n),c,p,r,s,k)
 }
-function ring(b,c,p,r,t,angle=z,s=[1,1,1],k='metal'){
+export function ring(b,c,p,r,t,angle=z,s=[1,1,1],k='metal'){
  return piece(b,new T.TorusGeometry(r,t,5,24),c,p,angle,s,k)
 }
-function link(b,c,start,end,wide,tail=wide,k='metal',n=8){
+export function link(b,c,start,end,wide,tail=wide,k='metal',n=8){
  const a=v(...start),e=v(...end),d=e.clone().sub(a)
  const m=pipe(b,c,tail,wide,d.length(),a.add(e).multiplyScalar(.5).toArray(),[1,1,1],z,k,n)
  m.quaternion.setFromUnitVectors(v(0,1,0),d.normalize());return m
 }
-function curve(b,c,pts,w,k='metal',samples=10){
+export function curve(b,c,pts,w,k='metal',samples=10){
  return piece(b,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>v(...p))),samples,w,6,false),c,z,z,[1,1,1],k)
 }
-function extrude(b,c,points,thick,pos,rot=z,k='metal',edge=.008){
+export function extrude(b,c,points,thick,pos,rot=z,k='metal',edge=.008){
  const s=new T.Shape(points.map(a=>new T.Vector2(...a)))
  return piece(b,new T.ExtrudeGeometry(s,{depth:thick,bevelThickness:edge,bevelSize:edge,bevelSegments:1}),c,pos,rot,[1,1,1],k)
 }
 function part(p,x,y,h=0){return[p[0]+x,p[1]+y,p[2]+h]}
-function tip(b,c,A,B,C,r,k='metal'){link(b,c,A,B,r,r*.65,k);link(b,c,B,C,r*.69,.001,k)}
-function freezeParts(root,keep=null){
+export function tip(b,c,A,B,C,r,k='metal'){link(b,c,A,B,r,r*.65,k);link(b,c,B,C,r*.69,.001,k)}
+export function freezeParts(root,keep=null){
  root.updateMatrixWorld(true)
  const bones=[],pieces=[],erase=[]
  root.traverse(o=>{
@@ -106,7 +107,7 @@ function freezeParts(root,keep=null){
 }
 // Irregular overlapping lamellae, hems, straps and cloth folds. A ring
 // specifies its own elliptical section. Local +Z is the front of a body.
-function latheShell(b,c,sections,k='metal',n=18,pleats=0,drop=0,shiftX=0,angle=0){
+export function latheShell(b,c,sections,k='metal',n=18,pleats=0,drop=0,shiftX=0,angle=0){
  const pos=[],uv=[],idx=[]
  for(let i=0;i<sections.length;i++){
   const [height,rx,rz=rx,z0=0,x0=0]=sections[i],v=i/(sections.length-1)
@@ -826,7 +827,7 @@ function cape(h,body){
 }
 // A web of skin stretched over articulated ribs. Vertex heights are sampled
 // from a curved surface; thin struts, scales and trailing tips are separate.
-function webbing(b,c,surface,m=12,n=9,k='sail'){
+export function webbing(b,c,surface,m=12,n=9,k='sail'){
  const geo=new T.BufferGeometry(),pos=[],uv=[],idx=[]
  for(let j=0;j<=n;j++)for(let i=0;i<=m;i++){
   const u=i/m,w=j/n
@@ -838,100 +839,55 @@ function webbing(b,c,surface,m=12,n=9,k='sail'){
  piece(b,geo,c,z,z,[1,1,1],k)
 }
 const mixPt=(A,B,q)=>A.map((a,i)=>a+(B[i]-a)*q)
-const row=(fn,m=8)=>Array.from({length:m+1},(_,i)=>fn(i/m))
-function makeAerial(type){
- const ray=type==='ray',moon=type==='moon',silk=type==='moth'||moon,light=moon?0xd6ffe0:ray?0x6ff9dc:silk?0xedbeff:0xffb140
- const shade=moon?0xcdeccf:ray?0x0a2630:silk?0x2b1432:0x241e20,accent=moon?0x93dcae:ray?0x267c76:silk?0x905b97:0xa7662e
- const accent2=moon?0xf4ffd2:ray?0x9da883:silk?0xc4af98:0xe8a549
- const root=bone(null,'base'),hips=bone(root,'hips',0,ray?1.07:1.21,0),body=bone(hips,'chest')
- const head=bone(body,'neck',0,0,ray?.43:.222),tail=bone(hips,'tail',0,0,ray?-.41:-.171)
- if(ray){
-  oval(body,shade,[0,0,.002],[.322,.17,.63],[.036,0,0],'leather',15)
-  oval(body,0x738e92,[0,-.056,.061],[.313,.121,.541],[.057,0,0],'mesh',16)
-  oval(head,shade,[0,.01,.009],[.263,.121,.243],[.037,0,0],'leather',16)
-  lozenge(head,gilt,[0,.074,.167],[.09,.078,.15])
-  curve(head,bronzeMetal,[[0,.091,-.16],[0,.286,.157],[0,.264,.378],[0,.037,.512]],.015)
-  lozenge(head,light,[0,-.047,.511],[.073,.104,.077],z,'glow',1)
-  ring(head,gilt,[0,-.021,.511],.113,.012,[.126,0,0])
-  for(let j=0;j<8;j++){
-   const v=.125-.009*j
-   lozenge(body,j%2?0x173c48:0x29505b,[0,.15-j*.011,.267-.137*j],[v,.079,v*1.53],[.132,0,0],'metal',1)
-   tip(body,accent2,[0,.124-j*.01,.277-.132*j],[0,.196-j*.016,.149-.12*j],[0,.228-j*.013,.103-.118*j],.022)
-  }
-  const pivot=(t)=>[.079*Math.sin(t*5),.035*Math.sin(t*7)-.17*t,-t*1.31]
-  for(let j=0;j<10;j++){
-   const size=.085-.007*j
-   link(tail,j%3===1?bronzeMetal:shade,pivot(j/10),pivot((j+1)/10),size,size-.009,'metal',7)
-  }
-  tip(tail,light,pivot(.89),[0,-.12,-1.245],[-.04,-.064,-1.459],.031,'glow')
- }else{
-  oval(body,shade,z,[.184,.169,.288],[.22,0,0],'hair',13)
-  oval(body,moon?0xf1f8ea:silk?0x67415a:0x533922,[0,.099,-.005],[.151,.108,.199],[.32,0,0],'leather')
-  oval(head,shade,[0,-.047,.08],[.168,.137,.147],z,'metal',12)
-  for(let i=0;i<7;i++){
-   const w=.099+.09*Math.sin(.687+i*.478)-.008*i
-   oval(tail,i%2===0?shade:accent,[0,-.035-i*.051,-.067*i],[w,w,.145],[-.61,0,0],'metal',10)
-  }
-  tip(tail,silver,[0,-.314,-.357],[0,-.396,-.44],[0,-.519,-.594],.061)
-  for(let k=0;k<4;k++)lozenge(tail,light,[0,.057-.042*k,-.061-.087*k],[.017,.012,.042],z,'glow')
+export const row=(fn,m=8)=>Array.from({length:m+1},(_,i)=>fn(i/m))
+function makeRay(){
+ const light=0x6ff9dc,shade=0x0a2630,accent=0x267c76,accent2=0x9da883
+ const root=bone(null,'base'),hips=bone(root,'hips',0,1.07,0),body=bone(hips,'chest')
+ const head=bone(body,'neck',0,0,.43),tail=bone(hips,'tail',0,0,-.41)
+ oval(body,shade,[0,0,.002],[.322,.17,.63],[.036,0,0],'leather',15)
+ oval(body,0x738e92,[0,-.056,.061],[.313,.121,.541],[.057,0,0],'mesh',16)
+ oval(head,shade,[0,.01,.009],[.263,.121,.243],[.037,0,0],'leather',16)
+ lozenge(head,gilt,[0,.074,.167],[.09,.078,.15])
+ curve(head,bronzeMetal,[[0,.091,-.16],[0,.286,.157],[0,.264,.378],[0,.037,.512]],.015)
+ lozenge(head,light,[0,-.047,.511],[.073,.104,.077],z,'glow',1)
+ ring(head,gilt,[0,-.021,.511],.113,.012,[.126,0,0])
+ for(let j=0;j<8;j++){
+  const v=.125-.009*j
+  lozenge(body,j%2?0x173c48:0x29505b,[0,.15-j*.011,.267-.137*j],[v,.079,v*1.53],[.132,0,0],'metal',1)
+  tip(body,accent2,[0,.124-j*.01,.277-.132*j],[0,.196-j*.016,.149-.12*j],[0,.228-j*.013,.103-.118*j],.022)
  }
+ const pivot=(t)=>[.079*Math.sin(t*5),.035*Math.sin(t*7)-.17*t,-t*1.31]
+ for(let j=0;j<10;j++){
+  const size=.085-.007*j
+  link(tail,j%3===1?bronzeMetal:shade,pivot(j/10),pivot((j+1)/10),size,size-.009,'metal',7)
+ }
+ tip(tail,light,pivot(.89),[0,-.12,-1.245],[-.04,-.064,-1.459],.031,'glow')
  for(let s of [-1,1]){
-  const id=s<0?'L':'R',fin=bone(body,'fin'+id,s*(ray?.176:.072),.065,.067)
-  if(ray){
-   const leaf=(u,v)=>{
-    const rim=Math.sin(u*PI),out=.36*(1-u)-.109*u+.104*rim
-    const inner=-.73+.655*u+.051*Math.cos(2.51*PI*u)
-    return [s*(1.156*u+.164*Math.sin(v*PI)*rim),.005+.216*rim-.029*u+.102*u*u-.128*v-.091*Math.sin(v*PI)*rim,out*(1-v)+inner*v]
+  const id=s<0?'L':'R',fin=bone(body,'fin'+id,s*.176,.065,.067)
+  const leaf=(u,v)=>{
+   const rim=Math.sin(u*PI),out=.36*(1-u)-.109*u+.104*rim
+   const inner=-.73+.655*u+.051*Math.cos(2.51*PI*u)
+   return [s*(1.156*u+.164*Math.sin(v*PI)*rim),.005+.216*rim-.029*u+.102*u*u-.128*v-.091*Math.sin(v*PI)*rim,out*(1-v)+inner*v]
+  }
+  webbing(fin,0x1c5961,leaf,16,12)
+  curve(fin,accent2,row(t=>leaf(t,.016)),.017)
+  curve(fin,shade,row(t=>leaf(t,.993)),.022)
+  curve(fin,light,row(t=>leaf(t*.921,.11)),.006,'glow')
+  for(let j=0;j<6;j++){
+   let base=.052+j*.151
+   const arr=row(t=>leaf(base+.135*t,.049+.938*t))
+   curve(fin,j%2?0x5b9a9a:0x415867,arr,.012)
+   if(j<4)curve(fin,light,row(t=>leaf(base+.096*t,.12+.37*t)),.006,'glow')
+   if(j!==5){
+    const loc=leaf(base,.224)
+    oval(fin,light,loc,[.019,.014,.019],z,'glow',7)
    }
-   webbing(fin,0x1c5961,leaf,16,12)
-   curve(fin,accent2,row(t=>leaf(t,.016)),.017)
-   curve(fin,shade,row(t=>leaf(t,.993)),.022)
-   curve(fin,light,row(t=>leaf(t*.921,.11)),.006,'glow')
-   for(let j=0;j<6;j++){
-    let base=.052+j*.151
-    const arr=row(t=>leaf(base+.135*t,.049+.938*t))
-    curve(fin,j%2?0x5b9a9a:0x415867,arr,.012)
-    if(j<4)curve(fin,light,row(t=>leaf(base+.096*t,.12+.37*t)),.006,'glow')
-    if(j!==5){
-     const loc=leaf(base,.224)
-     oval(fin,light,loc,[.019,.014,.019],z,'glow',7)
-    }
-   }
-   lozenge(head,light,[s*.197,.042,.111],[.047,.025,.041],[0,s*.28,-.29*s],'glow')
-   tip(head,accent,[.154*s,-.041,.181],[.236*s,-.118,.307],[.326*s,.018,.467],.066,'metal')
-   for(let i=0;i<6;i++){
-    const zz=-.089*i+.133
-    curve(body,0x91b8a9,[[s*.19,-.087,zz+.038],[s*.23,-.105,zz+.018],[s*.282,-.053,zz]],.013,'mesh')
-   }
-  }else{
-   const scale=silk?1.19:1
-   for(let j=0;j<2;j++){
-    const leaf=(u,v)=>{
-     const bend=Math.sin(u*PI),width=Math.pow(Math.max(0,bend),.67)
-     const lean=j?-.42:-.043
-     return [(1-.37*j)*s*scale*(.941*u+.046*width*v),.051+.167*bend+.05*u-.084*v+(j?-.078:0),.016+.12*bend+lean*u+(v-.56)*width*(j?.31:.517)-.188*j]
-    }
-    webbing(fin,j?shade:moon?0xa9e3bd:silk?0x935b94:0x967243,leaf)
-    curve(fin,accent2,row(u=>leaf(u,.995)),.012)
-    curve(fin,shade,row(u=>leaf(u,.011)),.017)
-    for(let q=0;q<3;q++)curve(fin,q===0?light:accent2,row(u=>leaf(u*.877,.077+q*.12+u*.23)),q?.009:.006,q?'metal':'glow')
-    const point=leaf(.736,.51)
-    oval(fin,shade,point,[.067,.013,.062],z,'metal')
-    oval(fin,light,point,[.031,.023,.031],z,'glow')
-   }
-   lozenge(head,light,[s*.106,.003,.159],[.058,.058,.071],[.18,s*.4,0],'glow',1)
-   curve(head,accent2,[[s*.058,.033,.147],[.071*s,.136,.293],[s*.159,.19,.371],[s*.23,.145,.366]],.01)
-   tip(head,bronzeMetal,[s*.054,-.12,.163],[s*.11,-.171,.249],[s*.037,-.162,.297],.026)
-   for(let j=0;j<3;j++){
-    const m=[s*(.27+.066*j),-.159,.131-.168*j],q=[s*(.21+j*.035),-.327-.05*j,.177-.202*j]
-    link(body,darkgold,[s*.109,-.073,.114-j*.088],m,.039,.022)
-    link(body,shade,m,q,.032,.01)
-    link(body,bronzeMetal,q,[s*.16,q[1]-.039,q[2]+.066],.024,.004)
-   }
-   for(let j=0;j<6;j++){
-    const x=.114+.024*Math.cos(j)
-    tip(body,j%2?accent:accent2,[s*.052,.1,.117-.04*j],[s*x,.146,.054-.041*j],[s*x*1.29,.116,-.078-.041*j],.032,'hair')
-   }
+  }
+  lozenge(head,light,[s*.197,.042,.111],[.047,.025,.041],[0,s*.28,-.29*s],'glow')
+  tip(head,accent,[.154*s,-.041,.181],[.236*s,-.118,.307],[.326*s,.018,.467],.066,'metal')
+  for(let i=0;i<6;i++){
+   const zz=-.089*i+.133
+   curve(body,0x91b8a9,[[s*.19,-.087,zz+.038],[s*.23,-.105,zz+.018],[s*.282,-.053,zz]],.013,'mesh')
   }
  }
  return freezeParts(root)
@@ -996,151 +952,55 @@ function makeSwimmer(type){
  }
  return freezeParts(root)
 }
-function creatureDetails(h,neck,hips,body,rise,s,mat,isHart,drake,accent){
- const fur=[0x392e25,0x604839,0x6b5641,0x3b3432]
+function shag(neck,rise,s,mat){
  for(let i=0;i<16;i++){
   const a=.1+i*.219,q=Math.sin(a),t=.068*Math.sin(i*7.375)
   const x=s*(.127+.074*q),y=rise*.78+.21*Math.cos(a)
-  const c=drake?[0x322527,0x524641,0x502f23][i%3]:isHart?fur[i%4]:i%3?mat:0x373231
-  tip(neck,c,[x,y,.093],[x+s*(.064+t*.26),y+.009,-.023+t],[s*(.184+.082*q+t),y+Math.sin(i*.9)*.053-.071,-.178+t],.047,drake?'metal':'leather')
+  const c=i%3?mat:0x373231
+  tip(neck,c,[x,y,.093],[x+s*(.064+t*.26),y+.009,-.023+t],[s*(.184+.082*q+t),y+Math.sin(i*.9)*.053-.071,-.178+t],.047,'leather')
  }
  for(let j=0;j<4;j++){
   let zz=.287-.031*j
   curve(neck,j===2?darkgold:mat,[[s*.032,rise+.135-.016*j,zz],[s*.137,rise+.101-.018*j,zz+.005],[s*.162,rise+.063-.025*j,zz-.066]],.017)
  }
- if(drake){
-  tip(neck,0x352628,[s*.064,rise,.34],[s*.092,rise-.024,.489],[s*.079,rise+.034,.615],.069)
-  link(neck,0x6c281a,[s*.072,rise-.12,.385],[s*.06,rise-.145,.535],.039,.026)
-  for(let i=0;i<7;i++){
-   const x=(.181+.042*Math.sin(i*.78))*s
-   lozenge(body,i===2?darkgold:0x452e27,[x,.189-.018*i,.135-i*.097],[.069,.155,.204],[.09,-.3*s,-.43*s],'metal',0)
-   tip(neck,i%2?0x664537:0x443832,[s*.145,rise-.036,.202],[s*.206,rise+.023*i,.131],[s*(.259+.025*i),rise+.077*i-.177,-.162],.039)
-  }
-  tip(neck,gilt,[.108*s,rise+.103,.168],[.202*s,rise+.314,-.012],[.294*s,rise+.587,-.426],.083)
-  tip(neck,whiteGold,[.203*s,rise+.317,-.018],[.293*s,rise+.578,-.422],[.32*s,rise+.612,-.496],.034)
-  curve(neck,accent,[[s*.138,rise-.01,.333],[s*.165,rise+.081,.196],[s*.182,rise+.14,.051]],.006,'glow')
- }else if(isHart){
-  for(let i=0;i<9;i++){
-   const a=i*.41,x=s*(.186+.015*Math.cos(i))
-   curve(neck,i%2?gilt:0x62482f,[[x*.31,.051,.091],[x,.23,.044],[x+.013*s,.338,.048],[x*.73,rise-.057,.131-.017*i]],.007+i*.001)
-  }
-  for(let j=0;j<6;j++)tip(neck,0xb79c63,[s*(.34+j*.026),rise+.42+.048*j,.145-.026*j],[s*(.389+j*.026),rise+.51+.036*j,.169-j*.041],[s*(.423+j*.044),rise+.599+.069*j,.19-j*.041],.016)
-  const p=[s*.54,rise+.545,.083]
-  link(neck,gilt,p,[p[0],rise+.242,.08],.007)
-  ring(neck,gilt,[p[0],rise+.216,.08],.063,.009)
-  lozenge(neck,accent,[p[0],rise+.189,.08],[.019,.054,.019],z,'glow')
-  for(let i=0;i<5;i++){
-   const x=.238*s
-   lozenge(body,i%2?gilt:0xa88a63,[x,.132,.072-i*.112],[.019,.104,.082],[.65,0,-s*.056])
-  }
- }
 }
-function engraving(root,hips,body,head,type,shade,glow){
- const titan=type==='warden',keeper=!!robes[type],watch=type==='watch'||type==='host'||keeper,mage=type==='curator',crab=type==='crab'
- if(crab){
-  for(let s of [-1,1]){
-   for(let j=0;j<6;j++){
-    let zz=.242-j*.114
-    curve(body,j%2?0x775138:darkgold,[[0,.221,zz],[.215*s,.195,zz+.018],[.382*s,.14,zz+.042],[.506*s,-.012,zz+.048]],.013)
-   }
-   for(let i=0;i<3;i++)lozenge(body,gilt,[.099*s,.249,.125-i*.132],[.077,.016,.121],z)
-  }
-  return
+function engraving(hips,body,shade){
+ const hem=.67
+ latheShell(hips,0x24303f,[[.091,.165,.147],[-.122,.244,.179,-.015],[-hem,.327,.264,-.067]],'cloth',24,.092,.068)
+ for(let i=0;i<8;i++){
+  const a=i*PI/4
+  const x=Math.cos(a),z=Math.sin(a)
+  curve(hips,0x473d33,[[x*.15,.027,z*.13],[x*.254,-.27,z*.216-.028],[x*.354,-hem,z*.27-.064]],.009)
  }
- if(titan){
-  latheShell(head,0x503d2c,[[.294,.208],[.13,.244],[.069,.296],[.01,.31],[-.061,.343]],'metal',20,.03)
-  for(let j=0;j<11;j++){
-   let a=j*Math.PI*2/11,x=Math.cos(a),z=Math.sin(a)
-   tip(head,j%2?gilt:darkgold,[.148*x,.313,.148*z],[.21*x,.473,.21*z],[.254*x,.627+.052*Math.cos(2*j),.254*z],.037)
-   lozenge(head,j%3===0?glow:0x74553a,[.273*x,.161,.273*z],[.019,.099,.019],[0,0,0],j%3===0?'glow':'metal')
-   tip(body,steel,[.234*x,.006,.183*z],[.211*x,-.204,.18*z],[.132*x,-.395-.098*Math.sin(j),.13*z],.073)
-  }
-  for(let s of [-1,1])for(let j=0;j<4;j++){
-   const k=s>.1?'armR':'armL',b=body.children.find(q=>q.name===k)
-   const x=.085*s,hh=.12-j*.068
-   latheShell(b,j%2?darkgold:0x393942,[[hh+.148,.132,.157,0,x],[hh+.049,.254,.296,0,x],[hh,.304,.342,0,x],[hh-.029,.326,.358,0,x]],'metal',10,.039,.044)
-   latheShell(b,j===2?glow:gilt,[[hh-.024,.325,.357,0,x],[hh-.031,.329,.364,0,x]],j===2?'glow':'metal',10,.04,.044)
-   const towerX=s*(.222-j*.069),towerZ=.123-j*.107
-   pipe(b,steel,.079,.084,.258,[towerX,.217,towerZ],[1,1,1],[0,.17,0],'metal',6)
-   pipe(b,gilt,.001,.098,.214,[towerX,.44,towerZ],[1,1,1],[0,.17,0],'metal',6)
-   lozenge(b,glow,[towerX,.235,towerZ+.075],[.024,.073,.027],z,'glow')
-   const hand=b.children.find(q=>q.name==='fore'+(s>0?'R':'L'))
-   latheShell(hand,steel,[[-.054,.197,.20],[-.19,.236,.23],[-.331,.201,.197]],'metal',9,.02,.031)
-  }
- }else{
-  const hem=mage||watch?.67:.49
-  latheShell(hips,mage?0x35273b:watch?0x24303f:0x2e2528,[[.091,.165,.147],[-.122,.244,.179,-.015],[-hem,.327,.264,-.067]],'cloth',24,.092,.068)
-  for(let i=0;i<8;i++){
-   const a=i*PI/4
-   const x=Math.cos(a),z=Math.sin(a)
-   curve(hips,mage?0x9c815d:0x473d33,[[x*.15,.027,z*.13],[x*.254,-.27,z*.216-.028],[x*.354,-hem,z*.27-.064]],.009)
-  }
-  for(let s of [-1,1]){
-   const b=body.children.find(q=>q.name===(s>0?'armR':'armL'))
-   if(!b)continue
-   for(let j=0;j<3;j++){
-    const v=.12-j*.06
-    latheShell(b,j%2?shade:0x464246,[[v,.08,.118],[v-.054,.145,.178],[v-.107,.165,.212]],'metal',9,.13,.021)
-   }
-   if(watch)continue
-   tip(head,darkgold,[.086*s,.168,.128],[.154*s,.202,.116],[.198*s,.407,-.104],.033)
-   curve(head,gilt,[[0,.294,.096],[s*.121,.157,.13],[s*.104,.053,.164],[0,-.054,.198]],.013)
-   for(let i=0;i<3;i++)tip(body,shade,[.16*s,.207,.06],[.203*s,.181,.087],[.306*s,.435-i*.037,.057-i*.074],.082)
-  }
-  if(mage)for(let i=0;i<8;i++){
-   const a=i*PI/4,x=Math.cos(a),z=Math.sin(a)
-   lozenge(body,0xd6a76b,[.49*x,.676+.17*Math.sin(i*3),z*.41],[.071,.132,.015],[.33*i,.5*i,.15*i],'metal')
+ for(let s of [-1,1]){
+  const b=body.children.find(q=>q.name===(s>0?'armR':'armL'))
+  if(!b)continue
+  for(let j=0;j<3;j++){
+   const v=.12-j*.06
+   latheShell(b,j%2?shade:0x464246,[[v,.08,.118],[v-.054,.145,.178],[v-.107,.165,.212]],'metal',9,.13,.021)
   }
  }
 }
 
-
-function makeBrute(type){
- const isHart=['stag','elk'].includes(type),drake=type==='wyrm',pet=type==='wolf',undead=type==='hound'
- const mat=drake?0x21191e:isHart?0x49362c:pet?0x172842:0x272323
- const accent=drake?0xe44a2a:isHart?0xeabe66:pet?0x66ccff:0xfb753c
+function makeWolf(){
+ const mat=0x172842,accent=0x66ccff
  const root=bone(null,'base'),hips=bone(root,'hips',0,.693,0),body=bone(hips,'chest',0,.045,.245),neck=bone(body,'neck',0,.068,.258)
  oval(body,mat,[0,0,-.18],[.248,.292,.541],[.05,0,0],'leather',13)
  oval(hips,mat,[0,.025,-.327],[.212,.237,.287],z,'leather')
  oval(body,mat,[0,.065,.057],[.261,.347,.265],[.35,0,0],'leather')
- const rise=isHart?.548:drake?.307:.162
+ const rise=.162
  link(neck,mat,[0,.03,-.075],[0,rise,.186],.231,.14,'leather')
  oval(neck,mat,[0,rise,.241],[.166,.15,.213],[.24,0,0],'leather')
  oval(neck,mat,[0,rise-.066,.385],[.105,.102,.181],[.19,0,0],'leather')
  oval(neck,black,[0,rise-.1,.549],[.073,.044,.052],z,'skin')
- if(drake){
-  const jaw=bone(neck,'jaw',0,rise-.119,.269)
-  link(jaw,0x2a181b,[0,0,0],[0,-.027,.245],.061,.056,'leather')
-  link(jaw,0xff6729,[0,.021,.019],[0,.02,.203],.044,.022,'glow')
-  for(const s of [-1,1])for(const z of [.10,.19])link(jaw,whiteGold,[s*.043,-.013,z],[s*.046,.067,z+.017],.018,.002)
- }else link(neck,0x2a181b,[0,rise-.119,.269],[0,rise-.146,.514],.061,.056,'leather')
+ link(neck,0x2a181b,[0,rise-.119,.269],[0,rise-.146,.514],.061,.056,'leather')
  for(const s of [-1,1]){
   const id=s<0?'L':'R'
   tip(neck,mat,[s*.069,rise+.049,.133],[s*.17,rise+.154,.12],[s*.24,rise+.246,.04],.078,'leather')
   oval(neck,accent,[.108*s,rise+.022,.358],[.037,.019,.035],[0,0,.5*s],'glow')
   for(let j=0;j<5;j++)tip(body,j%2?mat:0x4a4540,[s*.12,.182,j*.085-.22],[s*.206,.187,.02+j*.074-.306],[s*.285,.11,j*.092-.48],.103,'leather')
-  creatureDetails(type,neck,hips,body,rise,s,mat,isHart,drake,accent)
-  if(isHart){
-   const antlers=[ [s*.08,rise+.086,.20],[s*.175,rise+.321,.14],[s*.363,rise+.424,.138],[s*.529,rise+.55,.056],[s*.643,rise+.76,-.07],[s*.602,rise+.865,-.168] ]
-   for(let j=0;j<5;j++){
-    link(neck,gilt,antlers[j],antlers[j+1],.051-j*.008,.045-j*.009)
-    if(j>0)tip(neck,j>2?whiteGold:gilt,antlers[j],[s*(.13*j+.055),rise+.39+j*.107,.137-j*.06],[s*(.115*j+.028),rise+.55+j*.112,.107-j*.064],.026,j>2?'glow':'metal')
-   }
-   ring(neck,accent,[0,rise+.23,.12],.213,.014,[.06,0,0],[1,.8,1],'glow')
-   lozenge(neck,accent,[0,rise+.109,.385],[.064,.135,.042],z,'glow')
-  }else for(let i=0;i<3;i++)link(neck,whiteGold,[s*.078,rise-.079,.37+i*.06],[s*.08,rise-.202,.418+i*.06],.019,.002)
-  if(drake){
-   const wing=bone(body,'wing'+id,s*.19,.204,-.095)
-   const points=[[0,.06],[.43,.53],[.57,.72],[1.12,.89],[1.6,.87],[1.35,.66],[1.45,.277],[1.126,.395],[1.03,.045],[.81,.191],[.54,-.18],[.344,.035],[.134,-.181]]
-   extrude(wing,0x671b1d,points.map(([x,y])=>[x*s,y]),.024,[0,0,0],[.05,0,0],'leather')
-   tip(wing,steel,[0,.02,0],[s*.555,.694,0],[s*1.578,.9,0],.055)
-   for(let j of [6,8,10,12]){
-    const [x,y]=points[j]
-    link(wing,mat,[s*.555,.694,.04],[s*x,y,.036],.039,.007)
-    link(wing,darkgold,[s*.555,.694,-.023],[s*x,y,-.019],.03,.006)
-   }
-   for(let i=0;i<3;i++)tip(neck,gilt,[s*.103,rise+.05,.179],[s*.23,rise+.187,.057],[s*.245,rise+.367,-.201+i*.096],.058)
-  }
+  shag(neck,rise,s,mat)
+  for(let i=0;i<3;i++)link(neck,whiteGold,[s*.078,rise-.079,.37+i*.06],[s*.08,rise-.202,.418+i*.06],.019,.002)
   for(let l=0;l<2;l++){
    const lab=(l?'f':'b')+id
    const upper=bone(l?body:hips,'thigh'+lab,.146*s,0,l?.09:-.317),lower=bone(upper,'calf'+lab,0,-.321,l?-.068:.131),foot=bone(lower,'paw'+lab,0,-.312,l?.066:-.105)
@@ -1148,12 +1008,11 @@ function makeBrute(type){
    oval(upper,mat,[0,-.073,0],[.11,.157,.161],z,'leather')
    link(lower,mat,[0,0,0],foot.position.toArray(),.078,.048,'leather')
    oval(foot,black,[0,-.017,.04],[.069,.059,.108],z,'leather')
-   if(isHart||drake)pipe(lower,gilt,.074,.059,.054,[0,-.213,l?.048:-.07])
   }
  }
  for(let j=0;j<9;j++)link(body,j%3===0?accent:mat,[0,.179,.079-j*.076],[0,.417-j*.012,-.099-j*.082],.066,.001,j%3===0?'glow':'metal')
  const tail=bone(hips,'tail',0,.072,-.503)
- tip(tail,mat,[0,0,0],[0,-.12,-.313],[0,drake?.047:-.37,drake?-1.16:-.494],.111,'leather')
+ tip(tail,mat,[0,0,0],[0,-.12,-.313],[0,-.37,-.494],.111,'leather')
  return freezeParts(root)
 }
 /** The bell 第八守钟人 shuts a hero under: only ribs, so the hero stays in
@@ -1172,37 +1031,17 @@ const robes={keeper:[0x111725,0xffd98a,0x0c111d,0x6e4a1c],judge:[0x5b574f,0xbfe3
  mute:[0x3c4d5a,0xbfeaff,0x8fa6b5,0x2c4256],buyer:[0x2b1c2c,0xff9d5c,0x35203a,0x7a4a24],bare:[0x2b1c2c,0xff9d5c,0x35203a,0x7a4a24],sands:[0x6a4a24,0xffc35a,0x8a6432,0x4a2a16]}
 function makeFoe(type){
  if(type==='jar')return makeJar()
- const judge=type==='judge',mute=type==='mute',buyer=type==='buyer',bare=type==='bare',sands=type==='sands',host=type==='host',titan=type==='warden'
- const garb=robes[type],keeper=!!garb,watch=type==='watch'||host||keeper,mage=watch||['curator','scribe','wisp'].includes(type),beetle=type==='crab'
- const dark=garb?garb[0]:host?0x4a2f22:watch?0x2c3849:titan?0x494138:mage?0x32283b:beetle?0x5f2822:0x333338
- const a=titan?0x68eaff:garb?garb[1]:watch?0xffb45e:mage?0xc590ff:beetle?0xffae47:0xfb7843
- const root=bone(null,'base'),hips=bone(root,'hips',0,titan?.71:.76,0),body=bone(hips,'chest',0,.147,0)
+ const judge=type==='judge',mute=type==='mute',buyer=type==='buyer',bare=type==='bare',sands=type==='sands',host=type==='host'
+ const garb=robes[type],keeper=!!garb
+ const dark=garb?garb[0]:host?0x4a2f22:0x2c3849
+ const a=garb?garb[1]:0xffb45e
+ const root=bone(null,'base'),hips=bone(root,'hips',0,.76,0),body=bone(hips,'chest',0,.147,0)
  const head=bone(body,'neck',0,.457,.051)
- if(beetle){
-  hips.position.y=.31
-  oval(body,dark,[0,-.05,0],[.56,.31,.446],z,'metal',12)
-  for(let s of [-1,1]){
-   oval(body,a,[.15*s,.041,.395],[.052,.052,.045],z,'glow')
-   const b=bone(body,s<0?'armL':'armR',.43*s,0,.18)
-   for(let j=0;j<4;j++)tip(b,j%2?gilt:dark,[0,-.06,-j*.082],[s*(.24+.032*j),-.08,-j*.126],[s*(.33+.04*j),-.452,-j*.16],.056)
-   oval(b,dark,[s*.12,.01,.229],[.25,.144,.245])
-   tip(b,gilt,[s*.132,0,.18],[s*.259,.053,.319],[s*.11,.056,.65],.082)
-   tip(b,dark,[s*.02,0,.289],[-s*.085,.001,.42],[s*.016,.033,.624],.09)
-   for(let i=0;i<3;i++)link(body,gilt,[.28*s,.08,-.13*i],[.51*s,.29,-.198*i],.081,.001)
-  }
-  engraving(root,hips,body,head,type,dark,a)
-  return freezeParts(root)
- }
- pipe(body,dark,titan?.45:.267,.16,.579,[0,.191,0],[1,1,.77],z,mage?'cloth':'metal')
- if(mage&&!keeper)pipe(hips,watch?0x212b3a:0x352941,.164,.361,.642,[0,-.205,0],[1,1,.88],z,'cloth')
- for(let j=0;j<4;j++)ring(body,gilt,[0,j*.114-.025,0],.2+j*(titan?.071:.025),.022,[half,0,0],[1,.82,1])
- if(titan){
-  pipe(head,0x514236,.177,.27,.379,[0,.22,-.01])
-  ring(head,gilt,[0,.034,0],.262,.028,[half,0,0])
-  ring(head,gilt,[0,.39,0],.156,.031)
-  for(let i=0;i<10;i++){let t=i*PI/5;link(head,gilt,[.25*Math.cos(t),.05,.25*Math.sin(t)],[.162*Math.cos(t),.387,.162*Math.sin(t)],.019,.013)}
- }else{
-  oval(head,dark,[0,.103,0],[.152,.186,.164],z,mage?'cloth':'metal')
+ pipe(body,dark,.267,.16,.579,[0,.191,0],[1,1,.77],z,'cloth')
+ if(!keeper)pipe(hips,0x212b3a,.164,.361,.642,[0,-.205,0],[1,1,.88],z,'cloth')
+ for(let j=0;j<4;j++)ring(body,gilt,[0,j*.114-.025,0],.2+j*.025,.022,[half,0,0],[1,.82,1])
+ {
+  oval(head,dark,[0,.103,0],[.152,.186,.164],z,'cloth')
   // The watchman hides under a wide straw hat.
   if(keeper){
    // A deep hood: nobody has seen the face. A dial with one hour missing
@@ -1255,24 +1094,22 @@ function makeFoe(type){
    for(let i=0;i<5;i++)tip(head,0xe9eef2,[(i-2)*.045,-.02,.15],[(i-2)*.06,-.13,.21],[(i-2)*.035,-.3+Math.abs(i-2)*.05,.17],.05,'hair')
    extrude(hips,0xc9bfa6,[[-.17,.12],[.17,.12],[.25,-.5],[-.25,-.5]],.018,[0,0,.34],[-.12,0,0],'cloth')
    ring(body,0xd8cdb8,[0,.36,0],.27,.07,[half,0,0],[1,.8,1],'hair')
-  }else if(watch){latheShell(head,0x7a6138,[[.40,.012],[.345,.10],[.255,.27],[.185,.43],[.165,.425]],'cloth',22,.02);ring(head,0x3a2c1a,[0,.262,0],.262,.012,[half,0,0])}
-  else tip(head,dark,[0,.126,0],[0,.27,-.036],[0,.33,-.148],.126,mage?'cloth':'metal')
+  }else{latheShell(head,0x7a6138,[[.40,.012],[.345,.10],[.255,.27],[.185,.43],[.165,.425]],'cloth',22,.02);ring(head,0x3a2c1a,[0,.262,0],.262,.012,[half,0,0])}
   if(!keeper)oval(head,0x12111a,[0,.067,.123],[.113,.135,.076])
   if(!keeper)for(let s of [-1,1])oval(head,a,[s*.05,.093,.192],[.037,.011,.013],z,'glow')
  }
- lozenge(body,a,[0,.275,titan?.34:.198],[.059,.134,.054],z,'glow')
+ lozenge(body,a,[0,.275,.198],[.059,.134,.054],z,'glow')
  for(let s of [-1,1]){
   let k=s<0?'L':'R'
-  let arm=bone(body,'arm'+k,s*(titan?.423:.235),.351,0),fore=bone(arm,'fore'+k,0,-.32,0),hand=bone(fore,'hand'+k,0,-.317,0)
-  oval(arm,dark,[0,0,0],titan?[.322,.25,.336]:[.148,.149,.185])
+  let arm=bone(body,'arm'+k,s*.235,.351,0),fore=bone(arm,'fore'+k,0,-.32,0),hand=bone(fore,'hand'+k,0,-.317,0)
+  oval(arm,dark,[0,0,0],[.148,.149,.185])
   if(!keeper)for(let j=0;j<3;j++)tip(arm,j%2?dark:gilt,[0,.052,.016],[s*.168,.146,.014-j*.062],[s*(.278+j*.062),.313-.058*j,-.051-j*.075],.052)
-  pipe(arm,black,titan?.176:.098,.085,.347,[0,-.186,0],[1,1,1],z,'mesh')
-  pipe(fore,dark,titan?.176:.099,titan?.208:.057,.365,[0,-.155,0])
-  for(let j=0;j<3;j++)ring(fore,j===1?a:gilt,[0,-.036-.12*j,0],titan?.191+j*.009:.103-j*.012,.014,[half,0,0],[1,1,1],j===1?'glow':'metal')
-  oval(hand,dark,[0,-.07,.041],titan?[.202,.21,.209]:[.073,.081,.074],z,'metal')
-  if(titan)for(let j=0;j<4;j++)oval(hand,dark,[s*.109,-.177,.149-j*.092],[.102,.128,.067])
-  if(!titan&&s===1){
-   link(hand,watch&&!keeper?0x4a3522:darkgold,[0,-.632,0],[0,.552,0],.021,.025)
+  pipe(arm,black,.098,.085,.347,[0,-.186,0],[1,1,1],z,'mesh')
+  pipe(fore,dark,.099,.057,.365,[0,-.155,0])
+  for(let j=0;j<3;j++)ring(fore,j===1?a:gilt,[0,-.036-.12*j,0],.103-j*.012,.014,[half,0,0],[1,1,1],j===1?'glow':'metal')
+  oval(hand,dark,[0,-.07,.041],[.073,.081,.074],z,'metal')
+  if(s===1){
+   link(hand,keeper?darkgold:0x4a3522,[0,-.632,0],[0,.552,0],.021,.025)
    if(judge){
     // The scale: a beam on the staff with two pans.
     link(hand,gilt,[-.36,.6,0],[.36,.6,0],.02,.02);lozenge(hand,a,[0,.68,0],[.05,.12,.05],z,'glow')
@@ -1298,37 +1135,27 @@ function makeFoe(type){
     for(const h of [-.27,-.1,.1,.27])ring(hand,gilt,[0,.66,h],.152,.02)
     for(const h of [-.3,.3])oval(hand,a,[0,.66,h],[.09,.09,.02],z,'glow')
     lozenge(hand,gilt,[0,.88,0],[.05,.11,.05])
-   }else if(watch){
+   }else{
     // A lantern on a pole in one hand, a brass gong in the other.
     link(hand,0x4a3522,[0,.552,0],[0,.60,.24],.018,.014)
     oval(hand,a,[0,.40,.24],[.12,.15,.12],z,'glow')
     for(const h of [.27,.53])ring(hand,gilt,[0,h,.24],.075,.02,[half,0,0])
-   }else{
-   lozenge(hand,a,[0,.626,0],[.071,.137,.071],z,'glow')
-   ring(hand,gilt,[0,.62,0],.128,.014)}
+   }
   }
   if(host&&s<0){
    // The ledger every guest is written into.
    piece(hand,new T.BoxGeometry(.3,.38,.07),0x5a1f1a,[-.02,-.15,.12],[-.5,0,.1],[1,1,1],'leather');piece(hand,new T.BoxGeometry(.26,.34,.075),0xe6dcc2,[-.02,-.148,.125],[-.5,0,.1],[1,1,1],'cloth')
-  }else if(watch&&!keeper&&s<0){pipe(hand,0xb08a3e,.20,.20,.035,[0,-.17,.09],[1,1,1],[half,0,0],'metal',18);oval(hand,0xd9b25c,[0,-.17,.12],[.06,.06,.03],z,'metal')}
+  }else if(!keeper&&s<0){pipe(hand,0xb08a3e,.20,.20,.035,[0,-.17,.09],[1,1,1],[half,0,0],'metal',18);oval(hand,0xd9b25c,[0,-.17,.12],[.06,.06,.03],z,'metal')}
   const leg=bone(hips,'thigh'+k,s*.111,0,0),calf=bone(leg,'calf'+k,0,-.355,0)
-  if(!titan){
-   pipe(leg,dark,.101,.082,.333,[0,-.163,0],[1,1,1],z,'leather')
-   pipe(calf,dark,.088,.056,.33,[0,-.172,0])
-   oval(calf,black,[0,-.33,.035],[.091,.071,.137],z,'leather')
-  }
+  pipe(leg,dark,.101,.082,.333,[0,-.163,0],[1,1,1],z,'leather')
+  pipe(calf,dark,.088,.056,.33,[0,-.172,0])
+  oval(calf,black,[0,-.33,.035],[.091,.071,.137],z,'leather')
  }
- if(titan){
-  pipe(hips,dark,.264,.02,.394,[0,-.224,0]);lozenge(hips,a,[0,-.441,0],[.08,.168,.08],z,'glow')
- }else if(mage&&!watch){
-  ring(body,gilt,[0,.636,-.125],.378,.013)
-  for(let i=0;i<9;i++)lozenge(body,a,[Math.cos(i*.698)*.382,.636+Math.sin(i*.698)*.382,-.125],[.018,.049,.012],[0,0,i*.698],'glow')
- }
- engraving(root,hips,body,head,type,dark,a)
+ engraving(hips,body,dark)
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12}
+const mobScale={whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
@@ -1355,7 +1182,7 @@ function lit(shader,light,edge=3.1){
  * how much of the old colour is left, and how much frost or dust lies on it. */
 const coats={
  ice:[0x1c3a52,0xb9e2f2,0x9be9ff,.16,.55],rime:[0x5c6f7c,0xf2f7fa,0xcfeaff,.2,.8],
- sand:[0x5a3d1e,0xe9c98c,0xffb347,.22,.35],brass:[0x4a2c12,0xd79a4a,0xff8a3c,.18,.12],night:[0x15101f,0x6d5a86,0xff9d5c,.25,0]
+ sand:[0x5a3d1e,0xe9c98c,0xffb347,.22,.35],brass:[0x4a2c12,0xd79a4a,0xff8a3c,.18,.12],night:[0x15101f,0x6d5a86,0xff9d5c,.25,0],root:[0x2a1c12,0x8f9a52,0xffc35a,.2,.35]
 }
 function dyed(shader,coat){
  const [lo,hi,glow,keep,dust]=coat
@@ -1408,7 +1235,7 @@ export function makeActor(kind,livery=0){
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
- const f=isHuman?makeHuman:quad?makeBrute:aerial?makeAerial:swim?makeSwimmer:makeFoe
+ const f=isHuman?makeHuman:BEASTS[type]||(quad?makeWolf:aerial?makeRay:swim?makeSwimmer:makeFoe)
  const painted=isHuman?bodyFor(type):null,baseKey=painted?type+':painted':type
  const profiled=[1,2,3,7,9,11].includes(look)
  const blade=isHuman&&weapon?(profiled?(weapon>=32?3+weapon%2:1+weapon%4):1+weapon%2):0
@@ -1617,6 +1444,7 @@ export function makeActor(kind,livery=0){
     }
    }
   }
+  if(!isHuman)habit(all,type,{sec,gait,move,turn,windup,swing,loss,unit,dt})
   if(form)strikePose(all,form,action,phase,reduced)
   if(!isHuman&&unit?.foe){
    const weight=unit.boss ? 1 : (unit.elite||unit.chief) ? .55 : 0

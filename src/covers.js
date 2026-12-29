@@ -5,9 +5,12 @@
  *
  * Zone data: covers:[[x0,y0,x1,y1, ...outline]] in map coordinates, where
  * x0,y0-x1,y1 is where the object stands on the floor and the outline traces
- * the object as it is painted. */
+ * the object as it is painted. The large maps' outlines are long and only the
+ * renderer reads them, so they come with it, by painting: maps/covers.json,
+ * written by tools/mapedit/covers.py. */
 import * as T from 'three'
 import { S, U, sizeOf } from './core.js'
+import LARGE from './maps/covers.json' with { type: 'json' }
 
 /** Canvas for a whole-map mask: one pixel per map unit, but no wider than
  * 1800, so a large map's masks stay small on a phone. */
@@ -19,22 +22,30 @@ export function maskCanvas(z){
 
 export function coverShader(paint){
  return paint
-  .replace('varying vec2 screen;','uniform vec2 res;uniform sampler2D coverMask;uniform float coverId;vec2 screen;')
+  .replace('varying vec2 screen;','uniform vec2 res;uniform sampler2D coverMask;uniform vec2 coverGrid;uniform float coverId;vec2 screen;')
   .replace('void main(){',`void main(){
  screen=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
- if(abs(texture2D(coverMask,box.xy+screen*box.zw).r*255.-coverId)>.5)discard;`)
+ // One texel is a good eight pixels on screen. Red says whose it is, alpha how
+ // much of it the outline fills: blended, the edge is a line and not a stair.
+ vec2 at=(box.xy+screen*box.zw)*coverGrid-.5,cell=floor(at),part=at-cell;float full=0.,mine=0.;
+ for(int i=0;i<4;i++){
+  vec2 o=vec2(mod(float(i),2.),floor(float(i)*.5)),w=mix(1.-part,part,o);
+  vec4 hit=texture2D(coverMask,(cell+o+.5)/coverGrid);
+  full+=w.x*w.y*hit.a;mine=max(mine,step(abs(hit.r*255.-coverId),.5));
+ }
+ if(full<.5||mine<.5)discard;`)
 }
 
 export class Covers{
  constructor(scene,uniforms,fragment){
   this.scene=scene;this.cards=[];this.u=uniforms;this.fragment=fragment
   this.walker={value:new T.Vector2(-100,-100)}
-  this.res={value:new T.Vector2(1,1)};this.mask={value:null}
+  this.res={value:new T.Vector2(1,1)};this.mask={value:null};this.grid={value:new T.Vector2(1,1)}
  }
  reset(z){
   for(const c of this.cards){c.geometry.dispose();c.material.dispose();c.removeFromParent()}
   this.cards=[];this.mask.value?.dispose();this.mask.value=null
-  const list=z.covers||[]
+  const list=z.covers||LARGE[z.art]||[]
   if(!list.length)return
   const [c,g]=maskCanvas(z);g.imageSmoothingEnabled=false
   list.forEach((cover,i)=>{
@@ -44,7 +55,7 @@ export class Covers{
    g.closePath();g.fill()
   })
   const mask=this.mask.value=new T.CanvasTexture(c)
-  mask.flipY=false;mask.minFilter=mask.magFilter=T.NearestFilter;mask.generateMipmaps=false
+  mask.flipY=false;mask.minFilter=mask.magFilter=T.NearestFilter;mask.generateMipmaps=false;this.grid.value.set(c.width,c.height)
   list.forEach((cover,i)=>{
    const [x0,y0,x1,y1]=cover,pts=cover.slice(4)
    // Wide enough to take in the whole outline on screen, tall enough for its top.
@@ -59,7 +70,7 @@ export class Covers{
    // Bridge rails, masonry and units in front keep their normal depth.
    const canopy=z.canopies?.includes(i)
    const material=new T.ShaderMaterial({
-    uniforms:{...this.u,walker:this.walker,res:this.res,coverMask:this.mask,coverId:{value:i+1}},
+    uniforms:{...this.u,walker:this.walker,res:this.res,coverMask:this.mask,coverGrid:this.grid,coverId:{value:i+1}},
     vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:canopy?'uniform vec2 walker;\n'+this.fragment.replace('gl_FragColor=vec4(color,1.);',`
       float d=length((m-walker)*vec2(1.,.68));

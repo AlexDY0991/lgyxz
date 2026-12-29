@@ -96,15 +96,32 @@ float valueNoise(vec2 p){
 // camera are bound as image..image3 (tiles.xy is the first one's column and
 // row, tiles.zw one tile's share of the map); a tile still downloading shows
 // the whole-map overview instead. A single-plate map is one tile.
+// The plates were painted dark and close to a photograph. Read as a drawn
+// backdrop: shadows opened and cooled, lights warmed, every colour a step
+// cleaner, but nothing pushed so far that a red mark could hide on it.
+uniform vec4 air;
+// How much of the weather shows on the ground: .x clouds, .y wind in the grass,
+// .z light on the water. It fades while a warning is out.
+uniform vec3 stir;
+vec3 drawn(vec3 a){
+ float l=max(.012,dot(a,vec3(.299,.587,.114)));
+ vec3 c=a*((air.y+(1.-air.y)*pow(l,air.x))/l);
+ float v=dot(c,vec3(.299,.587,.114)),hot=max(c.r,max(c.g,c.b)),chroma=hot-min(c.r,min(c.g,c.b));
+ // A colour that is rich already, a night-blue cliff or a lava bank, is left be.
+ float rich=smoothstep(.36,.80,chroma/max(hot,.05));
+ c=v+(c-v)*(air.z-.52*smoothstep(.26,.7,chroma)-.24*rich);
+ vec3 mood=mix(vec3(.92,.98,1.16),vec3(1.035,1.01,.94),clamp((v-.12)/.5,0.,1.));
+ return c*mix(vec3(1.),mood,air.w*(1.-.85*rich));
+}
 vec3 plate(vec2 u){
  vec2 c=clamp(floor(u/tiles.zw)-tiles.xy,0.,1.);
  vec2 l=clamp(u/tiles.zw-tiles.xy-c,0.,1.);
  float k=c.x+2.*c.y;
- if(k<.5){if(have.x>.5)return texture2D(image,l).rgb;}
- else if(k<1.5){if(have.y>.5)return texture2D(image1,l).rgb;}
- else if(k<2.5){if(have.z>.5)return texture2D(image2,l).rgb;}
- else if(have.w>.5)return texture2D(image3,l).rgb;
- return texture2D(overview,u).rgb;
+ if(k<.5){if(have.x>.5)return drawn(texture2D(image,l).rgb);}
+ else if(k<1.5){if(have.y>.5)return drawn(texture2D(image1,l).rgb);}
+ else if(k<2.5){if(have.z>.5)return drawn(texture2D(image2,l).rgb);}
+ else if(have.w>.5)return drawn(texture2D(image3,l).rgb);
+ return texture2D(overview,u).rgb; // tools/mapedit/charts.py has been over it
 }
 void main(){
  vec2 uv=box.xy+screen*box.zw;
@@ -115,8 +132,9 @@ void main(){
  vec2 u=uv;
  float wave=0.;
  if(mask.r>.005){
-  float b=valueNoise(m*vec2(.23,.69)+drift*4.);
-  float a=valueNoise(m*vec2(.53,.32)+drift*2.);
+  // Sampled along slanted axes: straight rows of specks would look like a grid.
+  float b=valueNoise(mat2(.87,.5,-.5,.87)*m*vec2(.19,.5)+drift*4.);
+  float a=valueNoise(mat2(.9,-.44,.44,.9)*m*vec2(.4,.24)+drift*2.);
   wave=(a+b)*.5;
   u+=(effect==2. ? .19 : effect==3. ? .46 : 1.)*mask.r*vec2((b-.5)*.005,(a-.5)*.004);
  }
@@ -124,11 +142,38 @@ void main(){
   u.x+=mask.g*wind*scenery*min(1.,540./size.x)*(sin(t*1.12+m.y*.22)*.0006+(n-.5)*.002);
  }
  vec3 albedo=plate(u);
+ float gust=0.;
+ if(stir.y>.01&&mask.r<.05){
+  // Dry grass and leaves are yellower than the stones among them. Only they
+  // bend, and a bright ripple runs over them the way wind crosses a field.
+  float veg=smoothstep(.31,.47,(min(albedo.r,albedo.g)-albedo.b)/max(.05,max(albedo.r,albedo.g)))*smoothstep(.07,.2,albedo.g);
+  if(veg>.02){
+   float fine=valueNoise(m*vec2(.15,.27)+vec2(-t*1.5,t*.2));
+   gust=smoothstep(.46,.8,valueNoise(vec2(m.x*.013+m.y*.007-t*.30,m.y*.024-t*.06)));
+   vec2 bend=vec2(.35*sin(t*1.6+m.x*.08+m.y*.05)+(fine-.5)*(.7+2.2*gust),(fine-.5)*.5*gust);
+   albedo=mix(albedo,plate(u+bend*veg*stir.y/size),min(1.,veg*1.5));
+   gust*=veg*(.35+.9*fine)*stir.y;
+  }
+ }
  float l=dot(albedo,vec3(.28,.6,.12));
  float cloud=valueNoise(m*.012+drift*.17);
  float shade=.956+.076*cloud;
  vec3 color=mix(vec3(l),albedo,vivid);
  color*=shade*dim*dusk;
+ color*=1.+vec3(.34,.30,.16)*gust;
+ if(stir.x>.01){
+  // Clouds pass overhead: wide cool shadows with soft edges.
+  float over=smoothstep(.50,.68,valueNoise(m*vec2(.0052,.0074)+vec2(t*.035,t*.012))*.72+cloud*.28);
+  color*=mix(vec3(1.025,1.015,.995),vec3(.70,.77,.93),over*stir.x);
+ }
+ if(mask.r>.01&&stir.z>.01){
+  // Curling bands of light. Two slanted, warped fields cross each other, so
+  // neither the noise lattice nor the outline of the water area shows.
+  vec2 q=mat2(.82,.57,-.57,.82)*m+vec2(n,wave)*9.;
+  float c1=1.-abs(2.*valueNoise(q*vec2(.052,.115)+drift*vec2(1.2,.9))-1.),c2=1.-abs(2.*valueNoise(mat2(.74,-.67,.67,.74)*q*vec2(.061,.10)-drift*vec2(.9,.7)+7.3)-1.);
+  float net=smoothstep(.62,.95,c1*c2)*smoothstep(.55,1.,mask.r);
+  color+=net*stir.z*dusk*(heat>0.?vec3(.5,.2,.05):vec3(.17,.27,.27))*(.3+1.3*l);
+ }
  color=mix(color,vec3(.065,.10,.143),.09*(1.-smoothstep(.04,.62,l)));
  color+=(effect==2. ? .46 : 1.)*mask.r*smoothstep(.58,.94,wave)*(.06+.58*l)*(heat>0.?vec3(1.1,.39,.09):vec3(.57,.82,.93));
  if(heat>.0){color+=max(0.,albedo.r-albedo.b*1.65)*vec3(.24,.052,.022)*(.48+.45*sin(t*2.5+m.x/11.)+.45*n);}
@@ -249,7 +294,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),lamp:Array.from({length:8},()=>new T.Vector3()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,air:new T.Vector4(.78,.045,1.2,1),stir:new T.Vector3(),vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),lamp:Array.from({length:8},()=>new T.Vector3()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -570,6 +615,8 @@ export class Theatre{
    addLight(this.zone,this.fires,null,u.light.value,u.lamp.value)
   }
   u.scenery.value=low||warning||this.detail.reduced?0:1
+  const calm=this.detail.reduced||low?0:warning?.4:1,ease=1-Math.exp(-dt*2.2),sky=this.zone.mood==='sun'||this.region.id==='harbour'?1:0
+  const st=u.stir.value;st.x=lerp(st.x,sky*Math.max(calm,low?0:.4),ease);st.y=lerp(st.y,sky*calm*(this.region.id==='harbour'?0:1),ease);st.z=lerp(st.z,calm,ease)
   u.t.value=this.clock;u.pulse.value=level;u.sheen.value=low?0:1
   this.spark.intensity=level*12
   if(level){

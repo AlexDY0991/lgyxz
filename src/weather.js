@@ -18,7 +18,7 @@ import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
 import {handAt,affixes} from './signs.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes,shape} from './core.js'
-import {tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
+import {sink,casing,tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 import {stature} from './toon.js'
 const rnd=Math.random
 const life={number:1.04,hit:.26,cast:.32,slash:.35,bolt:.324,beam:.34,burst:.48,break:.55,smoke:.88,
@@ -316,9 +316,9 @@ export class Details {
    if(held)g.setLineDash([6,5])
    const gradient=g.createLinearGradient(0,-r,0,r)
    for(let [j,a] of [[0,.37],[.18,.16],[.5,.084],[.82,.16],[1,.37]])gradient.addColorStop(j,shade(c,a*(.79+.56*f)))
-   g.fillStyle=gradient;g.fillRect(0,-r,len,2*r)
+   g.beginPath();g.rect(0,-r,len,2*r);sink(g,.24+.1*f);g.fillStyle=gradient;g.fill()
    g.fillStyle=shade(c,.147*f);g.fillRect(0,-r,len*f,2*r)
-   g.strokeStyle=shade(c,held?.78:.91);g.strokeRect(0,-r,len,r*2)
+   g.beginPath();g.rect(0,-r,len,r*2);casing(g,shade(c,held?.88:1),held?1.9:1.6)
    g.setLineDash([])
    const ink=h.follow===this.me?.id?'#ffd283':c
    line(g,[0,0,len*f,0],shade(ink,.49+.36*fast),1.46+fast)
@@ -338,10 +338,10 @@ export class Details {
    if(inner>0)g.arc(0,0,inner,a,lo,true)
    g.closePath()
   }
-  shape(r)
+  shape(r);sink(g,.22+.1*f)
   const grad=g.createRadialGradient(0,0,inner,0,0,r)
   grad.addColorStop(0,shade(c,.071+.16*fast));grad.addColorStop(.81,shade(c,.136+.12*f));grad.addColorStop(1,shade(c,.45))
-  g.fillStyle=grad;g.fill();g.strokeStyle=shade(c,.85*pulse);g.stroke()
+  g.fillStyle=grad;g.fill();casing(g,shade(c,.95*pulse),1.6)
   const tR=inner+(r-inner)*f
   if(tR>=2){shape(tR);g.fillStyle=shade(c,.099);g.fill();arc(g,tR,shade(c,.59),1.19,lo,hi)}
   arc(g,r,shade('#fff0c9',.76),2.5,lo,lo+f*(hi-lo))
@@ -945,7 +945,7 @@ export class Details {
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=(({wolf:18,crab:15,hound:17,wisp:19,ray:21,elk:33,stag:47,warden:56,wyrm:53,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52})[shape(u.model)]||29)*stature(u)
+   const height=(({wolf:18,crab:16,hound:17,wisp:21,ray:21,elk:39,stag:47,warden:60,wyrm:62,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52})[shape(u.model)]||29)*stature(u)
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    if(x<-90||x>W+90||y<-50||y>H+10)continue
    const bub=this.bubbles?.get(u.id)

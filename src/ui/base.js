@@ -234,7 +234,14 @@ export class Base {
  text(str,x,y,size=16,color=ivory,align='left',font=ui,weight=400,sp=0,limit=undefined,shadow=false){
   const g=this.g;g.save();g.textAlign=align;g.textBaseline='middle';g.font=this.canvasFont(size,font,weight)
   if(sp)g.letterSpacing=sp+'px'
-  if(shadow){g.shadowColor='rgba(3,4,6,.97)';g.shadowBlur=5;g.shadowOffsetY=1}
+  if(shadow){
+   // Straight on the ground, which can be as bright as the letters: a thin dark
+   // edge carries the soft shadow, and the letters stay clean on top of both.
+   g.shadowColor='rgba(3,4,6,.97)';g.shadowBlur=5;g.shadowOffsetY=1
+   g.strokeStyle='rgba(9,8,14,.62)';g.lineWidth=1.6+size*.07;g.lineJoin='round'
+   if(limit)g.strokeText(String(str),x,y,limit);else g.strokeText(String(str),x,y)
+   g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0
+  }
   g.fillStyle=color
   if(limit)g.fillText(String(str),x,y,limit);else g.fillText(String(str),x,y)
   g.restore()

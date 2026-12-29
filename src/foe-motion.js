@@ -1,11 +1,15 @@
 import {Quaternion,Vector3} from 'three'
 
+/** They all hold a pole in the right hand and cut with it the same way. */
+const poles=new Set(['soldier','mirror','acolyte'])
 // Poses use the simulation's wind/impact phases. Read shapes rather than
 // translated cast names. A ring and a sweep can share the same skeleton.
 export function formFor(type,u,marks){
  if(!u?.foe||u.dummy||u.dead||u.stagger||u.player)return ''
+ // Another coat, the same body: 'wyrm.ice' fights like 'wyrm'.
+ type=String(type).split('.')[0]
  const own=h=>h.source===u.id
- if(type==='soldier')return marks?.some(h=>own(h)&&h.shape==='cone')?'cut':''
+ if(poles.has(type))return marks?.some(h=>own(h)&&h.shape==='cone')?'cut':''
  if(type==='wisp')return marks?.some(h=>own(h)&&h.shape==='line')?'needle':''
  if(type==='warden'){
   if(marks?.some(h=>own(h)&&h.shape==='cone'))return 'sweep'
@@ -29,7 +33,7 @@ const smooth=(p,a,b)=>{
 }
 // Express the pole axis in the actor's forward frame. A wrist bend alone
 // would turn the tip skyward when the shoulder rotates through the strike.
-const up=new Vector3(0,1,0),aim=new Vector3(),parent=new Quaternion(),grip=new Quaternion()
+const up=new Vector3(0,1,0),aim=new Vector3(),parent=new Quaternion(),grip=new Quaternion(),still=new Quaternion()
 function staff(b,a,h){
  const mix=Math.min(1,a+h)
  if(!mix)return
@@ -38,6 +42,66 @@ function staff(b,a,h){
  aim.set(.19+.17*h,Math.cos(pitch),Math.sin(pitch)).normalize()
  grip.setFromUnitVectors(up,aim).premultiply(parent.invert())
  b.handR.quaternion.slerp(grip,mix)
+ // The weapon leans away from the face at rest and lies true in a stroke.
+ b.stave?.quaternion.slerp(still,mix)
+}
+
+/** How each kind carries itself between blows: what hops, what floats, and
+ * what trails half a beat behind the rest. Runs before the strike poses. */
+export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
+ const alive=1-loss,slow=Math.sin(sec*2.1),late=Math.sin(sec*2.1-.9)
+ if(b.stave)b.stave.rotation.set(-.2,0,-.4)
+ if(b.wound){
+  // What breaks at half strength stays broken, and throbs before each blow.
+  const open=unit?.boss&&unit.hp<unit.mhp*.5?1:0,w=b.wound.userData
+  w.open=(w.open||0)+(open-(w.open||0))*Math.min(1,dt*3)
+  b.wound.scale.setScalar(Math.max(.001,w.open*(1+.05*Math.sin(sec*5)+.1*windup)))
+ }
+ if(type==='moss'){
+  // It has hardly any legs, so it hops, and everything on it lands late.
+  const hop=Math.abs(Math.sin(gait*.5)),air=hop*move*alive
+  const flat=(.06*slow*(1-move)-.12*(1-hop)*move+.1*air-.16*windup+.13*swing)*alive-.55*loss
+  b.hips.position.y+=.34*air-.1*windup+.42*Math.max(0,swing)*alive
+  b.chest.scale.set(1-flat*.55,1+flat,1-flat*.55)
+  b.chest.rotation.y*=.35;b.chest.rotation.x=-.1*move+.32*swing-.3*windup
+  // It bursts flat where it stands instead of sinking through the floor.
+  b.hips.position.y+=.52*loss;b.hips.rotation.x*=1-loss
+  b.cap.rotation.set(-.12*move+.1*late,0,.09*slow-.2*turn);b.bud.rotation.set(-.35*move+.12*late-.4*windup,0,.2*slow)
+  for(const s of ['L','R']){const k=s==='L'?-1:1;b['arm'+s].rotation.set(-.2-1.1*windup+.9*swing,0,k*(.3+.55*air+.5*windup));b['thigh'+s].rotation.x=.5*air-.1;b['calf'+s].rotation.x=.3*air}
+ }else if(type==='soldier'){
+  // The bell is too heavy for him: it swings when he walks and when he stops.
+  b.neck.rotation.z+=(.13*Math.sin(gait)*move+.035*slow)*alive;b.neck.rotation.x+=.05*Math.cos(gait*2)*move
+  b.scarf.rotation.set(-.15-.62*move-.1*late,.12*slow,.16*late-.25*turn)
+ }else if(type==='mirror'){
+  // Never a hurried step. The head tilts, as if looking for its best side.
+  b.neck.rotation.z+=(.16*Math.sin(sec*.9)*(1-move)-.12*windup)*alive;b.neck.rotation.y+=.22*Math.sin(sec*.9-.6)*(1-move)*alive
+  b.tails.rotation.set(-.08-.45*move-.06*late-.2*windup,0,.07*slow-.2*turn)
+ }else if(type==='scribe'){
+  b.hips.position.y+=(.07*slow+.05*windup)*alive;b.hips.rotation.x+=.12*move;b.hips.rotation.y*=.3
+  b.pages.rotation.set(.06*late,.4*Math.sin(sec*.8)+(windup+swing)*1.4,.1*slow);b.pages.position.y=.28+.05*late+.16*windup-.5*loss
+ }else if(type==='acolyte')b.tail.rotation.set(.1*late-.2*move,.3*Math.sin(gait-.8)*move+.18*slow-.5*turn,0)
+ else if(type==='stag'){
+  // He holds his head low while he waits; the bells answer every step.
+  for(const s of ['L','R']){const k=s==='L'?-1:1;b['bell'+s].rotation.set(.3*Math.sin(gait-.7)*move+.16*late-.5*windup+.6*swing,0,.12*slow*k-.4*turn)}
+ }else if(type==='wyrm'){
+  // The outer half of each wing and the end of the tail follow half a beat late.
+  const beat=Math.sin(sec*2.55-.9)
+  for(const s of ['L','R']){const k=s==='L'?-1:1;b['span'+s].rotation.set(0,k*(.16*windup-.3*Math.max(0,swing)-.8*loss),k*(.2*beat-.1*windup+.2*Math.max(0,swing)-.5*loss))}
+  b.tail2.rotation.set(.1*late,(.3*Math.sin(gait-.9)*move+.3*Math.sin(sec*1.4-.8)-.5*swing)*alive,0)
+ }else if(type==='warden'){
+  // Hung from nothing, it still sways, and the clapper keeps the other time.
+  b.hips.rotation.z+=.05*slow*alive;b.clapper.rotation.set((.3*Math.sin(gait*.7-.8)*move+.5*windup-1.1*swing)*alive,0,(.24*Math.sin(sec*2.1-1.3)-.6*turn)*alive)
+ }else if(type==='crab'){
+  // Sideways feet: one set lifts while the other stands.
+  const s=Math.sin(gait*2);b.legA.rotation.set(0,.24*s*move,.05*Math.max(0,s)*move);b.legB.rotation.set(0,-.24*s*move,-.05*Math.max(0,-s)*move)
+  b.hips.position.y+=(.03*Math.abs(s)*move-.07*windup)*alive;b.neck.rotation.set(0,.1*slow,0);b.chest.rotation.x=.12*windup-.2*swing
+ }else if(type==='wisp')b.chest.rotation.z+=.09*Math.sin(sec*3.1)*alive
+ else if(type==='elk'){
+  b.mane.rotation.set(-.1*move-.05*late,.1*Math.sin(sec*1.7)-.3*turn,.05*slow)
+ }else if(type==='curator'){
+  const open=1+.03*slow+.16*windup-.1*Math.max(0,swing)
+  b.fan.scale.set(open,open,1);b.fan.rotation.set(-.1*move-.16*windup+.2*swing+.5*loss,0,.03*late)
+ }
 }
 
 // The centre starts first. Shoulders follow, then the forearm or wing tips.
@@ -133,7 +197,7 @@ export function strikePose(b,form,action,p,reduced){
 // upright. A dead creature folds and stops beating its wings before sinking.
 export function collapse(b,type,broken,loss,flinch){
  const drop=broken*(1-loss),fold=drop*.62+loss
- if(type==='warden'||type==='soldier'){
+ if(type==='warden'||poles.has(type)){
   b.armR.rotation.x+=.57*drop-.33*flinch
   b.armL.rotation.x+=.21*drop+.14*flinch
   b.foreR.rotation.x+=.42*drop
