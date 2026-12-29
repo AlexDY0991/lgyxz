@@ -200,6 +200,10 @@ export class HUD extends Atlas {
     dot(g,vx,vy,r,q.boss?'#ffc084':q.elite?'#ff8752':'#e87057')
    }
   }
+  if(f.way){
+   const w=f.way,at=(q,c,s)=>{let x=(q.x-p.x)*k,y=(q.y-p.y)*k;const d=Math.hypot(x,y),l=r-7;if(d>l){x*=l/d;y*=l/d}star(g,x,y,s,c)}
+   if(w.kind&&w.kind!=='friend')at(w,'#ffd27a',6);if(w.tip)at(w.tip,'#cfe4ff',5)
+  }
   if(f.surge)star(g,(f.surge.x-p.x)*k,(f.surge.y-p.y)*k,5.4,'#ff9a5c')
   if(f.star)star(g,(f.star.x-p.x)*k,(f.star.y-p.y)*k,4,ICE)
   g.save();g.rotate(PI-p.a)

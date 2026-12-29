@@ -11,7 +11,7 @@ const at=(g,x,y,a,k,fn)=>{g.save();g.translate(x,y);if(a)g.rotate(a);if(k!==1)g.
 const NOTES=['#ff9fc8','#8fd8ff','#a6f3c4']
 
 /** A moth seen from above and behind, wings beating. */
-function moth(g,x,y,s,P,beat,tilt=0,a=1){
+export function moth(g,x,y,s,P,beat,tilt=0,a=1){
  const w=.35+.65*Math.abs(beat)
  at(g,x,y,tilt,s,()=>{
   light(g,P[1],0,0,7,.4*a)
@@ -38,7 +38,7 @@ function petal(g,x,y,s,a,flip=1,c='#ff6f86',o=1){
   g.fillStyle=col('#ffd3d6',.85*o);g.beginPath();g.ellipse(.6,-.45,1.1,.5,.2,0,tau);g.fill()
  })
 }
-function glyph(g,x,y,s,c,tilt=0,o=1){
+export function glyph(g,x,y,s,c,tilt=0,o=1){
  at(g,x,y,tilt,s,()=>{
   light(g,c,0,-1,4.4,.5*o)
   solid(g,()=>{

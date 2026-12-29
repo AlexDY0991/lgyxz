@@ -7,6 +7,7 @@ import { decal, painted, preloadDecals } from './decals.js'
 import {plume} from './spindrift.js'
 import {ultimate,calm,butterfly} from './ultimates.js'
 import {knackArt,knackLife} from './knack-art.js'
+import {wayFx,wayLife} from './wayside-art.js'
 import {S,U,clamp,lerp,seedRng,manner} from './core.js'
 import {tau,PI,sin,cos,px,out,wrap,makeCanvas,glowAt as light,shade as col,line,path,arc,star,poly,dot} from './ink.js'
 const white='#fff6d8'
@@ -38,7 +39,7 @@ const lengths={
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56
  if(e.type==='cast')return lengths[e.key]
- if(e.type==='knack')return knackLife[e.key]
+ if(e.type==='knack')return knackLife[e.key]||wayLife[e.key]
  if(e.type==='hit')return e.source?(e.crit?.43:.31):0
  if(!e.key&&!e.basic&&!e.echo)return 0
  switch(e.type){
@@ -1125,7 +1126,7 @@ function paint(g,e,vis,floor,low){
  if(e.key==='H08X'&&e.type==='wave')g.globalAlpha*=.52
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
- case 'knack':knackArt(g,e,P,t,k,x,y,floor,low);break
+ case 'knack':if(wayLife[e.key])wayFx(g,e,t,k,floor,low);else knackArt(g,e,P,t,k,x,y,floor,low);break
  case 'cast':summon(g,e,P,t,k,x,y,floor,low,vis);break
  case 'hit':
   if(floor){

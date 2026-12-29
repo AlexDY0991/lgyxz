@@ -12,7 +12,7 @@ import {RankBoard} from './rankdoor.js'
 import {walkMask} from './hud.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
-import {taleDoor,trialPanel,beyondOn} from './nightdoor.js'
+import {taleDoor,wayDoor,trialPanel,beyondOn} from './nightdoor.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -515,6 +515,7 @@ export class Panels extends RankBoard(Sheets) {
  arena(){arenaDoor(this)}
  questPanel(){questPage(this)}
  tales(){taleDoor(this)}
+ ways(){wayDoor(this)}
  camp(){
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame

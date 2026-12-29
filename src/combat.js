@@ -1,3 +1,4 @@
+import {oiled} from './wayside.js'
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
 import { remedy,POTION_CD,touch,stats,active,tally,SKILL_STEP,SKILL_CD } from './loot.js'
 import { foeHit,mitigation } from './gear.js'
@@ -327,7 +328,7 @@ export class Combat {
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)
+  let amount=ratio*p.stat.power*reach*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)*oiled(p)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   // 碎影 fall to any skill, and to the second plain blow at the latest.

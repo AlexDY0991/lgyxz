@@ -6,6 +6,7 @@
 // The dial of 绝活 and the face behind a big skill come with the 3D view.
 export {knackHud} from './ui/knackdial.js'
 export {cutIn} from './ui/cutin.js'
+export {wayHud} from './ui/wayhud.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'
 import {flare,brighter,fadeLight,lightLevel,contact} from './battle-light.js'
 import {fitting} from './tryon.js'
@@ -644,6 +645,7 @@ export class Theatre{
    a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
+   if(e.shade){a.mesh.material.color.setRGB(.035,.025,.075);a.mesh.material.emissive.setRGB(.028,.016,.075)}
    // 钟印: a burning foe glows from below, a frozen one turns to ice.
    if(e.burn){const k=(.05+.028*e.burn)*(1+.3*Math.sin(this.clock*17+e.id));a.mesh.material.emissive.r+=k*1.5;a.mesh.material.emissive.g+=k*.42}
    if(e.ice){const m=a.mesh.material.emissive;m.r+=.06;m.g+=.24;m.b+=.44}

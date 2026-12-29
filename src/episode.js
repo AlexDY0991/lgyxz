@@ -34,7 +34,7 @@ export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:[2,3,4,5,6].i
 /** A map with nobody on it but the people of the story. */
 class Stage extends Journey{
  constructor(world,z){super(world,z);this.mobs=[];this.points=[];this.pending=[]}
- checkGuide(){} checkQuests(){} explore(){} deed(){} progress(){} tickSurge(){} tickScript(){} restock(){}
+ checkGuide(){} checkQuests(){} explore(){} deed(){} progress(){} tickSurge(){} tickRoads(){} tickScript(){} restock(){}
  // Only the story speaks here.
  note(){}
  waiting(){return !!this.world.actor?.dealt}

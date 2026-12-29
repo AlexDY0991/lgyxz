@@ -223,6 +223,7 @@ function prototype(type){
  return group
 }
 function propName(b){
+ if(b.prop!==undefined)return b.prop
  if(b.kind==='chest')return 'chest'
  if(b.kind==='service'||b.kind==='story'||b.kind==='gate'||b.kind==='exit'||b.kind==='boss'||b.kind==='practice')return null
  if(b.id==='seat'||b.id==='gear'||b.id==='eye'||b.id==='disc')return 'orb'
@@ -340,7 +341,7 @@ export class Fixtures {
    let q=this.folk.get(b.id)
    if(!q){q=townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
    // Stand just behind the spot, so a hero walking up stays in front.
-   q.visible=true;q.position.set(b.x/U,0,(b.y-7)/(S*U))
+   q.visible=true;q.position.set(b.x/U,0,(b.y-(b.way?0:7))/(S*U))
    const breathe=Math.sin(t*1.9+b.x)*.008
    if(q.air)q.figure.position.y=.2+breathe*7
    else q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)

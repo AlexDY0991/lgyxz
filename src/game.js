@@ -19,6 +19,7 @@ import { Feud } from './feud.js'
 import { PK_OPEN } from './pk.js'
 import { fallView } from './fallen.js'
 import { rushView } from './swarm.js'
+import { wayView, bodies } from './wayside.js'
 
 const rallyMin=z=>!z.party?1:soloRaid(z.region)?2:TUNE.raidMin
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER,RIFT],layers)
@@ -36,6 +37,7 @@ const packUnit=(u,t)=>{
  if(u.folk)v.folk=true
  if(u.load)v.load=u.load.name
  if(u.pet){v.pet=true;v.owner=u.owner.id;v.double=u.family==='double'}
+ if(u.double)v.double=v.shade=true
  if(u.bot)v.bot=true
  if(u.duel&&u.duel.phase!=='over')v.duel=u.duel.id
  if(u.scale)v.scale=u.scale
@@ -74,11 +76,13 @@ const packUnit=(u,t)=>{
 export {frameDt}
 export const prepLimit=30
 export class Game {
- constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false,marks=true,swarm=marks}={}){
+ constructor({rng=Math.random,now=Date.now,online=false,paid,tag='',onError=null,preview=false,trio,wild=false,marks=true,swarm=marks,roads=swarm}={}){
   // marks: false leaves 钟印 out, for tests that measure one floor by itself.
   this.marks=marks
   // swarm: the 碎影 packs carry and the count of 连斩 (swarm.js), likewise.
   this.swarm=swarm
+  // roads: what happens along the way on the open maps (wayside.js).
+  this.roads=roads
   // preview: regions not open yet (world.js closed) can be visited, offline.
   this.preview=preview&&!online;this.gems=GEMS_OPEN||this.preview
   // With onError set (the server), a map that throws is contained; see tick.
@@ -693,7 +697,7 @@ export class Game {
   // On a large map only what is near this hero is sent; heroes and the boss
   // always are. Small maps send everything, as before.
   const big=g.z.big,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
-  const actors=g.players.concat(g.pets,g.mobs,g.folk||[]).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
+  const actors=g.players.concat(g.pets,g.mobs,g.folk||[],bodies(g)).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
   // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.
@@ -707,7 +711,7 @@ export class Game {
    status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
   const party=this.partyOf(p)
-  const peers=this.mates(p).concat(g.players.filter(q=>q.bot)).map(q=>({
+  const peers=this.mates(p).concat(g.players.filter(q=>q.bot&&(!q.guide||q.guide===p.id))).map(q=>({
    id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,
    hp:Math.ceil(q.hp),mhp:q.mhp,away:q.disconnected,ttl:Math.max(0,Math.ceil(q.expires-this.time))||0,lead:party?.leader===q.id
   }))
@@ -724,7 +728,7 @@ export class Game {
    weak:g.lastSoak,prep:prep?{...prep,mirrors:prep.mirrors?.length,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
-   surge:g.surgeView(p),pk:this.feud.view(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
+   surge:g.surgeView(p),way:wayView(g,p),pk:this.feud.view(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:g.waiting(),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }

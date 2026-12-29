@@ -6843,3 +6843,182 @@ AI / 镜像	AI / Mirrors
 再唱一个	One more
 下一击	Next hit
 {}已满	{} full
+# 路上的事、没说完的话
+路上的事	On the Road
+见闻录	Encounters
+它停在这里，挖开看看	It has settled here. Dig and see.
+仔细听……	Listen closely...
+走近去听	Walk closer to listen
+照着刚才的顺序敲	Ring them in the same order
+打倒自己的影子	Defeat your own shadow
+附近有一句没说完的话	Unfinished words hang nearby
+朝脚边亮起的弧线走	Follow the arc of light at your feet
+磨刀油	Whetstone oil
+伤害 +8%	+8% damage
+{}附近	Near {}
+地图西北角	Northwest corner of the map
+地图东北角	Northeast corner of the map
+地图西南角	Southwest corner of the map
+地图东南角	Southeast corner of the map
+地图北边	North side of the map
+地图南边	South side of the map
+地图西边	West side of the map
+地图东边	East side of the map
+地图中间	Middle of the map
+还没遇到	Not met yet
+{} 级后可能遇到	May appear from level {}
+在野外走动时会自己碰上，八种都遇见有大奖	They find you as you roam. Meet all eight for a big reward.
+八种都遇见过了，以后还会再碰上	You have met all eight. They will come again.
+没说完的话	Unfinished Words
+更远的地方	Further away
+{} 句	{}
+{} 句 · 已领取	{} · Claimed
+{} 句 · 装备	{} · Gear
+{} 句 · 附魔石	{} · Stones
+{} 句 · 金币	{} · Gold
+已领取	Claimed
+附魔石	Enchant stones
+引路蛾	Guiding Moth
+一只发光的蛾停在你面前，又往前飞	A glowing moth pauses before you, then flies on
+跟着它走，它会停下来等你	Follow it. It will wait for you.
+被围的守夜人	Watchman Under Siege
+前面有人被怪物围住了	Someone ahead is surrounded
+把怪物引开或打倒，别让他倒下	Lure or defeat the foes. Keep him standing.
+草里钻出一个背着大口袋的小家伙	Something small with a big sack darts out of the grass
+追上去打，每打一下它都会掉钱	Chase it down. Every hit shakes coins loose.
+背后的喊声	The Voice Behind You
+背后有人喊救命，是你自己的声音	Someone behind you cries for help, in your own voice
+别回头，往前走	Do not look back. Keep walking.
+三口小钟	Three Small Bells
+三口小钟自己响了起来	Three small bells begin to ring by themselves
+记住它们响的顺序，照着敲一遍	Remember the order, then ring them back
+落星	Falling Stars
+天上有星星要掉下来了	Stars are about to fall
+站进光圈里，接住它	Stand in the ring of light and catch it
+路边传来驼铃声	Camel bells sound beside the road
+每样东西每人只卖一次	One of each per customer
+同路人	Fellow Traveler
+有人跟上了你的脚步	Someone falls into step beside you
+一起走一段	Walk together for a while
+10 分钟内伤害 +8%	+8% damage for 10 minutes
+血药补满，体力回满	Refills potions and health
+旧地图	Old map
+圈出最近一处藏着的东西	Marks the nearest hidden thing
+救命……	Help me...
+是我啊，你回头看看。	It's me. Turn around and see.
+别走那么快，等等我……	Don't walk so fast. Wait for me...
+你怎么不理我？	Why won't you answer me?
+一个人走这条路？我陪你一段。	Alone on this road? I'll walk with you a while.
+前面的路你认得。走吧，我看着。	You know the way from here. Go on. I'll keep watch.
+路这么长，没人说话怎么行。我唱，你打。	A road this long needs company. I'll sing, you fight.
+歌唱完了，我该往那边走了。	That was the last verse. My road turns here.
+这边冷一点，我习惯。一起走吧。	It's colder on this side. I'm used to it. Let's walk.
+就到这里。记得把窗关好。	This is as far as I go. Remember to shut the window.
+我在高处看见你了。后面有东西跟着，我替你盯。	I saw you from the ridge. Something is following you. I'll watch it.
+天还没亮，我得回去守着。	It isn't dawn yet. I have to get back to my post.
+你受伤了？先跟我走一会儿。	Are you hurt? Stay close to me for a while.
+好好休息。下次见面，别再带着伤。	Get some rest. No new wounds next time we meet.
+让我走前面。我的盾比你的脸大。	Let me go first. My shield is bigger than your face.
+这朵花送你，别弄丢。	This flower is for you. Don't lose it.
+比一比，看谁先打倒十个？	Race you. First to ten?
+算平手。下次我不让你。	Call it a draw. Next time I won't go easy.
+蛾子说你会迷路，让我来带你。	The moths said you'd get lost, so they sent me.
+蛾子困了，我们先回去啦。	The moths are sleepy. We're going home now.
+守夜人	Watchman
+来人啊！这边！	Somebody! Over here!
+左边的小钟	Left bell
+中间的小钟	Middle bell
+右边的小钟	Right bell
+路上见闻 {}	Road encounters {}
+路上的事，你都遇见过了	You have met everything the road has to offer
+藏着的箱子	Hidden chest
+挖开松土	Digging
+它停在这里，不走了	It has settled here
+多谢！	Thank you!
+守夜人在你的地图上圈了一处	The watchman marked a place on your map
+你救下了守夜人	You saved the watchman
+我快撑不住了！	I can't hold much longer!
+守夜人退回了营地	The watchman fell back to camp
+下次早点赶到	Try to get there sooner next time
+偷钟贼丢下口袋跑了	The bell thief dropped its sack and ran
+你回头了。	You looked back.
+你的影子	Your Shadow
+你打散了自己的影子	You scattered your own shadow
+八颗星星，一颗没落地	Eight stars, and not one touched the ground
+接住了 {} 颗星星	You caught {} star[s]
+星星都落在了草里	The stars all fell into the grass
+老沙从很远的沙漠来。走路的人，路上都用得着这些。	Old Sha comes from a desert far away. Anyone who walks will need these.
+{}先回去养伤了	{} went back to recover
+引路蛾飞远了	The moth flew away
+偷钟贼钻进草里不见了	The bell thief slipped into the grass
+影子散了	The shadow faded
+你没有回头	You did not look back
+那声音停了	The voice fell silent
+小钟安静下来了	The bells have gone quiet
+老沙牵着骆驼走远了	Old Sha led his camel away
+和{}同行了一段	You walked a while with {}
+引路蛾带你找到一包旧物	The moth led you to a buried bundle
+再听一遍	Listen again
+三口小钟认得你了	The three bells know you now
+对了	That's right
+再来一段长一点的	Now a longer one
+试玩角色不能买	Trial heroes cannot buy
+这一样已经卖给你了	You already bought this one
+金币不够	Not enough gold
+还差 {}	{} short
+这张地图上，藏着的你都找到了	You have found everything hidden on this map
+刀刃抹上了油	Your blade is oiled
+喝了一碗热汤	You drank a bowl of hot broth
+体力和血药都满了	Health and potions are full
+老沙在你的地图上圈了一处	Old Sha marked a place on your map
+听完了一句话	You heard the rest of the words
+所有的话，都说完了	Every word has been said
+听完了 {} 句话	{} voices heard to the end
+老婆，锯完这一根——	One last log, love, and then——
+——就回家吃饭。汤不用热了。	——home for supper. Don't reheat the soup.
+数到三，一起睁眼。一，二——	Open your eyes on three. One, two——
+——三。你偷看了。	——three. You peeked.
+你要是真敢来，我就——	If you really dare to come, I'll——
+——我就嫁给你。	——I'll marry you.
+鱼上钩了，别出——	It's biting. Don't make a——
+——声。唉，跑了。	——sound. Ah. It got away.
+信我替你送到，你只管——	I'll deliver the letter. You just——
+——只管活着回来。	——just come back alive.
+风停了。你听，山那边是不是——	The wind stopped. Listen, over the hills, is that——
+——是不是有人在唱歌？	——is that someone singing?
+钟要是再响，千万别——	If the bell rings again, whatever you do, don't——
+——别答应。它学的是我的声音。	——don't answer. It has learned my voice.
+这袋面粉先记我账上，等——	Put this flour on my tab until——
+——等天亮了一起算。	——until morning. I'll settle it all then.
+我没哭，是风把沙子——	I'm not crying. The wind just blew some sand——
+——吹进去了。你走吧，别回头看我。	——in my eye. Go on. Don't look back at me.
+第七班，点名。少了一个，再——	Seventh watch, roll call. One missing. Let's——
+——再等等他。	——let's wait a little longer.
+我守上半夜，你睡。到点了我——	You sleep, I'll take first watch. When it's time, I'll——
+——我不叫你，让你多睡会儿。	——I'll let you sleep a little more.
+把我的名字也刻上，刻小一点，就——	Carve my name too. Make it small, right——
+——就刻在你旁边。	——right beside yours.
+看，那颗落得最慢，快许——	Look, that one's falling slowest. Quick, make a——
+——许什么愿？我想看的，已经在旁边了。	——a wish? What for? You're already here.
+船要开了！你的帽——	The ship's leaving! You forgot your——
+——帽子！算了，留给你，下回再拿。	——hat! Never mind. I'll keep it till next time.
+潮水退到第三级台阶，我们就——	When the tide drops to the third step, we'll——
+——就下去找她。	——we'll go down and find her.
+鲸背上那座楼，我年轻的时候——	That tower on the whale's back, when I was young I——
+——见过它亮灯。没人信我。	——I saw its lights on. Nobody believed me.
+水漫上来了，先救书，不——	The water's rising! Save the books first, no——
+——不，先救人。书我都背得下来。	——no, the people. I know the books by heart.
+跳完这支舞，我有件事要——	After this dance, there's something I have to——
+——要告诉你。其实我不会跳舞。	——to tell you. I can't actually dance.
+灯别吹，我怕黑。等我睡着了你再——	Leave the lamp, I'm scared of the dark. Once I'm asleep you can——
+——再走。走的时候轻一点。	——you can go. Walk softly.
+今天摆几副碗筷？还是——	How many places shall I set? Still——
+——还是八副。万一他回来呢。	——still eight. In case he comes home.
+撑到天亮，援军就——	Hold until dawn. Reinforcements will——
+——就到了。这话我昨天也说过。	——will be here. I said that yesterday, too.
+旗不能倒。你扶着，我去——	The flag can't fall. Hold it up while I go——
+——去拿钉子，马上回来。	——go get nails. I'll be right back.
+将军，城外那些人好像——	General, those people outside the walls, I think——
+——好像是我们自己。	——I think they're us.
+我不怕死，我就怕——	I'm not afraid of dying. I'm afraid——
+——就怕没人告诉我娘。	——no one will tell my mother.

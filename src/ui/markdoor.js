@@ -5,7 +5,7 @@ const get=door(()=>import('./markpage.js')),live=door(()=>import('../terrain.js'
  * the dial of 绝活 (knackdial.js) and the face behind a big skill (cutin.js). */
 export function markBar(v,f){
  if(v.panel)return
- const m=live();m?.knackHud?.(v,f);m?.cutIn?.(v,f)
+ const m=live();m?.knackHud?.(v,f);m?.cutIn?.(v,f);if(f.way)m?.wayHud?.(v,f)
  if(f.rush||v.rushAt)get()?.rushHud?.(v,f);if(f.marks)get()?.markHud?.(v,f)
 }
 /** A boss's name and line, drawn over everything while its moment lasts. */

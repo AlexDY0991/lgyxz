@@ -1,3 +1,4 @@
+import {wayLevel} from './wayside.js'
 import {S,U,TWO,clamp,dir,dst,step,dungeons,soloRaid} from './core.js'
 import {Combat,live,at,animate,closest,ray,unitsIn,inside,expose} from './combat.js'
 import {focus,shoulder,retreat} from './tactics.js'
@@ -113,6 +114,7 @@ export class Encounters extends Combat {
  /** A pack has its own level; event waves match the strongest hero there. */
  mobLevel(group){
   if(group==='surge'&&this.surge)return this.surge.lv
+  const road=wayLevel(this,group);if(road)return road
   const z=this.z,top=Math.max(1,...this.players.filter(p=>!p.bot).map(p=>p.stat?.lv||1))
   if(bands[z.id])return packLevels(z)[group]??clamp(top,...bands[z.id])
   if(z.dungeon)return clamp(top,z.minLevel??levels[z.region],MAX_LEVEL)

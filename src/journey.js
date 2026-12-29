@@ -23,6 +23,7 @@ import {vigil} from './vigil.js'
 import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,markKill,lends} from './markcraft.js'
 import {giveBack,KEEPERS} from './returns.js'
 import {fade,cut,spill,beat} from './swarm.js'
+import {tickWays,leaveWays,touchWay,wayGoal,flee} from './wayside.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -68,7 +69,7 @@ export class Journey extends Encounters {
   this.echo=run?.echo||0;if(this.echo){this.menace=echoHit(this.echo);if(this.echo>=9)this.thin=.7}
   this.burden=markBurden(run)
   this.drops=new Map()
-  this.points=z.points.map(copy);this.flags={};this.rescues=Math.ceil(this.size/2)
+  this.points=z.points.map(copy);this.ways=[];this.flags={};this.rescues=Math.ceil(this.size/2)
   this.init=world.alloc();this.choices=0;this.bossActive=false;this.advice='';this.clear=false;this.emptyAt=0
   this.sequence=0;this.contributors=new Set();this.groupNotices=[]
   this.reviveAt=0;this.looters=new Set();this.holds=[];this.spawnTime=this.t
@@ -134,7 +135,7 @@ export class Journey extends Encounters {
   if(!p.bot)p.mail.push({kind:'arrive',zone:this.z.id,seq:this.world.alloc()})
  }
  leave(p){
-  this.play?.quit?.(this,p)
+  this.play?.quit?.(this,p);leaveWays(this,p)
   this.players=this.players.filter(q=>q!==p)
   this.pets=this.pets.filter(q=>q.owner!==p)
   this.pending=this.pending.filter(q=>q.owner!==p)
@@ -238,6 +239,7 @@ export class Journey extends Encounters {
  /** The commission or bounty the player follows, as an objective. */
  quest(p,key){
   const z=this.z.id,d=p.data,go=(title,hint,obj=null,zone=z,step='')=>({title,hint,zone,step,src:key,...obj?{x:obj.x,y:obj.y,...obj.id!==undefined?{id:obj.id}:{}}:{}})
+  if(key==='way'){const w=wayGoal(this,p);return w?go(w.title,w.hint,w,z,'路上的事'):null}
   if(key==='surge'){
    const s=this.surge
    return s?go('支援兽潮 · '+s.name,s.wave?'第 '+s.wave+' / 3 波  ·  打倒全部怪物':'兽潮还有 '+seconds(s.next-this.t)+'到达',closest(this.mobs.filter(v=>live(v)&&v.group==='surge'),p,300)||{x:s.x,y:s.y},z,'世界事件'):null
@@ -323,6 +325,8 @@ export class Journey extends Encounters {
   }
   this.announce(s.name+'守住了 · 参战 '+s.people.size+' 人','','info');this.endSurge()
  }
+ /** 路上的事 (wayside.js). */
+ tickRoads(dt){tickWays(this,dt)}
  endSurge(){this.surge=null;this.surgeAt=this.t+TUNE.surgeEvery;for(const p of this.players)if(p.focus==='surge')p.focus=''}
  surgeWave(){
   const s=this.surge,n=++s.wave,lv=s.lv
@@ -415,7 +419,7 @@ export class Journey extends Encounters {
   const possible=this.players.filter(q=>live(q)&&(q===attacker||dst(q,e)<157||this.t-e.tags.get(q.id)<20))
   // Passive bystanders still get the existing shared XP, never a gear roll.
   const fighters=possible.filter(q=>q===attacker||this.t-e.tags.get(q.id)<20)
-  const crew=possible.filter(q=>fighters.includes(q)||q.party&&fighters.some(v=>v.party===q.party))
+  const crew=possible.filter(q=>!q.guide&&(fighters.includes(q)||q.party&&fighters.some(v=>v.party===q.party)))
   // Hunting together pays more: +10% per party member who helped, up to +40%.
   for(const q of possible){
    if(q.bot)continue
@@ -670,6 +674,7 @@ export class Journey extends Encounters {
   p.pin=0;p.buffer=null;p.hold={text,from:this.t,until:this.t+sec,fn};p.lock=0;p.route=null;p.speed=0
  }
  inspect(p,b){
+  if(b.way)return touchWay(this,p,b)
   if(!live(p)||!b)return
   if(b.kind==='service'){
    const a=p.bot?null:tale(p.data,b.id,this.world.preview),then=b.value==='talk'?undefined:{which:b.value,service:b.id}
@@ -816,6 +821,7 @@ export class Journey extends Encounters {
  }
  visiblePoints(p){
   return this.points.filter(b=>{
+   if(b.way)return true
    // A hidden cache shows only up close, and stays gone once searched.
    if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
@@ -824,6 +830,7 @@ export class Journey extends Encounters {
    if(b.id.startsWith('mirror')&&this.z.id===10&&(!this.correct||this.flags.mirror))return false
    return true
   }).map(b=>{
+   if(b.way)return b
    let spent=b.kind==='chest'?this.looters.has(p.id):b.kind==='story'?p.data.seen.includes(b.id):
     b.kind==='task'&&(!this.z.dungeon?flag(p,b.id):this.flags[b.id])
    const clear=b.kind==='exit'?this.ready():b.kind!=='boss'||!this.mobs.some(v=>live(v)&&['foyer','curtain','lair'].includes(v.group))
@@ -1326,7 +1333,7 @@ export class Journey extends Encounters {
   return near.sort((u,v)=>Math.abs(u.lv-lv)*60+dst(p,u)-Math.abs(v.lv-lv)*60-dst(p,v))[0]||null
  }
  botInput(p,dt){
-  const chief=this.players.find(q=>!q.bot&&live(q))||this.players.find(q=>!q.bot)||p
+  const chief=p.guide&&this.players.find(q=>q.id===p.guide&&live(q))||this.players.find(q=>!q.bot&&live(q))||this.players.find(q=>!q.bot)||p
   let target=closest(this.mobs,p,126,v=>v.aggro||inside(v,chief,69))
   if(!target&&this.bossActive)target=this.boss
   const cage=this.mobs.find(v=>live(v)&&v.jar&&v.jar!==p.id)
@@ -1477,11 +1484,12 @@ export class Journey extends Encounters {
   this.pets=this.pets.filter(live)
   if(!this.clear)for(const v of this.mobs){
    if(v.dead&&this.t-v.deadAt>2.25)v.gone=true
+   else if(v.runs&&live(v))flee(this,v,dt)
    else if(this.z.big&&this.asleep(v))v.speed=0
    else this.tickMob(v,dt)
   }
   this.mobs=this.mobs.filter(v=>!v.gone)
-  this.separate();this.tickScript(dt);this.tickSurge()
+  this.separate();this.tickScript(dt);this.tickSurge();this.tickRoads(dt)
   this.threats=this.threats.filter(h=>h.end>this.t)
  }
 }

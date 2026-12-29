@@ -24,18 +24,20 @@ export const todayDoor=v=>door(v,'今日活动','todayPage')
 export const feudDoor=v=>door(v,'野外 PK','feudPage')
 /** 故事 is a part of its own as well. */
 export const taleDoor=v=>{seenTale(v);later(v,'tales','故事',1240,724,()=>import('./tales.js'))?.talePage(v)}
+/** 见闻录: who was met on the road, and the sentences heard to their end. */
+export const wayDoor=v=>later(v,'ways','见闻录',1240,724,()=>import('./waypage.js'))?.wayPage(v)
 /** The chapter that has opened and was not looked at yet, for the screen. */
 const fresh=v=>v.app.online||v.app.world?waiting(v.profile,level(v.profile))[0]:null
 const seenTale=v=>{const t=fresh(v);if(t&&v.taleSeen!==t.id){v.taleSeen=t.id;v.app.vault.put('taleSeen',t.id)}}
 export function talePill(v,f,x,y){
- if(f.surge||f.boss||f.duel||f.pk?.red||v.app.episode||zones[f.zone].dungeon||zones[f.zone].arena)return
+ if(f.surge||f.way||f.boss||f.duel||f.pk?.red||v.app.episode||zones[f.zone].dungeon||zones[f.zone].arena)return
  const t=fresh(v);if(!t||(v.taleSeen??=v.app.vault.get('taleSeen')||'')===t.id)return
  const w=Math.min(span('故事 · '+t.name.split(' · ').at(-1))*(v.app.pad?24:15)+56,360)
  v.button('talePill','故事 · '+t.name.split(' · ').at(-1),x-w/2,y,w,v.app.pad?58:34,()=>v.open('tales'),true)
 }
-/** 委托, 今日活动 and 故事 share one place in the menu. */
+/** 委托, 今日活动, 故事 and 见闻录 share one place in the menu. */
 export function questTabs(v,x,y,at){
- for(const [i,[id,label]] of [['quests','委托'],['today','今日活动'],['tales','故事']].entries())v.button('tab-'+id,label,x+472+i*202,y+13,194,58,()=>{if(i===at)return;v.panel=id;v.refresh()},i===at)
+ for(const [i,[id,label]] of [['quests','委托'],['today','今日活动'],['tales','故事'],['ways','见闻录']].entries())v.button('tab-'+id,label,x+458+i*156,y+13,148,58,()=>{if(i===at)return;v.panel=id;v.refresh()},i===at)
 }
 /** 野外 PK, under the small map: the switch, and red time still to run. */
 export function feudPill(v,f,x,y){

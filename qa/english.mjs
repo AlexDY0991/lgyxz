@@ -87,6 +87,10 @@ const one=async(name,width,height,phone=true)=>{
  for(const id of ['camp','sheet','bag','skills','map','party','arena','quests','today','codex','settings','merchant','shop','practice','ranks','bank','duel']){
   await open(id);if(await page.evaluate(()=>qaGame.ui.panel))await check(id)
  }
+ // 见闻录, with nothing met and with everything met, both sheets of sentences.
+ await open('ways');await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='words1'));await check('ways')
+ await page.evaluate(()=>{const s=qaGame.ui.profile.seen;for(const k of ['moth','rescue','thief','voice','bells','star','peddler','friend'])s.push('way:'+k);for(let i=1;i<=24;i++)s.push('say:w'+i)})
+ for(const i of [0,1]){await tap('words'+i);await check('words'+i)}
  await open('codex')
  for(let i=0;i<7;i++){await tap('codex'+i);await check('codex'+i)}
  await tap('codex3');for(let i=0;i<4;i++){await tap('boss'+i);await check('boss'+i)}

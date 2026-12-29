@@ -3,6 +3,7 @@
  * meshes. Motion, sparks and labels are drawn above them. Gameplay and art
  * use the same circles, capsules and cones, including their lock times.
  */
+import {wayArt,wareArt,wayWords} from './wayside-art.js'
 import {timeStroke,counterMark,supportFloor,interruptMark} from './time-art.js'
 import {Vector3} from 'three'
 import {regionFloor} from './region-floor.js'
@@ -140,7 +141,7 @@ export class Details {
   groundMarks(this,g,dt)
   this.risk=imminent(frame.threats,this.me)
   this.spells.draw(this,g,true)
-  this.carry(g,true)
+  this.carry(g,true);this.road(g,true)
   // Between two frames from the server the clock hands keep turning.
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
   const now=frame.t+Math.min(.15,t-this.beatAt)
@@ -213,6 +214,25 @@ export class Details {
    else worn(g,u,hues(u.kind),this.time,this.beatNow(f.t),floor,low,mine)
    g.restore()
   }
+ }
+ /** 路上的事: what happens beside the way (wayside-art.js). */
+ road(g,floor){
+  const f=this.frame,w=f.way
+  if(!w||f.hush||f.tale){this.wayAt=null;return}
+  const put=(o,h,fn)=>{
+   const [x,y]=this.screen(o,h);if(x<-190||x>this.W+190||y<-190||y>this.H+470)return
+   g.save();g.translate(x,y);g.scale(this.scale,this.scale);g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';fn();g.restore()
+  }
+  // Between two frames of the room things glide.
+  let q=this.wayAt
+  if(!q||q.id!==w.id||Math.hypot(q.x-w.x,q.y-w.y)>220)q=this.wayAt={id:w.id,x:w.x,y:w.y,trail:[]}
+  if(floor){
+   const k=1-Math.exp(-9*Math.min(.1,this.time-(q.t||this.time)));q.t=this.time;q.x+=(w.x-q.x)*k;q.y+=(w.y-q.y)*k
+   const l=q.trail.at(-1);if(w.kind==='moth'&&(!l||Math.hypot(l.x-q.x,l.y-q.y)>9)){q.trail.push({x:q.x,y:q.y});if(q.trail.length>14)q.trail.shift()}
+   if(w.rung&&q.rang!==w.rung.t){q.rang=w.rung.t;q.rungAt=this.time}
+  }
+  wayArt(g,{...w,x:q.x,y:q.y},this.time,floor,{put,units:f.units,me:this.me,trail:q.trail,rungAt:q.rungAt,low:this.reduced||this.view.quality==='low'||this.view.strained})
+  if(w.kind==='peddler')for(const b of f.points||[])if(b.ware)wareArt(g,b,this.time,put,floor)
  }
  /** The room's clock, carried on smoothly between two of its frames. */
  beatNow(t){
@@ -511,7 +531,7 @@ export class Details {
   }
   for(const v of this.fx)if(v.type!=='number'){this.visual(g,v);v.t+=dt}
   this.spells.draw(this,g,false,dt)
-  this.carry(g,false)
+  this.carry(g,false);this.road(g,false)
   this.advanceParticles(g,dt);g.restore()
   this.yule?.air(this,g)
   counterMark(this,g)
@@ -554,7 +574,7 @@ export class Details {
  actorGlow(g,u){
   const h=this.time,s=this.scale,[x,y]=this.screen(u,13)
   if(x<-90||y<-120||x>this.W+120||y>this.H+100)return
-  if(u.ward||u.block||u.invuln||u.double){
+  if(!u.shade&&(u.ward||u.block||u.invuln||u.double)){
    const c=u.double?LILAC:u.ward||u.block&&GOLD||ICE
    g.save();g.translate(x,y);g.scale(.88,1)
    const r=s*(15.8+.44*sin(h*3))
@@ -1013,6 +1033,7 @@ export class Details {
    // On a phone an ordinary foe says its name only while it is the target.
    if(show||u.elite||!this.hideNames&&(u.player||u.foe&&!this.mobile||u.folk))text((!crowded&&!f.tale&&u.lv&&!u.boss&&!f.duel?.trio?u.lv+'级 ':'')+u.name+(u.load?' · '+u.load:'')+(u.bot&&!f.tale&&!u.duel&&!f.duel?' · 随行':u.duel&&!u.foe&&!f.duel?' · 比试中':'')+(u.tint===2?' · 红名':''),x,Y-11,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
   }
+  if(f.way&&!f.hush&&!f.tale)wayWords(g,f.way,t,{screen:(o,h)=>this.screen(o,h),W,size,phone:this.mobile})
  }
 }
 
