@@ -27,6 +27,22 @@ const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
 const xy=(v,p)=>{const [w,h]=sizeOf(p.scene?.z);return {x:limited(v?.x,0,w,p.x),y:limited(v?.y,0,h,p.y),manual:!!v?.manual}}
 const brief=v=>Math.round(v*100)/100
+/** In a crowd only the nearest strangers are sent, so that a full map stays
+ * light for the server and for a phone. Mates, rivals and whoever this hero has
+ * picked are always there. Those already in view keep their place a little
+ * longer, or two people at the edge would take turns to vanish. */
+export const CROWD=24
+export const crowdFor=(p,players)=>{
+ if(players.length<=CROWD+1){p.around=null;return players}
+ const must=[],rest=[],seen=p.around
+ for(const u of players){
+  if(u===p||p.party&&u.party===p.party||u.id===p.target||u.duel&&u.duel===p.duel||u.bot&&u.guide===p.id)must.push(u)
+  else{const d=dst(u,p);rest.push([seen?.has(u.id)?d*.85:d,u])}
+ }
+ const list=rest.sort((a,b)=>a[0]-b[0]).slice(0,CROWD).map(r=>r[1])
+ p.around=new Set(list.map(u=>u.id))
+ return must.concat(list)
+}
 const packUnit=(u,t)=>{
  const pose=t<u.animEnd?u.pose:''
  const v={id:u.id,x:brief(u.x),y:brief(u.y),model:u.model,a:brief(u.a||0),speed:Math.round(u.speed||0),
@@ -718,7 +734,8 @@ export class Game {
   // On a large map only what is near this hero is sent; heroes and the boss
   // always are. Small maps send everything, as before.
   const big=g.z.big,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
-  const actors=g.players.concat(g.pets,g.mobs,g.folk||[],bodies(g)).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
+  const crowd=crowdFor(p,g.players),shown=crowd===g.players?null:new Set(crowd)
+  const actors=crowd.concat(shown?g.pets.filter(u=>shown.has(u.owner)):g.pets,g.mobs,g.folk||[],bodies(g)).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
   // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.

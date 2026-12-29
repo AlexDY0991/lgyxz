@@ -35,6 +35,8 @@
     "test:ease": "node qa/ease.mjs",
     "test:feud": "node qa/feud.mjs && node qa/feud-phone.mjs",
     "test:arena": "node qa/arena.mjs",
+    "test:store": "node qa/store-copy.mjs",
+    "test:crowd": "node qa/crowd.mjs 80 15",
     "test:trio": "node qa/trio.mjs && node qa/trio-phone.mjs",
     "test:sky": "node qa/sky.mjs && node qa/sky-phone.mjs",
     "balance:trio": "node qa/trio-balance.mjs",

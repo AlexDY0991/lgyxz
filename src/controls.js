@@ -3,7 +3,7 @@ import {openArmory} from './ui/armory.js'
 import {Social} from './social.js'
 import {offerTale} from './ui/nightdoor.js'
 import {taleOf} from './tales/list.js'
-import {spellButtons} from './ui/atlas.js'
+import {spellKeys} from './ui/atlas.js'
 import {clamp,dir,dst,step,skills,S,U} from './core.js'
 import {zones} from './world.js'
 const basic=['Space','Digit1','Digit2']
@@ -157,7 +157,7 @@ export class Controls extends Social {
   window.addEventListener('resize',()=>this.resize())
   window.addEventListener('contextmenu',e=>{if(e.target===c)e.preventDefault()})
  }
- keyIndex(code){return spellButtons(this.settings.control).findIndex(k=>'Key'+k===code)}
+ keyIndex(code){return spellKeys(this.settings.control).findIndex(k=>'Key'+k===code)}
  over(){return this.ui.hit(this.ui.mouse.x,this.ui.mouse.y)}
  walk(){this.send({op:'go',...this.aim(true)})}
  release(){

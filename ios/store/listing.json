@@ -1,0 +1,263 @@
+{
+ "limits": {
+  "name": 30,
+  "subtitle": 30,
+  "promo": 170,
+  "keywords": 100,
+  "description": 4000
+ },
+ "en": {
+  "name": "Legends of Longge",
+  "subtitle": "Eastern fantasy action RPG",
+  "promo": "The bells struck thirteen, and morning never came. Pick one of eight heroes, wake the bells one by one, and take on giant bosses alone or with friends.",
+  "keywords": "arpg,hero,raid,boss,dungeon,coop,party,pvp,3v3,hack,slash,loot,dragon,wuxia,online,skill,myth,quest",
+  "description": "The bells struck thirteen times. Then the sun stopped at the edge of the sky, and morning has not come since.\n\nLegends of Longge is an action RPG set in a hand-painted world of old bell towers, harbor towns and sleeping giants. Hold your phone sideways, choose a hero, and go find out who rang that extra stroke.\n\nEIGHT HEROES, EIGHT WAYS TO FIGHT\nHold the line with Drake's shield and spear. Freeze a whole pack with Winter. Shoot from the edge of the screen with Dawn, keep everyone standing with Melody, or burn through it all with Blaze. Each hero has a passive, three skills, an ultimate, and a signature move that gets stronger as you learn its rhythm.\n\nBOSSES THAT MAKE YOU MOVE\nEvery big attack is marked on the ground before it lands. Read it, dodge it, break the boss's stance and hit back while it is down. Some bosses can only be beaten by using the room: a pillar to charge into, an altar to keep lit, a gold circle that two of you have to share.\n\nPLAY ALONE OR TOGETHER\n- A full story you can play solo, from the harbor at dusk to the isles where the stars fell\n- Solo dungeons and party raids, with an AI partner to fill in when friends are away\n- Duels and 3v3 matches\n- Beast tides, roaming field bosses and hidden places to find out in the open world\n- Friends, parties, chat and trading\n\nBUILD YOUR HERO\nCollect gear sets, set jewels, upgrade your weapon and try different skill choices. Gear comes from playing. There are no paid loot boxes, and no gear is sold for money.\n\nPLAY YOUR WAY\nTouch controls made for a phone held sideways, with vibration you can feel on heavy hits. Your online hero is saved to your account and carries over between iPhone and the web version. No connection? A smaller offline adventure is built into the app.\n\nMONTHLY PASS\nLevels 1 to 20 are free to play. The Monthly Pass is an optional auto-renewing subscription, one month at a time, that opens the story, maps and dungeons past level 20. The price in your region is shown before you subscribe. Payment is charged to your Apple Account when you confirm. The pass renews automatically unless you cancel at least 24 hours before the end of the current period. Manage or cancel it any time in your Apple Account settings. If the pass ends, you keep your hero, levels and gear.\n\nTerms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy Policy: https://game.pipimj.com/privacy-en\nSupport: c200500740@gmail.com"
+ },
+ "zh": {
+  "name": "龙哥传说",
+  "subtitle": "东方幻想动作角色扮演",
+  "promo": "钟敲了十三下，天就再也没亮过。从八位英雄里选一位，把钟一口一口叫醒，独自或和朋友一起挑战巨型首领。",
+  "keywords": "动作,冒险,国风,仙侠,武侠,副本,首领,组队,联机,竞技,装备,英雄,地牢,神话",
+  "description": "钟敲了十三下。太阳停在天边，从那以后，早晨再也没有来过。\n\n《龙哥传说》是一款动作角色扮演游戏。手绘的世界里有老钟楼、海港小城和沉睡的巨物。把手机横过来，选一位英雄，去找出多敲那一下的人。\n\n八位英雄，八种打法\n龙骁持盾握枪守在最前面，温雪一次冻住一整群，黎晓在屏幕边缘放箭，苏音让队友都站着，裴燃一路烧过去。每位英雄有一个被动、三个技能、一个大招，还有一门越用越熟的绝活。\n\n首领战要动起来\n每次重击落下之前，地上都会标出范围。看清、闪开、打断架势，趁首领倒下时还手。有些首领要借助场地才能打赢：引它撞上柱子，守住祭坛的火，两个人一起站进金圈分摊伤害。\n\n一个人玩，或者一起玩\n- 完整剧情可以单人体验，从黄昏的海港走到星星坠落的群岛\n- 单人副本和团队副本，朋友不在时有智能搭档补位\n- 单人决斗和三对三竞技\n- 野外有兽潮、游荡的首领和藏起来的地点\n- 好友、组队、聊天、交易\n\n养成你的英雄\n收集套装，镶嵌宝石，强化武器，尝试不同的技能搭配。装备都从游戏里打出来，没有付费抽奖，也不用钱卖装备。\n\n随时能玩\n为横屏手机设计的触屏操作，重击时手机会震。联机角色保存在账号里，iPhone 和网页版通用。没有网络时，可以玩 App 自带的单机版。\n\n月卡\n1 到 20 级免费。月卡是可选的自动续订订阅，时长一个月，开放 21 级以后的剧情、地图和副本，购买前会显示当地价格。确认购买时从你的 Apple 账户扣款。除非在当期结束前至少 24 小时取消，否则自动续订。可随时在 Apple 账户设置里管理或取消。月卡到期后，角色、等级和装备都会保留。\n\n使用条款：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n隐私政策：https://game.pipimj.com/privacy\n客服：c200500740@gmail.com"
+ },
+ "pass": {
+  "limits": {
+   "name": 35,
+   "text": 55
+  },
+  "id": "com.pipimj.longge.monthly",
+  "group": {
+   "en": "Monthly Pass",
+   "zh": "月卡"
+  },
+  "en": {
+   "name": "Monthly Pass",
+   "text": "Opens story, maps and dungeons past level 20"
+  },
+  "zh": {
+   "name": "月卡",
+   "text": "开放 21 级以后的剧情、地图和副本"
+  },
+  "review": "The Monthly Pass opens story chapters, maps and dungeons from level 21. Levels 1-20 are free. To find it: sign in, enter the game, tap Menu, then Monthly Pass. The page shows the localized price from StoreKit, Subscribe, Restore purchase, Manage, the Terms of Use and the Privacy Policy."
+ },
+ "review": "Legends of Longge is an online action RPG played in landscape. It does not require any special hardware.\n\nSIGN IN\nUse the demo account in the Sign-In Information fields. The Monthly Pass is already active on it. To see the game as a new player, tap Enter World, then Register; only a name and a password are needed.\n\nMONTHLY PASS (auto-renewable subscription, com.pipimj.longge.monthly)\nIn the game, tap Menu, then Monthly Pass. Purchase, restore and manage all use StoreKit 2. To see the page before subscribing, use a newly created account, because the demo account already has the pass. There are no other purchases and no paid random items.\n\nWHAT IS NATIVE\nThe app adds haptic feedback tied to combat, StoreKit 2 purchases checked by our server, a complete offline adventure bundled in the app (turn on Airplane Mode and open the app to play it), version checks and recovery after a crash or a lost connection. Online play uses our own game server at game.pipimj.com. The app has no browser features and does not open other apps or stores of content.\n\nUSER CONTENT\nPlayers can chat, trade and choose a character name. Names and chat are filtered. To report or block someone, tap the player, then Block / Report. Reports are read by the developer, who can mute or remove an account. Contact: c200500740@gmail.com.\n\nACCOUNT DELETION\nTitle screen, Account, Delete account. It is permanent and happens in the app.\n\nThe demo hero can fight safely in Chiming Fields. Boss fights are in Menu, Party.",
+ "urls": {
+  "support": "https://game.pipimj.com/support",
+  "privacyEn": "https://game.pipimj.com/privacy-en",
+  "privacyZh": "https://game.pipimj.com/privacy",
+  "server": "https://game.pipimj.com/apple"
+ },
+ "forms": [
+  [
+   "新建 App",
+   [
+    [
+     "平台",
+     "iOS"
+    ],
+    [
+     "名称",
+     "Legends of Longge"
+    ],
+    [
+     "主要语言",
+     "英语（美国）"
+    ],
+    [
+     "套装 ID",
+     "com.pipimj.longge"
+    ],
+    [
+     "SKU",
+     "longge"
+    ]
+   ]
+  ],
+  [
+   "App 信息",
+   [
+    [
+     "类别",
+     "主要：游戏 → 角色扮演、动作；次要可不填"
+    ],
+    [
+     "内容版权",
+     "不包含第三方内容（字体为开源许可，音乐和图片由你制作或生成）"
+    ],
+    [
+     "隐私政策网址",
+     "英文 https://game.pipimj.com/privacy-en ，中文 https://game.pipimj.com/privacy"
+    ],
+    [
+     "服务器通知",
+     "生产和沙盒都填 https://game.pipimj.com/apple ，版本 2"
+    ]
+   ]
+  ],
+  [
+   "价格与销售范围",
+   [
+    [
+     "价格",
+     "免费"
+    ],
+    [
+     "国家或地区",
+     "先去掉中国大陆和越南，这两地上架游戏要另办许可；其余先全选"
+    ],
+    [
+     "欧盟交易者身份",
+     "有月卡收费，通常要声明为“交易者”，地址、电话和邮箱会对欧盟用户公开。请按你的真实情况填；不想公开就先不选欧盟"
+    ]
+   ]
+  ],
+  [
+   "版本页",
+   [
+    [
+     "版本号",
+     "1.0.0"
+    ],
+    [
+     "支持网址",
+     "https://game.pipimj.com/support"
+    ],
+    [
+     "营销网址",
+     "可不填"
+    ],
+    [
+     "版权",
+     "2026 加上你的真实姓名（英文）"
+    ],
+    [
+     "截图",
+     "6.9 英寸 iPhone，横屏，按 1 到 7 的顺序拖进去；中英文各一套"
+    ],
+    [
+     "登录信息",
+     "勾选需要登录，填审核专用账号和密码"
+    ],
+    [
+     "发布方式",
+     "手动发布"
+    ]
+   ]
+  ],
+  [
+   "年龄分级",
+   [
+    [
+     "家长控制、年龄确认",
+     "否"
+    ],
+    [
+     "不受限制的网页访问",
+     "否"
+    ],
+    [
+     "用户生成内容",
+     "是"
+    ],
+    [
+     "消息和聊天",
+     "是"
+    ],
+    [
+     "社交媒体、约会、共享位置（如有）",
+     "否"
+    ],
+    [
+     "广告",
+     "否"
+    ],
+    [
+     "粗俗语言或低俗幽默",
+     "无"
+    ],
+    [
+     "恐怖或惊悚题材",
+     "不频繁"
+    ],
+    [
+     "酒精、烟草、毒品",
+     "无"
+    ],
+    [
+     "医疗或治疗信息",
+     "无"
+    ],
+    [
+     "性内容或裸露",
+     "无"
+    ],
+    [
+     "卡通或幻想暴力",
+     "频繁"
+    ],
+    [
+     "写实暴力、血腥、枪支武器",
+     "无"
+    ],
+    [
+     "模拟赌博、真实赌博",
+     "无"
+    ],
+    [
+     "竞赛",
+     "不频繁"
+    ],
+    [
+     "付费随机宝箱",
+     "否"
+    ],
+    [
+     "预计结果",
+     "13+，以苹果算出的为准"
+    ]
+   ]
+  ],
+  [
+   "App 隐私",
+   [
+    [
+     "是否收集数据",
+     "是"
+    ],
+    [
+     "标识符 → 用户 ID",
+     "App 功能；关联用户；不用于追踪"
+    ],
+    [
+     "购买项目 → 购买记录",
+     "App 功能；关联用户；不用于追踪"
+    ],
+    [
+     "用户内容 → 电子邮件或短信",
+     "App 功能；关联用户；不用于追踪（指好友私信）"
+    ],
+    [
+     "用户内容 → 游戏内容",
+     "App 功能；关联用户；不用于追踪"
+    ],
+    [
+     "用户内容 → 其他用户内容",
+     "App 功能；关联用户；不用于追踪（聊天和举报）"
+    ],
+    [
+     "其他各项",
+     "都不勾"
+    ]
+   ]
+  ],
+  [
+   "出口合规",
+   [
+    [
+     "加密",
+     "只用系统自带的 HTTPS，工程里已经声明，一般不会再问"
+    ]
+   ]
+  ]
+ ]
+}

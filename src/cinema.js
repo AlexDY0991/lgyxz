@@ -7,7 +7,7 @@ import {Film} from './film.js'
 import {studio} from './films/score.js'
 const CSS=`.cinema{position:fixed;inset:0;z-index:60;background:#000;color:#ead9b5;font-family:Cinzel,LonggeSerif,"Songti SC",serif;touch-action:none;user-select:none;-webkit-user-select:none}
 .cinema .film-layer{position:absolute;inset:0}
-.cinema button{position:absolute;border:1px solid #8d7145;background:#0b0d12b0;color:#ead9b5;font:600 15px Cinzel,LonggeSerif,"Songti SC",serif;letter-spacing:.2em;border-radius:3px;min-height:44px;padding:0 20px 0 24px}
+.cinema button{position:absolute;width:auto;border:1px solid #8d7145;background:#0b0d12b0;color:#ead9b5;font:600 15px Cinzel,LonggeSerif,"Songti SC",serif;letter-spacing:.2em;border-radius:3px;min-height:44px;padding:0 20px 0 24px}
 .cinema .skip{right:max(18px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));opacity:.6;transition:opacity .5s}
 .cinema.awake .skip{opacity:1}
 .cinema .begin{left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;min-height:58px;padding:0 34px 0 40px}

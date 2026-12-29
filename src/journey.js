@@ -1290,7 +1290,7 @@ export class Journey extends Encounters {
   }
   // The main story comes first as soon as its next chapter opens.
   const next=chapterNow(p.data,lv)
-  if(next)return {...g(next.name,'主线新的一章开始了，点这里继续'),tale:next.id}
+  if(next)return {...g(next.name,'主线新的一章开始了，点这里继续'),tale:next.id,step:'新的一章'}
   // Hunting is the main road; the story only waits for the level it needs.
   const hunt=n=>{
    const todo=this.suggest(p)
@@ -1338,7 +1338,7 @@ export class Journey extends Encounters {
   }
   if(!full(p.data))return hunt(MAX_LEVEL)
   // The free road ends here: once the epilogue is told, the next chapter waits behind the card.
-  if(toll(p.data,FREE_LEVEL+1)&&told(p.data,'lamp'))return {...g('第二卷 · 坠星群岛','凭月卡继续往前走，点这里看看'),open:'card'}
+  if(toll(p.data,FREE_LEVEL+1)&&told(p.data,'lamp'))return {...g('第二卷 · 坠星群岛','凭月卡继续往前走，点这里看看'),open:'card',step:'月卡开放'}
   const todo=this.suggest(p)
   if(todo)return todo
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))

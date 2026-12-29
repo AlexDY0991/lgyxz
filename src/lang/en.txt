@@ -4553,7 +4553,7 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 在指定位置唤出 3 码珊瑚泉，持续 4 秒，每秒为范围内队友回复 35% 法强生命，对敌人造成 40% 伤害并减速 30%。	A 3 m coral spring for 4 seconds heals companions for 35% Spell Power, deals 40% to enemies and slows them by 30%, every second.
 铺一片持续治疗区，顺带减速。	A lasting healing area that also slows.
 深海安可	Deep Encore
-唱响安可：对 6 码内敌人造成 150% 伤害；10 码内所有队友立刻回复 160% 法强的生命，基础技能（Q/W/E）冷却缩短 4 秒，6 秒内伤害提高 10%。	Deal 150% within 6 m. Heal all companions within 10 m for 160% Spell Power, cut the cooldowns of Q, W and E by 4 seconds, and raise damage by 10% for 6 seconds.
+唱响安可：对 6 码内敌人造成 150% 伤害；10 码内所有队友立刻回复 160% 法强的生命，前三个技能冷却缩短 4 秒，6 秒内伤害提高 10%。	Deal 150% within 6 m. Heal all companions within 10 m for 160% Spell Power, cut the first three skills' cooldowns by 4 seconds, and raise damage by 10% for 6 seconds.
 团战关键时刻全队回血，并让大家技能更快转好。	Heals the party at the key moment and brings skills back sooner.
 与 9 米内的一名队友连线 8 秒，先给两人各回复 90%。连线期间一人受到治疗，另一人也回复一半。	Link with a companion within 9 m for 8 seconds and heal both for 90%. While linked, half of any healing on one also goes to the other.
 自己满血时，溢出的治疗照样传给对方。	Healing you do not need still reaches them.
@@ -8079,3 +8079,5 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 命中或挨打攒花瓣，满五瓣普攻回血。	Deal or take hits. At 5 petals, attack to heal allies.
 连续命中升温，刀热满后放伤害技能。	Keep hitting to build heat. Use a damage skill at full heat.
 打带蝶印的敌人，攒满六只月蛾再放招。	Hit marked foes. Cast a damage skill at 6 moths.
+{} 技能	Skill {}
+新的一章	New chapter

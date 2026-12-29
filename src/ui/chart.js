@@ -1,7 +1,7 @@
 /** The phone's map: it fills the screen, drags with one finger, zooms with
  * two, and a tap picks a place first and shows what it is. */
 import {WAYS} from '../ways.js'
-import {span} from '../tongue.js'
+import {span,either} from '../tongue.js'
 import {clamp,code,dst,sizeOf} from '../core.js'
 import {level,reach} from '../loot.js'
 import {cardGate} from './nightdoor.js'
@@ -10,7 +10,7 @@ import {walkMask} from './hud.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,dust,pale,vert,horiz,trim,score} from './base.js'
 import {line,dot,star,lozenge,glowAt,arc,poly,PI} from '../ink.js'
 
-const LEFT=236,RIGHT=330
+const LEFT=276,RIGHT=330
 const kinds={gate:'传送点',exit:'出口',service:'服务',practice:'练习',boss:'首领',chest:'宝箱',task:'任务地点',story:'见闻',mechanism:'机关'}
 
 function frameOf(v){
@@ -161,8 +161,8 @@ export function travelMap(v,groups){
   if(on){v.rect(l,Y,LEFT-10,tall,horiz(g,l,LEFT-10,'#a9763dbb','#a9763d00'));v.rect(l,Y,4,tall,gold)}
   const tint=home?jade:open?antique:danger
   if(slim){
-   v.text(regions[id].name,l+20,Y+tall/2+1,25,on?gold:open?ivory:dim,'left',serif,600,1)
-   v.text(home?'这里':need+' 级',l+LEFT-24,Y+tall/2+1,20,tint,'right')
+   v.text(regions[id].name,l+20,Y+tall/2+1,either(25,21),on?gold:open?ivory:dim,'left',serif,600,either(1,0),LEFT-either(104,92))
+   v.text(home?'这里':need+' 级',l+LEFT-either(24,16),Y+tall/2+1,either(20,18),tint,'right')
    return
   }
   v.text(regions[id].name,l+20,Y+31+mid,26,on?gold:open?ivory:dim,'left',serif,600,1)

@@ -1,12 +1,25 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {span,english,own,either} from '../tongue.js'
+import {span,english,own,either,tr} from '../tongue.js'
 import {billing,debut,waits,JOINS,heroes,skills,learned,clamp,lerp} from '../core.js'
 import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
 import {bondsOf} from '../bonds.js'
 import {zones} from '../world.js'
-export const spellButtons=(input)=>input==='mouse'?['Q','W','E','R']:['Q','E','R','T']
+const thumb=()=>!!globalThis.LONGGE_MOBILE||matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<620
+/** The keys of the four skills. */
+export const spellKeys=input=>input==='mouse'?['Q','W','E','R']:['Q','E','R','T']
+/** What to call them on screen: a phone has no keys, so its skills go by number. */
+/** Advice names skills by Q W E R, their places in the row. Say it the way this
+ * player sees them: the keys in use, or "skill 2" on a phone. */
+export const keyed=(line,input)=>{
+ const keys=spellKeys(input),phone=thumb()
+ return own(tr(line).replace(/(^|[^A-Za-z])([QWER])(?![A-Za-z])/g,(all,lead,c,at)=>{
+  const i='QWER'.indexOf(c),word=!phone?keys[i]:i===3?either('大招','your ultimate'):either((i+1)+' 技能','skill '+(i+1))
+  return lead+(phone&&english()&&(!lead||at&&tr(line)[at-1]==='.')?word[0].toUpperCase()+word.slice(1):word)
+ }))
+}
+export const spellButtons=input=>thumb()?['1','2','3','4']:spellKeys(input)
 export function skillHelp(s,kind=''){
  return {title:s.name,icon:s.icon,line:kind+(s.slot==='被动'?'专属被动':s.cd+' 秒冷却'),detail:s.detail}
 }
@@ -225,8 +238,8 @@ export class Atlas extends Base {
   this.paintedTitle(hero.name,left+72,labelY+66,65)
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
   this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)
-  this.text('独行  ·  '+hero.solo,left,labelY+204,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
-  this.text('组队  ·  '+hero.team,left,labelY+232,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
+  this.text(own(tr('独行')+'  ·  '+keyed(hero.solo,this.app.settings.control)),left,labelY+204,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
+  this.text(own(tr('组队')+'  ·  '+keyed(hero.team,this.app.settings.control)),left,labelY+232,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
   let y=Math.max(labelY+263,(labelY+bottom)*.5-6)
   let list=[hero.passiveSkill,...hero.skills]
   const spells=spellButtons(this.app.settings.control)

@@ -245,7 +245,8 @@ export class HUD extends Atlas {
    }
    this.rect(l+8,64,(ww-16),3.3,'#0b0c0ebe')
    this.rect(l+8,64,(ww-16)*(b.tough/b.mtough),3.3,'#acd8da')
-   this.text(Math.ceil(ratio*100)+'%',l+ww+25,53,13,'#efd5b2','left',number,600,0,55,true)
+   // A phone keeps its menu to the right of the bar.
+   const pad=this.app.pad;this.text(Math.ceil(ratio*100)+'%',pad?l-25:l+ww+25,53,pad?17:13,'#efd5b2',pad?'right':'left',number,600,0,55,true)
    if(b.stagger>f.t)this.meter(x,94,227,(b.stagger-f.t)/5,jade,'破韧 · 伤害提高 25%')
    else if(b.cast){
     this.meter(x,94,227,px((f.t-b.cast.start)/(b.cast.end-b.cast.start)),b.cast.blue?ICE:'#eda363',b.cast.text+(b.cast.blue?'  /  可打断':''))

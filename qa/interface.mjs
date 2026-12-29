@@ -6,6 +6,8 @@ import {pathToFileURL} from 'node:url'
 import {launch,execGame,canvasControls} from './browser.mjs'
 import {geared} from './runs.mjs'
 import {addItem} from '../src/loot.js'
+import {dungeonIds} from '../src/core.js'
+import {openDungeons} from '../src/world.js'
 const [out='build/qa-interface',old]=process.argv.slice(2)
 fs.mkdirSync(out,{recursive:true})
 const browser=await launch()
@@ -92,7 +94,10 @@ try{
     await area('preview1');await panel('lootBook')
     assert.equal(await page.evaluate(()=>qaGame.ui.bookLoot.index),1)
     await area('close');await panel('party')
-    await area('dun3')
+    // The list grows as levels open and turns pages: find the dragon by its place in it.
+    const dun='dun'+openDungeons().indexOf(dungeonIds.indexOf('M2'))
+    if(!await page.evaluate(id=>qaGame.ui.areas.some(a=>a.id===id),dun))await area('dunNext')
+    await area(dun)
     await page.waitForFunction(()=>qaGame.ui.partyAt==='M2')
     await area('preview0');await panel('lootBook')
     await shot('throne')

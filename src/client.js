@@ -398,6 +398,9 @@ export class Client extends Wire {
   if(b&&!p.dead){
    focus.dx=clamp((b.x-p.x)*.25,-32,32)
    focus.dy=clamp((b.y-p.y)*.26,-25,25)
+   // A phone is low: the bars at the top would cover a tall boss's head. Look
+   // further up when it stands above.
+   if(this.mobile)focus.dy=clamp((b.y-p.y)*.5-12,-44,25)
   }else if(p.dead){
    const up=f.units.filter(u=>u.player&&!u.dead&&!u.foe),mate=up.find(u=>u.id===this.allyId)||up[0]
    if(mate){focus.x=mate.x;focus.y=mate.y}

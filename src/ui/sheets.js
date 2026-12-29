@@ -384,7 +384,7 @@ export class Sheets extends HUD {
   this.text(full(p)?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
   this.rect(ax,y+507,300,5,'#3a332a');this.rect(ax,y+507,300*part,5,'#c9a55f')
   this.heading('技能等级',ax,y+545,300,'')
-  const names=this.app.pad?['1','2','3','4']:spellButtons(this.app.settings.control)
+  const names=spellButtons(this.app.settings.control)
   for(let j=0;j<4;j++){
    const xx=ax+j*76,n=st.pts[j]+1
    this.text(names[j],xx,y+584,14,dim,'left',number,600)
