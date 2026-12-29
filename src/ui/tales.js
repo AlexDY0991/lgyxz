@@ -1,4 +1,4 @@
-/** 故事: the four chapters and the epilogue on the left, the eight heroes' own
+/** 故事: the main chapters on the left, five to a volume, the eight heroes' own
  * chapters on the right, and below them what they left behind. A part of its
  * own (build.mjs), same page on phones and desktops. */
 import {either} from '../tongue.js'
@@ -21,18 +21,21 @@ const start=offerTale
 export function talePage(v){
  const p=v.profile,g=v.g,lv=level(p),n=TALES.filter(t=>told(p,t.id)).length,{x,y}=v.shell('故事',n+' / '+TALES.length,1240,724),l=x+34,w=540,r=l+w+26,rw=1240-68-w-26
  questTabs(v,x,y,2)
- const main=TALES.filter(t=>t.part),own=TALES.filter(t=>t.hero),next=TALES.find(t=>!told(p,t.id)&&!shut(p,t,lv))
+ const all=TALES.filter(t=>t.part),own=TALES.filter(t=>t.hero),next=TALES.find(t=>!told(p,t.id)&&!shut(p,t,lv))
+ // Two volumes, five chapters each; it opens on the one being read.
+ const two=all.length>5,vol=two?v.volume??(next?.part>5?1:0):0,main=all.slice(vol*5,vol*5+5),top=two?152:102,step=two?109:118
+ if(two)for(const [i,name] of ['第一卷 · 没有亮的天','第二卷 · 不肯放手的人'].entries())v.button('vol-'+i,name,l+i*(w/2+4),y+94,w/2-4,48,()=>{v.volume=i;v.refresh()},vol===i)
  main.forEach((t,i)=>{
-  const h=108,Y=y+102+i*118,done=told(p,t.id),why=shut(p,t,lv),now=t===next,on=v.action('tale-'+t.id,t.name,l,Y,w,h,()=>start(v,t))
+  const h=step-10,Y=y+top+i*step,done=told(p,t.id),why=shut(p,t,lv),now=t===next,on=v.action('tale-'+t.id,t.name,l,Y,w,h,()=>start(v,t))
   g.save();g.beginPath();g.roundRect(l,Y,w,h,7);g.clip()
   v.rect(l,Y,w,h,'#0e1118')
   if(!why||done){g.globalAlpha=on?1:.86;v.image('tale'+t.part,l+w-300,Y,300,h,'cover',.5,.5);g.globalAlpha=1}
   v.rect(l+w-301,Y,301,h,horiz(g,l+w-301,301,'#0e1118','#0e1118c8','#0e111855','#0e111822'));g.restore()
   trim(g,l,Y,w,h,on||now?gold:done?'#3f6a55':why?'#3a332a':'#6d5636',null,7,on||now?2.2:1.3)
   const [chapter,name]=t.name.split(' · ')
-  v.text(chapter,l+22,Y+25,20,why?dim:antique,'left',serif,600,2,330)
-  v.text(name,l+22,Y+54,29,why?dim:done?'#cfe4d8':ivory,'left',serif,700,1.5,360)
-  v.text(why||t.line,l+22,Y+84,18.5,why?'#b98a6a':pale,'left',ui,500,0,390)
+  v.text(chapter,l+22,Y+22,20,why?dim:antique,'left',serif,600,2,330)
+  v.text(name,l+22,Y+50,28,why?dim:done?'#cfe4d8':ivory,'left',serif,700,1.5,360)
+  v.text(why||t.line,l+22,Y+79,18.5,why?'#b98a6a':pale,'left',ui,500,0,390)
   if(done)mark(g,'check',l+w-34,Y+28,26,jade,1.8)
   else if(why)mark(g,'lock',l+w-34,Y+28,24,dim)
   else{glowAt(g,'#ffcf73',l+w-34,Y+28,30,.5+.2*Math.sin(v.time*3));mark(g,'play',l+w-34,Y+28,26,gold,1.8)}

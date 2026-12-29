@@ -1185,7 +1185,8 @@ function lit(shader,light,edge=3.1){
  * how much of the old colour is left, and how much frost or dust lies on it. */
 const coats={
  ice:[0x1c3a52,0xb9e2f2,0x9be9ff,.16,.55],rime:[0x5c6f7c,0xf2f7fa,0xcfeaff,.2,.8],
- sand:[0x5a3d1e,0xe9c98c,0xffb347,.22,.35],brass:[0x4a2c12,0xd79a4a,0xff8a3c,.18,.12],night:[0x15101f,0x6d5a86,0xff9d5c,.25,0],root:[0x2a1c12,0x8f9a52,0xffc35a,.2,.35]
+ sand:[0x5a3d1e,0xe9c98c,0xffb347,.22,.35],brass:[0x4a2c12,0xd79a4a,0xff8a3c,.18,.12],night:[0x15101f,0x6d5a86,0xff9d5c,.25,0],root:[0x2a1c12,0x8f9a52,0xffc35a,.2,.35],
+ stone:[0x2b2a2c,0x9a9184,0xffc97a,.06,.5]
 }
 function dyed(shader,coat){
  const [lo,hi,glow,keep,dust]=coat

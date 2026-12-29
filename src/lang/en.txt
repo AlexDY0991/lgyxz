@@ -7300,3 +7300,200 @@ AI / 镜像	AI / Mirrors
 阿芯：	Wick:
 大约 3 分钟。第一次看完有奖励。	About 3 minutes. The first time through earns a reward.
 城门灯下	Under the Gate Lamps
+第十章	Chapter Ten
+浪停在半空。楼上有人在数钟	The wave hangs still. Upstairs, someone is counting.
+九。	Nine.
+十。	Ten.
+十一。	Eleven.
+走上去	Go up
+来了？	You came.
+路上，冷不冷？	Was it cold, on the way?
+你认得我们？	You know us?
+名单上有。	You're on the list.
+楼下那个孩子的灯，今晚没有灭。	The boy's lantern downstairs. It didn't go out tonight.
+是你吧。	That was you.
+……谢谢。	…Thank you.
+停手吧。天一天比一天短了。	Put your hand down. The days are getting shorter.
+停了，水就落下来。	If I stop, the water falls.
+他们正在吃饭。	They're having supper.
+你们也是。迟早会出事的。	You too. Sooner or later, something will happen to you.
+我先把你们，都收起来。	Let me put you all somewhere safe.
+他在点名	He is calling names
+点到谁，谁就会被关进钟罩。先把人救出来	Whoever he calls is shut in a glass bell. Free them first.
+别怕。里面不冷。	Don't be scared. It isn't cold in there.
+睡一觉，就没事了。	Sleep a little. Then it's over.
+我记着呢。一个都不会少。	I'm keeping count. I won't lose one.
+一下	One Stroke
+又一下	And Another
+十二格	Twelve Marks
+停住的雨	Rain That Stopped
+关着{}的钟罩	Glass Bell: {}
+打碎钟罩	Break the glass bell
+{}被关在里面	{} is inside
+他每数三下，就点一个名字	Every third stroke, he calls a name
+我不要睡。	I'm not going to sleep.
+里面好安静。……太安静了。	It's so quiet in there. …Too quiet.
+我还有话没说完呢！	I wasn't done talking!
+等一下！	Wait!
+敲这么重要的一下，怎么能少了我们。	The one stroke that matters, and you'd start without us?
+名单上……八个。	On the list… eight.
+八个。到齐了。	Eight. All here.
+（他的手举着。第十三下，没有落下来。）	(His hand is raised. The thirteenth stroke has not come down.)
+我问你。	Let me ask you.
+名单上要是有你的朋友。	If your friends were on the list.
+你敲不敲？	Would you ring it?
+“敲。”	"I would."
+“不敲。”	"I wouldn't."
+“我不知道。”	"I don't know."
+敲。	I would.
+我那年，也是这么想的。	That's what I thought, that year.
+想都没想，就敲了。	I didn't think at all. I just rang it.
+不敲。	I wouldn't.
+你回头看着他们，再说一遍。	Turn around. Look at them, and say it again.
+说不出来吧。	You can't, can you?
+我也说不出来。	Neither could I.
+我不知道。	I don't know.
+我敲了这么多年，也还是不知道。	All these years of ringing. I still don't, either.
+可是，你问过他们吗？	But did you ever ask them?
+问什么？	Ask them what?
+问他们，想不想要明天。	If they want tomorrow.
+天——亮——啦——！	It's — mor — ning —!
+更夫？	The watchman?
+他从来不说这句。	He never says that.
+哎，听见啦。	Yes, yes, we heard you.
+饭都吃好了。碗也洗了。	Supper's done. The bowls are washed.
+炉子我封了。	I've banked the forge.
+喂——楼上的叔叔——	Hey — mister — up there —
+放下来吧！	You can put it down!
+我想去看海！	I want to see the sea!
+他们……都知道了？	They… all know?
+他告诉他们了。这一次，没有人哭。	He told them. This time, nobody cried.
+我的手，举得太久了。	I've held my hand up too long.
+放不下来。	It won't come down.
+我们帮你。	We'll help you.
+一起敲	Ring it together
+不是多敲一下。是陪他把这一下敲完	Not one stroke more. Help him finish this one.
+……落下来了。	…It came down.
+疼吗？	Does it hurt?
+麻了。	It's gone numb.
+（他看着自己的手，像在看别人的手。）	(He looks at his hand as if it were someone else's.)
+原来放下来，是这种感觉。	So this is how it feels, to put it down.
+你们去送送他们吧。	Go and see them off.
+我就不去了。	I won't come.
+我怕我一看见，又想举起来。	If I see them, I'll want to raise it again.
+潮水来了	The tide came in
+没有人跑	Nobody ran
+他们关好门，把门口的灯，一盏一盏吹灭。	They shut their doors and blew out the lamps on the step, one by one.
+对了。那个印，我想好刻什么了。	Oh, that maker's mark. I know what to carve now.
+你跑起来，快不快？	When you run, are you fast?
+快。	Fast.
+那就刻——慢点跑。	Then I'll carve: "Slow down."
+字别刻太难看。	Try not to make the letters too ugly.
+哈哈。难看才认得出来。	Ha! Ugly is how you'll know it's mine.
+客人。你要是见着我家潮生。	Traveller. If you ever meet my Tide.
+跟她说，饭在锅里，还热着。	Tell her supper's in the pot. It's still warm.
+让她慢慢走，不着急。	Tell her to take her time. There's no hurry.
+我一定带到。	I'll tell her. I promise.
+也跟姐姐说！	Tell my sister too!
+我不等她啦，我先去看海！	I'm not waiting for her! I'm off to see the sea!
+我敲了这么多年的更。	All these years I've called the hours.
+今天，头一回报了天亮。	Today I got to call the morning.
+（最后那个孩子，回过头来。）	(The last one, the boy, turns around.)
+（他举起灯，朝我们挥了挥。）	(He lifts his lantern and waves it at us.)
+再见！明天见！	Bye! See you tomorrow!
+天亮啦。	It's morning.
+那就不用点灯了。跟我回去。	Then the lamps can rest. Come home with me.
+我先把灯收好。十二盏，一盏都不能少。	Let me put the lamps away first. All twelve of them.
+你先走。我认得路。	You go ahead. I know the way.
+等等。	Wait.
+我想起来了。昨天晚上，我打了一套特别帅的。	I remember. Last night I pulled off the best moves of my life.
+你当时，看见了吧？	You saw it, right?
+看见了。	I saw it.
+那就行。	Then that's enough.
+我想起来了。昨天，是我替你挡的那一下。	I remember. Yesterday, I took that hit for you.
+对。	You did.
+那你还欠我一顿饭。	Then you owe me dinner.
+……欠着。	…I'll owe you.
+楼上，没有人了。	There's no one upstairs.
+（地上只有一行脚印。走出去的。）	(One line of footprints on the floor. Leading out.)
+天亮了。比从前都长。	It's morning. Longer than any before it.
+结束了？	Is it over?
+钟面上，有一格没有合上。	One mark on the dial hasn't closed.
+阿芯呢？	Where's Wick?
+他说，还差一盏没收。	He said there's still one lamp to put away.
+……他从来不会数错。	…He never miscounts.
+十四	14
+没有人碰过那口钟。那一下，是谁敲的？	Nobody touched the bell. Who rang it?
+第九章	Chapter Nine
+七把凿子	Seven Chisels
+“谁也没有先停。”	"None of us stopped first."
+“名单上要是有你的朋友，你敲不敲？”	"If your friends were on the list, would you ring it?"
+“他比我们都笨。”	"He was the slowest of us all."
+“敲钟总要慢半拍。他说，是在等走得慢的人。”	"Always half a beat late. He was waiting for the slow walkers, he said."
+“大潮那晚，他多敲了一下。”	"The night of the great tide, he rang one stroke more."
+“一整个镇子，没有沉。我们都去给他喝彩。”	"A whole town did not drown. We all came and cheered for him."
+“后来，天一天比一天短。我们去劝他停手。”	"Then the days grew shorter. We went to ask him to stop."
+“他问我：里面要是有你的家人，你停不停？”	"He asked me: if your family were in there, would you?"
+“我答不上来。”	"I had no answer."
+“我们封了他的楼。”	"We sealed his tower."
+“没有人记得他，就没有人听见他的钟。”	"If nobody remembers him, nobody hears his bell."
+“这是我们七个人，想出来的最好的办法。”	"Seven of us, and that was the best we could think of."
+八块石头，围成一圈	Eight stones in a ring
+一、二、三……八块。更夫没有骗人。	One, two, three… eight. The watchman told the truth.
+上面刻的是什么？	What's carved on them?
+名字。	Names.
+字迹都不一样。是他们自己刻上去的。	Every hand is different. They carved their own.
+走进石头圈里	Step into the ring of stones
+“我守第一座钟楼。我女儿叫我早点回家。”	"I keep the first tower. My daughter tells me to come home early."
+……他们也有家。	…They had homes, too.
+嘘。你们听。	Shh. Listen.
+谁在凿石头？	Who's chiselling?
+（声音是从石头里面传出来的。很多年前的声音。）	(It comes from inside the stone. A sound from many years ago.)
+它们不让人看石头上的字	They won't let anyone read the stones
+不许……看。	Do not… look.
+不许……写。	Do not… write.
+不许……记得。	Do not… remember.
+我砍了它一下。它连看都没看我。	I hit it. It didn't even look at me.
+它没有眼睛。它是听的。	It has no eyes. It listens.
+那就让它听个够。	Then let's give it something to hear.
+哪里响，它就砸哪里	It strikes wherever it hears a sound
+站到石头下的小钟旁边把它碰响，然后快跑	Stand by the little bell under a stone to ring it, then run
+循声	Follow the Sound
+让它把石头砸开	Make it break the stones open
+4 封信	4 letters
+碰响它	Ringing it
+它不打了。	It's stopped fighting.
+它一步一步，走到第八块石头跟前。	Step by step, it walks up to the eighth stone.
+……还……	…Give…
+……给我。	…it back.
+等等。你看它身上。	Wait. Look at its body.
+一片一片的，都是碎石头。	It's all chips of stone, piece by piece.
+是从这块碑上，凿下来的。	They were cut from this stone.
+它不是在守那个名字。	It isn't guarding the name.
+它就是那个名字。	It is the name.
+（石像散了。最里面，是第五封信。）	(The giant falls apart. At its very heart is a fifth letter.)
+“七个人，七把凿子。”	"Seven of us. Seven chisels."
+“那天夜里，我们坐在一起吃饭。”	"That night, we sat down to supper together."
+“桌上，摆了八副碗筷。”	"The table was laid for eight."
+“如果有人看见这封信。”	"If anyone finds this letter."
+“请替我们，去敲一次门。”	"Please, go and knock on his door for us."
+凿的时候，手抖不抖？	Did their hands shake, do you think?
+你看这些印子。	Look at the marks.
+每一道，都抖。	Every single one.
+我昨天的事，也想不起来了。	I can't remember yesterday either.
+哪天我的名字，会不会也变成这样？	Will my name end up like this one day?
+他们有七个人，就把他忘了。	There were seven of them, and they forgot him.
+我们有八个。一人记一笔，凿不完。	There are eight of us. If each keeps one stroke, nobody can chisel it all away.
+……行。那我的，你记。	…All right. You keep mine, then.
+温的。	It's warm.
+凿痕有两道。一道长，一道短。	There are two cuts. One long, one short.
+是两个字。	A name in two parts.
+要不要我念念看？	Shall I try to read it?
+更夫说，不能念。	The watchman said not to.
+一念，他就听见了。	Say it aloud, and he'll hear.
+（手心底下，有人轻轻敲了一下。）	(Under your palm, somebody knocks, very gently.)
+（咚。）	(Dong.)
+……他已经听见了。	…He already has.
+被凿掉的那两个字，是谁的名字？	Whose name did they cut away?
+没有亮的天	No Dawn
+不肯放手的人	Never Let Go
