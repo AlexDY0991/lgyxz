@@ -7497,3 +7497,11 @@ AI / 镜像	AI / Mirrors
 被凿掉的那两个字，是谁的名字？	Whose name did they cut away?
 没有亮的天	No Dawn
 不肯放手的人	Never Let Go
+举盾攒满三颗龙魂，再用伤害技能放龙。	Block to fill all 3 souls, then use a damage skill.
+光圈合拢时放招，踩准四次全队加速。	Cast as the rings meet. Four beats speed up the party.
+命中小怪三次冻结，再打一下碎冰。	Hit a foe 3 times to freeze it. Hit again to shatter.
+在五米外普攻，攒满五道晨光再放招。	Attack from over 5 m away. Cast at 5 charges.
+前三招各唱一次，最后一音决定效果。	Use each of your first 3 skills. The last sets the song.
+命中或挨打攒花瓣，满五瓣普攻回血。	Deal or take hits. At 5 petals, attack to heal allies.
+连续命中升温，刀热满后放伤害技能。	Keep hitting to build heat. Use a damage skill at full heat.
+打带蝶印的敌人，攒满六只月蛾再放招。	Hit marked foes. Cast a damage skill at 6 moths.
