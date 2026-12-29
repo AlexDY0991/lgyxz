@@ -23,7 +23,7 @@ export function knackHud(v,f){
  const me=f.me,h=me.kind||me.model,K=KNACKS[h]
  if(!K||f.duel||f.hush||me.dead||f.zone===8)return
  const g=v.g,p=!!v.app.pad,c=heroes[h-1].color,n=me.knack||0,full=K.max&&n>=K.max,at=v.slotAt,t=v.time
- if(v.bustOf!==h){v.bustOf=h;v.media.load('bust'+h)}
+ if(v.bustOf!==h){v.bustOf=h;v.media.load(([2,3,4].includes(+h)?'hero':'bust')+h)}
  const x=p?v.W/2-118:at[0],y=p?v.H-(v.safeBottom||0)-34:at[1]-52,z=p?21:14.6
  // The places that would spend it burn at the edge.
  const beat=h===7&&onBeat(f.t),live=full&&h!==7&&h!==11||beat||h===10&&n===2

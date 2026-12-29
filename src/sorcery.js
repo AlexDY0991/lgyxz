@@ -1,3 +1,4 @@
+import {spirits} from './apparitions.js'
 import {contactStroke} from './combat-strokes.js'
 /**
  * Spell painting in projected map coordinates. The server supplies the actual
@@ -295,7 +296,9 @@ function slash(g,e,P,k,t,floor,low){
 function missile(g,e,P,t,toX,toY,floor,low){
  const z=e.salt,d=e.duration||.26,k=px(t/d),fadeout=ramp(d+.27,d,t)
  const ball=e.ball,arrow=e.key==='H02Q'||e.key==='H09Q'||e.key==='H09X'||e.basic===2||e.basic===9,music=e.key==='H07Q'||e.basic===7||e.basic===10
- const arch=ball?63:e.arch||(!arrow&&music?13:arrow?2:7)
+ // Fit the arc under the phone HUD. Landing point and .9 s timing
+ // still belong to the original bolt event.
+ const arch=ball?34:e.arch||(!arrow&&music?13:arrow?2:7)
  const pos=f=>[toX*f,toY*f-(floor?0:14+arch*4*f*(1-f))]
  let [x,y]=pos(k)
  if(floor){light(g,P[0],x,y,ball?24:9,fadeout*.4,(ball?24:9)*S);return}
@@ -321,17 +324,9 @@ function missile(g,e,P,t,toX,toY,floor,low){
    const v=-7-j*2.3;spur(g,v,0,s*2.54,6-j*.65,.7,P[1],.82)
   }
  }else if(ball){
-  g.rotate(t*5)
-  const rad=g.createRadialGradient(-2,-4,.4,0,0,8)
-  for(let [h,c] of [[0,'#fffbd8'],[.36,'#ffd158'],[.77,'#f35c12'],[1,'#822411']])rad.addColorStop(h,c)
   g.save();g.globalCompositeOperation='source-over'
-  dot(g,0,0,8,rad);arc(g,8,'#fff4af',.55)
-  for(let i=0;i<2;i++){
-   g.rotate(PI/2);line(g,[-8,0,8,0],'#6a2d1c',.53)
-   arc(g,11,col(frost[1],.98),.49,.1,1.77)
-  }
-  for(let i of [-1,1])line(g,curve(14,f=>[i*(5.3-6*f*(1-f)),(f-.5)*12]),'#692c10',.52)
-  g.restore();light(g,'#ff952b',0,0,15,.6)
+  g.rotate(-a);g.scale(.22,.22);spirits[2](g,t)
+  g.restore();light(g,'#85cbff',0,0,16,.46)
  }else if(music){g.rotate(-a);note(g,0,2,radi*.79,P,t)}
  else {glint(g,0,0,radi*2.4,radi,P,-a*.57);dot(g,0,0,radi*.55,P[2])}
  g.restore()
@@ -1165,7 +1160,12 @@ function paint(g,e,vis,floor,low){
  case 'wave':breaker(g,e,P,t,x,y,floor,low);break
  case 'nova':case 'burst':
   if(floor)smash(g,e,P,k,low)
-  else erupt(g,e,P,k,low)
+  else{
+   // The new silhouette already supplies the light. Spare the actor a
+   // second opaque star while preserving the actual impact and floor radius.
+   if(vis.apparition&&e.source===vis.me?.id&&e.key?.endsWith('R'))g.globalAlpha*=.46
+   erupt(g,e,P,k,low)
+  }
   break
  }
  g.restore()

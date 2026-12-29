@@ -1408,7 +1408,7 @@ export function makeActor(kind,livery=0){
    if(clips&&!all.mantle&&look!==1&&look!==11&&look!==12){
     weaponPose(all,look,action,phase,move,clips.arm,swing,block,skill,sec)
    }
-   if(clips)clips.play(sec,dt,action,phase,dying,unit,spin)
+   if(clips)clips.play(sec,dt,action,phase,dying,unit,spin,reduced)
    if(all.skirtFL)drape(all,sec,move,stride,turn,loss)
    if(cloth)cloth(sec,move,gait*.4,turn,loss)
   }else {

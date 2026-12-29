@@ -83,7 +83,7 @@ export function motion(b,id,h0){
   this.move=move;this.sway=move*Math.sin(2*Math.PI*cycle+.48)
   this.arm=.48*move*Math.cos(2*Math.PI*cycle+.25)
  }
- function play(sec,dt,action,p,dying,unit,spin){
+ function play(sec,dt,action,p,dying,unit,spin,reduced){
   const lerp=T.MathUtils.lerp
   if(Math.abs(spin)>.78&&turn>=1)turn=0
   turn=Math.min(1,turn+dt/.32)
@@ -101,7 +101,11 @@ export function motion(b,id,h0){
   let left=1
   const add=(k,t,blend)=>{const w=clamp(blend)*left;layer(k,t,w);left-=w}
   if(dying)add('death',dead,smooth(dead*9))
-  if(strike)add(key,attackTime(key,p),Math.min(smooth(p*9),smooth((1-p)*9)))
+  const big=action==='R'&&!dying&&!reduced
+  const open=big?smooth(p*3.3)*smooth((1-p)*2.7):0
+  if(big&&shield)add('guard',open,open*(id===1?.62:.94))
+  // The ember blade reaches the ground by the end of the travelling fissure.
+  if(strike)add(key,attackTime(key,big&&id===12?p+.081*Math.sin(Math.PI*p):p),Math.min(smooth(p*9),smooth((1-p)*9)))
   if(shield)add('guard',guard,smooth(guard*2))
   if(hurt<1||action==='impact'){
    const t=action==='impact'?p:hurt
@@ -153,6 +157,29 @@ export function motion(b,id,h0){
    tmp.copy(base.quaternion).multiply(b.chest.quaternion).multiply(b['arm'+k].quaternion).multiply(b['fore'+k].quaternion)
     .multiply(b['hand'+k].quaternion).multiply(b['held'+k].quaternion)
    grip(k,tmp.slerp(rotation.setFromEuler(rot.set(1.5,0,k==='L'?.5:-.5)),smooth(dead*1.5)))
+  }
+  // Add the accents after the mixer. Keep string, held props and hands
+  // together, then solve the two armoured grips below, in actor space.
+  if(open){
+   const chest=b.chest.rotation,head=b.neck.rotation
+   const pull=Math.sin(p*Math.PI*2)*open
+   switch(id){
+   case 1: // Drive the shield out and open the spear arm.
+    b.armR.rotation.x-=.37*open;b.armL.rotation.z-=.56*open
+    chest.x-=.23*open;chest.y+=.36*pull;break
+   case 2:chest.x-=.34*open;chest.z+=.19*pull;break
+   case 3:chest.x+=.36*open;b.armR.rotation.x-=.7*open;break
+   case 4:chest.z-=.28*pull;b.armR.rotation.z+=.46*open;break
+   case 7: // Pluck in two beats while the lyre stays against the chest.
+    b.foreR.rotation.z+=.36*open*Math.sin(p*4*Math.PI)
+    chest.z+=.18*pull;head.x+=.19*pull;break
+   case 8:chest.x-=.23*open;b.armR.rotation.x-=.79*open;break
+   case 9:chest.x-=.13*open;chest.z-=.35*pull;break
+   case 10:chest.x-=.26*open;head.x-=.15*open;b.armR.rotation.z+=.35*open;break
+   case 11:b.armR.rotation.x-=.39*open;chest.y-=.47*open;chest.z+=.19*open;break
+   case 12:chest.x-=.39*pull;chest.y+=.46*pull;b.armL.rotation.x-=.36*pull;break
+   case 13:chest.z+=.24*pull;b.armR.rotation.x-=.65*open;head.x-=.19*open;break
+   }
   }
   if(!dying)floor()
   else base.position.y=Math.max(.28,base.position.y)

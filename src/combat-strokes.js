@@ -1,7 +1,7 @@
 /** Camera-space brush ribbons, actual joint paths and contact debris.
  * Only samples the rendered pose. No timer, hit prediction or lighting pass. */
 import {S,U} from './core.js'
-import {px,out,PI,tau,sin,cos,shade,line,poly,glowAt} from './ink.js'
+import {px,out,PI,tau,sin,cos,shade,line,poly,glowAt,arc,dot} from './ink.js'
 const up=Math.sqrt(1-S*S)
 const n=i=>.5+.5*sin(i*71.29+cos(i*23.31)*5.09)
 const copper=['#cc4416','#ffab41','#fff7cc'],jade=['#067668','#57e6cb','#fff9c5']
@@ -42,6 +42,78 @@ function fragments(g,k,r,seed,P,count,fall){
   g.restore()
  }
 }
+// Small hits borrow one detail from the hero's big picture. Replaces the
+// three generic brush marks and part of the debris, within the same budget.
+function signature(g,id,k,r,P,bias,heavy){
+ const f=1-k,d=out(k),b=1-d
+ g.save();g.scale(r,r)
+ switch(id){
+ case 1: // A spear thrust ends in an open shield.
+  g.translate(.18*d,0)
+  for(const s of [-1,1])poly(g,[.46,0,.12,.56*s,-.27,.82*s,-.11,.53*s,.34-.2*b,0],P[1])
+  poly(g,[-1.34*f,0,-.11,-.081,.92*d,0,-.11,.081],P[2]);break
+ case 2:case 9:{
+  // Blue converging fletching and golden light breaking out along the shaft.
+  const n=id===2?3:7
+  for(let j=0;j<n;j++){
+   g.save();g.rotate((j-(n-1)/2)*(id===2?.32:.42))
+   const t=id===2?-.78+.4*d:.34+.59*d
+   poly(g,[t-.49*f,-.11*f,t+.48*f,0,t-.49*f,.11*f,t-.27*f,0],j%2?P[1]:P[2]);g.restore()
+  }
+  poly(g,[-1.32*f,0,0,-.074,.99,0,0,.074],P[2]);break
+ }
+ case 3:
+  g.scale(.54,1);arc(g,.38+.77*d,P[1],.13*f,-1.8,1.8)
+  for(let j=-1;j<=1;j++)line(g,[-.89,.23*j,.69,.29*j],P[2],.051*f)
+  break
+ case 4:case 10:
+  for(let i=0;i<5;i++){
+   const x=cos(i*2.4)*(.34+d),y=sin(i*2.4)*(.35+.71*d)-.27*k
+   g.save();g.translate(x,y)
+   if(id===4)g.scale(.36,1)
+   arc(g,(.11+i*.029)*f,P[1],.045*f);dot(g,-.058,-.065,.044*f,P[2]);g.restore()
+  }
+  if(id===4)brush(g,.88,k,P,.49,.64)
+  break
+ case 7:
+  for(let i=-1;i<=1;i++){
+   const y=i*.16
+   g.beginPath();g.moveTo(-.94,y)
+   g.quadraticCurveTo(0,y+sin(k*14+i)*.61*f,1.18,y)
+   g.strokeStyle=i?P[1]:P[2];g.lineWidth=.035*f;g.stroke()
+   dot(g,.39+d*.56,y,.088*f,P[2])
+  }
+  break
+ case 8:
+  g.rotate(k*bias*.46)
+  for(let i=0;i<6;i++){
+   g.rotate(PI/3)
+   const x=.42+.87*d,y=.127*f
+   poly(g,[.17,0,x*.69,-y,x,0,x*.69,y],P[1])
+   poly(g,[.17,0,x*.69,-y,x,0],P[2])
+  }
+  break
+ case 11:
+  brush(g,1.25,k,P,.53*bias,.77)
+  for(let j=0;j<5;j++){
+   g.save();g.rotate(1.2566*j+.39*k);g.translate(.42+.71*d,0);g.rotate(k*2)
+   g.beginPath();g.moveTo(-.24,0);g.bezierCurveTo(.34,-.32*f,.13,.29*f,-.24,0)
+   g.fillStyle=j%2?'#ff7593':'#ffe3bd';g.fill();g.restore()
+  }
+  break
+ case 12:
+  brush(g,1.48,k,P,bias*(.74-.64*k),1.18)
+  brush(g,.98,k,P,bias*(heavy?-.72:.4),.5);break
+ case 13:
+  for(const side of [-1,1]){
+   g.save();g.scale(1,side);g.rotate(.22*d)
+   poly(g,[0,0,-.39,-.55,-.24,-.8,.03,-.44,.74,-.92,.64,-.44],P[1])
+   poly(g,[0,0,.74,-.92,.44,-.24],P[2]);g.restore()
+  }
+  break
+ }
+ g.restore()
+}
 // Local hits only. Use the attack bearing and keep the centre of the
 // target legible, even when the weapon arrives during a boss cast.
 export function contactStroke(g,e,k,P,vis){
@@ -55,7 +127,9 @@ export function contactStroke(g,e,k,P,vis){
  g.rotate(angle)
  // One short, dark value step makes the edge survive pale maps.
  g.globalCompositeOperation='source-over'
- if(melee){
+ const personal=!vis.risk&&!vis.frame?.threats?.length&&!e.key?.endsWith('R')&&(hero>=1&&hero<=4||hero>=7&&hero<=13)
+ if(personal)signature(g,hero,k,radius,P,bias,heavy)
+ else if(melee){
   brush(g,radius*1.31,k,P,bias*(.51-.37*k),1)
   if(heavy)brush(g,radius*.98,px(k*1.38),P,-bias*.58,.58)
  }else if(hero===2||hero===9){
@@ -66,7 +140,7 @@ export function contactStroke(g,e,k,P,vis){
  g.globalCompositeOperation='lighter'
  glowAt(g,P[0],0,0,radius*.94,.42*f*f)
  glowAt(g,P[1],0,0,radius*1.62,f**5*.77,radius*.056)
- fragments(g,k,radius,e.salt,P,heavy?14:7,.44)
+ fragments(g,k,radius,e.salt,P,personal?(heavy?9:4):heavy?14:7,.44)
  if(heavy&&k<.36){
   const d=radius*(1-k/.36)
   poly(g,[-.64*d,0,0,-1.34,1.23*d,0,0,1.34],P[2])

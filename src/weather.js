@@ -1,3 +1,4 @@
+import {backdrop,wake} from './ultimate-stage.js'
 import {release,weaponPaths} from './combat-strokes.js'
 /**
  * Ground geometry is projected onto a transparent pass under the animated
@@ -144,6 +145,7 @@ export class Details {
   for(const x of frame.fields||[])this.field(x,g,frame.t)
   groundMarks(this,g,dt)
   this.risk=imminent(frame.threats,this.me)
+  backdrop(g,this,this.apparition)
   this.spells.draw(this,g,true)
   this.carry(g,true);this.road(g,true)
   // Between two frames from the server the clock hands keep turning.
@@ -538,6 +540,7 @@ export class Details {
   this.spells.draw(this,g,false,dt)
   this.carry(g,false);this.road(g,false)
   this.advanceParticles(g,dt);g.restore()
+  wake(g,this.apparition)
   this.yule?.air(this,g)
   counterMark(this,g)
   briarRims(this,g,frame)

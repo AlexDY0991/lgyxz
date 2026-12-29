@@ -1,3 +1,4 @@
+import {performanceCast} from './ultimate-stage.js'
 /**
  * Orthographic theatre. The painted diffuse plate supplies complex architecture.
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
@@ -596,7 +597,9 @@ export class Theatre{
   this.torch.intensity=best?10.5+1.4*Math.cos(this.clock*13):0
   if(best)this.torch.position.set(best[0]/U,1.05,best[1]/(S*U))
   const low=this.quality==='low'||this.strained,warning=!!frame.threats?.length
-  const light=this.light=brighter(fadeLight(this.light,dt),this.nextLight)
+  this.detail.apparition=performanceCast(this,frame)
+  this.light=brighter(fadeLight(this.light,dt),this.nextLight)
+  const light=brighter(this.light,this.detail.apparition?.spill)
   this.nextLight=null
   const level=lightLevel(light,warning,low,this.detail.reduced)
   const u=this.u,tone=frame.tone
