@@ -643,7 +643,8 @@ function fitSkeleton(base,body){
  if(r.cape){
   const [ty,tz]=r.cape.top,[fy,fz]=r.cape.fold,mantle=bone(b('hips'),'mantle',0,(ty-r.hips)*k,tz*k)
   bone(mantle,'hem',0,(fy-ty)*k,(fz-tz)*k)
- }else bone(bone(b('chest'),'hair',0,(r.neck-.03-r.chest)*k,-.05*k),'hairEnd',0,-.15*k,-.03*k)
+ }
+ bone(bone(b('chest'),'hair',0,(r.neck-.03-r.chest)*k,-.05*k),'hairEnd',0,-.15*k,-.03*k)
  // Weapons sit in the closed fists measured on the mesh (see clench).
  base.updateMatrixWorld(true)
  for(const s of ['L','R']){
@@ -663,7 +664,7 @@ function enamel(id){
  if(id>=32)return col(suits[id-32])
  return id<enamels.length?col(enamels[id]):new T.Color().setHSL((id*.382)%1,.61,.37)
 }
-function trimKit(shader,weapon,coat){
+function trimKit(shader,weapon,coat,depth=1){
  const tint=id=>new T.Vector4(...enamel(id).toArray(),id?1:0)
  shader.uniforms.weaponHue={value:tint(weapon)}
  shader.uniforms.coatHue={value:tint(coat)}
@@ -673,7 +674,7 @@ function trimKit(shader,weapon,coat){
    float light=dot(vColor.rgb,vec3(.32,.52,.16));
    vec3 enamel=hue.rgb*(.24+light*1.64)+.18*vColor.rgb;
    // Polished highlights keep their silver edge instead of taking the dye.
-   vColor.rgb=mix(vColor.rgb,mix(enamel,vColor.rgb,smoothstep(.46,.95,light)*.63),hue.a);
+   vColor.rgb=mix(vColor.rgb,mix(enamel,vColor.rgb,smoothstep(.46,.95,light)*.63),hue.a*${depth.toFixed(2)});
   }`)
 }
 // The two shoulders share a single skinned draw and the weapon material.
@@ -1261,7 +1262,7 @@ export function makeActor(kind,livery=0){
  const finish=isHuman?null:{value:0}
  const bodyMat=mat?.clone()
  if(bodyMat){
-  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit);lit(shader,light);cel(shader)}
+  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.42:1);lit(shader,light);cel(shader)}
   else{
    bodyMat.customProgramCacheKey=()=>coat?'coated-beast':'beast'
    bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
@@ -1278,29 +1279,16 @@ export function makeActor(kind,livery=0){
   // catches boot tips and the lower edge of the cape when the body falls.
   if(outfit)skinMat.customProgramCacheKey=()=>'pattern-mail'
   skinMat.onBeforeCompile=shader=>{
-   // Use bind-pose coordinates so the inlaid seams follow the armour.
-   // Tag 0 includes the face and hair on some rigs.
-   // Limit the torso by height and retain the raised shoulder plates (7).
+   // The clothes are painted for this one person, so armour dyes them and
+   // never covers them: plates (7) take most of the colour, cloth a breath.
    if(outfit){
     shader.uniforms.mailColor={value:enamel(outfit)}
-    shader.uniforms.mailCut={value:outfit%2}
     shader.uniforms.collar={value:painted.rig.neck*painted.k-.02}
-    shader.vertexShader='attribute float _part; uniform float collar; varying vec3 plate;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n plate=vec3(position.xy,float((_part<.5&&position.y<collar)||abs(_part-7.)<.5));')
-    shader.fragmentShader='uniform vec3 mailColor; uniform float mailCut; varying vec3 plate;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-     if(plate.z>.5){
-      float x=abs(plate.x), y=plate.y;
-      float sun=step(.5,mailColor.r);
-      float seam=abs(y-1.28-x*.56);
-      float rim=abs(x+.72*abs(y-1.34)-.107);
-      float band=abs(y-1.085);
-      float d=min(band,mix(min(seam,abs(seam-.044)),rim,mailCut));
-      // Wear follows the original painted highlights, fixed to the cloth.
-      float wear=clamp(dot(diffuseColor.rgb,vec3(.32,.53,.15))*1.8,0.,1.);
-      float edge=1.-smoothstep(.005,.009+min(.016,fwidth(d)),d);
-      vec3 inlay=mix(vec3(.84,.95,1.),vec3(1.,.81,.36),sun);
-      float relief=dot(diffuseColor.rgb,vec3(.36,.51,.13));
-      diffuseColor.rgb=mix(diffuseColor.rgb*.24+mailColor*(.18+relief*1.9),inlay*(.42+relief),edge*(.72+.28*wear));
-     }`)
+    shader.vertexShader='attribute float _part; uniform float collar; varying float dyeing;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dyeing=abs(_part-7.)<.5?.62:_part<.5&&position.y<collar?.3:_part>5.5&&_part<6.5?.3:0.;')
+    shader.fragmentShader='uniform vec3 mailColor; varying float dyeing;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+     // Gold trim and skin keep their own colour.
+     float dyeLight=dot(diffuseColor.rgb,vec3(.32,.53,.15)),dyeWarm=smoothstep(.1,.3,diffuseColor.r-diffuseColor.b);
+     diffuseColor.rgb=mix(diffuseColor.rgb,mailColor*(.16+dyeLight*1.7),dyeing*(1.-.8*dyeWarm));`)
    }
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
     '#include <skinning_vertex>\ntransformed.y=max(.002,transformed.y);')
@@ -1319,7 +1307,8 @@ export function makeActor(kind,livery=0){
  }
  const size=(isHuman?[0,1,.98,1.02,.946,.899,1.01,1.015,.9,.93,.9,.95,1,.79][look]:mobScale[type]||1.)
  space.add(props)
- if(outfit&&isHuman){
+ // Only the simple figure needs shoulder pieces added over its cloth.
+ if(outfit&&isHuman&&!body){
   const shoulders=new T.SkinnedMesh(shoulderKit(template,look,painted,outfit),bodyMat)
   shoulders.bind(skeleton,props.bindMatrix)
   shoulders.name='pauldrons';shoulders.frustumCulled=false

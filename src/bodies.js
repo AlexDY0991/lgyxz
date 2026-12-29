@@ -13,61 +13,60 @@ export const linkModel=n=>globalThis.CHIME_FILES?.['model:'+n]||'public/models/'
 
 /** Joints of each body in its source units; x is the +X (shield) side. */
 export const rigs={
- // The part tags written by tools/body.py keep cloth, hair and limbs apart.
+ // The part tags written by tools/heroes.py keep cloth, hair and limbs apart;
+ // the joints here are the ones it measures with.
+ // `split`: half the width over which the left skirt panel hands over to the right.
  // A `cape` hangs on two bones of its own: where each pivots, and how far back.
- 1:{live:true,file:'longge',height:1.108,stand:1.88,
-  hips:.58,chest:.68,neck:.945,crown:1.108,
-  shoulder:[.135,.89],elbow:[.195,.735],wrist:[.235,.60],fingers:[.252,.488],
-  hip:[.085,.53],knee:.33,ankle:.085,toe:.06,
-  tint:.6,metal:.3,grips:'LR',handZ:.01,legZ:-.02,waist:.70,armpit:[.108,.15],
+ 1:{live:true,file:'drake',height:1.114,stand:1.9,
+  hips:.58,chest:.68,neck:.945,crown:1.114,
+  shoulder:[.13,.885],elbow:[.205,.745],wrist:[.29,.595],fingers:[.325,.498],
+  hip:[.105,.55],knee:.31,ankle:.085,toe:.06,
+  tint:.92,metal:.2,grips:'LR',handZ:.06,legZ:0,split:.07,waist:.69,armpit:[.105,.15],
   // Dark armour shows added light most.
-  aura:.5,cape:{top:[.74,-.085],fold:[.42,-.115]}},
- 12:{live:true,file:'xiaocao',height:1.129,stand:1.88,
-  hips:.60,chest:.70,neck:.955,crown:1.129,
-  shoulder:[.13,.885],elbow:[.2,.735],wrist:[.268,.602],fingers:[.312,.487],
-  hip:[.085,.555],knee:.315,ankle:.09,toe:.06,
-  tint:1,metal:.2,grips:'L',handZ:.012,legZ:-.025,waist:.74,armpit:[.105,.15],seam:[-.07,.12],aura:.6},
+  aura:.5,cape:{top:[.8,-.085],fold:[.45,-.095]}},
+ 7:{live:true,file:'lark',height:1.136,stand:1.9,
+  hips:.61,chest:.71,neck:.975,crown:1.136,
+  shoulder:[.125,.91],elbow:[.205,.79],wrist:[.285,.66],fingers:[.35,.565],
+  hip:[.085,.57],knee:.33,ankle:.085,toe:.05,
+  tint:.86,grips:'L',handZ:.05,legZ:.01,split:.07,waist:.735,armpit:[.1,.145],seam:[-.05,.1]},
+ 8:{live:true,file:'winter',height:1.129,stand:1.86,
+  hips:.63,chest:.73,neck:.965,crown:1.129,
+  shoulder:[.11,.905],elbow:[.195,.775],wrist:[.275,.645],fingers:[.335,.56],
+  hip:[.095,.6],knee:.34,ankle:.09,toe:.05,
+  // The short cape rises with the arms, down to its fur hem.
+  tint:.84,grips:'L',handZ:.015,legZ:.008,split:.07,waist:.75,armpit:[.085,.15],yoke:[.745,.765],seam:[-.05,.1]},
+ 9:{live:true,file:'dawn',height:1.139,stand:1.86,
+  hips:.65,chest:.75,neck:.985,crown:1.139,
+  shoulder:[.1,.92],elbow:[.185,.775],wrist:[.255,.655],fingers:[.295,.565],
+  hip:[.075,.61],knee:.34,ankle:.1,toe:.05,
+  tint:.84,grips:'R',handZ:.055,legZ:.028,split:.07,waist:.775,armpit:[.075,.12],seam:[-.07,.12]},
+ 10:{live:true,file:'melody',height:1.14,stand:1.92,
+  hips:.62,chest:.72,neck:.95,crown:1.14,
+  shoulder:[.095,.9],elbow:[.175,.775],wrist:[.25,.67],fingers:[.318,.588],
+  hip:[.075,.6],knee:.335,ankle:.1,toe:.05,
+  tint:.84,grips:'L',handZ:.018,legZ:.027,split:.07,waist:.72,armpit:[.07,.115],seam:[-.05,.1]},
+ 11:{live:true,file:'camellia',height:1.14,stand:1.88,
+  hips:.62,chest:.72,neck:.965,crown:1.14,
+  shoulder:[.11,.92],elbow:[.185,.775],wrist:[.25,.64],fingers:[.297,.545],
+  hip:[.095,.59],knee:.33,ankle:.09,toe:.05,
+  tint:.84,metal:.15,grips:'LR',handZ:.03,legZ:.035,split:.07,waist:.745,armpit:[.085,.13],seam:[-.1,.14]},
+ 12:{live:true,file:'blaze',height:1.126,stand:1.88,
+  hips:.57,chest:.67,neck:.93,crown:1.126,
+  shoulder:[.11,.88],elbow:[.18,.725],wrist:[.25,.575],fingers:[.28,.49],
+  hip:[.09,.55],knee:.31,ankle:.08,toe:.05,
+  tint:.95,metal:.15,grips:'L',handZ:.02,legZ:.01,split:.07,waist:.67,armpit:[.09,.135],seam:[-.05,.1],aura:.6,cape:{top:[.84,-.075],fold:[.68,-.1]}},
+ // A child: her head is a larger part of her height, and she stands shorter.
+ 13:{live:true,file:'luna',height:1.153,stand:1.62,
+  hips:.57,chest:.67,neck:.925,crown:1.153,
+  shoulder:[.1,.85],elbow:[.195,.745],wrist:[.285,.645],fingers:[.35,.568],
+  hip:[.08,.5],knee:.28,ankle:.09,toe:.045,
+  tint:.86,grips:'L',handZ:.06,legZ:.006,waist:.7,armpit:[.08,.135],yoke:[.72,.745],collar:[.925,.945],seam:[-.05,.1],cape:{top:[.78,-.07],fold:[.45,-.09]}},
+ // 沈汐 joins later and still wears her earlier body (tools/body.py).
  4:{live:true,file:'cuimin',height:1.161,stand:1.86,
   hips:.63,chest:.74,neck:.985,crown:1.161,
   shoulder:[.105,.93],elbow:[.172,.80],wrist:[.236,.674],fingers:[.272,.57],
   hip:[.065,.62],knee:.35,ankle:.10,toe:.05,
   tint:.66,metal:.2,grips:'L',handZ:.02,legZ:-.03,waist:.76,armpit:[.085,.13],seam:[-.07,.15]},
- 11:{live:true,file:'qiaoqiao',height:1.137,stand:1.86,
-  hips:.64,chest:.74,neck:.975,crown:1.137,
-  shoulder:[.113,.92],elbow:[.186,.755],wrist:[.255,.625],fingers:[.28,.528],
-  hip:[.075,.61],knee:.36,ankle:.095,toe:.05,
-  tint:.85,metal:.25,grips:'LR',handZ:.033,legZ:-.015,waist:.76,armpit:[.085,.135],seam:[-.07,.15],
-  // A closed skirt: a heel kicked up behind carries it further.
-  kick:.5},
- 10:{live:true,file:'xuaner',height:1.159,stand:1.92,
-  hips:.625,chest:.73,neck:.955,crown:1.159,
-  shoulder:[.095,.905],elbow:[.145,.775],wrist:[.224,.642],fingers:[.262,.55],
-  hip:[.055,.60],knee:.345,ankle:.10,toe:.05,
-  tint:.6,grips:'L',handZ:.012,legZ:-.028,waist:.745,armpit:[.085,.125]},
- 9:{live:true,file:'moli',height:1.156,stand:1.86,
-  hips:.60,chest:.70,neck:.985,crown:1.155,
-  shoulder:[.112,.93],elbow:[.166,.79],wrist:[.252,.658],fingers:[.29,.57],
-  hip:[.058,.60],knee:.335,ankle:.10,toe:.05,
-  tint:.62,grips:'R',handZ:.035,legZ:-.03,waist:.75,armpit:[.082,.132]},
- 8:{live:true,file:'daqi',height:1.137,stand:1.86,
-  hips:.63,chest:.72,neck:.965,crown:1.137,
-  shoulder:[.105,.905],elbow:[.166,.779],wrist:[.246,.641],fingers:[.286,.545],
-  hip:[.06,.63],knee:.35,ankle:.09,toe:.05,
-  tint:.8,grips:'L',handZ:.03,legZ:-.02,waist:.76,armpit:[.1,.15],
-  // A full coat: the front and back panels share a wide strip at the sides.
-  seam:[-.07,.15]},
- // Recast from 沈汐 (tools/recast.py) until bodies of their own are made. The
- // proportions differ, so they say where their shoulders and collar begin.
- 13:{live:true,file:'xiaoyue',height:1.146,stand:1.62,
-  hips:.535,chest:.634,neck:.855,crown:1.146,
-  shoulder:[.103,.805],elbow:[.17,.688],wrist:[.233,.574],fingers:[.268,.483],
-  hip:[.064,.526],knee:.297,ankle:.085,toe:.045,
-  tint:.78,metal:.15,grips:'L',handZ:.02,legZ:-.03,waist:.652,armpit:[.084,.128],seam:[-.07,.15],yoke:[.661,.688],collar:[.855,.871]},
- 7:{live:true,file:'xingge',height:1.186,stand:1.9,
-  hips:.649,chest:.761,neck:1.011,crown:1.186,
-  shoulder:[.126,.955],elbow:[.189,.822],wrist:[.248,.694],fingers:[.276,.587],
-  hip:[.065,.639],knee:.36,ankle:.103,toe:.052,
-  tint:.78,metal:.2,grips:'L',handZ:.02,legZ:-.03,waist:.781,armpit:[.1,.15],seam:[-.07,.15],yoke:[.792,.822],collar:[1.011,1.026]}
 }
 const bodies=new Map()
 export const bodyFor=type=>bodies.get(type)
@@ -92,6 +91,11 @@ async function fetchBody(type,r){
  let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o})
  if(!mesh)throw Error('no mesh')
  const k=r.stand/r.height,geometry=mesh.geometry.clone()
+ // Files store normals, tags and texture coordinates in small numbers.
+ for(const [name,a] of Object.entries(geometry.attributes))if(!(a.array instanceof Float32Array)||a.isInterleavedBufferAttribute){
+  const w=a.itemSize,out=new Float32Array(a.count*w);for(let i=0;i<a.count;i++)for(let j=0;j<w;j++)out[i*w+j]=a.getComponent(i,j)
+  geometry.setAttribute(name,new T.BufferAttribute(out,w))
+ }
  geometry.applyMatrix4(new T.Matrix4().makeScale(k,k,k))
  const material=mesh.material
  // Without an environment map fully metallic armour renders near black.
@@ -194,7 +198,7 @@ export function clench(geometry,r,k){
 
 /** Adds skinIndex / skinWeight to a body geometry for the given bones (in
  * skeleton order, posed at bind and with world matrices updated).
- * Parts tagged by tools/body.py: torso 0, legs 1, hair 2, skirt 3, arms 4,
+ * Parts tagged by tools/heroes.py: torso 0, legs 1, hair 2, skirt 3, arms 4,
  * head and locks over the chest 5, wide cuffs 6, shoulder plates 7, cape 8.
  * The tags keep a skirt off the legs inside it and long hair off the back. */
 export function skin(geometry,bones,r,k){
@@ -224,7 +228,7 @@ export function skin(geometry,bones,r,k){
    const a=ramp(y,r.neck-.05,r.neck+.02),b=ramp(y,r.waist-.02,r.neck-.08)
    put('neck',a);put('hair',(1-a)*b);put('hairEnd',(1-a)*(1-b))
   }else if(part===3){
-   const a=ramp(y,r.hips-.03,r.waist),side=ramp(x,-.03,.03),back=ramp(-z,...r.seam||[-.02,.045])
+   const a=ramp(y,r.hips-.03,r.waist),side=ramp(x,-(r.split||.03),r.split||.03),back=ramp(-z,...r.seam||[-.02,.045])
    put('hips',a)
    const f=side>.5?'R':'L',near=Math.max(side,1-side),w=1-a
    put('skirtF'+f,w*(1-back)*near);put('skirtB'+f,w*back*near)

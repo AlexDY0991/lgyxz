@@ -59,7 +59,7 @@ try{
  const c=await execGame(browser,host.url+'/?qa')
  await enterOnline(c,'试装账号','试装龙哥',1)
  await c.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===1&&a.space.getObjectByName('mantle')))
- assert.equal(c.requests.filter(r=>r.includes('/models/longge.glb?v=')).length,1)
+ assert.equal(c.requests.filter(r=>r.includes('/models/drake.glb?v=')).length,1)
  // Heroes nobody on the map is playing are not downloaded.
  assert.deepEqual(c.requests.filter(r=>r.includes('/models/')&&!r.includes('longge')),[])
  await c.test(null)
@@ -72,6 +72,6 @@ try{
  await enterOnline(plain,'新模型账号','新模型大柒',billing.indexOf(8)+1)
  await plain.page.waitForFunction(()=>[...qaGame.engine?.actors.values()||[]].some(a=>a.type===8&&a.painted&&a.space.getObjectByName('hairEnd')))
  await plain.test(null)
- assert.deepEqual(plain.requests.filter(r=>r.includes('/models/')).map(r=>r.match(/models\/(\w+)/)[1]),['daqi'])
+ assert.deepEqual(plain.requests.filter(r=>r.includes('/models/')).map(r=>r.match(/models\/(\w+)/)[1]),['winter'])
  console.log('PASS Longge weights, motion, equipment, model comparison and in-game HD load')
 }finally{await browser.close();await host.close();await after?.()}

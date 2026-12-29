@@ -4,7 +4,7 @@ import {build} from 'esbuild'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 const code=(await build({entryPoints:['qa/terrain-stage.js'],bundle:true,format:'iife',write:false,minify:true,charset:'utf8'})).outputFiles[0].text
 const data=(name,mime)=>'data:'+mime+';base64,'+readFileSync('public/'+name).toString('base64')
-const files={'model:longge':data('models/longge.glb','model/gltf-binary')}
+const files={'model:drake':data('models/drake.glb','model/gltf-binary')}
 for(let i=0;i<4;i++)files['surface'+i]=data('surface'+i+'.webp','image/webp')
 for(const k of ['road','dirt','meadow','forest'])files['ground:'+k]=data('ground/'+k+'.webp','image/webp')
 mkdirSync('build',{recursive:true})
