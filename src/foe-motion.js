@@ -59,6 +59,12 @@ const regalia={
  'scribe.ice':['tide','writ','brush','pages'],
  'scribe.night':['chimes','veil','fork','scroll']
 }
+const patrol={
+ 'soldier.mine':['pick','pack','pitLamp'],'soldier.echo':['visor','pennon'],
+ 'soldier.ice':['spines','wrap'],'soldier.night':['visor','shadeHat'],
+ 'soldier.sand':['wrap','shadeHat'],'soldier.bazaar':['pennon','shadeHat','pack']
+}
+const gear=[...new Set(Object.values(patrol).flat())]
 const pieces=[...new Set(Object.values(regalia).flat())]
 function dressScribe(b,model){
  const active=regalia[model]||regalia.scribe
@@ -89,6 +95,25 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.pagoda.rotation.set(-.067*Math.sin(1.65*sec)-.08*move,.028*late,-.04*slow)
   b.seaBell.rotation.set(.33*slow+.24*windup-.52*swing,0,.22*late-.53*turn)
   b.finL.rotation.z+=.19*windup-.29*swing;b.finR.rotation.z=-b.finL.rotation.z
+ }else if(type==='host'||type==='buyer'||type==='bare'||type==='mute'||type==='sands'){
+  b.armR.rotation.z+=.71*windup
+  b.armR.rotation.x+=.93*windup
+  b.foreR.rotation.x+=.42*windup
+  staff(b,windup,Math.max(0,swing),type==='host'?2:1.66)
+  if(type==='host'){
+   b.armL.rotation.x+=1.51*windup+1.36*swing
+   b.ledger.rotation.set(-.42-.24*windup,.18,.15*slow)
+   b.folioL.rotation.y=.37+.25*windup+.14*slow
+   b.folioR.rotation.y=-.39+.13*late
+  }else if(type==='buyer'){
+   b.rack.rotation.x=-.16+.06*slow+.12*windup
+   for(let i=0;i<3;i++)b['row'+i].rotation.x=.21*Math.sin(3*sec+i*.6)+.38*move+.54*windup-.68*swing
+  }else if(type==='mute'){
+   b.snowBell.rotation.x=-.15+.07*late+.21*windup-.27*swing
+   b.chest.rotation.x+=.123
+  }else if(type==='sands'){
+   b.glass.rotation.z=.12*late+Math.PI*(windup+swing)
+  }
  }else if(type==='watch'||type==='keeper'||type==='judge'){
   for(const side of ['L','R']){
    const s=side==='L'?-1:1
@@ -140,6 +165,11 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.tail.rotation.x=-.12+.09*late-.36*windup
   b.mandible.rotation.x=.046+.042*(1+slow)+.135*move+.17*windup+.37*Math.max(0,swing)
  }else if(type==='soldier'){
+  for(const k of gear)b[k].scale.setScalar(patrol[unit?.model]?.includes(k)?1:.0001)
+  b.glaive.scale.setScalar(unit?.model==='soldier.mine'?.0001:1)
+  if(unit?.model==='soldier.mine'||unit?.model==='soldier.sand'||unit?.model==='soldier.night'||unit?.model==='soldier.bazaar')b.crest.scale.setScalar(.0001)
+  else b.crest.scale.setScalar(1)
+  b.pennon.rotation.x=.26*slow+.48*move-.24*windup
   // The cracked bell lags behind the belt, then swings forward on release.
   b.beltBell.rotation.set(-.17-.36*move*Math.sin(gait-.6)-.54*swing,.16*slow,.19*late-.3*turn)
   b.crest.rotation.set(-.09*late+.22*move-.26*windup+.32*swing,.17*slow-.32*turn,0)
@@ -169,7 +199,19 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
    b['flap'+side].rotation.set(.16*Math.sin(gait+.6)*move*sign-.061*slow,0,sign*(.13*move+.057*late))
   }
  }else if(type==='stag'){
-  // He holds his head low while he waits; the bells answer every step.
+  // Brace low, then carry the antlers forward down the charge lane.
+  b.chest.rotation.y*=1-.95*aim
+  b.hips.position.z=-.21*windup+.066*swing
+  b.hips.rotation.x+=.145*windup-.082*swing
+  b.neck.rotation.x+=.79*windup-.09*swing-.081*slow
+  b.neck.rotation.y*=1-aim
+  b.shrine.rotation.set(-.52*windup+.33*swing+.12*late,0,.091*slow-.32*turn)
+  for(const side of ['L','R']){
+   const sign=side==='L'?-1:1
+   b['silk'+side].rotation.set(.24*move+.23*late+.85*swing,.21*slow,sign*(.23+.12*late+.31*windup))
+   b['thighf'+side].rotation.x+=.38*windup-.54*swing
+   b['calff'+side].rotation.x-=.24*windup-.26*swing
+  }
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['bell'+s].rotation.set(.3*Math.sin(gait-.7)*move+.16*late-.5*windup+.6*swing,0,.12*slow*k-.4*turn)}
  }else if(type==='wyrm'){
   // The outer half of each wing and the end of the tail follow half a beat late.
@@ -315,7 +357,16 @@ export function strikePose(b,form,action,p,reduced){
 // upright. A dead creature folds and stops beating its wings before sinking.
 export function collapse(b,type,broken,loss,flinch){
  const drop=broken*(1-loss),fold=drop*.62+loss
- if(type==='warden'||poles.has(type)){
+ if(type==='stag'){
+  b.neck.rotation.x+=.61*drop+.16*flinch
+  b.hips.rotation.x-=.93*loss
+  b.hips.rotation.z+=1.27*loss-.13*drop
+  b.hips.position.y+=.21*loss
+  for(const s of ['L','R']){
+   b['thighf'+s].rotation.x-=.49*fold
+   b['calff'+s].rotation.x+=1.22*fold
+  }
+ }else if(type==='warden'||poles.has(type)){
   b.armR.rotation.x+=.57*drop-.33*flinch
   b.armL.rotation.x+=.21*drop+.14*flinch
   b.foreR.rotation.x+=.42*drop

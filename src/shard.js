@@ -23,9 +23,17 @@ function geometry(){
  }
  drop.computeVertexNormals()
  // Slanted, and turned up a little: they are looked at from above.
- const eye=s=>{const g=new T.SphereGeometry(1,8,6);g.scale(.062,.088,.035);g.rotateZ(s*.5);g.rotateX(-.55);g.translate(s*.128,.345,.262);return g}
- const eyes=mergeGeometries([eye(-1),eye(1)])
- const chip=i=>{const g=new T.TetrahedronGeometry(.075),a=i*2.1;g.scale(1,1.5,.5);g.rotateY(a*2);g.translate(.43*Math.sin(a),.3+.09*i,.43*Math.cos(a));return g}
+ const eye=s=>{const g=new T.SphereGeometry(1,8,6);g.scale(.079,.031,.028);g.rotateZ(s*.5);g.rotateX(-.55);g.translate(s*.128,.345,.262);return g}
+ // An old gilded bell split into three slivers, moulded into the brow.
+ // The cracks share the lit eye mesh, including at full swarm density.
+ const crack=i=>{
+  const g=new T.OctahedronGeometry(.065)
+  g.scale(.25,.93,.17);g.rotateZ(i*.65);g.rotateX(-.51)
+  g.translate(i*.056,.472-.016*Math.abs(i),.219)
+  return g
+ }
+ const eyes=mergeGeometries([eye(-1).toNonIndexed(),eye(1).toNonIndexed(),crack(-1),crack(0),crack(1)])
+ const chip=i=>{const g=new T.OctahedronGeometry(.07),a=i*2.1;g.scale(.66,2.02,.39);g.rotateY(a*2);g.translate(.43*Math.sin(a),.3+.09*i,.43*Math.cos(a));return g}
  const chips=mergeGeometries([0,1,2].map(chip))
  return shape={drop,eyes,chips,lift:c}
 }
@@ -36,14 +44,14 @@ function kit(n){
  body.setAttribute('color',new T.BufferAttribute(data,3))
  const skin=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:0})
  const glow=new T.MeshBasicMaterial({color:tint.clone().lerp(new T.Color(0xffffff),.22),toneMapped:false})
- const rim=new T.MeshBasicMaterial({color:tint,side:T.BackSide,transparent:true,opacity:.8,depthWrite:false,toneMapped:false})
+ const rim=new T.MeshBasicMaterial({color:tint,side:T.BackSide,transparent:true,opacity:.44,depthWrite:false,toneMapped:false})
  const k={body,skin,glow,rim};kits.set(n,k);return k
 }
 export function makeShard(model){
  const k=kit(+model.slice(5)||0),{eyes,chips}=geometry()
  const space=new T.Group(),lean=new T.Group(),skin=k.skin.clone()
  const mesh=new T.Mesh(k.body,skin),rim=new T.Mesh(k.body,k.rim),eye=new T.Mesh(eyes,k.glow),orbit=new T.Mesh(chips,k.glow)
- rim.scale.set(1.13,1.05,1.13);rim.position.y=-.015;rim.renderOrder=-1
+ rim.scale.set(1.052,1.021,1.052);rim.position.y=-.015;rim.renderOrder=-1
  lean.add(rim,mesh,eye);space.add(lean,orbit)
  let run=0
  const pose=(yaw,speed,sec,dt,action='',phase=0,dead,unit,flinch=0)=>{
@@ -57,7 +65,7 @@ export function makeShard(model){
   lean.scale.set(w,s,w);lean.position.set(0,.05+hop*.2*run+leap*.32,leap*.34)
   lean.rotation.x=.3*run+.5*leap-.22*crouch-flinch*.8
   eye.scale.y=Math.sin(sec*1.3+yaw)>.985?.12:1
-  orbit.rotation.y=sec*2.4;orbit.position.y=.05+.05*Math.sin(sec*3.3)+hop*.12*run
+  orbit.rotation.y=sec*2.4+1.5*leap;orbit.rotation.z=.33*Math.sin(sec*2.8)-.5*crouch;orbit.position.y=.05+.05*Math.sin(sec*3.3)+hop*.12*run
   if(dead){lean.scale.multiplyScalar(.01);orbit.scale.setScalar(.01)}else orbit.scale.setScalar(1)
  }
  return {space,pose,mesh,size:.74,inks:[rim],setScale(){},dispose(){skin.dispose();space.removeFromParent()}}

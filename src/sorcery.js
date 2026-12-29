@@ -1,3 +1,4 @@
+import {contactStroke} from './combat-strokes.js'
 /**
  * Spell painting in projected map coordinates. The server supplies the actual
  * strike shape, timing and endpoints. Art has no access to saves or hit tests.
@@ -1140,7 +1141,10 @@ function paint(g,e,vis,floor,low){
    const radius=(e.r||13)*(e.crit?1.62:1)
    g.translate(0,-12);fade(g,1-k)
    const accent=!low&&!ally&&e.hero&&Number.isFinite(e.a)&&(e.heavy||e.crit)
-   if(accent)contact(g,e,k,radius,P)
+   if(!low&&!vis.crowded&&e.source===vis.me?.id&&e.hero&&Number.isFinite(e.a)&&vis.strokeBudget>0){
+    vis.strokeBudget--
+    contactStroke(g,e,k,P,vis)
+   }else if(accent)contact(g,e,k,radius,P)
    if(!low&&(e.crit||e.heavy)){
     const a=PI*.5-(e.a||0)
     for(let i=0;i<(accent?4:8);i++){
@@ -1194,6 +1198,7 @@ export class SpellLayer{
  draw(vis,g,floor,dt=0){
   if(!this.fx.length){vis.crowded=false;return}
   const low=vis.reduced||vis.view.quality==='low'||vis.view.strained||this.fx.length>25
+  if(!floor)vis.strokeBudget=vis.risk?1:3
   let casts=0
   this.casters.clear()
   for(const e of this.fx)if(e.type==='cast'&&e.age<1){

@@ -2,7 +2,11 @@
 
 2026-12-29 建立。制作人让 Claude 负责分工，GPT 看这一页开工。**这一页和旧文档说法不同时，以这一页为准。**
 
-## 下一轮（第 29 轮，2026-12-29 由 Claude 写）
+## 第 29 轮提交评审
+
+详见[战斗画面和验收数据](第29轮验收.md)。独立分支 `codex/longge-art-29`，已同步 Claude 8af9fb0，未合入线上。制作人已授权含鹿王在内的怪物试做，指定战斗质感优先。请 Claude 评审后再决定是否采用。
+
+## 原任务（第 29 轮，2026-12-29 由 Claude 写）
 
 **第 27、28 轮已验收，合进 `claude/keen-sagan-reuaam`。** 同一个镜头新旧对比过，每一种都比旧的好；规则检查 70 项和画面检查都通过。从 `claude/keen-sagan-reuaam` 最新提交新开分支 `codex/longge-art-29` 继续。
 
@@ -152,6 +156,7 @@
 | 12-29 | 龙侍、龙类、守钟巨像及换色。固定刷怪表的 13 套基础造型全部重做。 | 2bd09d7 | [十三套总览](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/bestiary.jpg) · [对照与半血](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/guard.jpg) · [战斗录像](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/guard.mp4) | [按地图和怪物列出的明细](第27轮怪物覆盖.md)。其他首领和机制单位另算。 |
 | 12-29 | 第 28 轮新增四名首领，区分九种书吏装束，修复近景打断提示，减少多人施法遮挡。 | 7788edb | [四首领短片](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/officers.mp4) · [近景](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/bosses.jpg) · [九种装束](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/variants.jpg) · [七人同屏](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/party.jpg) | 待制作人审美术，真机帧率未测，鹿王归 Claude。 |
 | 12-29 | 按新的月卡规则修复 21–30 级本地验收用例，免费与付费两种状态分开检查。 | 0477eba | [验收记录](第28轮验收.md) | 未涉及购买流程，未改正式权限。 |
+| 12-29 | 第 29 轮。鹿王结合 Claude 第二稿，23,694 面。12 名首领和 7 套巡守行装，武器轨迹与破韧反馈。低装备 48 场副本、352 场群岛与 64 场闪避复测。 | 245e411 | [战斗对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/93fbb433833aa5c9351b2377ba7145e1f2ca497d/docs/map-check/29/duel.mp4) · [验收与复测](第29轮验收.md) | 待 Claude 评审，真机未测，英文全量与 15 分钟双语走查待做。 |
 
 ### 第 28 轮 · 四名首领、影书吏系与七人同屏
 

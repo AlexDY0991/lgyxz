@@ -2,14 +2,20 @@
  * white mask, two pines for antlers and a cracked bell hung between them.
  * Bodies here are one smooth skin along a line, toned along their length. */
 import * as T from 'three'
-import {bone,piece,oval,ring,curve,extrude,lozenge,latheShell,freezeParts} from './models.js'
+import {bone,piece,oval,extrude,lozenge,latheShell,freezeParts,webbing,row} from './models.js'
 import {beast} from './beasts.js'
 const PI=Math.PI,TAU=2*PI,O=[0,0,0],sin=Math.sin,cos=Math.cos,V=a=>new T.Vector3(...a)
+// Thin bronze wires are only a pixel or two wide at normal zoom.
+const ring=(b,c,p,r,t,rot=O)=>piece(b,new T.TorusGeometry(r,t,4,12),c,p,rot,[1,1,1],'metal')
+const curve=(b,c,pts,w,k,count)=>piece(b,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(V)),Math.ceil(count*.61),w,4),c,O,O,[1,1,1],k)
 const at=(list,u)=>{const x=u*(list.length-1),i=Math.min(list.length-2,x|0),f=x-i,s=f*f*(3-2*f);return list[i]+(list[i+1]-list[i])*s}
 const C=h=>new T.Color(h),tone=(list,u)=>{const x=u*(list.length-1),i=Math.min(list.length-2,x|0);return C(list[i]).lerp(C(list[i+1]),x-i)}
 /** A body along `path`: half widths `w` and half heights `h` at its points, tones along it,
  * and `under`, the tone of what faces the ground. */
 export function loft(b,tones,path,w,h=w,{k='pelt',n=path.length*4,m=12,up=[0,1,0],under=null,amt=.6,twist=0}={}){
+ // Preserve the bends and the face while reducing subdivisions on locks.
+ n=Math.max(path.length-1,Math.round(n*.64))
+ m=m===5?4:m>8?Math.ceil(m*.8):m
  const line=new T.CatmullRomCurve3(path.map(V)),pos=[],uv=[],idx=[],col=[],U=V(up),side=new T.Vector3(),high=new T.Vector3(),t=new T.Vector3()
  for(let i=0;i<=n;i++){
   const u=i/n,p=line.getPoint(u);line.getTangent(u,t);side.crossVectors(U,t).normalize();high.crossVectors(t,side)
@@ -36,7 +42,7 @@ function scroll(b,s,x,y,z,r,turn=1,w=.012,bend=.0){
 /** A flat pad of pine, as old masters paint it: a lobed dome, dark below, lit
  * on top, with short needles that break its edge. */
 function cloud(b,p,r,seed=0){
- const pos=[],col=[],nor=[],uv=[],idx=[],low=C(0x0a130d),mid=C(0x1b2f20),high=C(0x47583a),R=3,M=9
+ const pos=[],col=[],nor=[],uv=[],idx=[],low=C(0x0a130d),mid=C(0x1b2f20),high=C(0x47583a),R=2,M=8
  const add=(x,y,z,n,c)=>{pos.push(x,y,z);nor.push(n.x,n.y,n.z);col.push(c.r,c.g,c.b);uv.push(0,0)}
  const spot=(t,a)=>{const e=r*t*(.86+.16*sin(3*a+seed)+.09*sin(7*a+seed*2)),bump=.05*sin(5*a+seed+t*6);return [p[0]+cos(a)*e,p[1]+r*(.24*(1-t*t)+bump*t),p[2]+sin(a)*e*.8]}
  const face=(t,a)=>new T.Vector3(cos(a)*t,.95-.5*t,sin(a)*t).normalize()
@@ -44,9 +50,9 @@ function cloud(b,p,r,seed=0){
  for(let i=0;i<=R;i++)for(let j=0;j<M;j++){const t=1-i/R*.8,a=j*TAU/M;add(...spot(t,a),face(t,a),low.clone().lerp(i<2?mid:high,Math.min(1,.1+i*.16)))}
  add(p[0],p[1]+r*.24,p[2],new T.Vector3(0,1,0),mid);const crown=pos.length/3-1
  for(let j=0;j<M;j++){idx.push(0,1+j,1+(j+1)%M);idx.push(1+R*M+j,crown,1+R*M+(j+1)%M);for(let i=0;i<R;i++){const h=1+i*M+j,q=1+i*M+(j+1)%M;idx.push(h,h+M,q,q,h+M,q+M)}}
- for(let i=0;i<34;i++){
-  const t=i<14?.95:.1+.78*((i*7)%20)/20,a=i*2.4+seed,o=spot(t,a),n=face(t,a)
-  for(let j=0;j<4;j++){const e=a+(j-1.5)*.55,l=r*(.2+.06*((i+j)%3)),w=r*.036,up=t>.9?.3+.2*(j%2):.95,h=pos.length/3,ux=cos(e),uz=sin(e)
+ for(let i=0;i<11;i++){
+  const t=i<6?.95:.1+.78*((i*7)%20)/20,a=i*2.4+seed,o=spot(t,a),n=face(t,a)
+  for(let j=0;j<3;j++){const e=a+(j-1)*.55,l=r*(.2+.06*((i+j)%3)),w=r*.036,up=t>.9?.3+.2*(j%2):.95,h=pos.length/3,ux=cos(e),uz=sin(e)
    add(o[0]-uz*w,o[1],o[2]+ux*w,n,mid);add(o[0]+uz*w,o[1],o[2]-ux*w,n,mid);add(o[0]+ux*l,o[1]+up*l,o[2]+uz*l,n,high);idx.push(h,h+1,h+2,h+1,h,h+2)}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
@@ -97,6 +103,10 @@ export function stagKing(){
   const cord=(x,z,len,c,w)=>loft(hang,c,[[x,0,z],[x+s*.012,-len*.35,z+.01],[x-s*.015,-len*.7,z-.012],[x+s*.02,-len,z+.01]],[w,w,w,w*1.1],[.003,.003,.003,.003],{k:'cloth',m:4,n:12,up:[0,0,1],twist:.5})
   const tassel=(x,z,y)=>{oval(hang,GOLD,[x,y,z],[.017,.02,.017],O,'metal',8);latheShell(hang,RED,[[y-.012,.012],[y-.05,.027],[y-.15,.022],[y-.21,.03]],'cloth',12,.12,.02,x)}
   cord(0,0,.34,[RED,0x70282a,RED],.0065);tassel(s*.02,.0,-.35);cord(s*.13,-.02,.3,[0xb9a67d,0xe5d9b4,0xc7b78e],.02);cord(-s*.17,.04,.42,[0xc7b78e,0xe5d9b4,0xb9a67d],.019);cord(s*.3,-.03,.25,[RED,0x70282a,RED],.0065);tassel(s*.32,-.02,-.26);cord(-s*.3,.05,.22,[RED,0x70282a],.0055)
+  const silk=bone(head,s<0?'silkL':'silkR',s*1.236,1.405,-.036)
+  const edge=(x,y)=>[s*(.068*sin(8*y)+.081*(x-.5)),y*(-.77+.07*s)+.056*x*y**5,.043*sin(PI*x)-.31*y*y]
+  webbing(silk,0x8c2b20,edge,4,9,'sail')
+  curve(silk,PALEGOLD,row(t=>edge(.12,t),9),.006,'metal',11)
   // The rope that carries the bell.
   curve(head,RED,[[s*.3,.92,.2],[s*.2,.86,.19],[s*.09,.9,.17],[0,.98,.16]],.009,'cloth',18)
   // Cloud armour on the shoulder over small scales.
@@ -143,10 +153,17 @@ export function stagKing(){
  for(const [y,r,z,c,w] of [[.12,.225,.09,RED,.014],[.055,.24,.06,0x651a21,.011]]){const pts=[];for(let i=0;i<=16;i++){const a=(i/16-.5)*4.4;pts.push([sin(a)*r,y-.12*Math.max(0,cos(a))**2,z+cos(a)*r*1.05])}curve(head,c,pts,w,'cloth',34)}
  extrude(head,GOLD,[[-.16,.06],[-.09,.03],[-.05,.05],[0,.02],[.05,.05],[.09,.03],[.16,.06],[.11,-.03],[.05,-.05],[0,-.15],[-.05,-.05],[-.11,-.03]],.014,[0,-.005,.335],[.1,0,0],'metal',.008);lozenge(head,JADE,[0,-.03,.362],[.016,.034,.014],O,'glow')
  for(const x of [-.15,-.075,.075,.15])latheShell(head,PALEGOLD,[[.0,.006],[-.012,.02],[-.04,.026],[-.055,.034]].map(([h,r])=>[h-.085+.3*Math.abs(x)*.5,r,r,.345-x*x*2.2]),'metal',10,0,0,x)
+ const shrine=bone(head,'shrine',0,.98,.16)
+ const start=head.children.length
  // The bell itself: old bronze, green at the lip, awake inside.
  latheShell(head,0x6a5a38,[[.985,.02],[.975,.055],[.94,.085],[.86,.098],[.77,.108],[.72,.135],[.7,.142]].map(([h,r])=>[h,r,r,.16]),'metal',24);latheShell(head,0x3f7a66,[[.722,.137],[.7,.146],[.692,.14]].map(([h,r])=>[h,r,r,.16]),'metal',24)
  for(const y of [.925,.83])ring(head,GOLD,[0,y,.16],y>.9?.092:.103,.007,[PI/2,0,0]);for(let i=0;i<8;i++){const a=i*TAU/8;oval(head,PALEGOLD,[sin(a)*.099,.88,.16+cos(a)*.099],[.011,.011,.011],O,'metal',6)}
  ring(head,GOLD,[0,1.0,.16],.026,.009);oval(head,JADE,[0,.705,.16],[.1,.03,.1],O,'glow',14);curve(head,JADE,[[.05,.93,.236],[.075,.87,.226],[.05,.81,.254],[.082,.75,.24]],.0055,'glow',12)
+ // Keep all bronze parts together when the chime swings on its cord.
+ for(const part of head.children.slice(start)){
+  part.position.sub(shrine.position)
+  shrine.add(part)
+ }
  // Half his strength gone, the light in the bell climbs the wood.
  const wound=bone(head,'wound',0,.6,.32)
  for(const s of [-1,1]){curve(wound,JADE,[[s*.06,.03,.05],[s*.17,.235,-.02],[s*.4,.41,-.11],[s*.72,.485,-.165],[s*1.03,.61,-.24],[s*1.24,.86,-.34]],.0095,'glow',40);curve(wound,JADE,[[s*.4,.41,-.1],[s*.42,.62,-.15],[s*.52,.84,-.24],[s*.47,1.03,-.31]],.007,'glow',18);curve(wound,JADE,[[s*.72,.485,-.16],[s*.77,.69,-.2],[s*.72,.89,-.28]],.006,'glow',14)}

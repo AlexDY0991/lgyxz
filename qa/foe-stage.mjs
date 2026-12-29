@@ -15,10 +15,14 @@ try{
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading,null,{timeout:90000})
  await page.evaluate(()=>{qaGame.drawing=false;qaGame.engine.shake=false})
  const cases=[
+  ['host',225,24],['mute',250,26],['peddler',244,24],['sandman',267,30],
+  ['winter',288,17,'soldier','miner','echoes','frozen'],['desert',246,17,'patron','sander','hawker'],
+  ['odd',241,19,'jar','standin','hood'],
+  ['twilight',328,19,'frozen','patron','burier','hourguard'],
   ['watch',216,19],['keeper',242,24],['judge',245,25],
   ['ink',297,16,'scribe','librarian','siren','drowned'],
   ['court',302,16,'verger','juror','hanger','mourner','buyer'],
-  ['stag',177,22],['curator',193,20],['warden',258,33],['wyrm',298,36],['whale',312,42],
+  ['stag',226,30],['curator',193,20],['warden',258,33],['wyrm',298,36],['whale',356,46],
   ['field',210,14,'hound','bee','wind','iron'],['archive',207,13,'soldier','moth','scribe','ray'],
   ['pack',376,0,'hound','soldier','wind','bee','iron']
  ]
