@@ -49,6 +49,10 @@ function staff(b,a,h){
 /** How each kind carries itself between blows: what hops, what floats, and
  * what trails half a beat behind the rest. Runs before the strike poses. */
 export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
+ // The generic torso swing sweeps across the target. Keep charges and
+ // flying casts facing down the warning lane through release.
+ const aim=Math.min(1,Math.max(0,windup+swing))
+ if(type==='crab'||type==='elk'||type==='moth'||type==='ray')b.chest.rotation.y*=1-aim
  const alive=1-loss,slow=Math.sin(sec*2.1),late=Math.sin(sec*2.1-.9)
  if(b.stave)b.stave.rotation.set(-.2,0,-.4)
  if(b.wound){
@@ -105,9 +109,27 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
  }else if(type==='crab'){
   // Sideways feet: one set lifts while the other stands.
   const s=Math.sin(gait*2);b.legA.rotation.set(0,.24*s*move,.05*Math.max(0,s)*move);b.legB.rotation.set(0,-.24*s*move,-.05*Math.max(0,-s)*move)
-  b.hips.position.y+=(.03*Math.abs(s)*move-.07*windup)*alive;b.neck.rotation.set(0,.1*slow,0);b.chest.rotation.x=.12*windup-.2*swing
+  b.hips.position.y+=(.03*Math.abs(s)*move+.058*windup)*alive
+  b.neck.rotation.set(0,.1*slow*(1-aim),0);b.chest.rotation.x=.046*windup-.07*swing
+  for(const side of ['L','R']){
+   const arm=b['arm'+side]
+   arm.rotation.y=arm.rotation.y*(1-aim)+(side==='L'?-1:1)*(.48*windup-.26*swing)
+   arm.rotation.x=-.43*windup+.14*swing
+  }
+  const pinch=(.065*slow-.44*windup+.25*swing)*alive
+  b.thumbL.rotation.y=-pinch;b.thumbR.rotation.y=pinch
+ }else if(type==='moth'){
+  // Fold the forewings over the silk, then fan them out as the volley fires.
+  b.finL.rotation.z=b.finL.rotation.z*(1-.83*aim)-.92*windup+.15*swing
+  b.finR.rotation.z=-b.finL.rotation.z
+  b.chest.rotation.x-=.32*swing
+ }else if(type==='ray'){
+  b.finL.rotation.z+=.37*windup-.42*swing
+  b.finR.rotation.z=-b.finL.rotation.z
+  b.lure.rotation.set((.21*late+.36*windup-.54*swing)*alive,0,(.11*slow-.48*turn)*alive)
  }else if(type==='wisp')b.chest.rotation.z+=.09*Math.sin(sec*3.1)*alive
  else if(type==='elk'){
+  b.chime.rotation.set((.28*Math.sin(gait-.62)*move+.52*windup-.6*swing)*alive,0,(.08*late-.41*turn)*alive)
   b.mane.rotation.set(-.1*move-.05*late,.1*Math.sin(sec*1.7)-.3*turn,.05*slow)
  }else if(type==='curator'){
   const open=1+.03*slow+.16*windup-.1*Math.max(0,swing)

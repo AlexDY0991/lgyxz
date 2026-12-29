@@ -5,14 +5,15 @@
  *                    its breast; at half strength the corona opens behind it
  *   warden  守钟巨像  its body is a bronze court bell tied with red silk, and the
  *                    clapper still swings below
- *   crab    铁背蟹    half a broken bell for a shell, one claw twice the other
+ *   crab    铁背蟹    half a broken bell for a shell, asymmetric claws
  *   wisp    针尾铃蜂  a bee whose abdomen is a hand bell and the sting its tongue
  *   moth    织星蛾    a night sky on its wings, thread trailing from its feet
- *   moon    月蛾      the same moth by daylight: 龙小月's companions
- *   elk     鸣风鹿    antlers strung like a harp; the wind plays them */
-import {BufferGeometry,CatmullRomCurve3,Float32BufferAttribute,Vector3} from 'three'
+ *   moon    月蛾      龙小月's companions, kept separate from the enemy
+ *   elk     鸣风鹿    spotted coat, wind ribbons and wind chimes
+ *   ray     灯鳐      a gliding lantern fish */
+import {Color,BufferGeometry,CatmullRomCurve3,Float32BufferAttribute,Vector3} from 'three'
 import {bone,piece,oval,pipe,ring,link,curve,extrude,lozenge,latheShell,webbing,row,freezeParts} from './models.js'
-import {walker,beast,leaf} from './beasts.js'
+import {walker,beast,leaf,lock,wash,mantle} from './beasts.js'
 const PI=Math.PI,half=PI/2,TAU=2*PI,O=[0,0,0],sin=Math.sin,cos=Math.cos
 const GOLD=0xb98436,PALE=0xf0d79c,INK=0x17141c
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t)
@@ -139,27 +140,65 @@ function warden(){
  return freezeParts(b.root)
 }
 
+// Ironback. A tilted, ribbed bronze bell over a rust-coloured shore crab.
+// Pick the plating in local space. Neither the ridges nor the patina swim
+// across the shell when it braces to charge.
 function crab(){
- const root=bone(null,'base'),hips=bone(root,'hips',0,.31,0),chest=bone(hips,'chest',0,.147,0),head=bone(chest,'neck',0,.0,.34),red=0xc24a2c,deep=0x8a2c22,iron=0x55636f,cream=0xf0d2a4,glow=0xffc552
- oval(chest,red,[0,-.08,.02],[.47,.17,.4],O,'leather',16);oval(chest,cream,[0,-.13,.1],[.36,.12,.34],O,'leather',12)
- // Half a bell, worn askew, still ringed and riveted.
- latheShell(chest,iron,[[.42,.05],[.4,.16],[.3,.3,.27],[.14,.43,.38],[.0,.54,.47],[-.035,.57,.5]],'metal',22).rotation.z=.07;ring(chest,GOLD,[0,-.02,0],.565,.032,[half,.07,0],[1,.88,1]);ring(chest,GOLD,[-.01,.27,0],.33,.018,[half,.07,0],[1,.88,1])
- for(let i=0;i<9;i++){const a=(i+.5)*TAU/9;oval(chest,GOLD,[sin(a)*.49,.08-.035*sin(a),cos(a)*.43],[.035,.035,.035],O,'metal',7)}
- curve(chest,INK,[[.12,.4,.1],[.2,.28,.19],[.14,.19,.32],[.25,.08,.38],[.2,0,.45]],.016,'cloth',12);ring(chest,GOLD,[0,.44,0],.085,.026,O)
- for(const [x,y,z,r] of [[-.27,.26,.12,.05],[-.33,.2,.02,.038],[-.24,.3,.0,.034]]){pipe(chest,cream,r*.45,r,r*1.3,[x,y,z],[1,1,1],[.3,0,.7],'cloth',7)}
- for(let i=0;i<4;i++){const a=i*1.4;tip(chest,0xe8806a,[.26,.24,-.14],[.29+cos(a)*.06,.36,-.15+sin(a)*.06],[.3+cos(a)*.1,.5,-.16+sin(a)*.1],.03,'leather')}
- for(const s of [-1,1]){
-  curve(head,red,[[s*.1,-.03,.04],[s*.12,.08,.11],[s*.13,.17,.12]],.028,'leather',5);oval(head,0xfff3d6,[s*.13,.21,.13],[.07,.075,.065],O,'glow',12);oval(head,INK,[s*.122,.215,.185],[.034,.042,.018],O,'cloth',8);link(head,deep,[s*.05,.285,.17],[s*.21,.31,.14],.024,.016,'leather')
-  oval(head,deep,[s*.05,-.06,.1],[.05,.06,.04],[0,0,.3*s],'leather',7)
-  const k=s<0?'L':'R',arm=bone(chest,'arm'+k,.43*s,-.02,.18),big=s>0?1.35:.82
-  limb(arm,red,[[-s*.05,0,-.04],[s*.12,.05,.06],[s*.13,.03,.2]],[.085,.075,.07],'leather',5,8)
-  oval(arm,red,[s*.12,.04,.22+.12*big],[.15*big,.14*big,.19*big],[0,-.25*s,0],'leather',14);oval(arm,deep,[s*.12,.04+.1*big,.2+.1*big],[.08*big,.055*big,.11*big],[0,-.25*s,0],'leather',9)
-  const at=(x,y,z)=>[s*.12+s*x*big,.04+y*big,.22+z*big]
-  limb(arm,red,[at(.06,.02,.2),at(.12,.04,.38),at(.02,.03,.56)],[.085*big,.066*big,.006],'leather',7,8);limb(arm,deep,[at(-.08,-.02,.2),at(-.12,-.02,.34),at(-.03,0,.48)],[.06*big,.045*big,.005],'leather',6,8)
-  for(let i=0;i<3;i++)oval(arm,cream,at(.03-.005*i,.02,.3+i*.065),[.02*big,.02*big,.02*big],O,'metal',6)
+ const root=bone(null,'base'),hips=bone(root,'hips',0,.31,0),chest=bone(hips,'chest',0,.147,0),head=bone(chest,'neck',0,0,.34)
+ const shell=bone(chest,'shell',0,0,-.042),red=0x943e24,deep=0x442728,rim=0xac8349,horn=0xd4bc88
+ const oxide=new Color(0x3d6c68),iron=new Color(0x24323b),brass=new Color(rim)
+ shell.rotation.z=.091
+ wash(oval(chest,deep,[0,-.074,.015],[.512,.188,.433],O,'leather',14),red,.3)
+ const profile=[[.466,.013],[.457,.167],[.408,.23],[.361,.259],[.278,.311],[.195,.395],[.101,.475],[.012,.547],[-.013,.562],[-.059,.554],[-.08,.421]]
+ mantle(shell,'metal',profile.length-1,36,(i,s,c,a)=>{
+  const [h,r]=profile[i],flute=Math.pow(.5+.5*cos(9*a),4),g=sin(17*a+i)*cos(i*2.6-a)
+  const w=r*(1+flute*.043+.014*g)
+  const color=iron.clone().lerp(oxide,.23+.22*g).lerp(brass,i===8||i===2?.88:.11+.35*flute)
+  return [s*w,h-.042*c*r+.009*g,c*w*.88,color.multiplyScalar(1+.25*g)]
+ })
+ for(let j=0;j<9;j++){
+  const a=j*TAU/9,s=sin(a),c=cos(a)
+  curve(shell,0x957448,[[.241,.399],[.321,.28],[.411,.199],[.504,.106],[.565,.017]].map(([r,h])=>[s*r,h-.04*c*r,c*r*.88]),.011,'metal',6)
+  lozenge(shell,horn,[s*.509,.087-c*.026,c*.45],[.034,.037,.037])
  }
- // Two sets of legs, so it can scuttle.
- for(const n of [0,1]){const legs=bone(chest,n?'legB':'legA');for(const s of [-1,1])for(let i=0;i<4;i++)if((i+(s>0))%2===n){const z=.2-i*.17,a=.75+i*.28;limb(legs,i%2?red:deep,[[s*.32,-.08,z*.9],[s*(.44+.2*sin(a)),.08,z*1.5-.03],[s*(.52+.3*sin(a)),-.14,z*2-.05],[s*(.54+.33*sin(a)),-.44,z*2.2-.06]],[.06,.055,.042,.006],'leather',7,7)}}
+ // The broken suspension loop, a seam in the bell and a scattering of limpets.
+ curve(shell,rim,[[-.119,.46,0],[-.09,.56,0],[.016,.594,0],[.078,.553,0]],.031,'metal',8)
+ curve(shell,0x121c22,[[.07,.446,.153],[.14,.364,.201],[.1,.303,.26],[.25,.194,.285],[.22,.1,.389],[.343,.008,.403]],.016,'cloth',12)
+ for(let i=0;i<9;i++){
+  const a=.66*sin(i*2.4)-1.26,r=.041+.012*cos(i),h=.125+.022*i,d=.57-.81*h
+  const p=[d*sin(a),h,.88*d*cos(a)]
+  wash(oval(shell,0x3b504d,p,[r,r*.93,r],O,'leather',7),0xb5af88)
+ }
+ for(const s of [-1,1]){
+  const k=s<0?'L':'R'
+  // Small glints nested under pointed brow plates.
+  lock(head,deep,red,[[s*.077,-.058,.029],[s*.19,.025,.132],[s*.292,.115,.147]],[.085,.086,.003],.73,7,'leather')
+  oval(head,0xe6a24e,[s*.163,.018,.191],[.052,.026,.039],[0,s*.22,s*.26],'glow',8)
+  tip(head,horn,[s*.113,-.062,.132],[s*.062,-.113,.204],[s*.017,-.127,.183],.032,'leather')
+  const arm=bone(chest,'arm'+k,.435*s,-.032,.147),q=s>0?1.26:.88
+  const p=(x,y,z)=>[s*(.176+x*q),.052+y*q,.248+z*q]
+  lock(arm,deep,red,[O,[s*.158,.074,.026],p(.056,0,.01)],[.082,.093,.087],1.09,8,'leather')
+  // Broad palm, a fixed outer claw, and a thumb that can snap shut.
+  lock(arm,deep,0xb3552f,[p(.032,0,-.098),p(.008,.006,.069),p(0,.03,.191),p(.042,.02,.269),p(.086,.019,.302)],[.061,.17,.178,.117,.043],.83,12,'leather')
+  lock(arm,red,horn,[p(.086,.016,.191),p(.123,.029,.33),p(.082,.016,.484),p(-.026,0,.572)],[.103,.084,.05,.002],.89,9,'leather')
+  const jaw=bone(arm,'thumb'+k,...p(-.068,.002,.207))
+  lock(jaw,deep,0xdec59c,[O,[-s*.072*q,.02,.125*q],[-s*.072*q,.019,.216*q],[-s*.039*q,.012,.307*q]],[.083*q,.064*q,.031*q,.002],.94,8,'leather')
+  for(let i=0;i<3;i++)lozenge(arm,horn,p(.058-.015*i,.017,.322+.056*i),[.025*q,.025*q,.031*q])
+  for(let i=0;i<4;i++){
+   const x=.057*i-.059
+   lock(arm,0x402e2b,0xca7842,[p(x,.095,.177),p(x+.021,.148,.105),p(x+.067,.175,-.005)],[.038,.052,.002],.66,5,'leather')
+  }
+ }
+ for(const n of [0,1]){
+  const legs=bone(chest,n?'legB':'legA')
+  for(const s of [-1,1])for(let i=0;i<4;i++)if((i+(s>0))%2===n){
+   const z=.203-i*.17,w=.25*sin(.71+i*.33)
+   const a=[s*.323,-.084,z*.88],b=[s*(.446+w),.082,z*1.51-.04],c=[s*(.535+w),-.181,z*1.97-.06]
+   lock(legs,deep,red,[a,mix(a,b,.71),b,c],[.075,.079,.056,.043],.82,7,'leather')
+   lock(legs,deep,0x241f1e,[c,[s*(.587+w),-.298,z*2.11-.064],[s*(.565+w),-.457,z*2.24-.06]],[.055,.042,.002],.82,6,'leather')
+   tip(legs,0xac6740,mix(a,b,.69),b,[b[0]+s*.045,b[1]+.063,b[2]-.021],.045,'leather')
+  }
+ }
  return freezeParts(root)
 }
 
@@ -170,32 +209,112 @@ function flyer(){
 }
 const eyes=(head,c,x,y,z,r)=>{for(const s of [-1,1]){oval(head,c,[s*x,y,z],[r,r*1.12,r*.7],[0,.5*s,0],'glow',12);oval(head,INK,[s*(x+r*.05),y,z+r*.55],[r*.5,r*.72,r*.3],[0,.5*s,0],'cloth',8);oval(head,0xffffff,[s*x-r*.2,y+r*.42,z+r*.82],[r*.18,r*.2,r*.1],O,'glow',6)}}
 
+// Bake the markings into the same grid as the wing. No overlay or texture
+// lookup, even when seen from below at the top of a wingbeat.
+function panel(fin,shape,m,n,paint){
+ webbing(fin,0xffffff,shape,m,n)
+ const tones=[]
+ for(let j=0;j<=n;j++)for(let i=0;i<=m;i++)tones.push(...paint(i/m,j/n).toArray())
+ fin.children.at(-1).userData.tones=tones
+}
+
 function wisp(){
- const b=flyer(),{chest,head,tail}=b,fur=0xf0b23c,brown=0x4a2c1c,wing=0xfff1cf
- oval(chest,fur,O,[.19,.18,.21],O,'pelt',14);for(let i=0;i<12;i++){const a=i*TAU/12;tip(chest,i%2?0xffd06a:fur,[sin(a)*.12,.02+cos(a)*.12,.1],[sin(a)*.21,.02+cos(a)*.2,.13],[sin(a)*.26,cos(a)*.23,.03],.06,'pelt')}
- oval(head,brown,[0,.01,.05],[.165,.15,.14],O,'pelt',14);oval(head,fur,[0,-.03,.12],[.11,.09,.09],O,'pelt',10);eyes(head,0xfff0c4,.1,.03,.14,.066)
- for(const s of [-1,1]){curve(head,brown,[[s*.05,.13,.06],[s*.1,.28,.12],[s*.2,.33,.2]],.013,'cloth',7);oval(head,0xffc14a,[s*.2,.33,.2],[.035,.035,.035],O,'glow',8)}
- // The abdomen is a hand bell. What strikes it is the sting.
- const tilt=m=>{m.rotation.x=.42;return m}
- tilt(latheShell(tail,0xd9a032,[[.05,.06],[.0,.14],[-.12,.19],[-.26,.215],[-.36,.29],[-.385,.292]],'metal',20));tilt(latheShell(tail,brown,[[-.37,.245],[-.24,.17],[-.1,.1]],'cloth',14))
- const down=(y,r=0)=>[0,y*cos(.42)-r*sin(.42),y*sin(.42)+r*cos(.42)]
- for(const y of [-.08,-.2])ring(tail,brown,down(y),y<-.1?.208:.18,.026,[.42+half,0,0],[1,1,1],'pelt');ring(tail,PALE,down(-.365),.292,.022,[.42+half,0,0])
- link(tail,brown,down(-.15),down(-.42),.03,.045,'leather');oval(tail,0xffa62e,down(-.44),[.07,.07,.07],O,'glow',10);tip(tail,0xfff0c4,down(-.48),down(-.6),down(-.78),.035,'metal')
+ const b=flyer(),{chest,head,tail}=b,dark=0x2d2024,honey=0xdb8933,amber=0xffd181
+ wash(oval(chest,dark,O,[.209,.181,.245],O,'pelt',14),honey,.29)
+ wash(oval(head,dark,[0,0,.085],[.176,.153,.154],O,'leather',12),0x855135)
+ for(let i=0;i<19;i++){
+  const a=i*TAU/19,p=(r,z)=>[r*sin(a),r*cos(a),z]
+  lock(chest,0x843919,i%3?honey:amber,[p(.112,.135),p(.199,.046),p(.231+.025*sin(4*a),-.1)],[.063,.058,.002],.7)
+ }
+ // The brass bell flares out behind a narrow waist. The needle follows its axis.
+ const bands=[[0,.074,dark],[-.1,.113,honey],[-.14,.149,amber],[-.16,.16,dark],[-.21,.173,dark],[-.24,.174,honey],[-.3,.177,honey],[-.31,.178,dark],[-.37,.193,dark],[-.397,.23,honey],[-.43,.23,amber],[-.44,.205,dark],[-.42,0,dark]]
+ mantle(tail,'metal',bands.length-1,20,(i,s,c,a)=>{
+  const [z,r,color]=bands[i]
+  return [s*r,c*r+z*.52,z-c*r*.52,new Color(color).multiplyScalar(.79+.17*c+.13*cos(10*a))]
+ })
+ lock(tail,dark,0xffd989,[[0,-.18,-.36],[0,-.247,-.492],[0,-.357,-.804]],[.089,.066,.001],1,10,'metal')
  for(const s of [-1,1]){
-  const fin=b['fin'+(s<0?'L':'R')]
-  for(let j=0;j<2;j++){const sheet=(u,v)=>{const w=Math.pow(sin(PI*Math.min(1,u*.94+.03)),.6);return [s*(.02+(j?.5:.78)*u),.05+.14*sin(u*PI)*(1-j*.4),(j?-.12:.05)+(v-.5)*w*(j?.3:.4)-(j?.24:.1)*u]};webbing(fin,wing,sheet,10,4);curve(fin,GOLD,row(u=>sheet(u,1)),.013);if(!j)curve(fin,0xffc14a,row(u=>sheet(u*.8+.05,.55)),.007,'glow')}
-  for(let j=0;j<3;j++)curve(chest,brown,[[s*.1,-.1,.1-j*.08],[s*.2,-.2,.12-j*.1],[s*.15,-.32,.1-j*.1]],.018,'leather',5)
+  wash(oval(head,0x160e1c,[s*.131,.014,.155],[.075,.107,.073],[.23,.46*s,-.29*s],'metal',10),0x645345)
+  oval(head,amber,[s*.149,.047,.215],[.018,.032,.013],O,'glow',6)
+  lock(head,dark,honey,[[s*.049,.116,.156],[s*.113,.292,.215],[s*.226,.35,.19]],[.021,.014,.008])
+  lock(head,dark,amber,[[s*.071,-.069,.163],[s*.085,-.124,.245],[s*.018,-.138,.294]],[.044,.03,.002],.61)
+  for(let j=0;j<3;j++){
+   const z=.12-j*.146
+   lock(chest,dark,0x67331a,[[s*.107,-.076,z],[s*.234,-.141,z*1.58],[s*(.221+.056*j),-.309,z*2.14-.029],[s*.267,-.37,z*2.41-.126]],[.033,.026,.023,.002],.87)
+  }
+  const fin=b[s<0?'finL':'finR']
+  for(const rear of [false,true]){
+   const wing=(u,v)=>{
+    const w=.034+(rear?.255:.383)*Math.pow(sin(PI*u),.59)
+    return [s*u*(rear?.73:1.012),.14*sin(PI*u)+.07*u-.054*v-(rear?.053:0),.038-u*(rear?.617:.14)+w*(.34-v)]
+   }
+   panel(fin,wing,16,8,(u,v)=>new Color(0xcc813e).lerp(new Color(0xffedc0),u*.85+.14*sin(PI*v)).multiplyScalar(.78+.1*cos(PI*v*6)))
+   for(const v of [0,.48,1])curve(fin,v?0xae7949:0x774925,row(u=>wing(u,v),9),v?.007:.014,'metal',9)
+   for(const t of [.31,.62])curve(fin,0x995532,row(v=>wing(t+.17*v,v),4),.009,'metal',4)
+  }
  }
  return freezeParts(b.root)
 }
 
-function moth(moon=false){
- const b=flyer(),{chest,head,tail}=b,[fur,grey,night,violet,gold]=moon?[0xf4fff2,0xb7e0c8,0x6fbf9a,0xc4efd4,0xfff2b0]:[0xf3e8ff,0xb8a6dc,0x3a2c74,0x6d5fb8,0xffdf8a]
+function moth(){
+ const b=flyer(),{chest,head,tail}=b,silk=0xeedbb2,ink=0x23203f,sky=0x426da5,star=0xffda88
+ wash(oval(chest,0x64547a,O,[.154,.154,.239],O,'pelt',12),silk)
+ wash(oval(head,ink,[0,0,.06],[.141,.122,.118],O,'pelt',10),silk)
+ lock(tail,ink,0xbca7bd,[O,[0,-.04,-.15],[0,-.11,-.284],[0,-.18,-.43]],[.124,.109,.08,.009],.9,10)
+ for(let i=0;i<16;i++){
+  const a=i*TAU/16,p=(r,z)=>[sin(a)*r,cos(a)*r,z]
+  lock(chest,0x695d85,silk,[p(.13,.165),p(.189,.069),p(.2,-.123+.042*sin(3*a))],[.045,.073,.001],.62)
+ }
+ for(const s of [-1,1]){
+  oval(head,0x211b36,[s*.102,.008,.126],[.052,.063,.053],O,'metal',9)
+  lozenge(head,star,[s*.112,.023,.174],[.018,.02,.013],O,'glow')
+  const stem=t=>[s*(.041+.376*t),.089+.612*t-.397*t*t,.081+.132*t]
+  curve(head,silk,row(stem),.013,'pelt',8)
+  for(let i=1;i<9;i++){
+   const [x,y,z]=stem(i/10)
+   link(head,silk,[x,y,z],[x+s*.104,y-.094*sin(PI*i/10),z+.018],.021,.001,'pelt',5)
+  }
+  const fin=b[s<0?'finL':'finR']
+  for(const hind of [false,true]){
+   const wing=(u,v)=>{
+    const edge=.032*cos(8*PI*v)*u**5
+    const span=hind?.79-.425*v:1.103-.231*v*v
+    const width=hind?.62:.726
+    return [s*(u*span+edge),.167*sin(PI*u)+.05*sin(PI*v)-.08*v-(hind?.063:0),
+     (hind?-.082:.084)+u*(hind?-.18:.421)-v*(.123+width*sin(1.73*u))+edge]
+   }
+   panel(fin,wing,22,16,(u,v)=>{
+    const sheen=sin(4*PI*v+u)**2
+    return new Color(ink).lerp(new Color(hind?0x438881:sky),(.41+.45*sheen)*sin(PI*u)**2)
+     .lerp(new Color(silk),u>.96?.76:u>.83&&u<.89?.31+.25*sheen:0)
+   })
+   curve(fin,0xba975c,row(u=>wing(u,0)),.013,'metal',8)
+   for(const v of [.23,.47,.73])curve(fin,0x807195,row(u=>wing(u*.93,v),6),.006,'sail',6)
+   const points=hind?[[.72,.29],[.52,.53],[.74,.79]]:[[.49,.27],[.63,.42],[.57,.66],[.77,.77]]
+   curve(fin,0xd2b27e,points.map(([u,v])=>wing(u,v)),.007,'metal',7)
+   for(const [i,[u,v]] of points.entries()){
+    const p=wing(u,v),r=i===1?.064:.023
+    lozenge(fin,star,p,[r,.028,r*1.25],O,'glow')
+   }
+   if(hind){
+    const [x,y,z]=wing(.97,.97)
+    lock(fin,ink,0xc3b7de,[[x,y,z],[x+s*.068,y-.07,z-.22],[x+s*.008,y-.04,z-.365],[x+s*.14,y+.07,z-.57]],[.054,.042,.059,.002],.27,7,'sail')
+   }
+  }
+  const drop=[s*.143,-.629,-.75]
+  curve(tail,silk,[[0,-.139,-.34],[s*.136,-.391,-.55],drop],.008,'sail',7)
+  lozenge(tail,star,drop,[.026,.062,.026],O,'glow')
+ }
+ return freezeParts(b.root)
+}
+
+function moonMoth(){
+ const b=flyer(),{chest,head,tail}=b,[fur,grey,night,violet,gold]=[0xf4fff2,0xb7e0c8,0x6fbf9a,0xc4efd4,0xfff2b0]
  oval(chest,fur,O,[.16,.16,.2],O,'pelt',14);for(let r=0;r<2;r++)for(let i=0;i<11;i++){const a=i*TAU/11+r*.3;tip(chest,r?grey:fur,[sin(a)*.1,cos(a)*.1,.12-r*.12],[sin(a)*.2,cos(a)*.19,.12-r*.14],[sin(a)*.24,cos(a)*.22-.03,.0-r*.15],.055,'pelt')}
  oval(head,fur,[0,.02,.05],[.13,.125,.12],O,'pelt',14);eyes(head,0xcdb6ff,.085,.03,.11,.06)
  for(const s of [-1,1]){
   // 龙小月's moths are the long-tailed kind.
-  if(moon)limb(b['fin'+(s<0?'L':'R')],0xc4efd4,[[s*.34,.13,-.62],[s*.43,.08,-.86],[s*.38,.07,-1.08],[s*.52,.1,-1.3]],[.07,.045,.035,.05],'sail',8,6)
+  limb(b['fin'+(s<0?'L':'R')],0xc4efd4,[[s*.34,.13,-.62],[s*.43,.08,-.86],[s*.38,.07,-1.08],[s*.52,.1,-1.3]],[.07,.045,.035,.05],'sail',8,6)
   // Antennae like feathers.
   const q=[[s*.04,.12,.06],[s*.13,.28,.12],[s*.3,.36,.12],[s*.42,.3,.08]];curve(head,gold,q,.012,'cloth',10);webbing(head,fur,(u,v)=>{const x=.04+.38*u,y=.12+.62*u-.44*u*u,w=.085*Math.pow(sin(PI*Math.min(1,u*.9+.06)),.7);return [s*(x+(v-.5)*w*.9),y+(v-.5)*w*1.5,.065+.24*u*(1-u)+(v-.5)*.03]},8,2,'pelt')
   const fin=b['fin'+(s<0?'L':'R')]
@@ -215,26 +334,103 @@ function moth(moon=false){
 }
 
 function elk(){
- const b=beast({hip:.74,neck:[.12,.28],spread:.14}),{hips,chest,head,tail}=b,coat=0x6fa6a4,shade=0x3f6f78,cream=0xf1ead6,cloud=0xe2f4f0,glow=0x9df5dc,horn=0xc99a55
- oval(hips,coat,[0,.03,-.3],[.185,.2,.29],O,'pelt',14);oval(chest,coat,[0,0,-.17],[.19,.21,.39],[.06,0,0],'pelt',14);oval(chest,coat,[0,.02,.1],[.22,.29,.23],[.34,0,0],'pelt',14);oval(chest,cream,[0,-.12,.02],[.15,.17,.3],[.2,0,0],'pelt',12)
- limb(head,coat,[[0,-.14,-.1],[0,.12,.02],[0,.38,.08],[0,.54,.2]],[.2,.15,.115,.105],'pelt',9,11);oval(head,coat,[0,.58,.25],[.12,.125,.17],[.25,0,0],'pelt',12);limb(head,cream,[[0,.58,.3],[0,.53,.44],[0,.47,.58]],[.092,.075,.055],'pelt',5,9);oval(head,INK,[0,.475,.62],[.045,.035,.03],O,'cloth',8)
- // Its mane is a scrap of cloud, always blown the same way.
- const wind=bone(head,'mane',0,.24,-.02)
- for(let i=0;i<9;i++){const y=.3-i*.068,s=(i%3)-1,l=.3+.07*(i%2);limb(wind,i%3?cloud:0xb4dcd8,[[s*.05,y,.0-i*.012],[s*.14,y+.05,-.16-i*.01],[s*.2,y+.01,-.16-l*.7],[s*.17,y+.1,-.2-l]],[.075,.07,.045,.004],'pelt',7,7)}
- for(const s of [-1,1]){
-  oval(head,INK,[s*.098,.605,.33],[.02,.032,.026],[0,.4*s,0],'cloth',8);oval(head,glow,[s*.108,.615,.342],[.012,.016,.014],O,'glow',6);tip(head,coat,[s*.09,.65,.16],[s*.22,.7,.1],[s*.33,.66,.03],.06,'pelt');tip(head,cream,[s*.1,.655,.175],[s*.21,.695,.125],[s*.29,.67,.07],.034,'pelt')
-  // Two curved arms of a harp.
-  limb(head,horn,[[s*.06,.68,.2],[s*.2,.86,.12],[s*.34,1.12,.06],[s*.3,1.42,.0],[s*.4,1.66,-.1]],[.045,.042,.036,.028,.004],'leather',14,8);tip(head,horn,[s*.23,.92,.1],[s*.38,.99,.16],[s*.47,1.12,.18],.03,'leather');tip(head,horn,[s*.34,1.16,.05],[s*.48,1.26,.06],[s*.56,1.42,.03],.028,'leather')
-  oval(head,glow,[s*.4,1.68,-.1],[.03,.03,.03],O,'glow',8);limb(head,0x4fb8a6,[[s*.34,1.12,.05],[s*.41,1.02,-.08],[s*.38,.9,-.2],[s*.46,.8,-.34]],[.022,.028,.024,.002],'cloth',8,5)
-  for(const l of ['f','b']){
-   const id=l+(s<0?'L':'R'),up=b['up'+id],lo=b['low'+id],paw=b['paw'+id],f=l==='f'
-   limb(up,coat,[[0,.04,0],[0,-.15,.01],lo.position.toArray()],f?[.105,.085,.055]:[.15,.115,.058],'pelt',5,9);limb(lo,shade,[O,mix(O,paw.position.toArray(),.5),paw.position.toArray()],[.052,.036,.036],'pelt',4,7);for(let i=0;i<5;i++){const a=i*TAU/5;tip(lo,cloud,[cos(a)*.03,-.19,sin(a)*.03],[cos(a)*.075,-.25,sin(a)*.075-.02],[cos(a)*.07,-.34,sin(a)*.07-.05],.032,'pelt')}
-   latheShell(paw,GOLD,[[.05,.04],[0,.055,.065,.015],[-.045,.068,.085,.03]],'metal',10)
-  }
-  for(let i=0;i<3;i++)curve(hips,cloud,[[s*(.1+.02*i),.2-i*.05,-.12-i*.12],[s*(.185),.1-i*.05,-.18-i*.12],[s*.19,.0-i*.04,-.12-i*.12]],.014,'pelt',7)
+ const b=beast({hip:.69,chest:[0,.245],neck:[.12,.28],spread:.14}),{hips,chest,head,tail}=b
+ const coat=0xab6237,shade=0x512f28,bib=0xefd6ab,horn=0xd6ad64,jade=0x417a70
+ // Two soft volumes meet behind the shoulder. Spots follow the curvature
+ // of the back so their silhouettes stay flat at a grazing angle.
+ const body=[[.27,.018,.03],[.2,.16,.189],[.107,.215,.247],[-.021,.206,.232],[-.214,.181,.189],[-.386,.19,.206],[-.541,.18,.197],[-.657,.106,.138],[-.69,.01,.027]]
+ mantle(chest,'pelt',body.length-1,26,(i,x,y,a)=>{
+  const [z,w,h]=body[i],tone=new Color(bib).lerp(new Color(coat),Math.min(1,(y+1)*1.4))
+  return [w*x,h*y+.027,z,tone.lerp(new Color(shade),.5*Math.max(0,y)+.09*sin(8*a+i))]
+ })
+ wash(oval(hips,coat,[0,.037,-.362],[.191,.207,.201],O,'pelt',12),shade)
+ lock(head,coat,shade,[[0,-.124,-.152],[0,.11,-.043],[0,.362,.105],[0,.532,.194]],[.187,.157,.106,.087],1.14,12)
+ lock(head,bib,0xffedcc,[[0,.501,.247],[0,.246,.188],[0,.041,.156],[0,-.191,.024]],[.063,.085,.111,.008],.74,10)
+ wash(oval(head,0xb57844,[0,.528,.234],[.129,.138,.196],[.28,0,0],'pelt',12),shade)
+ lock(head,coat,bib,[[0,.53,.262],[0,.482,.404],[0,.434,.517]],[.116,.078,.068],.89,10)
+ oval(head,INK,[0,.451,.524],[.058,.031,.036],O,'leather',8)
+ lock(tail,coat,bib,[O,[0,.096,-.113],[0,.146,-.161]],[.063,.084,.005],.72,8)
+ const wind=bone(head,'mane',0,.261,-.012)
+ for(let j=0;j<7;j++){
+  const y=j*.064-.151,z=j*.036-.118
+  lock(wind,shade,0xab7649,[[0,y,z],[0,y-.032,z-.095],[0,y-.113,z-.155-.027*sin(3*j)]],[.071,.042,.001])
  }
- for(let i=0;i<4;i++){const y=.9+i*.14,x=[.215,.29,.335,.32][i];link(head,glow,[-x,y,.115-i*.027],[x,y,.115-i*.027],.008,.008,'glow',5)}
- lozenge(head,glow,[0,.72,.33],[.035,.06,.025],[-.4,0,0],'glow');for(let i=0;i<5;i++){const s=(i-2)*.05;limb(tail,i%2?cloud:cream,[[s*.4,.02,.02],[s,.05,-.16],[s*1.4,-.05,-.34],[s*1.2,.03,-.5]],[.05,.055,.036,.004],'pelt',6,7)}
+ for(const s of [-1,1]){
+  for(let j=3;j<6;j++)for(let k=0;k<4;k++){
+   const t=.14+.22*k,idx=j+1
+   const [z,w,h]=mix(body[j],body[idx],t),a=.59+.33*(k%2)+.14*sin(j*2+k),r=.019+.007*cos(j*k)
+   oval(chest,bib,[s*w*sin(a),h*cos(a)+.025,z],[r,.009,r*1.54],[0,0,-a*s],'pelt',6)
+  }
+  oval(head,INK,[s*.109,.569,.317],[.027,.029,.042],[.17,.46*s,.1],'leather',8)
+  lozenge(head,0xffde99,[s*.132,.579,.335],[.008,.014,.012],O,'glow')
+  lock(head,shade,bib,[[s*.086,.596,.174],[s*.216,.692,.109],[s*.333,.732,.027]],[.044,.081,.002],.56,8)
+  // A young pair of forked antlers. Keep the tall crown for the stag king.
+  const fork=(pts,width)=>lock(head,0x916137,horn,pts.map(([x,y,z])=>[s*x,y,z]),width,1,8,'metal')
+  fork([[.061,.615,.229],[.158,.81,.163],[.298,.879,-.018],[.41,.934,-.107],[.454,1.079,-.153]],[.042,.039,.032,.023,.001])
+  fork([[.129,.746,.194],[.144,.846,.326],[.114,.921,.398]],[.029,.019,.001])
+  fork([[.237,.851,.056],[.307,.962,.14],[.365,1.061,.214]],[.029,.02,.001])
+  lock(wind,jade,0x89c1ac,[[s*.12,-.04,-.043],[s*.216,-.01,-.261],[s*.269,-.069,-.452],[s*.356,.007,-.66],[s*.311,.082,-.825]],[.049,.062,.05,.029,.001],.32,7,'sail')
+  for(const front of [false,true]){
+   const id=(front?'f':'b')+(s<0?'L':'R'),up=b['up'+id],low=b['low'+id],paw=b['paw'+id]
+   const knee=low.position.toArray(),heel=paw.position.toArray()
+   lock(up,coat,shade,[[0,.092,0],[0,-.08,0],mix(O,knee,.72),knee],[.062,front?.081:.095,.044,.035],front?1.11:1.37,8)
+   lock(low,shade,bib,[O,mix(O,heel,.23),mix(O,heel,.82),heel],[.038,.028,.024,.033],1,8)
+   wash(oval(paw,INK,[0,-.018,.024],[.043,.041,.079],[.13,0,0],'leather',8),shade)
+  }
+ }
+ const bell=bone(head,'chime',0,.161,.209)
+ curve(head,jade,[[-.153,.21,-.043],[-.134,.163,.122],[0,.155,.214],[.134,.163,.122],[.153,.21,-.043]],.024,'sail',12)
+ latheShell(bell,GOLD,[[0,.016],[-.061,.044],[-.095,.063],[-.106,.067]],'metal',10)
+ lozenge(bell,horn,[0,-.117,0],[.024,.028,.024])
  return freezeParts(b.root)
 }
-export const FAR={wyrm,warden,crab,wisp,moth:()=>moth(),moon:()=>moth(true),elk}
+
+function ray(){
+ const b=flyer(),{hips,chest,head,tail}=b,sea=0x1b5760,ink=0x142936,foam=0xc1d8b2,light=0xffd787
+ hips.position.y=1.07;head.position.set(0,0,.43);tail.position.z=-.41
+ wash(oval(chest,foam,[0,-.042,.01],[.321,.131,.568],O,'leather',16),sea)
+ wash(oval(chest,sea,[0,.018,.014],[.326,.156,.548],O,'leather',15),ink)
+ lock(tail,sea,0x80c2a7,[O,[0,-.012,-.23],[.021,.046,-.481],[.064,.096,-.827],[.034,.183,-1.06],[-.121,.217,-1.295]],[.126,.089,.047,.033,.024,.002],.69,10,'leather')
+ for(const s of [-1,1]){
+  const fin=b[s<0?'finL':'finR']
+  fin.position.set(.135*s,.036,0)
+  const wing=(u,v)=>{
+   const edge=.046*sin(PI*5*u)*v**3
+   return [s*(.018+1.152*u-.106*v*u),.087*sin(PI*v)+.066*sin(PI*1.8*u)-.109*v+.143*u**5+edge,
+     .496-.513*u-.308*u**4-v*(.94*(1-u)**.76+.052)]
+  }
+  panel(fin,wing,24,16,(u,v)=>{
+   const t=.48+.45*cos(v*22+4*sin(3*u))
+   return new Color(ink).lerp(new Color(0x37938a),t*(.39+.53*u)).lerp(new Color(foam),v===1||u===1?.92:v>.89?.24:.03)
+  })
+  curve(fin,0xb8a777,row(u=>wing(u,0),12),.016,'metal',12)
+  for(let j=0;j<2;j++){
+   const path=u=>wing(.08+.78*u,.22+.38*j+.17*sin(PI*u))
+   curve(fin,j?0x77bfb6:0xc6924f,row(path),.009,'metal',10)
+   for(let i=0;i<6;i++){
+    const p=path(.12+i*.142),r=.016+.017*sin(i*.61)
+    lozenge(fin,j?foam:light,p,[r,.022,r*1.12],O,'glow')
+   }
+  }
+  lock(head,sea,foam,[[s*.144,0,-.123],[s*.243,-.016,.099],[s*.237,.012,.209],[s*.16,.075,.312]],[.106,.077,.05,.004],.68,8,'leather')
+  oval(head,ink,[s*.137,.071,.01],[.073,.048,.091],O,'leather',10)
+  oval(head,light,[s*.146,.093,.064],[.037,.017,.032],O,'glow',8)
+  for(let i=0;i<5;i++){
+   const z=.28-i*.17
+   lock(chest,ink,0x629687,[[s*.009,.127,z],[s*.067,.181-.027*i,z-.07],[s*.162,.139-.012*i,z-.189]],[.038,.049,.002],.6)
+  }
+ }
+ // Brass lure hung ahead of the mouth. Swing from its hook, not its centre.
+ curve(head,0x9f8053,[[0,.076,.024],[0,.364,.11],[0,.449,.296],[0,.372,.446]],.018,'metal',14)
+ const lamp=bone(head,'lure',0,.372,.446)
+ wash(oval(lamp,0xe47531,[0,-.126,0],[.096,.112,.096],O,'glow',12),0xffefb9)
+ latheShell(lamp,0x755235,[[0,.017],[-.043,.039],[-.061,.098]],'metal',10)
+ for(let i=0;i<6;i++){
+  const a=i*TAU/6
+  curve(lamp,0x99623c,[[.067,-.044],[.097,-.125],[.051,-.222]].map(([r,y])=>[sin(a)*r,y,cos(a)*r]),.008,'metal',5)
+ }
+ lozenge(lamp,GOLD,[0,-.238,0],[.059,.051,.059])
+ return freezeParts(b.root)
+}
+
+export const FAR={wyrm,warden,crab,wisp,moth,moon:moonMoth,elk,ray}

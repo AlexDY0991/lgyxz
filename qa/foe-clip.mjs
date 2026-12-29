@@ -7,8 +7,12 @@ import {launch,execGame} from './browser.mjs'
 import {animate} from '../src/combat.js'
 import {take,takes} from './foe-takes.mjs'
 // FIRST=1 uses three introductory enemies and the same live cast checks.
-const first=!!process.env.FIRST
-const opening=[['moss','苔团','飞扑',42,185],['hound','暮林狼','飞扑',42,185],['soldier','失声巡守','劈击',26,185]]
+// FIELD=1 covers the gate encounter, the young stag and the lantern ray.
+const first=process.env.FIELD?'field':!!process.env.FIRST
+const opening=first==='field'?[
+ ['iron','铁背蟹','蓄势冲撞',56,233],['bee','针尾铃蜂','针雨',50,221],
+ ['moth','织星蛾','针雨',51,231],['wind','鸣风鹿','蓄势冲撞',55,226],['ray','灯鳐','坠星',51,223]
+]:[['moss','苔团','飞扑',42,185],['hound','暮林狼','飞扑',42,185],['soldier','失声巡守','劈击',26,185]]
 const out=process.argv[2],prior=process.argv[3],movie=!!process.env.MOVIE
 fs.mkdirSync(out,{recursive:true})
 const browser=await launch()
@@ -40,7 +44,7 @@ try{
     g.fillStyle='#edbf74';g.fillRect(28,342,2,24)
     g.font='500 19px "Noto Sans CJK SC",sans-serif';g.fillStyle='#fff1da'
     g.fillText(title+'    /    '+label,43,361)
-    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(first?(prior?'对照版':'第 27 轮 · 第三版'):prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
+    g.textAlign='right';g.fillStyle='#e7bd7b';g.fillText(first?(prior?'对照版':first==='field'?'第 27 轮 · 第二批':'第 27 轮 · 第三版'):prior?'第 17 轮':'第 18 轮',822,361);g.textAlign='left'
     pics.push(c.toDataURL('image/jpeg',.94).split(',')[1])
    }
    if(e.gpu.getContext().getError())throw Error('WebGL error')
@@ -51,6 +55,7 @@ try{
  for(const row of first?opening:takes){
   if(process.env.TAKE&&!process.env.TAKE.split(',').includes(row[0]))continue
   const {d,b,p,m,focus,title,kind,cast,duration}=take(row)
+  if(first==='field')focus.y-=kind==='moth'||kind==='bee'?14:6
   const list=[]
   let dt=0,touched=false,loaded=false,ready=false
   for(let i=0;i<Math.ceil((duration+.73)*20);i++){

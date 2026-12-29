@@ -50,7 +50,7 @@ export const leaf=(b,c,p,w,h,a=0,lean=0,k='cloth',roll=0)=>extrude(b,c,[[0,0],[w
 
 // A brush stroke in space. Sweep an elliptical section along the spine, shading
 // the roots into the coat. Share ring vertices so the normal crosses the seam.
-function lock(b,root,end,spine,widths,flat=1,n=6,k='pelt'){
+export function lock(b,root,end,spine,widths,flat=1,n=6,k='pelt'){
  const vs=[],uv=[],indices=[],tones=[],a=new Color(root),c=new Color(end)
  const path=spine.map(p=>new Vector3(...p))
  let side=new Vector3(1,0,0)
@@ -75,7 +75,7 @@ function lock(b,root,end,spine,widths,flat=1,n=6,k='pelt'){
 }
 // Stable speckling on damp stone, lichen, fur and old bronze. Sample in local
 // space so that the colour meets around the back and stays on a moving part.
-function wash(m,top,strength=.15){
+export function wash(m,top,strength=.15){
  const g=m.geometry,p=g.attributes.position,shades=[],base=new Color(m.userData.c),high=new Color(top)
  g.computeBoundingBox()
  const {min,max}=g.boundingBox
@@ -89,7 +89,7 @@ function wash(m,top,strength=.15){
 
 // A closed ring grid. The callback paints each point in linear colour and
 // returns its position. Rows run from crown to chin or from muzzle to nape.
-function mantle(b,k,rings,n,point){
+export function mantle(b,k,rings,n,point){
  const pos=[],uv=[],tri=[],colors=[]
  for(let i=0;i<=rings;i++){
   for(let j=0;j<n;j++){

@@ -9,6 +9,8 @@ import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const [dir='build/first',file='build/龙哥英雄传-直接游玩.html']=process.argv.slice(2)
 fs.mkdirSync(dir,{recursive:true})
+const roster=process.env.CAST?.split(',')||['moss','hound','soldier']
+assert.ok(roster.length===3&&roster.every(k=>beasts[k]),'CAST expects three encounter IDs')
 const browser=await launch()
 try{
  const {page,errors}=await execGame(browser,pathToFileURL(file).href+'?qa#demo=H01R',852,393,
@@ -16,12 +18,13 @@ try{
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading,null,{timeout:90000})
  await page.evaluate(()=>{qaGame.drawing=false;qaGame.engine.shake=false})
  const count=Number(process.env.FRAMES||1)
+ if(process.env.CAST)assert.equal(count,1,'the scripted movie is for the original trio')
  for(const scene of (process.env.SCENES||'7,8,1').split(',')){
   const zone=Number(scene),{d}=take(takes[4]),frame=d.advance(.05)
   const [x,y]=({7:[430,310],8:[404,325],1:[1680,2040]})[zone]
   frame.zone=zone;frame.threats=[];frame.events=[];frame.boss=null;frame.fields=[]
   Object.assign(frame.me,{x:x-75,y:y+6,a:.44,speed:0,pose:''})
-  frame.units=[frame.me,...['moss','hound','soldier'].map((k,j)=>{
+  frame.units=[frame.me,...roster.map((k,j)=>{
    const [name,model,scale]=beasts[k]
    return {id:201+j,foe:true,model,scale,name,hp:100,mhp:100,x:x+[-30,22,80][j],y:y+[6,7,5][j],a:[-.22,-.89,-.38][j],speed:0,radius:6}
   })]
