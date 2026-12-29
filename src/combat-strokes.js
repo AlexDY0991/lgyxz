@@ -106,6 +106,34 @@ function trail(g,v,a,bone,length,P,strength){
  }
  g.restore()
 }
+// Draw along the boss's actual moving focus. Strands draw inward during
+// preparation and scatter in the direction of release; no floor outline.
+function gather(g,v,u,anchor,offset){
+ const wind=u.pose==='wind',phase=px(u.phase||0)
+ if(!wind&&u.pose!=='slam'||!phase||!wind&&phase>.45)return
+ const [x,y]=v.screen(tip(anchor,offset))
+ const P=u.cast?.blue?ice:u.model==='stag'?jade:copper
+ const power=wind?phase:1-phase/.45
+ const a=Math.atan2(S*cos(u.a||0),sin(u.a||0))
+ g.save()
+ g.translate(x,y);g.scale(v.scale,v.scale);g.rotate(a)
+ g.globalCompositeOperation='lighter'
+ g.globalAlpha=power*(v.risk?.54:.87)
+ glowAt(g,P[0],0,0,18+power*9,.63)
+ glowAt(g,P[1],0,0,8*power,.76)
+ for(let j=0;j<12;j++){
+  const k=wind?(phase*1.4+n(j))%1:phase/.45
+  const d=(wind?1-k:out(k))*(16+24*n(11+j))
+  const angle=wind?j*2.399+k*1.25:(n(j)-.5)*1.6
+  const x=d*cos(angle),y=d*sin(angle)*.61
+  const l=(wind?2.7:7.2)*sin(PI*k)
+  g.save();g.translate(x,y);g.rotate(angle+(wind?-.81:0))
+  poly(g,[-l,0,0,-.58,l,0,0,.58],P[j%2+1])
+  if(j%3===0)glowAt(g,P[1],0,0,3,.79)
+  g.restore()
+ }
+ g.restore()
+}
 function coronation(g,v,a,u){
  const t=v.time,k=u.pose==='wind'?px(u.phase):0
  const [x,y]=v.screen(tip(a.chime,-.29))
@@ -131,11 +159,15 @@ export function weaponPaths(v,g){
   const me=u.id===v.me?.id
   if(!me&&!u.boss)continue
   const a=view.actors.get(u.id)
-  if(!a?.group.visible)continue
+  if(!a?.group?.visible)continue
   const stag=u.model==='stag'
   if(stag&&!u.dead&&!u.stagger){
    a.chime??=a.space.getObjectByName('shrine')
    if(a.chime)coronation(g,v,a,u)
+  }
+  if(!me&&u.boss&&!u.stagger&&!u.dead&&(u.pose==='wind'||u.pose==='slam')){
+   a.focusBone??=a.chime||a.space.getObjectByName('stave')||a.space.getObjectByName('neck')
+   if(a.focusBone)gather(g,v,u,a.focusBone,stag?-.26:a.focusBone.name==='stave'?.76:0)
   }
   const active=me?['attack','attack2','attack3','Q','E','R'].includes(u.pose):u.pose==='slam'||u.pose==='wind'&&u.phase>.67
   if(!active||u.dead||u.stagger){a.inkHistory=null;continue}

@@ -10,16 +10,16 @@ const field=Object.keys(beasts).filter(k=>updated.has(beasts[k][1].split('.')[0]
 for(const kind of field){
  const model=beasts[kind][1],base=model.split('.')[0],actor=makeActor(model),g=actor.mesh.geometry
  const faces=g.index.count/3
- assert.ok(faces>0&&faces<=(['whale','keeper','judge','watch'].includes(kind)?25000:8000),kind+' triangle budget')
+ assert.ok(faces>0&&faces<=(['whale','keeper','judge','watch','stag','host','mute','peddler','sandman'].includes(kind)?25000:8000),kind+' triangle budget')
  assert.ok(g.attributes.color.count===g.attributes.position.count)
  for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite))
  g.computeBoundingBox()
- if(['whale','moth','wisp','ray','scribe','warden'].includes(base))assert.ok(g.boundingBox.min.y>0,kind+' below ground')
+ if(['jar','stag','whale','moth','wisp','ray','scribe','warden'].includes(base))assert.ok(g.boundingBox.min.y>0,kind+' below ground')
  else assert.ok(Math.abs(g.boundingBox.min.y)<.02,kind+' bind pose off ground')
  const bones=actor.mesh.skeleton.bones
  const u={foe:true,boss:beasts[kind][4]==='boss',id:22,model,hp:100,mhp:100}
  if(['mirror','scribe','soldier','curator','acolyte'].includes(base))assert.equal(actor.space.getObjectByName('stave').parent.name,'handR')
- const joint={watch:'hook',keeper:'needle',judge:'beam',whale:'seaBell',warden:'sashR',wyrm:'spanR',mirror:'knot',scribe:'pages',curator:'stoleL',crab:'thumbR',elk:'chime',ray:'lure'}[base]
+ const joint={stag:'shrine',host:'folioL',mute:'snowBell',buyer:'row0',sands:'glass',watch:'hook',keeper:'needle',judge:'beam',whale:'seaBell',warden:'sashR',wyrm:'spanR',mirror:'knot',scribe:'pages',curator:'stoleL',crab:'thumbR',elk:'chime',ray:'lure'}[base]
  const angles=[]
  const straight=['crab','elk','moth','ray'].includes(base)
  const shape=['watch','judge','soldier','mirror','curator','acolyte','wyrm'].includes(base)?'cone':['wisp','crab','elk','moth','scribe'].includes(base)?'line':'circle'
@@ -39,7 +39,7 @@ for(const kind of field){
   }
  }
  if(joint)assert.ok(angles.some(q=>q.angleTo(angles[0])>.15),joint+' never moved')
- if(['curator','warden','wyrm'].includes(base)){
+ if(['curator','warden','wyrm','stag'].includes(base)){
   // A small enemy sharing a boss mesh must never display the boss phase.
   const crack=actor.space.getObjectByName('wound')
   for(const hp of [50,49,100]){
@@ -75,3 +75,24 @@ for(const k of [...keys,...keys.slice().reverse()]){
 }
 actor.dispose()
 console.log('PASS nine scribe outfits on one skeleton')
+
+// Patrol accessories are part of one skin. A reused actor must restore
+// the crest and blade when a miner or merchant hands it back.
+const guard=makeActor('soldier'),combinations=new Set()
+const visible=k=>{
+ const model=beasts[k][1]
+ guard.pose(0,0,1,.03,'',0,false,{foe:true,model,hp:50,mhp:100},0,[])
+ const shown=['glaive','crest','pick','pack','pitLamp','spines','wrap','pennon','visor','shadeHat']
+  .filter(name=>guard.space.getObjectByName(name).scale.x>.1)
+ return shown.join(' ')
+}
+for(const k of field.filter(k=>beasts[k][1].split('.')[0]==='soldier')){
+ const signature=visible(k)
+ assert.ok(!combinations.has(signature),k+' repeated patrol kit')
+ combinations.add(signature)
+}
+assert.equal(combinations.size,7)
+assert.equal(visible('miner'),'pick pack pitLamp')
+assert.equal(visible('soldier'),'glaive crest')
+guard.dispose()
+console.log('PASS patrol gear, seven distinct combinations and reuse')

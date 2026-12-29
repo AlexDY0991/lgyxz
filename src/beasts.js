@@ -1,3 +1,4 @@
+import {WINTER} from './drifters.js'
 /** The first foes. Each silhouette has to read at normal gameplay distance.
  *
  *   moss     苔团      a damp walking stone with a fern
@@ -361,26 +362,45 @@ function soldier(){
  const h=held(b)
  link(h,0x492f25,[0,-.591,0],[0,.77,0],.027,.025,'leather')
  for(const y of [-.584,.59,.711])link(h,bronze,[0,y-.041,0],[0,y+.029,0],.037,.041)
- wash(extrude(h,blue,[[-.04,.68],[.061,.665],[.125,.784],[.139,.99],[.067,1.26],[-.021,1.041],[-.053,.878],[-.114,.923]],.018,[0,0,-.009]),0xb0bec0)
- extrude(h,0xd9d8c9,[[.069,.701],[.128,.78],[.14,.996],[.065,1.269],[.11,.99],[.094,.81]],.028,[0,0,-.014],O,'metal',.002)
- curve(h,bronze,[[.036,.721,.028],[.02,.844,.028],[.034,.99,.028],[.056,1.125,.029]],.009,'metal',6)
- lozenge(h,bronze,[.033,.824,.034],[.045,.065,.015])
- lozenge(h,jade,[.033,.824,.047],[.023,.039,.009])
- lock(h,red,0xb25131,[[0,.677,0],[-.108,.611,0],[-.174,.415,.046],[-.151,.333,.072]],[.036,.056,.039,.001],.45,6,'cloth')
+ const blade=bone(h,'glaive')
+ wash(extrude(blade,blue,[[-.04,.68],[.061,.665],[.125,.784],[.139,.99],[.067,1.26],[-.021,1.041],[-.053,.878],[-.114,.923]],.018,[0,0,-.009]),0xb0bec0)
+ extrude(blade,0xd9d8c9,[[.069,.701],[.128,.78],[.14,.996],[.065,1.269],[.11,.99],[.094,.81]],.028,[0,0,-.014],O,'metal',.002)
+ curve(blade,bronze,[[.036,.721,.028],[.02,.844,.028],[.034,.99,.028],[.056,1.125,.029]],.009,'metal',6)
+ lozenge(blade,bronze,[.033,.824,.034],[.045,.065,.015])
+ lozenge(blade,jade,[.033,.824,.047],[.023,.039,.009])
+ lock(blade,red,0xb25131,[[0,.677,0],[-.108,.611,0],[-.174,.415,.046],[-.151,.333,.072]],[.036,.056,.039,.001],.45,6,'cloth')
+ // The same patrol skeleton also carries miners, travellers and desert escorts.
+ const pick=bone(h,'pick'),pack=bone(chest,'pack',0,.191,-.246)
+ const fan=bone(head,'spines'),wrap=bone(head,'wrap'),flag=bone(chest,'pennon',-.231,.281,-.143)
+ const torch=bone(head,'pitLamp',0,.199,.172)
+ link(torch,bronze,O,[0,0,.12],.083,.105)
+ oval(torch,0xffca51,[0,0,.122],[.075,.075,.029],O,'glow',9)
+ const veil=bone(head,'visor'),shell=bone(head,'shadeHat')
+ for(const s of [-1,1]){
+  lock(pick,rust,0xaec0c2,[[0,.807,0],[s*.163,.798,0],[s*.314,.645,0]],[.057,.063,.004],.55,6,'metal')
+  lock(veil,iron,bronze,[[s*.029,.122,.185],[s*.127,.056,.164],[s*.099,-.096,.178],[0,-.174,.169]],[.074,.083,.057,.026],.47,6,'metal')
+  for(let i=0;i<4;i++)lock(fan,blue,0xbdeeff,[[s*.094,.143,0],[s*(.212-i*.022),.235+.034*i,-.04],[s*(.434-i*.105),.297+i*.081,-.147]],[.046,.063,.003],.67,5,'metal')
+ }
+ brocade(wrap,[[.132,.211,red],[.04,.202,ink],[-.035,.206,red],[-.114,.237,rust]],.929,14)
+ latheShell(shell,0x876442,[[.389,.004],[.282,.137],[.158,.433],[.141,.436],[.158,.196]],'cloth',21)
+ piece(pack,box(.386,.388,.226),0x754634,O,O,[1,1,1],'leather')
+ for(let j=0;j<5;j++)lozenge(pack,glow,[(j-2)*.056,.207,0],[.057,.114+.06*cos(j*3),.045],[0,0,(2-j)*.29],'glow')
+ link(flag,rust,[0,-.317,0],[0,.846,0],.019,.016)
+ webbing(flag,red,(u,v)=>[-.297*u,.812-(.473-.21*u)*v,-.062*sin(PI*u)*v],5,7)
  return freezeParts(b.root)
 }
 
 // The archive. A layer of ink silk shared by all three uniforms.
 // Each row is height, radius, colour, centre Z. Folds taper at the waist.
 const bronze=0xb89054,verdigris=0x407c78,parchment=0xe8ce98,cinnabar=0xa1412d
-function brocade(b,rows,depth=.84,n=24){
+export function brocade(b,rows,depth=.84,n=24){
  mantle(b,'cloth',rows.length-1,n,(i,x,z,a)=>{
   const [y,r,tone,dz=0]=rows[i],fold=sin(7*a+i*.21),w=r*(1+.056*fold)
   const shade=new Color(tone).multiplyScalar(.87+.32*fold+.145*cos(3*a-i*.38)+.074*sin(13*a+i)*cos(17*a-i))
   return [w*x,y+.021*fold*i/rows.length,w*z*depth+dz,shade]
  })
 }
-function archiveCoat(b,top,hem,wide=false){
+export function archiveCoat(b,top,hem,wide=false){
  const {hips,chest}=b
  brocade(chest,[[.47,.111,hem],[.37,.26,top],[.29,.256,top],[.14,.216,top],[-.027,.168,hem],[-.08,.175,hem]])
  for(const s of [-1,1]){
@@ -707,25 +727,57 @@ function curator(){
 // The three officers of the isles. Retain hand, calf and chest pivots from
 // walker for the existing clips. Necklaces, banners and scales hang from
 // their own pivots, never from a player-facing damage or targeting anchor.
-function officer(coat,hem,lining){
+function officer(coat,hem,lining,cut){
  const b=walker({hip:.884,waist:.154,neck:.518,arm:[.268,.402],reach:[.346,.344]})
  const {hips,chest,head}=b
  archiveCoat(b,coat,hem,true)
- brocade(hips,[[.126,.178,hem],[.029,.207,coat],[-.264,.291,coat],[-.548,.355,hem,-.048],[-.677,.418,coat,-.086],[-.706,.436,bronze,-.094],[-.745,.439,hem,-.098],[-.79,.467,coat,-.104],[-.818,.469,bronze,-.106]],.876,32)
- // The overlapping tabard follows the bell-shaped robe.
- for(const s of [-1,1]){
-  const flap=bone(hips,s<0?'trainL':'trainR',s*.093,.137,.199)
-  const panel=(u,v)=>[s*(.061*v+.176*(u-.5)+.127*v*v),-.938*v+.058*v**3*sin(PI*u),v*.121+.091*sin(PI*v)]
-  webbing(flap,lining,panel,8,12,'sail')
-  for(const u of [.032,.933])curve(flap,bronze,row(t=>panel(u,t),9),.009,'metal',9)
-  for(let j=1;j<=4;j++){
-   const p=panel(.5,j*.19)
-   lozenge(flap,bronze,p,[.057,.081,.009])
-   lozenge(flap,hem,[p[0],p[1],p[2]+.011],[.032,.061,.007])
+ // Heights and scallops follow the material. Straw flares at the knees,
+ // a torn wrap hangs from one hip, and silk pools in three nested pleats.
+ const short=cut==='watch',torn=cut==='keeper',court=cut==='judge'
+ const skirt=(n,len,rad,color,slope=0)=>{
+  mantle(hips,'cloth',9,56,(i,x,z,a)=>{
+   const v=i/9,fold=sin(12*a+.47*v+2*n)+.41*cos(19*a-1.21*v)
+   const tear=torn?(.12*Math.abs(sin(5*a))**6+.067*(1+sin(17*a))):0
+   const length=len-slope*x-tear
+   const w=.191+(rad-.191)*v**.76+(.009+.025*v)*fold
+   const c=i===8&&!torn?bronze:i===9?hem:color
+   return [x*w,.105-v*length+.014*fold*v,z*w*.86-.123*v*v,new Color(c).multiplyScalar(.83+.29*fold+.13*cos(3*a+i))]
+  })
+ }
+ if(short){
+  skirt(0,.513,.355,hem)
+  for(let i=0;i<53;i++){
+   const a=i*TAU/53,x=sin(a),z=cos(a),l=.394+.072*sin(14*a)
+   lock(hips,0x473a29,i%4?0x987147:0xd8b878,[[x*.19,.125,z*.17],[x*.276,-.053,z*.262],[x*.389,-.261,z*.317-.041],[x*.443,-l,z*.391-.078]],[.028,.052,.043,.001],.41,5,'sail')
   }
-  const boot=b[s<0?'calfL':'calfR']
-  link(boot,hem,O,[0,-.451,0],.085,.056,'leather')
-  oval(boot,0x241f26,[0,-.464,.042],[.079,.065,.159],O,'leather',10)
+ }else if(torn){
+  skirt(0,.784,.477,coat,.185)
+  skirt(1,.647,.524,hem,.196)
+ }else{
+  skirt(0,.948,.576,hem)
+  skirt(1,.795,.543,coat,.047)
+  skirt(2,.557,.451,lining,-.09)
+ }
+ for(const s of [-1,1]){
+  const side=s<0?'L':'R',flap=bone(hips,'train'+side,s*.102,.137,.204)
+  const l=short?.382:torn?(s<0?.897:.481):s<0?.672:.793
+  const panel=(u,v)=>[s*((court?.151:.082)*v+(court?.249:short?.081:.153)*(u-.5)+.121*v*v),-l*v+.064*v**3*(torn?sin(11*u):u),v*(court?.145:.087)+.112*sin(PI*v)+.016*sin(PI*u)]
+  webbing(flap,short?0x893526:court?coat:lining,panel,9,11,'sail')
+  for(const u of [.052,.949])curve(flap,bronze,row(t=>panel(u,t),9),.008,'metal',9)
+  const boot=b['calf'+side]
+  link(b['leg'+side],hem,O,[0,-.36,0],.117,.093,'cloth')
+  link(boot,torn?0x3d494e:hem,O,[0,-.451,0],.093,.068,torn?'metal':'leather')
+  oval(boot,short?0x80603c:0x241f26,[0,-.464,.042],[.087,.065,.159],O,short?'leather':'metal',10)
+  if(short){
+   for(let i=0;i<6;i++)link(boot,i%2?0x90704b:0xb39764,[0,-.051-i*.055,0],[0,-.084-i*.055,0],.096-.004*i,.095-.004*i,'cloth')
+   for(const q of [-1,1])curve(boot,0xdbc191,[[q*.081,-.464,.073],[0,-.398,.046],[-q*.071,-.429,-.022]],.011,'leather',6)
+  }else if(torn){
+   for(let i=0;i<4;i++)lozenge(boot,i===0?bronze:0x566b75,[0,-.096-i*.102,.081],[.12,.103,.049],O,'metal')
+  }else if(court){
+   const arm=b['fore'+side]
+   brocade(arm,[[.063,.116,coat],[-.065,.213,coat],[-.174,.263,hem],[-.202,.269,bronze],[-.24,.287,hem],[-.26,.28,lining],[-.255,.121,lining]],1.16,24)
+   curve(flap,cinnabar,row(t=>panel(.14+.73*t,.816-.085*sin(t*PI)),9),.016,'cloth',8)
+  }
  }
  wash(oval(head,INK,[0,.112,0],[.184,.234,.187],O,'cloth',16),hem)
  brocade(chest,[[.544,.138,hem],[.508,.148,bronze],[.423,.31,coat],[.349,.374,hem],[.31,.401,bronze]],.81,28)
@@ -750,7 +802,7 @@ function lantern(b,r){
 }
 function watch(){
  const coat=0x304443,deep=0x151f27
- const b=officer(coat,deep,0x732a1b),{head,chest}=b
+ const b=officer(coat,deep,0x732a1b,'watch'),{head,chest}=b
  // A weathered rain hat. Raised splits of cane radiate over the pleats.
  const hat=bone(head,'hat',0,.221,-.023)
  const straw=[[.291,.004],[.257,.079],[.189,.168],[.105,.293],[.043,.447],[0,.56],[-.019,.564],[-.03,.54],[-.008,.37]]
@@ -787,7 +839,7 @@ function watch(){
  return freezeParts(b.root)
 }
 function keeper(){
- const b=officer(0x244d5b,0x152434,0x34746c),{chest,head}=b,lit=0x9ce4d7
+ const b=officer(0x244d5b,0x152434,0x34746c,'keeper'),{chest,head}=b,lit=0x9ce4d7
  // Twelve luminous teeth around a missing thirteenth. The hands advance
  // independently of the swing; this dial never replaces the floor clock.
  const dial=bone(chest,'dial',0,.432,-.392)
@@ -827,7 +879,7 @@ function keeper(){
 }
 function judge(){
  const ink=0x242333,white=0xe7ddbd,black=0x302227
- const b=officer(0xc9bfa8,ink,0x6d2428),{chest,head}=b
+ const b=officer(0xc9bfa8,ink,0x6d2428,'judge'),{chest,head}=b
  // Seven distinct porcelain silhouettes on a semicircular court screen.
  const bench=bone(chest,'bench',0,.44,-.271)
  for(let j=-3;j<=3;j++){
@@ -872,4 +924,4 @@ function judge(){
  return freezeParts(b.root)
 }
 
-export const BEASTS={watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}
+export const BEASTS={...WINTER,watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}

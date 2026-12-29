@@ -1141,7 +1141,8 @@ function paint(g,e,vis,floor,low){
    const radius=(e.r||13)*(e.crit?1.62:1)
    g.translate(0,-12);fade(g,1-k)
    const accent=!low&&!ally&&e.hero&&Number.isFinite(e.a)&&(e.heavy||e.crit)
-   if(!low&&e.source===vis.me?.id&&e.hero&&Number.isFinite(e.a)){
+   if(!low&&!vis.crowded&&e.source===vis.me?.id&&e.hero&&Number.isFinite(e.a)&&vis.strokeBudget>0){
+    vis.strokeBudget--
     contactStroke(g,e,k,P,vis)
    }else if(accent)contact(g,e,k,radius,P)
    if(!low&&(e.crit||e.heavy)){
@@ -1197,6 +1198,7 @@ export class SpellLayer{
  draw(vis,g,floor,dt=0){
   if(!this.fx.length){vis.crowded=false;return}
   const low=vis.reduced||vis.view.quality==='low'||vis.view.strained||this.fx.length>25
+  if(!floor)vis.strokeBudget=vis.risk?1:3
   let casts=0
   this.casters.clear()
   for(const e of this.fx)if(e.type==='cast'&&e.age<1){

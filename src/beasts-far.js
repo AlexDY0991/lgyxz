@@ -551,7 +551,36 @@ function whale(){
   panel(fin,wing,20,10,(u,v)=>new Color(blue).lerp(new Color(turquoise),u*.62+.19*cos(13*v)).lerp(new Color(cream),v===1?.92:0))
   curve(fin,brass,row(u=>wing(u,0),15),.012,'metal',15)
   for(let i=0;i<7;i++)lozenge(fin,light,wing(.256+i*.093,.339+.177*sin(.48*i)),[.017,.017,.024],O,'glow')
-  lock(tail,blue,turquoise,[[0,.043,-.556],[s*.232,.19,-.746],[s*.493,.323,-.807],[s*.704,.449,-.826]],[.103,.182,.126,.003],.52,10,'leather')
+  // The light trailing edge is notched where the fan has torn.
+  const fluke=(u,v)=>{
+   const bite=Math.max(0,1-25*Math.abs(u-(s>0?.68:.52)))+.6*Math.max(0,1-21*Math.abs(u-.81))
+   const w=(.12+.245*sin(PI*u)**.69)*(1-u**4)
+   const edge=(v-.42)*w-.126*bite*v**3
+   return [s*(.03+.841*u+.054*edge),.07+.527*u+.39*edge+.065*sin(u*PI),-.551-.284*u-.13*sin(u*PI)-edge]
+  }
+  panel(tail,fluke,36,9,(u,v)=>new Color(blue).lerp(new Color(turquoise),.33+.24*sin(u*58)+.19*v).lerp(new Color(cream),.73*v**7))
+  for(let i=1;i<8;i++)curve(tail,0x689993,row(t=>fluke(.109*i+.034*t,.96*t),5),.006,'leather',5)
+  // Scrimshaw scars and mineral colonies on the exposed forehead.
+  for(let i=0;i<3;i++){
+   const scar=t=>{
+    const x=.095+.129*t+.027*i,z=.25+.153*t-.031*i
+    return [s*x,.349*Math.sqrt(Math.max(.013,1-(x/.421)**2-(z/.547)**2))-.006,z]
+   }
+   curve(head,0xc1b18b,row(scar,7),.007,'leather',8)
+  }
+  for(let i=0;i<14;i++){
+   const x=.261+.092*cos(i*2.4)*Math.sqrt(i/14),z=.054+.146*sin(i*2.4)*Math.sqrt(i/14)
+   const y=.36*Math.sqrt(1-(x/.451)**2)-.01,r=.017+.017*(1+sin(i*7))*.5
+   const axis=[s*(x+.014),y+.025,z]
+   link(head,i%2?0x968d78:0x88826d,[s*(x-.014),y-.04,z],axis,r*1.55,r,'leather',7)
+   link(head,0x3a4046,axis,[s*(x+.019),y+.031,z],r*.69,r*.52,'leather',7)
+  }
+  for(let i=0;i<7;i++){
+   const a=1.75+.139*i
+   const pleat=sections.slice(0,7).map(([z,w,h])=>[s*sin(a)*(w+.005),cos(a)*(h+.006),z])
+   curve(chest,i%2?0x456969:0x9eaf9e,pleat,.011,'leather',10)
+  }
+
   curve(head,0x415459,[[0,-.064,.534],[s*.256,-.064,.481],[s*.418,-.064,.279],[s*.449,-.066,.086]],.017,'leather',9)
   oval(head,INK,[s*.414,.021,.299],[.053,.059,.088],[.21,s*.42,0],'metal',11)
   oval(head,light,[s*.439,.034,.331],[.031,.023,.047],[.21,s*.42,0],'glow',9)

@@ -59,6 +59,12 @@ const regalia={
  'scribe.ice':['tide','writ','brush','pages'],
  'scribe.night':['chimes','veil','fork','scroll']
 }
+const patrol={
+ 'soldier.mine':['pick','pack','pitLamp'],'soldier.echo':['visor','pennon'],
+ 'soldier.ice':['spines','wrap'],'soldier.night':['visor','shadeHat'],
+ 'soldier.sand':['wrap','shadeHat'],'soldier.bazaar':['pennon','shadeHat','pack']
+}
+const gear=[...new Set(Object.values(patrol).flat())]
 const pieces=[...new Set(Object.values(regalia).flat())]
 function dressScribe(b,model){
  const active=regalia[model]||regalia.scribe
@@ -89,6 +95,25 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.pagoda.rotation.set(-.067*Math.sin(1.65*sec)-.08*move,.028*late,-.04*slow)
   b.seaBell.rotation.set(.33*slow+.24*windup-.52*swing,0,.22*late-.53*turn)
   b.finL.rotation.z+=.19*windup-.29*swing;b.finR.rotation.z=-b.finL.rotation.z
+ }else if(type==='host'||type==='buyer'||type==='bare'||type==='mute'||type==='sands'){
+  b.armR.rotation.z+=.71*windup
+  b.armR.rotation.x+=.93*windup
+  b.foreR.rotation.x+=.42*windup
+  staff(b,windup,Math.max(0,swing),type==='host'?2:1.66)
+  if(type==='host'){
+   b.armL.rotation.x+=1.51*windup+1.36*swing
+   b.ledger.rotation.set(-.42-.24*windup,.18,.15*slow)
+   b.folioL.rotation.y=.37+.25*windup+.14*slow
+   b.folioR.rotation.y=-.39+.13*late
+  }else if(type==='buyer'){
+   b.rack.rotation.x=-.16+.06*slow+.12*windup
+   for(let i=0;i<3;i++)b['row'+i].rotation.x=.21*Math.sin(3*sec+i*.6)+.38*move+.54*windup-.68*swing
+  }else if(type==='mute'){
+   b.snowBell.rotation.x=-.15+.07*late+.21*windup-.27*swing
+   b.chest.rotation.x+=.123
+  }else if(type==='sands'){
+   b.glass.rotation.z=.12*late+Math.PI*(windup+swing)
+  }
  }else if(type==='watch'||type==='keeper'||type==='judge'){
   for(const side of ['L','R']){
    const s=side==='L'?-1:1
@@ -140,6 +165,11 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.tail.rotation.x=-.12+.09*late-.36*windup
   b.mandible.rotation.x=.046+.042*(1+slow)+.135*move+.17*windup+.37*Math.max(0,swing)
  }else if(type==='soldier'){
+  for(const k of gear)b[k].scale.setScalar(patrol[unit?.model]?.includes(k)?1:.0001)
+  b.glaive.scale.setScalar(unit?.model==='soldier.mine'?.0001:1)
+  if(unit?.model==='soldier.mine'||unit?.model==='soldier.sand'||unit?.model==='soldier.night'||unit?.model==='soldier.bazaar')b.crest.scale.setScalar(.0001)
+  else b.crest.scale.setScalar(1)
+  b.pennon.rotation.x=.26*slow+.48*move-.24*windup
   // The cracked bell lags behind the belt, then swings forward on release.
   b.beltBell.rotation.set(-.17-.36*move*Math.sin(gait-.6)-.54*swing,.16*slow,.19*late-.3*turn)
   b.crest.rotation.set(-.09*late+.22*move-.26*windup+.32*swing,.17*slow-.32*turn,0)
