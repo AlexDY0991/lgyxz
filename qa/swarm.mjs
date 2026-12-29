@@ -16,12 +16,22 @@ const start=(zone,o={},hero=12,lv=16)=>{
 }
 const near=(p,v)=>{p.x=v.x+24;p.y=v.y;p.invuln=1e9}
 
+// Later field packs still address the crystal wolf as "shard". The
+// rendering prefix of small shades must never select that combat record.
+{
+ const {g,p}=start(20,{marks:false,swarm:true})
+ const wolf=g.spawn('shard',p,'probe'),shade=g.spawn('shade',p,'probe~')
+ assert.deepEqual([wolf.name,wolf.model,wolf.style],['晶脊狼','hound','leap'])
+ assert.deepEqual([shade.name,shade.model,shade.style],['碎影','shard','nip'])
+ assert(shade.scale===1.02&&shade.mhp<wolf.mhp)
+}
+
 // A sleeping pack shows none; the first sight of a hero lets them out, once.
 {
  const {p,g,run,shades}=start(20,{marks:false,swarm:true}),v=g.mobs.find(v=>v.nest)
  assert.equal(v.nest,TUNE.brood);assert.equal(shades().length,0)
  near(p,v);run(.4)
- const out=shades();assert.equal(out.length,TUNE.brood);assert.ok(!v.nest)
+ const out=shades();assert.ok(out.every(q=>q.name==='碎影'&&q.style==='nip'&&q.scale===1.02));assert.equal(out.length,TUNE.brood);assert.ok(!v.nest)
  for(const s of out){assert.equal(s.group,v.group+'~');assert.equal(s.lv,v.lv);assert.equal(s.aggro,p.id)}
  // They crowd round, and never all bite at once: six of them for ten seconds
  // cost less than a quarter of the health of somebody who just stands there.

@@ -897,6 +897,8 @@ function makeAerial(type){
      oval(fin,light,loc,[.019,.014,.019],z,'glow',7)
     }
    }
+   tip(fin,accent,[s*.062,.06,.024],[s*.414,.184,-.292],[s*.607,.332,-.827],.134)
+   tip(fin,light,[s*.141,.123,-.048],[s*.449,.255,-.33],[s*.607,.332,-.827],.044,'glow')
    lozenge(head,light,[s*.197,.042,.111],[.047,.025,.041],[0,s*.28,-.29*s],'glow')
    tip(head,accent,[.154*s,-.041,.181],[.236*s,-.118,.307],[.326*s,.018,.467],.066,'metal')
    for(let i=0;i<6;i++){
@@ -918,6 +920,12 @@ function makeAerial(type){
     const point=leaf(.736,.51)
     oval(fin,shade,point,[.067,.013,.062],z,'metal')
     oval(fin,light,point,[.031,.023,.031],z,'glow')
+   }
+   if(!moon){
+    if(silk){
+     tip(fin,0x8c4188,[s*.19,.01,-.048],[s*.433,-.12,-.445],[s*.602,.06,-.929],.117,'cloth')
+     oval(fin,light,[s*.497,-.054,-.649],[.063,.052,.113],z,'glow')
+    }else tip(body,accent2,[s*.085,.093,.096],[s*.129,.248,-.144],[s*.171,.281,-.371],.091)
    }
    lozenge(head,light,[s*.106,.003,.159],[.058,.058,.071],[.18,s*.4,0],'glow',1)
    curve(head,accent2,[[s*.058,.033,.147],[.071*s,.136,.293],[s*.159,.19,.371],[s*.23,.145,.366]],.01)
@@ -942,7 +950,7 @@ const bronzeMetal=0x8e6542
 // Spine-mounted architecture and fins share bones, so both the travelling
 // bell tower and the smaller lantern ray roll with the swimming gait.
 function makeSwimmer(type){
- const whale=true,skin=0x273440,glow=0x67c6ea
+ const whale=true,skin=0x153652,glow=0x67c6ea
  const root=bone(null,'base'),hips=bone(root,'hips',0,whale?.91:.84,0)
  const b=bone(hips,'chest'),head=bone(b,'neck',0,0,.42)
  const tail=bone(hips,'tail',0,0,-.41)
@@ -955,11 +963,12 @@ function makeSwimmer(type){
  }
  for(let s of [-1,1]){
   const k=s<0?'L':'R',fin=bone(b,'fin'+k,s*.29,.012,.12)
-  for(let j=0;j<3;j++){
-   const p=[[0,.03],[.22,.048],[.49,-.07],[.77,-.314],[.471,-.227],[.148,-.177],[.005,-.094]]
-   extrude(fin,j===0?gilt:skin,p.map(([a,b])=>[a*s*(1-.13*j),b]),.052,[0,0,-j*.06],[.56,0,0],'metal',.012)
-  }
-  curve(fin,glow,[[.05*s,.056,-.047],[.23*s,.045,-.008],[.492*s,-.065,-.012],[.743*s,-.25,-.091]],.009,'glow')
+  tip(fin,skin,[0,0,0],[.374*s,.01,-.024],[.757*s,-.183,-.201],.126,'leather')
+  tide(fin,s)
+  // A pair of gold brows follow the dome of the head.
+  curve(head,gilt,[[0,.235,.424],[.136*s,.274,.334],[.261*s,.223,.256],[.333*s,.146,.204]],.018)
+  curve(head,glow,[[.035*s,.192,.464],[.134*s,.226,.386],[.237*s,.207,.349]],.012,'glow')
+  lozenge(head,glow,[.231*s,.216,.332],[.028,.034,.046],[.5,s*.34,0],'glow')
   oval(head,glow,[.366*s,.035,.264],[.037,.027,.039],z,'glow')
   ring(head,darkgold,[.363*s,.035,.263],.055,.013,[0,1.15*s,0])
   curve(b,gilt,[[.3*s,.177,-.41],[.406*s,.117,.056],[.403*s,.017,.33],[.332*s,-.056,.708]],.019)
@@ -971,6 +980,8 @@ function makeSwimmer(type){
  link(tail,skin,[0,0,.053],[0,.009,-.594],.305,.082,'leather',14)
  for(let i=0;i<3;i++)ring(tail,gilt,[0,0,-.15-i*.144],.223-i*.05,.015)
  if(whale){
+  ring(b,gilt,[0,.743,-.193],.501,.024)
+  ring(b,glow,[0,.743,-.193],.459,.012,z,[1,1,1],'glow')
   latheShell(b,darkgold,[[.344,.354,.497],[.287,.387,.523],[.259,.398,.505]],'metal',12)
   pipe(b,steel,.295,.376,.151,[0,.369,0],[1,1,1.41],z,'metal',8)
   for(let j=0;j<5;j++){
@@ -998,7 +1009,7 @@ function makeSwimmer(type){
 }
 function creatureDetails(h,neck,hips,body,rise,s,mat,isHart,drake,accent){
  const fur=[0x392e25,0x604839,0x6b5641,0x3b3432]
- for(let i=0;i<16;i++){
+ for(let i=0;i<16;i+=h==='wolf'?1:3){
   const a=.1+i*.219,q=Math.sin(a),t=.068*Math.sin(i*7.375)
   const x=s*(.127+.074*q),y=rise*.78+.21*Math.cos(a)
   const c=drake?[0x322527,0x524641,0x502f23][i%3]:isHart?fur[i%4]:i%3?mat:0x373231
@@ -1019,20 +1030,7 @@ function creatureDetails(h,neck,hips,body,rise,s,mat,isHart,drake,accent){
   tip(neck,gilt,[.108*s,rise+.103,.168],[.202*s,rise+.314,-.012],[.294*s,rise+.587,-.426],.083)
   tip(neck,whiteGold,[.203*s,rise+.317,-.018],[.293*s,rise+.578,-.422],[.32*s,rise+.612,-.496],.034)
   curve(neck,accent,[[s*.138,rise-.01,.333],[s*.165,rise+.081,.196],[s*.182,rise+.14,.051]],.006,'glow')
- }else if(isHart){
-  for(let i=0;i<9;i++){
-   const a=i*.41,x=s*(.186+.015*Math.cos(i))
-   curve(neck,i%2?gilt:0x62482f,[[x*.31,.051,.091],[x,.23,.044],[x+.013*s,.338,.048],[x*.73,rise-.057,.131-.017*i]],.007+i*.001)
-  }
-  for(let j=0;j<6;j++)tip(neck,0xb79c63,[s*(.34+j*.026),rise+.42+.048*j,.145-.026*j],[s*(.389+j*.026),rise+.51+.036*j,.169-j*.041],[s*(.423+j*.044),rise+.599+.069*j,.19-j*.041],.016)
-  const p=[s*.54,rise+.545,.083]
-  link(neck,gilt,p,[p[0],rise+.242,.08],.007)
-  ring(neck,gilt,[p[0],rise+.216,.08],.063,.009)
-  lozenge(neck,accent,[p[0],rise+.189,.08],[.019,.054,.019],z,'glow')
-  for(let i=0;i<5;i++){
-   const x=.238*s
-   lozenge(body,i%2?gilt:0xa88a63,[x,.132,.072-i*.112],[.019,.104,.082],[.65,0,-s*.056])
-  }
+
  }
 }
 function engraving(root,hips,body,head,type,shade,glow){
@@ -1048,11 +1046,10 @@ function engraving(root,hips,body,head,type,shade,glow){
   return
  }
  if(titan){
-  latheShell(head,0x503d2c,[[.294,.208],[.13,.244],[.069,.296],[.01,.31],[-.061,.343]],'metal',20,.03)
+  chime(head,body)
+  latheShell(head,0x223747,[[.294,.208],[.13,.244],[.069,.296],[.01,.31],[-.061,.343]],'metal',20,.03)
   for(let j=0;j<11;j++){
    let a=j*Math.PI*2/11,x=Math.cos(a),z=Math.sin(a)
-   tip(head,j%2?gilt:darkgold,[.148*x,.313,.148*z],[.21*x,.473,.21*z],[.254*x,.627+.052*Math.cos(2*j),.254*z],.037)
-   lozenge(head,j%3===0?glow:0x74553a,[.273*x,.161,.273*z],[.019,.099,.019],[0,0,0],j%3===0?'glow':'metal')
    tip(body,steel,[.234*x,.006,.183*z],[.211*x,-.204,.18*z],[.132*x,-.395-.098*Math.sin(j),.13*z],.073)
   }
   for(let s of [-1,1])for(let j=0;j<4;j++){
@@ -1060,10 +1057,7 @@ function engraving(root,hips,body,head,type,shade,glow){
    const x=.085*s,hh=.12-j*.068
    latheShell(b,j%2?darkgold:0x393942,[[hh+.148,.132,.157,0,x],[hh+.049,.254,.296,0,x],[hh,.304,.342,0,x],[hh-.029,.326,.358,0,x]],'metal',10,.039,.044)
    latheShell(b,j===2?glow:gilt,[[hh-.024,.325,.357,0,x],[hh-.031,.329,.364,0,x]],j===2?'glow':'metal',10,.04,.044)
-   const towerX=s*(.222-j*.069),towerZ=.123-j*.107
-   pipe(b,steel,.079,.084,.258,[towerX,.217,towerZ],[1,1,1],[0,.17,0],'metal',6)
-   pipe(b,gilt,.001,.098,.214,[towerX,.44,towerZ],[1,1,1],[0,.17,0],'metal',6)
-   lozenge(b,glow,[towerX,.235,towerZ+.075],[.024,.073,.027],z,'glow')
+   if(j)continue
    const hand=b.children.find(q=>q.name==='fore'+(s>0?'R':'L'))
    latheShell(hand,steel,[[-.054,.197,.20],[-.19,.236,.23],[-.331,.201,.197]],'metal',9,.02,.031)
   }
@@ -1087,17 +1081,131 @@ function engraving(root,hips,body,head,type,shade,glow){
    curve(head,gilt,[[0,.294,.096],[s*.121,.157,.13],[s*.104,.053,.164],[0,-.054,.198]],.013)
    for(let i=0;i<3;i++)tip(body,shade,[.16*s,.207,.06],[.203*s,.181,.087],[.306*s,.435-i*.037,.057-i*.074],.082)
   }
-  if(mage)for(let i=0;i<8;i++){
-   const a=i*PI/4,x=Math.cos(a),z=Math.sin(a)
-   lozenge(body,0xd6a76b,[.49*x,.676+.17*Math.sin(i*3),z*.41],[.071,.132,.015],[.33*i,.5*i,.15*i],'metal')
-  }
+  archives(head,body,type)
  }
 }
 
 
+// Broad shapes for the overhead camera. All pieces bake into the actor's
+// existing skin. Only the paired phase bones move independently.
+function crest(parent,s,...at){
+ return bone(parent,s<0?'crestL':'crestR',...at)
+}
+function hart(neck,body,s,king){
+ const jade=0x177566,ice=0x8affd7,ivory=0xffdf9c
+ // A white blaze continues down the throat.
+ tip(neck,ivory,[.045*s,.63,.3],[.069*s,.49,.353],[.019*s,.44,.541],.058,'leather')
+ for(let j=0;j<3;j++){
+  const x=.115+j*.054
+  tip(body,king?[ivory,jade,0x124745][j]:0xab7742,[s*.058,.329,.155-j*.126],[s*x,.311,.038-j*.126],[s*(x+.1),.117,-.16-j*.148],.123,'leather')
+ }
+ if(!king){
+  tip(neck,gilt,[s*.09,.64,.18],[s*.329,.92,.075],[s*.39,1.14,-.17],.058)
+  tip(neck,ivory,[s*.21,.79,.116],[s*.136,.94,.092],[s*.16,1.057,.05],.039)
+  return
+ }
+ // Two flowering branches frame a suspended bell shard.
+ if(s<0){
+  lozenge(neck,ivory,[0,.543,.421],[.066,.043,.164],[.22,0,0])
+  ring(neck,gilt,[0,1.035,.146],.218,.018)
+  lozenge(neck,ice,[0,1.035,.154],[.13,.234,.077],z,'glow')
+  lozenge(neck,ivory,[0,.659,.364],[.067,.136,.04])
+ }
+ const b=crest(neck,s,.103*s,.645,.185)
+ latheShell(b,ivory,[[.89,.003,.003,-.31,s*.433],[.704,.066,.064,-.146,s*.545],[.54,.085,.073,-.058,s*.508],[.366,.094,.069,-.016,s*.328],[.256,.079,.055,.006,s*.127],[0,.05,.051]],'metal',9)
+ tip(b,ivory,[s*.326,.34,-.02],[s*.245,.545,.043],[s*.294,.746,.038],.059)
+ tip(b,gilt,[s*.472,.48,-.02],[s*.671,.56,-.018],[s*.783,.734,-.048],.048)
+ for(let j=0;j<3;j++){
+  const x=s*(.193+.167*j),y=.255+.091*j
+  tip(b,j===1?jade:0x369d7d,[x,y,-.02],[x+s*.139,y-.051,.025],[x+s*.298,y-.019,.038],.082)
+ }
+ lozenge(b,ice,[s*.545,.598,.02],[.057,.109,.053],z,'glow')
+}
+function dragonWing(wing,s){
+ // Scalloped membrane, bowed outward between ribs. A second row of
+ // incandescent vanes folds against the leading edge at full health.
+ const wrist=[s*.555,.694,.04],ends=[[1.62,.91],[1.46,.25],[.99,-.019],[.53,-.193],[.114,-.133]]
+ for(let j=0;j<4;j++){
+  const surface=(u,v)=>{
+   const [x,y]=mixPt(ends[j],ends[j+1],u),a=Math.sin(PI*u)
+   const t=v*(1-.264*a)
+   return mixPt(wrist,[x*s,y,-.08],t).map((q,i)=>i===2?q+a*.122*Math.sin(PI*v):q)
+  }
+  const edge=u=>.66+.076*Math.sin(PI*u)
+  webbing(wing,j%2?0x7a1d28:0x9b282b,(u,v)=>surface(u,.034+(edge(u)-.034)*v),9,5)
+  webbing(wing,0x301a2b,(u,v)=>surface(u,edge(u)+v*(1-edge(u))),9,3)
+  curve(wing,0xf98c38,row(u=>surface(u,1)),.014)
+  link(wing,0x311e27,wrist,surface(1,1),.054,.01)
+ }
+ link(wing,0x311e27,[0,.02,0],wrist,.089,.073)
+ tip(wing,0x311e27,wrist,[s*1.07,.927,.026],[s*1.65,.926,-.076],.083)
+ tip(wing,gilt,wrist,[s*.655,.881,.02],[s*.823,1.001,.017],.064)
+ const b=crest(wing,s,...wrist)
+ for(let j=0;j<4;j++){
+  const [x,y]=mixPt(ends[j],ends[j+1],.5)
+  tip(b,j%2?0xff8326:0xffce67,[0,0,.041],[s*(x-.555)*.44,(y-.694)*.44,.17],[s*(x-.555)*.695,(y-.694)*.695,.065],.064,'glow')
+ }
+}
+function archives(head,body,type){
+ if(type==='soldier'){
+  // Patrol pennant trails backwards from a ridge on the helmet.
+  tip(head,0xb72d23,[0,.218,.064],[0,.41,-.103],[0,.32,-.493],.119,'cloth')
+  tip(head,0xec873f,[0,.255,.073],[0,.46,-.103],[0,.328,-.483],.05,'cloth')
+ }else if(type==='scribe'){
+  latheShell(head,0x34203f,[[.41,.01,.01,-.112],[.278,.216,.221,-.047],[.193,.395,.33],[.164,.405,.35]],'cloth',8)
+  ring(head,gilt,[0,.171,0],.39,.018,[half,0,0],[1,.89,1])
+ }else if(type==='curator'){
+  // The empty mask stays still as mirrored pages open behind it.
+  latheShell(head,0xffebd2,[[.31,.012,.012,.155],[.227,.165,.089,.154],[.109,.147,.095,.161],[-.076,.012,.012,.207]],'metal',12)
+  lozenge(head,0x713365,[0,.172,.255],[.037,.095,.022])
+  for(const s of [-1,1]){
+   const b=crest(body,s,s*.226,.395,-.184)
+   for(let j=0;j<3;j++){
+    const r=[0,s*.155,-s*(.144+j*.59)],h=.69-j*.081
+    const pts=[[0,0],[.132,h*.46],[.095,h*.718],[0,h],[-.095,h*.718],[-.132,h*.46]]
+    extrude(b,gilt,pts,.037,[0,0,0],r)
+    extrude(b,j===1?0xb66cee:0x68339d,pts.map(([x,y])=>[x*.835,y*.9]),.056,[0,.016,-.008],r)
+    lozenge(b,0xffccff,[s*Math.sin(-r[2])*h*.571,Math.cos(r[2])*h*.571,.059],[.043,.127,.02],r,'glow')
+   }
+  }
+ }
+}
+function chime(head,body){
+ // A single great dial between two moving belfries.
+ ring(head,gilt,[0,.299,-.158],.393,.041)
+ for(let i=-3;i<=3;i++){
+  const a=i*PI/6
+  lozenge(head,whiteGold,[Math.sin(a)*.391,.299+Math.cos(a)*.391,-.135],[.033,.081,.043],[0,0,-a])
+ }
+ pipe(head,0x143246,.163,.172,.046,[0,.419,-.013])
+ ring(head,gilt,[0,.447,-.013],.151,.02,[half,0,0])
+ link(head,0x7cfaff,[0,.449,0],[.075,.45,-.093],.017,.014,'glow')
+ link(head,0x7cfaff,[0,.449,0],[-.085,.45,-.027],.017,.014,'glow')
+ ring(head,0x65efff,[0,.299,-.158],.345,.017,z,[1,1,1],'glow')
+ lozenge(head,0x65efff,[0,.206,.268],[.109,.181,.045],z,'glow')
+ for(const s of [-1,1]){
+  const b=crest(body,s,s*.496,.413,-.063)
+  latheShell(b,0x223747,[[.68,.014,.015,-.075,s*.21],[.452,.147,.138,-.05,s*.108],[.186,.162,.135,0,s*.063],[0,.153,.132]],'metal',6)
+  tip(b,gilt,[s*.051,.143,.159],[s*.098,.424,.107],[s*.21,.687,-.074],.066)
+  lozenge(b,0x69edff,[s*.097,.365,.137],[.082,.193,.046],[0,0,-s*.184],'glow')
+ }
+}
+function tide(fin,s){
+ const b=crest(fin,s,s*.083,0,-.016)
+ for(let j=0;j<3;j++){
+  const sail=(u,v)=>{
+   const w=Math.sin(u*PI)
+   return [s*(u*(1.11-.188*j)+.207*w),.038+.095*w+u*(.22-j*.15)-.102*w*v,-u*(.69+.303*j)+.32*w-.425*w*v]
+  }
+  webbing(b,[0x11849e,0x165879,0x112c57][j],sail,11,4)
+  curve(b,j===0?gilt:0x75eeff,row(u=>sail(u,.04)),.017,j===0?'metal':'glow')
+  curve(b,0x6ffcff,row(u=>sail(.17+u*.72,.31)),.009,'glow')
+ }
+}
+
 function makeBrute(type){
  const isHart=['stag','elk'].includes(type),drake=type==='wyrm',pet=type==='wolf',undead=type==='hound'
- const mat=drake?0x21191e:isHart?0x49362c:pet?0x172842:0x272323
+ const mat=drake?0x21191e:type==='stag'?0x174443:isHart?0x49362c:pet?0x172842:0x272323
  const accent=drake?0xe44a2a:isHart?0xeabe66:pet?0x66ccff:0xfb753c
  const root=bone(null,'base'),hips=bone(root,'hips',0,.693,0),body=bone(hips,'chest',0,.045,.245),neck=bone(body,'neck',0,.068,.258)
  oval(body,mat,[0,0,-.18],[.248,.292,.541],[.05,0,0],'leather',13)
@@ -1119,26 +1227,17 @@ function makeBrute(type){
   tip(neck,mat,[s*.069,rise+.049,.133],[s*.17,rise+.154,.12],[s*.24,rise+.246,.04],.078,'leather')
   oval(neck,accent,[.108*s,rise+.022,.358],[.037,.019,.035],[0,0,.5*s],'glow')
   for(let j=0;j<5;j++)tip(body,j%2?mat:0x4a4540,[s*.12,.182,j*.085-.22],[s*.206,.187,.02+j*.074-.306],[s*.285,.11,j*.092-.48],.103,'leather')
+  if(undead){
+   tip(neck,0x782623,[s*.05,.126,.173],[s*.194,.222,.021],[s*.285,.306,-.238],.126,'leather')
+   tip(neck,0xf57037,[s*.097,.191,.293],[s*.175,.282,.055],[s*.244,.348,-.206],.045,'glow')
+  }
   creatureDetails(type,neck,hips,body,rise,s,mat,isHart,drake,accent)
   if(isHart){
-   const antlers=[ [s*.08,rise+.086,.20],[s*.175,rise+.321,.14],[s*.363,rise+.424,.138],[s*.529,rise+.55,.056],[s*.643,rise+.76,-.07],[s*.602,rise+.865,-.168] ]
-   for(let j=0;j<5;j++){
-    link(neck,gilt,antlers[j],antlers[j+1],.051-j*.008,.045-j*.009)
-    if(j>0)tip(neck,j>2?whiteGold:gilt,antlers[j],[s*(.13*j+.055),rise+.39+j*.107,.137-j*.06],[s*(.115*j+.028),rise+.55+j*.112,.107-j*.064],.026,j>2?'glow':'metal')
-   }
-   ring(neck,accent,[0,rise+.23,.12],.213,.014,[.06,0,0],[1,.8,1],'glow')
-   lozenge(neck,accent,[0,rise+.109,.385],[.064,.135,.042],z,'glow')
+   hart(neck,body,s,type==='stag')
   }else for(let i=0;i<3;i++)link(neck,whiteGold,[s*.078,rise-.079,.37+i*.06],[s*.08,rise-.202,.418+i*.06],.019,.002)
   if(drake){
    const wing=bone(body,'wing'+id,s*.19,.204,-.095)
-   const points=[[0,.06],[.43,.53],[.57,.72],[1.12,.89],[1.6,.87],[1.35,.66],[1.45,.277],[1.126,.395],[1.03,.045],[.81,.191],[.54,-.18],[.344,.035],[.134,-.181]]
-   extrude(wing,0x671b1d,points.map(([x,y])=>[x*s,y]),.024,[0,0,0],[.05,0,0],'leather')
-   tip(wing,steel,[0,.02,0],[s*.555,.694,0],[s*1.578,.9,0],.055)
-   for(let j of [6,8,10,12]){
-    const [x,y]=points[j]
-    link(wing,mat,[s*.555,.694,.04],[s*x,y,.036],.039,.007)
-    link(wing,darkgold,[s*.555,.694,-.023],[s*x,y,-.019],.03,.006)
-   }
+   dragonWing(wing,s)
    for(let i=0;i<3;i++)tip(neck,gilt,[s*.103,rise+.05,.179],[s*.23,rise+.187,.057],[s*.245,rise+.367,-.201+i*.096],.058)
   }
   for(let l=0;l<2;l++){
@@ -1174,7 +1273,7 @@ function makeFoe(type){
  if(type==='jar')return makeJar()
  const judge=type==='judge',mute=type==='mute',buyer=type==='buyer',bare=type==='bare',sands=type==='sands',host=type==='host',titan=type==='warden'
  const garb=robes[type],keeper=!!garb,watch=type==='watch'||host||keeper,mage=watch||['curator','scribe','wisp'].includes(type),beetle=type==='crab'
- const dark=garb?garb[0]:host?0x4a2f22:watch?0x2c3849:titan?0x494138:mage?0x32283b:beetle?0x5f2822:0x333338
+ const dark=garb?garb[0]:host?0x4a2f22:watch?0x2c3849:titan?0x233344:mage?0x32283b:beetle?0x5f2822:0x333338
  const a=titan?0x68eaff:garb?garb[1]:watch?0xffb45e:mage?0xc590ff:beetle?0xffae47:0xfb7843
  const root=bone(null,'base'),hips=bone(root,'hips',0,titan?.71:.76,0),body=bone(hips,'chest',0,.147,0)
  const head=bone(body,'neck',0,.457,.051)
@@ -1190,6 +1289,8 @@ function makeFoe(type){
    tip(b,dark,[s*.02,0,.289],[-s*.085,.001,.42],[s*.016,.033,.624],.09)
    for(let i=0;i<3;i++)link(body,gilt,[.28*s,.08,-.13*i],[.51*s,.29,-.198*i],.081,.001)
   }
+  latheShell(body,0x213644,[[.322,.152,.171],[.287,.349,.273],[.111,.495,.417]],'metal',8)
+  for(const s of [-1,1])tip(body,0xff9c2b,[0,.337,.148],[s*.264,.308,.073],[s*.469,.16,-.119],.048,'glow')
   engraving(root,hips,body,head,type,dark,a)
   return freezeParts(root)
  }
@@ -1265,7 +1366,7 @@ function makeFoe(type){
   let k=s<0?'L':'R'
   let arm=bone(body,'arm'+k,s*(titan?.423:.235),.351,0),fore=bone(arm,'fore'+k,0,-.32,0),hand=bone(fore,'hand'+k,0,-.317,0)
   oval(arm,dark,[0,0,0],titan?[.322,.25,.336]:[.148,.149,.185])
-  if(!keeper)for(let j=0;j<3;j++)tip(arm,j%2?dark:gilt,[0,.052,.016],[s*.168,.146,.014-j*.062],[s*(.278+j*.062),.313-.058*j,-.051-j*.075],.052)
+  if(!keeper&&!titan)for(let j=0;j<3;j++)tip(arm,j%2?dark:gilt,[0,.052,.016],[s*.168,.146,.014-j*.062],[s*(.278+j*.062),.313-.058*j,-.051-j*.075],.052)
   pipe(arm,black,titan?.176:.098,.085,.347,[0,-.186,0],[1,1,1],z,'mesh')
   pipe(fore,dark,titan?.176:.099,titan?.208:.057,.365,[0,-.155,0])
   for(let j=0;j<3;j++)ring(fore,j===1?a:gilt,[0,-.036-.12*j,0],titan?.191+j*.009:.103-j*.012,.014,[half,0,0],[1,1,1],j===1?'glow':'metal')
@@ -1507,7 +1608,7 @@ export function makeActor(kind,livery=0){
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light);cel(shader)}}
  const clips=isHuman?motion(all,look,h0):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
- let braced=0,form=''
+ let braced=0,form='',bloom=null
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
  const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false)=>{
   let f=1-Math.exp(-dt*14)
@@ -1634,6 +1735,30 @@ export function makeActor(kind,livery=0){
      const load=plant*.18+broken*.29
      thigh.rotation.x-=load;calf.rotation.x+=1.8*load
      all['arm'+side].rotation.x-=plant*.31
+    }
+   }
+  }
+  if(all.crestL){
+   // Same strict half-health boundary as spotlight. A late join or a
+   // reduced-motion frame goes straight to the appropriate silhouette.
+   const target=unit?.boss&&unit.hp<unit.mhp*.5?1:0
+   bloom=reduced||bloom===null?target:damp(bloom,target,1-Math.exp(-dt*7))
+   const q=bloom*bloom*(3-2*bloom)
+   for(const s of [-1,1]){
+    const b=s<0?all.crestL:all.crestR
+    if(type==='wyrm')b.scale.setScalar(.18+.82*q)
+    else if(type==='curator'){
+     b.rotation.z=s*(.215-.47*q)
+     b.scale.setScalar(.74+.47*q)
+    }else if(type==='warden'){
+     b.rotation.z=-s*(.04+.48*q)
+     b.scale.y=.74+.49*q
+    }else if(type==='whale'){
+     b.rotation.z=s*(.025+.54*q)
+     b.scale.setScalar(.69+.44*q)
+    }else{
+     b.rotation.z=s*(.042-.325*q)
+     b.scale.setScalar(.945+.19*q)
     }
    }
   }
