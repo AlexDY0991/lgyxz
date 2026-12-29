@@ -16,6 +16,8 @@ import {FREE_LEVEL,PROTOCOL} from '../src/core.js'
 import {TALES,shut,CARD_SHUT} from '../src/tales/list.js'
 import {Game} from '../src/game.js'
 import {startHost} from '../server.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {run as gift} from '../tools/deploy/gift-card.mjs'
 const dir=mkdtempSync(join(tmpdir(),'card-')),HOUR=3600e3,DAY=24*HOUR
 const ssl=(...a)=>execFileSync('openssl',a,{cwd:dir,stdio:['ignore','pipe','ignore']})
 /** root, intermediate and leaf; `plain` leaves out Apple's marks. */
@@ -120,6 +122,17 @@ if(MAX_LEVEL>FREE_LEVEL){
   assert.equal((await post('/apple',{signedPayload:good.jws({notificationType:'REFUND',data:{bundleId:BUNDLE,signedTransactionInfo:buy({appAccountToken:a.hi.tag,expiresDate:end,revocationDate:Date.now()})}})}))[0],200)
   assert.equal(me().data.card,undefined,'refunded while playing');await b.leave()
  }finally{await host.close()}
+}
+
+// 5. Given by hand: adds up, runs out on the day, leaves a bought card alone.
+{
+ let t=1.8e12;const now=()=>t,db=new DatabaseSync(':memory:'),cards=new Cards(db,{root:good.root,now});db.exec('CREATE TABLE account(name TEXT PRIMARY KEY,display TEXT,owner TEXT)')
+ const put=db.prepare('INSERT INTO account VALUES(?,?,?)');for(const n of ['one','two'])put.run(n,n.toUpperCase(),'o-'+n)
+ assert.match(gift(db,['nobody','30'],now),/没有找到/);for(const bad of ['0','-3','1.5','x',undefined])assert.match(gift(db,['one',bad],now),/用法/);assert.equal(cards.until('o-one'),0)
+ gift(db,['ONE','30'],now);assert.equal(cards.until('o-one'),t+30*DAY);assert.equal(cards.until('o-two'),0)
+ gift(db,['one','10'],now);assert.equal(cards.until('o-one'),t+40*DAY);assert.match(gift(db,[],now),/ONE/)
+ t+=40*DAY;assert.equal(cards.until('o-one'),0);gift(db,['所有人','7'],now);for(const n of ['one','two'])assert.equal(cards.until('o-'+n),t+7*DAY)
+ cards.put.run('P1','o-one',t+20*DAY,0,'Production',t);gift(db,['one','收回'],now);assert.equal(cards.until('o-one'),t+20*DAY);assert.match(gift(db,['所有人','收回'],now),/用法/)
 }
 rmSync(dir,{recursive:true,force:true})
 console.log('PASS 月卡：签名、归属、续期、退款、到期、1–20 级不变')

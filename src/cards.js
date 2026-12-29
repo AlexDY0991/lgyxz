@@ -9,7 +9,7 @@ export const BUNDLE='com.pipimj.longge',PRODUCT='com.pipimj.longge.monthly'
 /** Apple Root CA - G3, https://www.apple.com/certificateauthority/ */
 export const APPLE_ROOT='63343ABFB89A6A03EBB57E9B3F5FA7BE7C4F5C756F3017B3A8C488C3653E9179'
 /** How long a card outlives its date, for a renewal that arrives late. */
-const LATE={Production:24*3600e3,Sandbox:15*60e3}
+const LATE={Production:24*3600e3,Sandbox:15*60e3},GIFT='Gift'
 // Object identifiers that Apple puts into the certificates which sign for the App Store.
 const LEAF=Buffer.from('060a2a864886f76364060b01','hex'),MIDDLE=Buffer.from('060a2a864886f76364060201','hex')
 
@@ -60,7 +60,7 @@ export class Cards{
  /** Until when this account's card is paid, or 0 once it has run out. */
  until(owner){
   let best=0
-  for(const r of this.mine.all(owner))if(r.until+LATE[r.env]>this.now())best=Math.max(best,r.until)
+  for(const r of this.mine.all(owner))if(r.until+(LATE[r.env]||0)>this.now())best=Math.max(best,r.until)
   return best
  }
  /** Takes in one purchase as Apple signed it. `asked` is the account that
@@ -82,6 +82,12 @@ export class Cards{
   this.put.run(origin,owner,until,voided,t.environment,this.now())
   if(asked&&owner!==asked)return {ok:false,owner,error:'这张月卡属于另一个游戏账号，请登录开通时的账号。'}
   return {ok:true,owner,until:this.until(owner)}
+ }
+ /** Days given by hand (tools/deploy/gift-card.mjs), added to what is left of
+  * an earlier gift; 0 takes the gift back. A bought card is never touched. */
+ gift(owner,days){
+  const origin=GIFT+owner,was=this.one.get(origin)?.until||0,until=days?Math.max(was,this.now())+days*864e5:0
+  this.put.run(origin,owner,until,0,GIFT,this.now());return until
  }
  /** App Store Server Notifications, version 2: renewals, refunds, expiry. */
  notice(body){

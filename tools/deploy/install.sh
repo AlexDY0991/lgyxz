@@ -182,6 +182,13 @@ exec runuser -u longge -- "$NODEDIR/bin/node" --no-warnings "$APP/tools/deploy/r
 REP
 chmod +x /usr/local/bin/longge-reports
 
+# 送月卡：longge-card（用法见 tools/deploy/gift-card.mjs）。
+cat > /usr/local/bin/longge-card <<GIFT
+#!/usr/bin/env bash
+exec runuser -u longge -- "$NODEDIR/bin/node" --no-warnings "$APP/tools/deploy/gift-card.mjs" "$DATA/campaign.sqlite" "\$@"
+GIFT
+chmod +x /usr/local/bin/longge-card
+
 systemctl daemon-reload
 systemctl enable -q longge
 if [ -n "$level_target$up_target" ]; then
@@ -229,4 +236,5 @@ fi
 echo "  查看日志：journalctl -u longge -f"
 echo "  更新游戏：longge-update"
 echo "  处理举报：longge-reports"
+echo "  送月卡：  longge-card 账号 天数"
 echo "  存档位置：$DATA/campaign.sqlite（每日自动备份到 $DATA/backups）"
