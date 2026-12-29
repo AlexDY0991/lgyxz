@@ -135,6 +135,14 @@
 | 12-29 | 制作人同意沿用第三版方向。完成铁背蟹、针尾铃蜂、织星蛾、鸣风鹿、灯鳐，调整蓄力和出手方向。 | 0fdd49f | [五怪对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field.jpg) · [出招图](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field-action.jpg) · [原速短片](https://raw.githubusercontent.com/AlexDY0991/lgyxz/da874a213678364d29eb161821c3a04d55248c73/docs/map-check/27/field.mp4) | 桌面浏览器模拟手机横屏，真机未测。未消耗混元次数。 |
 | 12-29 | 倒影书库的镜仆、影书吏、无面馆长与馆长的倒影。加入按地图统计覆盖率的脚本。 | a2dcc5c | [新旧对照](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/library.jpg) · [书库录像](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/library.mp4) | 浏览器测试镜头，未测真机。 |
 | 12-29 | 龙侍、龙类、守钟巨像及换色。固定刷怪表的 13 套基础造型全部重做。 | 2bd09d7 | [十三套总览](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/bestiary.jpg) · [对照与半血](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/guard.jpg) · [战斗录像](https://raw.githubusercontent.com/AlexDY0991/lgyxz/70c66a0b8a246d0572c890fb02af4e2c4841ce32/docs/map-check/27/guard.mp4) | [按地图和怪物列出的明细](第27轮怪物覆盖.md)。其他首领和机制单位另算。 |
+| 12-29 | 第 28 轮新增四名首领，区分九种书吏装束，修复近景打断提示，减少多人施法遮挡。 | 7788edb | [四首领短片](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/officers.mp4) · [近景](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/bosses.jpg) · [九种装束](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/variants.jpg) · [七人同屏](https://raw.githubusercontent.com/AlexDY0991/lgyxz/90000afb14d0773bbb485aa755b3f64013ce012b/docs/map-check/28/party.jpg) | 待制作人审美术，真机帧率未测，鹿王归 Claude。 |
+| 12-29 | 按新的月卡规则修复 21–30 级本地验收用例，免费与付费两种状态分开检查。 | 0477eba | [验收记录](第28轮验收.md) | 未涉及购买流程，未改正式权限。 |
+
+### 第 28 轮 · 四名首领、影书吏系与七人同屏
+
+- 独立分支 `codex/longge-art-28` 从 Claude 的 f79ff45 建立，保留第 27 轮工作和双方英文词条。等级上限沿用 Claude 的 30 级。请由 Claude 统一安排后续合入，未动线上。
+- 本轮未用混元。无名更夫用灯杖和手锣，第八守钟人用背盘和重锤，判钟人用七面和秤盘，巨鲸背负双檐钟楼。三名持械首领都在蓄力和释放时检查握柄与脸部的间距。固定刷怪表 54 个条目覆盖 13 套骨架，九种书吏装束共用其中一套。其余首领与特殊单位见[本轮验收](第28轮验收.md)。
+- 衔接时一并保留 `src/encounters.js` 的五个模型后缀、`src/foe-motion.js` 的配件组合、`src/beasts.js` 和 `src/beasts-far.js` 的骨架。七人同屏涉及 `src/sorcery.js` 的施法简化和 `src/weather.js` 的蓝色打断标记。未改伤害、招式范围、掉落、剧情、账号或支付。
 
 ### 第 27 轮 · 倒影书库与最后三套共用造型
 
