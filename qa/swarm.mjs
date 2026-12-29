@@ -16,12 +16,22 @@ const start=(zone,o={},hero=12,lv=16)=>{
 }
 const near=(p,v)=>{p.x=v.x+24;p.y=v.y;p.invuln=1e9}
 
+// Later field packs still address the crystal wolf as "shard". The
+// rendering prefix of small shades must never select that combat record.
+{
+ const {g,p}=start(20,{marks:false,swarm:true})
+ const wolf=g.spawn('shard',p,'probe'),shade=g.spawn('shade',p,'probe~')
+ assert.deepEqual([wolf.name,wolf.model,wolf.style],['晶脊狼','hound','leap'])
+ assert.deepEqual([shade.name,shade.model,shade.style],['碎影','shard','nip'])
+ assert(shade.scale<wolf.scale&&shade.mhp<wolf.mhp)
+}
+
 // A sleeping pack shows none; the first sight of a hero lets them out, once.
 {
  const {p,g,run,shades}=start(20,{marks:false,swarm:true}),v=g.mobs.find(v=>v.nest)
  assert.equal(v.nest,TUNE.brood);assert.equal(shades().length,0)
  near(p,v);run(.4)
- const out=shades();assert.equal(out.length,TUNE.brood);assert.ok(!v.nest)
+ const out=shades();assert.ok(out.every(q=>q.name==='碎影'&&q.style==='nip'&&q.scale===.56));assert.equal(out.length,TUNE.brood);assert.ok(!v.nest)
  for(const s of out){assert.equal(s.group,v.group+'~');assert.equal(s.lv,v.lv);assert.equal(s.aggro,p.id)}
  // They crowd round, and never all bite at once: six of them for ten seconds
  // cost less than a quarter of the health of somebody who just stands there.
@@ -60,7 +70,7 @@ assert.ok(start(20,{swarm:false}).g.mobs.every(v=>!v.nest))
 // 连斩: ten notes, a bell on the tenth, over after five seconds without a cut.
 {
  const {w,p,g,run}=start(20,{marks:false,swarm:true});for(const m of g.mobs)m.gone=true;run(.1);p.invuln=1e9
- const spawn=(x=30)=>{const v=g.spawn('shard',{x:p.x+x,y:p.y},'none~');v.shard=true;v.fadeAt=1e9;v.stun=1e9;v.model='shard2';return v}
+ const spawn=(x=30)=>{const v=g.spawn('shade',{x:p.x+x,y:p.y},'none~');v.shard=true;v.fadeAt=1e9;v.stun=1e9;v.model='shard2';return v}
  const notes=[];const fx=g.fx;let rung=[]
  g.fx=function(t,o,d={}){if(t==='death'&&d.small)notes.push(d.note);if(d.peal)rung.push(d.peal);return fx.call(this,t,o,d)}
  for(let i=0;i<9;i++)g.kill(spawn(),p)

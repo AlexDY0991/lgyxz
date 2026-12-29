@@ -23,7 +23,7 @@ export const beasts={
  siren:['逆潮咏者','scribe',1.44,11,'arc',true],anchor:['抛锚人','warden',.63,10,'rush',true],
  acolyte:['龙侍','soldier',1.11,4.65,'slash'],drake:['蚀日幼龙','wyrm',.42,3.6,'fan'],
  devour:['吞火者','warden',.69,14.6,'arc',true],sunwing:['暮翼','wyrm',.64,15.7,'fan',true],
- shard:['碎影','shard',.56,.06,'nip'],dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
+ shade:['碎影','shard',.56,.06,'nip'],dummy:['演武甲胄','soldier',1.05,999,'dummy'],double:['馆长的倒影','scribe',1.29,2.9,'line'],
  stag:['荆冠鹿王','stag',1.12,0,'boss'],curator:['无面馆长','curator',1.13,0,'boss'],
  warden:['守钟巨像','warden',1.15,0,'boss'],wyrm:['蚀日古龙','wyrm',1.03,0,'boss'],
  whale:['负钟巨鲸','whale',1.17,0,'boss'],watch:['无名更夫','watch',1.12,0,'boss'],
