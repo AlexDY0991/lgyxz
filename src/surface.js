@@ -148,3 +148,31 @@ export function heirloom(shader,type){
   .replace('mix(1.02,tone,.38)','mix(1.02,tone,.83)')
   .replace('float worn=.2*steel+.14*mesh+.06*fur+.05*cloth+step(6.5,materialID)*.24;', 'float worn=.28*mesh+.39*fur+.33*cloth+step(6.5,materialID)*.44;')
 }
+
+// Tied to bind-space coordinates, never sliding when the creature turns.
+// Painted with the existing patina texture and one shared shader variant.
+export function tidemark(shader,kit){
+ const cloth=kit.startsWith('scribe')||kit.startsWith('soldier')||kit==='judge'
+ const rust=kit==='soldier.mine'||kit==='wisp'||kit==='warden.brass'
+ const mineral=kit==='geode'||kit==='hound'||kit==='wyrm.ice'
+ shader.uniforms.driftTint={value:new T.Color(rust?0xb56938:mineral?0x79c4ca:cloth?0x83432c:0x368180)}
+ shader.fragmentShader='uniform vec3 driftTint;\n'+shader.fragmentShader
+  .replace('float roughnessFactor=',`
+   if(wisp<.5){
+    vec2 grain=vec2(restPt.x+.52*restPt.z,restPt.y+.27*restPt.z);
+    float grit=texture2D(surface3,grain*2.53).r;
+    vec2 twill=vec2(grain.x+grain.y,grain.x-grain.y);
+    float warp=.5+.5*cos(123.*twill.x+.4*sin(twill.y*63.));
+    float crossgrain=.5+.5*sin(twill.y*113.);
+    float bloom=smoothstep(.26,.49,patina+.28*(grit-.29));
+    float highTide=1.-smoothstep(.12,.66,restPt.y+.25*grit);
+    float dings=clamp((grit-.27)*3.9,-.61,.74);
+    float thread=cloth*(warp+.45*crossgrain-.76);
+    float pits=bloom*(.45+.34*steel)+.14*highTide;
+    diffuseColor.rgb=mix(diffuseColor.rgb,driftTint*(.34+.88*grit),pits*.79);
+    diffuseColor.rgb*=clamp(.97+.48*dings+.48*thread,.44,1.55);
+    diffuseColor.rgb+=vec3(.119,.119,.089)*smoothstep(.43,.62,grit)*(.46+highTide);
+    relief+=dings*.26+.24*thread;
+   }
+   float roughnessFactor=`)
+}

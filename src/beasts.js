@@ -1,3 +1,4 @@
+import {fittings} from './isle-craft.js'
 import {WINTER} from './drifters.js'
 /** The first foes. Each silhouette has to read at normal gameplay distance.
  *
@@ -178,7 +179,7 @@ function moss(){
  return freezeParts(b.root)
 }
 
-function hound(){
+function hound(_look,_painted,_blade,kit){
  const b=beast({hip:.69,chest:[0,.265],neck:[.166,.341],spread:.147,front:.152,back:-.395}),{hips,chest,head,tail}=b
  const dark=0x1c232c,fur=0x373d46,ash=0x9c9383,ivory=0xdbc9ae,coal=0x14161c
  const smoke=new Color(0x343943),silver=new Color(0x9e9b8f),boneWhite=new Color(ivory)
@@ -252,10 +253,10 @@ function hound(){
   const x=.089*sin(i*2.4),y=.09*cos(i*2.4)
   lock(tail,fur,i%3?0x988771:ivory,[[x,-.038+y,-.16],[x*1.39+.02,-.162+y*1.36,-.4],[.085+x,-.238+y*.9,-.611],[.14+x*.59,-.21+y*.43,-.769-.065*sin(i)]],[.056,.047,.039,.001],.7,5)
  }
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
-function soldier(){
+function soldier(_look,_painted,_blade,kit){
  const b=walker({neck:.49,arm:[.268,.348]}),{hips,chest,head}=b
  const iron=0x23272a,blue=0x505758,rust=0x79502c,bronze=0xbf9b60,jade=0x598481
  const ink=0x161d22,red=0x782d28,glow=0x88f5df
@@ -387,7 +388,7 @@ function soldier(){
  for(let j=0;j<5;j++)lozenge(pack,glow,[(j-2)*.056,.207,0],[.057,.114+.06*cos(j*3),.045],[0,0,(2-j)*.29],'glow')
  link(flag,rust,[0,-.317,0],[0,.846,0],.019,.016)
  webbing(flag,red,(u,v)=>[-.297*u,.812-(.473-.21*u)*v,-.062*sin(PI*u)*v],5,7)
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 // The archive. A layer of ink silk shared by all three uniforms.
@@ -491,7 +492,7 @@ function manuscript(b,shape,cols){
  const p=paper(.19,.84)
  piece(b,box(.036,.039,.009),cinnabar,p,O,[1,1,1],'cloth')
 }
-function scribe(){
+function scribe(_look,_painted,_blade,kit){
  const b=walker({hip:.926,neck:.435,arm:[.239,.332]}),{hips,head,chest}=b,robe=0x41405a,deep=0x191927
  archiveCoat(b,robe,deep,true)
  brocade(hips,[[.116,.194,deep],[-.155,.27,robe],[-.389,.303,deep,-.048],[-.604,.209,0x313443,-.115],[-.744,.087,deep,-.214],[-.806,.005,INK,-.39]])
@@ -574,7 +575,7 @@ function scribe(){
  const tablet=bone(b.handL,'tablet',-.089,.031,.148)
  piece(tablet,box(.263,.496,.057),0x782d25,O,[-.37,0,0],[1,1,1],'leather')
  for(let i=-1;i<=1;i++)lozenge(tablet,PALE,[0,i*.124,.042-i*.046],[.051,.055,.012],O,'metal')
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 function acolyte(){
@@ -890,7 +891,7 @@ function keeper(){
  lozenge(weight,lit,[0,-.447,0],[.044,.066,.047],O,'glow')
  return freezeParts(b.root)
 }
-function judge(){
+function judge(_look,_painted,_blade,kit){
  const ink=0x242333,white=0xe7ddbd,black=0x302227
  const b=officer(0xc9bfa8,ink,0x6d2428,'judge'),{chest,head}=b
  // Seven distinct porcelain silhouettes on a semicircular court screen.
@@ -934,7 +935,7 @@ function judge(){
  const decree=bone(b.handL,'decree',-.093,.051,.14)
  piece(decree,box(.254,.466,.05),0x662527,O,[-.24,0,0],[1,1,1],'leather')
  for(let i=-1;i<=1;i++)lozenge(decree,PALE,[0,i*.126,.039-i*.03],[.048,.057,.021])
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 export const BEASTS={...WINTER,watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}

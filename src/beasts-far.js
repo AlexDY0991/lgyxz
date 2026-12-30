@@ -1,3 +1,4 @@
+import {fittings} from './isle-craft.js'
 /** The ones met further on, built like those in beasts.js: one large idea
  * each, clean masses, and the bones models.js already knows how to move.
  *
@@ -52,7 +53,7 @@ function dragonWing(b,start,end,low,high,cut){
  curve(b,0xd98839,row(u=>shape(u,1),6),.009,'metal',6)
  for(const t of [.33,.67])curve(b,0x753424,[shape(t,.08),shape(t-.034,.5),shape(t,1)],.007,'leather',4)
 }
-function wyrm(){
+function wyrm(_look,_painted,_blade,kit){
  const b=beast({spread:.2,neck:[.1,.22]}),{hips,chest,head,tail}=b
  const hide=0x1d202a,slate=0x48525d,bronze=0x9e6741,flame=0xec6728,ember=0xffb147
  const torso=[[.382,.079,.092],[.303,.234,.307],[.169,.319,.353],[.044,.295,.322],[-.12,.26,.249],[-.297,.205,.226],[-.49,.176,.171],[-.61,.018,.048]]
@@ -140,12 +141,12 @@ function wyrm(){
   const a=i*TAU/16,l=i%2?.17:.344,p=(t,r)=>[sin(t)*r,cos(t)*r*.95,-cos(t)*r*.32]
   lock(wound,flame,ember,[p(a,.548),p(a+.071,.57+l*.55),p(a,.58+l)],[.046,.035,.002],.65,5,'glow')
  }
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 // One resonant bronze shell. The lipped rim, cast channels and oxidation
 // share vertices. The giant and the six smaller guards use the same rig.
-function warden(){
+function warden(_look,_painted,_blade,kit){
  const b=walker({hip:.71,nz:.03,neck:.44,arm:[.52,.29]}),{chest,head}=b
  const stone=0x383338,rust=0x623a25,sea=0x34655e,brass=0xb6884c,light=0x9ce1cc
  const alloy=new Color(0x392f2b),green=new Color(sea),warm=new Color(brass)
@@ -225,13 +226,13 @@ function warden(){
  const wound=bone(chest,'wound')
  for(const pts of [[[0,.013,.421],[.067,-.091,.405],[.011,-.172,.433],[.099,-.276,.464],[.031,-.369,.512],[.12,-.487,.593]],[[.011,-.172,.433],[-.113,-.125,.405],[-.161,-.27,.442],[-.267,-.448,.51]],[[.099,-.276,.464],[.224,-.193,.387],[.307,-.365,.411]]])curve(wound,light,pts,.01,'glow',9)
  for(let i=-3;i<=3;i++)lozenge(wound,i%2?brass:sea,[sin(i*.341)*.663,-.122+.057*sin(i*3),cos(i*.341)*.615],[.039,.069,.027],[i*.27,0,i*.77])
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 // Ironback. A tilted, ribbed bronze bell over a rust-coloured shore crab.
 // Pick the plating in local space. Neither the ridges nor the patina swim
 // across the shell when it braces to charge.
-function crab(){
+function crab(_look,_painted,_blade,kit){
  const root=bone(null,'base'),hips=bone(root,'hips',0,.31,0),chest=bone(hips,'chest',0,.147,0),head=bone(chest,'neck',0,0,.34)
  const shell=bone(chest,'shell',0,0,-.042),red=0x943e24,deep=0x442728,rim=0xac8349,horn=0xd4bc88
  const oxide=new Color(0x3d6c68),iron=new Color(0x24323b),brass=new Color(rim)
@@ -287,7 +288,7 @@ function crab(){
    tip(legs,0xac6740,mix(a,b,.69),b,[b[0]+s*.045,b[1]+.063,b[2]-.021],.045,'leather')
   }
  }
- return freezeParts(root)
+ return freezeParts(kit?fittings(root,kit):root)
 }
 
 /** What flies: wings, a head, a tail. */
@@ -306,7 +307,7 @@ function panel(fin,shape,m,n,paint){
  fin.children.at(-1).userData.tones=tones
 }
 
-function wisp(){
+function wisp(_look,_painted,_blade,kit){
  const b=flyer(),{chest,head,tail}=b,dark=0x2d2024,honey=0xdb8933,amber=0xffd181
  wash(oval(chest,dark,O,[.209,.181,.245],O,'pelt',14),honey,.29)
  wash(oval(head,dark,[0,0,.085],[.176,.153,.154],O,'leather',12),0x855135)
@@ -341,10 +342,10 @@ function wisp(){
    for(const t of [.31,.62])curve(fin,0x995532,row(v=>wing(t+.17*v,v),4),.009,'metal',4)
   }
  }
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
-function moth(){
+function moth(_look,_painted,_blade,kit){
  const b=flyer(),{chest,head,tail}=b,silk=0xeedbb2,ink=0x23203f,sky=0x426da5,star=0xffda88
  wash(oval(chest,0x64547a,O,[.154,.154,.239],O,'pelt',12),silk)
  wash(oval(head,ink,[0,0,.06],[.141,.122,.118],O,'pelt',10),silk)
@@ -393,7 +394,7 @@ function moth(){
   curve(tail,silk,[[0,-.139,-.34],[s*.136,-.391,-.55],drop],.008,'sail',7)
   lozenge(tail,star,drop,[.026,.062,.026],O,'glow')
  }
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 function moonMoth(){
@@ -473,7 +474,7 @@ function elk(){
  return freezeParts(b.root)
 }
 
-function ray(){
+function ray(_look,_painted,_blade,kit){
  const b=flyer(),{hips,chest,head,tail}=b,sea=0x1b5760,ink=0x142936,foam=0xc1d8b2,light=0xffd787
  hips.position.y=1.07;head.position.set(0,0,.43);tail.position.z=-.41
  wash(oval(chest,foam,[0,-.042,.01],[.321,.131,.568],O,'leather',16),sea)
@@ -518,7 +519,7 @@ function ray(){
   curve(lamp,0x99623c,[[.067,-.044],[.097,-.125],[.051,-.222]].map(([r,y])=>[sin(a)*r,y,cos(a)*r]),.008,'metal',5)
  }
  lozenge(lamp,GOLD,[0,-.238,0],[.059,.051,.059])
- return freezeParts(b.root)
+ return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
 // Floating bell shrine. The hull is a series of transverse sections. Pale
@@ -526,7 +527,12 @@ function ray(){
 function whale(){
  const root=bone(null,'base'),hips=bone(root,'hips',0,.927,0),chest=bone(hips,'chest')
  const head=bone(chest,'neck',0,0,.417),tail=bone(hips,'tail',0,0,-.423)
- const blue=0x18394b,turquoise=0x417f82,cream=0xbbc6ae,light=0xa8f5dc,brass=0xc19857
+ // A deep keel and a long rostrum. Keep the shrine square and the
+ // flukes broad even as the back lengthens under the old foundations.
+ const length=1.42
+ chest.scale.set(.94,.94,length)
+ tail.position.z*=length;tail.scale.set(1,.93,1.23)
+ const blue=0x112d3c,turquoise=0x386b70,cream=0xa2b3a3,light=0x87b9a1,brass=0x9a7848
  const sections=[[-.701,.154,.16],[-.55,.254,.236],[-.31,.367,.291],[0,.465,.368],[.26,.471,.374],[.431,.44,.356],[.553,.377,.315],[.622,.299,.247],[.661,.051,.044]]
  const paint=(x,y,a,i)=>{
   const m=.47+.24*sin(i*1.8+4*a)+.136*cos(i*3+13*a)
@@ -534,7 +540,8 @@ function whale(){
  }
  mantle(chest,'leather',sections.length-1,32,(i,x,y,a)=>{
   const [z,w,h]=sections[i]
-  return [x*w,y*h,z,paint(x,y,a,i)]
+  const dent=Math.max(0,y)**4*Math.exp(-((z+.118)**2)/.052)
+  return [x*w,y*h-.056*dent,z,paint(x,y,a,i).multiplyScalar(1-.37*dent)]
  })
  const brow=[[-.181,.432,.333],[.001,.453,.354],[.153,.446,.367],[.302,.422,.32],[.417,.351,.279],[.484,.232,.233],[.526,.098,.104],[.531,.008,.012]]
  mantle(head,'leather',brow.length-1,32,(i,x,y,a)=>{
@@ -547,16 +554,20 @@ function whale(){
  }
  for(const s of [-1,1]){
   const fin=bone(chest,s<0?'finL':'finR',s*.339,-.037,.14)
-  const wing=(u,v)=>[s*(.97*u+.05*v),.15*sin(PI*u)-.278*u-.082*v,.06-.419*u*u-(.043+.358*sin(PI*u)**.7)*v]
+  fin.scale.z=.84
+  const wing=(u,v)=>[s*(.98*u+.05*v),.103*sin(PI*u)-.29*u-.082*v,.06-.57*u*u-(.043+.308*sin(PI*u)**.7)*v]
   panel(fin,wing,20,10,(u,v)=>new Color(blue).lerp(new Color(turquoise),u*.62+.19*cos(13*v)).lerp(new Color(cream),v===1?.92:0))
   curve(fin,brass,row(u=>wing(u,0),15),.012,'metal',15)
-  for(let i=0;i<7;i++)lozenge(fin,light,wing(.256+i*.093,.339+.177*sin(.48*i)),[.017,.017,.024],O,'glow')
+  for(let i=0;i<9;i++){
+   const u=.21+i*.08
+   curve(fin,i%3?0x618080:0x8ea698,row(v=>wing(u+.062*v,.28+.68*v),6),.0045,'leather',6)
+  }
   // The light trailing edge is notched where the fan has torn.
   const fluke=(u,v)=>{
    const bite=Math.max(0,1-25*Math.abs(u-(s>0?.68:.52)))+.6*Math.max(0,1-21*Math.abs(u-.81))
    const w=(.12+.245*sin(PI*u)**.69)*(1-u**4)
    const edge=(v-.42)*w-.126*bite*v**3
-   return [s*(.03+.841*u+.054*edge),.07+.527*u+.39*edge+.065*sin(u*PI),-.551-.284*u-.13*sin(u*PI)-edge]
+   return [s*(.03+.93*u+.054*edge),.07+.32*u+.39*edge+.098*sin(u*PI),-.551-.284*u-.13*sin(u*PI)-edge]
   }
   panel(tail,fluke,36,9,(u,v)=>new Color(blue).lerp(new Color(turquoise),.33+.24*sin(u*58)+.19*v).lerp(new Color(cream),.73*v**7))
   for(let i=1;i<8;i++)curve(tail,0x689993,row(t=>fluke(.109*i+.034*t,.96*t),5),.006,'leather',5)
@@ -591,14 +602,38 @@ function whale(){
   }
 
   curve(head,0x415459,[[0,-.064,.534],[s*.256,-.064,.481],[s*.418,-.064,.279],[s*.449,-.066,.086]],.017,'leather',9)
-  oval(head,INK,[s*.414,.021,.299],[.053,.059,.088],[.21,s*.42,0],'metal',11)
-  oval(head,light,[s*.439,.034,.331],[.031,.023,.047],[.21,s*.42,0],'glow',9)
-  curve(head,brass,[[s*.343,.138,.364],[s*.456,.117,.232],[s*.477,.076,.029],[s*.403,.182,-.081]],.015,'metal',10)
+  // A recessed, lid-covered slit under a heavy orbital ridge.
+  oval(head,0x142526,[s*.422,.009,.296],[.017,.023,.059],[.1,s*.37,0],'leather',10)
+  oval(head,0x966c3b,[s*.435,.011,.303],[.006,.006,.014],[.1,s*.33,0],'leather',8)
+  for(let i=0;i<4;i++){
+   const y=.025+i*.024
+   const fold=[[s*(.369-i*.005),y-.019,.376],[s*(.411-i*.005),y+.009,.332],
+    [s*(.43-i*.005),y+.021,.281],[s*(.449-i*.006),y+.007,.196],[s*(.453-i*.007),y+.046,.067]]
+   curve(head,[0x223a3c,0x48696a,0x27494d,0x698481][i],fold,i===0?.019:.009,'leather',10)
+  }
+  curve(head,0x263b3e,[[s*.397,-.029,.344],[s*.43,-.021,.294],[s*.444,-.013,.235],[s*.452,-.019,.138]],.011,'leather',8)
+  curve(head,brass,[[s*.344,.128,.364],[s*.428,.134,.232],[s*.45,.115,.029],[s*.403,.182,-.081]],.009,'metal',10)
   for(let i=0;i<6;i++)lozenge(head,i%2?cream:brass,[s*(.372-.029*i),.202+.024*i,.202-.039*i],[.014,.016,.022])
   curve(chest,brass,[[s*.264,.193,-.382],[s*.398,.171,-.19],[s*.457,.028,.031],[s*.446,-.123,.21]],.023,'metal',12)
  }
  lock(tail,blue,turquoise,[[0,0,.142],[0,0,-.129],[0,.033,-.339],[0,.082,-.601],[0,.136,-.714]],[.281,.247,.155,.122,.072],.92,12,'leather')
- const tower=bone(chest,'pagoda',0,.316,-.111)
+ // Calcified pressure folds along both edges of the buried footing.
+ for(const side of [-1,1]){
+  for(let j=0;j<4;j++){
+   const lip=u=>{
+    const z=-.37+.68*u,x=.208+.038*j+.057*sin(PI*u)
+    const r=.465-.14*Math.max(0,-z/.37)
+    return [side*x,.011+(.29+.09*u)*Math.sqrt(Math.max(.06,1-(x/r)**2))+.038*sin(u*PI),z]
+   }
+   curve(chest,[0x193336,0x667966,0x355959,0x66857d][j],row(lip,13),.039-.006*j,'leather',13)
+  }
+  for(let i=0;i<7;i++){
+   const point=[side*(.315+.036*cos(i*2)),.26+.032*sin(i*3.3),-.22+.069*i]
+   oval(chest,i%2?0x677160:0x53594b,point,[.047,.044,.054],O,'leather',6)
+  }
+ }
+ const tower=bone(chest,'pagoda',0,.218,-.108)
+ tower.scale.set(1,1,1/length)
  for(let i=0;i<2;i++){
   const r=i?.264:.385,y=i?.441:.124
   // Curved tile roofs, with a gold ridge and lifted corners.
@@ -627,7 +662,7 @@ function whale(){
  latheShell(bell,brass,[[0,.024],[-.062,.083],[-.141,.096],[-.183,.125]],'metal',15)
  lozenge(bell,light,[0,-.208,.007],[.033,.053,.033],O,'glow')
  link(tower,brass,[0,.62,0],[0,.861,0],.049,.006)
- lozenge(tower,light,[0,.808,0],[.042,.066,.041],O,'glow')
+ lozenge(tower,0xc6b783,[0,.808,0],[.032,.056,.031],O,'metal')
  return freezeParts(root)
 }
 

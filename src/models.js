@@ -1,3 +1,6 @@
+import {islandKit} from './isle-craft.js'
+import {study,perform} from './bounty.js'
+import {attention} from './foe-life.js'
 import {respond} from './strike-response.js'
 import {validLivery,unpackLivery} from './livery.js'
 import {formFor,strikePose,collapse,habit} from './foe-motion.js'
@@ -5,7 +8,7 @@ import {monsterMotion} from './impact.js'
 import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
-import {forgedSurface,heirloom} from './surface.js'
+import {forgedSurface,heirloom,tidemark} from './surface.js'
 import {cel} from './toon.js'
 import {BEASTS} from './beasts.js'
 /**
@@ -1282,7 +1285,7 @@ function drape(b,sec,move,stride,turn,loss){
 }
 /** False once a painted body has arrived for an actor still wearing the old one. */
 export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
-export function makeActor(kind,livery=0){
+export function makeActor(kind,livery=0,island=0){
  if(typeof kind!=='number'||!validLivery(livery))livery=0
  const [weapon,outfit]=unpackLivery(livery)
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
@@ -1292,9 +1295,10 @@ export function makeActor(kind,livery=0){
  const painted=isHuman?bodyFor(type):null,baseKey=painted?type+':painted':type
  const profiled=[1,2,3,7,9,11].includes(look)
  const blade=isHuman&&weapon?(profiled?(weapon>=32?3+weapon%2:1+weapon%4):1+weapon%2):0
- const key=blade?baseKey+':blade'+blade:baseKey
+ const kit=isHuman?'':islandKit(type,kind,island)
+ const key=kit?'island:'+kit:blade?baseKey+':blade'+blade:baseKey
  if(!prototypes.has(key)){
-  const made=f(look,painted,blade)
+  const made=f(look,painted,blade,kit)
   // Weapon meshes and armour materials share one bound body.
   if(painted&&painted.boundBody)made.body=painted.boundBody
   else if(painted){
@@ -1315,8 +1319,8 @@ export function makeActor(kind,livery=0){
   if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.2:1);lit(shader,light);cel(shader)}
   else{
    const artisan=['host','stag','whale','watch'].includes(type)
-   bodyMat.customProgramCacheKey=()=>artisan?type:coat?'coated-beast':'beast'
-   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
+   bodyMat.customProgramCacheKey=()=>artisan?type:(kit?'island-':'')+(coat?'coated-beast':'beast')
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);if(kit)tidemark(shader,kit);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
   }
  }
  const props=new T.SkinnedMesh(geo,bodyMat)
@@ -1373,10 +1377,11 @@ export function makeActor(kind,livery=0){
  const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light);cel(shader)}}
  const clips=isHuman?motion(all,look,h0):null
+ const life=isHuman?null:attention(type)
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null)=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null,bearing)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1407,7 +1412,8 @@ export function makeActor(kind,livery=0){
   const isArcher=look===2||look===9,guard=look===1||look===11
   // Keep the stag on its feet long enough to take the weight on its
   // foreknees. The ordinary exponential drop is over in two phone frames.
-  loss=type==='stag'&&!reduced?(dying?Math.min(1,loss+dt/.84):0):damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
+  const fallTime=type==='stag' ? .84 : (life&&unit?.foe&&!unit.boss&&!unit.dummy ? .42 : 0)
+  loss=fallTime&&!reduced?(dying?Math.min(1,loss+dt/fallTime):0):damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
   hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
   ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash+(combo===3?.34*swing:0),.25*stride+.81*windup-(combo===2?-.78:.96)*swing+.34*block,-.049*stride-.048*turn)
@@ -1465,6 +1471,7 @@ export function makeActor(kind,livery=0){
    if(cloth)cloth(sec,move,gait*.4,turn,loss)
   }else {
    hd.rotation.set(.081+Math.sin(sec*2.1)*.078-.42*windup+.46*swing,.052*Math.sin(sec*1.71),-.018)
+   all.tail.rotation.x=0
    all.tail.rotation.y=.212*Math.sin(gait)+.117*Math.cos(sec*2.8)
    ch.rotation.y=-stride*.11+.34*windup-.48*swing
    // Hind legs load under the hips before a pounce, forelegs reach on release.
@@ -1509,6 +1516,9 @@ export function makeActor(kind,livery=0){
    }
   }
   space.scale.setScalar(size*altScale)
+  const clip=unit?.study&&!dying&&study(unit)
+  if(clip)perform(all,clip,reduced)
+  if(life)return life(all,unit,sec,dt,lastYaw,bearing,move,reduced||!!clip||(!dying&&!!action),loss)
  }
  let altScale=1
  return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}

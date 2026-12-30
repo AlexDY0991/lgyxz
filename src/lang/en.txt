@@ -8416,3 +8416,11 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 灯亮了	The lamp is lit
 有东西看见了光	Something has seen it
 一层	Level 1
+合钳	Closing Pincers
+退潮震	Ebb Shock
+分风角	Parting Horns
+听风林	Listening Grove
+引灯照	Guiding Beam
+双潮眼	Twin Eddies
+折晶扇	Shard Fan
+裂脊	Riven Ridge

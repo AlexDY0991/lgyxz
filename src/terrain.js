@@ -15,7 +15,7 @@ import {flare,brighter,fadeLight,lightLevel,contact,passingLight} from './battle
 import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
-import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
+import { S, U, MW, MH, sizeOf, clamp, lerp, link, code, dir } from './core.js'
 import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { makeShard } from './shard.js'
@@ -450,12 +450,13 @@ export class Theatre{
  sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
  fitting(value,back,hero){return fitting(this,value,back,hero)}
  /** Puts a body on the stage, or takes the one that has been waiting. */
- cast(e){
+ cast(e,zone=this.zone?.id){
   let a=this.understudy
   if(a?.type===e.model&&current(a)&&!e.livery){this.understudy=null;return a}
   const shade=typeof e.model==='string'&&e.model.startsWith('shard')
   if(!shade)askBody(e.model)
-  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery);a.type=e.model;a.group=new T.Group()
+  const island=e.foe&&!e.dummy&&(zone>=40&&zone<=51||zone===71) ? (e.geode?2:1) : 0
+  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery,island);a.type=e.model;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
   a.extent=extent
@@ -704,7 +705,13 @@ export class Theatre{
     if(this.detail.reduced||e.dead||this.clock-this.edgeAt>.29||!/^attack[23]?$/.test(pose))this.edgeAt=null
     else play=bindPhase(phase,pose==='attack3')
    }
-   a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow)
+   // Feet follow the route. The head can still watch the target on a flank.
+   const prey=creature&&e.gaze!=null&&(e.gaze===this.me?frame.me:frame.units.find(u=>u.id===e.gaze))
+   const bearing=prey&&!prey.dead?dir(e,prey):undefined
+   const notice=a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow,bearing)
+   if(notice>0&&a.finish&&!kick&&!low&&!warning&&bearing!=null){
+    a.finish.light.value.set(Math.sin(bearing)*.86,.48,Math.cos(bearing)*.86,.23*notice)
+   }
    if(creature&&e.dead&&!this.detail.reduced){
     a.fellAt??=this.clock
     const age=this.clock-a.fellAt
