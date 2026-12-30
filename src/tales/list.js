@@ -5,15 +5,15 @@ import {LEVEL_CAP,FREE_LEVEL} from '../core.js'
 /** 信物: a small thing from every hero's chapter. Each answers to one bell
  * (marks.js): carried into a dungeon, it calls that bell to the first deal. */
 export const KEEPS={
- flint:{name:'阿芯的打火石',line:'“哪天我的灯灭了，你替我点。”',art:0},
+ flint:{name:'阿芯的打火石',line:'“哪天我没来，你帮我点一下。”',art:0},
  moon:{name:'月蛾的翅粉',line:'沾在指尖上，黑的地方会自己亮一点。',art:1,bell:'moon'},
  dawn:{name:'慢了一拍的箭',line:'射出去的时候，数到五它才落地。',art:2,bell:'dawn'},
  forge:{name:'烫手的铺印',line:'“给阿燃。慢点跑。”',art:3,bell:'forge'},
- bloom:{name:'红布剪的花瓣',line:'“落了。你可以睡了。”',art:4,bell:'bloom'},
+ bloom:{name:'红布剪的花瓣',line:'“花落了。你可以睡了。”',art:4,bell:'bloom'},
  song:{name:'装着歌的海螺',line:'贴着耳朵，里面有人唱到一半。',art:5,bell:'song'},
  gale:{name:'撕掉的半页',line:'第八段。名字的地方是空的。',art:6,bell:'gale'},
  frost:{name:'化了一半的霜花',line:'冻得住一时。剩下的，得让它自己长好。',art:7,bell:'frost'},
- dragon:{name:'城门的钥匙',line:'“咚，咚咚。听见这个，就是我回来了。”',art:8,bell:'dragon'}
+ dragon:{name:'城门的钥匙',line:'“听见敲门，就是我。”',art:8,bell:'dragon'}
 }
 /** Written so far, open or not. */
 export const WHOLE=[
@@ -32,16 +32,16 @@ export const WHOLE=[
  {id:'lamp',part:5,lv:20,name:'尾声 · 灯是谁点的',line:'天亮了。你去找一个人。'},
  // 第二卷 · 坠星群岛.
  {id:'shore',part:6,lv:21,name:'第六章 · 只进不出的脚印',line:'他替你挡了一下。第二天早上，他自己忘了。'},
- {id:'whale',part:7,lv:23,name:'第七章 · 驮着钟楼的鲸',line:'“太重了。我驮不动了。”'},
+ {id:'whale',part:7,lv:23,name:'第七章 · 驮着钟楼的鲸',line:'“他说，天亮就放下。”'},
  {id:'town',part:8,lv:26,name:'第八章 · 明天会来',line:'同一个晚上，你走了三遍。只有你记得。'},
- {id:'stones',part:9,lv:28,name:'第九章 · 七把凿子',line:'“谁也没有先停。”'},
+ {id:'stones',part:9,lv:28,name:'第九章 · 七把凿子',line:'“谁也没有说停。”'},
  {id:'last',part:10,lv:30,name:'第十章 · 第十四下',line:'“名单上要是有你的朋友，你敲不敲？”'},
  // 第三卷 · 霜钟雪岭, 沉日沙海.
- {id:'dusk',part:11,lv:31,name:'第十一章 · 停了很多年的傍晚',line:'“饭在锅里，还热着。慢慢走，不着急。”'},
- {id:'inn',part:12,lv:33,name:'第十二章 · 住店只收时辰',line:'“灯亮着，就算数。”'},
+ {id:'dusk',part:11,lv:31,name:'第十一章 · 停了很多年的傍晚',line:'“饭在锅里，热着呢。慢慢走，不着急。”'},
+ {id:'inn',part:12,lv:33,name:'第十二章 · 住店只收时辰',line:'“亮着就算。”'},
  {id:'mute',part:13,lv:35,name:'第十三章 · 那一声“不”',line:'他说过的。声音太小，没有人听见。'},
- {id:'market',part:14,lv:37,name:'第十四章 · 昨天卖多少钱',line:'最贵的，是别人刻了名字的小钟。'},
- {id:'sands',part:15,lv:40,name:'第十五章 · 最后一粒沙',line:'“第十三盏灯，点在这里。”'}
+ {id:'market',part:14,lv:37,name:'第十四章 · 昨天卖多少钱',line:'“里头有人哭的，贵。有人笑的，更贵。”'},
+ {id:'sands',part:15,lv:40,name:'第十五章 · 最后一粒沙',line:'“第十三盏。我找了好久呢。”'}
 ]
 /** What the journal shows: as far as the level cap reaches. */
 export const TALES=WHOLE.filter(t=>t.lv<=LEVEL_CAP)

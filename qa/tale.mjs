@@ -44,7 +44,8 @@ for(const h of playable){
  assert.equal(e.lit,12);assert.equal(r.fell,0,heroes[h-1].name)
  assert.ok(r.choices.length>=1);assert.equal(r.marks,1)
  // Everybody who speaks has a name, a picture and a colour; the hero speaks too.
- for(const l of r.told){const s=speaker(l.who);assert.ok(s.name&&(s.bust||s.face)&&s.c&&l.text)}
+ // What is only seen (note) is no voice and has none of the three but the colour.
+ for(const l of r.told){if(l.who==='note'){assert.ok(l.text&&speaker('note').c);continue}const s=speaker(l.who);assert.ok(s.name&&(s.bust||s.face)&&s.c&&l.text)}
  assert.ok(r.told.filter(l=>l.who===h).length>=2,heroes[h-1].name+' 几乎没有台词')
  // Nobody meets their own double.
  const cast=[...e.crew.map(q=>q.hero),...e.extras.map(b=>({npcdrake:1,npccamellia:11,npcluna:13})[b.art])]

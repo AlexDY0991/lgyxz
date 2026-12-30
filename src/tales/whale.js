@@ -21,21 +21,20 @@ function* arrive(e,ace,b){
  let swim=0;e.each=()=>{swim+=.03;whale.y=SEA.y+1.6*Math.sin(swim*1.3)}
  e.look(1840,1936,1.2,0);e.fade(0,2);yield .8
  e.title('第七章 · 驮着钟楼的鲸','金色的脚印，走到水边就没有了',3.4);yield 3.4
- yield e.say([ace,'脚印到这儿，就没了。'],[b,'嘘——你们听。'])
+ yield e.say([ace,'脚印没了。'],[MELODY,'嘘。'])
  e.toll(whale,1,120);e.look(2000,1902,1.12,2);yield 2.2
- yield e.say(['whale','九万……七千……三百……零一。'],['me','它在数什么？'])
- e.toll(whale,1,120);yield 1.2
- yield e.say(['whale','九万……七千……三百……零二。'],[b,'它在哭。'],[ace,'不是说在数数吗？'],[b,'一边数，一边哭。'])
+ yield e.say(['whale','九万七千三百……零一。'],[ace,'它数羊呢？'],b===LARK?[LARK,'听见没有？它在数数，调子可是哭的调子。']:[MELODY,'它在哭。']);e.toll(whale,1,120);yield 1
+ yield e.say([ace,'哪有边数边哭的？'],[MELODY,'有。我弟弟发烧那回，我就这么数到天亮。数着，就不敢睡。'])
  e.look(undefined,.8);e.quiet=false;e.goal('走到它身边去','',1956,1904);yield reach(e,1956,1904,38);e.goal();e.quiet=true
  e.look(2006,1890,1.35,1);yield .7
- yield e.say(['whale','又是你吗。'],['whale','今天，还要挂多少？'],['me','挂什么？'],['whale','……你不是他。'],['whale','你走路，没有钟声。'])
+ yield e.say(['whale','又来了。今天挂几口？'],['me','挂什么？'],['whale','……你走路没有声音。你不是他。'])
  e.look(2050,1872,1.5,1.4);yield 1
- yield e.say(['me','你背上驮的，是什么？'],['whale','那晚水涨上来。我把钟楼驮了起来。'],['whale','他说，天亮就放下。'],['me','后来呢？'],['whale','天没有亮。'],['whale','他每天都来，挂一口。'],['whale','他说，先替他们收着。'],['whale','太重了。'],['whale','我驮不动了。'],[ace,'那就别驮了。'])
+ yield e.say(['me','你背上是什么？'],['whale','钟楼。水上来那晚，我驮的。他说，天亮就放下。'],['whale','他每天来，挂一口。说是先替他们收着。'],['whale','沉。'],[MELODY,'那就放下吧。'],['whale','答应过的。天亮才放。'],[ace,'我们来砍链子。算我们砍的，不算你放的。'],['note','（鲸想了很久。）'],['whale','……那行。'])
  e.look(undefined,.8);return {g,whale,load,hot,B}
 }
 
 function* cut(e,ace,b,{g,whale,load}){
- e.quiet=false;const p=e.actor,said=['“娘，我回来啦。”','“等雨停了，我就去跟她说。”','“留一碗给他，他晚上要回来的。”','“明天，明天一定教你。”']
+ e.quiet=false;const p=e.actor,said=['“娘，我回来啦。”','“等雨停了，我就去跟她说。”','“给他留一碗，他晚上回来吃。”','“明天教你。明天一定教。”']
  const from=[[1796,1968],[1990,1790],[2020,1880],[1806,1920]]
  e.title('砍断四条锁链','站在链子边上砍。它们会来把链子挂回去',4,true)
  let done=0;const left=new Set([0,1,2,3])
@@ -55,14 +54,14 @@ function* cut(e,ace,b,{g,whale,load}){
   e.meter('锁链');const c=e.chains[at];left.delete(at);done++;c.k=0;e.toll({x:posts[at][0],y:posts[at][1]},3+done,70);g.fx('nova',{x:posts[at][0],y:posts[at][1]},{c:'#ffcf82',r:64,flash:.4,shake:.8});e.chains[at]={...c,k:0}
   // What it held rolls down the flank and rings once.
   for(let n=0;n<3;n++){const q=load.pop();if(q){q.h=0;q.x=1988+done*8+n*13;q.y=1880+done*12+n*5;q.lit=.6;e.toll(q,6+n,20)}}
-  e.bark('none',said[done-1],2.6);e.tip=null;yield .5;yield ()=>e.clear();if(done===1){yield .8;e.bark(ace,'刚才……是谁在说话？',2);yield 1.8;e.bark(b,'是钟里的人。',2)}
+  e.bark('none',said[done-1],2.6);e.tip=null;yield .5;yield ()=>e.clear();if(done===1){yield .8;e.bark(ace,'谁在说话？',1.8);yield 1.6;e.bark(MELODY,'钟里的。别踩着他们。',2.4)}
  }
  e.goal();yield 1.2
 }
 
 function* sing(e,ace,b,{g,whale}){
  e.quiet=true;e.chains=[];e.toll(whale,1,190);g.fx('nova',whale,{c:'#8fb8ff',r:170,flash:.5,shake:1.6});e.look(2020,1894,1.15,.7);e.tone(.3,.34,.58);yield 1.3
- yield e.say(['whale','别走……'],['whale','都别走……'],[ace,'链子不是都断了吗？它怎么还在抖？'],[b,'它背了太久。忽然轻了，它害怕。'],['me','那就陪它唱。'],['me','它唱一句，我们还一句。'])
+ yield e.say(['whale','……别走。'],[ace,'都断了，它还抖什么？'],b===LARK?[LARK,'一下子没人压着它了，它不会唱了。']:[MELODY,'背惯了。一下子轻了，站不稳。'],['me','它唱一句，我们跟一句。'])
  const lamps=notes.map(([x,y,,c])=>e.flare(x,y,9999,16,.62,c,2)),p=e.actor
  const ring=(i,strong=1)=>{const [x,y,n,c]=notes[i],hex='#'+c.map(v=>Math.round(120+v*135).toString(16).padStart(2,'0')).join('');e.toll({x,y},n,26);g.fx('nova',{x,y},{c:hex,r:34*strong,flash:.2});e.flare(x,y,1.1,24,1,c,0)}
  e.title('听它唱，再照着还给它','它唱过的地方，按顺序踩一遍',4.4,true);e.look(1920,1896,1.06,.9);yield 2.2
@@ -81,38 +80,37 @@ function* sing(e,ace,b,{g,whale}){
     return wrong||step>=song.length
    }
    e.tip=null;ok=!wrong
-   if(wrong){g.fx('nova',whale,{c:'#ff9a7a',r:110,shake:.8});e.bark(b,'不对，再听一遍。',2);yield 1.2}
+   if(wrong){g.fx('nova',whale,{c:'#ff9a7a',r:110,shake:.8});e.bark(MELODY,'不对，再来。慢一点。',2.4);yield 1.2}
   }
-  e.bark(...[['whale','……我记得这一句。',2.6],[b,'它在跟你唱！',2],['whale','……好听。',2.6]][round]);e.toll(whale,3+round,130);yield 1.5
+  if(round<2)e.bark(...[['whale','这一句……我会。',2.6],[MELODY,'它跟上来了！',2.2]][round]);e.toll(whale,3+round,130);yield 1.5
  }
  e.meters.clear();e.goal();for(const q of lamps)q.until=e.time+.6;e.tone(.5,.56,.8);yield .6
 }
 
 function* listen(e,ace,b,{g,whale,hot},name){
  e.quiet=true;e.look(2004,1896,1.3,1.2);yield 1
- yield e.say(['whale','上一次有人陪我唱，是八个人。'],['me','八个？'],['whale','后来，只剩他一个。'],['whale','他不唱了。只数。'],['whale','你们要找哪一口？都在这儿。'],['me','（掉在滩上的小钟，长得一模一样）'],[b,'闭上眼睛，用耳朵找。'])
- e.look(undefined,.8);e.quiet=false;e.bells=[];const spots=[[1874,1870],[1936,1852],[1952,1922],[1890,1946]],line=['“慢点跑！鞋带开了！”','“再讲一遍嘛，就讲一遍。”','“船靠岸了，我就回家。”','“看好了啊，就一遍！”'],who=['是个当爹的。','是个小孩。','……是个出海的人。','——就是他！']
+ yield e.say(['whale','从前陪我唱的，是八个人。'],['me','后来呢？'],['whale','七个不来了。剩下那个不唱，光数。'],['note','（满滩的小钟，长得一模一样。）'],[ace,'这怎么找？'],[MELODY,'闭上眼睛。我认我弟弟妹妹，从来不看脸，听脚步。'])
+ e.look(undefined,.8);e.quiet=false;e.bells=[];const spots=[[1874,1870],[1936,1852],[1952,1922],[1890,1946]],line=['“慢点跑！鞋带！”','“再讲一遍嘛，就一遍。”','“船靠岸，我就回家。”','“看好了啊，就一遍！”'],who=['是个当爹的。','是个孩子。','……出海的。','这还用听？']
  const bells=spots.map(([x,y])=>e.hang(x,y,{size:1.3,lit:.45}));e.goal('找到'+name+'的那口','一口一口听过去');let left=[0,1,2,3],found=false
  while(!found){
-  const list=left.map(i=>[{x:spots[i][0],y:spots[i][1]},'听一听']);yield e.choose(list);const i=left[e.picked];bells[i].lit=1;bells[i].swing=.35;e.toll(bells[i],5+i,34);yield .5;e.bark('none',line[i],2.4);yield 2.1;e.bark('me',who[i],1.8);yield 1.2;bells[i].swing=0;bells[i].lit=.2;left=left.filter(j=>j!==i);found=i===3
+  const list=left.map(i=>[{x:spots[i][0],y:spots[i][1]},'听一听']);yield e.choose(list);const i=left[e.picked];bells[i].lit=1;bells[i].swing=.35;e.toll(bells[i],5+i,34);yield .5;e.bark('none',line[i],2.4);yield 2.1;e.bark(MELODY,who[i],1.8);yield 1.2;bells[i].swing=0;bells[i].lit=.2;left=left.filter(j=>j!==i);found=i===3
  }
  e.goal();e.quiet=true;const at=bells[3],p=e.actor;at.lit=.8;e.bells=[at];e.fade(1,.3);yield .35;Object.assign(p,{x:at.x+34,y:at.y+4,speed:0});p.a=-1.5;hot.follow=false
  const bb=e.who(b);Object.assign(bb,{act:'',x:at.x+4,y:at.y-24});bb.path=[];if(hot.kind==='extra')Object.assign(hot,{x:at.x-36,y:at.y+4});else Object.assign(hot,{act:'',x:at.x-36,y:at.y+4});e.look(at.x+4,at.y-8,1.8,0);e.fade(0,.5);yield .7
- yield e.say([ace,'这是……我？'],['me','敲一下试试。'])
  g.fx('hit',at,{c:'#8a7a60',r:12});at.swing=.12;yield 1
- yield e.say([ace,'哑的。'],[b,'一个人敲不响。一起来。'])
+ yield e.say([ace,'哑的。'],[MELODY,'一个人敲不响。来，一块儿。'],['note','（三个人的手，一起敲下去。）'])
  at.swing=.4;at.lit=1.6;for(const n of [5,7,9]){e.toll(at,n,46);yield .34}g.fx('nova',at,{c:'#8ff0c8',r:110,flash:.6});e.tone(.72,.84,.8);yield .7
- yield e.say([ace,'……“后面还有人呢，躲什么！”'],[ace,'这话是我说的！'],['me','对！'],[ace,'然后、然后你说我的手——'],[ace,'……'],[ace,'然后呢？'])
+ yield e.say(['none','“后头还有人呢，躲什么！”'],[ace,'……这是我说的？'],['me','嗯。'],[ace,'我还会说这种话？'],[MELODY,'像。'],[ace,'后面呢？再敲一下。'])
  at.lit=.15;at.swing=0;e.tone(.44,.5,.76);yield 1
- yield e.say([ace,'又没了。'],['whale','三个人，只够听见一句。'],['me','要多少人才够？'],['whale','那一晚，敲钟的只有一个人。'],['whale','他一个人，敲了八个人的份。'],['whale','所以，全都乱了。'],[ace,'行吧。'],[ace,'反正昨天没丢。喏，在我腰上挂着呢。'],[ace,'等人齐了，再敲。'])
+ yield e.say(['note','（哑了。）'],['whale','三个人，就够一句。'],['me','那天晚上，敲钟的有几个？'],['whale','一个。'],['note','（他把小钟系在腰上。）'],[ace,'一句也行。够我吹半年的。'])
  e.bells=[]
- yield e.say(['me','那个人，去哪儿了？'],['whale','天一黑，他就下去。'],['me','下哪儿去？'],['whale','水底下。'],['whale','那座镇子，还在过那一晚。'])
+ yield e.say(['me','挂钟的那个人，上哪儿去了？'],['whale','天一黑就下去。水底下。'],['whale','他们那儿，又该吃晚饭了。'])
  // Lamps under the water, one after another.
  e.look(2150,1944,1.1,2.4);e.tone(.3,.36,.6);whale.x+=0;yield 1.6
  const under=[[2120,1962],[2148,1974],[2176,1958],[2106,1984],[2162,1990],[2194,1976],[2136,1992]];for(const [i,[x,y]] of under.entries()){e.flare(x,y,9999,20,.8,[1,.62,.26],0);e.flare(x,y,9999,5,.6,[1,.7,.34],1);e.toll({x,y},4+i%4,12);yield .55}
- yield e.say(['me','水底下……有灯。'],[b,'一盏接一盏，正在亮。'],['me','（有人在点灯。）'])
+ yield e.say([b,'有人在点灯。'],['me','点两盏，跑几步。'],[b,'你认识？'],['note','（你已经往水里走了。）'])
  e.fade(.72,3);yield 1.8
- yield e.end('第七章 · 驮着钟楼的鲸','水底下的灯，是谁一盏一盏点起来的？')
+ yield e.end('第七章 · 驮着钟楼的鲸','水底下的灯，是谁点的？')
 }
 export const whale={art:['npcace','bust10'],*play(e){
  const ace=e.hero===ACE?BLAZE:ACE,b=other(e,MELODY,LARK),name=heroes[ace-1].name,s=yield* arrive(e,ace,b)

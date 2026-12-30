@@ -10,14 +10,14 @@ export const lark={art:['npc5'],*play(e){
  for(const [x,y] of [[260,240],[430,170],[600,250],[330,400],[560,420]])e.flare(x,y,9999,40,.5)
  e.look(418,452,1.45,0);e.fade(0,1.6);yield .8
  e.title('第八段词','人物章 · 柳行歌',3);yield 3.1
- yield e.say(['reader','你又来了。'],['me','最后一次。'],['reader','你上回也是这么说的。'],['me','一首老歌，唱的是八位守钟人，只有七段词。'],['me','你不觉得难受吗？'],['reader','钟停那天，歌谱自己飞起来了。'],['reader','追得上，就给你看。'],['me','（把琴背好）那得看它跑得有没有我快。'])
+ yield e.say(['reader','请小声一点。'],[LARK,'我还没出声呢。'],['reader','您上次来，唱了一下午。'],[LARK,'那是试音。'],['reader','钟停那天，歌谱都飞起来了。您追得上哪一张，就看哪一张。'])
  e.look(undefined,.8);e.quiet=false
  const pages=[],found=[]
  const fly=(x,y,quick=66)=>{const b={id:'page'+e.alloc(),kind:'mechanism',lit:true,cold:true,x,y,name:'歌谱',v:quick,a:e.rng()*6.28};g.points.push(b);pages.push(b);return b}
  // They keep away from him, along the shelves, and rest when out of breath.
  let still=0
  const flee=()=>{
-  if(e.used[2]){e.used[2]=false;for(const b of pages)if(e.near(b.x,b.y,130)){still=e.time+2.6;g.fx('ping',b,{c:'#9fdcff',r:16})}if(still>e.time)e.bark('me','休止。',1.2)}
+  if(e.used[2]){e.used[2]=false;for(const b of pages)if(e.near(b.x,b.y,130)){still=e.time+2.6;g.fx('ping',b,{c:'#9fdcff',r:16})}if(still>e.time)e.toll(e.actor,8,40)}
   const p=e.actor
   for(const b of [...pages]){
    const dx=b.x-p.x,dy=(b.y-p.y)/.676,d=Math.hypot(dx,dy)
@@ -33,22 +33,24 @@ export const lark={art:['npc5'],*play(e){
  e.each=flee
  e.goal('追上飞走的歌谱','0 / 7');e.hint(2,'追不上，就让它们停一拍','追不上，就按 '+e.key(2)+'，让它们停一拍');e.used[2]=false
  fly(330,330);fly(520,330);yield ()=>found.length>=2
- e.hint();e.bark('reader','轻一点！那是孤本！',2.4)
+ e.hint();e.bark('reader','（大声）轻一点！那是孤本！',2.4)
  e.foe('mirror',300,260,{hits:4});e.foe('scribe',560,240,{hits:3.4});fly(300,220,70);fly(600,300,70)
  yield ()=>found.length>=4&&e.clear()
- e.bark('me','“敲给沙里的井”……井也要听钟吗？',3);yield 1.2
+ e.bark(LARK,'您小声一点。',2);yield 1.2
  for(const [k,x,y] of [['mirror',260,350],['mirror',620,360],['scribe',430,190]])e.foe(k,x,y,{hits:3.6})
  fly(260,400,72);fly(450,200,74);fly(640,420,72)
  yield ()=>found.length>=7&&e.clear()
  e.each=null;e.way=null;e.goal();yield 1.4
  e.quiet=true;e.look(e.actor.x,e.actor.y,1.4,1);yield 1
- yield e.say(['me','七段。齐了。'],['me','（翻到最后一页）'],['me','这儿还有半张。撕得很齐。'],['reader','虫蛀的？'],['me','虫子不会顺着折痕咬。是人撕的。'],['reader','谁会去撕一首歌？'],['me','不想让人记得的人。'])
+ yield e.say([LARK,'七段，齐了。'],['note','（你翻到最后，停住了。）'],[LARK,'这儿还有半张。'],['reader','虫蛀的吧。'],[LARK,'虫子咬不了这么直。'],['reader','谁会撕一首歌呢？'],['note','（你没有接这句话。）'])
  e.look(undefined,.7);yield .6
  const x=e.actor.x,y=e.actor.y,at=g.grid.nearest(clamp(x+40,240,640),clamp(y-70,180,440))
  const boss=e.foe('double',at.x,at.y,{hits:64,name:'来收歌谱的影子',scale:1.25});g.fx('nova',at,{c:'#8f7aff',r:90,flash:.4,shake:.6})
  e.quiet=false;e.goal('唱完它','边走边唱。歌声满了，影子就站不稳');e.bark('none','把纸还回来。没有第八个。',3)
+ const from=e.time;let said=false
  let voice=0,last={x,y},stanza=0
  yield ()=>{
+  if(!said&&e.time-from>3.2){said=true;e.bark(LARK,'没有，你急什么？',2.4)}
   const p=e.actor,d=Math.hypot(p.x-last.x,(p.y-last.y)/.676);last={x:p.x,y:p.y}
   voice=clamp(voice+Math.min(d,4)/230-(d<.2?.0022:0),0,1);e.meter('歌声',voice,'#ffb78a')
   if(voice>=1&&!boss.dead){
@@ -58,10 +60,10 @@ export const lark={art:['npc5'],*play(e){
   return e.clear()
  }
  e.meter('歌声');e.goal();yield 1.2;e.quiet=true;e.look(e.actor.x,e.actor.y,1.4,1);yield 1
- yield e.say(['reader','没有词，第八段你怎么唱？'],['me','调子还在。'],['me','（他弹了四个小节。没有唱）'])
+ yield e.say(['note','（你坐在书架中间，弹了四个小节，没有唱。）'])
  for(const n of [3,5,6,5,3,5,8,6]){e.toll(e.actor,n,40+n*5);yield .42}
  yield 1
- yield e.say(['reader','……这一段，比前面七段都好听。'],['me','嗯。写的人很舍不得他。'],['reader','名字的地方，你打算填什么？'],['me','空着。'],['me','等找到他，让他自己来填。'])
+ yield e.say(['reader','第八段没有词，您弹的是什么？'],[LARK,'调子还在。'],['reader','名字的地方，怎么停了一下？'],[LARK,'给他留着。他来了，自己填。'],['reader','他要是不来呢？'],[LARK,'那我每回唱到这儿，就停一停。'],['note','（书蕴把那半张纸，夹进你的歌谱里。）'],['reader','……这一张，不用登记。'])
  e.fade(.72,2.4);yield 1.4
  yield e.end('第八段词','第八个人，叫什么名字？')
 }}

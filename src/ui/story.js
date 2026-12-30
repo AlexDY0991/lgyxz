@@ -66,6 +66,7 @@ function bark(v,e){
  const {g,W}=v,phone=v.app.mobile,s=speaker(b.who),n=phone?27:19,r=phone?38:28,w=Math.min(W*.5,span(b.text)*n*1.06+r*2+70),h=r*2+4,x=W/2-w/2,y=(phone?30:96)+(v.frame.boss?20:0)+(e.bars||0)*v.H*.06-14*(1-out(u*5))
  g.save();g.globalAlpha=clamp(Math.min(u*6,left*3),0,1)
  v.rect(x+r,y,w-r,h,horiz(g,x+r,w-r,'#0b0d14ee','#0b0d14d8','#0b0d1400'));v.rect(x+r,y,(w-r)*.8,2,horiz(g,x+r,w*.8,s.c,shade(s.c,0)))
+ if(!s.name){v.text(b.text,x+r+14,y+h*.5,read(n),s.c,'left',prose(),500,either(.3,0),w-r-30);g.restore();return}
  head(v,b.who,x+r,y+h/2,r,s.c)
  v.text(s.name,x+r*2+14,y+h*.27,n*.72,s.c,'left',serif,600,1,w*.5)
  v.text(b.text,x+r*2+14,y+h*.66,read(n),ivory,'left',prose(),500,either(.3,0),w-r*2-30)
@@ -108,10 +109,10 @@ function talk(v,e){
  v.rect(0,H-band*1.5,W,band*1.5,vert(g,H-band*1.5,band*1.5,'#06070c00','#06070cd6','#06070cf4'))
  const n=phone?34:25,x0=mine?W*.1+(v.safeL||0):size*(s.bust?.74:s.figure?.62:.2)+(v.safeL||0)*.5,wide=(mine?W-size*.72-x0:W*.94-x0)-(v.safeR||0)*.5,y=H-band
  v.text(s.name,x0,y+6,n*.86,s.c,'left',serif,700,2.5,wide)
- v.rect(x0,y+n*.86,Math.min(wide,300)*slide,2,horiz(g,x0,300,s.c,shade(s.c,0)))
+ if(s.name)v.rect(x0,y+n*.86,Math.min(wide,300)*slide,2,horiz(g,x0,300,s.c,shade(s.c,0)))
  // Typed out letter by letter, in whichever language is shown.
  const rows=v.lines(l.text,wide,read(n),prose(),500);let left=Math.floor(u*e.speed*(globalThis.TONGUE?2.1:1))
- rows.slice(0,3).forEach((row,i)=>{const part=[...row].slice(0,Math.max(0,left)).join('');left-=[...row].length;if(part)v.text(own(part),x0,y+n*1.95+i*n*1.42,read(n),ivory,'left',prose(),500,either(.4,.1),undefined,true)})
+ rows.slice(0,3).forEach((row,i)=>{const part=[...row].slice(0,Math.max(0,left)).join('');left-=[...row].length;if(part)v.text(own(part),x0,y+n*1.95+i*n*1.42,read(n),s.name?ivory:s.c,'left',prose(),500,either(.4,.1),undefined,true)})
  if(left>=0){const b=.5+.5*sin(v.time*5),X=x0+wide-14,Y=H-34-4*b;poly(g,[X-11,Y-7,X+11,Y-7,X,Y+7],shade(gold,.5+.5*b))}
  v.action('talkNext','继续',0,0,W,H,()=>e.advance())
 }
