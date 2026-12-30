@@ -9,7 +9,7 @@
  *   eighth    afterwards: the last grain, and the page that was torn out
  * No bell is heard before `thaw`: up here they are all buried. */
 import {motes,glowAt,shade,px,out,sin,cos,PI,tau,smooth,sweep} from '../film.js'
-import {veil,stand,ripple,disc,title} from './isles.js'
+import {lit,veil,stand,ripple,disc,title} from './isles.js'
 
 const rnd=(i,n)=>{const s=sin(i*127.1+n*311.7)*43758.5453;return s-Math.floor(s)}
 /** Snow in three depths. t may run slower than the film, or stand still. */
@@ -83,7 +83,7 @@ export const inn={
    over(g,u,f){
     for(const [i,[x,y,d]] of STOVES.entries())lamp(g,f,x,y,d,.085,px((u-.6-i*.7)/.4)*(.8+.12*sin(u*8+i*2)))
     const at=stand(g,f,'filmhost',.415,.535,.55,.20,{a:smooth(px((u-1.2)/1.3)),feet:.845,dark:.42-.2*px((u-1.2)/3)})
-    if(at){g.save();g.globalCompositeOperation='lighter';glowAt(g,'#ff9a3c',at[0]+at[2]*.735,at[1]+at[3]*.37,at[3]*.46,.40+.04*sin(u*8));g.restore()}
+    lit(g,at,.239,.154,'#a9d8ff',.2,(.34+.05*sin(u*3))*px((u-1.6)/1.2));lit(g,at,.606,.402,'#ffb877',.24,.2*px((u-1.6)/1.2))
     snowfall(g,u+20,f.W,f.H,{wind:.03,fall:.10,n:90,a:.6})
    }}
  ],
@@ -120,7 +120,8 @@ export const mute={
    over(g,u,f){
     // When his name comes up the snow hangs still: nobody makes a sound.
     const hold=7.3,still=u<hold?u:hold+(u-hold)*.04
-    stand(g,f,'filmmute',.489,.565,.6,.24,{a:smooth(px((u-.5)/1.6)),feet:.86,dark:.44-.14*px((u-1)/5)})
+    const at=stand(g,f,'filmmute',.489,.565,.6,.24,{a:smooth(px((u-.5)/1.6)),feet:.86,dark:.44-.14*px((u-1)/5)})
+    lit(g,at,.259,.352,'#a9e4ff',.17,(.4+.06*sin(u*2.4))*px((u-1.4)/1.2))
     hush(g,f,.489,.55,.6,u-hold+.9,.52);snowfall(g,still+40,f.W,f.H,{wind:.03,fall:.12,n:150,seed:9})
    }}
  ],
@@ -220,7 +221,7 @@ export const peddler={
     const at=stand(g,f,'filmpeddler',.489,.545,.6,.215,{a:smooth(px((u-.6)/1.4)),feet:.85,dark:.46-.18*px((u-1)/4)})
     if(at){g.save();g.globalCompositeOperation='lighter'
      // The rack on his back: each little bell has a yesterday in it.
-     for(let i=0;i<7;i++){const x=at[0]+at[2]*[.28,.39,.50,.60,.30,.40,.72][i],y=at[1]+at[3]*[.15,.15,.15,.15,.29,.29,.33][i];glowAt(g,i%2?'#7fe0c0':'#ffcf86',x+sin(u*2+i)*at[2]*.004,y,at[3]*.05,(.35+.5*Math.max(0,sin(u*2.3+i*1.7)))*px((u-1.6)/1))}
+     for(let i=0;i<7;i++){const x=at[0]+at[2]*[.331,.408,.579,.34,.582,.682,.676][i],y=at[1]+at[3]*[.075,.068,.051,.175,.154,.149,.279][i];glowAt(g,i%2?'#7fe0c0':'#ffcf86',x+sin(u*2+i)*at[2]*.004,y,at[3]*.05,(.35+.5*Math.max(0,sin(u*2.3+i*1.7)))*px((u-1.6)/1))}
      g.restore()}
     motes(g,u+20,f.W,f.H,{n:40,c:['#ffcf8a','#7fe0c0'],rise:.03,drift:.02,a:.5,seed:3})
    }}
@@ -256,7 +257,7 @@ export const sands={
    }},
   {at:HB,len:HEND-HB,art:'land67',cam:sweep([.5,.42,.96],[.455,.43,.58]),off:sweep([0,.014],[0,-.012]),dolly:sweep(0,.18),bloom:.38,rays:.03,light:[.2,.16],gain:[.96,.88,.82],fog:[.72,.46,.30,.4],
    over(g,u,f){
-    const back=sin(u*.8)*.6;stand(g,f,'filmsands',.425,.535,.6,.225,{a:smooth(px((u-.4)/1.4)),feet:.865,dark:.36})
+    const back=sin(u*.8)*.6;const at=stand(g,f,'filmsands',.425,.535,.6,.225,{a:smooth(px((u-.4)/1.4)),feet:.865,dark:.36});lit(g,at,.217,.295,'#ff9a3c',.16,.5*px((u-1.2)/1));lit(g,at,.597,.325,'#ffd27c',.22,.3*px((u-1.2)/1))
     for(const [x,y,d] of [[.075,.45,.6],[.94,.43,.6],[.4985,.25,.4]])lamp(g,f,x,y,d,.05,.5+.2*sin(u*2+x*9),'#ffb25c')
     sandblow(g,u+back,f.W,f.H,{top:.45,a:.3});motes(g,u+back*2+30,f.W,f.H,{n:50,c:['#ffe0a4','#ff9f5c'],rise:.03,drift:.04,a:.6,seed:4})
    }}

@@ -33,8 +33,8 @@ try{
   const at=id=>page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
   const tap=async id=>{await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:15000});await page.mouse.click(...await at(id));await page.waitForTimeout(250)}
   const panel=()=>page.evaluate(()=>qaGame.ui.panel),shut=()=>page.waitForSelector('#veil',{state:'hidden',timeout:12000}).catch(async e=>{throw new Error(name+' '+await page.textContent('#dialog')+' '+e.message)})
-  await tap('venture');if(opts.isMobile)await page.click('#acct-new');await page.fill('#acct-name',name);await page.fill('#acct-pass','test123456');await page.click(opts.isMobile?'#accept':'#acct-new');await shut()
-  await tap('venture');await tap('create');await tap('enter');await page.fill('#hero-name',name.slice(-2)+'甲');await page.click('#accept');await shut();await page.waitForTimeout(500)
+  await tap('venture');await page.fill('#acct-name',name);await page.fill('#acct-pass','test123456');await page.click(opts.isMobile?'#accept':'#acct-new');await shut()
+  await tap('enter');await page.fill('#hero-name',name.slice(-2)+'甲');await page.click('#accept');await shut();await page.waitForTimeout(500)
   assert.equal(await panel(),'','a first character is not interrupted')
   // The next visit.
   await page.close();page=await open(ctx);await tap('venture')

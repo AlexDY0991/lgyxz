@@ -19,10 +19,10 @@ try{
  const tap=async id=>{await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:20000});const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await page.touchscreen.tap(x,y);await page.waitForTimeout(450)}
  const shut=()=>page.waitForSelector('#veil',{state:'hidden'})
  await page.waitForFunction(()=>window.qaGame?.ui.areas.some(a=>a.id==='venture'));await page.waitForTimeout(800);await shot('title')
- await tap('venture');await page.tap('#acct-new');await page.waitForTimeout(300);await shot('signup')
+ await tap('venture');await page.waitForTimeout(300);await shot('signup')
  await page.fill('#acct-name','newcomer');await page.fill('#acct-pass','test123456');await page.tap('#accept');await shut();await page.waitForTimeout(500)
- await shot('after-signup');await tap('venture');await shot('roster');await tap('create');await page.waitForTimeout(700);await shot('choose')
- if(hero>1)await tap('pick'+hero);await tap('enter');await page.fill('#hero-name',en?'Rowan':'阿远');await shot('name');await page.tap('#accept');await shut();await page.waitForTimeout(500);await tap('row0')
+ await page.waitForTimeout(700);await shot('choose')
+ if(hero>1)await tap('pick'+hero);await tap('enter');await shot('name');await page.tap('#accept')
  const film=page.locator('.cinema');if(await film.waitFor({timeout:6000}).then(()=>1,()=>0)){await page.waitForTimeout(2500);await shot('film');await page.locator('.cinema .skip').tap()}
  await page.waitForFunction(()=>qaGame.ui.screen==='play',null,{timeout:40000})
  await page.evaluate(hands+';globalThis.QA_HAND=QA_HAND')

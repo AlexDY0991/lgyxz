@@ -42,11 +42,10 @@ try{
   const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
   await page.touchscreen.tap(x,y);await page.waitForTimeout(300)
  }
- const shut=()=>page.waitForSelector('#veil',{state:'hidden'}),create=async name=>{await tap('create');await tap('enter');await page.fill('#hero-name',name);await page.tap('#accept');await shut();await page.waitForFunction(()=>qaGame.ui.screen==='roster')}
- await tap('venture');await page.tap('#acct-new');await page.fill('#acct-name','序章测试');await page.fill('#acct-pass','test123456');await page.tap('#accept');await shut()
+ const shut=()=>page.waitForSelector('#veil',{state:'hidden'}),create=async name=>{await tap('enter');await page.fill('#hero-name',name);await page.tap('#accept');await shut()}
+ await tap('venture');await page.fill('#acct-name','序章测试');await page.fill('#acct-pass','test123456');await page.tap('#accept');await shut()
  if(process.argv[3]){await page.waitForTimeout(500);await page.screenshot({path:process.argv[3]})}
- await tap('venture');await create('初见')
- await tap('row0');await page.locator('.cinema').waitFor({timeout:8000})
+ await create('初见');await page.locator('.cinema').waitFor({timeout:8000})
  await page.waitForFunction(()=>document.querySelector('.cinema')&&!document.querySelector('.cinema p'),null,{timeout:30000})
  assert.equal(await page.locator('.cinema .begin').count(),0,'plays without another tap')
  assert.equal(await page.evaluate(()=>qaGame.ui.screen),'roster','the world waits until the film is over')

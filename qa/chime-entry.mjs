@@ -41,18 +41,15 @@ try{
   const profile=()=>page.evaluate(()=>qaGame.ui.profile)
   await screen('home')
   if(online){await page.evaluate(([name,key])=>qaGame.setAccount(name,key),[name,key]);await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'))}
-  await area('venture');await screen('roster');await area('create')
-  await screen('choose');await page.evaluate(()=>{qaGame.ui.select=11});await page.waitForTimeout(250)
+  await area('venture');await screen('choose');await page.evaluate(()=>{qaGame.ui.select=11});await page.waitForTimeout(250)
   await area('enter');await page.fill('#hero-name','花钟');await page.click('#accept')
-  await screen('roster')
-  const before=await data()
-  await area('row0')
   if(online){
    // Skipping the film does not skip the chapter.
    await page.waitForSelector('.cinema');await page.waitForTimeout(600);await page.locator('.cinema .skip').click()
    await page.waitForFunction(()=>qaGame.film==='skipped')
   }
   await story('opening')
+  const before=await data()
   assert.equal(await page.locator('.cinema').count(),0)
   assert.equal(host.world.people.size,0,'nobody is in the world yet')
   assert.deepEqual(await page.evaluate(()=>[qaGame.episode.actor.hero,qaGame.episode.actor.name]),[11,'花钟'])
@@ -67,10 +64,10 @@ try{
    assert.equal(host.world.people.size,1)
   }else{const p=await profile();assert.ok(!p.tasks.includes('tale.opening')&&!p.keep);assert.deepEqual((await data()).bag,before.bag)}
   assert.equal(await data('firstChime'),11)
-  assert.deepEqual(await page.evaluate(()=>[qaGame.frame.zone,qaGame.ui.profile.hero,qaGame.ui.profile.trial]),[1,11,false])
+  assert.deepEqual(await page.evaluate(()=>[qaGame.frame.zone,qaGame.ui.profile.hero,qaGame.ui.profile.trial]),[online?8:1,11,false])
   if(online){
    // From the world into 顾山茶's own chapter and back to the same character.
-   const me=[...host.world.people.values()].find(p=>p.name==='花钟');me.data.xp=Math.max(me.data.xp,required(9))
+   const me=[...host.world.people.values()].find(p=>p.name==='花钟');me.data.xp=Math.max(me.data.xp,required(9));me.data.v++
    await page.waitForFunction(x=>qaGame.ui.profile.xp>=x,required(9))
    const was=await profile()
    await page.evaluate(()=>qaGame.ui.open('tales'));await area('tale-camellia');await area('yes')

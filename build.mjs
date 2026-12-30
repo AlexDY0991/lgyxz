@@ -103,7 +103,7 @@ const revision=stamp(web+script)
 // Publish immutable dependencies before the HTML and versioned entry point.
 for(const p of Object.values(parts))publish(path.basename(p.path),p.contents)
 publish('game.js','globalThis.CHIME_BUILD="'+revision+'";\n'+script)
-publish('index.html',web.replace('</head>','<meta name="longge-build" content="'+revision+'"></head>')
+publish('index.html',web.replace('<link rel="icon" href="data:,">','<link rel="icon" href="/public/icon48.png"><link rel="apple-touch-icon" href="/public/icon180.png">').replace('</head>','<meta name="longge-build" content="'+revision+'"></head>')
  .replace('<!-- GAME_SOURCE -->','<script src="/game.js?v='+revision+'"></script>'))
 console.log('网页版本 '+revision+' · '+Object.keys(manifest).length+' 个资源地址')
 if(!process.argv.includes('--web-only')&&fs.existsSync('server.mjs')){

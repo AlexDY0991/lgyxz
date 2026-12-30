@@ -25,8 +25,8 @@ async function desk(){
  const ctx=await browser.newContext({viewport:{width:1280,height:760},deviceScaleFactor:dir?2:1}),page=await ctx.newPage(),{has,spot,say,shot}=helpers(page)
  await page.addInitScript(()=>{globalThis.LONGGE_OFFLINE=true})
  const tap=async id=>{await has(id);const [x,y]=await spot(id);await page.mouse.click(x,y);await page.waitForTimeout(200)}
- await page.goto(host.url+'/?qa');await tap('venture');await tap('create');await tap('pick3');await tap('enter')
- await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept');await tap('row0').catch(()=>{})
+ await page.goto(host.url+'/?qa');await tap('venture');await tap('pick3');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept')
  await say(()=>qaGame.ui.inGame&&qaGame.engine.zone);await page.waitForTimeout(500)
  await page.evaluate(()=>qaGame.ui.open('arena'));await has('trioBots1');await page.waitForTimeout(700);await shot('desk-page')
  assert.equal(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='trioQueue'&&!a.off&&a.cb)),false,'no matching without a server')
@@ -51,11 +51,11 @@ async function phone(){
  }
  const parts=[];page.on('request',r=>{if(/part-/.test(r.url()))parts.push(r.url())})
  await page.goto(host.url+'/?qa')
- await tap('venture');await page.tap('#acct-new')
+ await tap('venture')
  await page.fill('#acct-name','银铃号');await page.fill('#acct-pass','secret1');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
- await tap('venture');await tap('create');await tap('pick11');await tap('enter')
- await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
+ await tap('pick11');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept')
  await say(()=>qaGame.ui.inGame&&qaGame.engine.zone)
  const id=await page.evaluate(()=>qaGame.frame.id),before=parts.length
 

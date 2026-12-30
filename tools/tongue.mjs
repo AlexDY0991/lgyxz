@@ -107,8 +107,9 @@ export function write(have,found=collect()){
  if(spare.length)s+='\n# 只在运行时拼出来的话\n'+spare.map(k=>k+'\t'+have.get(k)).join('\n')+'\n'
  fs.mkdirSync(path.dirname(path.join(root,FILE)),{recursive:true});fs.writeFileSync(path.join(root,FILE),s)
 }
-/** The button that changes the language is in that language; the others only try out a font. */
-export const same=new Set(['中文','A0海','飞'])
+/** The button that changes the language is in that language; two only try out a
+ * font; the last three are the syllables of a Chinese name (door.js has its own English ones). */
+export const same=new Set(['中文','A0海','飞','听 归 长 晚 青 南 星 云 孤 夜 小 阿','风 舟 灯 雪 川 笛 桥 桐 渡 岚 禾 砚','客 生 行 歌 来 远 声 眠'])
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const found=collect(),have=table(),all=process.argv.includes('--all')
  if(process.argv.includes('--tidy')){

@@ -3,9 +3,14 @@ import {level,createProfile} from './loot.js'
 import {heroes} from './core.js'
 import {zones} from './world.js'
 import {Bells} from './sound.js'
+import {english} from './tongue.js'
 import {fetchNews,quiet,today} from './ui/news.js'
 
 const $=id=>document.getElementById(id)
+const pick=s=>{const a=s.split(' ');return a[Math.random()*a.length|0]}
+const wordName=()=>english()
+ ?pick('Ash Elm Sky Fog Dew Oak Ivy Fen Sun Wyn Rue Bay')+pick('wren vale bell fern reed lark moth tide wood mere fall gale')
+ :pick('听 归 长 晚 青 南 星 云 孤 夜 小 阿')+pick('风 舟 灯 雪 川 笛 桥 桐 渡 岚 禾 砚')+pick('客 生 行 歌 来 远 声 眠')
 const isoDate=()=>new Date().toISOString().slice(0,10)
 function download(obj,file){
  const link=document.createElement('a')
@@ -108,6 +113,9 @@ export class Door {
   if(this.modal)this.closeModal()
   this.ui.rosterScreen(list,made)
   if(this.net)this.greet(list)
+  // Nobody here yet: straight to the choice. The first one made: straight in.
+  if(!list?.length)this.ui.choose()
+  else if(made!==undefined&&list.length===1)this.play(list[0])
  }
  /** 公告: once per sign-in, and again when a new day finds the page still open.
   * Somebody who is only just making a first character is left alone. */
@@ -128,12 +136,16 @@ export class Door {
  }
  /** Pick a class on the choose screen, then name the character here. */
  nameHero(hero){
-  if(this.net&&!this.shown&&!this.vault.get('prologue')&&!this.roster?.length)
+  const first=this.net&&!this.shown&&!this.vault.get('prologue')&&!this.roster?.length
+  if(first)
    import('./showreel.js').then(f=>f.fetchAhead(f.prologue)).catch(()=>{})
   this.dialog('创建角色 · '+heroes[hero-1].name,'<p>职业创建后不能更改。名字以后可以在云冠港用改名卡更换。</p>'+
-   '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label>',()=>{
+   '<label>角色名<input id="hero-name" maxlength="8" autocomplete="off" spellcheck="false" placeholder="2–8 个字"></label><button type="button" id="name-dice">换一个名字</button>',()=>{
     const name=cleanHeroName($('hero-name').value)
     if(!nameRE.test(name))return this.say('名字需要 2–8 个汉字、字母或数字。')
+    // The prologue starts by itself once the server agrees; the phone only
+    // lets it sound if its sound was opened by this very tap.
+    if(first&&this.settings.sound)try{this.early||=new AudioContext();this.early.resume().catch(()=>{})}catch{}
     if(this.net)return this.lobbySend({op:'create',hero,name})
     const v=this.vault,slot=v.heroes.findIndex(p=>!p)
     if(slot<0||slot>=MAX_HEROES)return this.say('最多 '+MAX_HEROES+' 个角色。')
@@ -142,6 +154,9 @@ export class Door {
     if(!this.scout&&!this.roster?.length&&!v.get('firstChime'))this.newLocal=slot
     this.showRoster(v.roster(),slot)
    },'创建角色')
+  // A name is already there, so nobody has to type one to begin.
+  const dice=()=>{$('hero-name').value=wordName();this.say('')}
+  dice();$('name-dice').onclick=dice
  }
  /** 改名卡: type the new name, pay, done. */
  askRename(cost){
@@ -165,7 +180,8 @@ export class Door {
   if(this.watching)return
   this.watching=true;let ctx=null
   const sound=this.settings.sound,first=name==='prologue',lent=!first&&this.bells.ctx
-  if(sound)try{ctx=lent||new AudioContext()}catch{}
+  if(sound)try{ctx=lent||this.early||new AudioContext()}catch{}
+  this.early=null
   this.bells.enable(false);ctx?.resume().catch(()=>{})
   try{
    const reels=await import('./showreel.js')
@@ -230,7 +246,8 @@ export class Door {
  }
  account(){
   if(this.who)return this.accountMenu(this.who)
-  if(this.mobile)return this.mobileAccount('login')
+  // A phone nobody has signed in on belongs to somebody new.
+  if(this.mobile)return this.mobileAccount(this.vault.get('credential')?'login':'register')
   this.dialog('登录 / 注册',
    '<p>用同一个账号，换电脑、换手机都能继续同一份进度。</p>'+
    '<label>用户名<input id="acct-name" maxlength="16" autocomplete="username" spellcheck="false" placeholder="2–16 个汉字、字母或数字"></label>'+
@@ -265,10 +282,10 @@ export class Door {
   inputs[0].onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();inputs[1].focus()}}
   $('cancel-modal').hidden=true
   f.insertAdjacentHTML('beforeend','<div class="gate-links">'+(signup||reset?
-   '<button type="button" id="acct-login">返回登录</button>':
+   '<button type="button" id="acct-login">'+(signup?'已有账号':'返回登录')+'</button>':
    '<button type="button" id="acct-new">注册账号</button><button type="button" id="acct-reset">忘记密码</button>')+'</div>')
   if(signup){
-   $('acct-login').insertAdjacentHTML('afterend','<button type="button" id="acct-rules">注册即同意《隐私政策与守则》</button>')
+   $('acct-login').insertAdjacentHTML('afterend','<button type="button" id="acct-rules">同意《隐私政策与守则》</button>')
    $('acct-rules').onclick=()=>this.guard('rules',()=>this.mobileAccount('register',inputs[0].value))
   }
   if(signup||reset)$('acct-login').onclick=()=>this.mobileAccount('login',reset?name:inputs[0].value)
@@ -301,6 +318,7 @@ export class Door {
   if(!r.ok)return this.say(r.error)
   this.setAccount(r.name,key)
   this.afterLogin('注册成功，已登录「'+r.name+'」')
+  this.openRoster()
  }
  async signIn(){
   const {name,pass}=this.fields()

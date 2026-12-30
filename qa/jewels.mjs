@@ -118,7 +118,7 @@ if(process.argv[2]!=='rules'){
     const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
     await (opts.hasTouch?page.touchscreen.tap(x,y):page.mouse.click(x,y));await page.waitForTimeout(250)
    }
-   const enter=async q=>{await page.goto(host.url+'/?qa'+q);await tap('venture');await tap('create');await tap('enter');await page.fill('#hero-name',hint);await page.click('#accept');await page.waitForFunction(()=>qaGame.ui.screen==='roster');await tap('row0');await page.waitForFunction(()=>qaGame.ui.screen==='play'&&!qaGame.loading&&!qaGame.watching&&qaGame.frame?.me,null,{timeout:30000})}
+   const enter=async q=>{await page.goto(host.url+'/?qa'+q);await tap('venture');await tap('enter');await page.fill('#hero-name',hint);await page.click('#accept');await page.waitForFunction(()=>qaGame.ui.screen==='play'&&!qaGame.loading&&!qaGame.watching&&qaGame.frame?.me,null,{timeout:30000})}
    const read=f=>page.evaluate(f),shot=async n=>shots&&(await page.waitForTimeout(700),await page.screenshot({path:shots+'/gem-'+name+'-'+n+'.png'}))
    await enter('&isles')
    // A hero of level 20 with a full set and a handful of gems.

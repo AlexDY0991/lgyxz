@@ -39,7 +39,7 @@ const server=http.createServer((q,r)=>{
  const c=u.match(/^\/clip\/([a-z0-9]+)\/(\d+)\.jpg$/);if(c&&clips[c[1]]){r.setHeader('content-type','image/jpeg');return fs.createReadStream(reelDir+'/'+c[1]+'/'+c[2]+'.jpg').pipe(r)}
  r.writeHead(404);r.end()
 }).listen(0,'127.0.0.1');await new Promise(r=>server.on('listening',r))
-const browsers=[],start=async()=>{const b=await chromium.launch({executablePath:process.env.BROWSER_BIN||undefined,args:['--enable-unsafe-swiftshader','--mute-audio']});browsers.push(b);return b}
+const browsers=[],start=async()=>{const b=await chromium.launch({executablePath:process.env.BROWSER_BIN||undefined,executablePath:process.env.BROWSER_BIN||undefined,args:['--enable-unsafe-swiftshader','--mute-audio']});browsers.push(b);return b}
 // A browser draws on one thread, so every page gets a browser of its own.
 const open=async(w,h)=>{
  const browser=await start(),p=await browser.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.error(e.message));p.on('console',m=>{if(m.type()==='error')console.error(m.text())})

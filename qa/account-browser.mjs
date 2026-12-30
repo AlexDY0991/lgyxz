@@ -32,6 +32,8 @@ const early=async()=>{
  const c=await open();await c.page.click('#acct-new');assert.match(await c.page.textContent('#accept'),/创建账号/)
  await c.page.fill('#acct-name','先点注册');await c.page.fill('#acct-pass','chime13');await c.page.click('#accept');await signedIn(c.page);await c.page.context().close()
 }
+// After the prologue comes the first chapter, which has its own way out.
+const past=async c=>{await c.wait(6000);await c.press('Escape');await c.wait(500);await c.page.mouse.click(778,474)}
 const snap=async(c,name)=>{if(shots)await c.page.screenshot({path:path.join(shots,name+'.png')})}
 const signedIn=page=>page.waitForFunction(()=>JSON.parse(localStorage.getItem('longge.chimes.v3.account'))&&document.getElementById('veil').hidden)
 try{
@@ -45,14 +47,13 @@ try{
  await snap(a,'acct-2-home')
  const key=await cred(a.page)
  assert.match(key,/^LG-/)
- await a.press('Enter');await a.wait(700)   // 进入游戏 → empty character list
- await a.press('Enter');await a.wait(400)   // create → class choice
+ // Straight from the form to the class choice.
+ await a.wait(900)
  await a.press('Enter')                     // pick the class → name it
  await a.page.fill('#hero-name','铁拳龙哥');await a.press('Enter')
- await a.page.waitForFunction(()=>document.getElementById('veil').hidden)
- await snap(a,'acct-2b-roster')
- await a.press('Enter')                     // enter the world: the prologue comes first
+ // Into the world with no further step: the prologue comes first.
  await a.page.click('.cinema .skip',{timeout:15000})
+ await past(a)
  await until(()=>a.frame?.me,'A enters the game',15000)
  const hero=a.frame.me.name
  await a.ctx.close()
@@ -70,6 +71,7 @@ try{
  await b.press('Enter');await b.wait(500);await b.press('Enter')   // read → same character
  // Still level 1 and new to this device, so the prologue shows here too.
  await b.page.click('.cinema .skip',{timeout:15000})
+ await past(b)
  await until(()=>b.frame?.me,'B enters the game',15000)
  assert.equal(b.frame.me.name,hero);assert.equal(hero,'铁拳龙哥')
  assert.ok(!b.error,b.error)

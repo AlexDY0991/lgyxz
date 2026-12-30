@@ -98,8 +98,8 @@ export class UI extends Panels {
    this.panel=this.trail?.pop()||'';this.refresh();return
   }
   if(this.card){this.card=null;return}
-  if(this.screen==='choose')this.rosterScreen(this.app.roster||this.rosterList)
-  else if(this.screen==='roster')this.app.home()
+  if(this.screen==='choose'&&this.app.roster?.length)this.rosterScreen(this.app.roster)
+  else if(this.screen==='roster'||this.screen==='choose')this.app.home()
   else if(this.screen==='play'){
    if(this.hidden)this.hidden=false
    else this.open('camp')

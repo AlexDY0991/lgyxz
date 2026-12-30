@@ -69,18 +69,13 @@ export async function enterOnline(c,account,role,hero=1,body=0){
  await page.click('#acct-new')
  await page.waitForFunction(()=>document.getElementById('veil').hidden)
  const screen=s=>page.waitForFunction(s=>globalThis.qaGame?.ui.screen===s,s,{timeout:45000})
- // Modal dismissal precedes the first frame with the signed-in menu.
- await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'))
- await press('Enter');await screen('roster')  // character list (page opened with ?qa)
- await press('Enter');await screen('choose')  // create
+ await screen('choose')                       // a new account goes straight here
  await press(String(hero));if(body)await page.evaluate(h=>{qaGame.ui.select=h},body)
  await press('Enter')
  await page.fill('#hero-name',role)
  // A new player's prologue has its own test, qa/film.mjs.
  await page.evaluate(()=>{qaGame.shown=true})
- await press('Enter')
- await page.waitForFunction(()=>document.getElementById('veil').hidden&&qaGame.ui.screen==='roster')
- await wait(300);await press('Enter')         // enter the world
+ await press('Enter')                         // made, and into the world
 }
 if(process.argv[1]?.endsWith('/browser.mjs')){
  const browser=await launch()
@@ -90,16 +85,12 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   const {ctx,page,click,test,press,wait,errors,requests,w,h,data}=await execGame(browser,target.href)
   await test('boot')
   await press('Enter')
-  await test('roster-empty')
-  await press('Enter')
   await test('choose-real')
   await press('Enter')
   await page.locator('#hero-name').fill('阿龙')
   await test('name-dialog')
   await press('Enter')
   await page.waitForFunction(()=>!!localStorage.getItem('longge.chimes.v3.hero0'),{},{timeout:5000})
-  await test('roster-one')
-  await press('Enter')
   await page.waitForFunction(()=>qaGame.demo?.phase==='cast'&&!qaGame.loading,null,{timeout:60000})
   await press('Escape')
   await page.waitForFunction(()=>qaGame.ui.inGame,null,{timeout:60000})

@@ -45,7 +45,7 @@ try{
  await page.fill('#acct-pass','test123456')
  await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
- await page.evaluate(()=>qaGame.setAccount(null))
+ await page.evaluate(()=>{qaGame.setAccount(null);qaGame.home()})
  await tap('venture')
  await page.fill('#acct-name','银铃测试');await page.fill('#acct-pass','test123456');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
@@ -58,7 +58,6 @@ try{
  assert.deepEqual(portraits(),['/public/hero1.webp','/public/hero13.webp'])
  await tap('enter')
  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept')
- await tap('row0')
  await page.waitForFunction(()=>qaGame.ui.inGame)
  await page.waitForTimeout(900)
  // The first field is a large map: its overview and the tiles around the hero.

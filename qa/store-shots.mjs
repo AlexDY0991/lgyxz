@@ -58,7 +58,7 @@ for(const key of wanted.split(',')){
    }
    await page.screenshot({path:out+'/'+key+tag+'-'+(++n)+'.png'})
   }
-  await tap('venture');await page.fill('#acct-name','storefront');await page.fill('#acct-pass','pass123456');await page.tap('#accept');await page.waitForSelector('#veil',{state:'hidden'})
+  await tap('venture');await page.tap('#acct-login');await page.fill('#acct-name','storefront');await page.fill('#acct-pass','pass123456');await page.tap('#accept');await page.waitForSelector('#veil',{state:'hidden'})
   await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'));await tap('venture')
   if(s.pick){
    await tap('create');for(const h of s.pick){if(h>1)await tap('pick'+h);await page.waitForFunction(h=>qaGame.assets.get('hero'+h)?.naturalWidth>0,h);await page.waitForTimeout(5200);await shot('-'+h)}

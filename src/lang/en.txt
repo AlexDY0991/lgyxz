@@ -330,7 +330,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 创建账号	Create Account
 返回登录	Back to sign in
 忘记密码	Forgot password
-注册即同意《隐私政策与守则》	Registering means you agree to the Privacy Policy and Rules
+同意《隐私政策与守则》	Agree to Privacy & Rules
 请粘贴完整的恢复密钥。	Please paste the complete recovery key.
 新密码至少 6 位。	The new password needs at least 6 characters.
 正在重设…	Resetting…
@@ -8081,3 +8081,6 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 打带蝶印的敌人，攒满六只月蛾再放招。	Hit marked foes. Cast a damage skill at 6 moths.
 {} 技能	Skill {}
 新的一章	New chapter
+开始游戏	Play Now
+已有账号	Sign in instead
+换一个名字	Another name

@@ -34,10 +34,10 @@ async function arrive(name){
  // The iPhone app stops every frame that loads an address.
  const framed=[];page.on('request',r=>{if(r.isNavigationRequest()&&r.frame()!==page.mainFrame())framed.push(r.url())})
  const tap=async id=>{await has(id);const [x,y,w,h]=await spot(id);assert.ok(Math.min(w,h)>=27,id+' is a small target '+[w|0,h|0]);await page.touchscreen.tap(x,y);await page.waitForTimeout(140)}
- await page.goto(host.url+'/?qa');await tap('venture');await page.tap('#acct-new')
+ await page.goto(host.url+'/?qa');await tap('venture')
  await page.fill('#acct-name',name+'号');await page.fill('#acct-pass','secret1');await page.tap('#accept');await page.waitForSelector('#veil',{state:'hidden'})
- await tap('venture');await tap('create');await tap('pick11');await tap('enter')
- await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name',name);await page.tap('#accept');await tap('row0')
+ await tap('pick11');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name',name);await page.tap('#accept')
  await say(()=>qaGame.ui.inGame&&qaGame.engine.zone)
  await page.evaluate(()=>qaGame.send({op:'travel',zone:8}));await say(()=>qaGame.frame?.zone===8&&!qaGame.loading&&qaGame.engine.zone?.id===8)
  await page.evaluate(b=>qaGame.send({op:'go',x:b.x,y:b.y,point:b.id}),post)
@@ -123,8 +123,8 @@ async function desk(){
  const ctx=await browser.newContext({viewport:{width:1280,height:760},deviceScaleFactor:dir?2:1}),page=await ctx.newPage(),{has,spot,say,shot}=helpers(page)
  await page.addInitScript(()=>{globalThis.LONGGE_OFFLINE=true})
  const tap=async id=>{await has(id);const [x,y]=await spot(id);await page.mouse.click(x,y);await page.waitForTimeout(200)}
- await page.goto(host.url+'/?qa');await tap('venture');await tap('create');await tap('pick3');await tap('enter')
- await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept');await tap('row0').catch(()=>{})
+ await page.goto(host.url+'/?qa');await tap('venture');await tap('pick3');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept')
  await say(()=>qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>qaGame.ui.open('sky'));await page.waitForTimeout(1200);await shot('sky-offline')
  assert.equal(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='takeoff')),false);await ctx.close()
 }

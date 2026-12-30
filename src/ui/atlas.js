@@ -24,10 +24,10 @@ export function skillHelp(s,kind=''){
  return {title:s.name,icon:s.icon,line:kind+(s.slot==='被动'?'专属被动':s.cd+' 秒冷却'),detail:s.detail}
 }
 export class Atlas extends Base {
- paintedTitle(label,cx,cy,size){
+ paintedTitle(label,cx,cy,size,align='center'){
   const g=this.g
   g.save()
-  g.font='800 '+size+'px '+serif;g.textAlign='center';g.textBaseline='middle'
+  g.font='800 '+size+'px '+serif;g.textAlign=align;g.textBaseline='middle'
   g.letterSpacing=(size*.047)+'px'
   g.shadowColor='#0a0806';g.shadowBlur=size*.22;g.shadowOffsetY=5
   g.fillStyle='#201811';g.fillText(label,cx,cy+2)
@@ -101,7 +101,7 @@ export class Atlas extends Base {
  }
  home(){
   this.background()
-  const w=this.W,h=this.H,x=Math.max(343,(w-Math.min(w,h*2.17))/2+.245*Math.min(w,h*2.17)),y=h*.333
+  const w=this.W,h=this.H,x=Math.max(312,(w-Math.min(w,h*2.17))/2+.205*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
   emblem(g,x,y-104,.881,.91)
   this.paintedTitle(either('龙哥传说','Legends of Longge'),x,y,clamp(w*.064,80,99)*either(1,.56))
@@ -123,7 +123,7 @@ export class Atlas extends Base {
    this.text('离线角色仅保存在本机',x,p+126,21,antique,'center',ui,400,.6,420,true)
   }else if(app.net&&!app.who){
    // Served by a world host: an account comes first, then everything is online.
-   this.homeMenu('venture',app.mobile?'登录游戏':'登录 / 注册',x,p,()=>app.account(),true)
+   this.homeMenu('venture',app.mobile?app.vault.get('credential')?'登录游戏':'开始游戏':'登录 / 注册',x,p,()=>app.account(),true)
    this.homeMenu('journal','旅人手册',x,p+65,()=>this.open('codex'))
    if(!app.mobile)this.text('角色进度随账号同步',x,p+109,13.6,'#bcb09a','center',ui,400,.6,385,true)
   }else{
@@ -235,7 +235,7 @@ export class Atlas extends Base {
   this.text('选择职业   ·   创建后职业不能更换',left+either(163,300),53,14,dim)
   const labelY=clamp(h*.192,145,211)
   this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
-  this.paintedTitle(hero.name,left+72,labelY+66,65)
+  this.paintedTitle(hero.name,left-3,labelY+66,65,'left')
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
   this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)
   this.text(own(tr('独行')+'  ·  '+keyed(hero.solo,this.app.settings.control)),left,labelY+204,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))

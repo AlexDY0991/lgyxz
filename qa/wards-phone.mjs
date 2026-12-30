@@ -40,14 +40,14 @@ try{
  const shut=()=>page.waitForSelector('#veil',{state:'hidden'})
 
  // The rules can be read before signing up, and the way back keeps the name.
- await tap('venture');await page.tap('#acct-new');await page.fill('#acct-name','官方客服');await fits()
+ await tap('venture');await page.fill('#acct-name','官方客服');await fits()
  await page.tap('#acct-rules');await page.waitForSelector('.paper .sheet');assert.match(await page.textContent('.sheet'),/社区守则[^]*不辱骂[^]*联系我们/);await fits();await shot('rules')
  await page.tap('#cancel-modal');await page.waitForSelector('#acct-pass');assert.equal(await page.inputValue('#acct-name'),'官方客服')
  await page.fill('#acct-pass','secret1');await page.tap('#accept');await page.waitForFunction(()=>/官方人员/.test(document.getElementById('modal-msg').textContent));await shot('register')
  await page.fill('#acct-name','银铃号');await page.tap('#accept');await shut()
- await tap('venture');await tap('create');await tap('pick13');await tap('enter')
+ await tap('pick13');await tap('enter')
  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','大傻逼');await page.tap('#accept');await page.waitForFunction(()=>/不合适/.test(document.getElementById('modal-msg').textContent))
- await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
+ await page.fill('#hero-name','银铃');await page.tap('#accept')
  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone)
  const me=await page.evaluate(()=>({id:qaGame.frame.id,x:qaGame.frame.me.x,y:qaGame.frame.me.y}))
  b.send({op:'go',x:me.x+42,y:me.y-4});c.send({op:'go',x:me.x-46,y:me.y+6})

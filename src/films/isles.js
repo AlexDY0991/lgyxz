@@ -15,14 +15,18 @@ export const veil=(length,cuts=[],into=1.2,outof=1.3)=>t=>{
  if(t>length-outof)return {a:smooth((t-length+outof)/(outof-.1)),c:'#000000'}
  for(const at of cuts)if(Math.abs(t-at)<.45)return {a:1-Math.abs(t-at)/.45,c:'#000000'}
 }
-/** A cut-out from tools/actor.mjs, feet on a point of the painting. */
+/** A light he carries, at a share of his picture. */
+export const lit=(g,at,u,v,c,r,a)=>{if(!at)return;g.save();g.globalCompositeOperation='lighter';glowAt(g,c,at[0]+at[2]*u,at[1]+at[3]*v,at[3]*r,a);g.restore()}
+/** A painted figure (public/film*.webp), feet on a point of the painting. He
+ * is drawn larger than a man would be there: this is his entrance. */
+const LARGE={filmhost:.98,filmkeeper:1.24,filmkeeperface:1.06,filmmute:1.14,filmpeddler:1.08,filmsands:1.18}
 export const stand=(g,film,key,u,v,d,tall,{a=1,feet=.92,dark=.35}={})=>{
  const im=film.cast?.get(key);if(!im||a<=0)return null
- const [x,y,s]=film.place(u,v,d),h=tall*s,w=h*im.width/im.height
+ const [x,y,s]=film.place(u,v,d),h=tall*s*(LARGE[key]||1.3),w=h*im.width/im.height
  g.save();g.globalAlpha=a*.62
  // His own shadow keeps him on the floor.
  g.translate(x,y);g.scale(1,.34);const r=w*.52,f=g.createRadialGradient(0,0,0,0,0,r);f.addColorStop(0,'#000000d0');f.addColorStop(1,'#00000000');g.fillStyle=f;g.fillRect(-r,-r,r*2,r*2);g.restore()
- g.save();g.globalAlpha=a;g.filter='brightness('+(1-dark)+')';g.drawImage(im,x-w/2,y-h*feet,w,h);g.restore()
+ g.save();g.globalAlpha=a;g.filter='brightness('+(1.12-dark*.72)+')';g.drawImage(im,x-w/2,y-h*feet,w,h);g.restore()
  return [x-w/2,y-h*feet,w,h]
 }
 /** Rings of sound that open on the floor round a point of the painting. */
@@ -116,7 +120,8 @@ export const watch={
   {at:WB,len:WC-WB+.02,art:'land43',cam:sweep([.5,.36,1],[.5,.27,.74]),off:sweep([0,.014],[0,-.01]),dolly:sweep(0,.18),fire:t=>.2+1.1*lampsLit(t),water:.6,shore:.12,bloom:t=>.12+.36*lampsLit(t),
    gain:t=>{const k=lampsLit(t);return [.20+.84*k,.27+.67*k,.46+.52*k]},lift:[.002,.006,.016],fog:[.10,.16,.26,.6],
    over(g,u,f){
-    const t=u+WB;stand(g,f,'filmwatch',.455,.33,.5,.135,{a:smooth(px((u-.2)/1.1)),dark:.6-.25*lampsLit(t)})
+    const t=u+WB,at=stand(g,f,'filmwatch',.455,.33,.5,.135,{a:smooth(px((u-.2)/1.1)),dark:.6-.25*lampsLit(t)})
+    lit(g,at,.825,.318,'#ff9a3c',.3,.34*px((u-.8)/1))
     g.save();g.globalCompositeOperation='lighter'
     for(const [i,[x,y,d]] of LAMPS.entries()){const s=t-GONGS[i];if(s<=0)continue;const [X,Y,k]=f.place(x,y,d),a=px(s/.35)*(1+.7*Math.exp(-s*3))*(.62+.05*sin(t*7+i*2));glowAt(g,'#ff9a3c',X,Y,k*.105,a*.8);glowAt(g,'#ffe2a6',X,Y,k*.036,a)}
     g.restore();for(const at of GONGS)ripple(g,f,.5,.30,.5,t-at,{wide:.34,n:1,c:'#ffc987'})
@@ -126,7 +131,7 @@ export const watch={
   {at:WC,len:WEND-WC,art:'land43',cam:sweep([.5,.25,.62],[.485,.215,.50]),off:sweep([.008,.01],[-.008,-.008]),dolly:sweep(.02,.24),fire:1.2,water:1,shore:.12,bloom:.42,gain:[.94,.93,1.02],fog:[.10,.16,.26,.5],
    over(g,u,f){
     const at=stand(g,f,'filmwatch',.455,.33,.5,.14,{dark:.34})
-    if(at){g.save();g.globalCompositeOperation='lighter';glowAt(g,'#ff9a3c',at[0]+at[2]*.735,at[1]+at[3]*.385,at[3]*.5,.42+.04*sin(u*8));g.restore()}
+    lit(g,at,.825,.318,'#ff9a3c',.42,.42+.04*sin(u*8))
     motes(g,u+50,f.W,f.H,{n:40,c:['#9fc4ff','#ffcf8a'],rise:.03,drift:.02,a:.55,seed:6})
    }}
  ],
@@ -168,7 +173,8 @@ export const keeper={
    over(g,u,f){
     const n=(u+KB-COUNT)/GAP
     for(let i=0;i<12;i++)if(n>i){const s=(n-i)*GAP;mark(g,f,i,.55+.45*Math.exp(-s*4),'#ffc46a',1+.7*Math.exp(-s*5));if(s<.9)ripple(g,f,.5,.505,.6,s*1.6,{wide:.2,n:1})}
-    stand(g,f,'filmkeeper',.5,.55,.62,.19,{a:smooth(px((u-.1)/1)),feet:.885,dark:.4})
+    const at=stand(g,f,'filmkeeper',.5,.55,.62,.19,{a:smooth(px((u-.1)/1)),feet:.885,dark:.4})
+    lit(g,at,.58,.291,'#7fc4ff',.16,.45*px((u-.8)/1))
     motes(g,u+60,f.W,f.H,{n:40,c:['#cfe4ff','#ffe2ae'],rise:.01,drift:.01,a:.5,seed:14})
    }},
   // The thirteenth. The names of everybody we know go up like sparks.
@@ -185,7 +191,7 @@ export const keeper={
     }
     g.restore()
     const at=stand(g,f,'filmkeeperface',.5,.55,.62,.19,{feet:.885,dark:.5})
-    if(at){g.save();g.globalCompositeOperation='lighter';glowAt(g,'#ff9a3c',at[0]+at[2]*.5,at[1]+at[3]*.32,at[3]*.8,.24*Math.exp(-u*.6)+.08);g.restore()}
+    lit(g,at,.5,.32,'#ff9a3c',.8,.24*Math.exp(-u*.6)+.05);lit(g,at,.579,.301,'#7fc4ff',.16,.5+.1*sin(u*3))
     motes(g,u*1.6+80,f.W,f.H,{n:80,rise:.16,size:1.1,a:.9,seed:16})
    }}
  ],

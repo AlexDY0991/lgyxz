@@ -38,9 +38,9 @@ try{
   return {page,errors,has,tap,shot,see:(fn,arg)=>page.waitForFunction(fn,arg,{timeout:15000})}
  }
  const {page,errors,has,tap,shot,see}=await open(true),v=en?'Bell':'银铃'
- await tap('venture');await page.tap('#acct-new');await page.fill('#acct-name','银铃号');await page.fill('#acct-pass','secret1');await page.tap('#accept')
- await page.waitForSelector('#veil',{state:'hidden'});await tap('venture');await tap('create');await tap('pick13');await tap('enter')
- await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name',v);await page.tap('#accept');await tap('row0')
+ await tap('venture');await page.fill('#acct-name','银铃号');await page.fill('#acct-pass','secret1');await page.tap('#accept')
+ await page.waitForSelector('#veil',{state:'hidden'});await tap('pick13');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name',v);await page.tap('#accept')
  await see(()=>qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]})})
  const me=await page.evaluate(()=>qaGame.frame.id),A=put(me,X,Y),B=put(b.id,X+46,Y+6),C=put(c.id,X-60,Y+40)
  const calm=setInterval(()=>{for(const m of A.scene.mobs)if(Math.hypot(m.x-X,m.y-Y)<400)m.gone=true;A.scene.mobs=A.scene.mobs.filter(m=>!m.gone)},40)

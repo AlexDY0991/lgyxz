@@ -32,10 +32,9 @@ try{
  }
  const enter=async(o,name,account)=>{
   const {page,tap,see}=o
-  await tap('venture');await page.tap?.('#acct-new').catch(()=>page.click('#acct-new'));await page.fill('#acct-name',account);await page.fill('#acct-pass','secret1');await page.click('#accept')
-  await page.waitForSelector('#veil',{state:'hidden'});await tap('venture');await tap('create');await tap('enter')
-  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name',name);await page.click('#accept');await tap('row0')
-  if(!o.phone)await page.keyboard.press('Enter')
+  await tap('venture');if(!o.phone)await page.click('#acct-new');await page.fill('#acct-name',account);await page.fill('#acct-pass','secret1');await page.click('#accept')
+  await page.waitForSelector('#veil',{state:'hidden'});await tap('enter')
+  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name',name);await page.click('#accept')
   await see(()=>qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]})})
   return world.people.get(await page.evaluate(()=>qaGame.frame.id))
  }

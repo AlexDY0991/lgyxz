@@ -35,11 +35,11 @@ try{
   return [(u.x-e.x)*e.scale,(u.y-up-e.y)*e.scale]
  },[id,up])
  const touch=async(id,up)=>{await page.touchscreen.tap(...await hero(id,up));await page.waitForTimeout(140)}
- await tap('venture');await page.tap('#acct-new')
+ await tap('venture')
  await page.fill('#acct-name','银铃号');await page.fill('#acct-pass','secret1');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
- await tap('venture');await tap('create');await tap('pick13');await tap('enter')
- await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept');await tap('row0')
+ await tap('pick13');await tap('enter')
+ await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','银铃');await page.tap('#accept')
  await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone)
  const me=await page.evaluate(()=>({id:qaGame.frame.id,x:qaGame.frame.me.x,y:qaGame.frame.me.y}))
  // Stand the others beside the phone's hero.
