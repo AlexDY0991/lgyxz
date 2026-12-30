@@ -2359,9 +2359,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 驼铃老沙	Old Sha of the Camel Bells
 # src/quests.js
 雪线上的脚印	Footprints on the Snowline
-木屋的猎人说，北坡的狼群这几天一直往南看，像是在等什么人下山。先把它们赶回林子里。	The hunter at the cabin says the wolves on the north slope keep staring south, as if waiting for someone to come down. Drive them back into the woods.
 停转的风车	The Windmill That Stopped
-风车三天没转了，磨坊主听见叶片里有铃声。把盘踞在农庄的怪物清掉，让他敢去看一眼。	The windmill has not turned for three days, and the miller hears a bell among its sails. Clear the monsters from the farm so he dares to look.
 工头还在上工	The Foreman Still Works
 伐木场早就停工了，可每到傍晚，旋锯还会响。那位工头不知道钟已经敲过，还在催大家干活。	The lumber camp closed long ago, yet the saw still runs at dusk. The foreman does not know the bell has struck, and keeps calling everyone to work.
 挑硬的打	Pick the Tough Ones
@@ -2369,28 +2367,22 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 断钟不该再响	A Broken Bell Should Not Ring
 断成两半的钟，昨夜又响了一声。守在那里的东西把回声当成了命令。等它一圈圈的回响过去，再靠近。	The bell that split in two rang again last night, and the things that guard it took the echo for an order. Let the rings pass, then move in.
 第七班的矿灯	The Seventh Shift's Lamp
-废弃矿场里还有一盏灯亮着。第七班的家属托人来问，能不能把路清出来，让他们进去看看。	One lamp still burns in the abandoned mine. The families of the seventh shift ask whether someone can clear the way so they can look.
 熔渣坡的火种	Embers on Slag Slope
 熔渣坡的地面还是烫的。有人看见书吏在那里抄写火焰的形状，抄完一页，就多一只怪物。	The ground on Slag Slope is still hot. Someone saw a scribe there, copying the shapes of the flames. With every page there is one more monster.
 骨头记得路	Bones Remember the Road
 沙骨巨兽死过一次，又自己走了回来。它一抬脚，脚下的沙就往下陷，看见红圈就赶紧挪开。	The Sandbone Behemoth died once, and walked back on its own. When it lifts a foot the sand sinks below it. Move when you see the red circle.
 峡谷里的风铃	Wind Chimes in the Gorge
-枯树上那串小铃，风停了也在响。峡谷里的怪物都在往铃声那边聚，得有人先走进去。	The little bells on the dead tree ring even without wind. The monsters of the gorge gather at the sound. Someone has to go in first.
 尖石林的抄写员	The Copyist of Spire Wood
 尖石上刻满了名字，全是当年跟着军团开拔的人。抄写员每天擦掉一个，去拦住他们。	The spires are carved with the names of those who marched with the legion. The copyist rubs one out every day. Stop him.
 第十三响之后	After the Thirteenth Stroke
 铜牌上写着：“第十三响之后，换我守。”钟楼守望者守得太久，已经不记得要等谁来换班了。	The bronze plate reads: “After the thirteenth stroke, the watch is mine.” The Belltower Watcher has kept it so long that he no longer knows who should relieve him.
 只进不出的脚印	Footprints Only Lead In
-沉星滩上全是脚印，每一行都朝着雾里走。守夜人想在滩上搭个营地，先把潮壳蟹赶开。	Starfall Beach is covered with footprints, and every line of them leads into the mist. The night watch wants to camp there. Drive off the Tideshell Crabs first.
 掉下来的星	The Fallen Star
-陨星落地以后还在发热，虫子绕着它转，像在守灵。清出一条路，让人看看星星里到底装着什么。	The fallen star is still warm, and beetles circle it as if keeping vigil. Clear a path so people can see what is inside.
 潮水的主人	Master of the Tide
 鲸骨湾里住着一只大得不像话的蟹。云海退走那天它没来得及走，现在觉得整片海滩都欠它的。	An absurdly large crab lives in Whalebone Bay. It missed the tide on the day the clouds drew back, and now thinks the whole beach owes it.
-矿工挖出一口拇指大的钟，上面刻着他自己的名字。他没敢敲，可从那天起，矿坑里就没人下工了。	A miner dug up a bell the size of a thumb with his own name on it. He did not dare ring it. Since that day, no one in the pit has gone home.
 监工不认日落	The Overseer Knows No Sunset
 星矿监工说，天没黑就不算收工。这里的天已经很久没黑过了，得有人去替大家请个假。	The overseer of the star mine says work ends when it gets dark. It has not been dark here for a long time. Someone has to ask for the day off.
 灯笼长街	Lantern Street
-失钟镇外的灯笼每晚自己亮。影子从灯下走过，走的全是昨天的路。跟着它们走的人，没有一个回来吃早饭。	The lanterns outside Lostbell Town light themselves every night. Shadows walk below them on yesterday's roads. No one who followed them came back for breakfast.
 停摆的旧晷	The Stopped Sundial
 观星台上的铜晷早就停了，可它的影子还在转。守着它的东西把每个人都当成了走错的指针。	The bronze sundial at the observatory stopped long ago, but its shadow still turns. Its guards take everyone for a hand gone astray.
 第八块石头	The Eighth Stone
@@ -2398,9 +2390,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 替我们敲一次门	Knock Once for Us
 信上说，请替我们去敲一次门。门在钟楼脚下，门人还在。他问的第一句话是：“你们来了几个？”	The letter asks you to knock at a door for them. It is at the foot of the bell tower, and the doorman is still there. His first words are: “How many of you came?”
 雪停在半空	Snow in Mid-Air
-山路上的雪片悬着不落，伸手一碰就碎。归钟人说，先把大路清出来，别的事等天亮了再讲，虽然这里没有天亮。	The flakes on the mountain road hang in the air and break at a touch. The Bell Returner asks you to clear the main road first. The rest can wait for daybreak, although there is none here.
 树上的名字	Names in the Trees
-挂钟林里每棵树都挂着小钟，每口钟都有主人。影子正在一口一口往下摘，得赶在它们前头。	Every tree in the Bell Pines is hung with little bells, and every bell belongs to someone. The shadows are picking them one by one. Get there before they do.
 白鹿不认路	The White Stag Is Lost
 白鹿王每天沿着同一条脚印走一圈，走了很多年。它把每个挡在路上的人，都当成了多出来的一步。	Every day for years the White Stag King has walked one round in its own footprints. Whoever stands in the way is one step too many.
 湖面下有人	People Under the Lake
@@ -2412,11 +2402,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 叮，叮，叮	Tap, Tap, Tap
 修院里有人在敲冰，敲三下，停一下，再敲三下。他说冰里冻着一口钟，不许任何人帮忙。	Someone in the monastery taps at the ice: three taps, a pause, three more. He says a bell is frozen inside, and nobody is allowed to help.
 石桥两头	Both Ends of the Bridge
-蓝冰峡的石桥只有一尺多宽。两头的守卫都说桥那边是坏人，它们互相守了很多年，谁也没过去看过。	The stone bridge in Blue Ice Gorge is barely a foot wide. The guards at each end say the other side is bad. They have watched each other for years and never gone over to look.
 把钟埋下去的人	The One Who Buried the Bell
 他挖了很深的坑，又一锹一锹填平。问他埋了什么，他摇摇头，把手指竖在嘴边。	He dug a deep hole and filled it in again, spade by spade. Asked what he buried, he shakes his head and puts a finger to his lips.
 太阳不下山	The Sun Won't Set
-商队走到这里就停了，因为领队说等太阳落山再赶路。他们等了很久，骆驼都老了。	A caravan stopped here, because its leader said they would go on after sunset. They have waited so long that the camels have grown old.
 半座城	Half a City
 城只剩屋顶露在外面。屋顶上有人在补墙，一块砖，一抹泥，说等砌完就能住人了。	Only the roofs of the city are left above the sand. Up there someone mends a wall, a brick and a bit of clay at a time, and says people can live here once it is done.
 沙子底下的王	King Under the Sand
@@ -2426,7 +2414,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 账对不上	The Books Don't Balance
 集市的账房说少了一天，要从每个人身上补回来。他算得很快，可他自己那一栏，一直是空的。	The bazaar's bookkeeper says one day is missing and wants it back from everyone. He counts fast, but the line with his own name has always been empty.
 长巷收摊	Closing Time in Long Lane
-集市长巷的摊子从来不收。摆出来的钟一口比一口小，最小的那口，上面刻着一个孩子的名字。	The stalls in the bazaar's long lane never close. The bells on them get smaller and smaller, and the smallest bears the name of a child.
 往回走的影子	The Shadow That Walks Back
 日晷的影子在倒着走。跟着它走的人，会先忘记今天，再忘记昨天，最后忘记自己为什么来。	The shadow of the sundial runs backward. Whoever follows it forgets today first, then yesterday, and in the end why they came.
 漏完的沙	Sand Run Out
@@ -8264,3 +8251,109 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 七座新副本	Seven new dungeons
 失钟镇、雪下驿站、沙漏集市，和四座团队副本	Lostbell Town, the Snowbound Inn, the Hourglass Bazaar and four raids
 第五招 25 级解锁，天赋 31 级开放	Fifth skill at level 25, talents from level 31
+# src/jobs.js
+脚印还是新的。	The prints are still fresh.
+脚印的主人	Whatever Made the Prints
+脚印到这里就没有了。	The prints stop here.
+都找齐了。	That is all of them.
+灯点着了。	The lamp is lit.
+天亮了一点。灯不用再守了。	It is a little lighter now. The lamp can look after itself.
+灯自己往前飘了一步，停下来等你。	The lamp drifts forward a step, then stops and waits for you.
+灯到地方了，落下来，不动了。	The lamp has got where it was going. It settles and stays.
+一行人的脚印，旁边跟着一排狼的。	One line of boot prints, and a line of wolf prints beside it.
+等人的头狼	The Wolf That Waited
+脚印到悬崖边就没了。狼群在等的，就是走到这里的那个人。	The prints end at the cliff. Whoever walked this far is the one the wolves were waiting for.
+磨坊主爬上去了：“你可别走啊！”	The miller is on the ladder. “Don't you go anywhere!”
+“是口小钟，卡在叶片里了！”磨坊主举着它喊。风车吱呀一声，转了。	“It's a little bell! Stuck in the sails!” The miller waves it over his head. The windmill creaks, and turns.
+五盏灯都还热着。最后一盏的底下，刻着一个“柒”字。	All five lamps are still warm. Under the last one somebody has scratched a “7”.
+这五盏灯怎么办？	What becomes of the five lamps?
+交给第七班的家属	Give them to the families
+老太太挨个擦了一遍，没有哭。她把第三盏抱在怀里：“这盏是他的，他总把灯罩磕掉一个角。”	The old woman wipes each lamp clean. She doesn't cry. She keeps hold of the third. “This one's his. He was forever chipping the glass.”
+挂在矿口，一直亮着	Hang them at the mine mouth
+五盏灯挂成一排。后来有人说，夜里数过去，有时候是六盏。	Five lamps in a row. People say that if you count them at night, sometimes there are six.
+灯一亮，铃声更急了。	The lamp catches, and the bells ring faster.
+铃停了。树下有一双很小的鞋，摆得整整齐齐。	The bells stop. Under the tree is a very small pair of shoes, set neatly side by side.
+很小的脚印，一只深，一只浅。	Very small prints. One deep, one shallow.
+穿鞋的大蟹	The Crab in Shoes
+两只小鞋套在蟹钳上。它不知从哪儿捡的，穿着走了一夜。没有孩子丢，万幸。	Two little shoes, one on each claw. It found them somewhere and walked about in them all night. No child is missing, thank heaven.
+守夜人在后面喊：“慢点走，它怕风！”	The watchman calls after you: “Slowly! It doesn't like the wind!”
+灯落在陨星旁边。虫子散开了一圈，又慢慢围回来，这次围的是两团光。	The lamp settles beside the fallen star. The insects scatter, then drift back. Now they have two lights to circle.
+每一口钟上都刻着一个名字，一口都没被敲过。	There is a name on every bell. Not one of them has been rung.
+这些小钟怎么办？	What becomes of the little bells?
+还给矿工	Give them back to the miners
+矿工把钟揣进怀里，手一直按着：“我不敲。可我得知道它在哪儿。”第二天，矿坑里有人下工了。	The miner tucks the bell into his coat and keeps a hand on it. “I won't ring it. But I need to know where it is.” The next day, someone in the pit goes home from work.
+埋回去，不告诉他们	Bury them and say nothing
+土填平了，谁也没问起。只有一个矿工收工时，朝这边多看了一眼。	You smooth the earth over. Nobody asks. Only one miner, on his way home, looks this way a little too long.
+掌柜的鞋印，左脚的跟磨掉了一半。	The innkeeper's shoes. The left heel is worn half away.
+走昨天路的影子	Shadow on Yesterday's Road
+掌柜坐在地上，手里攥着一把豆子：“我就出来喂个鸡。”他不记得已经过了一夜。	The innkeeper is sitting on the ground with a fistful of beans. “I only came out to feed the hens.” He has no idea a night has gone by.
+灯芯只有豆子那么大。它往山上飘。	The flame is no bigger than a bean. It starts up the mountain.
+灯停在一块石头上，旁边已经放着七盏灭了的。这一盏，亮着。	The lamp comes to rest on a rock, beside seven others that went out. This one is burning.
+六口小钟都收齐了，挂回了树上。风一过，它们一口接一口地响，像在点名。	All six bells are back on their branches. When the wind comes they ring one after another, like a roll call.
+桥这头的守卫没有回头：“就说是捡的。”	The guard on this side doesn't turn round. “Just say you found it.”
+灯到了桥那头。对面的守卫盯着它看了很久。	The lamp is across. The guard on the far side looks at it for a long time.
+他问：“谁叫你送来的？”	“Who sent you?” he asks.
+说实话：桥那头的人	The truth: the man across the bridge
+他半天没说话，把自己的灯也递了过来：“那你……再跑一趟？”	He says nothing for a while. Then he holds out his own lamp. “Would you… mind going back?”
+说是捡的	“I found it”
+他点点头，把灯挂在桥栏上，挂得很高，高到桥那头也看得见。	He nods, and hangs the lamp on the rail. He hangs it high, where the other side can see it too.
+灯动了。领队抬起头：“哎，我的灯！”	The lamp moves off. The caravan leader looks up. “Hey! That's my lamp!”
+领队追了过来，喘着气，骆驼在他后面站了起来。他这才发现，已经走出这么远了。	The leader catches up, out of breath. Behind him the camels are getting to their feet. Only now does he see how far he has come.
+六块砖，一块不少。	Six bricks. Not one missing.
+他伸手来接：“砌完就能住人了。”	He reaches for them. “Once it's built, people can move in.”
+把砖递给他	Hand him the bricks
+他接过去，抹上泥，砌得很直。“你什么时候搬来？”他问，“给你留了一间朝南的。”	He takes them, spreads the mud, and lays them dead straight. “When are you moving in?” he asks. “I kept you a room that faces south.”
+告诉他，下面已经没有城了	Tell him there is no city down there
+他拿着砖坐了一会儿。“我知道，”他说，“可我就会砌墙。”他把砖轻轻放下，又拿了起来。	He sits a while with a brick in his hands. “I know,” he says. “But walls are all I know how to do.” He sets it down gently, then picks it up again.
+姑娘把水瓢一放：“排队，一枚一口！”	The girl bangs down her ladle. “Get in line! One coin, one sip!”
+水卖完了。姑娘数出一枚铜钱塞给你：“你站了这么久，还没喝呢。这一口算我的。”	The water is sold. The girl counts out one coin and pushes it into your hand. “You stood there all that time and never had a drink. This one's on me.”
+最小的那口，声音也最小。孩子的娘听了一声就捂住了嘴：“对，就是这个声。”	The smallest bell has the smallest voice. The child's mother hears it once and puts her hand to her mouth. “Yes. That's the sound.”
+捡起{}	Pick up: {}
+灯快灭了	The lamp is failing
+把旁边的怪物打开	Drive the monsters off it
+灯灭了	The lamp went out
+回到原处再点一次	Go back and light it again
+没有人守着，灯灭了	Nobody was watching, and the lamp went out
+回到原处再送一次	Go back and set out again
+站到其中一处按 F	Stand on one of them and press F
+站到其中一处互动	Stand on one of them and tap Use
+帮了一把	Lent a Hand
+这件事由揭悬赏的人来定	That is for whoever took the bounty to decide
+捡起来	Pick it up
+失物	Lost Things
+选一个	Choose one
+打倒{}	Defeat {}
+别让怪物靠近灯，也别走远	Keep monsters off the lamp, and stay close
+走过去把灯点上	Go and light the lamp
+有东西挡路，先打退	Something is in the way. Drive it off
+矿灯	Miner's Lamps
+小钟	Little Bells
+砖	Bricks
+追脚印	Follow the Prints
+到{}找到脚印，跟到尽头	Find the prints at {} and follow them to the end
+找回{}	Recover: {}
+在{}一带找 {} 件，走近了会发光	Find {2} around {1}. They glow when you come close
+守灯	Guard the Lamp
+到{}点起灯，守满一分钟	Light the lamp at {} and guard it for a minute
+送灯	Walk the Lamp
+到{}接上灯，陪它走到头	Meet the lamp at {} and walk it all the way
+木屋的猎人说，北坡的狼群这几天一直往南看，像是在等什么人下山。雪上有一行脚印，是往上去的。跟上去看看。	The hunter at the cabin says the wolves on the north slope keep looking south, as if someone were due down the mountain. There is one line of prints in the snow, and it goes up. Follow it.
+风车三天没转了，磨坊主听见叶片里有铃声。他想爬上去看一眼，要有人在底下替他守着灯。他怕黑，不许往外说。	The windmill has not turned for three days, and the miller hears a bell in the sails. He means to climb up and look, if someone will mind the lamp below. He is afraid of the dark. You are not to tell anyone.
+废弃矿场里还亮着五盏灯。第七班的家属托人来问，能不能把灯带出来。人带不出来，灯也行。	Five lamps still burn in the abandoned mine. The families of the seventh shift ask whether someone could bring them out. If not the men, then the lamps.
+枯树上那串小铃，风停了也在响。峡谷里的怪物都在往铃声那边聚。去树下点一盏灯，守到铃声停。	The little bells on the dead tree ring even when there is no wind, and every monster in the canyon is drifting toward them. Light a lamp under the tree and guard it until they stop.
+沉星滩上全是脚印，每一行都朝着雾里走。今早多了一行新的，是小孩的。守夜人腿脚慢，请你跟过去看看。	Starfall Beach is covered with footprints, and every line of them leads into the mist. This morning there was a new one. A child's. The watchman is slow on his feet, and asks you to follow it.
+陨星落地以后还在发热，虫子绕着它转，像在守灵。守夜人想送一盏灯过去，他说总得有人去看看它。	The fallen star is still warm, and insects circle it as if keeping a wake. The watchman wants to send a lamp over. Somebody, he says, ought to visit.
+矿工挖出一口拇指大的钟，上面刻着他自己的名字。他没敢敲，扔了。第二天，又有四个人挖到了自己的。帮他们找回来。	A miner dug up a bell the size of his thumb with his own name on it. He didn't dare ring it, so he threw it away. The next day four more men found theirs. Get the bells back for them.
+失钟镇外的灯笼每晚自己亮。影子从灯下走过，走的全是昨天的路。昨晚客栈掌柜跟着走了，没回来吃早饭。	The lanterns outside Lostbell Town light themselves every night, and shadows pass beneath them on yesterday's roads. Last night the innkeeper followed them. He was not back for breakfast.
+山路上的雪片悬着不落，伸手一碰就碎。归钟人要送一盏灯上山，灯走不快，离了人就灭。他自己已经送丢七盏了。	The flakes on the mountain road hang in the air and break at a touch. The Bell Returner needs a lamp taken up. It is slow, and it dies if left alone. He has lost seven already.
+挂钟林里每棵树都挂着小钟，每口钟都有主人。影子把钟一口一口往下摘，扔得到处都是。捡回来，别让它们落进雪里。	Every tree in Bell Pines is hung with little bells, and every bell belongs to someone. Shadows have been picking them and tossing them about. Gather them up before the snow takes them.
+石桥只有一尺多宽。两头的守卫都说桥那边是坏人，谁也没过去看过。这头的那位托你送盏灯过去，让他们瞧瞧，这边的灯也是黄的。	The stone bridge is barely a foot wide. The guards at each end say the people on the other side are wicked, though neither has gone to look. The one on this side asks you to take a lamp across, so they can see that lamps are yellow over here too.
+商队走到这里就停了，因为领队说等太阳落山再赶路。他等了很久，骆驼都老了。劝不动他，就先把他的灯往前送。	The caravan stopped here because the leader said they would move on at sunset. He has waited so long that the camels have grown old. There is no arguing with him, so send his lamp on ahead.
+城只剩屋顶露在外面。屋顶上有人在补墙，一块砖，一抹泥，说等砌完就能住人了。他还差六块砖。	Only the roofs of the city still show. On one of them a man is mending a wall, a brick, a smear of mud, and says people can move in once it is done. He is six bricks short.
+泉水一口一枚铜钱，昨天一个一百枚。卖水的姑娘不肯涨价，讨价还价的影子就堵在台阶上不走。陪她把今天的水卖完。	A sip of spring water costs one copper. A yesterday costs a hundred. The water girl won't raise her price, and the haggling shadows won't get off the steps. Stay with her until today's water is sold.
+集市长巷的摊子从来不收，摆出来的钟一口比一口小。昨晚摊子翻了，最小的那口也滚丢了，上面刻着一个孩子的名字。	The stalls in the Long Lane never close, and each bell on show is smaller than the last. Last night one tipped over, and the smallest bell rolled away. There is a child's name on it.
+顺着脚印往前找	Follow the prints
+找东西	Lost and Found
+就在这一带，走近了会发光	Somewhere around here. They glow when you come close
+点起灯，守满一分钟	Light the lamp and guard it for a minute
+陪着灯走，它离了人就停	Walk with the lamp. It stops when left alone

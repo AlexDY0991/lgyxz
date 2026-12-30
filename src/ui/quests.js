@@ -4,12 +4,13 @@ import {either} from '../tongue.js'
 import {clamp} from '../core.js'
 import {level,guideStep} from '../loot.js'
 import {DAILY,DAILY_FROM,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyPay,goalText,payText} from '../quests.js'
+import {papers} from './papers.js'
 import {glowAt} from '../ink.js'
 import {gemsOn} from './jewelcase.js'
 import {questTabs} from './nightdoor.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui,number,timer} from './base.js'
 
-const icons={site:'map',elite:'skill',boss:'trophy',dungeon:'party',duel:'duel',forge:'anvil'}
+const icons={site:'map',job:'scroll',elite:'skill',boss:'trophy',dungeon:'party',duel:'duel',forge:'anvil'}
 function bar(v,x,y,w,got,n,done,count=true){
  const g=v.g
  v.rect(x,y,w,8,'#1b1712');v.rect(x,y,w*clamp(got/n,0,1),8,done?'#6fbf97':horiz(g,x,w,'#a57a3e','#ffdf9c'))
@@ -56,7 +57,7 @@ export function questPage(v){
   v.text(b.title,r+28,top+42,32,gold,'left',serif,700,2,rw-150)
   v.text(b.lv+' 级',r+rw-28,top+42,24,open?antique:'#d58a6c','right',number,600)
   score(g,r+24,top+72,rw-48,antique)
-  const n=v.para(b.text,r+28,top+104,rw-56,23,'#e2d6bf',34,ui,s?4:6)
+  const n=v.para(papers[b.id],r+28,top+104,rw-56,23,'#e2d6bf',34,ui,s?4:6)
   const Y=top+104+n+(s?0:16)
   v.text(name,r+28,Y+8,26,ivory,'left',serif,600,1,rw-56)
   if(!s)v.text(hint,r+28,Y+40,21,pale,'left',ui,500,0,rw-56)
@@ -75,10 +76,4 @@ export function questPage(v){
   v.text(s.lv+' 级   '+(s.wave?'第 '+s.wave+' / 3 波   剩 ':'即将到达   ')+timer(s.left),r+24,Y+74,21,pale,'left',ui,500,0,rw-200)
   v.button('questSurge','前往',r+rw-158,Y+21,138,72,()=>a.follow('surge'),true)
  }
-}
-/** A tide on this map: where, how long, and a tap to go there. */
-export function surgePill(v,f,x,y,w=300){
- const s=f.surge
- if(!s||f.boss||f.duel)return
- v.button('surge','兽潮 · '+s.name+'  '+(s.wave?s.wave+'/3 波 ':'')+timer(s.left),x-w/2,y,w,v.app.pad?58:34,()=>v.app.follow('surge'),true)
 }

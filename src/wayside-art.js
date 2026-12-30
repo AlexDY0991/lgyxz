@@ -36,6 +36,7 @@ export function wayArt(g,w,t,floor,o){
   })
  }
  if(!w.kind)return
+ if(w.job)return jobArt(g,w,t,floor,o)
  if(w.kind==='moth'){
   if(floor){put(w,0,()=>{light(g,GOLD,0,0,40,.5+.12*beat,40*S);flat(g,()=>arc(g,22+3*beat,col(GOLD,.6),1.3))});return}
   // Dust from its wings hangs where it has been.
@@ -84,6 +85,92 @@ export function wayArt(g,w,t,floor,o){
   if(floor)return put(w,0,()=>light(g,'#ffb45e',0,0,64,.42+.06*beat,64*S))
  }
  if(w.kind==='friend'&&floor){const u=o.units.find(q=>q.id===w.ally);if(u)put(u,0,()=>flat(g,()=>{arc(g,16,col('#8fdcb4',.8),1.5);for(let i=0;i<3;i++)arc(g,20,col('#d8ffe8',.7),1.6,t+i*2.09,t+i*2.09+.6)}))}
+}
+/** Colour running across a shape: stops as [where, colour, …]. */
+const fade=(g,x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);for(let i=0;i<c.length;i+=2)q.addColorStop(c[i],c[i+1]);return q}
+const orb=(g,x,y,r,...c)=>{const q=g.createRadialGradient(x,y,.2,x,y,r);for(let i=0;i<c.length;i+=2)q.addColorStop(c[i],c[i+1]);return q}
+const oval=(g,x,y,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,0,0,tau);g.fill()}
+/** A paper lamp, lit or not: painted by its own light, not by an outline. */
+function lamp(g,t,lit,k=1){
+ const f=.92+.05*sin(t*7)+.03*sin(t*17)
+ if(lit){light(g,'#ff9d3a',0,2,44,.5*f);light(g,'#ffe2a0',0,3,17,.55*f)}
+ solid(g,()=>{
+  g.lineCap='round';line(g,[0,-18,0,-11],'#2b1c12',1.1);arc(g,1.7,'#3a2718',.9,0,tau,0,-19)
+  oval(g,0,2,8.6,10.6,lit?orb(g,0,4.5,11.5,0,'#fff3c8',.28,'#ffd783',.62,'#f0993c',1,'#8f3f16'):orb(g,-2.4,-1,12,0,'#9d8768',.6,'#5e4a37',1,'#2c2019'))
+  // Bamboo ribs show through the paper.
+  for(const x of [1.2,3.9,6.6]){g.strokeStyle=lit?'#8c3f1452':'#1d140e70';g.lineWidth=.55;g.beginPath();g.ellipse(0,2,x,10.6,0,0,tau);g.stroke()}
+  if(lit){oval(g,.3*sin(t*5),5.6,1.5,3.1*k+.8,'#fffbe6');oval(g,-3.4,-2,1.5,3.6,'#fff2cc38')}
+  poly(g,[-4.6,-9.4,4.6,-9.4,3.4,-7.4,-3.4,-7.4],fade(g,-4.6,0,4.6,0,0,'#6b3b20',.35,'#a8683a',1,'#2e170c'))
+  poly(g,[-3.4,11.2,3.4,11.2,4,13,-4,13],fade(g,-4,0,4,0,0,'#5a2f19',.35,'#a0602f',1,'#26130a'))
+  g.save();g.translate(0,13);g.rotate(.12*sin(t*2.1));line(g,[0,0,0,3],'#6e1f16',.8);for(const x of [-.9,0,.9])line(g,[x*.4,3,x,8.6],x?'#8d2a1e':'#c4483a',.75);g.restore()
+ })
+}
+/** What lies about to be found, each a hand's breadth across. */
+const lost={
+ 矿灯:(g,t)=>{g.scale(.58,.58);lamp(g,t,true,.8)},
+ 小钟:g=>solid(g,()=>{
+  arc(g,1.6,'#6f4a20',1,0,tau,0,-7.6);oval(g,0,6.1,1.4,1.5,'#4a2c12')
+  g.fillStyle=fade(g,-5.6,0,5.6,0,0,'#5c3713',.22,'#c08a3c',.4,'#f3cf84',.56,'#b67a30',1,'#3f230c')
+  g.beginPath();g.moveTo(-1.6,-6);g.bezierCurveTo(-3.8,-5,-3.1,0,-3.9,2.4);g.quadraticCurveTo(-4.5,4,-5.6,5);g.quadraticCurveTo(0,6.9,5.6,5);g.quadraticCurveTo(4.5,4,3.9,2.4);g.bezierCurveTo(3.1,0,3.8,-5,1.6,-6);g.quadraticCurveTo(0,-7,-1.6,-6);g.fill()
+  g.strokeStyle='#4d2c0ea0';g.lineWidth=.5;for(const [y,x] of [[2.6,3.9],[-2.8,3.1]]){g.beginPath();g.moveTo(-x,y);g.quadraticCurveTo(0,y+1.3,x,y);g.stroke()}
+  g.lineWidth=.45;g.strokeStyle='#4d2c0ec0';for(const y of [-1.4,0,1.4]){g.beginPath();g.moveTo(-.9,y);g.lineTo(1+.3*y,y+.2);g.stroke()}
+ }),
+ 砖:g=>solid(g,()=>{
+  poly(g,[-7.4,-1.6,-2.6,-4.6,7.6,-2.4,3,1],fade(g,-7,-3,7,1,0,'#c58a66',.5,'#b06a48',1,'#8d4f35'))
+  poly(g,[-7.4,-1.6,3,1,3,5,-7.2,2.2],fade(g,-7,0,3,4,0,'#8f4c32',1,'#643020'));poly(g,[3,1,7.6,-2.4,7.4,1.4,3,5],'#4a2317')
+  g.strokeStyle='#e8b58d80';g.lineWidth=.5;g.beginPath();g.moveTo(-7.4,-1.6);g.lineTo(3,1);g.lineTo(7.6,-2.4);g.stroke()
+  for(const [x,y,r] of [[-3.6,-2,.6],[1.2,-2.4,.8],[-4.8,.9,.5],[-.6,2.3,.7],[4.4,-1.6,.5]])oval(g,x,y,r*1.4,r*.7,'#3d1c1270')
+ }),
+ 失物:g=>solid(g,()=>{
+  // A cloth bundle, tied at the neck.
+  g.fillStyle=orb(g,-2.4,-1.4,10,0,'#c9a479',.45,'#8d6644',1,'#38241a');g.beginPath();g.moveTo(-1.5,-3.8);g.bezierCurveTo(-8.8,-1.8,-7.4,6.4,-2.8,6.6);g.quadraticCurveTo(1,7.2,4,6.2);g.bezierCurveTo(8,4.6,6.8,-2.2,1.5,-3.8);g.fill()
+  g.fillStyle=fade(g,-5,-8,5,-4,0,'#b48c62',1,'#5b3d29');g.beginPath();g.moveTo(-1.4,-3.6);g.quadraticCurveTo(-3,-6.6,-6,-7);g.quadraticCurveTo(-2.4,-8.2,0,-5.4);g.quadraticCurveTo(2.6,-8.4,5.8,-6.4);g.quadraticCurveTo(2.8,-6,1.4,-3.6);g.fill()
+  g.strokeStyle='#33201578';g.lineWidth=.55;for(const x of [-4,-1,2.4]){g.beginPath();g.moveTo(x*.2,-3.2);g.quadraticCurveTo(x*.9,-1,x,3.4);g.stroke()}
+  line(g,[-1.7,-3.8,1.7,-3.8],'#6d2a20',1.3)
+ })
+}
+/** 差事 (jobs.js): prints, a glint in the grass, lamps, and two answers. */
+function jobArt(g,w,t,floor,o){
+ const {put}=o,beat=.5+.5*sin(t*3)
+ if(w.picks){
+  for(const [i,q] of w.picks.entries())if(floor)put(q,0,()=>{light(g,i?'#9fc8ff':GOLD,0,0,48,.42+.16*beat,48*S);flat(g,()=>{arc(g,24+2*beat,col(i?'#cfe4ff':GOLD,.95),2.4);arc(g,17,col('#ffffff',.4),1)})})
+   else put(q,7+1.6*sin(t*2+i*2),()=>star(g,0,0,6.4+beat,i?'#cfe4ff':GOLD,t*.6))
+  return
+ }
+ if(w.kind==='track'&&floor){
+  // Every other foot, pressed in dark, its rim still catching the light.
+  for(let i=1;i<w.steps.length;i++){
+   const a=w.steps[i-1],b=w.steps[i],d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(2,Math.round(d/15)),last=i===w.steps.length-1
+   for(let j=1;j<=n;j++){
+    const k=j/n,side=(i*7+j)%2?1:-1,at={x:a.x+(b.x-a.x)*k-Math.cos(b.a)*side*4,y:a.y+(b.y-a.y)*k+Math.sin(b.a)*side*4},v=last?1:.5
+    put(at,0,()=>flat(g,()=>{
+     g.rotate(-b.a);g.scale(1.4,1.4);if(last)light(g,'#cfe0f2',0,0,8,.22+.16*sin(t*3-j*.5))
+     g.globalCompositeOperation='source-over';g.globalAlpha=v
+     // Sole and heel, sunk into the ground: dark inside, one edge lit.
+     for(const [y,rx,ry] of [[1.2,1.75,2.9],[-3.3,1.35,1.45]]){
+      g.fillStyle='#1a120c80';g.beginPath();g.ellipse(0,y,rx+.5,ry+.5,0,0,tau);g.fill()
+      g.fillStyle='#140e0ab0';g.beginPath();g.ellipse(0,y,rx,ry,0,0,tau);g.fill()
+      g.strokeStyle=last?'#eef4ffb8':'#f2e6d070';g.lineWidth=.5;g.beginPath();g.ellipse(0,y,rx+.3,ry+.3,0,-.5,1.7);g.stroke()
+     }
+     g.globalAlpha=1
+    }))
+   }
+  }
+  put(w,0,()=>flat(g,()=>arc(g,20+3*beat,col('#cfe0f2',.7),1.6)));return
+ }
+ if(w.kind==='find')for(const [i,q] of (w.items||[]).entries()){
+  if(o.me&&Math.hypot(q.x-o.me.x,q.y-o.me.y)>240)continue
+  if(floor)put(q,0,()=>{light(g,GOLD,0,0,26,.45+.15*sin(t*2.4+i),26*S);flat(g,()=>arc(g,12,col(GOLD,.7),1.2))})
+  else put(q,10+1.4*sin(t*2+i),()=>{
+   light(g,'#ffcf7a',0,0,15,.5);g.rotate(.16*sin(t*1.3+i));(lost[w.what]||lost.失物)(g,t+i)
+   // Now and then a gleam runs over it.
+   const k=sin(wrap(t*.45+i*.31,1)*PI*3);if(wrap(t*.45+i*.31,1)<.34){g.globalCompositeOperation='lighter';star(g,3.4,3.2,4.6*k,'#fff6d8',.4)}
+  })
+ }
+ if(w.kind==='hold'||w.kind==='escort'){
+  if(floor)return put(w,0,()=>{light(g,'#ffb45e',0,0,w.lit?74:24,.5+.08*beat,(w.lit?74:24)*S);flat(g,()=>{const c=w.hp>.45?GOLD:'#ff6b4a';arc(g,26,col('#0b0a0e',.4),3.4);if(w.lit)arc(g,26,col(c,.85),2,-PI/2,-PI/2+tau*w.hp);else arc(g,26+4*beat,col(GOLD,.7),1.6)})})
+  put(w,24+(w.kind==='escort'?3.4*sin(t*2.2):1.4*sin(t*1.6)),()=>{g.rotate(.09*sin(t*(w.move?3.2:1.3)));lamp(g,t,w.lit,w.hp)})
+ }
 }
 function rays(g,r,k,t){for(let i=0;i<8;i++){const a=i*PI/4+t*.4;line(g,[cos(a)*(r+3),sin(a)*(r+3),cos(a)*(r+8),sin(a)*(r+8)],col('#dff1ff',.3+.6*k),1.5)}}
 /** 老沙's goods, over the three places where they can be bought. */

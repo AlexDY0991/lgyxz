@@ -1,6 +1,6 @@
 import {lens} from './gear-view.js'
 import {english,own,either} from '../tongue.js'
-import {questPage} from './quests.js'
+import {questDoor} from './nightdoor.js'
 import {arenaDoor} from './versus.js'
 import {rulesFor} from './jewelcase.js'
 import {toldPage,annalsTab} from './annals.js'
@@ -514,7 +514,7 @@ export class Panels extends RankBoard(Sheets) {
   this.button('done','完成',x+w-209,y+682,171,45,()=>this.back(),true)
  }
  arena(){arenaDoor(this)}
- questPanel(){questPage(this)}
+ questPanel(){questDoor(this)}
  tales(){taleDoor(this)}
  ways(){wayDoor(this)}
  cardPanel(){cardDoor(this)}

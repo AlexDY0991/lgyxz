@@ -70,3 +70,11 @@ export function trialBar(v,f){
  if(!part){part={};load().then(m=>{part=m},()=>{part=null})}
  part?.trialHud?.(v,f)
 }
+/** 委托 and 悬赏, a part of its own too. */
+export const questDoor=v=>later(v,'quests','委托',1240,724,()=>import('./quests.js'))?.questPage(v)
+/** A tide on this map: where, how long, and a tap to go there. */
+export function surgePill(v,f,x,y,w=300){
+ const s=f.surge
+ if(!s||f.boss||f.duel)return
+ v.button('surge','兽潮 · '+s.name+'  '+(s.wave?s.wave+'/3 波 ':'')+timer(s.left),x-w/2,y,w,v.app.pad?58:34,()=>v.app.follow('surge'),true)
+}

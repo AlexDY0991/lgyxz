@@ -86,7 +86,7 @@ const said=(p,t)=>p.mail.some(m=>m.text?.includes(t))
   if(level(d)<b.lv)d.xp=required(b.lv)
   assert.equal(bountyOpen(d),b);assert.ok(g.quest(p,'b').title)
   const bag=d.bag.length,room=d.bag.filter(t=>t.page===0).length
-  for(let i=0;i<b.goal.n;i++)g.deed(p,b.goal.k==='site'?{k:'site',...siteOf(b.goal.ref)}:{k:b.goal.k,ref:b.goal.ref})
+  for(let i=0;i<b.goal.n;i++)g.deed(p,b.goal.k==='site'?{k:'site',...siteOf(b.goal.ref)}:{k:b.goal.k,job:b.goal.job,ref:b.goal.ref})
   assert.ok(d.tasks.includes(b.id),b.id);assert.equal(d.bounty,0)
   if(b.gear){const t=d.bag.at(-1);assert.equal(d.bag.length,bag+1);assert.equal(t.rank,b.gear[0]);assert.equal(t.slot,b.gear[1]);assert.ok(room<36||t.page===2)}
  }
