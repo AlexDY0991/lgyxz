@@ -136,3 +136,37 @@ console.log('PASS no overfill, no implicit AI, original offline practice')
  w.send(p,{op:'travel',zone:24,ai:2});assert(!p.scene.run)
 }
 console.log('PASS leader, level, consent, roster change and timeout guards')
+// The later raids need three heroes on the floor: helpers make up the
+// difference, and never less than that.
+for(const id of ['M3','M4','M5','M6']){
+ const zone=routes[id][0],idx=dungeonIds.indexOf(id)
+ const team=n=>{
+  const w=new Game({online:true,marks:false,rng:seedRng(13),paid:()=>{}}),list=[1,10,9].slice(0,n).map(h=>w.join(geared(h,40,3)))
+  for(const q of list){w.card(q,Date.now()+9e9);if(q!==list[0]){w.partyOp(list[0],{act:'invite',id:q.id});w.partyOp(q,{act:'accept',party:list[0].party})}}
+  return {w,list,p:list[0]}
+ }
+ for(const [n,ai,ok] of [[1,2,1],[1,1,0],[1,0,0],[1,3,0],[2,1,1],[2,2,0],[2,0,0],[3,1,0]]){
+  const {w,p,list}=team(n)
+  w.send(p,{op:'travel',zone,ai,...n<2?{training:'solo'}:{}})
+  for(const q of list.slice(1))w.send(q,{op:'party',act:'ready'})
+  assert.equal(!!p.scene.run,!!ok,[id,n,ai].join())
+  if(!ok)continue
+  const s=p.scene,bots=s.players.filter(q=>q.bot)
+  assert.equal(s.players.length,3);assert.equal(bots.length,ai);assert(!s.run.training&&!s.run.solo)
+  const last=w.scene(routes[id].at(-1),s.run)
+  for(const a of [...s.players]){s.leave(a);last.enter(a)}
+  for(const e of last.mobs)last.kill(e,bots[0])
+  last.summon(p);s.run.elapsed=150;last.kill(last.boss,bots[0]);last.victory()
+  assert(list.every(u=>u.data.wins[idx]===1&&u.rewards.ai===ai&&u.rewards.entrants===3))
+  const best=readProfile(JSON.parse(JSON.stringify(p.data))).best
+  assert.equal(best[id+'AI'],150);assert.equal(best[id],undefined)
+ }
+ // Leaving a half-human team ends nothing for the one who stays.
+ const {w,p,list:[,q]}=team(2)
+ w.send(p,{op:'travel',zone,ai:1});w.send(q,{op:'party',act:'ready'})
+ const s=p.scene;w.returnHome(q);tick(w,30);assert.equal(p.scene,s);assert(s.run.elapsed>0)
+ w.returnHome(p);tick(w,1);assert(!w.scenes.has(s))
+ const {boards}=build([],[{dungeon:idx,seconds:150,team:[{name:'甲',ai:2}]}])
+ assert.equal(boards['ai'+idx].length,1);assert.equal(boards['d'+idx].length,0);assert.equal(boards['solo'+idx],undefined)
+}
+console.log('PASS later raids fill to three, pay, rank apart')

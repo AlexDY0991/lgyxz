@@ -204,7 +204,7 @@ export function partyPage(v,captions){
    acts.push([act,label,()=>v.ask(label,'选中队员  '+(who.nick||who.name),()=>{v.back();send(act,{id:who.id});v.partyPick=0}),true])
   const each=(566-(acts.length-1)*8)/acts.length
   acts.forEach(([id,label,run,on],i)=>v.button(id,{askTrade:'交易',inspect:'装备',whoAdd:label.includes('已')?'已申请':'加好友'}[id]||label,l+i*(each+8),y+558,each,70,()=>{if(id==='whoChat')v.close();run()},false,false,on))
- }else v.text(net?'同图队友每人 +10% 经验，最多 +40%':'20 级团队副本可独行、带 AI 或演练',l,y+594,22,pale,'left',ui,500,0,566)
+ }else v.text(net?'同图队友每人 +10% 经验，最多 +40%':'团队副本人不够时，可带 AI 队友',l,y+594,22,pale,'left',ui,500,0,566)
  if(net){
   const row=f.party?[['inviteName','邀请玩家',()=>a.invitePlayer(),mayInvite],['friendList','好友',()=>{v.close();a.friends()},true],['leaveParty','离开队伍',()=>v.ask('离开队伍','确定退出当前队伍？',()=>{v.back();send('leave')}),true]]:
    [['makeParty','创建队伍',()=>send('create'),true],['inviteName','邀请玩家',()=>a.invitePlayer(),true],['friendList','好友',()=>{v.close();a.friends()},true]]
@@ -244,7 +244,7 @@ export function partyPage(v,captions){
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))
-   v.button('launch',host?'立即出发':'等待队长',r+288,y+641,320,73,()=>go({op:'launch'}),true,false,host&&group.ready.length>=(required?3:raid?2:1))
+   v.button('launch',host?'立即出发':'等待队长',r+288,y+641,320,73,()=>go({op:'launch'}),true,false,host&&group.ready.length>=(required&&!group.ai?3:raid?2:1))
   }
  }else{
   const crew=net&&f.party?peers.filter(m=>!m.away).length:0,party=crew>=2

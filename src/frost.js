@@ -225,7 +225,7 @@ const slope={
   for(const q of crew)if(!auto(q)){const s=left.find(s=>inside(q,g.point(s.id),60));if(s)n[s.i]++}
   let mine=null
   for(const q of crew)if(auto(q)){const s=left.slice().sort((a,b)=>n[a.i]-n[b.i]||a.i-b.i)[0];n[s.i]++;if(q===p)mine=s}
-  return mine&&{...at(g.point(mine.id)),hold:20}
+  return mine&&{...at(g.point(mine.id)),hold:20,far:true}
  }
 }
 function avalanche(g){
@@ -336,10 +336,13 @@ const yard={
   return say(title,'走到松树旁按 F，看看这口钟刻着谁的名字',next)
  },
  errand(g,p){
-  if(g.flags.bells||!quiet(g))return null
+  // Foes asleep in a far corner are no reason to wait; a fight around a
+  // player is. Whatever a helper meets on its own way it fights there.
+  const foe=q=>g.mobs.some(v=>live(v)&&!v.dummy&&v.aggro&&dst(v,q)<126)
+  if(g.flags.bells||g.pendingWaves>0||here(g).some(q=>!q.bot&&foe(q)))return null
   const mine=g.hung?.find(b=>b.who===p.id)
   if(!mine||mine.lit>g.t+9)return null
-  return {...at(g.point(mine.tree)),use:mine.tree}
+  return {...at(g.point(mine.tree)),use:mine.tree,far:true,own:true}
  }
 }
 

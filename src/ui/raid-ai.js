@@ -1,4 +1,4 @@
-import {raidSeats,raidAllies,raidRole,heroes} from '../core.js'
+import {raidSeats,raidAllies,raidRole,aided,needsParty,heroes} from '../core.js'
 import {gold,jade,pale,ui} from './base.js'
 import {tr} from '../tongue.js'
 
@@ -6,15 +6,15 @@ const humans=v=>v.frame.party?v.frame.peers.filter(q=>!q.bot&&!q.away).map(q=>q.
 
 // Opt in per run. Players can still enter alone, call a human team or practise.
 export function aiEntry(v,region,zone,echo,x,y,w,h){
- const f=v.frame,online=v.app.online,roster=humans(v),team=roster.length===2
+ const f=v.frame,online=v.app.online,roster=humans(v),team=roster.length===2,full=needsParty(region)
  if(!raidSeats(region,roster)||team&&f.party.leader!==f.id)return false
  const base={op:'travel',zone,echo}
- const actions=[['solo','正式单刷',()=>v.propose({...base,training:'solo'})],
-  ['ai',online?'AI / 镜像':'AI 队友',()=>{v.aiPick={region,roster:roster.join(),ids:[]}}]]
- if(team)actions.push(['call','召集队伍',()=>v.propose(base)])
+ const actions=[...full?[]:[['solo','正式单刷',()=>v.propose({...base,training:'solo'})]],
+  ['ai',full?'AI 补位 · 凑齐三人':online?'AI / 镜像':'AI 队友',()=>{v.aiPick={region,roster:roster.join(),ids:[]}}]]
+ if(team&&!full)actions.push(['call','召集队伍',()=>v.propose(base)])
  else if(!online)actions.push(['drill','进入演练',()=>v.propose({...base,training:true,bots:v.squad-1})])
  const step=(w+10)/actions.length
- actions.forEach(([id,label,fn],i)=>v.button(id,label,x+step*i,y,step-10,h,fn,team?id==='call':id==='solo'))
+ actions.forEach(([id,label,fn],i)=>v.button(id,label,x+step*i,y,step-10,h,fn,full?id==='ai':team?id==='call':id==='solo'))
  return true
 }
 
@@ -42,12 +42,13 @@ export function aiChoices(v,region,zone,echo,x,y,w,h){
    pick.ids[i]=list[list.indexOf(q)+1]?.mirror.id
   },false,!!q)
  })
- v.text(team&&n===2?'补齐两名将按四人难度挑战。':n===1?'队友确认后出发，按三人难度挑战。':'带一名只选左侧，带两名补齐三种职责。',x,y-line*2.1,size,pale,'left',ui,500,0,w)
+ v.text(team&&n===2?'补齐两名将按四人难度挑战。':n===1?'队友确认后出发，按三人难度挑战。':needsParty(region)?'两名队友补齐三种职责，按三人难度挑战。':'带一名只选左侧，带两名补齐三种职责。',x,y-line*2.1,size,pale,'left',ui,500,0,w)
  v.text(v.app.online?'真人正常领奖，成绩计入 AI 榜。':'正常领奖，AI 随行成绩单独保存在本机。',x,y-line*.95,size,jade,'left',ui,500,0,w)
  const go=ai=>v.propose({op:'travel',zone,echo,ai,mirrors:pick.ids.slice(0,ai).filter(Boolean),...(team?{}:{training:'solo'})})
- const col=(w+10)/(n+1)
+ // A later raid never starts with fewer than three.
+ const one=aided(region,roster,1),col=(w+10)/(1+one+(n===2))
  v.button('aiBack','返回',x,y,col-10,h,()=>v.aiPick=null)
- v.button('ai1',tr('带上')+' '+tr(raidRole(slots[0])),x+col,y,col-10,h,()=>go(1),n===1)
- if(n===2)v.button('ai2',team?'补齐 · 四人难度':'补齐阵容',x+col*2,y,col-10,h,()=>go(2),true)
+ if(one)v.button('ai1',tr('带上')+' '+tr(raidRole(slots[0])),x+col,y,col-10,h,()=>go(1),n===1)
+ if(n===2)v.button('ai2',team?'补齐 · 四人难度':'补齐阵容',x+col*(1+one),y,col-10,h,()=>go(2),true)
  return true
 }
