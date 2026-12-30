@@ -1115,12 +1115,21 @@ function paint(g,e,vis,floor,low){
  const danger=vis.frame.threats?.length&&!floor&&!e.mob
  // Preserve the monster's attack, the local player and support aimed at
  // them. Thin out overlapping ally flourishes inside a live danger area.
+ // Dawnfield already paints a moving sundial. Its separate opening
+ // flare must leave the caster and the warning beneath their feet visible.
+ const dawn=e.key==='H09R'&&!e.mob&&!vis.actors.get(e.source)?.foe
+ const quietDawn=dawn&&(vis.reduced||vis.frame.threats?.length)
+ if(quietDawn&&(e.type==='nova'||!floor&&e.type==='cast')){
+  g.restore();return
+ }
  const guard=ally&&e.ally===vis.me?.id
  let opacity=ally?(guard?.72:low?.31:.53):1
  if(ally&&!guard&&vis.risk)opacity*=.29
  else if(danger)opacity*=ally?.56:.84
  if(ally&&!guard&&vis.crowded)opacity*=floor?.52:.31
  if(vis.crowded&&!e.mob&&!floor&&!guard&&['burst','hit','nova'].includes(e.type))opacity*=ally?.46:.76
+ if(dawn&&e.type==='nova')opacity*=floor?.52:.23
+ if(quietDawn&&floor)opacity*=.48
  g.globalAlpha=opacity*(vis.reduced?.72:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
  if(e.key==='H13P'&&e.type==='bolt'||e.key==='H03X'&&e.type==='slash')g.globalAlpha*=.58

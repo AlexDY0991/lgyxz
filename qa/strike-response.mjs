@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {SpellLayer} from '../src/sorcery.js'
 import {weaponJoint} from '../src/combat-strokes.js'
 import {setFabric} from '../src/models.js'
 import {playable} from '../src/core.js'
@@ -81,3 +82,34 @@ assert.equal(finishView(subject(),f,focus,true),null)
 assert.equal(finishView(subject(),f,{...focus,near:{}}),null)
 assert.equal(finishView({...subject(),clock:3.35},f,focus),null)
 console.log('PASS all weapon hands and third-strike camera exits')
+
+// Observe where the actual canvas path places the arrowhead on release.
+// No real WebGL context is needed to check timing and layer ownership.
+function paint(event,{warning=false,reduced=false,foe=false,floor=false}={}){
+ const layer=new SpellLayer(),me={id:1,player:true,x:0,y:0,foe}
+ const vis={me,actors:new Map([[1,me]]),screen:()=>[50,50],scale:1,W:800,H:368,
+  frame:{threats:warning?[{}]:[]},view:{quality:'high'},reduced}
+ const shifts=[]
+ let draws=0,depth=0
+ const g=new Proxy({
+  save(){depth++},restore(){depth--},translate(x,y){shifts.push(x)},
+  fill(){draws++},stroke(){draws++},
+  createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})
+ },{get:(o,k)=>o[k]??(()=>{})})
+ assert.ok(layer.add({source:1,x:0,y:0,a:0,r:24,...event}))
+ globalThis.document={createElement:()=>({getContext:()=>g})}
+ try{layer.draw(vis,g,floor,.05)}finally{delete globalThis.document}
+ assert.equal(depth,0)
+ return {shifts,draws}
+}
+const flight={type:'bolt',to:{x:138,y:0}}
+for(const key of ['H02Q','H09Q','H09X'])assert.ok(paint({...flight,key}).shifts.includes(138))
+for(const other of [{basic:9},{basic:2},{key:'H08Q'}])assert.ok(!paint({...flight,...other}).shifts.includes(138))
+const dawn={key:'H09R',type:'nova'}
+for(const opt of [{warning:true},{reduced:true}]){
+ assert.equal(paint(dawn,opt).draws,0)
+ assert.ok(paint({...dawn,type:'cast'},{...opt,floor:true}).draws>0)
+}
+assert.ok(paint(dawn).draws>0)
+assert.ok(paint(dawn,{warning:true,foe:true}).draws>0)
+console.log('PASS three instant rays, three moving projectiles, friendly Dawnfield and hostile warnings')
