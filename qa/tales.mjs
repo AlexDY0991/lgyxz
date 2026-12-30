@@ -42,8 +42,8 @@ try{
   if(quit){await page.locator('.cinema .skip').tap();await page.waitForFunction(()=>!qaGame.watching)}
  }
  const go=z=>page.evaluate(z=>{const w=qaGame.world,p=qaGame.actor;[43,47,56,60,63,67].includes(z)?w.begin([p],z,false):w.returnHome(p,z)},z)
- await open('&isles');await tap('venture');await tap('create');await tap('enter');await page.fill('#hero-name','看海');await page.tap('#accept')
- await page.waitForFunction(()=>qaGame.ui.screen==='roster');await tap('row0');await playing(1)
+ await open('&isles');await tap('venture');await tap('enter');await page.fill('#hero-name','看海');await page.tap('#accept')
+ await playing(1)
  assert.equal(await page.locator('.cinema').count(),0)
  await go(40);await shown('ebb');await playing(40)
  assert.deepEqual(await page.evaluate(()=>[qaGame.film,qaGame.bells.active,qaGame.bells.ctx.state]),['skipped',true,'running'],'the game has its sound back')
