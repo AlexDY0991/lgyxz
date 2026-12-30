@@ -19,8 +19,8 @@ assert(WHOLE.filter(t=>t.part).length>=5)
 const own=TALES.filter(t=>t.hero);assert.equal(new Set(own.map(t=>t.hero)).size,own.length)
 assert.deepEqual(TALES.map(t=>t.keep).filter(Boolean).sort(),Object.keys(KEEPS).sort(),'every keepsake can be earned')
 
-// Those who have no portrait on purpose: a voice, what has no face, two beasts.
-const FACELESS=['none','curator','dragon','whale','child']
+// Those who have no portrait on purpose: what is only seen, a voice, what has no face, two beasts.
+const FACELESS=['note','none','curator','dragon','whale','child']
 const only=process.argv[2]
 for(const t of WHOLE){
  if(t.id==='opening'||only&&t.id!==only)continue

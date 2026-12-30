@@ -3,7 +3,7 @@
 import {WAYS} from '../ways.js'
 import {span,either} from '../tongue.js'
 import {clamp,code,dst,sizeOf} from '../core.js'
-import {level,reach} from '../loot.js'
+import {level,reach,toll} from '../loot.js'
 import {cardGate} from './nightdoor.js'
 import {regions,routes,levels,zones,bands,packLevels,explored} from '../world.js'
 import {walkMask} from './hud.js'
@@ -166,7 +166,7 @@ export function travelMap(v,groups){
    return
   }
   v.text(regions[id].name,l+20,Y+31+mid,26,on?gold:open?ivory:dim,'left',serif,600,1)
-  v.text(home?'所在地':need+' 级'+(open?'':'开启'),l+20,Y+63+2*mid,20,tint)
+  v.text(home?'所在地':toll(p,need)?'月卡开放':need+' 级'+(open?'':'开启'),l+20,Y+63+2*mid,20,tint)
  })
 
  // Sections of a dungeon or region along the top.

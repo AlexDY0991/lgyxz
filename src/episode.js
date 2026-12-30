@@ -24,15 +24,19 @@ const FACE={
  // The people of the port (npcs.js) speak with their painted figures.
  smith:{name:'老铁',figure:'npc1',c:'#e0a070'},sage:{name:'石翁',figure:'npc2',c:'#8fd0d8'},trader:{name:'红绫',figure:'npc3',c:'#ff8f8f'},
  banker:{name:'钱掌柜',figure:'npc4',c:'#d9c39a'},reader:{name:'书蕴',figure:'npc5',c:'#b9a2ff'},captain:{name:'云帆船长',figure:'npc6',c:'#ff9b7a'},
- spark:{name:'小焰',figure:'npc7',c:'#ffc46b'},watch:{name:'钟楼巡守',figure:'npc8',c:'#a9c99a'},granny:{name:'潮生婆婆',figure:'npc9',c:'#9fc3cf'},
+ spark:{name:'小焰',figure:'npc7',c:'#ffc46b'},watch:{name:'陈九',figure:'npc8',c:'#a9c99a'},granny:{name:'潮生婆婆',figure:'npc9',c:'#9fc3cf'},
+ aunt:{name:'周嫂',figure:'npcaunt',c:'#8fb0e0'},elder:{name:'老婆婆',figure:'npc9',c:'#9fc3cf'},guard:{name:'守夜人',figure:'npc8',c:'#a9c99a'},
  // 失钟镇, and the one who keeps it.
  gong:{name:'更夫',figure:'npcgong',c:'#c9b98f'},forge:{name:'铁匠',figure:'npcforge',c:'#e0a070'},boy:{name:'阿鲤',figure:'npcahe',c:'#ffb37a'},mother:{name:'潮生娘',figure:'npcmother',c:'#a9c4e8'},keeper:{name:'第八守钟人',figure:'npckeeper',c:'#9fb0e8'},
  // 霜钟雪岭 and 沉日沙海.
- host:{name:'雪夜掌柜',figure:'filmhost',c:'#ffb877'},mute:{name:'哑钟守',figure:'filmmute',c:'#bfe4ff'},buyer:{name:'收钟人',figure:'filmpeddler',c:'#ff9d5c'},sands:{name:'沙时守',figure:'filmsands',c:'#ffd79a'},
+ host:{name:'雪夜掌柜',figure:'filmhost',c:'#ffb877'},mute:{name:'哑钟守',figure:'filmmute',at:[.505,.37],c:'#bfe4ff'},buyer:{name:'收钟人',figure:'filmpeddler',at:[.47,.2],c:'#ff9d5c'},sands:{name:'沙时守',figure:'filmsands',at:[.445,.35],c:'#ffd79a'},
  guestA:{name:'靠墙的客人',figure:'npcelder',c:'#8fd0d8'},guestB:{name:'窗边的客人',figure:'npcfather',c:'#b9a2ff'},guestC:{name:'火炉边的客人',figure:'npcmerchant',c:'#ff9b7a'},
  girl:{name:'等车的姑娘',figure:'npcgirl',c:'#ff8f8f'},porter:{name:'背柴的人',figure:'npcporter',c:'#e0a070'},monk:{name:'敲冰的修士',figure:'npcmonk',c:'#8fd0d8'},seller:{name:'卖昨天的人',figure:'npcseller',c:'#d9c39a'},
  // Nobody anyone has met.
- none:{name:'？？？',c:'#9fb4ff'},curator:{name:'无面馆长',c:'#c0b4ff'},dragon:{name:'古龙',c:'#ffb070'},whale:{name:'鲸',c:'#8fd8e8'},wounded:{name:'受伤的守夜人',figure:'npc8',c:'#a9c99a'},child:{name:'小孩',c:'#ffcf9a'}
+ none:{name:'？？？',c:'#9fb4ff'},runner:{name:'桥上的人',c:'#d9c39a'},
+ // What is seen and not said: no name, no face, a quieter colour.
+ note:{name:'',c:'#cdbf9c'},
+curator:{name:'无面馆长',c:'#c0b4ff'},dragon:{name:'古龙',c:'#ffb070'},whale:{name:'鲸',c:'#8fd8e8'},wounded:{name:'受伤的守夜人',figure:'npc8',c:'#a9c99a'},child:{name:'小孩',c:'#ffcf9a'}
 }
 /** Everybody who can speak: a hero by number, somebody by name. */
 export const speaker=who=>FACE[who]||{name:heroes[who-1].name,bust:[2,3,4,5,6].includes(who)?null:'bust'+who,...(who===3?{figure:'npcace'}:{}),face:'face'+who,c:heroes[who-1].color,hero:who}

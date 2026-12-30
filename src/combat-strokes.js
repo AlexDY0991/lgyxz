@@ -356,7 +356,9 @@ export function emberSeam(g,e,k){
  g.save();g.scale(1,S);g.rotate(a)
  g.globalCompositeOperation='source-over'
  g.globalAlpha*=fade
- for(let j=-3;j<=3;j++){
+ // Every ray's char, then every ray's fire: joints never show as beads.
+ for(const [tone,wide] of [['#28121ccc',1.5],['#f54813',.72],['#ffe589',.3]])for(let j=-3;j<=3;j++){
+  if(wide<.5&&k>=.5)break
   const end=55+15*n(j+42)-Math.abs(j)*3,dir=j*.21,seed=e.salt+j*75
   let x=28+Math.abs(j)*3,y=j*1.3
   for(let i=0;i<6;i++){
@@ -365,15 +367,7 @@ export function emberSeam(g,e,k){
    const d=(end-28)*Math.min(stage,(i+1)/6)
    const X=28+d*cos(dir),Y=j*1.3+d*sin(dir)+3.7*(n(seed+i)-.5)
    const size=(j===0?2.6:1.55)*(1-f*.8)
-   line(g,[x,y,X,Y],'#28121c',size*2.2)
-   line(g,[x,y,X,Y],'#f54813',size*1.22)
-   if(k<.5)line(g,[x,y,X,Y],'#ffe589',size*.53)
-   if(k>.03&&k<.72&&i%2===0){
-    const lift=sin(k/.72*PI)*9
-    const u=X+d*.19*k,v=Y+(n(seed+i*5)-.5)*lift
-    poly(g,[u-size,v,u,v-size*1.2,u+size*2,v+size,u+size,v+size*2],'#472525')
-    line(g,[u-size,v,u,v-size*1.2,u+size*2,v+size],'#f9a652',.53)
-   }
+   line(g,[x,y,X,Y],tone,size*wide)
    x=X;y=Y
   }
  }

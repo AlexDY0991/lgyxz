@@ -364,7 +364,7 @@ export class Base {
    const len=Math.min(compact?470:inventory?400:either(600,700),76+span(n.text)*size*either(1,this.app.pad?1.25:1.06))
    const x=inventory?this.bounds.x+(compact?954:380):w/2
    const rows=n.mode==='brief'?this.lines(n.text,len-46,size,ui,500).slice(0,3):[n.text],step=size*1.42,tall=34+(rows.length-1)*step
-   const y=(inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-rise:h-(this.panel?68:162)-rise-6*px(t))-(rows.length-1)*step
+   const y=this.screen==='choose'?102+rise:(inventory?this.bounds.y+40:this.app.pad&&this.panel?h-20-rise:h-(this.panel?68:162)-rise-6*px(t))-(rows.length-1)*step
    this.risen=rise+=tall+3
    g.save();g.globalAlpha=alpha
    this.rect(x-len/2-20,y-17,len+40,tall,horiz(g,x-len/2-20,len+40,'#08080b00','#07080bbb','#07080bc1','#07080bbb','#08080b00'))

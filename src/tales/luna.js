@@ -10,7 +10,7 @@ function* out(e){
  yield 1
  e.title('月蛾认得路','人物章 · 龙小月',3)
  yield 3.1
- yield e.say(['me','（小声）爹说，天不亮，不许出门。'],['me','我没有出门。我是送它回家。'],['me','（最小的那只月蛾趴在她手背上，翅膀一明一暗）'],['me','它还不会飞直线呢。'])
+ yield e.say(['note','（最小的那只月蛾，趴在你的手背上。）'],[LUNA,'（小声）爹说，天不亮不许出门。'],[LUNA,'我没有要出门。是它要回家，我送一下。'])
  e.look(undefined,1);e.quiet=false
  // The bell shows the next stretch of road.
  e.goal('送月蛾回古树坡','路看不见。摇铃，它会亮一会儿')
@@ -24,7 +24,7 @@ function* out(e){
   }
   g.fx('rise',e.actor,{who:e.actor.id,c:'#a8f0c4',r:26});e.toll(e.actor,8,60)
  }
- const steps={2:'它又飞歪啦。这边，这边。',4:'前面黑黑的那个……是石头，对吧？',6:'快到了。我闻到树的味道了。'}
+ const steps={2:'又飞歪了。这边。',4:'前面黑黑的那个是石头。石头不会动的。……它动了。'}
  while(at<road.length-1){
   const [x,y]=road[at+1];e.way={x,y}
   yield ()=>{
@@ -35,7 +35,7 @@ function* out(e){
   }
   at++;if(steps[at])e.bark('me',steps[at],3)
   if(at===3||at===5){
-   e.bark('me',at===3?'有东西在听我的铃。':'别学我摇铃，学也没有用！')
+   if(at===5)e.bark(LUNA,'不许学我摇铃！你学得一点都不像！',3)
    yield* wave(e,at===3?[['hound',-40,-34],['hound',44,-24]]:[['bee',-46,-20],['bee',40,-30],['hound',0,-56]],{x,y})
   }
  }
@@ -46,14 +46,14 @@ function* out(e){
 function* tree(e,g){
  e.quiet=true;e.look(TREE.x,TREE.y,1.4,1.4);yield 1.3
  const wings=Array.from({length:9},(_,i)=>[TREE.x+Math.sin(i*2.4)*(18+i*7),TREE.y+Math.cos(i*2.4)*(12+i*4)])
- yield e.say(['me','到了。'],['me','（树上停满了月蛾。没有一只在动）'],['me','它们都睡着了吗？'],['me','……没有睡。钟停的时候，它们正好在扇翅膀。'])
+ yield e.say(['note','（树上停满了月蛾，没有一只在动。）'],[LUNA,'都睡着了？'],['note','（你凑近看了看。）'],[LUNA,'……没有。眼睛睁着呢。'],['note','（钟停的那一下，它们正好在扇翅膀。最边上，空着一个位置。）'],[LUNA,'你看，给你留着呢。'])
  // The little one comes home, and for a moment everything moves again.
  for(const [i,[x,y]] of wings.entries()){e.flare(x,y,7-i*.2,34,.72);g.fx('ping',{x,y},{c:'#b8ffd2',r:10});e.toll({x,y},5+i%5,20);yield .2}
  e.tone(.42,.56,.52);yield .9
- yield e.say(['me','（它落在最边上的空位里，翅膀亮了一下）'],['me','到家啦。'],['me','不许再走丢了哦。'])
+ yield e.say(['note','（月蛾落进空位里，亮了一下。）'])
  e.tone(.1,.12,.26);e.flares=[]
  yield 2
- yield e.say(['me','……'],['me','那，我怎么回去？'])
+ yield e.say(['note','（它也不动了。）'],[LUNA,'那，我怎么回去？'])
  e.look(undefined,1);yield .8
  yield* back(e,g)
 }
@@ -67,7 +67,7 @@ function* back(e,g){
  e.title('没有人应','',2,true);yield 2.4
  const far=(i)=>{const [x,y]=road[i];return {x,y}}
  yield* knock(e,far(5),90);yield 1.1
- yield e.say(['me','……咦？'],['me','咚，咚咚。'],['me','是盾！是爹在敲盾！'])
+ yield e.say([LUNA,'是盾。是爹在敲盾！'])
  e.quiet=false;e.goal('跟着敲盾的声音回家','咚，咚咚')
  e.tone(.15,.17,.34)
  let next=0
@@ -75,8 +75,8 @@ function* back(e,g){
   const [x,y]=road[i];e.way={x,y}
   // What was listening before now follows.
   if(i===5||i===3||i===1)for(const s of [-1,1])e.foe('hound',e.actor.x+s*34,e.actor.y-62,{hits:2.6,name:'学铃声的影子'})
-  if(i===5)e.bark('me','不要回头。听声音，往前跑。')
-  if(i===2)e.bark('me','越来越近了！')
+  if(i===5)e.bark(LUNA,'后面那个也在学我。不理它。',3)
+  if(i===2)e.bark(LUNA,'近了！',2)
   yield ()=>{
    if(e.time>next){
     next=e.time+2.9;const at={x,y}
@@ -93,11 +93,9 @@ function* home(e){
  e.cast(DRAKE,{x:436,y:474});e.cast('wick',{x:396,y:438})
  e.look(444,484,1.42,0);e.fade(0,1);yield .6
  yield* knock(e,{x:436,y:474},40);yield .7
- yield e.say([DRAKE,'回来了？'],['me','你怎么知道我出去了？'],[DRAKE,'你的鞋不在门口。'],['me','那你怎么不来找我？'],
-  [DRAKE,'（看了看门）走不开。'],[DRAKE,'所以敲响一点。'],['me','你敲了多久呀？'],[DRAKE,'没多久。'],['wick','从你出门开始。灯油都添两回了。'],
-  ['me','……'],['me','（踮起脚，在盾上敲了敲）'])
+ yield e.say([DRAKE,'回来了。'],[LUNA,'你怎么知道我出去了？'],[DRAKE,'鞋不在。'],[LUNA,'那你怎么不来找我？'],[DRAKE,'门走不开。'],[LUNA,'你敲多久了？'],[DRAKE,'刚敲。'],['wick','从你出门就在敲了！油都添两回了！'],[DRAKE,'阿芯。'],['wick','……我去添油。'],['note','（你踮起脚，在盾上敲了敲。）'])
  yield* knock(e,e.actor,40);yield .5
- e.bark('me','咚，咚咚。我听见啦。',3);yield 1.6
+ yield e.say([LUNA,'听见了。下回你敲响一点。'],[DRAKE,'还有下回？'])
  e.look(420,470,1,3);e.fade(.72,2.6);yield 1.6
  yield e.end('月蛾认得路','下次迷路，就听这个。')
 }

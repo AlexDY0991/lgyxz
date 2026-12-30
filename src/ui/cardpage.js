@@ -1,15 +1,22 @@
 /** 月卡 (a part of its own, see build.mjs): what it opens, what it costs and how
  * it renews. Only the iPhone shell can sell it; the web shows its state. */
 import {trim,vert,ivory,antique,gold,jade,pale,dim,serif,ui,number} from './base.js'
+import {LEVEL_CAP} from '../core.js'
 import {canBuy,ask,hand} from '../shop.js'
 import {either} from '../tongue.js'
 const state={price:'',say:'',busy:false,asked:-9}
 const day=t=>{const d=new Date(t);return either(d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日',d.toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}))}
-const GIFTS=[
+/** What the card opens follows the level cap (core.js). */
+const GIFTS=LEVEL_CAP<40?[
  ['主线第二卷，第六到第十章','昨天开始丢失。云海那头，有人一直在数钟'],
  ['等级上限 30，新地图坠星群岛','四个野外首领，新的悬赏和委托'],
  ['三座新副本','失钟镇、第八座钟楼、七人庭'],
  ['每个人的第五招，25 级解锁','新的装备、特效和套装']
+]:[
+ ['主线第二、三卷，第六到第十五章','昨天开始丢失。云海那头，有人一直在数钟'],
+ ['等级上限 40，三张新地图','坠星群岛、霜钟雪岭、沉日沙海'],
+ ['七座新副本','失钟镇、雪下驿站、沙漏集市，和四座团队副本'],
+ ['第五招 25 级解锁，天赋 31 级开放','新的装备、特效和套装']
 ]
 async function act(v,op,value){
  if(state.busy)return

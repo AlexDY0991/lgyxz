@@ -10,7 +10,7 @@ export const dungeonIds=dungeons.map(d=>d.id),isRaid=i=>dungeonIds[i]?.[0]==='M'
 /** Heroes may reach LEVEL_CAP today. Gear, foes and experience are laid out
  * up to LEVEL_MAX, so opening more levels starts with raising the first
  * number (docs/等级与装备规划.md lists the rest). */
-export const LEVEL_CAP=30,LEVEL_MAX=60
+export const LEVEL_CAP=40,LEVEL_MAX=60
 /** 月卡: up to here the game is free; what lies above wants the monthly card
  * (src/cards.js). A hero whose card has run out keeps everything it has. */
 export const FREE_LEVEL=20
@@ -49,7 +49,7 @@ export const manner=id=>heroes[id-1]?.like||id
 /** The order the friends are shown in: 龙骁, then 黎晓 and 温雪, then the rest. */
 /** Friends who join with a later version: the level cap that brings them.
  * Whoever already plays one keeps playing. */
-export const JOINS={3:40,4:40,2:50}
+export const JOINS={3:50,4:50,2:50}
 export const waits=id=>JOINS[id]>LEVEL_CAP
 export const debut=playable.filter(n=>!waits(n))
 export const billing=[...new Set([1,9,8,...debut,...Object.keys(JOINS).map(Number).sort((a,b)=>JOINS[a]-JOINS[b])])]
