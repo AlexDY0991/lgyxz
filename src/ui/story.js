@@ -19,7 +19,7 @@ function head(v,who,x,y,r,rim=gold){
  g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip()
  v.rect(x-r,y-r,2*r,2*r,vert(g,y-r,2*r,shade(s.c,.5),'#15121c'))
  if(img){const n=img.naturalHeight*.27;g.drawImage(img,img.naturalWidth*.5-n/2,img.naturalHeight*.045,n,n,x-r,y-r,2*r,2*r)}
- else if(folk){const n=folk.naturalHeight*.2;g.drawImage(folk,folk.naturalWidth*.5-n/2,folk.naturalHeight*.02,n,n,x-r,y-r,2*r,2*r)}
+ else if(folk){const n=folk.naturalHeight*(s.at?.17:.2),[X,Y]=s.at||[.5,.12];g.drawImage(folk,folk.naturalWidth*X-n/2,folk.naturalHeight*Y-n/2,n,n,x-r,y-r,2*r,2*r)}
  else if(s.face)v.image(s.face,x-r,y-r,2*r,2*r)
  g.restore();g.save();g.translate(x,y);arc(g,r,rim,2.2);g.restore()
 }

@@ -6098,7 +6098,7 @@ AI / 镜像	AI / Mirrors
 替它唱完	Finish the song for it
 选哪一块都可以	Any stone is right
 最后一个音	The last note
-它跟着你，唱完了一整句	It followed you, and sang the whole line to the end
+它跟着你，唱完了一整句	It sang the whole line with you
 守住听星台	Defend the Listening Stones
 别让它们打断这首歌	Don't let them break up the song
 拽着鲸鱼的人	The One Dragging the Whale
@@ -6447,7 +6447,7 @@ AI / 镜像	AI / Mirrors
 第二下	Two
 第三下	Three
 第四下	Four
-影子散了，地上多了一口很小的钟	The shadow is gone. A very small bell lies in its place
+影子散了，地上多了一口很小的钟	The shadow is gone. It left a very small bell
 钟身上刻着一个名字：{}	There is a name carved on it: {}
 他把别人的昨天，都捡到哪里去了？	Where does he take them, all those yesterdays?
 第七章	Chapter Seven
@@ -8233,7 +8233,7 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 老婆婆	Old Woman
 桥上的人	Man on the bridge
 怎么跟她说？	What do you tell her?
-营地里的人，一个一个站到了缺口上	One by one, the people of the camp go and stand in the gaps
+营地里的人，一个一个站到了缺口上	One by one, they go and hold the gaps
 没有人说那片花瓣是布做的	Nobody says the petal was made of cloth
 “花落了。你可以睡了。”	“One fell. You can go to sleep.”
 “听见敲门，就是我。”	“When you hear the knock, that's me.”

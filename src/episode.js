@@ -29,7 +29,7 @@ const FACE={
  // 失钟镇, and the one who keeps it.
  gong:{name:'更夫',figure:'npcgong',c:'#c9b98f'},forge:{name:'铁匠',figure:'npcforge',c:'#e0a070'},boy:{name:'阿鲤',figure:'npcahe',c:'#ffb37a'},mother:{name:'潮生娘',figure:'npcmother',c:'#a9c4e8'},keeper:{name:'第八守钟人',figure:'npckeeper',c:'#9fb0e8'},
  // 霜钟雪岭 and 沉日沙海.
- host:{name:'雪夜掌柜',figure:'filmhost',c:'#ffb877'},mute:{name:'哑钟守',figure:'filmmute',c:'#bfe4ff'},buyer:{name:'收钟人',figure:'filmpeddler',c:'#ff9d5c'},sands:{name:'沙时守',figure:'filmsands',c:'#ffd79a'},
+ host:{name:'雪夜掌柜',figure:'filmhost',c:'#ffb877'},mute:{name:'哑钟守',figure:'filmmute',at:[.505,.37],c:'#bfe4ff'},buyer:{name:'收钟人',figure:'filmpeddler',at:[.47,.2],c:'#ff9d5c'},sands:{name:'沙时守',figure:'filmsands',at:[.445,.35],c:'#ffd79a'},
  guestA:{name:'靠墙的客人',figure:'npcelder',c:'#8fd0d8'},guestB:{name:'窗边的客人',figure:'npcfather',c:'#b9a2ff'},guestC:{name:'火炉边的客人',figure:'npcmerchant',c:'#ff9b7a'},
  girl:{name:'等车的姑娘',figure:'npcgirl',c:'#ff8f8f'},porter:{name:'背柴的人',figure:'npcporter',c:'#e0a070'},monk:{name:'敲冰的修士',figure:'npcmonk',c:'#8fd0d8'},seller:{name:'卖昨天的人',figure:'npcseller',c:'#d9c39a'},
  // Nobody anyone has met.
