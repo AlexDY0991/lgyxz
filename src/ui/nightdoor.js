@@ -88,6 +88,7 @@ export const questDoor=v=>later(v,'quests','委托',1240,724,()=>import('./quest
 /** A tide on this map: where, how long, and a tap to go there. */
 export function surgePill(v,f,x,y,w=300){
  const s=f.surge
+ if(f.marks?.offer)return
  if(f.guest&&!f.boss&&!f.duel){v.button('guest','金色来客 · '+f.guest.name+'  '+timer(f.guest.left),x-w/2,y,w,v.app.pad?58:34,()=>v.app.follow('guest'),true);return}
  if(!s||f.boss||f.duel)return
  v.button('surge','兽潮 · '+s.name+'  '+(s.wave?s.wave+'/3 波 ':'')+timer(s.left),x-w/2,y,w,v.app.pad?58:34,()=>v.app.follow('surge'),true)

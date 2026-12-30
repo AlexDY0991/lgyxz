@@ -27,6 +27,7 @@ import { wintry } from './season.js'
 import { Yuletide,winterGLSL,GRADE,LAMPS } from './yuletide.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
 import { stature } from './toon.js'
+const gilt=new T.Color()
 const TAU=Math.PI*2
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
@@ -736,6 +737,7 @@ export class Theatre{
    // Somebody's yesterday: the shape of them, made of light.
    if(e.ghost){const [r,g,b]=e.ghost,k=.34+.08*Math.sin(this.clock*3.1+e.id);a.mesh.material.color.setRGB(r*.5,g*.5,b*.5);a.mesh.material.emissive.setRGB(r*k,g*k,b*k)}
    if(e.shade){a.mesh.material.color.setRGB(.035,.025,.075);a.mesh.material.emissive.setRGB(.028,.016,.075)}
+   if(e.affix==='gold'){const k=.06+.03*Math.sin(this.clock*2.6);a.mesh.material.color.setRGB(1.9,1.28,.42);a.mesh.material.emissive.add(gilt.setRGB(k*1.7,k*.95,k*.18))}
    // 钟印: a burning foe glows from below, a frozen one turns to ice.
    if(e.burn){const k=(.05+.028*e.burn)*(1+.3*Math.sin(this.clock*17+e.id));a.mesh.material.emissive.r+=k*1.5;a.mesh.material.emissive.g+=k*.42}
    if(e.ice){const m=a.mesh.material.emissive;m.r+=.06;m.g+=.24;m.b+=.44}

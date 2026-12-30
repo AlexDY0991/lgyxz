@@ -342,7 +342,7 @@ export class Panels extends RankBoard(Sheets) {
  shop(){
   if(this.app.pad)return clothStall(this)
   const p=this.profile,{x,y,w}=this.shell('帆布摊',either('云冠港的暮市',''),742,528)
-  this.currency(p,x+w-261,y+41)
+  this.currency(p,x+w-190,y+41,[])
   fireworkCard(this,x+38,y+108,w-76,270)
   this.heading('港湾烟花',x+38,y+407,w-76)
   this.para('五束烟花在港口上空绽开，同一场景的伙伴都能看见。',x+38,y+462,441,15.3,pale,23)
@@ -350,7 +350,7 @@ export class Panels extends RankBoard(Sheets) {
  }
  merchant(){
   if(this.app.pad)return vendorPage(this)
-  const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫','装备、血药与改名卡',1000,718)
+  const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫',either('装备、血药与改名卡',''),1000,718)
   this.currency(p,x+w-261,y+41)
   this.button('toSell','卖装备换金币',x+405,y+520,148,48,()=>{this.open('bag');this.inv.multi=true;this.inv.picks=new Set()})
   this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
@@ -373,8 +373,8 @@ export class Panels extends RankBoard(Sheets) {
   this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+520,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
   this.heading('改名卡',x+38,y+604,430,'买下马上使用')
   nameCard(this,x+38,y+638,96,58)
-  this.text('等级和成绩都不变',x+148,y+668,14.4,antique,'left',ui,400,0,170)
-  this.button('rename',p.trial?'不能改名':'改名  '+RENAME_GOLD+' 金',x+326,y+643,142,48,()=>this.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
+  this.text('等级和成绩都不变',x+148,y+668,14.4,antique,'left',ui,400,0,138)
+  this.button('rename',p.trial?'不能改名':'改名  '+RENAME_GOLD+' 金',x+294,y+643,176,48,()=>this.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
   const some=blessLeft(p),X=x+500
   this.heading('祝福之石',X,y+604,w-538,'现有 '+p.bless+' 颗')
   this.button('blessSell','卖 1 颗  '+BLESS_SELL+' 金',X,y+643,146,48,()=>this.gear({op:'blessSell',n:1}),false,false,p.bless>0)
@@ -475,13 +475,13 @@ export class Panels extends RankBoard(Sheets) {
    this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技'+(masteryOpen?'，25 级领悟专属技':'')+'。演武场可试用全部招式。',a,y+629,14,dim)
   }else if(t===5){
    const answers=rulesFor(this),per=8,more=answers.length>per,from=more&&this.entry?per:0
-   if(more)this.button('ruleMore',from?'上一页':'下一页',a,y+584,120,36,()=>this.entry=from?0:1)
+   if(more)this.button('ruleMore',from?'上一页':'下一页',a,y+619,120,34,()=>this.entry=from?0:1)
    for(const [j,[k,s]] of answers.slice(from,from+per).entries()){
     const xx=a+j%2*486,yy=y+172+(j>>1)*115
     this.text(k,xx,yy,17.6,gold,'left',serif,600,1.24)
     this.para(s,xx,yy+25,458,13.8,pale,19.5,ui,4)
    }
-   this.text('本地演练不产生掉落，不计入保底。',x+w-40,y+601,14.5,dim,'right')
+   this.text('本地演练不产生掉落，不计入保底。',x+w-40,y+637,14.5,dim,'right')
   }else{
    const records=p?.journal||[]
    if(!records.length){

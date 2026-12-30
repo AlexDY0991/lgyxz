@@ -46,7 +46,8 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
  // --team 1,4,3 picks the party (leader first); otherwise the next heroes in order.
  const team=scenario.team??(process.argv.includes('--team')?process.argv[process.argv.indexOf('--team')+1].split(',').map(Number):null)
  if(!training)for(let j=1;j<count;j++)all.push(w.join(make(team?.[j]??playable[(playable.indexOf(hero)+j)%playable.length])))
- if(scenario.cardUntil)for(const member of all)w.card(member,scenario.cardUntil)
+ const cardUntil=scenario.cardUntil??(kit?.lv>20?w.now()+30*864e5:0)
+ if(cardUntil)for(const member of all)w.card(member,cardUntil)
  const go=(p,c)=>w.send(p,c)
  const start=(id)=>{
   if(!training&&count>1){

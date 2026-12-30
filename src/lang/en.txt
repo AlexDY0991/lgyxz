@@ -6891,7 +6891,7 @@ AI 随行	AI-assisted
 补满	Fill up
 已满	Full
 买下马上使用	Used as soon as you buy it
-等级和成绩都不变	Your level and records stay as they are
+等级和成绩都不变	Only the name changes
 不能改名	Your name cannot be changed
 改名	Rename
 卖 1 颗	Sell 1

@@ -96,13 +96,14 @@ export class Sheets extends HUD {
    if(at===j)line(this.g,[x+j*k,y+h,x+(j+1)*k-6,y+h],gold,1.26)
   }
  }
- currency(p,x,y){
-  // Coin and the seven materials, right to left from the close button.
-  for(const [i,k] of ['gold',...MATS].entries()){
-   const m=materials[k],left=x+112-(7-i)*63
+ currency(p,x,y,list=MATS){
+  // Coin and the seven materials, right to left from the close button; coin
+  // runs to five figures and more, so it has room for them.
+  for(const [i,k] of ['gold',...list].entries()){
+   const m=materials[k],left=x+112-(list.length-i)*63-(m?0:40)
    if(m)this.artIcon(m.icon,left-13,y-13,26);else mark(this.g,'coin',left,y,19,gold)
-   this.text(coin(p[k]||0),left+16,y+1,14.5,p[k]?m?ivory:gold:dim,'left',number,600,.1,34)
-   this.action('currency'+i,m?m.name:'金币',left-14,y-20,60,40,null,{title:(m?m.name:'金币')+'  '+(p[k]||0),detail:m?m.help:'买东西、强化、洗炼和打造都要用。'},false)
+   this.text(coin(p[k]||0),left+16,y+1,14.5,p[k]?m?ivory:gold:dim,'left',number,600,.1,m?34:74)
+   this.action('currency'+i,m?m.name:'金币',left-14,y-20,m?60:100,40,null,{title:(m?m.name:'金币')+'  '+(p[k]||0),detail:m?m.help:'买东西、强化、洗炼和打造都要用。'},false)
   }
  }
  gear(action){this.app.send({op:'gear',action})}
@@ -211,8 +212,8 @@ export class Sheets extends HUD {
   const p=this.profile,me=this.frame.me,h=heroes[p.hero-1]
   const {x,y,w}=this.shell('行装','',1144,681)
   const g=this.g,q=this.inv
-  this.button('pickup','自动拾取',x+340,y+18,142,42,()=>this.open('pickup'))
-  this.button('outfit','外观',x+200,y+18,124,42,()=>this.open('outfit'))
+  this.button('pickup','自动拾取',x+292,y+18,140,42,()=>this.open('pickup'))
+  this.button('outfit','外观',x+170,y+18,114,42,()=>this.open('outfit'))
   this.currency(p,x+w-265,y+40)
   if(this.inv.make)return this.craftDesk(p,x,y)
   const ax=x+33,bx=x+373,cx=x+765
