@@ -1,3 +1,4 @@
+import {respond} from './strike-response.js'
 import {validLivery,unpackLivery} from './livery.js'
 import {formFor,strikePose,collapse,habit} from './foe-motion.js'
 import {monsterMotion} from './impact.js'
@@ -1203,7 +1204,8 @@ function dyed(shader,coat){
 // and patina in forgedSurface, without a second mesh or texture fetch.
 function finishFoe(shader,finish){
  shader.uniforms.foeRank=finish
- shader.fragmentShader='uniform float foeRank;\n'+shader.fragmentShader
+ shader.uniforms.contactLight=finish.light
+ shader.fragmentShader='uniform float foeRank; uniform vec4 contactLight;\n'+shader.fragmentShader
   .replace('float metalnessFactor=',`
     roughnessFactor-=.09*steel*smoothstep(.13,.67,patina);
     float metalnessFactor=`)
@@ -1212,7 +1214,14 @@ function finishFoe(shader,finish){
     vec3 metalRim=mix(vec3(1.,.53,.15),vec3(.42,.77,1.),step(1.5,foeRank));
     float bevel=smoothstep(-.58,.46,normal.y)*(.36+.64*smoothstep(.12,.53,patina));
     outgoingLight+=metalRim*min(foeRank,1.)*bevel*(1.25*fres+.29*sheen)*(1.-wisp);
-    outgoingLight+=edgelight*(.06*steel+.025*step(7.5,materialID))*sheen;`)
+    outgoingLight+=edgelight*(.06*steel+.025*step(7.5,materialID))*sheen;
+    // Incoming direction is in world space, the skinned normal in view space.
+    if(contactLight.w>0.){
+     vec3 incoming=mat3(viewMatrix)*contactLight.xyz;
+     float faced=smoothstep(-.24,.84,dot(normal,incoming));
+     vec3 glint=mix(vec3(1.,.34,.067),vec3(1.,.91,.53),steel);
+     outgoingLight+=contactLight.w*glint*faced*(.63+1.6*fres+.7*sheen);
+    }`)
 }
 const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
@@ -1260,7 +1269,7 @@ export function makeActor(kind,livery=0){
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
  const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0}}:null
- const finish=isHuman?null:{value:0}
+ const finish=isHuman?null:{value:0,light:{value:new T.Vector4(0,0,0,0)}}
  const bodyMat=mat?.clone()
  if(bodyMat){
   if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.42:1);lit(shader,light);cel(shader)}
@@ -1326,7 +1335,7 @@ export function makeActor(kind,livery=0){
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false)=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1371,7 +1380,7 @@ export function makeActor(kind,livery=0){
    const butterfly=type==='moon'||type==='moth'||type==='wisp'
    all.finL.rotation.z=butterfly?-.41+.72*Math.sin(sec*(type==='moth'?12.9:23.34)+.13*move):type==='ray'?-.14+.34*Math.sin(flight):.12+.51*Math.sin(flight)
    if(butterfly)ch.rotation.x=-.28+.18*Math.sin(flight)+.43*swing
-   if(hd)hd.rotation.x=.05*Math.sin(flight)-.1*windup
+   if(hd)hd.rotation.set(.05*Math.sin(flight)-.1*windup,0,0)
    all.finR.rotation.z=-all.finL.rotation.z
   }else if(isHuman||!quad){
    if(type==='warden'||type==='curator'||type==='wisp')hips.position.y+=Math.sin(sec*2.89)*.056
@@ -1446,6 +1455,7 @@ export function makeActor(kind,livery=0){
    ch.rotation.x+=.14*weight*swing+.3*broken-.19*flinch
    ch.rotation.z+=.15*broken+flinch*.22
    if(hd)hd.rotation.x+=.25*broken-.12*flinch
+   if(blow&&!reduced&&!dying&&!unit.stagger)respond(all,blow,lastYaw,unit)
    if(!quad&&!swim&&type!=='crab'){
     for(const side of ['L','R']){
      const thigh=all['thigh'+side],calf=all['calf'+side]

@@ -1,5 +1,5 @@
 import {spirits} from './apparitions.js'
-import {contactStroke} from './combat-strokes.js'
+import {contactStroke,locateContact,emberSeam} from './combat-strokes.js'
 /**
  * Spell painting in projected map coordinates. The server supplies the actual
  * strike shape, timing and endpoints. Art has no access to saves or hit tests.
@@ -294,11 +294,15 @@ function slash(g,e,P,k,t,floor,low){
  g.restore();g.restore()
 }
 function missile(g,e,P,t,toX,toY,floor,low){
- const z=e.salt,d=e.duration||.26,k=px(t/d),fadeout=ramp(d+.27,d,t)
- const ball=e.ball,arrow=e.key==='H02Q'||e.key==='H09Q'||e.key==='H09X'||e.basic===2||e.basic===9,music=e.key==='H07Q'||e.basic===7||e.basic===10
+ // The three ray sweeps resolve all pierced targets on the release
+ // tick. Show the entire shaft then let the wake run out from the bow.
+ const ray=e.key==='H02Q'||e.key==='H09Q'||e.key==='H09X'
+ const z=e.salt,d=e.duration||.26,k=ray?1:px(t/d),fadeout=ray?ramp(.29,.042,t):ramp(d+.27,d,t)
+ if(!fadeout)return
+ const ball=e.ball,arrow=ray||e.basic===2||e.basic===9,music=e.key==='H07Q'||e.basic===7||e.basic===10
  // Fit the arc under the phone HUD. Landing point and .9 s timing
  // still belong to the original bolt event.
- const arch=ball?34:e.arch||(!arrow&&music?13:arrow?2:7)
+ const arch=ray?0:ball?34:e.arch||(!arrow&&music?13:arrow?2:7)
  const pos=f=>[toX*f,toY*f-(floor?0:14+arch*4*f*(1-f))]
  let [x,y]=pos(k)
  if(floor){light(g,P[0],x,y,ball?24:9,fadeout*.4,(ball?24:9)*S);return}
@@ -309,7 +313,7 @@ function missile(g,e,P,t,toX,toY,floor,low){
  ribbon(g,trail,radi*1.57,P,.94,.5,z)
  if(!low&&!e.basic)for(let j of [-1,1]){
   const q=curve(16,(f,i)=>{
-   const v=px(k-(1-f)*.84),[ax,ay]=pos(v)
+   const v=px(k-(1-f)*.84*(ray?fadeout:1)),[ax,ay]=pos(v)
    const w=sin(f*PI)*j*radi*(.84+.84*sin(v*8+t*17))
    return [ax+sin(a)*w,ay-cos(a)*w]
   })
@@ -1135,13 +1139,17 @@ function paint(g,e,vis,floor,low){
    g.restore()
   }else{
    const radius=(e.r||13)*(e.crit?1.62:1)
-   g.translate(0,-12);fade(g,1-k)
+   const local=!low&&!vis.crowded&&e.source===vis.me?.id&&e.hero&&Number.isFinite(e.a)&&vis.strokeBudget>0
+   const spot=local&&!danger&&locateContact(e,vis)
+   if(spot)g.translate(spot.x,spot.y)
+   else g.translate(0,-12)
+   fade(g,1-k)
    const accent=!low&&!ally&&e.hero&&Number.isFinite(e.a)&&(e.heavy||e.crit)
-   if(!low&&!vis.crowded&&e.source===vis.me?.id&&e.hero&&Number.isFinite(e.a)&&vis.strokeBudget>0){
+   if(local){
     vis.strokeBudget--
     contactStroke(g,e,k,P,vis)
    }else if(accent)contact(g,e,k,radius,P)
-   if(!low&&(e.crit||e.heavy)){
+   if(!spot&&!low&&(e.crit||e.heavy)){
     const a=PI*.5-(e.a||0)
     for(let i=0;i<(accent?4:8);i++){
      const n=e.salt+i*11,b=a+(r(n)-.5)*1.95,d=radius*(.28+out(k)*(1+r(n+1)))
@@ -1150,12 +1158,20 @@ function paint(g,e,vis,floor,low){
     }
     if(k<.32)light(g,P[1],0,0,radius*1.23,.5*(1-k/.32))
    }
-   glint(g,0,0,radius*(1-.4*k),radius*.57,P,e.salt*.174)
-   chips(g,e.salt,low?6:accent?7:13,k,radius*1.29,P)
+   if(spot){
+    if(k<.45)glint(g,0,0,radius*(1-k*2),radius*.37,P,e.salt*.174)
+   }else{
+    glint(g,0,0,radius*(1-.4*k),radius*.57,P,e.salt*.174)
+    chips(g,e.salt,low?6:accent?7:13,k,radius*1.29,P)
+   }
    g.restore()
   }
   break
- case 'slash':slash(g,e,P,k,t,floor,low);break
+ case 'slash':
+  if(e.key==='H12P'&&e.silent&&e.heavy){
+   if(floor&&!low&&!vis.frame.threats?.length&&!vis.crowded&&e.source===vis.me?.id)emberSeam(g,e,k)
+  }else slash(g,e,P,k,t,floor,low)
+  break
  case 'bolt':missile(g,e,P,t,x,y,floor,low);break
  case 'rush':case 'beam':channel(g,e,P,k,t,x,y,floor,low);break
  case 'wave':breaker(g,e,P,t,x,y,floor,low);break

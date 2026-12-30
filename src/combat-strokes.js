@@ -1,5 +1,6 @@
 /** Camera-space brush ribbons, actual joint paths and contact debris.
  * Only samples the rendered pose. No timer, hit prediction or lighting pass. */
+import {substance} from './strike-response.js'
 import {S,U} from './core.js'
 import {px,out,PI,tau,sin,cos,shade,line,poly,glowAt,arc,dot} from './ink.js'
 const up=Math.sqrt(1-S*S)
@@ -140,7 +141,8 @@ export function contactStroke(g,e,k,P,vis){
  g.globalCompositeOperation='lighter'
  glowAt(g,P[0],0,0,radius*.94,.42*f*f)
  glowAt(g,P[1],0,0,radius*1.62,f**5*.77,radius*.056)
- fragments(g,k,radius,e.salt,P,personal?(heavy?9:4):heavy?14:7,.44)
+ if(e.impact&&!vis.risk&&!vis.frame?.threats?.length){g.save();g.rotate(-angle);scatter(g,k,e);g.restore()}
+ else fragments(g,k,radius,e.salt,P,personal?(heavy?9:4):heavy?14:7,.44)
  if(heavy&&k<.36){
   const d=radius*(1-k/.36)
   poly(g,[-.64*d,0,0,-1.34,1.23*d,0,0,1.34],P[2])
@@ -226,6 +228,10 @@ function coronation(g,v,a,u){
  g.restore()
 }
 // Front layer after the 3D scene, below warning symbols, names and damage.
+// Grip names come from the rig, independent of the facing camera.
+// A shield is on heldR. Its companion pole or sword is on heldL.
+const reaches=[0,1.54,.62,.14,.75,0,0,.42,.86,.62,.76,.8,1.2,.53]
+export function weaponJoint(id){return id===2||id===9||id===3?'heldR':'heldL'}
 export function weaponPaths(v,g){
  const view=v.view
  if(v.reduced||view.strained||view.quality==='low'||!view.actors)return
@@ -245,9 +251,9 @@ export function weaponPaths(v,g){
   }
   const active=me?['attack','attack2','attack3','Q','E','R'].includes(u.pose):u.pose==='slam'||u.pose==='wind'&&u.phase>.67
   if(!active||u.dead||u.stagger){a.inkHistory=null;continue}
-  a.sweepBone??=a.space.getObjectByName(me?'heldR':stag?'shrine':'stave')||false
+  a.sweepBone??=a.space.getObjectByName(me?weaponJoint(u.kind||u.model):stag?'shrine':'stave')||false
   if(!a.sweepBone)continue
-  trail(g,v,a,a.sweepBone,me?1.21:stag?-.36:.817,me?palettes[u.kind]||copper:stag?jade:ice,v.risk?.41:.91)
+  trail(g,v,a,a.sweepBone,me?reaches[u.kind||u.model]||.7:stag?-.36:.817,me?palettes[u.kind]||copper:stag?jade:ice,v.risk?.41:.91)
  }
 }
 
@@ -277,3 +283,100 @@ export function release(g,e,k,small,reduced){
  }
  g.restore()
 }
+
+// Project once, on the damage frame. Detached fragments keep flying from
+// this point even when the struck actor is already turning or retreating.
+export function locateContact(e,vis){
+ if(e.impact)return e.impact
+ const target=vis.actors.get(e.who)
+ if(!target?.foe||target.player||target.dead||target.boss||target.cast||target.stagger)return
+ const actor=vis.view?.actors?.get(target.id)
+ if(!actor?.group.visible)return
+ const chest=actor.impactBone??=actor.space.getObjectByName('chest')
+ if(!chest)return
+ const p=tip(chest,.19)
+ // Large server corrections should never pull the visible hit to another enemy.
+ if(Math.abs(p.x-e.x)>22||Math.abs(p.y-e.y)>40)return
+ const inset=Math.min(8,(target.radius||7)*.72)
+ return e.impact={x:p.x-e.x-sin(e.a)*inset,y:p.y-e.y-cos(e.a)*inset*S,kind:substance(target.model)}
+}
+const shards={
+ metal:['#782905','#ffa329','#fffadb'],glass:['#114d8a','#5cddff','#eeffff'],
+ stone:['#38201a','#a67656','#fff3c1'],wood:['#5e2611','#df8c36','#ffebad'],
+ hide:['#52241e','#f38947','#ffe5a4']
+}
+function scatter(g,k,e){
+ const kind=e.impact.kind,C=shards[kind],metal=kind==='metal',soft=kind==='hide'
+ const heavy=e.heavy||e.crit,R=heavy?39:26,life=1-k
+ const a=Math.atan2(S*cos(e.a),sin(e.a))
+ const count=soft?6:heavy?14:9
+ g.save()
+ // Pressed air bows around the point, then tears in two.
+ if(k<.65){
+  const rise=out(k/.65),width=R*(.13+.55*rise)
+  g.save();g.rotate(a)
+  for(const side of [-1,1]){
+   g.beginPath();g.moveTo(width*.38,0)
+   g.quadraticCurveTo(width*.36,width*.87*side,-width*.62,width*1.42*side)
+   g.quadraticCurveTo(width*.17,width*.8*side,width*.18,0)
+   g.fillStyle=shade(C[2],(1-k/.65)*.76);g.fill()
+  }
+  g.restore()
+ }
+ for(let i=0;i<count;i++){
+  const id=e.salt+i*27,direction=a+(i%4===0?PI:0)+(n(id)-.5)*2.78
+  const speed=R*(.53+1.06*n(id+8)),flight=1-(1-k)**2
+  const dx=cos(direction)*speed,dy=sin(direction)*speed*.73
+  const x=dx*flight,y=dy*flight-R*(.9+n(id+7))*k*life+R*.61*k*k
+  const z=R*(.03+.056*n(id+2))*Math.sqrt(life)
+  g.save();g.translate(x,y)
+  if(metal||soft){
+   // Tangent of the flight curve gives a hot streak with a cold tail.
+   g.rotate(Math.atan2(dy*2*life-R*(.9+n(id+7))*(1-2*k)+1.22*R*k,dx*2*life))
+   poly(g,[-z*5.7,0,0,-z*.29,z*.92,0,0,z*.17],shade(C[1],life))
+   poly(g,[-z*1.7,0,0,-z*.16,z*.56,0,0,z*.12],C[2])
+  }else{
+   g.globalCompositeOperation='source-over'
+   g.rotate(direction+k*(i%2?7:-8))
+   const l=z*(kind==='glass'?2.2:kind==='wood'?2.9:1)
+   const w=z*(kind==='wood'?.34:.69)
+   poly(g,[-l,0,.4*l,-w,l,.4*w,.2*l,w],C[0])
+   poly(g,[-l,0,.4*l,-w,.2*l,.34*w],C[1])
+   line(g,[-l,0,.4*l,-w],C[2],.36*life)
+  }
+  g.restore()
+ }
+ g.restore()
+}
+
+// An interrupted seam across the ground, behind the enemy and *under*
+// danger marks. Char draws first so the molten core reads on snow as well.
+export function emberSeam(g,e,k){
+ const a=PI*.5-e.a,stage=px(k*4.1),fade=1-smoothFade(k)
+ g.save();g.scale(1,S);g.rotate(a)
+ g.globalCompositeOperation='source-over'
+ g.globalAlpha*=fade
+ for(let j=-3;j<=3;j++){
+  const end=55+15*n(j+42)-Math.abs(j)*3,dir=j*.21,seed=e.salt+j*75
+  let x=28+Math.abs(j)*3,y=j*1.3
+  for(let i=0;i<6;i++){
+   const f=i/6
+   if(f>stage)break
+   const d=(end-28)*Math.min(stage,(i+1)/6)
+   const X=28+d*cos(dir),Y=j*1.3+d*sin(dir)+3.7*(n(seed+i)-.5)
+   const size=(j===0?2.6:1.55)*(1-f*.8)
+   line(g,[x,y,X,Y],'#28121c',size*2.2)
+   line(g,[x,y,X,Y],'#f54813',size*1.22)
+   if(k<.5)line(g,[x,y,X,Y],'#ffe589',size*.53)
+   if(k>.03&&k<.72&&i%2===0){
+    const lift=sin(k/.72*PI)*9
+    const u=X+d*.19*k,v=Y+(n(seed+i*5)-.5)*lift
+    poly(g,[u-size,v,u,v-size*1.2,u+size*2,v+size,u+size,v+size*2],'#472525')
+    line(g,[u-size,v,u,v-size*1.2,u+size*2,v+size],'#f9a652',.53)
+   }
+   x=X;y=Y
+  }
+ }
+ g.restore()
+}
+function smoothFade(t){const p=px((t-.27)/.73);return p*p*(3-2*p)}

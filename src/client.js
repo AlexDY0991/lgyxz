@@ -411,13 +411,17 @@ export class Client extends Wire {
   const shot=this.demo?{}:spotlight(this.spot??={},f,this.queue,now,focus,{motion:opts.motion,busy})
   u.beat=this.spot?.beat
   if(shot.tone){f.tone=shot.tone;f.mood=true}else if(f.mood)f.tone=f.mood=undefined
+  focus.busy=!!busy
   focus.near=shot.near||castView(this.castView,f,this.queue,now,busy)
   for(let event of this.queue){
    e.event(event)
    if(event.type==='cast'&&/^H\d\dR$/.test(event.key)&&!f.units.some(q=>q.id===event.source&&q.foe))(u.cuts??=[]).push({hero:+event.key.slice(1,3),key:event.key,mine:event.source===p.id,name:f.units.find(q=>q.id===event.source)?.name,at:now,zone:f.zone,small:!!(f.boss||f.threats?.length)})
    if(!u.paused&&!document.hidden){
     const factor=clamp(1-dst(event,p)/240,0,1)
-    if(factor>.02)this.bells.cue(event.type,factor,event,event.source===p.id)
+    if(factor>.02){
+     this.bells.cue(event.type,factor,event,event.source===p.id)
+     if(event.type==='hit'&&event.source===p.id)e.strikeSound(event,this.bells,factor)
+    }
     if(this.mobile&&opts.haptic&&(!this.demo||this.demo.draw))this.buzz.feel(event,p.id)
    }
   }
