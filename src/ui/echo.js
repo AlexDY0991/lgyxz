@@ -1,22 +1,27 @@
 /** The 共鸣 stepper on a dungeon's page, drawn the same on phone and desktop. */
+import {serif} from './base.js'
 import {dungeons} from '../core.js'
 import {either} from '../tongue.js'
 import {level} from '../loot.js'
+import {WEEKLY,decreeFor,decreeNow} from '../decree.js'
 import {echoTop,echoStep,echoText,echoGain} from '../echo.js'
 /** Step picked for dungeon i; a call that is out decides for everybody. */
 export function echoOf(v,p,i,group=null){
  const id=dungeons[i].id
- return group?group.echo||0:echoStep(p,i,id,level(p),v.echoAt?.[id])
+ const at=v.echoAt?.[id]
+ return group?group.echo||0:at===WEEKLY&&decreeFor(id,level(p),Date.now())?WEEKLY:echoStep(p,i,id,level(p),at)
 }
 export function echoPick(v,p,i,group,x,y,w,h,size,color){
- const id=dungeons[i].id,top=echoTop(p,i,id,level(p)),n=echoOf(v,p,i,group)
- if(!top&&!n)return
+ const id=dungeons[i].id,top=echoTop(p,i,id,level(p)),n=echoOf(v,p,i,group),low=decreeFor(id,level(p),Date.now())?WEEKLY:0
+ if(!top&&!n&&!low)return
  const set=k=>{(v.echoAt??={})[id]=k}
- v.button('echoLess','−',x,y,h,h,()=>set(n-1),false,false,!group&&n>0)
+ v.button('echoLess','−',x,y,h,h,()=>set(n-1),false,false,!group&&n>low)
  v.button('echoMore','+',x+w-h,y,h,h,()=>set(n+1),false,false,!group&&n<top)
- v.text(n?'共鸣 '+n:'共鸣 关',x+w/2,y+h/2+size*.36,size,color,'center')
+ v.text(n===WEEKLY?'本周钟令':n?'共鸣 '+n:top?'共鸣 关':'平常',x+w/2,y+h/2+size*.36,size,color,'center',serif,500,0,w-2*h-10)
 }
-export const echoLines=n=>n?[echoText(n),echoGain(n)]:null
+export const echoLines=n=>n===WEEKLY?[lawLine(),'每周第一次通过有奖励']:n?[echoText(n),echoGain(n)]:null
+/** This week's rule in one line. */
+const lawLine=()=>{const {law}=decreeNow(Date.now());return '钟令「'+law.name+'」 · '+law.text}
 /** A row of names to choose from; more than `per` of them turn into pages,
  * which follow the chosen one until the arrows are used. */
 export function picker(v,id,names,at,x,y,w,h,choose,enabled=true,per=5){

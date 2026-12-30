@@ -8,6 +8,7 @@ import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,mig
 import {holesOk} from './gems.js'
 import {layers,zones} from './world.js'
 import {readDaily,readBounty} from './quests.js'
+import {weekOk,climbOk} from './decree.js'
 import {talentsOk} from './talents.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true,music:true,saver:false,haptic:true})
@@ -70,6 +71,8 @@ export function readProfile(data){
  for(const id of dungeonIds)if(valid(data.echo?.[id],1,10))p.echo[id]=data.echo[id]
  if(valid(data.evil,0,5400))p.evil=data.evil
  for(const k of ['tower','vigil'])if(all(data[k],4,v=>valid(v)))p[k]=data[k].slice()
+ if(weekOk(data.week))p.week=data.week.slice()
+ if(climbOk(data.climb))p.climb=data.climb.slice()
  if(skyOk(data.sky))p.sky=data.sky.slice()
  p.daily=readDaily(data.daily);p.bounty=readBounty(data.bounty)
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]

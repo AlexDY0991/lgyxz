@@ -6,6 +6,8 @@ import {heroes,dungeons,isRaid,soloRaid} from './core.js'
 import {openDungeons,closed} from './world.js'
 import {level,stats,slots} from './loot.js'
 import {scoreOf} from './gear.js'
+import {weekBoards} from './decree.js'
+import {weekOf} from './trial-calendar.js'
 import {TRIO_OPEN} from './arena.js'
 import {SKY_OPEN,skyScore,skyLine} from './sky.js'
 
@@ -42,12 +44,15 @@ export const boardOf=id=>BOARDS.find(b=>b.id===id)
 /** One ranked character from a saved profile. */
 export function entry(p){
  const st=stats(p)
- return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best},trio:p.counts?.trioWin||0,fly:p.sky,tower:p.tower?.[2]||0,vigil:p.vigil?.[2]||0}
+ return {name:p.name,hero:p.hero,lv:level(p),xp:p.xp,score:scoreOf(slots(p),p.up,p.inlay),st,best:{...p.best},trio:p.counts?.trioWin||0,fly:p.sky,tower:p.tower?.[2]||0,vigil:p.vigil?.[2]||0,climb:p.climb}
 }
 const teamKey=team=>team.map(m=>m.name).sort().join('|')
 /** Every board from the characters and the clear records.
  * Returns {boards:{id:[rows]}, index:{id:Map(name -> {rank,v})}}. */
-export function build(chars,clears){
+export function build(chars,clears,now=Date.now()){
+ const week=weekBoards(chars,clears,weekOf(now))
+ // A clear under this week's rule stands on the boards of the week alone.
+ clears=clears.filter(c=>!c.team[0]?.week)
  const boards={},index={}
  for(const b of BOARDS){
   let rows
@@ -78,7 +83,7 @@ export function build(chars,clears){
   index[b.id]=map
   boards[b.id]=rows.slice(0,TOP)
  }
- return {boards,index}
+ return {boards,index,week}
 }
 /** The next refresh time after now, on a clock of `every` ms (aligned to the
  * hour, so a 30-minute clock turns at :00 and :30). */

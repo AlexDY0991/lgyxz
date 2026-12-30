@@ -6,6 +6,7 @@ import { LEVEL_CAP,soloRaid,playable,seedRng,dst,dir,U,step,heroes } from '../sr
 import { live,expose,closest,at,inside } from '../src/combat.js'
 import { routes } from '../src/world.js'
 import { VIGIL,TOWER,RIFT,ROOMS } from '../src/vigil.js'
+import { WEEKLY,weekStart } from '../src/decree.js'
 import { plain } from '../src/boons.js'
 import { plainMark } from '../src/marks.js'
 import { strict as assert } from 'node:assert'
@@ -32,6 +33,8 @@ const kit=process.argv.includes('--lv')?{lv:argOf('--lv',20),rank:argOf('--rank'
 export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={}){
  const normal=area==='story'
  const w=new Game({rng:seedRng(scenario.seed??(1135+hero+argOf('--seed',0)*101)),online:!training})
+ // scenario.week: under 本周钟令, in the week with that number.
+ const echo=scenario.week?WEEKLY:0;if(scenario.week)w.now=()=>weekStart(scenario.week)+36e5
  // --own puts each hero's 25-level skill in the slot it suits best.
  const own=process.argv.includes('--own')
  const make=h=>{
@@ -49,9 +52,9 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
   if(!training&&count>1){
    // A party: the leader invites everyone, calls the dungeon, the rest confirm.
    for(const q of all.slice(1)){go(p,{op:'party',act:'invite',id:q.id});go(q,{op:'party',act:'accept',party:p.party})}
-   go(p,{op:'travel',zone:id,ai})
+   go(p,{op:'travel',zone:id,ai,echo})
    for(const q of all.slice(1))go(q,{op:'party',act:'ready'})
-  }else go(p,{op:'travel',zone:id,training,bots:count-1,ai})
+  }else go(p,{op:'travel',zone:id,training,bots:count-1,ai,echo})
  }
  // night: 守夜战, climb: 回响之塔. They end by falling, so how far counts.
  const trial={night:VIGIL,climb:TOWER,rift:RIFT}[area]

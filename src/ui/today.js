@@ -7,6 +7,7 @@ import {BELLS,bellsBack,bellsHeld} from '../returns.js'
 import {closed,zones,levels,openDungeons} from '../world.js'
 import {dungeons,dungeonIds,isRaid} from '../core.js'
 import {SKY_OPEN} from '../sky.js'
+import {decreeNow,weekDone,DECREE_LV} from '../decree.js'
 import {beyondOn,questTabs} from './nightdoor.js'
 import {glowAt} from '../ink.js'
 import {trim,vert,mark,ivory,gold,jade,pale,antique,serif,ui,timer} from './base.js'
@@ -25,6 +26,10 @@ export function todayRows(v,now=Date.now()){
  {const n=dailyDone(p.daily);add('daily','scroll','每日委托','已完成 '+n+'/'+DAILY,n<DAILY?'三个都完成，再得一份宝箱':'明天零点换新的',()=>{v.panel='quests';v.refresh()},n>=DAILY)}
  {const b=bountyOf(p);if(b&&lv>=b.lv)add('bounty','map','悬赏「'+b.title+'」',p.bounty+' / '+b.goal.n,goalText(b.goal)[0]+'  ·  '+goalText(b.goal)[1],()=>a.follow('b'))
   else add('bounty','map','悬赏',bounties.length-(b?bounties.length-bounties.indexOf(b):0)+' / '+bounties.length,b?'下一张 '+b.lv+' 级可以揭':'纸条都揭完了',null,true)}
+ if(lv>=DECREE_LV){
+  const d=decreeNow(now),got=weekDone(p,d.week)[3],n=(got&1)+(got>>1&1)
+  add('week','bell','本周钟令 · '+d.law.name,'已走完 '+n+' / 2','每周一换一条规则，两座副本第一次走完有奖励',panel('week'),n===2)
+ }
  if(beyondOn(v)&&lv>=TRIAL_LV){
   const d=vigilOf(p,now),rest=Math.max(0,FULL-d[1]),t=towerOf(p,now),held=bellsHeld(p).length,back=bellsBack(p)
   add('night','bell','守夜战  ·  回响之塔',rest?'守夜战 完整奖励还有 '+rest+' 次':'守夜战 今天已领完',t[1]?'本周爬到第 '+t[1]+' 层，下一份奖励在第 '+(t[3]-t[3]%5+5)+' 层':'本周还没有爬塔，第 '+(t[3]-t[3]%5+5)+' 层有奖励',panel('night'))
@@ -37,7 +42,7 @@ export function todayRows(v,now=Date.now()){
  add('arena','duel','竞技场',p.counts?.trioWin?'3v3 胜 '+p.counts.trioWin+' 场':'一对一  ·  3v3','人不够时由机器人补位，随时能开',panel('arena'))
  if(SKY_OPEN)add('fly','wind','飞行挑战','六条航线','在云冠港找凌空，和大家比分数',()=>a.follow('fly'))
  // Eight fit the page. What gives least stays off it first.
- for(const id of ['fly','f:','bells'])if(list.length>8){const i=list.findIndex(q=>q.id.startsWith(id));if(i>=0)list.splice(i,1)}
+ for(const id of ['fly','bells','f:'])if(list.length>8){const i=list.findIndex(q=>q.id.startsWith(id));if(i>=0)list.splice(i,1)}
  return list.sort((s,t)=>s.done-t.done).slice(0,8)
 }
 export function todayPage(v){

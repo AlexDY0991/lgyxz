@@ -14,6 +14,7 @@ import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {echoHit,ECHO_MAX} from './echo.js'
+import {decreeOf,decreeNow,book} from './decree.js'
 import {GEM_DROPS,GEM_LV,rawGem} from './gems.js'
 import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,altPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 import {moment} from './moments.js'
@@ -67,7 +68,11 @@ export class Journey extends Encounters {
   this.play=plays[z.id]
   this.run=run;this.size=run?.size||1;this.high=run?.high||false
   // 共鸣: every step makes the whole run harder.
-  this.echo=run?.echo||0;if(this.echo){this.menace=echoHit(this.echo);if(this.echo>=9)this.thin=.7}
+  // 本周钟令 holds in its two dungeons, and in the tower for everybody.
+  const rule=run?.week?decreeOf(run.week).law:z.trial&&z.id===69?decreeNow(world.now()).law:null
+  this.law=rule?.id||'';this.banner=0;if(this.law==='bitter')this.thin=.5
+  if(rule&&(!run||run.origin===z.id))this.after(1.2,()=>this.announce('本周钟令「'+rule.name+'」 · '+rule.text,'','info'))
+  this.echo=Math.max(0,run?.echo||0);if(this.echo){this.menace=echoHit(this.echo);if(this.echo>=9)this.thin=.7}
   this.burden=markBurden(run)
   this.drops=new Map()
   this.points=z.points.map(copy);this.ways=[];this.flags={};this.rescues=Math.ceil(this.size/2)
@@ -386,6 +391,7 @@ export class Journey extends Encounters {
   this.play?.fallen?.(this,e,attacker)
   if(e.affix)this.lastWord(e)
   else if(this.echo>=3&&!e.elite&&!e.chief)this.ember(e)
+  if(this.law)this.lawFell(e,attacker)
   if(e.kind==='thorn')this.openRoot()
   if(e.kind==='librarian')for(const q of this.players)if(!q.extra){q.extra=1;this.note(q,'显影墨水 · 按 2 辨认真镜','ink','loot')}
   if(e.kind==='acolyte'&&z.id===7){
@@ -579,7 +585,17 @@ export class Journey extends Encounters {
    let result={idx,training:true,seconds}
    if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai)
+    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai,!!run.week)
+    if(run.week){
+     const pay=book(p.data,run.week,this.z.region,seconds,run.size===1,level(p.data))
+     result.week={...pay,name:decreeOf(run.week).law.name}
+     if(pay){
+      grant(p.data,0,pay.gold,pay.dust);p.data.forgeStone+=pay.forge
+      this.note(p,'本周钟令 · '+pay.gold+' 金 · '+pay.dust+' 星尘 · 强化石 ×'+pay.forge,'g15','loot')
+      if(pay.chest){const t=receiveItem(p.data,makeItem(this.rng()<.35?4:3,Math.floor(this.rng()*7),level(p.data),this.rng,-1,p.hero));this.note(p,'两座都走完了 · 获得 '+gearName(t),'','loot')}
+      touch(p.data)
+     }
+    }
     if(soloRaid(this.z.region)||run.ai)result.entrants=run.size
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
@@ -601,6 +617,17 @@ export class Journey extends Encounters {
    if(p.dead)rest(p,this.t,true)
    p.mail.push({kind:'victory',result})
    if(!run.training)this.note(p,'首领已倒下 · 点击掉落物或靠近按 F 拾取','g13','loot')
+  }
+ }
+ /** 本周钟令: what follows when a foe falls under this week's rule. */
+ lawFell(e,by){
+  if(e.shard||e.prop)return
+  if(this.law==='burst'&&!e.boss&&!e.chief)this.shatter(e,by)
+  if(this.law==='bitter')for(const p of this.players)if(live(p))this.heal(null,p,p.mhp*.03,true)
+  if(this.law==='picked'&&e.picked){
+   this.banner=this.t+8
+   for(const p of this.players)if(live(p))this.fx('rise',p,{who:p.id,r:26,c:GOLD,flash:.2})
+   this.announce('点将 · 8 秒内伤害提高','','info')
   }
  }
  down(p){
@@ -1501,6 +1528,7 @@ export class Journey extends Encounters {
    if(!q.bot&&(this.world.frame+q.id)%15===0){this.checkGuide(q);this.checkQuests(q)}
    if(this.z.sites&&!q.bot&&!q.dead&&(this.world.frame+q.id)%10===0)this.explore(q)
    this.tickPlayer(q,dt)
+   if(this.law==='stand'){const k=q.footing;if(!k||k.g!==this||dst(k,q)>3)q.footing={g:this,x:q.x,y:q.y,at:this.t}}
    // Where everyone walked the last three seconds, for 昨日之影.
    if(this.z.id===7&&this.run?.solo&&!this.clear){
     q.trail.push({...at(q),t:this.t})

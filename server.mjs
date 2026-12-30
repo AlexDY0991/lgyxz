@@ -22,6 +22,7 @@ import {Accounts,Limiter,callerOf,accountKey} from './src/accounts.js'
 import {Cards} from './src/cards.js'
 import {Words} from './src/words.js'
 import {Wards,REASONS,FOREVER,when} from './src/wards.js'
+import {weekView} from './src/decree.js'
 import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
 import {level,touch} from './src/loot.js'
 import {arrive} from './src/tales/list.js'
@@ -378,7 +379,7 @@ export async function startHost(opts={}){
   if(m)m.receipts.push({run:run.id,result})
   if(result.seconds>0){
    const c=clears.get(run.id)||{dungeon:result.idx,seconds:result.seconds,team:[]}
-   c.team.push({...(run.solo?{solo:true}:run.ai?{ai:run.ai}:{}),name:p.data.name,hero:p.hero,lv:level(p.data)})
+   c.team.push({...(run.solo?{solo:true}:run.ai?{ai:run.ai}:{}),...(run.week?{week:run.week}:{}),name:p.data.name,hero:p.hero,lv:level(p.data)})
    clears.set(run.id,c)
   }
  }})
@@ -482,7 +483,7 @@ export async function startHost(opts={}){
  const rankView=m=>{
   const name=m.p.data.name,mine={}
   for(const b of BOARDS){const r=ranks.index[b.id]?.get(name);if(r)mine[b.id]=r}
-  return {type:'ranks',at:ranks.at,next:ranks.next,every:rankEvery,boards:ranks.boards,mine}
+  return {type:'ranks',at:ranks.at,next:ranks.next,every:rankEvery,boards:ranks.boards,mine,week:weekView(ranks.week,name)}
  }
  const flew=[] // when each course last had its record announced
  const fly=(m,c)=>{

@@ -8357,3 +8357,44 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 就在这一带，走近了会发光	Somewhere around here. They glow when you come close
 点起灯，守满一分钟	Light the lamp and guard it for a minute
 陪着灯走，它离了人就停	Walk with the lamp. It stops when left alone
+# src/decree.js
+双刃	Two Edges
+人和怪打出的伤害都提高三成。	Heroes and monsters both hit 30% harder.
+碎响	Burst
+小怪倒下会炸开，炸得到人，也炸得到怪。把它们引到一起。	Lesser foes explode when they fall. It hurts you, and it hurts them. Draw them together.
+急钟	Quick Bell
+技能冷却快两成，怪物出手也更快。	Skills cool down 20% faster. Monsters strike faster too.
+苦药	Bitter Draught
+血药只有一半效果。每打倒一只怪，全队回 3% 生命。	Potions heal half as much. Every kill heals the whole party for 3%.
+连坐	Shared Pain
+怪物生命多两成。打中一只，离它最近的那只也受三成伤害。	Monsters have 20% more health. When you hit one, the nearest other takes 30% of the damage.
+点将	Roll Call
+每五只小怪里有一只精英。打倒它，全队 8 秒内伤害提高四分之一。	One lesser foe in five is an elite. Defeat it and the party deals 25% more damage for 8 seconds.
+落脚	Stand Firm
+怪物生命多一成半。站定一秒后，伤害提高四分之一，受到的伤害减少一成半。	Monsters have 15% more health. Stand still for a second to deal 25% more damage and take 15% less.
+末路	Cornered
+首领生命少两成，可是出手更快、更狠。	Bosses have 20% less health, but strike faster and harder.
+本周钟令	Weekly Decree
+本周钟令「{}」	Weekly Decree: {}
+两座都走完了	Both dungeons done
+8 秒内伤害提高	More damage for 8 seconds
+平常	Normal
+每周第一次通过有奖励	The first clear each week pays a reward
+钟令「{}」	Decree: {}
+已走完 {}	Cleared {}
+{} 天 {} 小时	{} [day|days] {} [hour|hours]
+还有 {}换下一条	Changes in {}
+下周「{}」	Next week: {}
+在这两座副本和回响之塔里生效，所有人都一样	Holds in both dungeons and the Tower of Echoes, for everyone
+榜上还空着，第一名等你来写	Nobody is on the board yet. Be the first
+联机后可以看到本周排行	Go online to see this week's board
+上周第一	Last week's best
+我的本周最快	My best this week
+还没有本周成绩	No result this week yet
+本周首通奖励已领	Weekly reward claimed
+首通	First clear
+我的本周最高	My highest this week
+层数相同，用时少的在前	On the same floor, the faster climb ranks higher
+两座副本都走完了，本周的装备已经领过。	Both dungeons are done and this week's gear is claimed.
+两座副本都走完一次，再得一件史诗或传说装备。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。	Clear both once for an Epic or Legendary piece. The solo board counts runs made alone. Raids with AI allies count too.
+每周一换一条规则，两座副本第一次走完有奖励	A new rule every Monday. The first clear of each dungeon pays a reward

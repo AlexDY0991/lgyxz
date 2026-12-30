@@ -13,7 +13,8 @@ import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PART
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { echoStep } from './echo.js'
-import { RIFT,TOWER,VIGIL,trialMax } from './vigil.js'
+import { WEEKLY,decreeFor } from './decree.js'
+import { RIFT,TOWER,VIGIL,trialMax,weekOf } from './vigil.js'
 import { Duels } from './duel.js'
 import { Feud } from './feud.js'
 import { PK_OPEN } from './pk.js'
@@ -312,7 +313,7 @@ export class Game {
   if(!z.dungeon){this.returnHome(p,id);return}
   if(p.disconnected)return
   const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1
-  echo=z.trial?0:echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
+  echo=z.trial?0:echo===WEEKLY&&z.region&&decreeFor(z.region,level(p.data),this.now())?WEEKLY:echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
   // Formal companions are opt-in. Old practice requests also carry "bots".
   if(!Array.isArray(mirrors)||mirrors.length>2||mirrors.length&&(
    !this.online||!Number.isInteger(ai)||mirrors.length>ai||new Set(mirrors).size!==mirrors.length||
@@ -345,7 +346,7 @@ export class Game {
   if(!party.prep)party.prep={id,until:this.time+prepLimit,ready:[p.id],host:p.id,echo,ai,mirrors}
   for(const q of this.mates(p)){
    if(q===p||q.disconnected)continue
-   q.scene.note(q,(p.alias||p.name)+' 召集队伍前往'+z.place+(echo?' · 共鸣 '+echo:'')+' · 按 P 确认','g13')
+   q.scene.note(q,(p.alias||p.name)+' 召集队伍前往'+z.place+(echo===WEEKLY?' · 本周钟令':echo?' · 共鸣 '+echo:'')+' · 按 P 确认','g13')
   }
  }
  launch(p){
@@ -387,7 +388,7 @@ export class Game {
     return ally
    }))
   }
-  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,ai,mirrors,solo:soloRaid(z.region)&&members.length===1&&!training&&!members[0].bot,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0,echo}
+  const run={id:this.tag+'-'+this.now().toString(36)+'-'+this.alloc(),origin:id,ai,mirrors,solo:soloRaid(z.region)&&members.length===1&&!training&&!members[0].bot,size:members.length,training,high:members.every(p=>level(p.data)>=20),paid:false,elapsed:0,echo,...(echo===WEEKLY&&!training?{week:weekOf(this.now())}:{})}
   const g=this.scene(id,run)
   for(const q of members){if(q.scene){this.savePosition(q);this.detach(q)}g.enter(q)}
  }
@@ -762,7 +763,7 @@ export class Game {
   return {id:p.id,t:brief(t),zone:g.z.id,scene:g.init,units:roster,me,peers,events,mail:message,
    ...this.distribution.view(p),objective:g.goal(p),path:p.route?.slice(0,12),points:g.visiblePoints(p),interact:p.duel?undefined:g.closestPoint(p)?.id,
    boss:g.bossActive?g.boss.id:null,advice:g.advice,fields:big?g.fields.filter(near):g.fields,threats:big?g.threats.filter(near):g.threats,rescues:g.rescues,
-   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo||undefined,trial:g.z.trial?g.play.view(g,p):undefined,marks:marksView(g,p),rush:rushView(g,p),star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
+   clear:g.clear,rewards:p.rewards,training:g.run?.training,echo:g.run?.echo>0?g.run.echo:undefined,law:g.law||undefined,trial:g.z.trial?g.play.view(g,p):undefined,marks:marksView(g,p),rush:rushView(g,p),star:g.star?at(g.star):null,elapsed:Math.round(g.run?.elapsed||0),
    weak:g.lastSoak,prep:prep?{...prep,mirrors:prep.mirrors?.length,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
