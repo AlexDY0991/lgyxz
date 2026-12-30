@@ -78,7 +78,7 @@ export class Social extends Door {
 #dm-head{flex:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:5px 58px 5px 14px;border-bottom:1px solid #5d4a32}
 #dm-head .ava{width:36px;height:36px}
 #dm-who{flex:1;min-width:0}
-#dialog #copy-role{display:block;text-align:left;min-height:0;border:none;background:none;padding:0;max-width:100%;user-select:text;-webkit-user-select:text}
+#dialog #copy-role{display:block;text-align:left;min-height:0;border:none;background:none;padding:7px 0;margin:-7px 0;max-width:100%;user-select:text;-webkit-user-select:text}
 #dm-who b{display:block;font:600 16px/1.3 system-ui,"PingFang SC",sans-serif;color:#ffe9c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-status{font-size:12.5px;line-height:1.3;color:#8fcbb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dm-acts{display:flex;gap:7px}

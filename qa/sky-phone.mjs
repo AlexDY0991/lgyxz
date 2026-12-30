@@ -123,9 +123,9 @@ async function desk(){
  const ctx=await browser.newContext({viewport:{width:1280,height:760},deviceScaleFactor:dir?2:1}),page=await ctx.newPage(),{has,spot,say,shot}=helpers(page)
  await page.addInitScript(()=>{globalThis.LONGGE_OFFLINE=true})
  const tap=async id=>{await has(id);const [x,y]=await spot(id);await page.mouse.click(x,y);await page.waitForTimeout(200)}
- await page.goto(host.url+'/?qa');await tap('venture');await tap('pick3');await tap('enter')
+ await page.goto(host.url+'/?qa');await tap('venture');await tap('pick8');await tap('enter')
  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept')
- await say(()=>qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>qaGame.ui.open('sky'));await page.waitForTimeout(1200);await shot('sky-offline')
+ await tap('storySkip');await tap('yes');await say(()=>!qaGame.episode&&qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>qaGame.ui.open('sky'));await page.waitForTimeout(1200);await shot('sky-offline')
  assert.equal(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='takeoff')),false);await ctx.close()
 }
 const only=process.argv[2]&&!process.argv[2].startsWith('--')?process.argv[2]:''

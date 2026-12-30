@@ -3612,7 +3612,7 @@ Ctrl + 技能	Ctrl + skill
 当前	Current
 尾王必掉史诗或传说	The final boss always drops Epic or Legendary
 已学会	Learned
-8、15 级解锁研修，部分职业 20 级另有终极技。{}	Extra skills unlock at levels 8 and 15, and some classes gain another ultimate at 20. {}
+8、15 级解锁研修，部分职业 20 级另有终极技。{}	Extra skills at levels 8 and 15, more ultimates at 20. {}
 25 级领悟专属技。	A mastery skill comes at 25.
 打开招式书	Open Skill Book
 五束烟花在港口上空绽开，同一场景的人都能看见。	Five fireworks over the harbor for everyone here to see.

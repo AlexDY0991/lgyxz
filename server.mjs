@@ -88,6 +88,7 @@ function publicFile(req,res){
  else if(/^\/public\/sky\/[a-z0-9-]+\.(jpg|webp|woff2)$/.test(key)){file=resolve(assets,key.slice(8));mime={jpg:'image/jpeg',webp:'image/webp'}[key.split('.').pop()]||'font/woff2'}
  else if(/^\/part-[A-Z0-9]{8}\.js$/.test(key)){file=resolve(build,key.slice(1));mime='application/javascript; charset=utf-8'}
  else if(key==='/game.js'){file=resolve(build,'game.js');mime='application/javascript; charset=utf-8'}
+ else if(/^\/public\/icon(48|180)\.png$/.test(key)){file=resolve(assets,key.slice(8));mime='image/png'}
  else if(/^\/public\/(sprites\/)?[a-zA-Z0-9_]+\.webp$/.test(key)){file=resolve(assets,key.slice(8));mime='image/webp'}
  else if(/^\/public\/film\/[a-z0-9]+\.mp4$/.test(key)){file=resolve(assets,key.slice(8));mime='video/mp4'}
  else if(/^\/public\/models\/[a-zA-Z0-9_]+\.glb$/.test(key)){file=resolve(assets,key.slice(8));mime='model/gltf-binary'}

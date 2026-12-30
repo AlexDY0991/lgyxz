@@ -93,7 +93,7 @@ const one=async(name,width,height,phone=true)=>{
  for(const i of [0,1]){await tap('words'+i);await check('words'+i)}
  await open('codex')
  for(let i=0;i<7;i++){await tap('codex'+i);await check('codex'+i)}
- await tap('codex3');for(let i=0;i<4;i++){await tap('boss'+i);await check('boss'+i)}
+ await tap('codex3');for(let i=0;i<4;i++){if(!await page.evaluate(id=>qaGame.ui.areas.some(a=>a.id===id),'boss'+i))await tap('bossNext');await tap('boss'+i);await check('boss'+i)}
  if(phone){
   await tap('codex5');for(let i=0;i<11;i++){await tap('rule'+i);await check('rule'+i)}
   await open('merchant');await tap('equipmentShop');await check('stall');await tap('toCard');await check('card')

@@ -304,6 +304,7 @@ export class Door {
   if(!r.ok)return this.say(r.error)
   this.setAccount(r.name,r.key)
   this.afterLogin('密码已重设，欢迎回来，'+r.name+'。')
+  this.openRoster()
  }
  fields(){return {name:$('acct-name').value.trim(),pass:$('acct-pass').value}}
  busy(on){for(const id of ['accept','acct-new','acct-reset','acct-login'])if($(id))$(id).disabled=on}
@@ -331,6 +332,7 @@ export class Door {
   if(old&&old!==r.key)this.vault.put('credential.prev',old)
   this.setAccount(r.name,r.key)
   this.afterLogin('欢迎回来，'+r.name)
+  this.openRoster()
  }
  accountMenu(who){
   this.dialog('账号  '+who,

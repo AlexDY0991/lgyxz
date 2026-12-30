@@ -17,7 +17,7 @@ try{
   await page.mouse.click(x,y)
  }
  await tap('venture')
- await page.click('#acct-new')
+ if(!await page.locator('#acct-login').count())await page.click('#acct-new')
  await page.fill('#acct-name','试进度')
  await page.fill('#acct-pass','test123456')
  await page.click('#accept')

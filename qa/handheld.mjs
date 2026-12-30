@@ -39,6 +39,7 @@ try{
  }
  await shot('keyboard')
  await page.evaluate(()=>{document.activeElement.blur();document.body.classList.remove('key-open');document.body.style.removeProperty('--vh')})
+ if(!await page.locator('#acct-reset').count())await page.tap('#acct-login')
  await page.tap('#acct-reset');await shot('recover');await page.tap('#acct-login')
  await page.tap('#acct-new')
  await page.fill('#acct-name','银铃测试')
@@ -49,7 +50,6 @@ try{
  await tap('venture')
  await page.fill('#acct-name','银铃测试');await page.fill('#acct-pass','test123456');await page.tap('#accept')
  await page.waitForSelector('#veil',{state:'hidden'})
- await tap('venture');await tap('create')
  await page.waitForFunction(()=>qaGame.assets.get('hero1')?.naturalWidth>0)
  const portraits=()=>images().filter(p=>/\/hero\d+\.webp$/.test(p))
  assert.deepEqual(portraits(),['/public/hero1.webp'])

@@ -82,7 +82,8 @@ try{
  await c.page.click('summary')
  await c.page.fill('#acct-key',key);await c.page.fill('#acct-next','fresh123')
  await c.page.click('#acct-reset')
- await signedIn(c.page)
+ // The characters open by themselves, with the notice board over them.
+ await c.page.waitForFunction(()=>JSON.parse(localStorage.getItem('longge.chimes.v3.account')))
  assert.equal(await cred(c.page),key)
  console.log('Account browser flow PASS',hero)
 }finally{
