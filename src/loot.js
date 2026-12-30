@@ -30,6 +30,11 @@ export const remedyTier=lv=>+Object.keys(remedies).findLast(n=>n<=lv)||1
 export const remedy=lv=>remedies[remedyTier(lv)]
 /** Experience for one ordinary kill of a level L foe. Elites give five. */
 export const killXp=L=>10+4*L
+/** Between chapters three and four (levels 11-15) hunting and dungeons pay
+ * half as much again: about an hour instead of an hour and a half. */
+export const brisk=lv=>lv>10&&lv<16?1.5:1
+/** What a dungeon counts in; even, so that half of it is whole. */
+export const purse=lv=>2*Math.round(killXp(lv)*brisk(lv)/2)
 /** Minutes of hunting a level n hero should need to reach n+1. */
 const pace=n=>2+1.4*n
 export const levelNeed=n=>Math.round(19*killXp(n)*pace(n)/10)*10
@@ -485,7 +490,7 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=fals
  if(!q)grant(p,0,gold,dust)
  // A repeat clear below the cap is worth about two minutes of hunting.
  const mobXp=progress?.paid||0
- if(!q&&!full(p))grant(p,Math.max(0,(progress?.unit??killXp(lv))*25-mobXp))
+ if(!q&&!full(p))grant(p,Math.max(0,(progress?.unit??purse(lv))*25-mobXp))
  const xp=p.xp-start
  p.wins[i]++
  const key=clearKey(d.id,solo,ai),best=p.best[key]

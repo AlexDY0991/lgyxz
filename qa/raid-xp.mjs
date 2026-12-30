@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {lift} from './lift.mjs'
 import {Game} from '../src/game.js'
 import {dungeonIds,seedRng,LEVEL_CAP} from '../src/core.js'
-import {createProfile,required,cap,killXp,settle} from '../src/loot.js'
+import {createProfile,required,cap,killXp,brisk,purse,settle} from '../src/loot.js'
 import {routes} from '../src/world.js'
 import {readProfile} from '../src/saves.js'
 if(process.argv.includes('lift'))lift(import.meta.url,30)
@@ -16,7 +16,7 @@ function run(id,lv,{story=false,training=false,start=required(lv)}={}){
  const s=p.scene,chief=s.mobs.find(e=>e.chief),group=s.z.packs.find(g=>!g.chief)
  const kill=e=>{p.x=e.x;p.y=e.y;p.scene.kill(e,p)}
  const clear=()=>s.mobs.filter(e=>!e.dead&&e.group===group.id).forEach(kill)
- const unit=story||training||lv===LEVEL_CAP?0:killXp(lv)
+ const unit=story||training||lv===LEVEL_CAP?0:purse(lv)
  clear()
  assert.equal(data.xp-start,Math.min(cap-start,unit/2))
  const mid=data.xp
@@ -50,6 +50,8 @@ function run(id,lv,{story=false,training=false,start=required(lv)}={}){
  }
  console.log(id,lv,story?'story':'normal','mob',mob,'clear',r.xp,'cap',r.capped)
 }
+// Half as much again between chapters three and four, nothing elsewhere.
+for(let lv=1;lv<=40;lv++){const more=lv>10&&lv<16;assert.equal(brisk(lv),more?1.5:1);assert.equal(purse(lv)%2,0);assert.ok(Math.abs(purse(lv)-killXp(lv)*(more?1.5:1))<=1)}
 for(const [id,lv] of [['S1',8],['S2',15],['M1',20],['M2',20]]){
  run(id,lv)
  if(id.startsWith('S'))run(id,lv,{story:true})
