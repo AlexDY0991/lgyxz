@@ -20,6 +20,8 @@ import {secretRE,nameRE,cleanHeroName} from './src/saves.js'
 import {Mirrors} from './src/mirrors.js'
 import {Accounts,Limiter,callerOf,accountKey} from './src/accounts.js'
 import {Cards} from './src/cards.js'
+import {Auction} from './src/auction.js'
+import {wearError} from './src/gear.js'
 import {Words} from './src/words.js'
 import {Wards,REASONS,FOREVER,when} from './src/wards.js'
 import {weekView} from './src/decree.js'
@@ -432,7 +434,7 @@ export async function startHost(opts={}){
   const names=db.roster(row.owner).map(r=>r.name),near=accounts.friends(row.name)
   showOut(row.owner,'这个账号已注销。')
   for(const c of clears.values())for(const q of c.team)if(names.includes(q.name))q.name=GONE
-  db.erase(row.owner,row.name);cards.erase(row.owner)
+  db.erase(row.owner,row.name);cards.erase(row.owner);auction.erase(row.owner)
   hall.chat=hall.chat.filter(e=>e.owner!==row.owner)
   for(const [id,f] of faces)if(f.owner===row.owner)faces.delete(id)
   rebuildRanks()
@@ -526,7 +528,7 @@ export async function startHost(opts={}){
  const hall={chat:[],people:new Set(),frame:0}
  const playing=new Map() // owner -> member
  const tagOf=(owner,slot)=>owner+'.'+slot
- const save=(arr,force=false,must=null)=>{
+ const save=(arr,force=false,must=null,also)=>{
   const list=[]
   for(const m of must?new Set([must,...arr]):arr){
    const p=m.p
@@ -535,13 +537,28 @@ export async function startHost(opts={}){
     list.push({owner:m.owner,slot:m.slot,profile:p.data,bank:m.bank,receipts:m.receipts,member:m})
    }
   }
-  if(!list.length)return
-  if(!db.commit(list.map(e=>({...e,tag:tagOf(e.owner,e.slot)}))))throw Error('Settlement already recorded')
+  if(!list.length&&!also)return
+  if(!db.commit(list.map(e=>({...e,tag:tagOf(e.owner,e.slot)})),also))throw Error('Settlement already recorded')
   for(const {member:m} of list){m.version=m.p.data.v;m.receipts=[];m.saved=world.time;m.bankV=m.bank.v}
  }
  // One hero on the way in or out. Everybody else who changed goes into the same
  // commit: a trade must never reach the disk with only one of its two sides.
  const saveWith=m=>save(members.values(),false,m)
+ world.herald=text=>announce(text)
+ const auction=new Auction(db.db,{save:(m,also)=>save(m?members.values():[],false,m,also),tell:(owner,text)=>{const q=playing.get(owner);if(q){world.tell(q.p,text,'g13');if(q.marketAt)market(q,{act:'look',...q.marketAt})}}})
+ auction.wear=wearError
+ /** 拍卖行: looking is free anywhere, dealing is done in the port. */
+ function market(m,c){
+  if(!recent(m,m.marketTimes??=[],24,8000))return
+  if(c.act==='look')m.marketAt={tab:c.tab,sub:c.sub,page:c.page,fit:c.fit}
+  else if(c.act==='away'){m.marketAt=null;return}
+  else if(m.p.scene?.z.id!==8)world.tell(m.p,'拍卖行在云冠港，回港后再买卖','g13')
+  else{
+   const r=auction.act(m,c);if(r)world.tell(m.p,r,'g13')
+   if(r?.startsWith('已买到'))console.log(JSON.stringify({lot:c.id,t:new Date().toISOString(),by:m.display,price:c.price,what:r}))
+  }
+  send(m.ws,auction.view(m,m.marketAt||{}))
+ }
  const announce=(text,owner)=>tellAll({type:'chat',sys:true,text,t:Date.now()},owner)
  const retire=(m,leave=true)=>{
   if(leave)world.remove(m.p)
@@ -668,6 +685,7 @@ export async function startHost(opts={}){
    m.rankAt=Date.now();if(!ranks.at)rebuildRanks();return send(m.ws,rankView(m))
   }
   if(c.op==='sky')return fly(m,c)
+  if(c.op==='market')return market(m,c)
   // A fault on a player's screen: what broke, never who it happened to.
   if(c.op==='oops'){
    if(recent(m,m.oopsTimes??=[],3,600000))console.log(JSON.stringify({oops:clean(String(c.text||'')).slice(0,600),t:new Date().toISOString()}))
@@ -762,6 +780,7 @@ export async function startHost(opts={}){
  const reviewClock=setInterval(review,opts.reviewMs||3000),tidyClock=setInterval(()=>{try{wards.tidy()}catch(e){reportError(e,'举报')}},86400000)
  let step=0
  const pulse=setInterval(()=>{
+  if(step%6===0)try{auction.sweep()}catch(e){reportError(e,'拍卖')}
   if(++step%6===0){for(const m of online.values())if(m.ws)accounts.markSeen(m.account);for(const owner of playing.keys())refresh(owner)}
   for(let ws of wss.clients){
    // A phone building the flying scenery is busy, not gone (see fly).

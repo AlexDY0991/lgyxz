@@ -6,9 +6,10 @@ import {lookSlots,pattern,collected} from './livery.js'
  * server's own copy of a profile. All instance IDs are allocated there.
  */
 import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,FREE_LEVEL,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,UP_STEP,upCost,salvageDust,sellGold,REROLL_STONES,rerollGold,DROPS,rollRank,SET_SLOT,SET_CHANCE,PITY,setsFor,finder,ascend,ascendTo,ascendCost} from './gear.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,SAFE_UP,GAIN,upCost,salvage,sellGold,rerollGold,materials,MATS,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold,DROPS,rollRank,SET_SLOT,setsFor,finder} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
 import {echoPay} from './echo.js'
+import {TUNE} from './tune.js'
 import {applyTalents,noTalents,talentBar,talentUsed,talentReset,TALENTS} from './talents.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
@@ -37,7 +38,13 @@ export const brisk=lv=>lv>10&&lv<16?1.5:1
 export const purse=lv=>2*Math.round(killXp(lv)*brisk(lv)/2)
 /** Minutes of hunting a level n hero should need to reach n+1. */
 const pace=n=>2+1.4*n
-export const levelNeed=n=>Math.round(19*killXp(n)*pace(n)/10)*10
+/** What the climb would ask without the slow stretches: the story still pays
+ * in this measure, so that slowing the climb does not raise its wages. */
+export const plainNeed=n=>Math.round(19*killXp(n)*pace(n)/10)*10
+/** From 20 on every level asks a multiple (TUNE.climb): after launch these may
+ * only be lowered, so nobody ever loses a level. */
+export const slowness=n=>TUNE.climb.findLast(([from])=>n>=from)?.[1]??1
+export const levelNeed=n=>plainNeed(n)*slowness(n)
 const ladder=[0,0]
 for(let n=1;n<MAX_LEVEL;n++)ladder[n+1]=ladder[n]+levelNeed(n)
 export const required=n=>ladder[clamp(n,1,MAX_LEVEL)]
@@ -57,6 +64,12 @@ export function migrateXp(xp){
  const part=(xp-old(lv))/(old(lv+1)-old(lv))
  return Math.round(required(lv)+clamp(part,0,.999)*levelNeed(lv))
 }
+/** Saves from before the slow climb keep their level and how far into it. */
+export function slowXp(xp){
+ let n=1,at=0
+ while(n<MAX_LEVEL&&xp>=at+plainNeed(n))at+=plainNeed(n++)
+ return n>=MAX_LEVEL?cap:Math.min(cap,Math.round(required(n)+(xp-at)/plainNeed(n)*levelNeed(n)))
+}
 // The story pays roughly an eighth of the climb; the rest is hunting.
 // The three bells of the field pay a share each as they are mended.
 export const BELL_XP=1000
@@ -74,40 +87,46 @@ export const worn=(p,s)=>findItem(p,p.equip[s])
 export const gearName=itemName
 export const gearLine=t=>t?itemName(t)+' · '+t.lv+' 级':'空位'
 export const gearIcon=itemIcon
-/** Forging all seven slots lights up the hero: ice at +10, golden fire at
- * +15. Everybody on the map sees it; it changes no number. */
-export const AURA=[null,{at:10,name:'冰辉',c:'#7fd8ff'},{at:15,name:'金焰',c:'#ffb347'}]
+/** All seven pieces raised light up the hero: ice at +7, golden fire at +9.
+ * Everybody on the map sees it; it changes no number. */
+export const AURA=[null,{at:7,name:'冰辉',c:'#7fd8ff'},{at:9,name:'金焰',c:'#ffb347'}]
 export const lowest=p=>p.equip.every(Boolean)?Math.min(...p.up):0
 export const aura=p=>{const n=lowest(p);return n>=AURA[2].at?2:n>=AURA[1].at?1:0}
-export const auraLine=p=>['全身 +10 点亮冰辉，+15 点亮金焰 · 现在最低 +'+lowest(p),'冰辉已点亮 · 全身 +15 换成金焰 · 现在最低 +'+lowest(p),'金焰已点亮'][aura(p)]
+export const auraLine=p=>['全身 +7 点亮冰辉，+9 点亮金焰 · 现在最低 +'+lowest(p),'冰辉已点亮 · 全身 +9 换成金焰 · 现在最低 +'+lowest(p),'金焰已点亮'][aura(p)]
 export const slots=p=>p.equip.map((uid,i)=>worn(p,i))
 export const itemLevel=t=>t.lv
-export {MAX_UP,UP_STEP,upCost,salvageDust,sellGold}
+export {MAX_UP,SAFE_UP,GAIN,upCost,salvage,sellGold}
 /** The vendor's 改名卡. */
 export const RENAME_GOLD=1000
 /** Vendor price of a green (tier 0) or blue (tier 1) piece at level lv. */
 export function price(tier,lv){
  const n=itemTier(lv)===4?2:itemTier(lv) // a first purchase stays cheap
- return tier?[80+30*n,4+Math.floor(n/2)]:[20+10*n,0]
+ return tier?160+40*n:20+10*n
 }
-/** Whether t would be an improvement over what is worn in its slot. */
-export const better=(p,t)=>!wearError(p.hero,level(p),t)&&!p.equip.includes(t.uid)&&worth(p.hero,t,p.up[t.slot])>worth(p.hero,worn(p,t.slot),p.up[t.slot])+.5
+/** 红绫 always buys 祝福 at a low price and has a few dear ones a day, so the
+ * stone has a floor and a ceiling while the auction house is still quiet. */
+export const BLESS_SELL=250,BLESS_BUY=1500,BLESS_DAY=3
+const shopDay=now=>Math.floor((now+8*3600e3)/864e5)
+export const blessLeft=(p,now=Date.now())=>BLESS_DAY-(p.shop?.[0]===shopDay(now)?p.shop[1]:0)
+/** Whether t would be an improvement over what is worn in its slot, once it is
+ * raised as far. */
+export const better=(p,t)=>!wearError(p.hero,level(p),t)&&!p.equip.includes(t.uid)&&worth(p.hero,t,Math.max(t.up||0,p.up[t.slot]))>worth(p.hero,worn(p,t.slot))+.5
 /** Skill points: one per level from 2. Q W E reach level 10, R level 5. */
 export const SKILL_CAP=[9,9,9,4],SKILL_STEP=.08,SKILL_CD=.02
 export const pointsLeft=p=>level(p)-1-(p.pts||[]).reduce((a,b)=>a+b,0)
 export const resetCost=p=>30*level(p)
 export function stats(p){
- const s=sumGear(p.hero,level(p),slots(p),p.up,p.inlay)
+ const s=sumGear(p.hero,level(p),slots(p),p.inlay)
  s.pts=(p.pts||[0,0,0,0]).slice()
  // Combat reads rank: points plus skill-level affixes, which may pass the cap.
  s.rank=s.skill.map((n,i)=>n+s.pts[i])
  return applyTalents(s,p.talent)
 }
 export function createProfile(hero=1,trial=false,name='',trialLevel=MAX_LEVEL){
- const p={version:4,gearV:2,v:1,hero,trial,name,
-  xp:trial?required(trialLevel):0,gold:trial?2400:0,dust:trial?150:0,stone:trial?20:0,forgeStone:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
-  curve:2,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),evil:0,
-  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},dry:{},flags:{},duration:0,talent:noTalents(),echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
+ const p={version:4,gearV:2,forgeV:1,v:1,hero,trial,name,
+  xp:trial?required(trialLevel):0,gold:trial?2400:0,bless:trial?60:0,soul:trial?20:0,stone:trial?20:0,ore1:trial?CRAFT_ORE:0,ore2:trial?CRAFT_ORE:0,ore3:trial?CRAFT_ORE:0,scrap:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
+  curve:3,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),evil:0,
+  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},picks:[],flags:{},duration:0,talent:noTalents(),echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?trialLevel:1)
   // Practice heroes wear gear that suits them.
@@ -116,7 +135,8 @@ export function createProfile(hero=1,trial=false,name='',trialLevel=MAX_LEVEL){
  }
  return p
 }
-export function touch(p){p.v=(p.v+1)&0x7fffffff}
+/** p.up is only read from what is worn: the steps live on the pieces. */
+export function touch(p){p.v=(p.v+1)&0x7fffffff;p.up=p.equip.map((uid,i)=>uid&&worn(p,i)?.up||0)}
 /** First steps: teach the keys, the vendor, the forge and hunting.
  * New heroes start on the high road, next to the first pack. */
 const count=(p,k)=>p.counts?.[k]||0
@@ -125,8 +145,8 @@ export const guide=[
  {id:'g2',title:'翻滚一次',hint:'翻滚期间可躲避伤害',done:p=>count(p,'rolls')>=1,xp:150,gold:20},
  {id:'g3',title:'击败 10 只怪物',hint:'精英怪提供额外经验',done:p=>count(p,'kills')>=10,xp:400,gold:40,zone:1},
  {id:'g4',title:'去红绫那儿挑件装备',hint:'“外头不太平，挑件合身的再走。”',done:p=>count(p,'buys')>=1,xp:200,gold:10,zone:8,at:'merchant'},
- {id:'g5',title:'换上新装备',hint:'打开背包，换上刚买的那件',done:p=>count(p,'equips')>=1,xp:150,gold:30},
- {id:'g6',title:'请老铁敲一锤',hint:'“拿来，我让它长点脾气。” 换装备也不会白敲',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
+ {id:'g5',title:'换上新装备',hint:'打开背包，换上刚买的那件',done:p=>count(p,'equips')>=1,xp:150,gold:30,bless:2},
+ {id:'g6',title:'请老铁敲一锤',hint:'“祝福带上，拿来，我让它长点脾气。”',done:p=>count(p,'ups')>=1,xp:200,gold:30,zone:8,at:'smith'},
  {id:'g7',title:'去找阿芯',hint:'城门口点灯的孩子，有话要跟你说',done:p=>passed(p,'luna')||level(p)>=5,xp:0,gold:60,zone:8,at:'wick'}
 ]
 export const guideStep=p=>guide.find(s=>!p.tasks.includes(s.id))
@@ -137,19 +157,24 @@ export function tally(p,k,n=1){p.counts[k]=Math.min(1e9,(p.counts[k]||0)+n)}
 export function record(p,title,line,icon='g15'){
  p.journal.unshift({title,line,icon});p.journal.length=Math.min(p.journal.length,48);touch(p)
 }
-export function grant(p,xp=0,gold=0,dust=0){
- p.xp=paid(p)?Math.min(cap,p.xp+xp):Math.max(p.xp,Math.min(required(FREE_LEVEL),p.xp+xp));p.gold+=gold;p.dust+=dust;touch(p)
+export function grant(p,xp=0,gold=0){
+ p.xp=paid(p)?Math.min(cap,p.xp+xp):Math.max(p.xp,Math.min(required(FREE_LEVEL),p.xp+xp));p.gold+=gold;touch(p)
+}
+/** Pays a bundle {xp,gold,bless,soul,stone,ore1..3,scrap}. */
+export function give(p,r){
+ grant(p,r.xp||0,r.gold||0)
+ for(const k of MATS)if(r[k])p[k]+=r[k]
 }
 export function milestone(p,i){
  if(p.quest&(1<<i))return null
  p.quest|=1<<i
- let [title,desc,,xp,gold,dust]=mainQuest[i]
+ let [title,desc,,xp,gold]=mainQuest[i]
  const start=p.xp
- grant(p,xp,gold,dust)
+ grant(p,xp,gold)
  xp=p.xp-start
- const line=xp+' 经验 · '+gold+' 金'+(dust?' · '+dust+' 星尘':'')
+ const line=xp+' 经验 · '+gold+' 金'
  record(p,'钟片 '+(i+1)+' / '+title,line,'g15')
- return {title,line,xp,gold,dust}
+ return {title,line,xp,gold}
 }
 export function finish(p,k){
  if(p.tasks.includes(k))return false
@@ -188,6 +213,7 @@ export function bankAction(p,bank,c){
   if(!t)return
   const why=protectedBy(p,t)
   if(why)return why
+  if(t.bind)return '绑定的装备不能存进共享仓库'
   if(bank.items.length>=BANK)return '仓库已满'
   p.bag=p.bag.filter(a=>a!==t)
   const {page,...rest}=t
@@ -210,12 +236,12 @@ export function bankAction(p,bank,c){
   break
  }
  case 'depositMany':{
-  const picked=pickMany(p.bag,c.uids),ok=picked.filter(t=>!protectedBy(p,t))
+  const picked=pickMany(p.bag,c.uids),ok=picked.filter(t=>!protectedBy(p,t)&&!t.bind)
   const moved=ok.slice(0,Math.max(0,BANK-bank.items.length))
-  if(!moved.length)return !ok.length?(picked.length?'选中的装备已上锁或正在使用':undefined):'仓库已满'
+  if(!moved.length)return !ok.length?(picked.length?'选中的装备已上锁、绑定或正在使用':undefined):'仓库已满'
   p.bag=p.bag.filter(a=>!moved.includes(a))
   for(const t of moved){const {page,...rest}=t;bank.items.push({...rest,uid:++bank.serial})}
-  result='存入仓库 '+moved.length+' 件'+(moved.length<picked.length?' · '+(picked.length-moved.length)+' 件未存（上锁、使用中或仓库已满）':'');break
+  result='存入仓库 '+moved.length+' 件'+(moved.length<picked.length?' · '+(picked.length-moved.length)+' 件未存（上锁、绑定、使用中或仓库已满）':'');break
  }
  case 'withdrawMany':{
   const picked=pickMany(bank.items,c.uids),moved=picked.slice(0,Math.max(0,36-p.bag.filter(t=>t.page===0).length))
@@ -227,9 +253,8 @@ export function bankAction(p,bank,c){
  case 'bankDismantle':{
   const picked=pickMany(bank.items,c.uids),junk=picked.filter(t=>!t.lock)
   if(!junk.length)return picked.length?'选中的装备已上锁':undefined
-  const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
-  p.dust+=dust;bank.items=bank.items.filter(t=>!junk.includes(t))
-  result='拆解仓库里 '+junk.length+' 件 · '+dust+' 星尘';break
+  bank.items=bank.items.filter(t=>!junk.includes(t))
+  result='拆解仓库里 '+junk.length+' 件 · '+strip(p,junk);break
  }
  case 'bankSell':{
   const picked=pickMany(bank.items,c.uids),sold=picked.filter(t=>!t.lock)
@@ -281,12 +306,21 @@ export function imprintError(p,t){
  if(i<0||t.page!==0)return '请选择背包里的武器或衣服'
  return protectedBy(p,t)||wearError(p.hero,level(p),t)||(collected(p,i,pattern(t))?'同款已收录，无需消耗装备':'')
 }
-export function spend(p,g,d){
- if(p.gold<g||p.dust<d)return false
- p.gold-=g;p.dust-=d;touch(p)
+export function spend(p,g){
+ if(p.gold<g)return false
+ p.gold-=g;touch(p)
  return true
 }
-export function gearAction(p,c,rng=Math.random){
+/** What a bundle of materials says: {bless:2,gold:30} -> "30 金 · 祝福之石 ×2". */
+export const haulText=r=>[r.gold?r.gold+' 金':'',...MATS.map(k=>r[k]?materials[k].name+' ×'+r[k]:'')].filter(Boolean).join(' · ')
+export const salvageAll=list=>list.reduce((sum,t)=>{for(const [k,n] of Object.entries(salvage(t)))sum[k]=(sum[k]||0)+n;return sum},{})
+/** Pieces already taken out of the bag become what they were made of. */
+function strip(p,list){
+ const sum=salvageAll(list)
+ for(const [k,n] of Object.entries(sum))p[k]+=n
+ return haulText(sum)
+}
+export function gearAction(p,c,rng=Math.random,now=Date.now()){
  if(/^gem/.test(c.op)){
   const [done,text]=gemAction(p,c,level(p))
   if(done)touch(p)
@@ -335,24 +369,22 @@ export function gearAction(p,c,rng=Math.random){
  case 'dismantle':
   if(!t)return
   if(protectedBy(p,t))return protectedBy(p,t)
-  p.dust+=salvageDust(t);p.bag=p.bag.filter(a=>a!==t)
-  result='拆解 '+gearName(t)+' · '+salvageDust(t)+' 星尘';break
+  p.bag=p.bag.filter(a=>a!==t)
+  result='拆解 '+gearName(t)+' · '+strip(p,[t]);break
  case 'salvage':{
   // Everything unlocked and unused in the backpack of the chosen qualities
   // (white and green when none are named).
   const want=Array.isArray(c.ranks)?c.ranks.filter(r=>Number.isInteger(r)&&r>=0&&r<=4):[0,1]
   const junk=p.bag.filter(t=>t.page===0&&want.includes(t.rank)&&!protectedBy(p,t))
   if(!junk.length)return '背包里没有可拆的'+want.map(r=>ranks[r]).join('、')+'装备'
-  const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
-  p.dust+=dust;p.bag=p.bag.filter(t=>!junk.includes(t))
-  result='拆解 '+junk.length+' 件 · '+dust+' 星尘';break
+  p.bag=p.bag.filter(t=>!junk.includes(t))
+  result='拆解 '+junk.length+' 件 · '+strip(p,junk);break
  }
  case 'dismantleMany':{
   const picked=pickMany(p.bag,c.uids),junk=picked.filter(t=>!protectedBy(p,t))
   if(!junk.length)return picked.length?'选中的装备已上锁或正在使用':undefined
-  const dust=junk.reduce((n,t)=>n+salvageDust(t),0)
-  p.dust+=dust;p.bag=p.bag.filter(t=>!junk.includes(t))
-  result='拆解 '+junk.length+' 件 · '+dust+' 星尘'+(picked.length>junk.length?' · '+(picked.length-junk.length)+' 件上锁或使用中未拆':'');break
+  p.bag=p.bag.filter(t=>!junk.includes(t))
+  result='拆解 '+junk.length+' 件 · '+strip(p,junk)+(picked.length>junk.length?' · '+(picked.length-junk.length)+' 件上锁或使用中未拆':'');break
  }
  case 'sell':{
   const picked=pickMany(p.bag,c.uids),sold=picked.filter(t=>!protectedBy(p,t))
@@ -370,17 +402,54 @@ export function gearAction(p,c,rng=Math.random){
  case 'sort':
   // Backpack and overflow shelf: by slot, then quality, then level.
   p.bag.sort(gearOrder);result='背包已整理';break
+ // The steps belong to the piece: named by uid, or by the slot it is worn in.
  case 'upgrade':{
-  if(!valid||i<0||i>6)return
-  if(p.up[i]>=MAX_UP)return '已强化至顶级'
-  if(c.target!==undefined&&c.target!==p.up[i]+1)return '强化等级已变化，请重新确认消耗'
-  const [g,d,stones,chance]=upCost(p.up[i]+1)
-  if(p.forgeStone<stones)return '需要 '+stones+' 颗强化石 · 精英和副本首领掉落'
-  if(!spend(p,g,d))return '金币或星尘不足'
-  p.forgeStone-=stones
-  if(chance<100&&rng()*100>=chance)return '强化失败 · '+slotNames[i]+' +'+p.up[i]+' · 材料已消耗'
+  const it=t||valid&&i>=0&&i<7&&worn(p,i)
+  if(!it||it.page!==0)return
+  const at=it.up||0
+  if(at>=MAX_UP)return '已强化至顶级'
+  if(c.target!==undefined&&c.target!==at+1)return '强化等级已变化，请重新确认消耗'
+  const [g,bless,soul,chance]=upCost(at+1,it.lv)
+  if(p.bless<bless)return '需要 '+bless+' 颗祝福之石 · 打怪掉落'
+  if(p.soul<soul)return '需要 '+soul+' 颗灵魂之石 · 精英和野外首领掉落'
+  if(!spend(p,g))return '需要 '+g+' 金'
+  p.bless-=bless;p.soul-=soul;tally(p,'ups')
+  if(chance<100&&rng()*100>=chance){it.up=SAFE_UP;result='没有成 · '+gearName(it)+' 回到 +'+SAFE_UP;break}
   const was=aura(p)
-  p.up[i]++;tally(p,'ups');result='强化成功 · '+slotNames[i]+' +'+p.up[i]+(aura(p)>was?' · 全身 +'+AURA[aura(p)].at+'，点亮'+AURA[aura(p)].name:'');break
+  it.up=at+1;touch(p)
+  result='强化成功 · '+gearName(it)+' +'+it.up+(aura(p)>was?' · 全身 +'+AURA[aura(p)].at+'，点亮'+AURA[aura(p)].name:'');break
+ }
+ // 老铁 makes a legendary for the slot that is asked for.
+ case 'craft':{
+  if(!valid||i<0||i>6||!['ore1','ore2','ore3'].includes(c.ore))return
+  if(level(p)<CRAFT_FROM)return CRAFT_FROM+' 级后可以打造'
+  const lv=craftTier(c.ore,level(p)),g=craftGold(lv)
+  if(p[c.ore]<CRAFT_ORE)return '需要 '+CRAFT_ORE+' 份'+materials[c.ore].name
+  if(p.bless<CRAFT_BLESS)return '需要 '+CRAFT_BLESS+' 颗祝福之石'
+  if(bagFull(p))return '背包已满，先拆解一些'
+  if(!spend(p,g))return '需要 '+g+' 金'
+  p[c.ore]-=CRAFT_ORE;p.bless-=CRAFT_BLESS
+  const made=addItem(p,4,i,-1,rng,lv)
+  result='老铁打好了 · '+gearLine(made);break
+ }
+ // One of the two set pieces a dungeon offers (settle): bound to its owner.
+ case 'pick':{
+  const offer=p.picks?.[0],item=offer?.items[i]
+  if(!item)return
+  if(bagFull(p))return '背包已满，先拆解一些'
+  p.picks.shift();const got=receiveItem(p,{...item,bind:true})
+  record(p,dungeonName(offer.place)+' · 套装','选了 '+gearName(got),gearIcon(got))
+  result='已选 '+gearName(got)+' · 绑定自用';break
+ }
+ case 'blessSell':{
+  const n=Math.trunc(Number(c.n))||1
+  if(n<1||p.bless<n)return '祝福之石不够'
+  p.bless-=n;p.gold+=n*BLESS_SELL;result='卖给红绫 祝福之石 ×'+n+' · '+n*BLESS_SELL+' 金';break
+ }
+ case 'blessBuy':{
+  if(blessLeft(p,now)<=0)return '红绫今天的祝福卖完了，明天再来'
+  if(!spend(p,BLESS_BUY))return '需要 '+BLESS_BUY+' 金'
+  p.shop=[shopDay(now),BLESS_DAY-blessLeft(p,now)+1];p.bless++;result='买到 祝福之石 ×1';break
  }
  case 'skillUp':{
   if(!valid||i<0||i>3)return
@@ -391,7 +460,7 @@ export function gearAction(p,c,rng=Math.random){
  case 'skillReset':{
   if(!p.pts.some(Boolean))return '还没有分配技能点'
   const g=resetCost(p)
-  if(!spend(p,g,0))return '重置需要 '+g+' 金'
+  if(!spend(p,g))return '重置需要 '+g+' 金'
   p.pts=[0,0,0,0];result='技能点已全部返还';break
  }
  case 'talent':{
@@ -402,36 +471,26 @@ export function gearAction(p,c,rng=Math.random){
  case 'talentReset':{
   if(!talentUsed(p.talent))return '还没有点过天赋'
   const g=talentReset(level(p))
-  if(!spend(p,g,0))return '重置需要 '+g+' 金'
+  if(!spend(p,g))return '重置需要 '+g+' 金'
   p.talent=noTalents();result='天赋点已全部返还';break
- }
- case 'ascend':{
-  if(!t)return
-  const to=ascendTo(t,level(p))
-  if(to<=t.lv)return t.rank<3?'史诗以上的装备才能升阶':'现在的等级还不能升得更高'
-  if(c.to!==undefined&&c.to!==to)return '等级已变化，请重新确认消耗'
-  const [g,d,n]=ascendCost(t,to)
-  if(p.forgeStone<n)return '需要 '+n+' 颗强化石'
-  if(!spend(p,g,d))return '金币或星尘不足'
-  p.forgeStone-=n;ascend(t,to);result='升阶完成 · '+gearName(t)+' · '+to+' 级';break
  }
  case 'reroll':{
   // The 洗炼师 rerolls every extra line; fixed lines never change.
   if(!t)return
-  const n=REROLL_STONES[t.rank],g=rerollGold(t)
-  if(p.stone<n)return '需要 '+n+' 颗洗炼石，打怪掉落'
-  if(!spend(p,g,0))return '需要 '+g+' 金'
-  p.stone-=n;{const fresh=awaits(t);rerollExtras(t,rng,p.hero);result='洗炼完成 · '+gearName(t)+(fresh?' · 获得传说特效':'')}break
+  const g=rerollGold(t)
+  if(p.stone<1)return '需要 1 颗洗炼石，精英掉得多'
+  if(!spend(p,g))return '需要 '+g+' 金'
+  p.stone--;{const fresh=awaits(t);rerollExtras(t,rng,p.hero);result='洗炼完成 · '+gearName(t)+(fresh?' · 获得传说特效':'')}break
  }
  // Retired. A page opened before the update may still ask for it.
  case 'dye':return '披风换色已取消，花费已退回'
  case 'buy':{
   // The port vendor sells a fresh piece at your level for any slot.
-  const tier=c.tier===1?1:0,lv=level(p),[g,d]=price(tier,lv)
+  const tier=c.tier===1?1:0,lv=level(p),g=price(tier,lv)
   if(!valid||i<0||i>6)return
   if(tier&&lv<10)return '10 级后出售精良装备'
   if(bagFull(p))return '背包已满，先拆解一些'
-  if(!spend(p,g,d))return '金币或星尘不足'
+  if(!spend(p,g))return '金币不足'
   const t=addItem(p,tier?2:1,i,-1,Math.random,lv)
   tally(p,'buys');result='已购买 · '+gearLine(t);break
  }
@@ -439,7 +498,7 @@ export function gearAction(p,c,rng=Math.random){
   const missing=MAX_POTIONS-p.potions
   if(!missing)return '血药已满'
   const n=c.fill===true?missing:1,med=remedy(level(p))
-  if(!spend(p,n*med.gold,0))return '金币不足'
+  if(!spend(p,n*med.gold))return '金币不足'
   p.potions+=n
   return med.name+' ×'+n+'  ·  '+p.potions+' / '+MAX_POTIONS
  }
@@ -449,11 +508,11 @@ export function gearAction(p,c,rng=Math.random){
   if(p.trial)return '试玩角色不能改名'
   if(!nameRE.test(name))return '名字需要 2–8 个汉字、字母或数字'
   if(name===p.name)return '和现在的名字一样'
-  if(!spend(p,RENAME_GOLD,0))return '需要 '+RENAME_GOLD+' 金'
+  if(!spend(p,RENAME_GOLD))return '需要 '+RENAME_GOLD+' 金'
   p.name=name;result='改名成功 · 现在叫「'+name+'」';break
  }
  case 'firework':
-  if(!spend(p,75,0))return '需要 75 金'
+  if(!spend(p,75))return '需要 75 金'
   result='庆典烟花';break
  default:return
  }
@@ -461,51 +520,57 @@ export function gearAction(p,c,rng=Math.random){
  return result
 }
 const pick=(list,rng)=>list[Math.min(list.length-1,Math.floor(rng()*list.length))]
-/** The guaranteed piece: of the set this hero is furthest along with, and a
- * slot still missing where the dungeon has one. */
-function owed(p,i,ilv,floor,rng){
- const place=dungeons[i].id
- const has=(s,k)=>p.bag.some(t=>t.set===s&&t.slot===k&&!wearError(p.hero,ilv,t))
- const options=setsFor(p.hero,floor,place).flatMap(s=>{
+const dungeonName=id=>dungeons.find(d=>d.id===id)?.name||''
+/** Full pay: so many clears a week for one hero, alone and raids together.
+ * Below SET_LV a dungeon is part of the way up and is never counted. */
+export const WEEK_RUNS=2,SET_LV=20
+export const runsLeft=(p,week)=>level(p)<SET_LV?WEEK_RUNS:Math.max(0,WEEK_RUNS-(p.runs?.[0]===week?p.runs[1]:0))
+export const runsText=(p,week)=>level(p)<SET_LV?'':runsLeft(p,week)?'本周完整奖励  还剩 '+runsLeft(p,week)+' / '+WEEK_RUNS+' 次':'本周 '+WEEK_RUNS+' 次完整奖励已领 · 再打只有少量金币和经验'
+/** The two set pieces a full clear offers. The first is one the hero still
+ * misses of the set nearest to done; the second is something else. */
+export function offerOf(p,i,ilv,floor,rng){
+ const place=dungeons[i].id,has=(s,k)=>p.bag.some(t=>t.set===s&&t.slot===k&&t.lv>=itemTier(ilv)&&!wearError(p.hero,ilv,t))
+ const all=setsFor(p.hero,floor,place).flatMap(s=>{
   const n=[0,2,3,4].filter(k=>has(s,k)).length
   return SET_SLOT[i].map(k=>({s,k,worth:(has(s,k)?0:10)+n}))
  })
- const best=Math.max(...options.map(o=>o.worth)),o=pick(options.filter(o=>o.worth===best),rng)
- return makeItem(4,o.k,ilv,rng,o.s,p.hero)
+ const best=list=>{const top=Math.max(...list.map(o=>o.worth));return pick(list.filter(o=>o.worth===top),rng)}
+ const a=best(all),rest=all.filter(o=>o!==a),fresh=rest.filter(o=>o.worth>=10),b=rest.length?pick(fresh.length?fresh:rest,rng):a
+ return [a,b].map(o=>makeItem(4,o.k,ilv,rng,o.s,p.hero))
 }
-/** How close the guarantee is, for the dungeon page and the spoils. */
-export const pityText=(p,i)=>{
- const n=p.dry?.[dungeons[i].id]||0
- return n>=PITY?'套装保底：下次必出本职业的':'套装保底：已打 '+n+' / '+PITY+' 次'
-}
-/** One victory: the final boss always gives a purple or orange piece,
- * a separate roll may add this dungeon's set piece, plus reroll stones.
- * alone: nobody to share with. A team throws dice for the set piece, so there
- * the count towards the guarantee keeps running. */
-export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=false,progress,ai=0,week=false){
+/** One victory. A full one: a purple or orange piece (shared by dice in a
+ * team), a choice of two set pieces, 祝福 and perhaps a 灵魂. From the third of
+ * the week on only a little coin and experience. week: the calendar week;
+ * decree: the run was under 本周钟令. */
+export function settle(p,i,{rng=Math.random,seconds=0,echo=0,solo=false,progress,ai=0,decree=false,week=0}={}){
  const start=p.xp
  const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1,pay=echoPay(echo)
- const gold=q?.gold??Math.round(d.gold*pay.share),dust=q?.dust??Math.round(d.dust*pay.share)
- if(!q)grant(p,0,gold,dust)
- // A repeat clear below the cap is worth about two minutes of hunting.
+ const counted=lv>=SET_LV,full_=runsLeft(p,week)>0
+ const gold=q?.gold??Math.round(d.gold*pay.share*(full_?counted?3:1:.3))
+ if(!q)grant(p,0,gold)
+ // In units of a kill: about ten minutes of hunting for a full clear past
+ // level 20, one minute for any after that.
  const mobXp=progress?.paid||0
- if(!q&&!full(p))grant(p,Math.max(0,(progress?.unit??purse(lv))*25-mobXp))
+ if(!q&&!full(p))grant(p,Math.max(0,(progress?.unit??purse(lv))*(!counted?25:full_?130:15)-mobXp))
  const xp=p.xp-start
  p.wins[i]++
  const key=clearKey(d.id,solo,ai),best=p.best[key]
- if(seconds&&!week&&(!best||seconds<best))p.best[key]=Math.ceil(seconds)
- // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
- const ilv=Math.max(echo||week?lv:Math.min(lv,Math.max(30,floor+9)),floor)
- const rank=rollRank(table,rng),prize=makeItem(echo&&rank===3&&rng()<pay.orange?4:rank,Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
- const owner=finder(p.hero,rng)
- const dry=p.dry[d.id]||0,pity=dry>=PITY
- const rel=pity?owed(p,i,ilv,floor,rng):rng()<SET_CHANCE[i]*pay.set?makeItem(4,pick(SET_SLOT[i],rng),ilv,rng,pick(setsFor(owner,floor,d.id),rng),owner):null
- const mine=rel&&setsFor(p.hero,floor,d.id).includes(rel.set)&&!wearError(p.hero,ilv,rel)
- p.dry[d.id]=pity||mine&&alone?0:Math.min(PITY,dry+1)
- const forgeStone=(rng()<table.forge?table.amount:0)+pay.forge
+ if(seconds&&!decree&&(!best||seconds<best))p.best[key]=Math.ceil(seconds)
  const step=echo>(p.echo[d.id]||0);if(step)p.echo[d.id]=echo
- const gain={idx:i,first,solo,...(ai?{ai}:{}),xp,mobXp,capped:p.xp>=cap,gold,dust,...(echo?{echo,step}:{}),stone:table.stone,forgeStone,prize,rel,pity,seconds:Math.round(seconds),high:true}
- record(p,d.name+(echo?' · 共鸣 '+echo:'')+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+(rel?(pity?' · 保底套装 ':' · 套装 ')+gearName(rel):'')+' · 洗炼石 ×'+table.stone+(forgeStone?' · 强化石 ×'+forgeStone:'')+'  /  '+gain.gold+' 金',gearIcon(rel||prize))
- return gain
+ const gain={idx:i,first,solo,...(ai?{ai}:{}),xp,mobXp,capped:p.xp>=cap,gold,...(echo?{echo,step}:{}),seconds:Math.round(seconds),high:true}
+ if(!full_){
+  record(p,d.name+' · 第 '+p.wins[i]+' 胜','本周完整奖励已领过 · '+gold+' 金'+(xp?' · '+xp+' 经验':''),'g15')
+  return {...gain,spent:true,left:0}
+ }
+ if(counted)p.runs=[week,WEEK_RUNS-runsLeft(p,week)+1]
+ // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
+ const ilv=Math.max(echo||decree?lv:Math.min(lv,Math.max(30,floor+9)),floor)
+ const rank=rollRank(table,rng),prize=makeItem(echo&&rank===3&&rng()<pay.orange?4:rank,Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
+ const bless=(counted?table.bless:1)+pay.bless,soul=counted&&rng()<table.soul?1:0
+ // Below level 20 a dungeon offers its set piece the first time only.
+ const picks=counted||first?offerOf(p,i,ilv,floor,rng):null
+ if(picks){p.picks.push({place:d.id,items:picks});p.picks=p.picks.slice(-6)}
+ record(p,d.name+(echo?' · 共鸣 '+echo:'')+' · 第 '+p.wins[i]+' 胜','掉落 '+gearName(prize)+' · '+haulText({gold,bless,soul,stone:table.stone}),gearIcon(prize))
+ return {...gain,left:runsLeft(p,week),stone:table.stone,bless,soul,prize,picks}
 }

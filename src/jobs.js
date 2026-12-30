@@ -10,6 +10,7 @@ import {dst,dir,step} from './core.js'
 import {live,closest} from './combat.js'
 import {siteOf,atSite,bountyOpen} from './quests.js'
 import {JOBS} from './ways.js'
+import {chartGoal} from './hunts.js'
 
 export const HOLD=60
 const FIELD=170 // how far from the lamp one may stray
@@ -19,7 +20,8 @@ const common={
  track:{at:'脚印还是新的。',foe:'脚印的主人',end:'脚印到这里就没有了。'},
  find:{end:'都找齐了。'},
  hold:{at:'灯点着了。',end:'天亮了一点。灯不用再守了。'},
- escort:{at:'灯自己往前飘了一步，停下来等你。',end:'灯到地方了，落下来，不动了。'}
+ escort:{at:'灯自己往前飘了一步，停下来等你。',end:'灯到地方了，落下来，不动了。'},
+ dig:{at:'地图上的叉，就在这一带。',foe:'守着箱子的',end:'土里露出一只箱子角。'}
 }
 export const TOLD={
  b1:{at:'一行人的脚印，旁边跟着一排狼的。',foe:'等人的头狼',end:'脚印到悬崖边就没了。狼群在等的，就是走到这里的那个人。'},
@@ -47,6 +49,7 @@ export function errands(d){
  const b=bountyOpen(d),list=[]
  if(b?.goal.k==='job')list.push(['b',b.goal,TOLD[b.id]||{},b.goal.n-d.bounty])
  for(const [i,g] of (d.daily?.list||[]).entries())if(g.k==='job'&&g.got<g.n)list.push(['d'+i,g,{},g.n-g.got])
+ const c=chartGoal(d);if(c)list.push(['c',c,{},1])
  return list
 }
 const same=(w,g)=>w.kind===g.job&&w.ref===g.ref
@@ -89,6 +92,7 @@ export function jobRules(kit){
    w.items.forEach((o,i)=>post(g,w,'thing'+i,o,'捡起'+w.what,{n:i}));w.got=0;w.of=left
   },
   hold(g,w){w.hp=1;post(g,w,'lamp',w,'点灯')},
+  dig(g,w){post(g,w,'dig',w,'往下挖')},
   escort(g,w){w.beads=walk(g,w,420,760);if(!w.beads||w.beads.length<5)return false;w.i=0;w.hp=1;w.of=w.beads.length}
  }
  /** Teeth on the lamp, unless it is fought for. False once it is out. */
@@ -115,6 +119,7 @@ export function jobRules(kit){
    e.name=w.say2.foe;e.scale*=1.2;e.aggro=p.id;w.foe=e.id;Object.assign(w,pick(to))
   },
   find(g,w){if(w.got>=w.of&&!foes(g,w).length)done(g,w);else{const p=g.players.find(q=>q.id===w.for),b=p&&closest(g.points.filter(b=>b.way===w.id),p,Infinity);if(b)Object.assign(w,pick(b))}},
+  dig(g,w){if(w.foe&&!foes(g,w).length)done(g,w)},
   hold(g,w,dt){
    if(!w.lit)return
    if(!gnawed(g,w,dt))return lost(g,w,'灯灭了 · 回到原处再点一次')
@@ -160,7 +165,7 @@ export function jobRules(kit){
    if(!human(p)||p.data.trial)continue
    p.jobAt=g.t+4
    if(errands(p.data).some(([,goal])=>same(w,goal)))g.deed(p,{k:'job',job:w.kind,ref:w.ref,...w.say2.pick?{alt}:{}})
-   else g.pay(p,'帮了一把 · '+JOBS[w.kind].name,{xp:0,gold:10+3*w.lv,dust:1},w.lv)
+   else g.pay(p,'帮了一把 · '+JOBS[w.kind].name,{xp:0,gold:20+3*w.lv},w.lv)
   }
   drop(g,w)
  }
@@ -171,6 +176,12 @@ export function jobRules(kit){
    for(const q of with_(g,w,620))g.note(q,w.say2.pick[b.pick][1],'g16','learn')
    g.fx('nova',b,{c:'#ffd27a',r:40,flash:.2});return credit(g,w,b.pick)
   }
+  if(w.kind==='dig')return g.channel(p,'往下挖',1.8,()=>{
+   if(!g.ways.includes(w)||w.foe)return
+   w.people.add(p.id);g.points=g.points.filter(q=>q!==b);g.fx('burst',w,{c:'#ffd27a',r:30,shake:.4})
+   const e=raise(g,w,pool(w.lv).at(-1),snap(g,step(w,1.2,34)),1.3);g.crown(e,['rage','ward','swift','leech'][Math.floor(g.rng()*4)],1.6)
+   e.name=w.say2.foe;e.scale*=1.25;e.aggro=p.id;w.foe=e.id;ambush(g,w,w,3);g.note(p,'有东西守着箱子 · 先打倒它们','','title')
+  })
   if(w.kind==='hold')return g.channel(p,'点灯',.8,()=>{
    if(!g.ways.includes(w)||w.lit)return
    w.lit=g.t;w.wave=0;w.people.add(p.id);g.points=g.points.filter(q=>q!==b);g.fx('nova',w,{c:'#ffc766',r:60,flash:.3});say(w,w.say2.at,4.5)
@@ -201,7 +212,7 @@ export function jobRules(kit){
    g.note(p,JOBS[goal.job].name+' · '+tip(w),'','title');return
   }
  }
- const tip=w=>w.ask?'选一个':w.kind==='track'?w.foe?'打倒'+w.say2.foe:JOBS.track.tip
+ const tip=w=>w.ask?'选一个':w.kind==='dig'?w.foe?'打倒守着箱子的怪物':JOBS.dig.tip:w.kind==='track'?w.foe?'打倒'+w.say2.foe:JOBS.track.tip
   :w.kind==='hold'?w.lit?'别让怪物靠近灯，也别走远':'走过去把灯点上':w.kind==='escort'&&w.stuck?'有东西挡路，先打退':JOBS[w.kind].tip
  const goal=w=>({title:JOBS[w.kind].name,hint:tip(w),x:w.x,y:w.y})
  const view=(g,w)=>({job:true,todo:tip(w),

@@ -140,6 +140,7 @@ export class Encounters extends Combat {
  /** A pack has its own level; event waves match the strongest hero there. */
  mobLevel(group){
   if(group==='surge'&&this.surge)return this.surge.lv
+  if(group==='guest'&&this.guest)return this.guest.lv
   const road=wayLevel(this,group);if(road)return road
   const z=this.z,top=Math.max(1,...this.players.filter(p=>!p.bot).map(p=>p.stat?.lv||1))
   if(bands[z.id])return packLevels(z)[group]??clamp(top,...bands[z.id])

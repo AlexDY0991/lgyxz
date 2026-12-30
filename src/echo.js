@@ -14,9 +14,9 @@ export const ECHO_RULES=[[3,'小怪倒下时会炸开'],[6,'首领出手更快']
 export const echoRules=n=>ECHO_RULES.filter(r=>n>=r[0]).map(r=>r[1])
 /** A run under 本周钟令 (decree.js) carries -1 here and pays like a plain one. */
 export const echoPay=k=>echoPays(Math.max(0,k))
-const echoPays=n=>({share:1+.12*n,forge:Math.ceil(n/2),orange:.04*n,set:1+.06*n})
+const echoPays=n=>({share:1+.12*n,bless:Math.ceil(n/2),orange:.04*n})
 export const echoText=n=>['怪物生命 +'+12*n+'%、伤害 +'+8*n+'%',...echoRules(n)].join('，')
-export const echoGain=n=>{const e=echoPay(n);return '金币星尘 +'+12*n+'%，强化石 +'+e.forge+'，更容易出传说和套装'}
+export const echoGain=n=>{const e=echoPay(n);return '金币 +'+12*n+'%，祝福之石 +'+e.bless+'，主装备更容易出传说'}
 /** The highest step this hero may start: one above the best so far. */
 export const echoTop=(p,i,id,lv)=>lv>=ECHO_LV&&p.wins[i]>0?Math.min(ECHO_MAX,(p.echo?.[id]||0)+1):0
 export const echoStep=(p,i,id,lv,n)=>clamp(Math.floor(Number(n)||0),0,echoTop(p,i,id,lv))

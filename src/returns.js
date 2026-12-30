@@ -4,7 +4,7 @@
  * `seen` under the bell's own id, what was given back under back:<id>. */
 import {zones} from './world.js'
 import {dst} from './core.js'
-import {grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
+import {give,haulText,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
 import {makeItem} from './gear.js'
 
 export const KEEPERS=['keeper4','keeper5']
@@ -42,27 +42,27 @@ const has=(p,k)=>p.seen.includes(k)
 export const bellState=(p,b)=>has(p,'back:'+b.id)?2:has(p,b.id)?1:0
 export const bellsBack=p=>BELLS.filter(b=>bellState(p,b)===2).length
 export const bellsHeld=p=>BELLS.filter(b=>bellState(p,b)===1)
-export const bellPay=lv=>({xp:14*killXp(lv),gold:40+3*lv,dust:1})
+export const bellPay=lv=>({xp:14*killXp(lv),gold:60+3*lv})
 /** Presents for the 4th, 8th … 24th bell: [what it says, what it is]. */
 export const PRIZES=[
- ['强化石 ×6、洗炼石 ×4',{forge:6,stone:4}],['史诗装备一件',{rank:3}],['1500 金、20 星尘',{gold:1500,dust:20}],
- ['史诗装备一件、强化石 ×6',{rank:3,forge:6}],['强化石 ×12、洗炼石 ×8',{forge:12,stone:8}],['传说装备一件',{rank:4}]
+ ['祝福之石 ×4、洗炼石 ×3',{bless:4,stone:3}],['史诗装备一件',{rank:3}],['2000 金',{gold:2000}],
+ ['史诗装备一件、祝福之石 ×4',{rank:3,bless:4}],['祝福之石 ×8、洗炼石 ×5',{bless:8,stone:5}],['传说装备一件',{rank:4}]
 ]
 /** Hands over everything carried; returns what to tell, or null. */
 export function giveBack(d,rng){
  const held=bellsHeld(d)
  if(!held.length)return null
- let n=bellsBack(d);const lv=level(d),sum={xp:0,gold:0,dust:0,forge:0,stone:0},gifts=[],items=[]
+ let n=bellsBack(d);const lv=level(d),sum={xp:0,gold:0,bless:0,stone:0},gifts=[],items=[]
  for(const b of held){
   d.seen.push('back:'+b.id);n++
-  const pay=bellPay(b.lv);sum.xp+=pay.xp;sum.gold+=pay.gold;sum.dust+=pay.dust
+  const pay=bellPay(b.lv);sum.xp+=pay.xp;sum.gold+=pay.gold
   if(n%4)continue
   const [text,x]=PRIZES[n/4-1];gifts.push([n,text])
-  for(const k of ['gold','dust','forge','stone'])sum[k]+=x[k]||0
+  for(const k of ['gold','bless','stone'])sum[k]+=x[k]||0
   if(x.rank){const t=receiveItem(d,makeItem(x.rank,Math.floor(rng()*7),lv,rng,-1,d.hero));items.push(gearName(t))}
  }
- grant(d,sum.xp,sum.gold,sum.dust);d.forgeStone+=sum.forge;d.stone+=sum.stone
- record(d,'归还小钟 · '+n+' / '+BELLS.length,'送回 '+held.length+' 口 · '+sum.gold+' 金 · '+sum.dust+' 星尘'+(items.length?' · '+items.join('、'):''),'g16')
+ give(d,sum)
+ record(d,'归还小钟 · '+n+' / '+BELLS.length,'送回 '+held.length+' 口 · '+haulText(sum)+(items.length?' · '+items.join('、'):''),'g16')
  touch(d)
  return {bells:held.map(b=>b.id),total:n,gifts,items,...sum}
 }

@@ -2,11 +2,11 @@
  * over the world, and the twenty-four small bells. A part of its own. */
 import {PATHS,TALENTS,TALENT_LV,TALENT_MAX,talentBar,talentLeft,talentPoints,talentReset,talentUsed} from '../talents.js'
 import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../trial-calendar.js'
-import {blessing,RIFT,ROOMS} from '../boons.js'
+import {blessing,RIFT,ROOMS,riftPay} from '../boons.js'
 export {todayPage} from './today.js'
 export {weekPage} from './weekpage.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
-import {level,reach} from '../loot.js'
+import {level,reach,haulText} from '../loot.js'
 import {cardGate} from './nightdoor.js'
 import {ORANGE,RED,PK_LV,CALM} from '../pk.js'
 import {zones} from '../world.js'
@@ -137,9 +137,9 @@ export function riftPage(v){
  v.center('1–3 人   ·   20 级   ·   约 10–15 分钟',cx,y+630,26,ivory,0,ui,500,530)
  trim(g,X,y+96,w,594,'#766041','#0d1117',6)
  const rows=[
-  ['十五层裂隙 · 推荐全身传说 +10','躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。'],
+  ['十五层裂隙 · 推荐全身传说 +6','躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。'],
   ['选择本局招式','保留原招式，或试用专属技和回刻。施放第二格后，三秒内用第三格重置专属技。'],
-  ['通关奖励','640 金币 · 8 星尘 · 1 强化石']
+  ['通关奖励',haulText(riftPay)]
  ]
  rows.forEach(([title,desc],i)=>{
   const Y=y+143+i*157
@@ -204,7 +204,7 @@ function verdict(v,f,r){
  glowAt(g,'#e9a94e',v.W/2,y+76,300,.28,90)
  v.center(f.zone===RIFT?'时间裂隙 · '+r.n+' / '+ROOMS:tower?'爬到了第 '+r.n+' 层':'守住了 '+r.n+' 波',v.W/2,y+70,44,r.n?gold:pale,3,serif,700,w-60)
  v.center([r.why,r.best&&r.n?'新纪录':'',r.full===false?'今天的完整奖励已领完':''].filter(Boolean).join('   ·   '),v.W/2,y+124,23,r.best&&r.n?jade:antique,0,ui,500,w-60)
- const pay=[['经验',r.xp,ivory],['金币',r.gold,gold],['星尘',r.dust,'#a9c9ff'],['强化石',r.forge,'#9fdcff']].filter(q=>q[1])
+ const pay=[['经验',r.xp,ivory],['金币',r.gold,gold],['祝福之石',r.bless,'#a9c9ff'],['灵魂之石',r.soul,'#e0a8ff'],['洗炼石',r.stone,'#b5df97']].filter(q=>q[1])
  pay.forEach(([name,n,c],i)=>{const X=x+w*(i+.5)/pay.length;v.center(name,X,y+184,22,dim,0,ui,500);v.center('+'+coin(n),X,y+222,32,c,0,number,600)})
  const items=r.items||[]
  items.slice(0,3).forEach((t,i)=>v.center('获得  '+t.name,v.W/2,y+270+i*33,24,t.rank===4?'#f5aa58':'#c99bf1',0,ui,600,w-60))
@@ -247,7 +247,7 @@ export function bellPage(v){
  }
  if(told){
   v.text('这次归还 '+told.bells.length+' 口',b+20,y+500,22,jade,'left',ui,600)
-  v.para([['经验',told.xp],['金币',told.gold],['星尘',told.dust],['强化石',told.forge],['洗炼石',told.stone]].filter(q=>q[1]).map(q=>q[0]+' +'+coin(q[1])).join('  '),b+20,y+530,w-40,20,ivory,27,ui,2)
+  v.para([['经验',told.xp],['金币',told.gold],['祝福之石',told.bless],['洗炼石',told.stone]].filter(q=>q[1]).map(q=>q[0]+' +'+coin(q[1])).join('  '),b+20,y+530,w-40,20,ivory,27,ui,2)
  }
  const near=f.points.some(q=>/^keeper/.test(q.id)&&dst(q,f.me)<60)
  v.button('giveBack',held.length?near?'归还 '+held.length+' 口小钟':'去营地找归钟人归还':'身上没有小钟',b,y+594,w,84,()=>v.app.send({op:'bells'}),true,false,near&&held.length>0)

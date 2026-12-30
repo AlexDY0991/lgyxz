@@ -18,8 +18,9 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {lootStrip} from './dungeon-loot.js'
+import {weekOf} from '../trial-calendar.js'
 import {armorOf,armored,itemTier,kindOf} from '../gear.js'
-import {pityText,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,reach,required,gearName,rarity,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {runsText,haulText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,reach,required,gearName,rarity,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
@@ -148,7 +149,7 @@ export class Panels extends RankBoard(Sheets) {
    this.text('尾王战利品',cx,y+381,17.6,ivory,'left',serif,600,.75)
    this.text('装备和材料落地 · 组队紫橙装掷骰',cx,y+406,13.85,jade)
    lootStrip(this,index,0,cx,y+429,248,29)
-   this.text(pityText(p,index),cx,y+483,13.4,pale,'left',ui,400,0,248)
+   this.text(runsText(p,weekOf(Date.now())),cx,y+483,13.4,pale,'left',ui,400,0,248)
    if(n.party)this.text(soloRaid(n.region)?'正式挑战正常掉落，演练无奖励':this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
@@ -290,7 +291,7 @@ export class Panels extends RankBoard(Sheets) {
   const f=this.frame,p=this.profile,r=f.rewards
   if(!r){this.close();return}
   if(this.app.pad)return spoilsPage(this,r)
-  const d=dungeons[r.idx],rel=r.rel,tx=d.name+'  ·  '+timer(r.seconds)
+  const d=dungeons[r.idx],pair=r.picks,tx=d.name+'  ·  '+timer(r.seconds)
   const {x,y,w,h}=this.shell(r.idle?'首领已倒下':r.training?'演练完成':r.first?'首次通关':'钟片归位',tx,864,563)
   const a=x+36,b=x+367,g=this.g
   this.image('map'+code(zones[f.zone].art||f.zone),a,y+104,298,335,'cover',.51,.42)
@@ -305,8 +306,7 @@ export class Panels extends RankBoard(Sheets) {
    this.para(r.idle?'这一趟没有出手，没有掉落和通关奖励。':'返回副本页，选择正式挑战。',b,y+188,446,16,pale,26)
    this.para(r.idle?'打怪、治疗、给队友加盾、解机关都算出手。':'演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
-   rows.push([r.prize,gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
-   if(rel)rows.push([rel,gearName(rel),(r.pity?'保底套装   ·   ':'套装部件   ·   ')+slotNames[rel.slot],rarity[4]])
+   if(r.prize)rows.push([r.prize,gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
     const yy=y+162+i*72
     this.rect(b,yy-2,450,62,horiz(g,b,450,'#98613242','#5f442117'))
@@ -316,10 +316,16 @@ export class Panels extends RankBoard(Sheets) {
     this.text(label,b+75,yy+15,18.8,c,'left',serif,600,1.15,368)
     this.text(sub,b+75,yy+43,13.8,pale,'left',ui,400,0,368)
    }
-   if(!rel)this.text(pityText(p,r.idx),b,y+262,14.5,pale,'left',ui,400,0,448)
-   this.text('个人掉落    洗炼石 ×'+r.stone+(r.forgeStone?'     强化石 ×'+r.forgeStone:'')+(r.gem?'     宝石 ×'+r.gem.count:''),b,y+318,15.2,jade,'left',ui,400,0,448)
+   if(pair){
+    const Y=y+234,left=!!p.picks?.length
+    this.rect(b,Y-2,450,62,horiz(g,b,450,'#98613242','#5f442117'))
+    pair.forEach((t,i)=>{this.artIcon(t,b+i*66,Y,58,rarity[4]);lens(this,'pickLook'+i,t,b+i*66,Y,58,'loot')})
+    this.text('套装二选一',b+142,Y+16,17.5,rarity[4],'left',serif,600,1,150);this.text(left?'挑一件，绑定自用':'已经选好',b+142,Y+43,13.4,pale,'left',ui,400,0,160)
+    this.button('toPicks',left?'去挑选':'已选',b+330,Y+8,112,42,()=>this.open('picks'),true,false,left)
+   }else this.para(r.spent?'本周的完整奖励已经领过。再打只有少量金币和经验，没有掉落，下周一恢复。':runsText(p,weekOf(Date.now())),b,y+(r.spent?190:256),446,14.8,pale,24,ui,3)
+   this.text([haulText({bless:r.bless,soul:r.soul,stone:r.stone}),r.gem&&'宝石 ×'+r.gem.count,...(r.week?.looks||[]).map(n=>'新外观 '+n)].filter(Boolean).join('     '),b,y+318,15.2,jade,'left',ui,400,0,448)
    this.text(r.capped?'已满级，装备与材料照常结算':'已入账',b,y+370,14,jade,'left',ui,500,0,448)
-   this.text((r.mobXp?'怪群经验 +'+r.mobXp+'  ':'')+(r.xp?'通关经验 +'+r.xp+'  ':'')+r.gold+' 金币  '+r.dust+' 星尘',b,y+395,16.3,gold,'left',ui,500,0,448)
+   this.text((r.mobXp?'怪群经验 +'+r.mobXp+'  ':'')+(r.xp?'通关经验 +'+r.xp+'  ':'')+r.gold+' 金币',b,y+395,16.3,gold,'left',ui,500,0,448)
    this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds),b,y+426,14,dim,'left',ui,400,0,448)
   }
   const unclaimed=f.drops?.filter(d=>!d.rolling).length||0,rolling=f.rolls?.length
@@ -351,12 +357,12 @@ export class Panels extends RankBoard(Sheets) {
   this.heading('精良（蓝）',x+38,y+321,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
   for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
    const xx=x+38+i*132,yy=y+(tier?359:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
-   const [gc,dc]=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc&&p.dust>=dc,cur=worn(p,i)
+   const gc=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc,cur=worn(p,i)
    this.artIcon(t,xx,yy,48,rarity[rank])
    lens(this,'previewGear'+tier+i,t,xx,yy,48,'shop')
    if(english())this.para(gearName(t),xx+53,yy+6,77,12.5,ivory,15,ui,2,600);else this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
    this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
-   this.button('buy'+tier+i,gc+' 金'+(dc?' '+dc+' 尘':''),xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
+   this.button('buy'+tier+i,gc+' 金',xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
   }
   const med=remedy(lv),missing=MAX_POTIONS-p.potions
   this.heading('血药补给',x+38,y+485,w-76,'随身携带   '+p.potions+' / '+MAX_POTIONS)
@@ -365,11 +371,15 @@ export class Panels extends RankBoard(Sheets) {
   this.text('恢复 '+med.percent+'% 最大生命    冷却 '+POTION_CD+' 秒',x+100,y+558,14,antique)
   this.button('stock','购买 1 瓶   '+med.gold+' 金',x+565,y+520,180,48,()=>this.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
   this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+520,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
-  this.heading('改名卡',x+38,y+604,w-76,'买下马上使用')
+  this.heading('改名卡',x+38,y+604,430,'买下马上使用')
   nameCard(this,x+38,y+638,96,58)
-  this.text('换一个新名字',x+150,y+655,17,ivory)
-  this.text('等级、装备、好友和排行榜成绩都不变',x+150,y+681,14,antique)
-  this.button('rename',p.trial?'试玩角色不能改名':'改名   '+RENAME_GOLD+' 金',x+758,y+643,202,48,()=>this.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
+  this.text('等级和成绩都不变',x+148,y+668,14.4,antique,'left',ui,400,0,170)
+  this.button('rename',p.trial?'不能改名':'改名  '+RENAME_GOLD+' 金',x+326,y+643,142,48,()=>this.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
+  const some=blessLeft(p),X=x+500
+  this.heading('祝福之石',X,y+604,w-538,'现有 '+p.bless+' 颗')
+  this.button('blessSell','卖 1 颗  '+BLESS_SELL+' 金',X,y+643,146,48,()=>this.gear({op:'blessSell',n:1}),false,false,p.bless>0)
+  this.button('blessTen','卖 10 颗',X+154,y+643,100,48,()=>this.gear({op:'blessSell',n:10}),false,false,p.bless>9)
+  this.button('blessBuy',some?'买 1 颗  '+BLESS_BUY+' 金':'今天卖完了',X+262,y+643,198,48,()=>this.gear({op:'blessBuy'}),true,false,some>0&&p.gold>=BLESS_BUY,{title:'红绫的祝福之石',detail:'每天只卖 '+BLESS_DAY+' 颗，明天补货。',note:'今天还剩 '+some+' 颗'})
  }
  codex(){
   if(this.app.pad)return handbook(this)
@@ -433,7 +443,7 @@ export class Panels extends RankBoard(Sheets) {
     else this.text(code(j+1),a+11,yy,13.4,antique,'center',number)
     this.text(goals[j],a+40,yy,17.6,done?jade:ivory,'left',serif,600,.7,143)
     this.text(text[j],a+193,yy,15.6,done?dim:pale,'left',ui,400,0,452)
-    this.text(q[3]+' 经验   /   '+q[4]+' 金   /   '+q[5]+' 星尘',x+w-40,yy,14.4,antique,'right',ui)
+    this.text(q[3]+' 经验   /   '+q[4]+' 金',x+w-40,yy,14.4,antique,'right',ui)
    }
    score(g,a,y+550,w-74)
    this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'每个角色的等级、装备和招式各自独立，仓库在账号内共享。',a,y+598,15.8,gold,'left',ui,400,.25,703)
@@ -538,7 +548,7 @@ export class Panels extends RankBoard(Sheets) {
    ...night?[['night','守夜战与回响之塔',()=>this.open('night')]]:[],
    ['export',net?'保管登录密钥':'导出本地存档',()=>net?this.app.accountKey():this.app.exportSave()],
    ['home','保存并回到标题',()=>this.app.homeAsk()]]
-  if(net)entries.splice(6,0,['ranks','排行榜  ·  L',()=>this.open('ranks')],['friends','好友  ·  O',()=>{this.close();this.app.friends()}],['card','月卡',()=>this.open('card')])
+  if(net)entries.splice(6,0,['ranks','排行榜  ·  L',()=>this.open('ranks')],['friends','好友  ·  O',()=>{this.close();this.app.friends()}],['card','月卡',()=>this.open('card')],['auction','拍卖行',()=>this.open('auction')])
   for(let [i,[id,label,cb]] of entries.entries())this.button(id,label,i%2?b:a,y+292+(i>>1)*61,290,46,cb,!i)
   score(g,a,y+543+extra,w-80)
   this.center((net?'进度自动保存在服务器上':'本机自动存档')+'    ·    离开副本从入口重来',x+w/2,y+576+extra,15,dim,.45)

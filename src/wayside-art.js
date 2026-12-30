@@ -158,6 +158,10 @@ function jobArt(g,w,t,floor,o){
   }
   put(w,0,()=>flat(g,()=>arc(g,20+3*beat,col('#cfe0f2',.7),1.6)));return
  }
+ if(w.kind==='dig'){
+  if(floor)put(w,0,()=>{light(g,GOLD,0,0,40,.4+.12*beat,40*S);flat(g,()=>{for(const [s,c] of [[5,'#1a0f0a'],[3,'#d8452e']]){line(g,[-11,-11,11,11],c,s);line(g,[-11,11,11,-11],c,s)}arc(g,21+2*beat,col(GOLD,.7),1.4)})})
+  return
+ }
  if(w.kind==='find')for(const [i,q] of (w.items||[]).entries()){
   if(o.me&&Math.hypot(q.x-o.me.x,q.y-o.me.y)>240)continue
   if(floor)put(q,0,()=>{light(g,GOLD,0,0,26,.45+.15*sin(t*2.4+i),26*S);flat(g,()=>arc(g,12,col(GOLD,.7),1.2))})

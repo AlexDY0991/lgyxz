@@ -32,6 +32,17 @@ export function cardGate(v,need,x,y,w,h){
  if(!toll(v.profile,need))return false
  v.button('toCard','月卡开放 · 去看看',x,y,w,h,()=>v.open('card'),true);return true
 }
+/** 套装二选一 and 拍卖行. */
+const shop=(v,title,w,page)=>later(v,'market',title,w,724,()=>import('./market.js'))?.[page](v)
+export const pickDoor=v=>shop(v,'套装二选一',1180,'pickPage')
+export const auctionDoor=v=>shop(v,'拍卖行',1240,'auctionPage')
+/** A set still to be chosen from, once the dungeon is behind. */
+export function pickPill(v,f,x,y){
+ const n=v.profile.picks?.length
+ if(!n||f.surge||f.guest||f.way||f.boss||f.duel||f.pk?.red||v.app.episode||zones[f.zone].dungeon||zones[f.zone].arena)return false
+ const s='套装二选一 · 还没选',w=Math.min(span(s)*(v.app.pad?24:15)+56,360)
+ v.button('pickPill',s,x-w/2,y,w,v.app.pad?58:34,()=>v.open('picks'),true);return true
+}
 /** 见闻录: who was met on the road, and the sentences heard to their end. */
 export const wayDoor=v=>later(v,'ways','见闻录',1240,724,()=>import('./waypage.js'))?.wayPage(v)
 /** The chapter that has opened and was not looked at yet, for the screen. */
@@ -46,7 +57,8 @@ export function offerTale(v,t,say=''){
 }
 const seenTale=v=>{const t=fresh(v);if(t&&v.taleSeen!==t.id){v.taleSeen=t.id;v.app.vault.put('taleSeen',t.id)}}
 export function talePill(v,f,x,y){
- if(f.surge||f.way||f.boss||f.duel||f.pk?.red||v.app.episode||zones[f.zone].dungeon||zones[f.zone].arena)return
+ if(pickPill(v,f,x,y))return
+ if(f.surge||f.guest||f.way||f.boss||f.duel||f.pk?.red||v.app.episode||zones[f.zone].dungeon||zones[f.zone].arena)return
  const t=fresh(v);if(!t||(v.taleSeen??=v.app.vault.get('taleSeen')||'')===t.id)return
  const w=Math.min(span('故事 · '+t.name.split(' · ').at(-1))*(v.app.pad?24:15)+56,360)
  v.button('talePill','故事 · '+t.name.split(' · ').at(-1),x-w/2,y,w,v.app.pad?58:34,()=>v.open('tales'),true)
@@ -76,6 +88,7 @@ export const questDoor=v=>later(v,'quests','委托',1240,724,()=>import('./quest
 /** A tide on this map: where, how long, and a tap to go there. */
 export function surgePill(v,f,x,y,w=300){
  const s=f.surge
+ if(f.guest&&!f.boss&&!f.duel){v.button('guest','金色来客 · '+f.guest.name+'  '+timer(f.guest.left),x-w/2,y,w,v.app.pad?58:34,()=>v.app.follow('guest'),true);return}
  if(!s||f.boss||f.duel)return
  v.button('surge','兽潮 · '+s.name+'  '+(s.wave?s.wave+'/3 波 ':'')+timer(s.left),x-w/2,y,w,v.app.pad?58:34,()=>v.app.follow('surge'),true)
 }

@@ -165,11 +165,11 @@ function finish(g,w,k,text){
   if(k<=0||!human(p)||!w.people.has(p.id)||p.data.trial){if(human(p)&&text)g.note(p,text);continue}
   const first=!p.data.seen.includes(wayKey(w.kind)),lv=Math.min(w.lv+1,p.stat.lv)
   if(first)p.data.seen.push(wayKey(w.kind))
-  const r={xp:Math.round(killXp(lv)*k*(first?1.6:.8))*10,gold:Math.round((10+3*lv)*k*(first?1.6:1)),dust:k>=1?2:1,...first&&k>=1?{stone:1}:{},...g.rng()<.1*k?{rank:2}:{}}
+  const r={xp:Math.round(killXp(lv)*k*(first?1.6:.8))*10,gold:Math.round((10+3*lv)*k*(first?1.6:1)),...first&&k>=1?{stone:1,bless:1}:{},...g.rng()<.1*k?{rank:2}:{}}
   g.pay(p,text||W.name,r,lv)
   const n=met(p.data).length
   if(first)g.note(p,'路上见闻 '+n+' / '+wayKinds.length+' · '+W.name,'g16','learn')
-  if(first&&n===wayKinds.length)g.pay(p,'路上的事，你都遇见过了',{xp:0,gold:200,dust:8,stone:3,rank:3},p.stat.lv)
+  if(first&&n===wayKinds.length)g.pay(p,'路上的事，你都遇见过了',{xp:0,gold:300,bless:3,stone:3,rank:3},p.stat.lv)
  }
  drop(g,w)
 }

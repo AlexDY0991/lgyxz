@@ -15,7 +15,8 @@ export const JOBS={
  track:{name:'追脚印',c:'#cfe0f2',tip:'顺着脚印往前找'},
  find:{name:'找东西',c:'#ffe08a',tip:'就在这一带，走近了会发光'},
  hold:{name:'守灯',c:'#ffb45e',tip:'点起灯，守满一分钟'},
- escort:{name:'送灯',c:'#ffc766',tip:'陪着灯走，它离了人就停'}
+ escort:{name:'送灯',c:'#ffc766',tip:'陪着灯走，它离了人就停'},
+ dig:{name:'挖宝',c:'#ffd27a',tip:'走到画叉的地方，往下挖'}
 }
 export const wayKinds=Object.keys(WAYS)
 export const wayOf=k=>WAYS[k]||JOBS[k]

@@ -2,12 +2,12 @@ import {keepsOf} from './tales/list.js'
 import {readGather} from './gather.js'
 import {readPrints} from './livery.js'
 import {skyOk} from './sky.js'
-import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
+import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,slowXp,touch,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
 import {soloRaid,successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
-import {ARMOR,PITY,TIERS,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
+import {ARMOR,TIERS,MATS,reforge,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {holesOk} from './gems.js'
 import {layers,zones} from './world.js'
-import {readDaily,readBounty} from './quests.js'
+import {readDaily,readBounty,siteOf} from './quests.js'
 import {weekOk,climbOk} from './decree.js'
 import {talentsOk} from './talents.js'
 const root='longge.chimes.v3.'
@@ -20,6 +20,7 @@ const vector=(a,n,max)=>all(a,n,x=>valid(x,0,max))
 /** One piece of gear, wherever it is kept. */
 export function itemOk(t){
  if(!valid(t.lv,1,MAX_LEVEL)||!valid(t.slot,0,6)||!valid(t.rank,0,4)||typeof t.lock!=='boolean')return false
+ if(t.up!=null&&!valid(t.up,0,MAX_UP)||t.bind!=null&&typeof t.bind!=='boolean')return false
  if(t.armor!=null&&(!armored(t.slot)||!ARMOR.includes(t.armor)))return false
  if(t.required!=null&&(!TIERS.includes(t.required)||t.required>t.lv))return false
  if(!Number.isInteger(t.set)||t.set<-1||t.set>=SETS.length||t.set>=0&&(t.rank!==4||!SETS[t.set].pieces[t.slot]))return false
@@ -31,17 +32,17 @@ export function itemOk(t){
 export function readProfile(data){
  const check=b=>{if(!b)throw Error('无法读取这份存档，请选择游戏导出的原始 JSON 文件。')}
  check(data?.version===4&&typeof data.trial==='boolean'&&valid(data.hero,1,heroes.length)&&(data.trial||nameRE.test(data.name||'')))
- data=migrateGear(data)
+ data=reforge(migrateGear(data))
  if(!Array.isArray(data.sets))data.sets=heroes.map(()=>[null,null])
  const p=createProfile(data.hero,data.trial,data.name||'')
  if(data.potions!==undefined){check(valid(data.potions,0,MAX_POTIONS));p.potions=data.potions}
- if(data.forgeStone===undefined)data={...data,forgeStone:0}
- for(let k of ['v','xp','gold','dust','stone','forgeStone','hero','trial','quest','duration','serial','lastWhale']){
+ for(const k of MATS)if(data[k]===undefined)data={...data,[k]:0}
+ for(let k of ['v','xp','gold',...MATS,'hero','trial','quest','duration','serial','lastWhale']){
   if(k!=='trial')check(valid(data[k],0,Number.MAX_SAFE_INTEGER))
   p[k]=data[k]
  }
  // Saves from before the hunting curve keep their level.
- if(data.curve!==2)p.xp=p.trial?cap:migrateXp(p.xp)
+ if(data.curve!==3)p.xp=p.trial?cap:data.curve===2?slowXp(p.xp):migrateXp(p.xp)
  check(p.xp<=cap&&p.quest<=127)
  p.learn=copyArray(data.learn,8,v=>learned.some(s=>s.id===v))
  const gather=readGather(data.gather)
@@ -50,15 +51,15 @@ export function readProfile(data){
  // Cape colours are retired: each one bought is paid back in full. dye and
  // dyes stay in the save at their first value for clients not yet updated.
  const cloth=new Set(Array.isArray(data.dyes)?data.dyes.filter(v=>valid(v,1,3)):[]).size
- const owed=Array.isArray(data.refund)&&all(data.refund,2,v=>valid(v,0,1e6))?data.refund:[0,0]
- if(cloth){p.gold+=500*cloth;p.dust+=20*cloth}
- if(cloth||owed[0])p.refund=[owed[0]+500*cloth,owed[1]+20*cloth]
+ const owed=valid(data.refund?.[0],0,1e6)?data.refund[0]:0
+ p.gold+=600*cloth
+ if(cloth||owed)p.refund=[owed+600*cloth]
  for(let k of ['tasks','chests','seen'])p[k]=copyArray(data[k],1024,v=>small(v)||valid(v))
  if(keepsOf(p).includes(data.keep))p.keep=data.keep
  // Dungeons are added at the end, so older saves have fewer win counts.
  const won=data.wins
  if(Array.isArray(won)&&won.length>=4)data={...data,wins:dungeons.map((_,i)=>won[i]??0)}
- for(let [key,n,m] of [['fix',4,4],['wins',dungeons.length,1e7],['up',7,MAX_UP]]){
+ for(let [key,n,m] of [['fix',4,4],['wins',dungeons.length,1e7]]){
   check(vector(data[key],n,m));p[key]=data[key]
  }
  // Saves from before gems keep the empty settings of a new character.
@@ -73,6 +74,13 @@ export function readProfile(data){
  for(const k of ['tower','vigil'])if(all(data[k],4,v=>valid(v)))p[k]=data[k].slice()
  if(weekOk(data.week))p.week=data.week.slice()
  if(climbOk(data.climb))p.climb=data.climb.slice()
+ for(const k of ['runs','shop','rest'])if(all(data[k],2,v=>valid(v)))p[k]=data[k].slice()
+ if(all(data.haul,3,v=>valid(v)))p.haul=data.haul.slice()
+ if(Array.isArray(data.picks))p.picks=data.picks.filter(o=>dungeonIds.includes(o?.place)&&all(o.items,2,t=>t&&t.set>=0&&itemOk(t))).slice(-6)
+ if(data.vaults&&typeof data.vaults==='object')for(const [k,v] of Object.entries(data.vaults).slice(0,20))if(/^\d{1,3}$/.test(k)&&valid(v))(p.vaults??={})[k]=v
+ if(valid(data.guest))p.guest=data.guest
+ if(all(data.wanted,3,v=>valid(v))&&data.wanted[2]<8)p.wanted=data.wanted.slice()
+ if(siteOf(data.chart))p.chart=data.chart
  if(skyOk(data.sky))p.sky=data.sky.slice()
  p.daily=readDaily(data.daily);p.bounty=readBounty(data.bounty)
  for(const k of tallies)if(valid(data.counts?.[k]))p.counts[k]=data.counts[k]
@@ -113,7 +121,6 @@ export function readProfile(data){
  for(const id of dungeonIds){
   if(valid(data.best?.[id]))p.best[id]=data.best[id]
   for(const key of [soloRaid(id)&&id+'Solo',id[0]==='M'&&id+'AI'])if(key&&valid(data.best?.[key]))p.best[key]=data.best[key]
-  if(valid(data.dry?.[id],0,PITY))p.dry[id]=data.dry[id]
  }
  const pos=data.pos
  // Open maps remember where you stood; large maps (zone.big) included.
@@ -124,6 +131,7 @@ export function readProfile(data){
   const [w,h]=sizeOf(z)
   p.pos={zone:pos.zone,x:clamp(pos.x,0,w),y:clamp(pos.y,0,h),...z.big?{m:1}:{}}
  }
+ touch(p);p.v=data.v
  return p
 }
 /** Character names: 2-8 letters, digits or CJK characters. */

@@ -9,7 +9,7 @@
  *   duel     one match: spar, arena or coach
  *   forge    one upgrade at the smith */
 import {zones,packLevels,closed} from './world.js'
-import {killXp,level,levelNeed,reach,guideStep} from './loot.js'
+import {killXp,level,plainNeed,reach,guideStep,haulText} from './loot.js'
 import {SLOTS} from './gear.js'
 import {LEVEL_CAP} from './core.js'
 import {GEM_LV} from './gems.js'
@@ -35,7 +35,8 @@ export const DAILY_FROM=5,DAILY=3
 export const dayOf=ms=>Math.floor((ms+8*3600e3)/864e5)
 const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0}
 /** Three commissions for one hero and one day: a hunt near their level, a
- * strong foe, and something other than hunting. The same day always gives
+ * strong foe, and something else: an errand, a match, a hammer blow. Never a
+ * dungeon: those pay by the week. The same day always gives
  * the same three, so logging out does not reroll them. */
 export function rollDaily(day,name,lv){
  let seed=hash(day+'/'+name)
@@ -48,12 +49,14 @@ export function rollDaily(day,name,lv){
  const hunt=job&&lv>5?{k:'job',job,ref:place.id,n:job==='find'?4:1}:{k:'site',ref:place.id,n:place.foes>=11?15:10}
  const bosses=fieldBosses.filter(b=>b.lv<=lv+1&&b.lv>=lv-5)
  const strong=bosses.length&&next(2)?{k:'boss',ref:pick(bosses).id,n:1}:{k:'elite',n:3}
- const other={k:pick(lv>=8?['dungeon','duel','forge']:['duel','forge']),n:1}
+ const spare=pick(fit(huntSites,4).filter((s,i,l)=>s.id!==place.id||l.length===1)),kind=pick(lv>=8?['job','duel','forge']:['duel','forge'])
+ const other=kind==='job'?{k:'job',job:pick(['track','find','hold','escort'].filter(j=>j!==hunt.job)),ref:spare.id,n:1}:{k:kind,n:1}
+ if(other.job==='find')other.n=4
  return {day,lv,list:[hunt,strong,other].map(g=>({...g,got:0})),all:false}
 }
 export const dailyDone=d=>d?d.list.filter(g=>g.got>=g.n).length:0
-export const dailyPay=lv=>({xp:Math.round(killXp(lv)*4)*10,gold:30+8*lv,dust:2,stone:1})
-export const dailyChest=(lv,gem=false)=>({xp:0,gold:60+10*lv,dust:5,stone:2,forge:1,rank:2,...gem&&lv>=GEM_LV?{gem:2}:{}})
+export const dailyPay=lv=>({xp:Math.round(killXp(lv)*4)*10,gold:30+8*lv,stone:1})
+export const dailyChest=(lv,gem=false)=>({xp:0,gold:60+10*lv,bless:2,stone:1,rank:2,...gem&&lv>=GEM_LV?{gem:2}:{}})
 
 /** Bounties open one after another; each waits for its level. rank: quality
  * of the gear it always gives (2 blue, 3 purple), slot: which piece. What is
@@ -101,13 +104,13 @@ const board=[
 /** Only what the open levels can reach; the rest waits with its map. */
 export const bounties=board.filter(b=>b.lv<=LEVEL_CAP)
 /** An errand that ends with a choice: the second answer pays in coin and
- * smith's stone, the first in gear. */
-export const altPay=(r,alt)=>alt?{...r,rank:undefined,slot:undefined,gold:Math.round(r.gold*1.6),forge:(r.forge||0)+2}:{...r,rank:r.rank||2}
-export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,dust:3,stone:2,...b.goal.k==='boss'?{forge:1}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
+ * a stone for the smith, the first in gear. */
+export const altPay=(r,alt)=>alt?{...r,rank:undefined,slot:undefined,gold:Math.round(r.gold*1.6),bless:(r.bless||0)+1}:{...r,rank:r.rank||2}
+export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,stone:2,...b.goal.k==='boss'?{bless:2}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
 /** What a finished story pays, once: the main chapters like a big bounty. */
-/** From the second volume on a chapter is worth about a whole level, so the
- * story carries half of the climb. */
-export const talePay=t=>({xp:t.part>5?levelNeed(t.lv):Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,dust:t.part?4:3,stone:t.part?3:2,...t.part>1?{rank:3}:{}})
+/** From the second volume on a chapter pays a fixed sum: what a whole level
+ * would ask without the slow climb. */
+export const talePay=t=>({xp:t.part>5?plainNeed(t.lv):Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,bless:t.part?2:1,stone:t.part?3:2,...t.part>1?{rank:3}:{}})
 /** The first bounty not finished, whatever level it asks for. */
 export const bountyOf=p=>bounties.find(b=>!p.tasks.includes(b.id))||null
 export const bountyOpen=p=>{const b=bountyOf(p);return b&&reach(p)>=b.lv&&!guideStep(p)?b:null}
@@ -117,7 +120,7 @@ export function goalText(g){
  const boss=g.k==='boss'&&fieldBosses.find(b=>b.id===g.ref),site=g.k==='site'&&siteOf(g.ref)
  if(g.k==='job'){
   const at=siteOf(g.ref).name
-  return {track:['追脚印','到'+at+'找到脚印，跟到尽头'],find:['找回'+(g.what||'失物'),'在'+at+'一带找 '+g.n+' 件，走近了会发光'],hold:['守灯','到'+at+'点起灯，守满一分钟'],escort:['送灯','到'+at+'接上灯，陪它走到头']}[g.job]
+  return {track:['追脚印','到'+at+'找到脚印，跟到尽头'],find:['找回'+(g.what||'失物'),'在'+at+'一带找 '+g.n+' 件，走近了会发光'],hold:['守灯','到'+at+'点起灯，守满一分钟'],escort:['送灯','到'+at+'接上灯，陪它走到头'],dig:['挖出宝藏','地图上的叉画在'+at]}[g.job]
  }
  return site?['清剿'+site.name,'在'+site.name+'一带打倒 '+g.n+' 只怪物']
   :boss?['讨伐'+boss.name,boss.lv+' 级野外首领，建议组队']
@@ -127,7 +130,7 @@ export function goalText(g){
   :['强化一次','到云冠港找老铁，成败都算']
 }
 export function payText(r){
- return [r.xp?r.xp+' 经验':'',r.gold+' 金',r.dust?r.dust+' 星尘':'',r.stone?'洗炼石 ×'+r.stone:'',r.forge?'强化石 ×'+r.forge:'',r.gem?'宝石 ×'+r.gem:'',
+ return [r.xp?r.xp+' 经验':'',haulText(r),r.gem?'宝石 ×'+r.gem:'',
   r.rank?(r.rank===3?'史诗':'精良')+(r.slot===undefined?'装备':SLOTS[r.slot]):''].filter(Boolean)
 }
 /** Does this deed count toward goal g? */

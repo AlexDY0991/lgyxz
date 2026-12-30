@@ -51,11 +51,11 @@ export function weekPage(v){
  const dun=(i,id,bit)=>{
   const raid=isRaid(dungeonIds.indexOf(id)),need=Math.max(DECREE_LV,levels[id]),t=mine[bit],r=all?.mine?.[raid?'raid':'solo'],got=mine[3]&bit
   card(i,id,dungeons[dungeonIds.indexOf(id)].name,(raid?'团队':'单人')+' · '+need+' 级',need,t?'我的本周最快   '+clock(t)+(r?'   ·   第 '+r.rank+' 名':''):'还没有本周成绩',
-   got?'本周首通奖励已领':'首通   '+pay.gold+' 金 · '+pay.dust+' 星尘 · 强化石 ×'+pay.forge,all?.[raid?'raid':'solo'],all?.last?.[raid?'raid':'solo'],r=>clock(r.v),
+   got?'本周首通奖励已领':'首通   '+pay.gold+' 金 · 一款新外观',all?.[raid?'raid':'solo'],all?.last?.[raid?'raid':'solo'],r=>clock(r.v),
    ()=>{v.partyAt=id;(v.echoAt??={})[id]=WEEKLY;v.open('party')})
  }
  dun(0,d.solo,1);dun(1,d.raid,2)
  card(2,TOWER,'回响之塔',TRIAL_LV+' 级',TRIAL_LV,climb[1]?'我的本周最高   第 '+climb[1]+' 层'+(all?.mine?.tower?'   ·   第 '+all.mine.tower.rank+' 名':''):'还没有本周成绩',
   '层数相同，用时少的在前',all?.tower,null,r=>'第 '+r.v+' 层',()=>v.open('night'))
- v.text(mine[3]&4?'两座副本都走完了，本周的装备已经领过。':'两座副本都走完一次，再得一件史诗或传说装备。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。',X+W/2,y+701,20,mine[3]&4?jade:antique,'center',ui,500,0,W)
+ v.text(mine[3]&4?'两座副本都走完了，本周的外观都领过了。':'两座副本都走完一次，再送一款新外观。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。',X+W/2,y+701,20,mine[3]&4?jade:antique,'center',ui,500,0,W)
 }

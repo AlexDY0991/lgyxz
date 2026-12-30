@@ -23,6 +23,8 @@ import { PK_OPEN } from './pk.js'
 import { fallView } from './fallen.js'
 import { rushView } from './swarm.js'
 import { wayView, bodies } from './wayside.js'
+import { guestAt,guestZones,pieceChart,GUEST_CALL } from './hunts.js'
+import { guestView } from './chase.js'
 
 const rallyMin=(z,ai)=>!z.party?1:soloRaid(z.region)||ai?2:TUNE.raidMin
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER,RIFT],layers)
@@ -456,6 +458,9 @@ export class Game {
   if(c.op==='firework'&&g.z.id!==8){g.note(p,'只可在云冠港燃放');return}
   if(c.op==='stock'&&g.z.id!==8)return g.note(p,'请前往云冠港补给')
   if(c.op==='sell'&&g.z.id!==8)return g.note(p,'回云冠港才能卖给红绫')
+  if((c.op==='blessSell'||c.op==='blessBuy')&&g.z.id!==8)return g.note(p,'红绫的铺子在云冠港')
+  if(c.op==='craft'&&g.z.id!==8)return g.note(p,'老铁的炉子在云冠港')
+  if(c.op==='chart'){if(!p.data.trial)g.note(p,pieceChart(p.data,this.rng),'g63','learn');return}
   if(c.op==='buy'&&g.z.id!==8){g.note(p,'装备商人在云冠港');return}
   if(c.op==='rename'){
    if(g.z.id!==8)return g.note(p,'改名卡在云冠港的红绫那里买')
@@ -472,7 +477,7 @@ export class Game {
   if(/^gem/.test(c.op)&&!this.gems)return
   let before=p.data.v,prev=p.hero
   const was=p.data.name
-  const result=gearAction(p.data,c,this.rng)
+  const result=gearAction(p.data,c,this.rng,this.now())
   if(c.op==='rename'&&p.data.name!==was){
    // The register is written first. If it refuses, nothing was sold.
    if(this.names.change&&!this.names.change(p,was)){
@@ -521,7 +526,7 @@ export class Game {
    if(!q||q.disconnected||q.scene!==p.scene)return say(p,'交易请求已失效')
    if(tr||q.trade)return say(p,'对方或你正在交易中')
    if(p.duel||q.duel)return say(p,'比试中不能交易')
-   const t={id:this.alloc(),a:q.id,b:p.id,offer:{[q.id]:{items:[],gold:0},[p.id]:{items:[],gold:0}},lock:[],ok:[],at:now}
+   const t={id:this.alloc(),a:q.id,b:p.id,offer:{[q.id]:{items:[],gold:0,mats:{}},[p.id]:{items:[],gold:0,mats:{}}},lock:[],ok:[],at:now}
    this.trades.set(t.id,t);p.trade=q.trade=t.id
    say(q,name(p)+' 接受了交易');return
   }
@@ -538,7 +543,7 @@ export class Game {
   case 'put':{
    const uid=Number(c.uid),t=p.data.bag.find(v=>v.uid===uid)
    if(mine.items.includes(uid)){mine.items=mine.items.filter(u=>u!==uid);changed();return}
-   if(!tradeable(p.data,t))return say(p,'已装备、上锁或用于预设的物品不能交易')
+   if(!tradeable(p.data,t))return say(p,'已装备、上锁、绑定或用于预设的物品不能交易')
    if(mine.items.length>=TRADE_SLOTS)return say(p,'一次最多交易 '+TRADE_SLOTS+' 件')
    mine.items.push(uid);changed();return
   }
@@ -546,6 +551,12 @@ export class Game {
    const n=Math.floor(Number(c.amount))
    if(!Number.isFinite(n))return
    mine.gold=clamp(n,0,p.data.gold);changed();return
+  }
+  case 'mat':{
+   if(!MATS.includes(c.k)||!Number.isSafeInteger(c.n))return
+   const n=clamp(c.n,0,p.data[c.k]||0)
+   if(n)mine.mats[c.k]=n;else delete mine.mats[c.k]
+   changed();return
   }
   case 'lock':
    if(!tr.lock.includes(p.id))tr.lock.push(p.id);return
@@ -574,7 +585,7 @@ export class Game {
   const tr=p.trade&&this.trades.get(p.trade)
   if(!tr)return null
   const q=this.people.get(tr.a===p.id?tr.b:tr.a)
-  const side=u=>({items:tr.offer[u.id].items.map(id=>u.data.bag.find(t=>t.uid===id)).filter(Boolean),gold:tr.offer[u.id].gold,lock:tr.lock.includes(u.id),ok:tr.ok.includes(u.id)})
+  const side=u=>({items:tr.offer[u.id].items.map(id=>u.data.bag.find(t=>t.uid===id)).filter(Boolean),gold:tr.offer[u.id].gold,mats:tr.offer[u.id].mats,lock:tr.lock.includes(u.id),ok:tr.ok.includes(u.id)})
   return {id:tr.id,other:{id:q.id,name:q.alias||q.data.name||q.name,hero:q.hero},mine:side(p),theirs:side(q)}
  }
  /** What another player wears: worn pieces, upgrades and skill points. */
@@ -693,8 +704,18 @@ export class Game {
    break
   }
  }
+ /** 金色来客 is called five minutes ahead and again when it comes. */
+ watchGuest(){
+  const now=this.now(),v=guestAt(now),key=v.on?v.id+'on':v.from-now<=GUEST_CALL?v.id+'call':''
+  if(!key||this.guestSaid===key)return
+  this.guestSaid=key
+  const text=v.on?'金色来客到了 · 四片野外各有一只，打倒它必有宝石':'金色来客还有 5 分钟就到 · 四片野外都会出现'
+  for(const p of this.people.values())if(!p.bot&&!p.disconnected&&!(v.on&&guestZones.includes(p.scene?.z.id)))this.tell(p,text,'g58')
+  this.herald?.(text)
+ }
  tick(dt=frameDt){
   this.frame++;this.time+=dt
+  if(this.roads&&this.frame%30===0)this.watchGuest()
   this.distribution.tick();this.duels.tick();this.feud.tick()
   for(const party of this.parties.values()){
    const prep=party.prep
@@ -782,7 +803,7 @@ export class Game {
    weak:g.lastSoak,prep:prep?{...prep,mirrors:prep.mirrors?.length,left:Math.max(0,Math.ceil(prep.until-this.time))}:null,
    party:party?{id:party.id,leader:party.leader}:null,invites:p.invites.map(v=>({party:v.party,from:v.from})),
    applies:p.applies.map(v=>({id:v.id,name:v.name,hero:v.hero,lv:v.lv})),
-   surge:g.surgeView(p),way:wayView(g,p),pk:this.feud.view(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
+   surge:g.surgeView(p),guest:guestView(g,p),way:wayView(g,p),pk:this.feud.view(p),...this.duels.view(p),trade:this.tradeView(p),asks:p.tradeAsks.map(v=>({from:v.from,name:v.name,left:Math.ceil(30-(this.time-v.at))})),
    locked:g.waiting(),
    ...includeData?{data:p.data,bank:p.bank||null}:{}}
  }

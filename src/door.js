@@ -78,11 +78,11 @@ export class Door {
   if(!this.mobile)requestAnimationFrame(()=>{(f.querySelector('input:not([type=file])')||$('accept')||$('cancel-modal'))?.focus({preventScroll:true})})
  }
  /** Ask for a gold amount from 1 to max; quick buttons fill common values. */
- askAmount(title,text,max,done,start=''){
+ askAmount(title,text,max,done,start='',o={}){
   max=Math.max(0,Math.floor(max))
-  if(!max)return this.ui.notice('金币不足')
-  const quick=[100,1000,10000].filter(n=>n<max).map(n=>'<button type="button" data-n="'+n+'">'+n+'</button>').join('')+'<button type="button" data-n="'+max+'">全部 '+max+'</button>'
-  this.dialog(title,'<p>'+text+'</p><label>金额（1 – '+max+'）<input id="amount" type="number" inputmode="numeric" min="1" max="'+max+'" step="1" value="'+start+'" autocomplete="off"></label><div class="rows quick">'+quick+'</div>',()=>{
+  if(!max)return this.ui.notice(o.none||'金币不足')
+  const one=(n,s=n)=>'<button type="button" data-n="'+n+'">'+s+'</button>',quick=o.quick?o.quick.map(n=>one(n)).join(''):[100,1000,10000].filter(n=>n<max).map(n=>one(n)).join('')+one(max,'全部 '+max)
+  this.dialog(title,'<p>'+text+'</p><label>'+(o.label||'金额')+'（1 – '+max+'）<input id="amount" type="number" inputmode="numeric" min="1" max="'+max+'" step="1" value="'+start+'" autocomplete="off"></label><div class="rows quick">'+quick+'</div>',()=>{
    const n=Math.floor(Number($('amount').value))
    if(!Number.isFinite(n)||n<1||n>max)return this.say('请输入 1 到 '+max+' 之间的整数。')
    this.closeModal();done(n)

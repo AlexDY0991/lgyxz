@@ -24,6 +24,7 @@ import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
 import {handAt,affixes} from './signs.js'
 import {S,U,clamp,lerp,dir,dst,seedRng,heroes,shape} from './core.js'
+import {crownOf,CROWNS} from './hunts.js'
 import {sink,casing,tau,PI,sin,cos,wrap,px,out,GOLD,FIRE,MINT,ICE,LILAC,textFace,uiFace,makeCanvas,shade,glowAt,cloudLayer,path,poly,line,arc,star,lozenge,dot,rune} from './ink.js'
 import {stature} from './toon.js'
 const rnd=Math.random
@@ -1110,6 +1111,9 @@ export class Details {
      if(this.labels.boxes.some(b=>x-w/2<b[2]&&x+w/2>b[0]&&ty-size*.6<b[3]&&ty+size*.6>b[1]))continue
      this.labels.hold(tx,ty,w,size+3)
     }
+    // 等级印记: one, two or three small lozenges over the last levels' names.
+    const rank=u.player&&!u.bot&&!u.foe?crownOf(u.lv):0
+    if(rank)for(let i=0;i<rank;i++){const cx=tx+(i-(rank-1)/2)*size*.95,cy=ty-size*1.05,c=CROWNS[rank-1][1];lozenge(g,cx,cy,size*.36,c,'#1a120c')}
     text(label,tx,ty,u.tint?u.tint===2?'#ff5a4e':'#ffae42':u.player?u.foe?f.pk?'#f6e3cf':'#ff9a7a':'#d8ebe5':tone,size)
    }
   }

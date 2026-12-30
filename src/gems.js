@@ -32,7 +32,7 @@ export const gemScore=(inlay,s)=>(inlay||[]).slice(s*HOLES,s*HOLES+HOLES).reduce
 export const noGems=()=>Array(GEMS.length*GEM_MAX).fill(0)
 export const bareInlay=()=>Array.from({length:21},(_,i)=>i%HOLES?-1:0)
 /** Opening the second and third setting: gold, and the enhancement it takes. */
-export const HOLE=[null,[3000,0],[10000,10]]
+export const HOLE=[null,[3000,0],[10000,7]]
 /** Three alike and this much gold make one of the next level (by its level). */
 export const FUSE=[0,0,200,800,3000,10000]
 /** One gem into another kind of the same level. */

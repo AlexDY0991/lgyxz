@@ -28,7 +28,7 @@ export function inspectGear(p,{item,source,pattern},keys=null){
  const q=shop?previewPiece(p.hero,lv,item.slot,-1,item.rank,pattern):{t:item}
  const cmp=comparison(p,q,keys)
  const same=source==='bag'&&item.uid!=null&&item.uid===cmp.current?.uid
- const extra=shop?[either('随机附加 '+q.t.rank+' 条',q.t.rank+' bonus rolls')]:affixLines(q.t,0,keys).extra
+ const extra=shop?[either('随机附加 '+q.t.rank+' 条',q.t.rank+' bonus rolls')]:affixLines(q.t,q.t.up||0,keys).extra
  return {...cmp,t:q.t,same,shop,price:shop?price(item.rank-1,lv):null,bonus:extra}
 }
 const center=(v,s,x,y,n,c,w)=>v.center(s,x,y,n,c,.3,ui,500,w)
@@ -51,10 +51,9 @@ function showcase(v,m,x,y,w,h){
  score(g,x+25,y+385,w-50)
  const set=SETS[t.set]
  if(shop){
-  const [coins,dust]=m.price
   center(v,either('随机款式 · 点选预览','Random style · tap to preview'),cx,y+420,23,gold,w-42)
   for(let j=0;j<2;j++)v.button('style'+j,either('款式 ','Style ')+(j?'B':'A'),x+25+j*(w/2-19),y+449,w/2-31,60,()=>v.gearFocus.pattern=j,false,v.gearFocus.pattern===j)
-  center(v,coins+either(' 金',' gold')+(dust?'   +   '+dust+either(' 星尘',' dust'):''),cx,y+552,25,ivory,w-38)
+  center(v,m.price+either(' 金',' gold'),cx,y+552,25,ivory,w-38)
  }else if(set){
   for(const [i,s] of [set.two,set.four].entries()){
    const Y=y+422+i*58

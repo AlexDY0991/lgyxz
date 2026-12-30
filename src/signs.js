@@ -10,6 +10,7 @@ export const affixes={
  swift:{name:'迅捷',c:'#ffe07a',hp:11,hint:'跑得快，出手也快'},
  burst:{name:'爆裂',c:'#ff9a4a',hp:12,hint:'倒下后原地爆炸，看见红圈就走开'},
  leech:{name:'吸血',c:'#e0507a',hp:12,hint:'打中人会回血，躲开它的攻击'},
+ gold:{name:'来客',c:'#ffd96a',hp:14,hint:'受伤后会溜走，追上去'},
  hoard:{name:'携宝',c:'#ffd96a',hp:8,hint:'见人就跑，追上它有好东西'}
 }
 /** Where a clock hand lies at time t: from just off the pivot to the rim of the

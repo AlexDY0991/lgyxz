@@ -4,19 +4,19 @@ import {lens} from './gear-view.js'
  * is what stays readable on a six inch screen. */
 import {either,tr} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,clearKey,regroup,crewText,clamp} from '../core.js'
-import {pityText,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft,full} from '../loot.js'
-import {itemTier,armored,armorOf,kindOf} from '../gear.js'
+import {runsText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft,full} from '../loot.js'
+import {itemTier,armored,armorOf,kindOf,materials} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
-import {tabs,title,upgrades,openArmory} from './armory.js'
+import {tabs,title,upgrades,openArmory,pouch} from './armory.js'
 import {annalsTab,fresh} from './annals.js'
 import {gemsOn,gemsWait,rulesFor} from './jewelcase.js'
 import {beyondOn,talentsWait} from './nightdoor.js'
 import {picker} from './echo.js'
-import {TRIAL_LV} from '../trial-calendar.js'
+import {TRIAL_LV,weekOf} from '../trial-calendar.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
 
-const ink='#0a0d1299',star='#a9c8ff'
+const ink='#0a0d1299'
 /** Amounts with their marks, laid out from the right edge. */
 export function purse(v,list,right,y){
  let x=right
@@ -28,7 +28,7 @@ export function purse(v,list,right,y){
   x-=34
  }
 }
-const coins=p=>[['coin',p.gold,gold],['star',p.dust,star]]
+const coins=p=>[['coin',p.gold,gold]]
 /** A column of page names. */
 export function rail(v,id,labels,at,x,y,w,h,cb,gap=8){
  labels.forEach((name,i)=>{
@@ -67,19 +67,20 @@ export function campMenu(v){
  v.rect(l+22,y+541,W-44,9,'#1b1712');v.rect(l+22,y+541,(W-44)*part,9,horiz(g,l+22,W-44,'#a57a3e','#ffdf9c'))
  v.text('经验',l+22,y+571,20,dim);v.text(Math.floor(part*100)+'%',l+W-22,y+571,20,antique,'right',number,600)
  score(g,l+14,y+594,W-28)
- ;[['coin','金币',p.gold,gold],['star','星尘',p.dust,star]].forEach(([icon,name,n,c],i)=>{
+ ;[['coin','金币',p.gold,gold],[materials.bless.icon,'祝福之石',p.bless,ivory]].forEach(([icon,name,n,c],i)=>{
   const X=l+22+i*150
-  mark(g,icon,X+13,y+627,27,c,1.6);v.text(name,X+36,y+616,18,dim);v.text(coin(n),X+36,y+643,23,c,'left',number,600,0,105)
+  if(i)v.artIcon(icon,X-3,y+610,34);else mark(g,icon,X+13,y+627,27,c,1.6)
+  v.text(name,X+36,y+616,18,dim);v.text(coin(n),X+36,y+643,23,c,'left',number,600,0,105)
  })
  v.text(zones[v.frame.zone].name+(net?'':'  ·  已暂停'),l+22,y+676,20,pale,'left',ui,500,0,W-44)
  // Where to go.
  const open=id=>()=>v.open(id)
  const tiles=[['sheet','hero','角色',()=>{v.peek=null;v.open('sheet')}],['bag','bag','背包',open('bag'),now.bag],['skills','skill','招式',open('skills'),now.skills],['smith','anvil','锻造',()=>{v.open('bag');openArmory(v,3)}],...(gemsOn(v)?[['jewels','gem','宝石',open('gems'),now.gems]]:[]),
   ['map','map','旅图',open('map')],['quests','scroll','委托',open('quests'),now.quests],['group','party','队伍副本',open('party'),now.party],['arena','duel','竞技场',open('arena')],['rift','bell','时间裂隙',open('rift')],...beyondOn(v)&&(level(p)>=TRIAL_LV||a.scout)?[['night','bell','守夜',open('night')]]:[],
-  ...(net?[['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends],['card','coin','月卡',open('card')]]:[]),
+  ...(net?[['auction','scale','拍卖行',open('auction')],['ranks','trophy','排行榜',open('ranks')],['friends','mail','好友',()=>{v.close();a.friends()},now.friends],['card','coin','月卡',open('card')]]:[]),
   ['help','book','手册',()=>{v.open('codex');if(now.help)v.page=7},now.help],['pref','gear','设置',open('settings')],
   net?['export','key','恢复密钥',()=>a.accountKey()]:['export','save','导出存档',()=>a.exportSave()]]
- const cols=tiles.length>15?6:5,tw=(4*198+33-11*(cols-1))/cols,half=407,th=152
+ const cols=tiles.length>18?7:tiles.length>15?6:5,tw=(4*198+33-11*(cols-1))/cols,half=407,th=152
  tiles.forEach(([id,icon,label,cb,n],i)=>{
   const X=r+(i%cols)*(tw+11),Y=y+98+(i/cols|0)*(th+11),star=id==='arena'||id==='group'||id==='quests'||id==='night'||id==='rift'||id==='card'
   const on=v.action(id,label,X,Y,tw,th,cb)
@@ -240,9 +241,9 @@ export function nameCard(v,x,y,w,h){
 }
 export function vendorPage(v){
  const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
- const at=v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
+ const at=v.showGearShop==='bless'?4:v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
  v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3,96)
- tabs(v,['toMed','equipmentShop','tier1','toCard','toSell'],either(['血药','优秀装备','精良装备','改名卡','卖装备'],['Potion','Green','Blue','Rename','Sell']),at,x+140,y+4,720,i=>{if(i===4){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===3?'card':i>0;v.shopTier=i===2?1:0})
+ tabs(v,['toMed','equipmentShop','tier1','toCard','toBless','toSell'],either(['血药','优秀装备','精良装备','改名卡','祝福','卖装备'],['Potion','Green','Blue','Rename','Bless','Sell']),at,x+140,y+4,720,i=>{if(i===5){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===4?'bless':i===3?'card':i>0;v.shopTier=i===2?1:0})
  purse(v,coins(p),x+w-84,y+41)
  if(!at){
   const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430
@@ -274,7 +275,19 @@ export function vendorPage(v){
   v.button('rename',p.trial?'试玩角色不能改名':p.gold>=RENAME_GOLD?'买下并改名':'金币不足',b,y+604,R,86,()=>v.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
   return
  }
- const tier=at-1,rank=tier+1,[gc,dc]=price(tier,lv),shut=tier&&lv<10,each=(W+14)/4
+ if(at===4){
+  const b=a+520,R=W-520,some=blessLeft(p),m=materials.bless
+  glowAt(g,'#7fb8e8',a+230,y+320,260,.3);v.artIcon(m.icon,a+130,y+200,200,'#8fc8ff')
+  v.center(m.name,a+230,y+452,32,ivory,3);v.center('现有 '+p.bless+' 颗',a+230,y+498,24,jade,0,ui,500)
+  v.text('红绫收，也卖一点',b,y+146,33,ivory,'left',serif,600,1)
+  v.para('卖给红绫每颗 '+BLESS_SELL+' 金，随时都收。她每天只留 '+BLESS_DAY+' 颗出来卖，每颗 '+BLESS_BUY+' 金。多出来的祝福，挂到拍卖行通常更划算。',b,y+196,R,24,pale,38,ui,5)
+  v.button('blessSell','卖 1 颗   '+BLESS_SELL+' 金',b,y+410,R/2-8,82,()=>v.gear({op:'blessSell',n:1}),false,false,p.bless>0)
+  v.button('blessTen','卖 10 颗   '+BLESS_SELL*10+' 金',b+R/2+8,y+410,R/2-8,82,()=>v.gear({op:'blessSell',n:10}),false,false,p.bless>9)
+  v.text('今天还能买 '+some+' / '+BLESS_DAY+' 颗',b,y+552,23,some?gold:dim,'left',ui,600)
+  v.button('blessBuy',some?'买 1 颗   '+BLESS_BUY+' 金':'今天卖完了，明天再来',b,y+604,R,86,()=>v.gear({op:'blessBuy'}),true,false,some>0&&p.gold>=BLESS_BUY)
+  return
+ }
+ const tier=at-1,rank=tier+1,gc=price(tier,lv),shut=tier&&lv<10,each=(W+14)/4
  for(let i=0;i<8;i++){
   const X=a+i%4*each,Y=y+98+(i>>2)*304,cw=each-14
   if(i===7){
@@ -292,8 +305,8 @@ export function vendorPage(v){
   v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text(either('可提升','↑'),X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
   v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
   v.text(cur?either('身上   '+ranks[cur.rank]+' '+cur.lv+' 级','Worn: '+tr(ranks[cur.rank])+' Lv '+cur.lv):either('身上   空','Worn: none'),X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
-  v.text(gc+' 金'+(dc?'  +  '+dc+' 星尘':''),X+16,Y+184,23,p.gold>=gc&&p.dust>=dc?gold:danger,'left',ui,600,0,cw-30)
-  v.button('buy'+tier+i,shut?'10 级开放':'购买',X+14,Y+212,cw-28,64,()=>v.gear({op:'buy',tier,i}),false,false,!shut&&p.gold>=gc&&p.dust>=dc)
+  v.text(gc+' 金',X+16,Y+184,23,p.gold>=gc?gold:danger,'left',ui,600,0,cw-30)
+  v.button('buy'+tier+i,shut?'10 级开放':'购买',X+14,Y+212,cw-28,64,()=>v.gear({op:'buy',tier,i}),false,false,!shut&&p.gold>=gc)
  }
 }
 
@@ -313,15 +326,24 @@ export function spoilsPage(v,r){
  title(v,r.idle?'没有出手':r.training?'演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
  if(r.training)v.para(r.idle?'这一趟没有出手，没有掉落和通关奖励。打怪、治疗、给队友加盾、解机关都算出手。':'演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
  else{
-  [r.prize,r.rel].filter(Boolean).forEach((t,i)=>{
+  if(r.prize){
+   const t=r.prize,i=0
    const Y=y+170+i*126,c=rarity[t.rank]
    v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
    v.artIcon(t,b+18,Y+11,90,c)
    lens(v,'inspectLoot'+i,t,b+18,Y+11,90,'loot')
    v.text(gearName(t),b+130,Y+40,30,c,'left',serif,600,1,W-150)
-   v.text((i?r.pity?'保底套装':'套装部件':ranks[t.rank])+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique,'left',ui,400,0,W-150)
-  })
-  const Y=y+(r.rel?477:407)
+   v.text(ranks[t.rank]+'  ·  '+slotNames[t.slot]+'  ·  '+t.lv+' 级',b+130,Y+80,22,antique,'left',ui,400,0,W-150)
+  }
+  if(r.picks){
+   const Y=y+296,left=!!p.picks?.length,c=rarity[4]
+   v.rect(b,Y,W,112,horiz(g,b,W,shade(c,.24),shade(c,.02)));v.rect(b,Y,4,112,c)
+   r.picks.forEach((t,i)=>{v.artIcon(t,b+18+i*102,Y+11,90,c);lens(v,'pickLook'+i,t,b+18+i*102,Y+11,90,'loot')})
+   v.text('套装二选一',b+234,Y+40,28,c,'left',serif,600,1,W-410);v.text(left?'挑一件，绑定自用':'已经选好',b+234,Y+80,22,antique,'left',ui,400,0,W-410)
+   v.button('toPicks',left?'去挑选':'已选',b+W-160,Y+18,144,76,()=>v.open('picks'),true,false,left)
+  }
+  const Y=y+(r.picks?477:407),looks=r.week?.looks||[]
+  if(looks.length)v.text('本周钟令 · 新外观 '+looks.join('、'),b,y+545,21,jade,'left',ui,500,0,W)
   const xp=[['怪群经验',r.mobXp],['通关经验',r.xp]].filter(([,n])=>n)
   xp.forEach(([name,n],i)=>{
    const width=W/xp.length,X=b+i*width
@@ -330,8 +352,8 @@ export function spoilsPage(v,r){
    v.text('+'+coin(n),X+width-18,Y-41,25,ivory,'right',number,600,0,134)
   })
   if(r.capped)v.text('已满级，装备与材料照常结算',a+20,y+549,21,jade,'left',ui,500,0,iw-40)
-  if(!r.rel)v.text(pityText(p,r.idx),b,y+309,22,pale,'left',ui,400,0,W)
-  ;[['金币',r.gold,gold],['星尘',r.dust,star],['洗炼石',r.stone,'#b5df97'],['强化石',r.forgeStone,'#9fdcff'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
+  if(!r.picks)v.para(r.spent?'本周的完整奖励已经领过。再打只有少量金币和经验，没有掉落，下周一恢复。':runsText(p,weekOf(Date.now())),b,y+(r.spent?190:309),W,22,pale,34,ui,3)
+  ;[['金币',r.gold,gold],['祝福之石',r.bless,'#9fdcff'],['灵魂之石',r.soul,'#e0a8ff'],['洗炼石',r.stone,'#b5df97'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
    const width=W/all.length,X=b+(i+.5)*width
    if(i)v.rect(X-width/2,Y-9,1,54,'#92704791')
    v.center(name,X,Y,21,antique,0,ui,500,width-16)

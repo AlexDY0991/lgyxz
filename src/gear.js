@@ -151,9 +151,10 @@ export function pickPower(slot,hero,rng=Math.random,lv=0){
 /** The set slots each dungeon drops: boots, gloves, chest, weapon; those of
  * the 21-30 stage drop two kinds each, 七人庭 all four. */
 export const SET_SLOT=[[4],[3],[2],[0],[4,3],[2,0],[4,3,2,0],[4,3],[4,3,2,0],[2,0],[4,3,2,0]]
-export const SET_CHANCE=[.06,.06,.10,.10,.10,.14,.14,.12,.16,.12,.16]
-/** So many clears of one dungeon without a set piece for this hero, and the next has one. */
-export const PITY=12
+/** 套装 out in the open: a chance in thousands from elites and field bosses of
+ * level 20 and up. Unlike the ones chosen in a dungeon they can be sold. */
+export const WILD_SET={elite:.0006,chief:.008}
+export const wildPlace=lv=>lv>=36?'S5':lv>=31?'S4':''
 const ICONS=['g17','g18','g22','g23','g24','g01','g05']
 // Armor class is separate from the damage stat: archers use STR and cloth.
 export const ARMOR=['重甲','皮甲','布甲']
@@ -164,9 +165,11 @@ export const KINDS=['战盾','长弓','利刃','法杖','乐器']
 export const kindOf=hero=>heroes[hero-1]?.weapon||KINDS[2]
 /** What a piece is, in a word: armor class, weapon family or slot. */
 export const typeOf=t=>t.armor||t.kind||SLOTS[t.slot]
-/** Item levels. A hero meets a new one every three to five levels. */
+/** Item levels. From 20 on there is a new one every ten levels; the steps
+ * between are only on pieces found before that. */
 export const TIERS=[1,4,8,12,15,20,25,30,35,40,45,50,55,60]
-export const itemTier=lv=>TIERS.findLast(n=>n<=lv)??1
+const made=TIERS.filter(n=>n<20||n%10===0)
+export const itemTier=lv=>made.findLast(n=>n<=lv)??1
 // One name per item level and build (first row / second row), then the word
 // for the piece. Weapons change their word at levels 15 and 40.
 const w=s=>s.split(' ')
@@ -190,7 +193,7 @@ const jewels={
 // Weapons from before the families existed: any hero may hold them.
 const plain={1:'青铜短刃',8:'风铃长锋',15:'坠星之刃',20:'破晓圣锋'}
 export function patternName(slot,lv,type,alt=0){
- const tier=itemTier(lv),i=TIERS.indexOf(tier)
+ const tier=TIERS.findLast(n=>n<=lv)??1,i=TIERS.indexOf(tier)
  if(slot===0)return forms[type]?blades[alt?1:0][i]+forms[type][tier<15?0:tier<40?1:2]:plain[tier]||'旧制长锋'
  if(jewels[slot])return jewels[slot][alt?1:0][i]
  if(!patterns[type])return SLOTS[slot]
@@ -299,39 +302,60 @@ export const statText=(k,v,keys=null)=>{
  if(k.startsWith('sk')){const i=+k[2];return (keys?(i===3?'终极 ':'')+keys[i]:STATS[k][0].replace(' 号','键'))+' 技能 +'+v+' 级'}
  return STATS[k][0]+' +'+v+(STATS[k][2]?'%':'')
 }
+/** What +1 to +9 add to every number of a piece, in percent. The first six
+ * are safe; 灵魂 decides the last three, and a miss goes back to +6. */
+export const GAIN=[0,5,10,15,20,25,30,40,52,65],MAX_UP=9,SAFE_UP=6
+export const gain=up=>1+GAIN[clamp(up|0,0,MAX_UP)]/100
+/** Going to +k: gold, 祝福, 灵魂, chance in percent. The dearer the piece's
+ * level, the more gold. */
+export const upCost=(k,lv=20)=>k<=SAFE_UP?[Math.round((20*k+10*k*k)*Math.max(1,lv/12)),k,0,100]:[lv*50*(k-SAFE_UP),0,1,[80,60,40][k-SAFE_UP-1]]
 /** One line per affix, fixed first. Upgrades scale every number. */
-export function affixLines(t,up=0,keys=null,hero=0){
- const m=1+up*UP_STEP
+export function affixLines(t,up=t.up||0,keys=null,hero=0){
+ const m=gain(up)
  const show=([k,v])=>statText(k,k.startsWith('sk')?v:STATS[k][2]?Math.round(v*m*10)/10:Math.round(v*m),keys)
  return {fixed:t.fx.map(show),extra:t.ex.map(show)}
 }
-/** Enhancement belongs to the slot, so it carries over to newer gear. */
-// k is the target level. Gold, stardust, forge stones, success percent.
-const chances=[80,80,80,60,60,50,50,40]
-export const MAX_UP=7+chances.length,UP_STEP=.05
-export const upCost=k=>[20*k+10*k*k,Math.floor(k/2),Math.max(0,k-7),k<=7?100:chances[k-8]]
+/** The five things hunting is for. Each does one job and all can change hands. */
 export const materials={
- stone:{name:'洗炼石',icon:'g19',rank:1,help:'洗炼装备，重新随机生成额外词条'},
- forgeStone:{name:'强化石',icon:'g16',rank:2,help:'强化至 +8 及以上时消耗。精英怪和副本首领掉落。'}
+ bless:{name:'祝福之石',icon:'g58',rank:2,help:'敲 +1 到 +6 用，一定成功。所有怪物都会掉，坠星群岛出得多。'},
+ soul:{name:'灵魂之石',icon:'g59',rank:3,help:'冲 +7 到 +9 用。精英和野外首领掉落，霜钟雪岭出得多。'},
+ stone:{name:'洗炼石',icon:'g19',rank:1,help:'洗炼装备，重新随机生成额外词条。精英掉得多。'},
+ ore1:{name:'星砂铁',icon:'g60',rank:1,help:'坠星群岛和它的洞穴出产。攒够了请老铁打一件指定部位的传说。'},
+ ore2:{name:'霜纹银',icon:'g61',rank:1,help:'霜钟雪岭和它的洞穴出产。攒够了请老铁打一件指定部位的传说。'},
+ ore3:{name:'日炎铜',icon:'g62',rank:1,help:'沉日沙海和它的洞穴出产。攒够了请老铁打一件指定部位的传说。'},
+ scrap:{name:'残图',icon:'g63',rank:2,help:'四张拼成一张寻宝图。精英掉落，沉日沙海出得多。'}
 }
+export const MATS=Object.keys(materials)
+/** Which ground gives which ore, by region or by the level of a piece. */
+export const ORES={isles:'ore1',snow:'ore2',sands:'ore3'}
+export const oreFor=lv=>lv>=36?'ore3':lv>=31?'ore2':'ore1'
+/** 老铁 makes a named slot: so much ore and gold for an orange piece. The ore
+ * of the isles and the snow is good up to level 30. */
+export const CRAFT_FROM=21,CRAFT_ORE=40,CRAFT_BLESS=3
+export const craftTier=(ore,lv)=>itemTier(ore==='ore3'?lv:Math.min(lv,30))
+export const craftGold=lv=>lv*100
 /** What a drop that is not gear is: a stone by its key, or a gem. */
 export const matter=t=>t.material==='gem'?{name:gemName(t.gem),icon:GEMS[kindAt(t.gem)].icon,help:'镶在装备部位上，提高属性。20 级后在锻造里使用'}:materials[t.material]
-export const salvageDust=t=>t.set>=0?20:[1,2,4,8,15][t.rank]
+/** Taking a piece apart: the ore of its level, and back the 祝福 of the better
+ * half of its steps. White and green are only worth coin. */
+export const salvage=t=>{
+ const ore=t.lv>=20?t.set>=0?4:[0,0,0,1,3][t.rank]:0,up=Math.min(t.up||0,SAFE_UP)
+ return {gold:Math.round(sellGold(t)*(t.rank<3?.7:.4)),...ore?{[oreFor(t.lv)]:ore}:{},...up>1?{bless:Math.floor(up*(up+1)/4)}:{}}
+}
 /** What 红绫 pays: about half an hour's finds make one good upgrade, and always
  * less than her own price for the same piece. */
 export const sellGold=t=>Math.round((t.set>=0?400:[12,24,60,150,320][t.rank])*(t.lv+10)/30)
-export const REROLL_STONES=[1,1,1,2,3]
-export const rerollGold=t=>20+5*t.lv
+export const rerollGold=t=>Math.round(t.lv*[4,8,15,30,50][t.rank])
 
 /** Everything gear adds up to, with base and bonus kept apart for tooltips. */
-export function sumGear(hero,lv,list,up,inlay){
+export function sumGear(hero,lv,list,inlay){
  const h=heroes[hero-1],main=mainStat(hero)
  const base={str:0,int:0,power:40+3*lv,atk:40+3*lv,mag:40+3*lv,crit:5,cdmg:150,hp:Math.round(h.hp*(.6+.02*lv)),arm:5+2*lv,res:5+2*lv,dodge:0,haste:0,speed:0,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0}
  const add=Object.fromEntries(Object.keys(base).map(k=>[k,0]))
  const skill=[0,0,0,0],sets=SETS.map(()=>0),powers=[]
- for(const [s,t] of list.entries()){
+ for(const t of list){
   if(!t||wearError(hero,lv,t))continue
-  const m=1+(up[s]||0)*UP_STEP
+  const m=gain(t.up)
   if(t.set>=0)sets[t.set]++
   if(t.power&&!powers.includes(t.power))powers.push(t.power)
   for(const [k,v] of [...t.fx,...t.ex]){
@@ -369,9 +393,9 @@ export const foeHit=L=>1.25*(950*(.6+.02*clamp(L,1,LEVEL_MAX))+250*grade(Math.mi
 
 /** Rough worth of an item for this hero, used to flag upgrades. */
 const WEIGHT={crit:2.5,cdmg:.8,hp:.12,arm:.25,res:.2,dodge:2,haste:2,speed:1,heal:.4,ten:.8,leech:4,regen:.8,boss:1.5,brk:.6,roll:.8,str:0,int:0}
-export function worth(hero,t,up=0){
+export function worth(hero,t,up=t?.up||0){
  if(!t)return 0
- const main=mainStat(hero),m=1+up*UP_STEP
+ const main=mainStat(hero),m=gain(up)
  let n=0
  const side=k=>k==='str'?STR_ARM*WEIGHT.arm:INT_RES*WEIGHT.res
  for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?8:(k===main?1.6+side(k):k==='str'||k==='int'?side(k):WEIGHT[k]??0)*v*m
@@ -387,38 +411,25 @@ export function worth(hero,t,up=0){
  * item's tier, set pieces get 10% more, and enhancement scales every line. A high score does not
  * mean the piece suits a class: an intelligence staff scores the same on a
  * warrior. */
-export function gearScore(t,up=0){
+export function gearScore(t,up=t?.up||0){
  if(!t)return 0
- const m=1+up*UP_STEP,tier=grade(t.lv)*COEF[t.rank]
+ const m=gain(up),tier=grade(t.lv)*COEF[t.rank]
  let n=0
  for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?120*tier*v:STATS[k]?100*v*m/STATS[k][1]*grade(t.lv)/lineGrade(k,t.lv):0
  if(t.power)n+=100*tier
  return Math.round(n*(t.set>=0?1.1:1))
 }
-/** A character's score: every worn piece with its slot's enhancement. */
-export const scoreOf=(list,up,inlay)=>list.reduce((s,t,i)=>s+(t?gearScore(t,up[i]||0)+gemScore(inlay,i):0),0)
-
-/** 升阶: a purple, orange or set piece is brought up to the level of its hero.
- * Its lines keep their kind and their luck; only the level under them moves. */
-export const ASCEND_LV=25
-export const ascendTo=(t,lv)=>t.rank>=3&&lv>=ASCEND_LV?Math.max(t.lv,itemTier(lv)):t.lv
-export const ascendCost=(t,to)=>{
- const steps=TIERS.indexOf(itemTier(to))-TIERS.indexOf(itemTier(t.lv)),k=t.set>=0||t.rank===4?1.6:1
- return [Math.round(k*steps*(120+16*to)/10)*10,Math.round(k*steps*10),Math.round(k*steps*3)]
-}
-export function ascend(t,to){
- const lift=([k,v])=>[k,k.startsWith('sk')?v:round(k,v*lineGrade(k,to)/lineGrade(k,t.lv))]
- t.fx=t.fx.map(lift);t.ex=t.ex.map(lift);t.lv=to;t.required=itemTier(to)
-}
+/** A character's score: every worn piece with its own enhancement. */
+export const scoreOf=(list,inlay)=>list.reduce((s,t,i)=>s+(t?gearScore(t)+gemScore(inlay,i):0),0)
 
 /** Drop tables: chance per kill, then white/green/blue/purple/orange. */
 export const DROPS={
  // Only white and green increase. Per kill, blue stays at .72%, purple .162%, orange .018%.
- mob:{chance:.15,ranks:[.60,.34,.048,.0108,.0012],stone:.04,label:'小怪'},
- elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],stone:.25,forge:.25,label:'精英'},
- chief:{chance:1,ranks:[0,.20,.50,.25,.05],stone:1,forge:.50,label:'副本小首领'},
- solo:{chance:1,ranks:[0,0,0,.85,.15],stone:1,forge:.85,amount:2,label:'单人副本尾王'},
- raid:{chance:1,ranks:[0,0,0,.60,.40],stone:2,forge:.95,amount:3,label:'团队副本尾王'}
+ mob:{chance:.15,ranks:[.60,.34,.048,.0108,.0012],bless:.0062,soul:.0003,stone:.0016,ore:.012,label:'小怪'},
+ elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],bless:.045,soul:.011,stone:.06,ore:.15,scrap:.035,label:'精英'},
+ chief:{chance:1,ranks:[0,.20,.50,.25,.05],bless:.5,soul:.03,stone:.4,ore:1,scrap:.12,label:'小首领'},
+ solo:{chance:1,ranks:[0,0,0,.85,.15],bless:5,soul:.2,stone:2,label:'单人副本尾王'},
+ raid:{chance:1,ranks:[0,0,0,.60,.40],bless:5,soul:.35,stone:3,label:'团队副本尾王'}
 }
 export function rollRank(table,rng=Math.random){
  let r=rng()
@@ -426,22 +437,47 @@ export function rollRank(table,rng=Math.random){
  return 0
 }
 /** Old six-slot gear (护符 胸甲 护腕 靴子 戒指 徽章 + 圣物) becomes new gear
- * of a matching quality; relics turn into stardust. */
+ * of a matching quality; relics are gone. */
 const OLD_SLOT=[5,2,3,4,6,1],OLD_RANK=[0,2,3,4]
 export function migrateGear(data,rng=Math.random){
  if(data.gearV===2)return data
  const equip=Array(7).fill(0),up=Array(7).fill(0),bag=[]
- let dust=0
  const oldUp=Array.isArray(data.up)?data.up:[]
  oldUp.forEach((n,s)=>{if(s<6)up[OLD_SLOT[s]]=n|0})
  for(const t of Array.isArray(data.bag)?data.bag:[]){
   if(!t||!Number.isSafeInteger(t.slot)||!Number.isSafeInteger(t.rank))continue
-  if(t.slot===6||t.rank>=4){dust+=12;continue}
+  if(t.slot===6||t.rank>=4)continue
   const slot=OLD_SLOT[t.slot],n={uid:t.uid,...makeItem(OLD_RANK[t.rank]??0,slot,t.lv??(t.rank>=2?20:5),rng,-1,data.hero),required:1,lock:!!t.lock,page:t.page===2?2:0}
   if(Array.isArray(data.equip)&&data.equip[t.slot]===t.uid)equip[slot]=t.uid
   bag.push(n)
  }
- return {...data,gearV:2,bag,equip,up,dust:(data.dust|0)+dust,stone:data.stone|0,sets:undefined}
+ return {...data,gearV:2,bag,equip,up,dust:data.dust|0,stone:data.stone|0,sets:undefined}
+}
+/** 2026-12 rework (forgeV 1). Enhancement moves from the slot onto the piece
+ * worn in it, never for less than it gave; 星尘 and 强化石 turn into 祝福 and
+ * gold; 射手 change cloth for leather. Returns a new object. */
+const OLD_UP=n=>n<=6?n:n<=8?7:n<=10?8:9
+export function reforge(data){
+ if(data.forgeV===1)return data
+ const up=Array.isArray(data.up)?data.up:[],equip=Array.isArray(data.equip)?data.equip:[]
+ let spare=0
+ const bag=(Array.isArray(data.bag)?data.bag:[]).map(t=>{
+  if(!t)return t
+  const s=equip.indexOf(t.uid);t=dress({...t},data.hero)
+  if(s>=0&&t.slot===s&&up[s]>0){const n=OLD_UP(up[s]|0);t.up=n;spare+=Math.max(0,(up[s]|0)-13)}
+  return t
+ })
+ // A slot that was raised but stands empty: its work comes back as 祝福.
+ for(let s=0;s<7;s++)if(up[s]>0&&!bag.some(t=>t?.uid===equip[s]&&t.slot===s)){const n=Math.min(6,up[s]|0);spare+=n*(n+1)/2}
+ const {dust=0,forgeStone=0,...rest}=data,bless=Math.min(500,Math.round((dust|0)/20)+Math.round((forgeStone|0)/3))+spare
+ return {...rest,forgeV:1,bag,bless:(data.bless|0)+bless}
+}
+/** 黎晓 and 柳行歌 wear leather now: their own cloth becomes the same in leather. */
+export function dress(t,hero){
+ if(t.armor!=='布甲'||armorOf(hero)!=='皮甲')return t
+ t.armor='皮甲'
+ t.fx=t.fx.map(([k,v],i)=>[k,['hp','arm','res'].includes(k)?Math.min(999,round(k,v*1.08/.82)):v])
+ return t
 }
 /** Old warehouse items are converted the same way. */
 export function migrateBankItems(items,rng=Math.random){

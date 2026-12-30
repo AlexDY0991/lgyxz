@@ -42,10 +42,11 @@ export function decreeFor(id,lv,now){
 export const weekDone=(p,w)=>p.week?.[0]===w?p.week:[w,0,0,0]
 /** [week, highest floor, seconds fought to get there] */
 export const climbOf=(p,w)=>p.climb?.[0]===w?p.climb:[w,0,0]
-export const decreePay=lv=>({gold:300+15*lv,dust:15,forge:5})
+export const decreePay=lv=>({gold:300+15*lv})
 export const weekOk=v=>Array.isArray(v)&&v.length===4&&v.every(n=>Number.isInteger(n)&&n>=0&&n<1e7)&&v[3]<8
 export const climbOk=v=>Array.isArray(v)&&v.length===3&&v.every(n=>Number.isInteger(n)&&n>=0&&n<1e7)
-/** Books a clear. Returns what it pays: {gold,dust,forge,chest} or null. */
+/** Books a clear. Returns what it pays: {gold,chest} or null; journey.js
+ * adds a look for the wardrobe (livery.js), never strength. */
 export function book(p,w,id,seconds,alone,lv){
  const d=decreeOf(w),raid=id===d.raid,i=raid?2:1,bit=raid?2:1,v=[...weekDone(p,w)]
  if(id!==d.solo&&!raid)return null

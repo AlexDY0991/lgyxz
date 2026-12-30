@@ -1,9 +1,10 @@
 import {spellButtons} from './atlas.js'
 import {routes} from '../world.js'
-import {level,pityText,worn} from '../loot.js'
+import {level,worn,runsText,WEEK_RUNS,SET_LV} from '../loot.js'
+import {weekOf} from '../trial-calendar.js'
 import {glowAt,line,lozenge,arc} from '../ink.js'
 import {code,playable,dungeons,isRaid} from '../core.js'
-import {affixLines,wearError,kindOf,DROPS,SET_CHANCE,SET_SLOT,SETS,SLOTS,KINDS,QUALITY,QCOLOR,STATS,itemIcon,itemName,makeItem,materials,matter,setsFor,PITY} from '../gear.js'
+import {affixLines,wearError,kindOf,DROPS,SET_SLOT,SETS,SLOTS,KINDS,QUALITY,QCOLOR,STATS,itemIcon,itemName,makeItem,materials,matter,setsFor} from '../gear.js'
 import {echoPay,echoGain} from '../echo.js'
 import {GEM_DROPS,GEM_LV,GEMS,GEM_MAX} from '../gems.js'
 import {gemsOn} from './jewelcase.js'
@@ -18,11 +19,10 @@ export function dropInfo(v,i,echo=0){
  const d=dungeons[i],kind=isRaid(i)?'raid':'solo',t=DROPS[kind],pay=echoPay(echo)
  const orange=t.ranks[4]+t.ranks[3]*pay.orange
  const slots=list(SET_SLOT[i].map(k=>SLOTS[k]))
- const chance=pct(SET_CHANCE[i]*pay.set),due=v.profile.dry?.[d.id]>=PITY
  const main=either('尾王主装备  史诗 ','Final boss   Epic ')+pct(1-orange)+either(' · 传说 ',' · Legendary ')+pct(orange)
- const set=either('套装 · ','Sets · ')+slots+'   '+(due?either('本次保底','Guaranteed'):chance)
+ const set=either('套装 · ','Sets · ')+slots+either('   二选一',' · pick 1 of 2')
  const practice=isRaid(i)?either('演练无掉落','No practice loot'):''
- return {main,set,chance,orange,practice}
+ return {main,set,orange,practice}
 }
 
 // Preview a legal roll at both ends of its range. No live RNG, item IDs,
@@ -51,7 +51,7 @@ export function catalog(v,i,echo,slot){
  const pool=setsFor(0,floor,d.id)
  const sets=pool.map(k=>previewPiece(exampleHero(p,k),lv,slot,k))
  const loose=SLOTS.map((_,k)=>previewPiece(p.hero,lv,k))
- const mats=['stone','forgeStone'].map(key=>({...materials[key],key,c:QCOLOR[materials[key].rank]}))
+ const mats=['bless','soul','stone'].map(key=>({...materials[key],key,c:QCOLOR[materials[key].rank]}))
  if(gemsOn(v))GEMS.forEach((g,j)=>mats.push({...g,key:'gem',help:matter({material:'gem',gem:1+j*GEM_MAX}).help}))
  return {sets,loose,mats}
 }
@@ -86,11 +86,11 @@ export function lootStrip(v,i,echo,x,y,w,h){
 
 const center=(v,s,x,y,n,c,w)=>v.center(s,x,y,n,c,.4,ui,500,w)
 export function sources(i,echo,key){
- const kind=isRaid(i)?'raid':'solo',t=DROPS[kind],{mob,elite,chief}=DROPS
- const extra=echoPay(echo).forge
+ const kind=isRaid(i)?'raid':'solo',t=DROPS[kind],{elite,chief}=DROPS
  if(key==='gem')return [['尾王','×'+GEM_DROPS[kind][1]],['小首领',pct(GEM_DROPS.chief[0])],['精英',pct(GEM_DROPS.elite[0])]]
- if(key==='stone')return [['尾王','×'+t.stone],['小首领','×1'],['精英',pct(elite.stone)],['小怪',pct(mob.stone)]]
- return [['尾王',pct(t.forge)+' ×'+t.amount+(extra?'  +'+extra:'')],['小首领',pct(chief.forge)],['精英',pct(elite.forge)]]
+ if(key==='stone')return [['尾王','×'+t.stone],['小首领',pct(chief.stone)],['精英',pct(elite.stone)]]
+ if(key==='bless')return [['尾王','×'+(t.bless+echoPay(echo).bless)],['野外','所有怪物都会掉']]
+ return [['尾王',pct(t.soul)],['野外','精英和首领']]
 }
 
 // Count distinct slots in this character's bag, including worn items. A
@@ -118,13 +118,13 @@ function collectionView(v,q,pieces,x,y,w){
  center(v,either('穿戴 '+n+'/4  ·  2 件、4 件激活效果',n+'/4 equipped  ·  Bonuses at 2 and 4'),x+w/2,y+567,22,jade,w-42)
 }
 
-// Show both pieces before slot enhancement. The preview's generated extras
+// Both pieces as they are, each with its own steps. The preview's generated extras
 // are never displayed: they are only samples from the ends of the RNG range.
 export function comparison(p,q,keys=null){
- const current=worn(p,q.t.slot),lines=current?affixLines(current,0,keys):null
+ const current=worn(p,q.t.slot),lines=current?affixLines(current,current.up||0,keys):null
  // Pair matching affixes first, then give each side its remaining lines.
  const left=current?.fx.map(([k],i)=>({k,text:lines.fixed[i]}))||[]
- const fixed=q.stats?q.stats.map(row=>row.join('  ')):affixLines(q.t,0,keys).fixed
+ const fixed=q.stats?q.stats.map(row=>row.join('  ')):affixLines(q.t,q.t.up||0,keys).fixed
  const right=q.t.fx.map(([k],i)=>({k,text:fixed[i]}))
  const pairs=[]
  for(const a of left){
@@ -139,7 +139,7 @@ export function comparison(p,q,keys=null){
 }
 function compareView(v,q,x,y,w){
  const {current,pairs,extra,error}=comparison(v.profile,q,spellButtons(v.app.settings.control)),a=x+w/4,b=x+3*w/4,W=w/2-28
- v.text(either('基础属性 · 未强化','Base stats · unboosted'),x+23,y+48,24,gold,'left',serif,600,0,w-189)
+ v.text(either('按各自强化算','With upgrades'),x+23,y+48,24,gold,'left',serif,600,0,w-189)
  line(v.g,[x+w/2,y+91,x+w/2,y+537],'#64543c',1.2)
  for(const [cx,item,label] of [[a,current,either('当前穿戴','Equipped')],[b,q.t,either('掉落示例','Possible drop')]]){
   const color=item?QCOLOR[item.rank]:pale
@@ -238,12 +238,12 @@ export function lootBook(v){
  v.button('dunDrops','返回',x+984,y+12,179,54,()=>v.back())
  const info=b.info??=dropInfo(v,i,echo)
  if(b.rates){
-  const {orange,chance}=info
+  const {orange}=info
   const cards=[
-   [items.sets[0],'传说套装',[[tr('套装')+' · '+list(slots.map(k=>SLOTS[k])),chance],[pityText(v.profile,i),'']]],
+   [items.sets[0],'传说套装',[[tr('套装')+' · '+list(slots.map(k=>SLOTS[k])),''],['两件里挑一件 · 绑定自用',''],['每周 '+WEEK_RUNS+' 次 · '+SET_LV+' 级起','']]],
    [items.loose[0],'尾王主装备',[['史诗',pct(1-orange)],['传说',pct(orange)]]],
-   [items.mats[0],'洗炼石',sources(i,echo,'stone')],
-   [items.mats[1],'强化石',sources(i,echo,'forgeStone')],
+   [items.mats[0],'祝福之石',sources(i,echo,'bless')],
+   [items.mats[1],'灵魂之石',sources(i,echo,'soul')],
    [items.loose[6],'小首领',DROPS.chief.ranks.flatMap((n,k)=>n?[[QUALITY[k],pct(n)]]:[])],
    [items.loose[1],'装备基础掉率',[['小怪',pct(DROPS.mob.chance)],['精英',pct(DROPS.elite.chance)]]]
   ]
@@ -261,7 +261,7 @@ export function lootBook(v){
     v.text(val,a+368,top+119+35*n,21,ivory,'right',ui,600,0,110)
    })
   })
-  center(v,either('每队另掉优秀、精良各 1 件','Party bonus  1 Uncommon + 1 Rare')+(info.practice?' · '+info.practice:''),x+630,y+655,22,antique,1160)
+  center(v,either('以上是完整奖励，每周 '+WEEK_RUNS+' 次 · 每队另掉优秀、精良各 1 件','Full rewards '+WEEK_RUNS+'x a week · Party bonus  1 Uncommon + 1 Rare')+(info.practice?' · '+info.practice:''),x+630,y+655,22,antique,1160)
   if(slots.includes(0))center(v,tr('武器类型')+'  '+list(KINDS),x+630,y+625,20,jade,1160)
   if(echo>0)center(v,echoGain(echo),x+630,y+692,22,jade,1160)
   return
@@ -283,11 +283,11 @@ export function lootBook(v){
    const pick=()=>{b.group=key;b.index=j;if(key==='mats'||key!=='sets'&&b.mode==='set')b.mode=null}
    v.action('pick-'+key+j,q.name,xx,top,step-8,n+30,pick)
    portrait(v,q,xx,top,n,on)
-   if(key==='mats'&&arr.length===2)v.text(q.name,xx+n+16,top+n*.61,24,on?ivory:pale,'left',ui,500,0,step-n-24)
+   if(key==='mats'&&arr.length<4)v.text(q.name,xx+n+16,top+n*.61,24,on?ivory:pale,'left',ui,500,0,step-n-24)
    else center(v,q.label||q.name,xx+n/2,top+n+22,21,on?ivory:pale,step-5)
   })
  }
- header(either('传说套装','Legendary sets'),y+267,slots.length===1?pityText(v.profile,i):'')
+ header(either('传说套装','Legendary sets'),y+267,slots.length===1?runsText(v.profile,weekOf(Date.now())):'')
  if(slots.length>1)slots.forEach((slot,j)=>{
   const step=433/slots.length
   v.button('setSlot'+slot,SLOTS[slot],X+W-433+step*j,y+231,step-6,50,()=>{
@@ -298,6 +298,6 @@ export function lootBook(v){
  header(either('史诗散件','Epic gear'),y+464,either('按当前职业举例','Examples for your class'))
  row('loose',y+484,85)
  header(either('材料','Materials'),y+634,info.practice)
- row('mats',y+646,items.mats.length>2?55:65)
+ row('mats',y+646,items.mats.length>3?55:65)
  detail(v,b,items[b.group][b.index],x+715,Y,513,612)
 }

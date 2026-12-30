@@ -111,6 +111,7 @@ export class Records{
    run('DELETE FROM report WHERE target=?',owner)
    run("UPDATE report SET owner='',name=? WHERE owner=?",GONE,owner)
    run('DELETE FROM penalty WHERE owner=?',owner)
+   if(db.prepare("SELECT 1 FROM sqlite_master WHERE name='lot'").get())for(const t of ['lot','due'])run('DELETE FROM '+t+' WHERE owner=?',owner)
    run('DELETE FROM account WHERE owner=?',owner)
    db.exec('COMMIT')
   }catch(e){db.exec('ROLLBACK');throw e}finally{db.exec('PRAGMA secure_delete=OFF')}
@@ -119,8 +120,9 @@ export class Records{
   const row=this.bankGet.get(owner)
   try{return readBank(row?JSON.parse(row.data):null)}catch{return readBank(null)}
  }
- commit(list){
-  if(!list.length)return true
+ /** also: further rows that must stand or fall with these. */
+ commit(list,also){
+  if(!list.length&&!also)return true
   const now=this.now()
   this.db.exec('BEGIN IMMEDIATE')
   try{
@@ -134,6 +136,7 @@ export class Records{
      }
     }
    }
+   also?.()
    this.db.exec('COMMIT')
    return true
   }catch(e){this.db.exec('ROLLBACK');throw e}

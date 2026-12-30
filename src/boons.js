@@ -37,6 +37,8 @@ export function applyBoons(s,b){
 }
 
 // Separate from the random pool. An unattended player keeps the equipped kit.
+/** What the last room of 时间裂隙 pays each who got there. */
+export const riftPay={gold:700,bless:1}
 export const RIFT=70,RIFT_LV=20,ROOMS=15
 export const paths={
  steady:{name:'守常',text:'保留原招式，伤害提高 8%',icon:'g46'},

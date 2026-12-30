@@ -11,8 +11,10 @@ import {zones,regions,routes,bands,packLevels,levels,layers,closed,barred,explor
 import {deepPlays} from './depths.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
-import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
-import {DROPS,rollRank,makeItem,finder} from './gear.js'
+import {give,haulText,runsLeft,receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
+import {DROPS,WILD_SET,wildPlace,ORES,itemTier,setsFor,rollRank,makeItem,finder} from './gear.js'
+import {weekOf} from './trial-calendar.js'
+import {givePrint} from './livery.js'
 import {TUNE} from './tune.js'
 import {echoHit,ECHO_MAX} from './echo.js'
 import {decreeOf,decreeNow,book} from './decree.js'
@@ -26,6 +28,8 @@ import {vigil} from './vigil.js'
 import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,markKill,lends} from './markcraft.js'
 import {giveBack,KEEPERS} from './returns.js'
 import {fade,cut,spill,beat} from './swarm.js'
+import {readWanted,wantedOf,wantedList,chartGoal,crownText,CROWNS,SCRAPS} from './hunts.js'
+import {useRest,tickGuest,guestFell,guestView,wantedDown,chartPaid} from './chase.js'
 import {tickWays,leaveWays,touchWay,wayGoal,jobGoal,flee} from './wayside.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
@@ -53,6 +57,8 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
  48:'把断碑推到山上的门前。站在石碑旁边它就会走，人越多越快',49:'分头站上三座圆台，让它们同时亮起来',50:'到中间看星图，记住先后，再一颗一颗点亮',51:'清掉守卫，到中央唤醒判钟人'}
 // The blade 裴燃 carries is the one this smith has been one blow short of.
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
+/** Which of the three far lands a map belongs to: its ore, its yield. */
+export const landOf=z=>({40:'isles',52:'snow',53:'sands'})[z.under??z.base??z.id]
 const placeText=z=>zones[z]?.name
 // Floors from 54 up bring their whole script along (frost.js, dune.js).
 const plays={...frost,...dune,...vigil,...deepPlays}
@@ -128,9 +134,9 @@ export class Journey extends Encounters {
   }
   if(this.z.id===8&&p.data.quest===0)this.note(p,'走到演武甲胄旁试一招，或按 M 前往钟鸣原野。')
   if(p.data.refund&&!p.bot){
-   const [gold,dust]=p.data.refund
+   const [gold]=p.data.refund
    delete p.data.refund;touch(p.data)
-   this.note(p,'披风换色已取消 · 退回 '+gold+' 金、'+dust+' 星尘','','loot')
+   this.note(p,'披风换色已取消 · 退回 '+gold+' 金','','loot')
   }
   if(this.z.dungeon&&!this.z.arena&&!this.z.trial&&!p.bot)this.note(p,'第 '+(this.z.index+1)+' / '+routes[this.z.region].length+' 层  ·  '+briefs[this.z.id],'','brief')
   if(!this.z.dungeon){
@@ -165,6 +171,8 @@ export class Journey extends Encounters {
     if(before<n&&p.stat.lv>=n&&!p.data.learn.includes(id))this.note(p,'解锁「'+skills[id].name+'」 · 按 K 装配',skills[id].icon,'learn')
    }
    this.note(p,'升至 '+p.stat.lv+' 级 · 获得技能点，按 K 分配',null,'level')
+   const top=CROWNS.findLast(([n])=>before<n&&p.stat.lv>=n)
+   if(top&&!p.bot&&!p.data.trial){this.world.herald?.(crownText(p.data.name||p.name,top[0]),p);this.note(p,'名字旁边多了一枚印记','g15','learn')}
   }
  }
  /** Pays out finished first steps, one at a time. */
@@ -175,9 +183,9 @@ export class Journey extends Encounters {
   const s=guideStep(p)
   if(!s||!s.done(p))return
   const before=level(p)
-  finish(p,s.id);grant(p,s.xp,s.gold)
+  finish(p,s.id);give(p,s)
   const i=guide.indexOf(s)+1
-  this.note(q,'新手指引 '+i+' / '+guide.length+' · '+s.title+(s.xp?' · '+s.xp+' 经验':'')+(s.gold?' · '+s.gold+' 金':''),'g15','loot')
+  this.note(q,'新手指引 '+i+' / '+guide.length+' · '+s.title+(s.xp?' · '+s.xp+' 经验':'')+(haulText(s)?' · '+haulText(s):''),'g15','loot')
   this.updateLevel(q,before)
   if(i===guide.length)this.note(q,'新手指引完成 · 跟着左上角的目标走，故事会一章一章打开','g13','learn')
  }
@@ -196,6 +204,9 @@ export class Journey extends Encounters {
     this.note(q,'今日委托已更新 · 打开菜单 → 委托','g13','learn')
    }
   }
+  if(readWanted(p,this.world.now())){touch(p);this.note(q,'新的通缉贴出来了 · 打开菜单 → 委托 → 今日活动','g15','learn')}
+  if(p.scrap>=SCRAPS&&!p.chart&&!q.scrapTold){q.scrapTold=true;this.note(q,'残图够四张了 · 去今日活动里拼起来','g63','learn')}
+  if(p.scrap<SCRAPS)q.scrapTold=false
   const b=bountyOpen(p)
   if(b&&q.bountySeen!==b.id){
    q.bountySeen=b.id
@@ -207,6 +218,7 @@ export class Journey extends Encounters {
  deed(q,d){
   const p=q.data
   if(q.bot||p.trial)return
+  if(d.job==='dig'){if(p.chart===d.ref)chartPaid(this,q);return}
   const b=bountyOpen(p)
   if(b&&counts(b.goal,d)){
    p.bounty=Math.min(b.goal.n,p.bounty+1);touch(p)
@@ -230,8 +242,7 @@ export class Journey extends Encounters {
  }
  pay(q,title,r,lv){
   const p=q.data,before=level(p)
-  grant(p,r.xp||0,r.gold||0,r.dust||0)
-  p.stone+=r.stone||0;p.forgeStone+=r.forge||0
+  give(p,r)
   for(let i=0;i<(r.gem||0);i++)p.gems[rawGem(this.rng)-1]++
   let icon='g15',line=payText(r).join(' · ')
   if(r.rank){
@@ -251,12 +262,22 @@ export class Journey extends Encounters {
    const s=this.surge
    return s?go('支援兽潮 · '+s.name,s.wave?'第 '+s.wave+' / 3 波  ·  打倒全部怪物':'兽潮还有 '+seconds(s.next-this.t)+'到达',closest(this.mobs.filter(v=>live(v)&&v.group==='surge'),p,300)||{x:s.x,y:s.y},z,'世界事件'):null
   }
+  if(key==='guest'){const w=guestView(this,p);return w?go('追金色来客','打倒它，人人都有宝石  ·  还有 '+seconds(w.left),w,z,'世界事件'):null}
+  if(key==='w'){
+   const w=wantedOf(d,this.world.now()),list=wantedList(w[0],w[1]).filter((_,i)=>!(w[2]>>i&1)),b=list.find(b=>b.zone===z)||list.find(b=>(b.under||b.zone)===(this.z.under||z))||list[0]
+   if(!b)return null
+   if(!b.under)return {...this.quest(p,'f:'+b.id),src:key,step:'本周通缉  ·  '+b.lv+' 级'}
+   return this.lair(p,b,go)
+  }
   let goal,got,step
   if(key==='fly')return z===8?go('飞行挑战','和试飞员凌空对话',this.point('pilot'),8,'今日活动'):go('飞行挑战','按 M 打开地图，前往云冠港  ·  和试飞员凌空对话',null,8,'今日活动')
   if(key.startsWith('f:')){
    const b=fieldBosses.find(b=>b.id===key.slice(2))
    if(!b||closed.has(zones[b.zone].region)&&!this.world.preview)return null
    goal={k:'boss',ref:b.id,n:1};got=0;step='野外首领  ·  '+b.lv+' 级'
+  }else if(key==='c'){
+   goal=chartGoal(d);if(!goal)return null
+   got=0;step='寻宝图'
   }else if(key==='b'){
    const b=bountyOpen(d)
    if(!b)return null
@@ -294,6 +315,16 @@ export class Journey extends Encounters {
   if(z!==8)return travel(8)
   return go(title,hint,this.point('smith'),z,step)
  }
+ /** The way to a lord at the bottom of a cave: its mouth, then down. */
+ lair(p,b,go){
+  const z=this.z.id,step='本周通缉  ·  '+b.lv+' 级',title='打倒'+b.name
+  if(z===b.zone){const foe=this.mobs.find(v=>live(v)&&v.group===b.id&&v.chief),den=this.z.packs.find(g=>g.id===b.id);return go(title,foe?'它就在这一层':'它刚被打倒，过一会儿会再出现',foe||den,z,step)}
+  const first=[74,71,76,78,80,83,86].findLast(n=>n<=b.zone&&zones[n]?.under===b.under&&zones[b.zone].name.split(' · ')[0]===zones[n].name.split(' · ')[0])
+  const to=z===b.under?first:this.z.under===b.under&&z>=first&&z<b.zone?z+1:null,gate=to&&this.points.find(q=>q.kind==='gate'&&q.value===to)
+  if(gate)return go(title,'走到金色标记的路口，按 F 往下走',gate,z,step)
+  const up=this.z.under&&this.points.find(q=>q.id==='up')
+  return up?go(title,'先回到地面上',up,z,step):{...go(title,'按 M 打开地图，前往'+placeText(b.under)+'  ·  从'+zones[b.zone].name.split(' · ')[0]+'一路下到底',null,b.under,step)}
+ }
  /** What to suggest while the story waits for a level: the bounty first, then
   * today's hunts. Field bosses only once the hero can face one alone. */
  suggest(p){
@@ -306,11 +337,12 @@ export class Journey extends Encounters {
   * level suits a hero on the map. Three waves, a champion leading the last;
   * everyone who fought is paid. */
  tickSurge(){
+  tickGuest(this)
   if(![1,40,52,53].includes(this.z.id))return
   const t=this.t,crowd=this.players.filter(p=>!p.bot&&!p.disconnected)
   let s=this.surge
   if(!s){
-   if(!crowd.length)return
+   if(!crowd.length||this.guest)return
    this.surgeAt??=t+TUNE.surgeFirst
    if(t<this.surgeAt||!huntSites.some(v=>v.zone===this.z.id))return
    const fit=crowd.filter(p=>p.stat.lv>=5&&!guideStep(p.data))
@@ -333,7 +365,7 @@ export class Journey extends Encounters {
   if(s.wave<3){if(!s.rest)s.rest=t+3;else if(t>=s.rest){s.rest=0;this.surgeWave()}return}
   for(const p of crowd)if(s.people.has(p.id)&&!p.data.trial){
    const lv=Math.min(s.lv+2,p.stat.lv)
-   this.pay(p,'击退兽潮 · '+s.name,{xp:Math.round(killXp(lv)*3)*10,gold:40+8*lv,dust:3,stone:1,rank:this.rng()<.25?3:2},s.lv)
+   this.pay(p,'击退兽潮 · '+s.name,{xp:Math.round(killXp(lv)*3)*10,gold:40+8*lv,bless:1,stone:1,rank:this.rng()<.25?3:2},s.lv)
   }
   this.announce(s.name+'守住了 · 参战 '+s.people.size+' 人','','info');this.endSurge()
  }
@@ -445,7 +477,7 @@ export class Journey extends Encounters {
    if(z.id===1&&e.group!=='first'&&!completed(q,0))this.rewardStep(q,0)
    this.bounty(q,e,party)
    if(crew.includes(q)){
-    this.loot(q,e,crew,(z.depth||1)-1)
+    this.loot(q,e,crew,z.under?z.floor||1:(z.depth||1)-1)
     if(e.group==='surge')this.surge?.people.add(q.id)
     else if(z.sites&&(z.depth||1)===1)this.deed(q,{k:'site',x:e.home.x,y:e.home.y,zone:z.id})
     if(e.elite&&(e.lv||1)>=level(p)-6)this.deed(q,{k:'elite'})
@@ -493,20 +525,57 @@ export class Journey extends Encounters {
    this.updateLevel(q,before)
   }
  }
- /** A lieutenant falls: a flash, coin and dust, and a piece of gear each. */
+ /** A lieutenant or a field boss falls: a flash, coin, and a piece of gear for
+  * everyone who had a hand in it. The lord of a cave leaves far more. */
  chiefDown(e){
+  if(e.group==='guest')return guestFell(this,e)
   this.fx('nova',e,{c:GOLD,r:58,flash:.4,shake:1.1})
+  const king=/^king/.test(e.group),rich=e.group==='king87'?5:king?2.5:1,t=DROPS.chief,now=this.world.time
   for(const q of this.players){
    if(q.bot||this.run?.training)continue
+   if(!(this.t-e.tags.get(q.id)<20)&&!(now-q.hand<20&&dst(q,e)<157))continue
    const p=q.data,lv=Math.min(MAX_LEVEL,e.lv||level(p))
-   grant(p,0,20+4*lv,2)
-   this.world.distribution.material(this,e,q,'stone')
-   if(this.rng()<DROPS.chief.forge)this.world.distribution.material(this,e,q,'forgeStone')
+   if(!this.z.region||!this.z.dungeon)wantedDown(this,q,e.group)
+   grant(p,0,Math.round((20+4*lv)*rich))
+   // The third dungeon of the week pays coin along the way, nothing more.
+   if(this.spent(q))continue
+   this.harvest(q,e,t,rich)
    this.gem(q,e,'chief')
-   const drop=this.gearDrop(q,e,this.players,rollRank(DROPS.chief,this.rng),lv)
+   if(!this.z.dungeon)this.wildSet(q,e,'chief',rich*2)
+   const drop=this.gearDrop(q,e,[q],Math.max(king?3:0,rollRank(t,this.rng)),lv)
    this.fx('burst',e,{c:GOLD,r:19})
-   this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · 洗炼石 ×1 · '+(20+4*lv)+' 金',gearIcon(drop),'loot')
+   this.note(q,'击败 '+e.name+' · '+gearLine(drop)+' · '+Math.round((20+4*lv)*rich)+' 金',gearIcon(drop),'loot')
   }
+ }
+ /** Full pay of the week used up: this dungeon run drops nothing for q. */
+ spent(q){return !!this.z.dungeon&&!!this.z.region&&this.run&&!this.run.training&&runsLeft(q.data,weekOf(this.world.now()))<1}
+ /** 祝福, 灵魂, 洗炼石, ore and scraps from one foe. Foes far below the hero
+  * give none; past a day's fill the chance of the two dear ones is halved.
+  * Inside a dungeon only 洗炼石 is found on the way: the rest waits at the end. */
+ harvest(q,e,table,rich=1){
+  const p=q.data,lv=level(p),foe=e.lv||lv,put=(k,chance)=>{
+   const n=Math.floor(chance)+(this.rng()<chance%1?1:0)
+   if(n)this.world.distribution.material(this,e,q,k,n)
+   return n
+  }
+  if(p.trial||lv-foe>TUNE.gapLoot)return
+  put('stone',table.stone*rich)
+  if(this.z.dungeon)return
+  const day=dayOf(this.world.now()),land=landOf(this.z)
+  if(p.haul?.[0]!==day)p.haul=[day,0,0]
+  p.haul[1]+=put('bless',table.bless*rich*(foe<20?.5:1)*(land==='isles'?1.5:1)*(p.haul[1]>=TUNE.dayBless?.5:1))
+  if(foe>=20)p.haul[2]+=put('soul',table.soul*rich*(land==='snow'?1.5:1)*(p.haul[2]>=TUNE.daySoul?.5:1))
+  if(!land)return
+  put(ORES[land],table.ore*rich)
+  if(table.scrap)put('scrap',table.scrap*rich*(land==='sands'?1.5:1))
+ }
+ /** A set piece out in the open: very rare, and free to sell. */
+ wildSet(q,e,from,rich=1){
+  if((e.lv||1)<20||this.rng()>=WILD_SET[from]*rich)return
+  const lv=Math.min(MAX_LEVEL,e.lv),who=finder(q.hero,this.rng),sets=setsFor(who,itemTier(lv),wildPlace(lv))
+  const set=sets[Math.floor(this.rng()*sets.length)],slots=[0,2,3,4]
+  const item=makeItem(4,slots[Math.floor(this.rng()*4)],lv,this.rng,set,who)
+  this.world.distribution.place(this,e,item,q,[q]);this.note(q,'套装现身 · '+gearLine(item),gearIcon(item),'title')
  }
  /** Experience, coin and the odd piece of gear for one kill. */
  bounty(q,e,party=1){
@@ -519,7 +588,8 @@ export class Journey extends Encounters {
   const pay=Math.min(lv,before+2),field=this.z.dungeon?1:TUNE.fieldHp
   if(!full(p)){
    const xp=Math.round(killXp(pay)*brisk(before)*(e.elite?5:1)*scale*party*rich*field)
-   grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
+   const rested=!this.z.dungeon&&!q.bot&&useRest(q,this)
+   grant(p,rested?xp*2:xp);this.fx('number',e,{text:'+'+(rested?xp*2:xp)+(rested?' 双倍经验':' 经验'),style:'xp',c:'#ffe1a0',source:q.id,personal:true})
    this.updateLevel(q,before)
   }
   grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*(e.affix==='hoard'?4:1)*rich*field))
@@ -531,6 +601,7 @@ export class Journey extends Encounters {
   const xp=full(p)?0:Math.round(killXp(Math.min(lv,before+2))*brisk(before)*(big?30:7)),gold=Math.round((1+.3*lv)*(big?40:9))
   grant(p,xp,gold);if(xp)this.updateLevel(q,before)
   if(this.rng()<(big?1:.22))this.gearDrop(q,at,[q],rollRank(DROPS[big?'chief':'elite'],this.rng),lv)
+  this.harvest(q,{x:at.x,y:at.y,lv},DROPS.chief,big?2.5:.6)
   this.fx('burst',at,{c:GOLD,r:big?24:15});this.fx('chest',at,{source:q.id})
   this.note(q,(big?'密室里的箱子':'木箱')+(xp?' · '+xp+' 经验':'')+' · '+gold+' 金','g13','loot')
  }
@@ -546,15 +617,18 @@ export class Journey extends Encounters {
   this.world.distribution.place(this,e,item,q,crew)
   return item
  }
- /** The odd stone or piece of gear from one kill. */
+ /** The odd material or piece of gear from one kill. */
  loot(q,e,crew,deep=0){
+  if(this.spent(q))return
   const p=q.data,lv=e.lv||level(p)
-  const table=e.elite?DROPS.elite:DROPS.mob,more=e.affix==='hoard'?3:e.affix?1.6:1
-  if(this.rng()<table.stone*more*(1+.3*deep))this.world.distribution.material(this,e,q,'stone')
-  if(table.forge&&this.rng()<table.forge)this.world.distribution.material(this,e,q,'forgeStone')
-  if(e.elite)this.gem(q,e,'elite')
-  if(this.rng()>=table.chance*more*(1+.3*deep))return
-  this.gearDrop(q,e,crew,rollRank(table,this.rng),lv)
+  const table=e.elite?DROPS.elite:DROPS.mob,more=(e.affix==='hoard'?3:e.affix?1.6:1)*(e.gift||1)*(1+.3*deep)
+  this.harvest(q,e,table,more)
+  if(e.elite){this.gem(q,e,'elite');if(!this.z.dungeon)this.wildSet(q,e,'elite',more)}
+  // Sand keeps orange things: half as many again, never more pieces.
+  if(this.rng()>=table.chance*more)return
+  let rank=rollRank(table,this.rng)
+  if(rank===3&&landOf(this.z)==='sands'&&this.rng()<table.ranks[4]/table.ranks[3]*.5)rank=4
+  this.gearDrop(q,e,crew,rank,lv)
  }
  victory(){
   const publicBoss=this.z.id===5
@@ -574,9 +648,9 @@ export class Journey extends Encounters {
      this.note(q,'巨鲸已平静 · 奖励尚在冷却');continue
     }
     const drop=this.gearDrop(q,boss,crew,rollRank(DROPS.chief,this.rng),level(d))
-    d.lastWhale=now;finish(d,'whale');grant(d,0,90,4)
-    record(d,'鲸落湾','90 金 · 4 星尘 · 掉落 '+gearName(drop),gearIcon(drop))
-    this.note(q,'负钟巨鲸 · 90 金 · 4 星尘 · 掉落 '+gearName(drop),gearIcon(drop),'loot')
+    d.lastWhale=now;finish(d,'whale');give(d,{gold:120,bless:1})
+    record(d,'鲸落湾','120 金 · 祝福之石 ×1 · 掉落 '+gearName(drop),gearIcon(drop))
+    this.note(q,'负钟巨鲸 · 120 金 · 祝福之石 ×1 · 掉落 '+gearName(drop),gearIcon(drop),'loot')
    }
    this.boss=null
    return
@@ -600,30 +674,31 @@ export class Journey extends Encounters {
    if(idle){result.idle=true;this.note(p,'这一趟没有出手，没有掉落和通关奖励','g13')}
    else if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,this.players.filter(q=>!q.bot&&(q===p||p.party&&q.party===p.party)).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai,!!run.week)
+    result=settle(p.data,idx,{rng:this.rng,seconds,echo:this.echo,solo:run.solo,progress:run.xp?.get(p.id),ai:run.ai,decree:!!run.week,week:weekOf(this.world.now())})
     if(run.week){
      const pay=book(p.data,run.week,this.z.region,seconds,run.size===1,level(p.data))
      result.week={...pay,name:decreeOf(run.week).law.name}
      if(pay){
-      grant(p.data,0,pay.gold,pay.dust);p.data.forgeStone+=pay.forge
-      this.note(p,'本周钟令 · '+pay.gold+' 金 · '+pay.dust+' 星尘 · 强化石 ×'+pay.forge,'g15','loot')
-      if(pay.chest){const t=receiveItem(p.data,makeItem(this.rng()<.35?4:3,Math.floor(this.rng()*7),level(p.data),this.rng,-1,p.hero));this.note(p,'两座都走完了 · 获得 '+gearName(t),'','loot')}
+      // A look for the wardrobe, and one more for walking both. Never strength.
+      grant(p.data,0,pay.gold)
+      const looks=[givePrint(p.data,this.rng),pay.chest&&givePrint(p.data,this.rng)].filter(Boolean)
+      this.note(p,'本周钟令 · '+pay.gold+' 金'+looks.map(n=>' · 新外观 '+n).join(''),'g15','loot')
+      result.week.looks=looks
       touch(p.data)
      }
     }
     if(soloRaid(this.z.region)||run.ai)result.entrants=run.size
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
-    // A guaranteed set piece is its owner's alone: no dice.
-    for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)
+    if(result.prize)this.world.distribution.place(this,boss,result.prize,p,crew)
     // Two lower-quality pieces per party add to the burst without multiplying rare rewards.
     const key=p.party||p.id
-    if(!bonusGroups.has(key)){
+    if(result.prize&&!bonusGroups.has(key)){
      bonusGroups.add(key)
      for(const rank of [1,2])this.gearDrop(p,boss,crew,rank,result.prize.lv)
     }
     const leaf={S3:6,M6:7}[this.z.region];if(leaf&&learnPage(p.data,annals[leaf]))this.note(p,'《八钟志》补上了一页 · 在手册里看','g16')
-    for(const key of ['stone','forgeStone'])this.world.distribution.material(this,boss,p,key,result[key])
-    result.gem=this.gem(p,boss,this.z.party?'raid':'solo')
+    for(const key of ['stone','bless','soul'])if(result[key])this.world.distribution.material(this,boss,p,key,result[key])
+    if(!result.spent)result.gem=this.gem(p,boss,this.z.party?'raid':'solo')
     this.updateLevel(p,before);(p.deeds??=[]).push({k:'dungeon'})
     this.world.paid?.(p,run,result)
    }
@@ -631,7 +706,7 @@ export class Journey extends Encounters {
    p.rewards=result
    if(p.dead)rest(p,this.t,true)
    p.mail.push({kind:'victory',result})
-   if(!run.training&&!idle)this.note(p,'首领已倒下 · 点击掉落物或靠近按 F 拾取','g13','loot')
+   if(!run.training&&!idle&&!result.spent)this.note(p,'首领已倒下 · 点击掉落物或靠近按 F 拾取','g13','loot')
   }
  }
  /** 本周钟令: what follows when a foe falls under this week's rule. */
@@ -766,11 +841,11 @@ export class Journey extends Encounters {
   if(b.kind==='cache'){
    if(p.data.seen.includes(b.id))return this.note(p,'这里已经搜过了')
    p.data.seen.push(b.id)
-   const gold=15+4*b.lv,dust=1+Math.floor(b.lv/5)
-   grant(p.data,25*killXp(b.lv),gold,dust)
+   const gold=30+6*b.lv
+   grant(p.data,25*killXp(b.lv),gold)
    record(p.data,b.name,b.value,'g16')
    this.fx('loot',b,{to:at(p),c:GOLD,r:14})
-   this.note(p,'隐藏宝箱 · '+b.name+' · '+gold+' 金 · '+dust+' 星尘   '+this.exploreText(p),'g15','loot')
+   this.note(p,'隐藏宝箱 · '+b.name+' · '+gold+' 金   '+this.exploreText(p),'g15','loot')
    p.mail.push({kind:'story',title:b.name,text:b.value})
    this.exploreDone(p);return
   }
@@ -780,8 +855,8 @@ export class Journey extends Encounters {
    const code='chest'+this.z.id
    this.fx('loot',b,{to:at(p),c:GOLD,r:14})
    if(!p.data.chests.includes(code)&&!this.run?.training){
-    p.data.chests.push(code);grant(p.data,0,32,2)
-    this.note(p,'遗箱 · 32 金 · 2 星尘','g15','loot')
+    p.data.chests.push(code);grant(p.data,0,60)
+    this.note(p,'遗箱 · 60 金','g15','loot')
    }else this.note(p,'遗箱已空')
    return
   }
@@ -795,7 +870,7 @@ export class Journey extends Encounters {
   }
   if(b.id==='stone'){
    if(finish(p.data,b.id)){
-    grant(p.data,0,20,1);this.note(p,'青铜钟片 · 20 金 · 1 星尘','g15','loot')
+    grant(p.data,0,40);this.note(p,'青铜钟片 · 40 金','g15','loot')
    }
    return
   }
@@ -868,9 +943,9 @@ export class Journey extends Encounters {
  exploreDone(p){
   const {got,all}=explored(this.z,p.data),key='explored'+this.z.id
   if(got<all||p.data.seen.includes(key))return
-  p.data.seen.push(key);grant(p.data,0,150,8)
-  record(p.data,'踏遍'+this.z.name,'找到了全部 '+all+' 处地点与宝箱 · 150 金 · 8 星尘','g16')
-  this.note(p,'踏遍'+this.z.name+' · 150 金 · 8 星尘','g15','loot')
+  p.data.seen.push(key);give(p.data,{gold:300,bless:2})
+  record(p.data,'踏遍'+this.z.name,'找到了全部 '+all+' 处地点与宝箱 · 300 金 · 祝福之石 ×2','g16')
+  this.note(p,'踏遍'+this.z.name+' · 300 金 · 祝福之石 ×2','g15','loot')
  }
  /** The story to go on with: 小月's first, as a last lesson, then the main one. */
  nextTale(p){
@@ -1187,7 +1262,7 @@ export class Journey extends Encounters {
      const repeat=flag(p,v.id)
      finish(p.data,v.id)
      if(bell&&!repeat&&!completed(p,1)){const was=level(p.data);grant(p.data,BELL_XP,30);this.note(p,'风铃又响了 · '+BELL_XP+' 经验 · 30 金','g15','loot');this.updateLevel(p,was)}
-     if(bell&&repeat){grant(p.data,0,35,1);this.note(p,'再次守住风铃 · 35 金 · 1 星尘','g15','loot')}
+     if(bell&&repeat){grant(p.data,0,40);this.note(p,'再次守住风铃 · 40 金','g15','loot')}
      if(present.length>=2&&repeat&&completed(p,bell?1:3)&&!completed(p,bell?2:4))this.rewardStep(p,bell?2:4)
      this.progress(p)
     }

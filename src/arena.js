@@ -19,7 +19,7 @@ const cache=new Map()
 export function levelled(hero,trio=false){
  const key=trio?-hero:hero
  if(cache.has(key))return cache.get(key)
- const s=sumGear(hero,ARENA_LV,[],[0,0,0,0,0,0,0]),[dmg,hp]=(trio?EDGE3:EDGE)[hero]||[1,1]
+ const s=sumGear(hero,ARENA_LV,[]),[dmg,hp]=(trio?EDGE3:EDGE)[hero]||[1,1]
  Object.assign(s,{power:POWER*dmg,atk:POWER*dmg,mag:POWER*dmg,hp:Math.round((trio?HP3:HP)*hp),arm:GUARD,res:GUARD,
   crit:.15,cdmg:1.6,dodge:0,haste:.05,pace:.05,heal:0,ten:0,leech:0,regen:0,boss:0,brk:0,roll:0,
   pts:[0,0,0,0],rank:[0,0,0,0],bonds:[]})

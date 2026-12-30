@@ -1,6 +1,6 @@
 /** Trading on a phone: both offers side by side on top, the pack below. */
 import {gearName,rarity,protectedBy,ranks} from '../loot.js'
-import {typeOf,powerText,affixLines,gearScore} from '../gear.js'
+import {materials,MATS,typeOf,powerText,affixLines,gearScore} from '../gear.js'
 import {tile,pager,room} from './armory.js'
 import {serif,ui,number,gold,ivory,antique,jade,pale,dim,vert,horiz,coin,mark,trim} from './base.js'
 
@@ -21,9 +21,12 @@ function offer(v,o,who,x,y,w,index){
  }
  mark(g,'coin',x+28,y+194,27,o.gold?gold:dim,1.6)
  v.text(coin(o.gold),x+52,y+195,25,o.gold?gold:dim,'left',number,600)
- if(o.lock||index)return
- if(o.gold)v.button('tgClear','清零',x+w-292,y+166,126,54,()=>v.app.send({op:'trade',act:'gold',amount:0}))
- v.button('tgAsk','放金币',x+w-158,y+166,144,54,()=>v.app.askAmount('交易金币','随身金币  '+coin(v.profile.gold),v.profile.gold,amount=>v.app.send({op:'trade',act:'gold',amount}),o.gold||''),false,false,v.profile.gold>0)
+ const own=!o.lock&&!index,ks=MATS.filter(k=>o.mats?.[k]),from=x+(o.gold>99999?170:140),gap=Math.min(62,(x+w-(own?296:20)-from)/Math.max(1,ks.length))
+ ks.forEach((k,i)=>{v.artIcon(materials[k].icon,from+i*gap,y+176,38);v.text(o.mats[k],from+i*gap+37,y+212,17,ivory,'right',number,700,0,56,true)})
+ if(!own)return
+ v.button('tmMats','放材料',x+w-286,y+166,134,54,()=>{q.mats=!q.mats;q.uid=0},!!q.mats)
+ if(o.gold)v.button('tgAsk','取回金币',x+w-146,y+166,134,54,()=>v.app.send({op:'trade',act:'gold',amount:0}))
+ else v.button('tgAsk','放金币',x+w-146,y+166,134,54,()=>v.app.askAmount('交易金币','随身金币  '+coin(v.profile.gold),v.profile.gold,amount=>v.app.send({op:'trade',act:'gold',amount}),o.gold||''),false,false,v.profile.gold>0)
 }
 export function tradePage(v,tr){
  const p=v.profile,q=v.tradeState,g=v.g,more=room(v),W0=1280+more
@@ -50,12 +53,21 @@ export function tradePage(v,tr){
   const t=items[i]
   tile(v,t,'tp'+t?.uid,a+i%cols*gap,Y+40+(i/cols|0)*(n+10),n,!!t&&sel===t,t?()=>{
    if(sel===t&&!tr.mine.lock)send('put',{uid:t.uid})
-   q.uid=t.uid;q.other=false
+   q.uid=t.uid;q.other=false;q.mats=false
   }:null,t?t.lv+' 级':'',t&&offered(t)?'check':'')
  }
  const b=a+half+20
  trim(g,b,Y,half,238,'#4d4233','#0a0d1299',6,1.1)
- if(sel){
+ if(q.mats&&!tr.mine.lock){
+  v.text('点一下放进去，再点一下取回',b+20,Y+28,21,dim)
+  MATS.forEach((k,i)=>{
+   const X=b+16+i%4*((half-24)/4),yy=Y+50+(i>>2)*92,w=(half-24)/4-8,n=tr.mine.mats?.[k]||0
+   v.action('tk'+k,materials[k].name,X,yy,w,86,()=>n?send('mat',{k,n:0}):v.app.askAmount('放入 '+materials[k].name,'背包里有 '+(p[k]||0)+' 个',p[k]||0,n=>send('mat',{k,n}),'',{label:'数量',quick:[1,5,10].filter(n=>n<p[k]).concat(p[k]||0),none:'没有这种材料'}))
+   trim(g,X,yy,w,86,n?gold:'#40382d',n?'#4a3722':'#0d0f1399',5,n?1.8:1)
+   v.artIcon(materials[k].icon,X+8,yy+8,44);v.text(n?n+' / '+p[k]:p[k]||0,X+w-10,yy+32,21,n?gold:p[k]?ivory:dim,'right',number,600,0,w-62)
+   v.text(materials[k].name,X+10,yy+69,18.5,antique,'left',ui,500,0,w-16)
+  })
+ }else if(sel){
   const c=rarity[sel.rank],{fixed,extra}=affixLines(sel,0,keys),lines=[...fixed,...extra],power=powerText(sel),action=!q.other&&!tr.mine.lock
   v.rect(b+2,Y+2,half-4,74,horiz(g,b,half,c+'33',c+'00'))
   v.artIcon(sel,b+12,Y+8,62,c)
@@ -64,7 +76,7 @@ export function tradePage(v,tr){
   if(action)v.button('tradeItem',offered(sel)?'取回':'放入',b+half-146,Y+10,134,58,()=>send('put',{uid:sel.uid}),true)
   if(power)v.para(power,b+20,Y+228-(power.length>34?26:0),half-40,20,sel.power?gold:dim,25,ui,2)
   lines.slice(0,8).forEach((l,i)=>v.text(l,b+20+i%2*(half/2-10),Y+103+(i>>1)*31,22,i<fixed.length?ivory:jade,'left',ui,500,0,half/2-34))
- }else v.para('点一件装备查看词条。\n穿戴中、上锁和预设里的装备不能交易。',b+22,Y+62,half-44,23,dim,38)
+ }else v.para('点一件装备查看词条。\n穿戴中、上锁、绑定和预设里的装备不能交易。',b+22,Y+62,half-44,23,dim,38)
  const B=y+604,H=82
  pager(v,Object.assign(q,{page:q.page||0}),a,B+42,pack,18)
  v.text(both?tr.mine.ok?'等待对方确认':'请核对双方的物品和金币，确认后立即交换。':tr.mine.lock?'等待对方锁定':'任何一方改动，双方都要重新锁定。',b,B-16,21,both?gold:pale,'left',ui,500,0,half)

@@ -7,14 +7,13 @@ import {live,at,expose,animate,closest,inside,setHero} from './combat.js'
 import {GOLD,SKY,here,named,crowd,quiet,nearFoe,pick} from './stagecraft.js'
 import {echoLift} from './echo.js'
 import {climbed} from './decree.js'
-import {offer,plain,paths,blessing,RIFT,ROOMS} from './boons.js'
+import {offer,plain,paths,blessing,RIFT,ROOMS,riftPay} from './boons.js'
 import {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf} from './trial-calendar.js'
 export {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf,weekOf,trialMax,TRIAL_LV} from './trial-calendar.js'
-import {grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
+import {give,haulText,grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
 import {makeItem} from './gear.js'
 
-export {RIFT,ROOMS}
-export const riftPay={gold:640,dust:8,forge:1}
+export {RIFT,ROOMS,riftPay}
 const PICK=25,REST=4
 const snow=['frozen','frostwolf','mourner','hanger','snowmoth','icecrab'],sand=['sander','fennec','buyer','goldbug','brasscrab','sandray'],big=['burier','icelk','hourguard','dunelk']
 const traits=['rage','ward','split','swift','burst','leech']
@@ -24,9 +23,9 @@ export const FLOORS={clear:'清场',hold:'撑住',thief:'追钟贼',elite:'精�
 
 export const vigilPay=(w,lv,full)=>{
  const n=Math.min(w,20),k=full?1:.3
- return {xp:Math.round(killXp(lv)*2.4*n*k),gold:Math.round((90+n*3)*n*k),dust:Math.round(.8*n*k),forge:full?Math.floor(n/3):0,items:full?(n>=5)+(n>=10):0}
+ return {xp:Math.round(killXp(lv)*2.4*n*k),gold:Math.round((90+n*3)*n*k),bless:full?Math.floor(n/5):0,items:full?(n>=5)+(n>=10):0}
 }
-export const floorPay=n=>({gold:300+30*n,dust:3+Math.floor(n/5),forge:2+Math.floor(n/10),item:n%10===0})
+export const floorPay=n=>({gold:300+30*n,bless:1+Math.floor(n/10),item:n%10===0})
 export const climbPay=(n,lv)=>({xp:Math.round(killXp(lv)*1.8*n),gold:22*n})
 
 // ---- Shared clockwork -----------------------------------------------------
@@ -111,9 +110,8 @@ function settle(g,p){
   p.loan=null;p.boons=null;p.rising=false;delete p.state.rewindUntil
   setHero(p)
   if(n===ROOMS){
-   const {gold,dust,forge}=riftPay
-   d.forgeStone+=forge;grant(d,0,gold,dust)
-   record(d,'时间裂隙',gold+' 金 · '+dust+' 星尘 · 强化石 ×'+forge,'g16')
+   give(d,riftPay)
+   record(d,'时间裂隙',haulText(riftPay),'g16')
    Object.assign(out,riftPay)
   }
   p.trialEnd=out
@@ -123,15 +121,15 @@ function settle(g,p){
   const t=towerOf(d,now),pay=climbPay(n,lv);out.best=n>(s.old?.[p.id]||0)
   d.tower=[t[0],Math.max(t[1],n),Math.max(t[2],n),Math.max(t[3],s.got?.[p.id]||0)]
   if(n)climbed(d,t[0],n,s.reach||0)
-  Object.assign(out,pay,s.won?.[p.id]);out.gold=pay.gold+(s.won?.[p.id]?.gold||0);grant(d,pay.xp,pay.gold,0)
+  Object.assign(out,pay,s.won?.[p.id]);out.gold=pay.gold+(s.won?.[p.id]?.gold||0);grant(d,pay.xp,pay.gold)
  }else{
   const v=vigilOf(d,now),full=v[1]<FULL,pay=vigilPay(n,lv,full);out.best=n>(s.old?.[p.id]||0)
   d.vigil=[v[0],v[1]+(n?1:0),Math.max(v[2],n),v[3]+(n?1:0)]
-  grant(d,pay.xp,pay.gold,pay.dust);d.forgeStone+=pay.forge;out.full=full
+  give(d,pay);out.full=full
   out.items=[];for(let i=0;i<pay.items;i++)out.items.push(gift(g,p,i?.3:.12))
-  Object.assign(out,{xp:pay.xp,gold:pay.gold,dust:pay.dust,forge:pay.forge})
+  Object.assign(out,{xp:pay.xp,gold:pay.gold,bless:pay.bless})
  }
- if(n)record(d,(g.z.id===TOWER?'回响之塔 · 第 '+n+' 层':'守夜战 · 守住 '+n+' 波'),out.gold+' 金'+(out.forge?' · 强化石 ×'+out.forge:''),'g16')
+ if(n)record(d,(g.z.id===TOWER?'回响之塔 · 第 '+n+' 层':'守夜战 · 守住 '+n+' 波'),haulText(out),'g16')
  touch(d);p.trialEnd=out;g.updateLevel(p,lv)
 }
 /** A purple piece for its owner, sometimes an orange one. */
@@ -291,11 +289,11 @@ function passed(g){
   s.got??={};s.won??={}
   if(n<=Math.max(t[3],s.got[p.id]||0))continue
   // Paid at once: whoever falls on the next floor keeps it.
-  const pay=floorPay(n),sum=s.won[p.id]??={gold:0,dust:0,forge:0,items:[]}
+  const pay=floorPay(n),sum=s.won[p.id]??={gold:0,bless:0,items:[]}
   s.got[p.id]=n;d.tower=[t[0],Math.max(t[1],n),Math.max(t[2],n),n]
-  grant(d,0,pay.gold,pay.dust);d.forgeStone+=pay.forge;sum.gold+=pay.gold;sum.dust+=pay.dust;sum.forge+=pay.forge
+  give(d,pay);sum.gold+=pay.gold;sum.bless+=pay.bless
   if(pay.item)sum.items.push(gift(g,p,clamp(.2+n*.01,0,.6)))
-  g.note(p,'第 '+n+' 层首通奖励 · '+pay.gold+' 金 · '+pay.dust+' 星尘 · 强化石 ×'+pay.forge,'g15','loot');touch(d)
+  g.note(p,'第 '+n+' 层首通奖励 · '+haulText(pay),'g15','loot');touch(d)
  }
  choose(g)
 }

@@ -925,7 +925,7 @@
     {
       "id": "H07",
       "stat": "int",
-      "armor": "布甲",
+      "armor": "皮甲",
       "weapon": "乐器",
       "name": "柳行歌",
       "role": "吟游诗人",
@@ -1203,7 +1203,7 @@
     {
       "id": "H09",
       "stat": "str",
-      "armor": "布甲",
+      "armor": "皮甲",
       "weapon": "长弓",
       "name": "黎晓",
       "role": "破晓弓手",

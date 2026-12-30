@@ -32,4 +32,4 @@ export const WORDS=[
 export const wordKey=w=>'say:'+w.id
 export const heard=(p,zone)=>WORDS.filter(w=>(zone===undefined||w.zone===zone)&&p.seen?.includes(wordKey(w))).length
 /** What hearing so many of them brings, once each. rank: gear of that quality. */
-export const WORD_GIFTS=[{n:6,gold:80,dust:4},{n:12,gold:120,dust:4,rank:2},{n:18,gold:160,dust:6,stone:3},{n:24,gold:300,dust:10,rank:3}]
+export const WORD_GIFTS=[{n:6,gold:120,bless:1},{n:12,gold:160,bless:1,rank:2},{n:18,gold:220,bless:2,stone:3},{n:24,gold:400,bless:3,rank:3}]

@@ -11,12 +11,12 @@ import {verdict} from './versus.js'
 import {Panels} from './panels.js'
 import {newsPanel} from './news.js'
 import {jewelDoor} from './jewelcase.js'
-import {talentDoor,riftDoor,nightDoor,bellDoor,feudDoor,todayDoor,weekDoor} from './nightdoor.js'
+import {talentDoor,riftDoor,nightDoor,bellDoor,feudDoor,todayDoor,weekDoor,pickDoor,auctionDoor} from './nightdoor.js'
 import {ivory,antique,gold,dim,faint,pale,danger,jade,serif,ui,vert,horiz,emblem,mark,score} from './base.js'
 import {zones,routes} from '../world.js'
 import {clamp,billing,debut,dungeonIds} from '../core.js'
 import {guideStep,active,level} from '../loot.js'
-const pages={gearView:'gearView',lootBook:'lootBook',pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',rift:'rifts',night:'nights',bells:'bells',feud:'feuds',today:'todays',week:'weekly',tales:'tales',ways:'ways',card:'cardPanel'}
+const pages={picks:'pickSet',auction:'auctions',gearView:'gearView',lootBook:'lootBook',pickup:'pickup',outfit:'outfit',news:'news',sky:'skyPage',gems:'jewels',bag:'inventory',skills:'skillBook',practice:'skillBook',map:'mapPanel',party:'partyPanel',camp:'camp',codex:'codex',shop:'shop',merchant:'merchant',confirm:'confirm',story:'story',victory:'victory',settings:'settings',sheet:'characterSheet',trade:'tradePanel',ranks:'rankPanel',arena:'arena',quests:'questPanel',talents:'talents',rift:'rifts',night:'nights',bells:'bells',feud:'feuds',today:'todays',week:'weekly',tales:'tales',ways:'ways',card:'cardPanel'}
 export class UI extends Panels {
  get inGame(){const e=this.app.episode;return this.screen==='play'&&!this.panel&&!this.app.modal&&!this.app.demo&&!(e&&(e.talking||e.ending||e.quiet&&!e.actor.dealt))}
  get paused(){return this.app.episode?document.hidden||!!this.panel||!!this.app.modal:this.app.demo?(this.app.demo.paused||document.hidden):!this.app.online&&!this.inGame}
@@ -35,6 +35,8 @@ export class UI extends Panels {
  nights(){nightDoor(this)}
  bells(){bellDoor(this)}
  feuds(){feudDoor(this)}
+ pickSet(){pickDoor(this)}
+ auctions(){auctionDoor(this)}
  gearView(){gearView(this)}
  lootBook(){lootBook(this)}
  todays(){todayDoor(this)}
@@ -72,6 +74,7 @@ export class UI extends Panels {
   if(which==='pickup')this.pickDraft=p.gather||0
   if(which==='outfit')this.fitting=null
   if(which==='gems')this.jewel=null
+  if(which==='auction')this.auction=null
   if(which==='bells')this.bellAt=undefined
   if(which==='trade')this.tradeState={page:0}
   if(which==='merchant'){
