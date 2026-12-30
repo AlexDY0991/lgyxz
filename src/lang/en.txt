@@ -123,6 +123,107 @@
 移速提高 8%，翻滚恢复加快 15%	Move Speed +8%, rolls recover 15% faster
 不息	Unresting
 倒下后原地站起来一次	Get back up on the spot once
+# src/caves.js
+坐绞盘下二层	Ride the winch to Level 2
+二层	Level 2
+木桥架在黑水上。走得越深，晶簇越亮，人声越少。	Plank bridges over black water. The deeper you go, the brighter the crystal, and the fewer the voices.
+回一层	Up to Level 1
+下到三层	Down to Level 3
+墙上的正字	Tally on the Wall
+墙上用粉笔画满了正字，数着下井的日子。	The wall is covered in chalk tallies, counting the days underground.
+最后一笔没有画完，粉笔还搁在地上。	The last stroke was never finished. The chalk is still lying on the floor.
+三层	Level 3
+矿挖到这里就停了。那块大晶石，没人敢动第一镐。	The digging stopped here. Nobody dared swing the first pick at the great crystal.
+回二层	Up to Level 2
+没升井的人	The One Who Never Came Up
+没动过的饭盒	Untouched Lunch Tin
+饭盒还是满的，摆了两双筷子。	The tin is still full, with two pairs of chopsticks laid beside it.
+盒盖里刻着：“等你上来一起吃。”	Scratched inside the lid: “We'll eat when you come up.”
+露出来的船板	Planks Above Water
+沉船底舱	Sunken Hold
+潮水一天来回好多趟。水退下去的时候，有些东西会露出来。	The tide comes and goes many times a day. When it drops, things come into view.
+回旧渡口	Back to the Old Ferry
+往更底下的舱	Down to the lowest hold
+露出来的木箱	Crate Above Water
+账房的水牌	The Purser's Board
+“潮高三尺，货在上层；潮退三尺，货在下层。人呢？”	“Tide up three feet, cargo above. Tide down three feet, cargo below. And the people?”
+最后两个字，换了一种笔迹。	The last question is in someone else's hand.
+最底下的一层舱。水声很近，像贴着耳朵。	The lowest hold of all. The water sounds close, as if it were at your ear.
+压舱的人	The Ballast Man
+船长的靴子	The Captain's Boots
+一双靴子整整齐齐摆在舱门口，鞋尖朝外。	A pair of boots stands neatly by the hatch, toes pointing out.
+船沉的时候，他没打算跑，只是不想把地板踩脏。	When the ship went down he had no mind to run. He just didn't want to dirty the floor.
+鲸骨墓	Whalebone Tomb
+骨头里能听见海。每隔一阵，它还会唱一次。	You can hear the sea inside the bones. Every so often, they still sing.
+回鲸骨湾	Back to Whalebone Bay
+走进鲸的头骨	Into the whale's skull
+拴着铃的肋骨	Ribs Hung with Bells
+有人在每根骨头上都拴了一只铃。	Somebody has tied a bell to every bone.
+守墓人说，鲸睡着的时候会翻身，听见铃响，就唱歌哄它。	The keeper said the whale turns over in its sleep. When he hears the bells, he sings to settle it.
+鲸头下面挂着一口裂钟。歌声就是从这里传出去的。	A cracked bell hangs under the whale's head. This is where the song comes from.
+听歌的守墓人	The Keeper Who Listens
+裂开的大钟	The Cracked Bell
+钟裂了一道口子，里面塞满了叠好的纸船。	The bell has split, and the crack is stuffed with folded paper boats.
+每只船上写着一个名字，字都是孩子写的。	There is a name on every boat, all in children's writing.
+冰下暗河	River Under Ice
+河在冰底下走，人在冰上头走。哪一个地方都别站太久。	The river walks under the ice, and you walk over it. Don't stand anywhere too long.
+回蓝冰峡	Back to Blue Ice Gorge
+钻进冰窟窿	Down the ice hole
+冻在冰里的船	Boat in the Ice
+船冻在冰里，桨还搭在船沿上。	The boat is frozen in, its oars still resting on the side.
+船底有人用指甲刻了一行字：“水往上流，我们就回不去了。”	Someone scratched a line into the hull with a fingernail: “If the water runs uphill, we can't go home.”
+冰很厚，也很透。低头看，下面那个影子一直跟着你。	The ice is thick, and very clear. Look down: the shadow below has been keeping up with you.
+冰底下的东西	The Thing Under the Ice
+停住的脚印	Footprints That Stop
+脚印走到冰面正中间，停住了，没有往回走的。	Footprints lead to the middle of the ice and stop. None lead back.
+旁边搁着一把凿子，和一盏没点过的灯。	Beside them lie a chisel, and a lamp that was never lit.
+墙边的石像	Statue by the Wall
+修院地窖	Monastery Cellars
+修院的人走得急，灯都没吹。	The monks left in a hurry. They didn't even blow out the lamps.
+回旧修院	Back to the Old Monastery
+下到书库	Down to the library
+点灯的名册	Lamp Duty Roster
+每晚谁点灯，谁添油，写得清清楚楚。	Who lights the lamps, who tops up the oil: every night is written down plainly.
+最后一页只有一句：“今晚都别去后殿，石像换了位置。”	The last page says only: “Nobody goes to the back hall tonight. The statues have moved.”
+书架还满着，读书的人都成了石头。	The shelves are still full. The readers have all turned to stone.
+下到后殿	Down to the back hall
+合不上的书	The Book That Won't Close
+书页里夹着一根灰白的手指，是石头的。	A pale finger is caught between the pages. It is made of stone.
+它还指着那一行：“静坐的人，不可惊动。”	It is still pointing at a line: “Do not disturb those who sit in silence.”
+石像坐在最里面。它没有头，却好像一直在看你。	The statue sits at the far end. It has no head, yet it seems to be watching you.
+没有头的石像	The Headless Statue
+平平的脖颈	A Clean Cut
+石像没有头，脖颈断得很平。	The statue has no head. The neck was cut clean across.
+底座上刻着：“它睁过一次眼，大家就把它的头请走了。”	Carved on the base: “It opened its eyes once. So we took the head away.”
+关着的门	Shut Door
+埋城地下	Under the Buried City
+沙子底下还是一座城。每天，有一扇门会自己开。	Under the sand there is another city. Every day, one of its doors opens by itself.
+回埋城	Back to the Buried City
+往下一条街	Down to the next street
+门上的封条	Seal on the Door
+封条写着今天的日子，墨还没干。	The seal carries today's date. The ink is still wet.
+每天都有人来换一张，可这城埋了三百年了。	Somebody comes to change it every day, and the city has been buried three hundred years.
+澡堂、戏台、铺子，都还在等客人。	The bathhouse, the stage, the shops: all still waiting for customers.
+去城主的院子	To the Governor's court
+湿着的木屐	Wet Clogs
+池子早就干了，池边那双木屐却还是湿的。	The pool dried up long ago, but the clogs beside it are still wet.
+鞋底写着号码：七。澡堂只有六个柜子。	There's a number on the soles: seven. The bathhouse has six lockers.
+城主的院子。大门朝外，锁却在里面。	The Governor's court. The gate faces out, but the lock is on the inside.
+还在收税的城主	The Governor Still Collecting
+收税的木箱	The Tax Chest
+箱子上了三把锁，里面全是沙。	Three locks on the chest, and nothing in it but sand.
+账上写着：“城主说，沙也算钱，一粒都不许少。”	The ledger reads: “The Governor says sand is money too. Not one grain short.”
+沙漏地宫	Hourglass Vault
+上面的沙漏到底，往下的门才开一会儿。	When the glass above runs out, the way down opens for a little while.
+回沙漏坟场	Back to the Hourglass Graveyard
+下到沙漏底下	Down below the glass
+栏杆上的字	Words on the Railing
+“上面的沙漏完了，下面的门才开。进去的人说，他只待了一盏茶。外头的人说，他去了三年。”	“When the sand above runs out, the door below opens. The man who went in said he stayed for one cup of tea. The people outside said he was gone three years.”
+这里的沙往上流，也往下流。站久了，就不知道来了多久。	Here the sand falls, and it also rises. Stand long enough and you lose track of when you came.
+倒沙的人	The One Who Pours the Sand
+漏沙的裂缝	The Leaking Crack
+玻璃裂了一道缝，沙从缝里往外漏，漏掉的比剩下的还多。	Sand leaks from a crack in the glass. More has run out than is left.
+有人拿手帕堵过。手帕也快成沙了。	Somebody once plugged it with a handkerchief. The handkerchief is nearly sand too.
 # src/cinema.js
 过场动画 {}	Cutscene {}
 跳过	Skip
@@ -268,6 +369,73 @@
 按刚才的先后，走到星上互动	Go to the stars in that order and interact
 每人记一颗，轮到了就互动。忘了就回中间再看一遍	Each of you remember one star and interact on your turn. Forgot? Look again in the middle
 走到中间的星盘互动	Go to the disc in the middle and interact
+# src/depths.js
+退潮了	Low tide
+露出了近路和木箱	a way across and some crates have come into view
+涨潮了	The tide is in
+水里有东西跟着上来了	something came up with the water
+潮水快回来了	The water is coming back
+还有 12 秒	12 seconds left
+踩着木板过去	Crossing the planks
+这只箱子已经开过了	You have already opened this crate
+下次退潮再来	come back at the next low tide
+先打倒箱子旁边的怪	Clear the foes around the crate first
+撬开木箱	Prying the crate open
+捡露出来的木箱	Open the crates that came into view
+潮水 {}后回来	the water is back in {}
+船舱狩猎	Hunt in the hold
+{}后退潮，会露出近路和木箱	Low tide in {}, with a way across and some crates
+骨头里嗡嗡地响	The bones are humming
+鲸要唱歌了	the whale is about to sing
+鲸在唱歌	The whale is singing
+所有怪物都停下来听	every foe has stopped to listen
+怪物都停住了，趁现在动手	The foes stand still. Strike now
+还剩 {} 秒	{} s left
+骨墓狩猎	Hunt among the bones
+{}后鲸会唱歌，那时怪物都会停住	The whale sings in {}, and then every foe stands still
+脚下的冰要裂了	The ice under you is about to go
+换个地方站	stand somewhere else
+冰在响	The ice is creaking
+换个地方站，裂开时怪物也会摔倒	Move away. Foes fall when it cracks too
+冰河狩猎	Hunt on the ice
+同一个地方打久了，冰会裂	Fight in one spot too long and the ice will crack
+石座是空的	The plinth is empty
+它还没走回来	it hasn't walked back yet
+它一动不动	It doesn't move
+在旁边放大招会惊醒它	an ultimate next to it will wake it
+石像醒了	The statue is awake
+醒来的石像	Woken Statue
+地窖狩猎	Hunt in the cellars
+在石像旁边放大招会惊醒它，它掉得更好	An ultimate next to a statue wakes it. It drops better loot
+石像都醒过了，等它们走回石座	Every statue has been woken. Wait for them to walk back
+门锁着	The door is locked
+今天开的是另一扇	another one is open today
+门里的守卫还没倒下	The guards inside are still standing
+今天已经进过这间密室了	You have been in this room today
+明天开另一扇	another door opens tomorrow
+先打倒门口的怪	Clear the foes at the door first
+推开门	Pushing the door open
+密室开了	The hidden room is open
+有人守在里面	someone is guarding it
+守密室的人	Keeper of the Room
+库房里的影子	Shadow in the Storeroom
+开着一条缝的门	Door Ajar
+密室	Hidden room
+打倒守在里面的人	Defeat whoever is guarding it
+今天的密室	Today's hidden room
+五扇门里有一扇开着，进去看看	One of the five doors is open. Go and look
+埋城狩猎	Hunt in the buried city
+今天的密室看过了，明天开另一扇	You have seen today's room. Another opens tomorrow
+沙漏翻过来了	The glass has turned
+倒沙的人走了	the one who pours the sand is gone
+门还开 {}	The door stays open for {}
+地宫狩猎	Hunt in the vault
+下次开门时，倒沙的人会回来	The one who pours the sand returns when the door next opens
+下面的门开着	The way down is open
+还开 {}	{} left
+里面有首领	there is a boss inside
+上面的沙漏漏完，往下的门才开	The way down opens when the glass above runs out
+天黑以后，出来的东西更凶，掉得也更好	What comes out after dark is fiercer, and drops better loot
 # src/door.js
 浏览器未允许全屏，可使用系统全屏快捷键	The browser refused full screen. Use your system's full-screen shortcut.
 确认	OK
@@ -1271,6 +1439,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 在队伍中查看	See the Party page
 在队伍中创建队伍	Create a party on the Party page
 在队伍中确认	Confirm on the Party page
+门还关着	The door is shut
+{} 分钟后打开	opens in {} min
 # src/gear.js
 武器	Weapon
 头盔	Helmet
@@ -2146,6 +2316,13 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 可以刷怪、重复守铃、找遗箱，或在旅图中去别处	Fight, guard the chimes again, look for chests, or travel from the Map
 刷怪、开遗箱，或在旅图中去别处	Fight, open chests, or travel from the Map
 到海崖中央的大钟旁互动	Tap Use at the great bell in the middle of the cliffs
+击败了 {}{}	Defeated {}{}
+{}后会再次出现	back in {}
+密室里的箱子	The chest in the hidden room
+木箱	Crate
+# src/lands.js
+走进长夜	Walk into the long night
+长夜	Long Night
 # src/loot.js
 赤露散	Red Dew Powder
 赤露饮	Red Dew Draught

@@ -222,16 +222,16 @@ const sands={
  tick(g){
   const now=g.world.now(),turn=hourTurn(now),open=hourLeft(now)>0
   if(open&&g.turn!==turn&&here(g).length){
-   g.turn=turn;const king=g.z.packs.find(q=>q.id==='king')
-   if(!g.groupAlive('king'))g.after(4,()=>{g.spawnPack(king)})
+   g.turn=turn;const king=g.z.packs.find(q=>q.id==='king87')
+   if(!g.groupAlive('king87'))g.after(4,()=>{g.spawnPack(king)})
   }
-  if(!open&&g.groupAlive('king')&&!g.mobs.some(v=>live(v)&&v.group==='king'&&v.aggro)){
-   for(const v of g.mobs)if(v.group==='king'&&live(v)){g.fx('smoke',v,{c:GOLD,r:24});v.gone=true}
+  if(!open&&g.groupAlive('king87')&&!g.mobs.some(v=>live(v)&&v.group==='king87'&&v.aggro)){
+   for(const v of g.mobs)if(v.group==='king87'&&live(v)){g.fx('smoke',v,{c:GOLD,r:24});v.gone=true}
    g.announce('沙漏翻过来了 · 倒沙的人走了')
   }
  },
  aim:(g,p,say)=>{
-  const e=g.mobs.find(v=>live(v)&&v.group==='king'&&v.chief)
+  const e=g.mobs.find(v=>live(v)&&v.group==='king87'&&v.chief)
   return e?say('击败 '+e.name,'门还开 '+clock(hourLeft(g.world.now())/1000),e):say('地宫狩猎','下次开门时，倒沙的人会回来',g.huntSpot(p))
  }
 }

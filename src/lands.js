@@ -20,8 +20,8 @@ for(const [id,{band,...c}] of Object.entries(caves)){
  zones[id]={id:+id,region:top.region,index:0,place:top.place,dungeon:false,party:false,next:undefined,big:true,w:2700,h:1800,art:+id,ways:[],holes:[],...c}
  bands[id]=band
 }
-for(const [id,list] of Object.entries(mouths))zones[id].points.push(...list)
-for(const id of Object.keys(caves)){const z=zones[id],king=z.packs.find(g=>g.id==='king');if(king)packLevels(z).king=bands[id][1]}
+for(const [id,list] of Object.entries(mouths))zones[id].points.push(...list.map(q=>({...q,...nav(+id).nearest(q.x,q.y)})))
+for(const id of Object.keys(caves)){const z=zones[id],king='king'+id;if(z.packs.some(g=>g.id===king))packLevels(z)[king]=bands[id][1]}
 /* 长夜: each large field once more, after dark. The same picture under another
  * light, other foes, and one floor only. */
 const night=[.4,.45,.68]

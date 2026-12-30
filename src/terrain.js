@@ -607,7 +607,7 @@ export class Theatre{
   const kickView=finishView(this,frame,focus,this.detail.reduced||!this.shake||this.strained||focus.busy||this.quality==='low')
   const near=!this.detail.reduced&&(focus.near||kickView)
   // Step back for a chief, so its marks and the way out of them stay in view.
-  this.room=lerp(this.room,(frame.boss?this.H<520?1.36:1.24:1)*(this.zone.under?1.14:1),1-Math.exp(-dt*1.6))
+  this.room=lerp(this.room,(frame.boss?this.H<520?1.36:1.24:1)*(this.zone.under?1.3:1),1-Math.exp(-dt*1.6))
   if(near)this.pan(near.x,near.y,dt,0,0,true,near.zoom)
   else this.pan(focus.x,focus.y,dt,focus.dx||0,focus.dy||0,snap||this.wasNear)
   this.wasNear=!!near

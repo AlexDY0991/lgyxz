@@ -103,6 +103,6 @@ console.log('PASS '+Object.keys(caves).length+' floors and three nights: levels,
 {
  let now=HOURS.every*7000+HOURS.open+60e3;const {w,p}=hero(false,40,()=>now);w.travel(p,86);assert.equal(p.scene.z.id,86)
  w.travel(p,87);assert.equal(p.scene.z.id,86,'shut');now=HOURS.every*7001+60e3;w.travel(p,87);const g=p.scene;assert.equal(g.z.id,87)
- p.mhp=p.hp=1e9;run(w,5);const king=()=>g.mobs.find(v=>v.group==='king'&&v.chief&&!v.dead&&!v.gone);assert(king(),'the keeper');clear(g);run(w,6);assert(!king(),'once');now+=HOURS.every;run(w,6);assert(king(),'and the next time')
+ p.mhp=p.hp=1e9;run(w,5);const king=()=>g.mobs.find(v=>v.group==='king87'&&v.chief&&!v.dead&&!v.gone);assert(king(),'the keeper');clear(g);run(w,6);assert(!king(),'once');now+=HOURS.every;run(w,6);assert(king(),'and the next time')
 }
 console.log('PASS lamps, tide, song, ice, statues, doors, hours')
