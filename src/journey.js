@@ -4,7 +4,7 @@
  */
 import {DEPTHS_OPEN,FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
-import {taleOf,chapterNow,wickHere,told} from './tales/list.js'
+import {taleOf,chapterNow,wickHere,told,asks} from './tales/list.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,barred,explored} from './world.js'
@@ -800,6 +800,9 @@ export class Journey extends Encounters {
   if(b.way)return touchWay(this,p,b)
   if(!live(p)||!b)return
   if(b.kind==='service'){
+   // One of the port with a story to ask for says so once; after that the shop opens as always.
+   const ask=p.bot||this.world.preview?null:asks(p.data,b.id,level(p.data))
+   if(ask&&!(p.asked??=new Set()).has(ask.id)){p.asked.add(ask.id);p.mail.push({kind:'tale',id:ask.id,say:''});return}
    const a=p.bot?null:tale(p.data,b.id,this.world.preview),then=b.value==='talk'?undefined:{which:b.value,service:b.id}
    if(a){
     learnPage(p.data,a);touch(p.data)
@@ -980,7 +983,7 @@ export class Journey extends Encounters {
    }
    const allow=!!(b.id.startsWith('bell')||b.id.startsWith('rift')||b.id==='light1'||b.kind==='story')
    const own=this.play?.show?.(this,p,b)
-   return {...b,name,tale:b.kind==='service'&&!!tale(p.data,b.id,this.world.preview)||undefined,spent:!!spent,clear,marked,cold,repeat:allow,...own}
+   return {...b,name,tale:b.kind==='service'&&(!!tale(p.data,b.id,this.world.preview)||!this.world.preview&&!p.asked?.has(asks(p.data,b.id,level(p.data))?.id||'')&&!!asks(p.data,b.id,level(p.data)))||undefined,spent:!!spent,clear,marked,cold,repeat:allow,...own}
   })
  }
  completion(id){

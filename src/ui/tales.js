@@ -10,7 +10,7 @@ import {glowAt,shade} from '../ink.js'
 import {questTabs,offerTale} from './nightdoor.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui} from './base.js'
 
-const VOLUMES=['第一卷 · 没有亮的天','第二卷 · 不肯放手的人','第三卷 · 没有人听见的话']
+const VOLUMES=['第一卷 · 没有亮的天','第二卷 · 不肯放手的人','第三卷 · 没有人听见的话','港口 · 港口的人']
 /** One tile of the sheet with the nine keepsakes. */
 export function keepIcon(v,id,x,y,size,lit=true){
  const img=v.media.get('keeps'),g=v.g,k=KEEPS[id];if(!img||!k)return
@@ -22,18 +22,18 @@ const start=offerTale
 export function talePage(v){
  const p=v.profile,g=v.g,lv=level(p),n=TALES.filter(t=>told(p,t.id)).length,{x,y}=v.shell('故事',n+' / '+TALES.length,1240,724),l=x+34,w=540,r=l+w+26,rw=1240-68-w-26
  questTabs(v,x,y,2)
- const all=TALES.filter(t=>t.part),own=TALES.filter(t=>t.hero),next=TALES.find(t=>!told(p,t.id)&&!shut(p,t,lv))
+ const all=TALES.filter(t=>t.part),port=TALES.filter(t=>t.of),own=TALES.filter(t=>t.hero),next=TALES.find(t=>!told(p,t.id)&&!shut(p,t,lv))
  // Five chapters to a volume; it opens on the one being read.
- const vols=Math.ceil(all.length/5),two=vols>1,vol=two?v.volume??Math.floor(((next?.part||1)-1)/5):0,main=all.slice(vol*5,vol*5+5),top=two?152:102,step=two?109:118,bw=(w+8)/vols
+ const chapters=Math.ceil(all.length/5),vols=chapters+(port.length?1:0),two=vols>1,vol=two?v.volume??(next?.of?chapters:Math.floor(((next?.part||1)-1)/5)):0,main=vol===chapters?port:all.slice(vol*5,vol*5+5),top=two?152:102,step=two?109:118,bw=(w+8)/vols
  if(two)for(const [i,name] of VOLUMES.slice(0,vols).entries())v.button('vol-'+i,vols>2?name.split(' · ')[1]:name,l+i*bw,y+94,bw-8,48,()=>{v.volume=i;v.refresh()},vol===i)
  main.forEach((t,i)=>{
   const h=step-10,Y=y+top+i*step,done=told(p,t.id),why=shut(p,t,lv),now=t===next,on=v.action('tale-'+t.id,t.name,l,Y,w,h,()=>start(v,t))
   g.save();g.beginPath();g.roundRect(l,Y,w,h,7);g.clip()
   v.rect(l,Y,w,h,'#0e1118')
-  if(!why||done){g.globalAlpha=on?1:.86;v.image('tale'+t.part,l+w-300,Y,300,h,'cover',.5,.5);g.globalAlpha=1}
+  if(!why||done){g.globalAlpha=on?1:.86;v.image(t.pic||'tale'+t.part,l+w-300,Y,300,h,'cover',.5,.5);g.globalAlpha=1}
   v.rect(l+w-301,Y,301,h,horiz(g,l+w-301,301,'#0e1118','#0e1118c8','#0e111855','#0e111822'));g.restore()
   trim(g,l,Y,w,h,on||now?gold:done?'#3f6a55':why?'#3a332a':'#6d5636',null,7,on||now?2.2:1.3)
-  const [chapter,name]=t.name.split(' · ')
+  const [chapter,name]=t.of?[t.of,t.name]:t.name.split(' · ')
   v.text(chapter,l+22,Y+22,20,why?dim:antique,'left',serif,600,2,330)
   v.text(name,l+22,Y+50,28,why?dim:done?'#cfe4d8':ivory,'left',serif,700,1.5,360)
   v.text(why||t.line,l+22,Y+79,18.5,why===CARD_SHUT?gold:why?'#b98a6a':pale,'left',ui,500,0,390)

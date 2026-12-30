@@ -32,17 +32,23 @@ export const WHOLE=[
  {id:'lamp',part:5,lv:20,name:'尾声 · 灯是谁点的',line:'天亮了。你去找一个人。'},
  // 第二卷 · 坠星群岛.
  {id:'shore',part:6,lv:21,name:'第六章 · 只进不出的脚印',line:'他替你挡了一下。第二天早上，他自己忘了。'},
+ {id:'wind',who:'reforge',lv:22,name:'风停就走',of:'石翁',pic:'talkTrunk',line:'箱子锁好了，说风一停就走。'},
  {id:'whale',part:7,lv:23,name:'第七章 · 驮着钟楼的鲸',line:'“他说，天亮就放下。”'},
+ {id:'ear',who:'smith',lv:25,name:'左耳',of:'老铁',pic:'talkHorn',line:'“他再说话，我就说我左耳聋了。”'},
  {id:'town',part:8,lv:26,name:'第八章 · 明天会来',line:'同一个晚上，你走了三遍。只有你记得。'},
  {id:'stones',part:9,lv:28,name:'第九章 · 七把凿子',line:'“谁也没有说停。”'},
  {id:'last',part:10,lv:30,name:'第十章 · 第十四下',line:'“名单上要是有你的朋友，你敲不敲？”'},
  // 第三卷 · 霜钟雪岭, 沉日沙海.
  {id:'dusk',part:11,lv:31,name:'第十一章 · 停了很多年的傍晚',line:'“饭在锅里，热着呢。慢慢走，不着急。”'},
  {id:'inn',part:12,lv:33,name:'第十二章 · 住店只收时辰',line:'“亮着就算。”'},
+ {id:'coins',who:'merchant',lv:34,name:'零头',of:'红绫',pic:'talkCoins',line:'“最后一笔，我钱都数好了！”'},
  {id:'mute',part:13,lv:35,name:'第十三章 · 那一声“不”',line:'他说过的。声音太小，没有人听见。'},
  {id:'market',part:14,lv:37,name:'第十四章 · 昨天卖多少钱',line:'“里头有人哭的，贵。有人笑的，更贵。”'},
+ {id:'lights',who:'journey',lv:38,name:'灭灯',of:'周嫂',pic:'talkWall',line:'“夜班最没意思，走一夜，屁事没有。”'},
  {id:'sands',part:15,lv:40,name:'第十五章 · 最后一粒沙',line:'“第十三盏。我找了好久呢。”'}
 ]
+/** 港口的人: four of the port (of, who: where they stand) have something to
+ * ask between level 20 and 40. */
 /** What the journal shows: as far as the level cap reaches. */
 export const TALES=WHOLE.filter(t=>t.lv<=LEVEL_CAP)
 export const taleOf=id=>WHOLE.find(t=>t.id===id)
@@ -69,6 +75,8 @@ export function arrive(p,id){
 export const wickHere=p=>!told(p,'morning')||told(p,'sands')
 /** Open and not yet played: the first one is what the screen suggests. */
 export const waiting=(p,lv)=>p&&!p.trial?TALES.filter(t=>!told(p,t.id)&&!shut(p,t,lv)):[]
+/** Somebody of the port with something to ask, by where they stand. */
+export const asks=(p,who,lv)=>p&&!p.trial?TALES.find(t=>t.who===who&&!passed(p,t.id)&&!shut(p,t,lv)):undefined
 export const keepsOf=p=>TALES.filter(t=>t.keep&&told(p,t.id)).map(t=>t.keep)
 /** What the hero carries into a dungeon, if anything. */
 export const keepOf=p=>keepsOf(p).includes(p.keep)?p.keep:''

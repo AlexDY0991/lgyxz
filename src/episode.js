@@ -25,6 +25,7 @@ const FACE={
  smith:{name:'老铁',figure:'npc1',c:'#e0a070'},sage:{name:'石翁',figure:'npc2',c:'#8fd0d8'},trader:{name:'红绫',figure:'npc3',c:'#ff8f8f'},
  banker:{name:'钱掌柜',figure:'npc4',c:'#d9c39a'},reader:{name:'书蕴',figure:'npc5',c:'#b9a2ff'},captain:{name:'云帆船长',figure:'npc6',c:'#ff9b7a'},
  spark:{name:'小焰',figure:'npc7',c:'#ffc46b'},watch:{name:'陈九',figure:'npc8',c:'#a9c99a'},granny:{name:'潮生婆婆',figure:'npc9',c:'#9fc3cf'},
+ tally:{name:'老秤',figure:'npctally',c:'#c9bda0'},
  aunt:{name:'周嫂',figure:'npcaunt',c:'#8fb0e0'},elder:{name:'老婆婆',figure:'npc9',c:'#9fc3cf'},guard:{name:'守夜人',figure:'npc8',c:'#a9c99a'},
  // 失钟镇, and the one who keeps it.
  gong:{name:'更夫',figure:'npcgong',c:'#c9b98f'},forge:{name:'铁匠',figure:'npcforge',c:'#e0a070'},boy:{name:'阿鲤',figure:'npcahe',c:'#ffb37a'},mother:{name:'潮生娘',figure:'npcmother',c:'#a9c4e8'},keeper:{name:'第八守钟人',figure:'npckeeper',c:'#9fb0e8'},

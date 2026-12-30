@@ -104,10 +104,14 @@ function talk(v,e){
   if(!q.bust)return
   g.save();g.globalAlpha=k;const c=dim&&dimmed(v,q.bust);if(c)g.drawImage(c,x,H-size*.96,size*c.width/c.height,size);else if(!dim)v.image(q.bust,x,H-size,size,size,'contain',.5,1);g.restore()
  }
- if(e.lastWho&&e.lastWho!==key){const [w,m]=e.lastWho.split('/'),was=m==='true';if(was!==mine)show(isNaN(w)?w:+w,was,1,true)}
- show(l.who,mine,slide,false)
+ // A close look at something: the painting fills the screen, nobody stands before it.
+ const pic=l.pic&&v.media.get(l.pic)
+ if(l.pic!==e.seenPic){e.seenPic=l.pic;e.picAt=v.time}
+ if(pic){const k=out((v.time-e.picAt)*1.5),big=1.02+.0022*Math.min(24,v.time-e.picAt),w=Math.max(W,H*16/9)*big,h=w*9/16;g.save();g.globalAlpha=k;v.rect(0,0,W,H,'#06070c');g.drawImage(pic,(W-w)/2,(H-h)*.42,w,h);g.restore()}
+ if(!pic&&e.lastWho&&e.lastWho!==key){const [w,m]=e.lastWho.split('/'),was=m==='true';if(was!==mine)show(isNaN(w)?w:+w,was,1,true)}
+ if(!pic)show(l.who,mine,slide,false)
  v.rect(0,H-band*1.5,W,band*1.5,vert(g,H-band*1.5,band*1.5,'#06070c00','#06070cd6','#06070cf4'))
- const n=phone?34:25,x0=mine?W*.1+(v.safeL||0):size*(s.bust?.74:s.figure?.62:.2)+(v.safeL||0)*.5,wide=(mine?W-size*.72-x0:W*.94-x0)-(v.safeR||0)*.5,y=H-band
+ const n=phone?34:25,x0=mine||pic?W*.1+(v.safeL||0):size*(s.bust?.74:s.figure?.62:.2)+(v.safeL||0)*.5,wide=(mine&&!pic?W-size*.72-x0:W*.94-x0)-(v.safeR||0)*.5,y=H-band
  v.text(s.name,x0,y+6,n*.86,s.c,'left',serif,700,2.5,wide)
  if(s.name)v.rect(x0,y+n*.86,Math.min(wide,300)*slide,2,horiz(g,x0,300,s.c,shade(s.c,0)))
  // Typed out letter by letter, in whichever language is shown.

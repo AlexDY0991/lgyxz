@@ -22,4 +22,8 @@ import {inn} from './inn.js'
 import {mute} from './mute.js'
 import {market} from './market.js'
 import {sands} from './sands.js'
-export const tales={opening,luna,dawn,blaze,camellia,melody,lark,winter,drake,bells,eighth,morning,lamp,shore,whale,town,stones,last,dusk,inn,mute,market,sands}
+import {wind} from './wind.js'
+import {ear} from './ear.js'
+import {coins} from './coins.js'
+import {lights} from './lights.js'
+export const tales={opening,luna,dawn,blaze,camellia,melody,lark,winter,drake,bells,eighth,morning,lamp,shore,whale,town,stones,last,dusk,inn,mute,market,sands,wind,ear,coins,lights}

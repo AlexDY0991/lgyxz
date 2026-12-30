@@ -8910,3 +8910,171 @@ AI / 镜像	AI / Mirrors
 两座都走完了	Both dungeons done
 两座副本都走完了，本周的装备已经领过。	Both dungeons are done and this week's gear is claimed.
 两座副本都走完一次，再得一件史诗或传说装备。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。	Clear both once for an Epic or Legendary piece. The solo board counts runs made alone. Raids with AI allies count too.
+
+# src/tales/coins.js
+老秤	Old Tally
+零头	The Odd Coppers
+港口的人	People of the Port
+初一收账，他晌午准到。今天都掌灯了。	First of the month he collects. Noon, on the dot. And now the lamps are lit.
+不来收还不好？	Isn't that good news?
+好什么好！最后一笔，我钱都数好了！	Good? It's the last payment! I've got it counted out!
+……你去看看，别是掉海里了。	…Go and look. He may have walked into the sea.
+（一串脚印，左脚深，右脚浅。左脚那只，鞋底是破的。）	(A line of footprints, the left deep, the right shallow. The left shoe has a hole in it.)
+（路边一只空面碗，还是温的。碗底压着账单，写着“已付”。）	(An empty noodle bowl by the road, still warm. Under it is a bill, marked “paid”.)
+（一颗算盘珠子。前面有光。）	(A bead from an abacus. There is a light ahead.)
+他每个月都走这条路	He walks this road every month
+沿着路找人	Look for him along the road
+拦路的影子	Shadow on the Road
+它们也在等收账的人	They are waiting for the collector too
+看看这是什么	See what this is
+看一看	Look
+影子围上去了	The shadows are closing in
+它们也听见了钱响	They heard the coins too
+去有光的地方	Go to the light
+（收账的老秤坐在路边，鞋底磨穿了。身边搁着一只大口袋。）	(Old Tally is sitting by the road, his soles worn through. A big sack lies beside him.)
+铺子前年就关了。东家没了，没人要这笔钱。	The house closed two years ago, friend. The master's dead. Nobody wants this money.
+那您每个月还来？	And you still come every month?
+她给我留茶。别家看见我，都关门。	She keeps tea for me. Other people see me and shut the door.
+（口袋里全是她还过的钱，一文没动。）	(In the sack is everything she ever paid. He hasn't touched it.)
+跟他怎么说	What do you say?
+“您自己跟她说。”	“Tell her yourself.”
+“我替您说。”	“I'll tell her.”
+铺子前年就关了。这些是你还过的钱，他一文没动。	The house closed two years ago. This is what you paid. He never touched it.
+红掌柜，铺子前年就关了。钱都在这儿，一文没动。	Miss Scarlet, the house closed two years ago. It's all here. Every coin.
+（红绫没说话。）	(Scarlet says nothing.)
+（她把口袋往柜上一倒，一个一个数。数了半个时辰。）	(She empties the sack on the counter and counts it coin by coin. It takes her half the evening.)
+少两个铜板。	Two coppers short.
+……路上吃了碗面。	…I had a bowl of noodles on the way.
+亲兄弟明算账！两个铜板，拿什么还？	Friends are friends. Coin is coin! Two coppers. How will you pay?
+我就会记账。	All I can do is keep books.
+（她把账本推了过去。）	(She pushes the ledger across to him.)
+先记上。茶钱另算。	Then write it down. Tea is extra.
+第二天，柜台后面多了一把椅子。	The next day there was a second chair behind the counter.
+
+# src/tales/ear.js
+左耳	The Left Ear
+墙那边，天天早上敲三下。咚咚咚。问我起了没有。	That wall. Every morning, three knocks. Bang, bang, bang. Was I up yet.
+谁敲？	Who was it?
+老布，修锁的，西边来的。死三年了。	Bram. Locksmith, came from the west. Three years dead.
+我俩合开一扇门。我说往里开，他说往外开。吵了一架，一人装了一副合页。	We shared a door. I said it opens in. He said it opens out. We had a row, and each hung his own hinges.
+那门怎么开？	So how does it open?
+开不了！二十年没开过！	It doesn't! Twenty years it hasn't!
+他再说话，我就说我左耳聋了。他住我左边。	After that, when he talked, I told him my left ear had gone. He lived on my left.
+……您不聋？	…You're not deaf?
+我说，钥匙呢？	I said, where's the key?
+扔了！熔渣坡！	Threw it out! Slag Slope!
+（他说完，往坡那边看了一眼。）	(Then he looks over toward the slope.)
+三堆渣，一把钥匙	Three heaps of slag, one key
+翻渣堆找钥匙	Dig for the key
+赶走它们	Drive them off
+渣堆暖和，它们不肯走	The slag is warm. They won't leave
+等它暗下去再翻	Dig when the glow dies down
+亮着的时候，烫手	While it glows, it burns
+翻一翻	Dig
+渣堆	Slag
+烫！	Hot!
+（一副合页。新的，没用过。）	(A set of hinges. New. Never hung.)
+（一把铁勺，柄断了。）	(An iron ladle with a broken handle.)
+（第三堆翻到底，你摸到了钥匙。）	(At the bottom of the third heap your hand finds the key.)
+（上面缠着布条。扔的人怕它摔坏了。）	(It is wrapped in cloth. Whoever threw it didn't want it broken.)
+……你还真去了。	…You actually went.
+（老铁拆了一副合页。拆的是自己那副。）	(Old Iron takes off one set of hinges. His own.)
+推开那扇门	Open the door
+往外推	Push it out
+（门往外开了。）	(The door opens out.)
+（老布的台子上摆着一排铜喇叭，是助听用的。一个比一个小，一个比一个细。）	(On Bram's bench stands a row of brass ear trumpets, each smaller and finer than the last.)
+（最后一个底下压着纸条：“老铁，试试这个。左耳用。”）	(Under the last one is a note: “Try this, Iron. For the left.”)
+（老铁站了很久，把它塞进了左耳。）	(Old Iron stands there a good while. Then he puts it in his left ear.)
+听见什么了？	What do you hear?
+……吵死了。	…Too much noise.
+第二天早上	The next morning
+（他朝墙上敲了三下。那边没有人。）	(He knocks on the wall three times. No one is on the other side.)
+（这边床上，你翻了个身。）	(On this side, in the spare bed, you roll over.)
+（这边床上，裴燃翻了个身。）	(On this side, in the spare bed, Blaze rolls over.)
+起了起了！	I'm up, I'm up!
+他还是说自己左耳不好使。	He still says his left ear is no good.
+
+# src/tales/lights.js
+灭灯	Lights Out
+我家那口子啊，说夜班最没意思，走一夜，屁事没有。我不信。你陪我走一趟。	That husband of mine. Night watch is the dullest job there is, he'd say. Walk all night, nothing happens. I never believed him. Come and walk it with me.
+点巡夜的灯	Light the watch lamps
+你看这钉子，歪的。他钉的。家里那个也歪。	See this nail? Crooked. That's his. The one at home's crooked too.
+夜里的影子	Shadows in the night
+别让它们靠近周嫂	Keep them away from Mrs. Tanner
+这叫屁事没有？！	He calls this nothing?!
+您没事吧？	Are you all right?
+我没事。他有事。回去我再问他。	I'm fine. He won't be. Wait till I get home.
+哎，这不是我那块坐垫吗！我找了两年！他说让狗叼走了！	Here, that's my cushion! Two years I looked for that! He told me the dog took it!
+你们家有狗？	You have a dog?
+没有啊！	We do not!
+又来了	Here they come again
+这一拨多	More of them this time
+他回家一个字都没提！	He never said a word about it!
+守到天亮	Hold until morning
+守住最后一盏灯	Guard the last lamp
+还有这么多？他一个人？	All these? And him on his own?
+天快亮了	Nearly morning
+（城角的墙砖上刻满了小字，一行挨着一行。）	(At the corner of the wall the bricks are covered in small scratched writing, line under line.)
+（“十点一刻，灭灯。”“十点半，灭灯。”“十一点了，还不睡。”）	(“Quarter past ten. Light out.” “Half past ten. Light out.” “Eleven, and still up.”)
+这记的什么？哪家的灯？	What's he counting? Whose light?
+（从这里望下去，只看得见一扇窗。是染坊的。）	(From here you can see just one window. It is the dye house.)
+（周嫂没有说话。她顺着墙，一行一行摸到最底下。）	(Mrs. Tanner says nothing. She follows the lines down with her hand, one by one, to the last.)
+（“十二点。灯还亮着。”）	(“Twelve. Light still on.”)
+……他还有脸说我。	…And he had the nerve to scold me.
+第二天夜里	The next night
+（陈九当班。他走到城角，往下看了一眼，掏出小刀。）	(Nine has the watch. At the corner he looks down, and takes out his knife.)
+十点。灭灯。	Ten o'clock. Light out.
+……今天睡得早。	…Early tonight.
+夜班真没意思。他走了二十年。	A dull job, the night watch. He has done it for twenty years.
+
+# src/tales/list.js
+风停就走	When the Wind Drops
+箱子锁好了，说风一停就走。	The trunk is packed. He'll leave when the wind drops, he says.
+“他再说话，我就说我左耳聋了。”	“When he talked, I told him my left ear had gone.”
+“最后一笔，我钱都数好了！”	“It's the last payment! I've got it counted out!”
+“夜班最没意思，走一夜，屁事没有。”	“Dullest job there is. Walk all night, nothing happens.”
+
+# src/tales/wind.js
+我爷爷有口箱子，搁门边搁了四十年。锁好的，说风一停就走。	My grandfather kept a trunk by the door. Forty years. Locked and packed. He'd leave when the wind dropped, he said.
+小时候一起风，我就不敢睡。怕风停。	So as a boy I never slept on windy nights. I was afraid it would stop.
+后来发大水，冲走了。昨天有人说，在沉星滩看见了。	Then a flood took it. Yesterday somebody saw it on Fallen Star Beach.
+……不急，不急。你什么时候去？	…No hurry. No hurry. When are you going?
+现在就去。	Right now.
+哎。也好，也好。	Ah. Good. Good.
+箱子一半埋在沙里	Half a trunk, sticking out of the sand
+找到箱子	Find the trunk
+在滩子东头	At the east end of the beach
+赶走螃蟹	Drive off the crabs
+它们把箱子当成了家	They have moved in
+拖箱子	Drag the trunk
+（箱子很沉。你试了两下，才把它从沙里拔出来。）	(The trunk is heavy. It takes you two tries to pull it out of the sand.)
+拖着箱子走不快。螃蟹钳住了，就先打螃蟹	The trunk slows you down. If a crab grabs it, deal with the crab first
+把箱子拖回去	Drag the trunk home
+回去拿箱子	Go back for the trunk
+（箱子拖不动了。）	(The trunk won't move.)
+螃蟹要抢箱子	The crabs want the trunk
+它们钳住了，箱子就拖不动	While they hold it, it won't budge
+这是人家的箱子！	That's not your trunk!
+就快到了	Nearly there
+住在箱子里的大蟹	The Crab That Lived in the Trunk
+它追来了	It has come after you
+箱子底下还有一个洞	There was a hole under the trunk
+原来是你住的。	So it was your house.
+（你拖了一路。）	(You dragged it all the way.)
+沉吧？修钟的家伙，都是铁。	Heavy, eh? Clockmaker's tools. All iron.
+打开箱子	Open the trunk
+锁早就锈了	The lock rusted long ago
+碰一下锁	Touch the lock
+（锁一碰就开了。里面是石头，满满一箱。）	(The lock opens at a touch. Inside are stones, right to the top.)
+……他早就把东西拿出来了。	…He'd unpacked. Long ago.
+装石头干什么？	Why the stones?
+说了要走的人，箱子轻了，不好看嘛。	A man says he's leaving, his trunk can't go light. How would that look?
+（石头上面，整整齐齐码着布鞋。一双也没沾过地。）	(On the stones lie cloth shoes, in neat rows. Not one has touched the ground.)
+这是我奶奶的针脚。一年一双。她怕他路上没鞋穿。	That's my grandmother's stitching. A pair a year. So he'd have good shoes for the road.
+那她早就看见石头了。	Then she saw the stones.
+看见了。看见了还年年做。	She saw them. And made the next pair.
+（他数了一遍，又数了一遍。）	(He counts them. He counts them again.)
+四十一双。这两个人啊，谁也没跟谁说。	Forty-one. And neither of them ever said a word.
+（海上的风停了。他把箱子推回了门边。）	(Out at sea the wind drops. He pushes the trunk back beside the door.)
+四十一双新鞋，一双也没走成。	Forty-one pairs of new shoes, and not one of them left.
+港口	The Port
