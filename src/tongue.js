@@ -3,6 +3,8 @@
  * small part travels with the first screen. It hangs on globalThis because the
  * pages that arrive later are bundles of their own. */
 export const english=()=>!!globalThis.TONGUE
+// English voices wait for the producer's ear: ?voice plays them.
+export const dubbed=()=>english()&&/[?&]voice\b/.test(globalThis.location?.search||'')
 /** For words that are measured or taken apart before they are drawn. */
 export const tr=s=>globalThis.TONGUE?globalThis.TONGUE.tr(String(s)):s
 /** How many characters wide a label is, counted in Chinese ones. */

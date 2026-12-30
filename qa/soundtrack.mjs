@@ -22,7 +22,8 @@ try{
   await page.mouse.click(5,5)
   await page.waitForFunction(()=>qaGame.bells.ctx?.state==='running'&&qaGame.bells.tracks.track==='p0'&&qaGame.bells.tracks.song)
   if(url.startsWith('file:')){
-   await press('Enter');await press('Enter')
+   // One key from the title to the heroes: nobody is saved here yet.
+   await press('Enter')
    await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick1')
    await press('ArrowRight')
    await page.waitForFunction(()=>qaGame.bells.tracks.line==='pick9'&&qaGame.bells.tracks.speech)
@@ -41,8 +42,6 @@ try{
    await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowRight')
    await page.waitForFunction(third=>qaGame.bells.tracks.line==='pick'+third&&qaGame.bells.tracks.speech,third)
    await press('Enter');await page.fill('#hero-name','试音');await press('Enter')
-   await page.waitForFunction(()=>qaGame.ui.screen==='roster')
-   await press('Enter')
    // A first character's first steps are chapter one; leave it by its own way out.
    await page.waitForFunction(()=>qaGame.episode&&!qaGame.loading)
    await page.evaluate(()=>qaGame.finishStory())
@@ -71,12 +70,16 @@ try{
  {
   const page=await browser.newPage(),asked=[];page.on('request',r=>{if(r.url().includes('/audio/'))asked.push(r.url().match(/audio\/([\w-]+)/)[1])})
   await page.addInitScript(()=>localStorage.setItem('longge.chimes.v3.lang','"en"'))
-  await page.goto(host.url+'/?qa');await page.waitForFunction(()=>globalThis.TONGUE&&globalThis.qaGame?.ui.areas.some(a=>a.id==='sound'));await page.mouse.click(5,5)
+  await page.goto(host.url+'/?qa&voice');await page.waitForFunction(()=>globalThis.TONGUE&&globalThis.qaGame?.ui.areas.some(a=>a.id==='sound'));await page.mouse.click(5,5)
   await page.waitForFunction(()=>qaGame.bells.tracks?.song)
   const long=await page.evaluate(async ids=>{const t=qaGame.bells.tracks,out=[];for(const i of ids)for(const k of ['pick','ult'])out.push((await t.buffer(k+i)).duration);return out},debut)
   assert.equal(long.length,16);assert.ok(long.every(n=>n>1.2&&n<5.6),long.join())
   await page.evaluate(()=>qaGame.bells.tracks.buffer('pick3'))
   assert.deepEqual(asked.filter(k=>/pick|ult/.test(k)),[...debut.flatMap(i=>['en_pick'+i,'en_ult'+i]),'pick3'])
+  // Until the producer has heard them, English players get the first voices too.
+  asked.length=0;await page.goto(host.url+'/?qa');await page.waitForFunction(()=>globalThis.TONGUE&&globalThis.qaGame?.ui.areas.some(a=>a.id==='sound'));await page.mouse.click(5,5)
+  await page.waitForFunction(()=>qaGame.bells.tracks?.song);await page.evaluate(()=>qaGame.bells.tracks.buffer('ult1'))
+  assert.ok(asked.includes('ult1')&&!asked.some(k=>k.startsWith('en_')),asked.join())
   await page.close();console.log('English voices PASS')
  }
 }finally{await browser.close();await host.close()}

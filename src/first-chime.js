@@ -4,7 +4,7 @@ import {Game,frameDt} from './game.js'
 import {dir,seedRng,playable,lerp,clamp} from './core.js'
 import {createProfile} from './loot.js'
 import {expose,at,animate} from './combat.js'
-import {english} from './tongue.js'
+import {dubbed} from './tongue.js'
 
 const gold='#ffd482',mint='#83efdc',red='#ff654a'
 // Short, self-contained calls from the existing cast, in seconds. Keep the
@@ -27,7 +27,7 @@ export class FirstChime{
  constructor(hero,motion=true){
   this.motion=motion
   this.hero=playable.includes(hero)?hero:1
-  this.voice=english()&&englishCalls[this.hero]||calls[this.hero]||calls[1]
+  this.voice=dubbed()&&englishCalls[this.hero]||calls[this.hero]||calls[1]
   this.width=346;this.focus={x:435,y:296,dy:0,dx:0};this.slow=1
   this.reset()
  }
