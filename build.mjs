@@ -62,7 +62,7 @@ if(all.length!==Object.keys(same.CHIME_FILES).length||all.some(([k,to])=>same.CH
 // 飞行挑战 is a game of its own (sky/); only the flying field knows its address.
 const sky=await packSky((name,data)=>publish(name,data),url)
 const extras={showreel:{js:filmSpell},'ui/airfield':{js:'globalThis.CHIME_FILES.skyfield='+JSON.stringify(url('sky/field.webp'))+';'}}
-const src=path.resolve('src'),partNames=['terrain','showreel','ui/outfit','ui/jewels','ui/colosseum','ui/rankboard','ui/beyond','ui/tales','ui/quests','ui/waypage','ui/markpage','ui/airfield','guard','lang/english','practice']
+const src=path.resolve('src'),partNames=['terrain','showreel','ui/outfit','ui/jewels','ui/colosseum','ui/rankboard','ui/beyond','ui/tales','ui/quests','ui/waypage','ui/markpage','ui/airfield','guard','lang/english','practice','lands']
 const parts={},lazy={name:'lazy-parts',setup(b){
  b.onResolve({filter:/^\./},args=>{
   const name=path.parse(args.path).name
@@ -88,11 +88,17 @@ for(const f of Object.keys(outline.metafile.inputs).filter(f=>f.startsWith('src/
   if(whole)list.add('default')
   for(const n of braces.split(','))if(n.trim())list.add(n.trim().split(/\s+as\s+/)[0])
  }
+// lands.js puts the outlying maps on the shared table once; the client fetches
+// it before anything that needs them, so no other part carries a copy.
+const landed={name:'lands-once',setup(b){
+ b.onResolve({filter:/\/lands\.js$/},args=>args.kind==='import-statement'?{path:'lands',namespace:'landed'}:undefined)
+ b.onLoad({filter:/./,namespace:'landed'},()=>({contents:''}))
+}}
 const fromKit={name:'from-kit',setup(b){
  b.onResolve({filter:/^\./},args=>{const file=isShared(args);return file?{path:file,namespace:'kit'}:undefined})
  b.onLoad({filter:/./,namespace:'kit'},args=>({contents:'const m=globalThis.CHIME_KIT['+JSON.stringify(args.path)+'];'+[...wanted[args.path]].map(n=>n==='default'?'export default m.default;':'export const '+n+'=m.'+n+';').join('')}))
 }}
-for(const name of partNames)parts[path.basename(name)]=(await build({...browser,plugins:[fromKit,slimDesign],entryPoints:['src/'+name+'.js'],banner:extras[name]||{},define:{SKY_PAGE:JSON.stringify(sky)},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
+for(const name of partNames)parts[path.basename(name)]=(await build({...browser,plugins:[landed,fromKit,slimDesign],entryPoints:['src/'+name+'.js'],banner:extras[name]||{},define:{SKY_PAGE:JSON.stringify(sky)},format:'esm',outdir:'build',entryNames:'part-[hash]'})).outputFiles[0]
 const kits=Object.entries(wanted).map(([file,names],i)=>({file,i,names:[...names]}))
 const {entryPoints,...page}=browser
 const client=await build({...page,format:'iife',plugins:[slimDesign,lazy],stdin:{resolveDir:'.',sourcefile:'first.js',contents:

@@ -39,6 +39,7 @@ export class Grid {
    paint(Math.min(...xx),Math.min(...yy),Math.max(...xx),Math.max(...yy),(x,y)=>polygon(x,y,pts),val)
   }
   for(const pts of zone.floors||[])fill(pts,1)
+  for(const [x,y,rx,ry] of zone.rooms||[])paint(x-rx,y-ry,x+rx,y+ry,(a,b)=>((x-a)/rx)**2+((y-b)/ry)**2<1)
   for(const [r,x0,y0,...coords] of zone.ways||[]){
    let a=x0,b=y0
    for(let i=0;i<coords.length;i+=2){

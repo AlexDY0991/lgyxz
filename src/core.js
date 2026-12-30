@@ -86,3 +86,6 @@ export const seedRng=seed=>()=>{seed=Math.imul(seed,1664525)+1013904223|0;return
 /** A character's name: 2-8 letters of any script, digits or underscores. */
 export const nameRE=/^[\p{L}\p{N}_]{2,8}$/u
 export const cleanHeroName=s=>typeof s==='string'?s.normalize('NFKC').trim():''
+/** The caves under the large fields (caves.js). Off: only a look around
+ * (?isles, offline) finds the way down. */
+export const DEPTHS_OPEN=true

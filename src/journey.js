@@ -2,14 +2,13 @@
  * Event scripts and objective selection. Each public region lives once in
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
-import {FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {DEPTHS_OPEN,FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
 import {taleOf,chapterNow,wickHere,told} from './tales/list.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,barred,explored} from './world.js'
 import {deepPlays} from './depths.js'
-import {DEPTHS_OPEN} from './caves.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
 import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
@@ -464,13 +463,13 @@ export class Journey extends Encounters {
    // Hunting grounds refill quickly; the main loop is clearing packs.
    // A field boss takes longer to return.
    const boss=group.chief?.skill&&!z.dungeon
-   let delay=boss?TUNE.fieldBoss:e.elite?36:z.id===1?18:24
-   if(boss)this.announce('击败了 '+group.chief.name+' · '+delay+' 秒后会再次出现','','info')
+   let delay=boss?group.chief.rest||TUNE.fieldBoss:e.elite?36:z.id===1?18:24
+   if(boss)this.announce('击败了 '+group.chief.name+(group.held?'':' · '+(delay<200?delay+' 秒':Math.round(delay/60)+' 分钟')+'后会再次出现'),'','info')
    const refill=()=>{
     if(this.players.some(p=>live(p)&&dst(p,group)<(boss?120:62))){this.after(7,refill);return}
     if(!this.groupAlive(group.id))this.spawnPack(group)
    }
-   this.after(delay,refill)
+   if(!group.held)this.after(delay,refill)
   }
  }
  // Of 25 ordinary kills, up to 6 come from packs, 4 from lieutenants.
@@ -525,6 +524,15 @@ export class Journey extends Encounters {
   }
   grant(p,0,Math.round((1+.3*pay)*(e.elite?5:1)*(e.affix==='hoard'?4:1)*rich*field))
   tally(p,'kills')
+ }
+ /** A crate at low water, a locked room: what it holds for this one hero. */
+ windfall(q,at,kind){
+  const p=q.data,before=level(p),lv=Math.max(bands[this.z.id]?.[0]||1,Math.min(before,(bands[this.z.id]?.[1]||before)+1)),big=kind==='vault'
+  const xp=full(p)?0:Math.round(killXp(Math.min(lv,before+2))*brisk(before)*(big?30:7)),gold=Math.round((1+.3*lv)*(big?40:9))
+  grant(p,xp,gold);if(xp)this.updateLevel(q,before)
+  if(this.rng()<(big?1:.22))this.gearDrop(q,at,[q],rollRank(DROPS[big?'chief':'elite'],this.rng),lv)
+  this.fx('burst',at,{c:GOLD,r:big?24:15});this.fx('chest',at,{source:q.id})
+  this.note(q,(big?'密室里的箱子':'木箱')+(xp?' · '+xp+' 经验':'')+' · '+gold+' 金','g13','loot')
  }
  /** Rough gems, once they are open and the hero can set them. */
  gem(q,e,from){
@@ -876,7 +884,8 @@ export class Journey extends Encounters {
    // A hidden cache shows only up close, and stays gone once searched.
    if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
-   if(b.kind==='mechanism'&&!this.bossActive&&![9,10,12].includes(this.z.id)&&!this.z.dark)return false
+   if(b.kind==='mechanism'&&!this.bossActive&&![9,10,12].includes(this.z.id)&&!this.z.under)return false
+   if(this.play?.hidden?.(this,p,b))return false
    if(b.depths&&!DEPTHS_OPEN&&!this.world.preview)return false
    if(b.id==='notch'&&!(b.mark>this.t)||b.id==='whale'&&this.bossActive)return false
    if(b.id.startsWith('mirror')&&this.z.id===10&&(!this.correct||this.flags.mirror))return false
@@ -1389,17 +1398,12 @@ export class Journey extends Encounters {
   if(toll(p.data,FREE_LEVEL+1)&&told(p.data,'lamp'))return {...g('第二卷 · 坠星群岛','凭月卡继续往前走，点这里看看'),open:'card',step:'月卡开放'}
   const todo=this.suggest(p)
   if(todo)return todo
-  if(this.z.dark)return this.lampGoal(p,g)
+  if(this.play?.aim)return this.play.aim(this,p,g)
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))
   if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
   if(z===1)return g('原野巡游','可以刷怪、重复守铃、找遗箱，或按 M 去别处','bell2')
   if(z!==5)return g('自由历练','刷怪、开遗箱，或按 M 去别处',this.huntSpot(p))
   return g('召来负钟巨鲸','到海崖中央的大钟旁按 F','whale')
- }
- /** Down in the dark: the nearest lamp that can be lit. */
- lampGoal(p,g){
-  const b=closest(this.points.filter(b=>b.id.startsWith('lamp')&&this.t>=(b.cold||0)),p,Infinity)
-  return g('矿洞狩猎',b?'点亮矿灯看得更远，也会引来精英，掉落更好':'灯都用过了，等灯油渗上来再点',b||this.huntSpot(p))
  }
  /** The nearest living foe whose level is closest to yours. */
  huntSpot(p){

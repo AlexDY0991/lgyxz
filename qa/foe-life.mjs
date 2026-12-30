@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {Playbill} from '../src/playbill.js'
 import {beasts} from '../src/encounters.js'
+import '../src/lands.js'
 import {zones} from '../src/world.js'
 import {makeActor} from '../src/models.js'
 import {studies,study} from '../src/bounty.js'

@@ -508,7 +508,7 @@ export class Encounters extends Combat {
    c.done=true
    this.announce(e.name+' 呼来了援手','','info')
    const from=this.mobs.length
-   this.addWave(e,help[this.z.id]?c[1].map(k=>help[this.z.id][k]):c[1],e.group)
+   const aid=help[this.z.base||this.z.under||this.z.id];this.addWave(e,aid?c[1].map(k=>aid[k]):c[1],e.group)
    for(const m of this.mobs.slice(from))m.calledBy=e.id
   }
   if(def.rage&&!e.rage&&e.hp<e.mhp*def.rage){

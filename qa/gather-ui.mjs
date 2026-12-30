@@ -1,4 +1,5 @@
 /** After build. Real model, touch at phone size and mouse on desktop. */
+import '../src/lands.js'
 import {zones} from '../src/world.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'

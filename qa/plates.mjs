@@ -2,6 +2,7 @@
 // near the camera (at most six in memory), binds the four in view, falls back
 // to the overview for a missing tile, clamps the camera to the map's own size
 // and picks the eight fires nearest the view. A single-plate map is unchanged.
+import '../src/lands.js'
 import {zones} from '../src/world.js'
 import {build} from 'esbuild'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'

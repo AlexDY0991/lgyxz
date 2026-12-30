@@ -1,16 +1,12 @@
 import {RIFT,RIFT_LV} from './boons.js'
-/** Everything built for levels 31-40: 霜钟雪岭 and 沉日沙海, the two solo runs
- * and the two raids on them, and the two grounds that belong to no map.
- * world.js calls this with its own helpers; shapes are in map units.
+/** The runs of levels 31-40: two solo runs and two raids, and the two
+ * grounds that belong to no map.
+ * lands.js calls this with its own helpers; shapes are in map units.
  * What happens on each floor is in frost.js (snow) and dune.js (sands). */
-import snow from './maps/snow.json' with { type: 'json' }
-import sands from './maps/sands.json' with { type: 'json' }
 
 const oval=(cx,cy,rx,ry,n=28)=>Array.from({length:n},(_,i)=>{const a=i/n*2*Math.PI;return [Math.round(cx+Math.cos(a)*rx),Math.round(cy+Math.sin(a)*ry)]}).flat()
 export function frontier({add,zones,pt,still,lore,box,pack,boss,go,role,chief}){
  const later=g=>({...g,held:true})
- add(52,'霜钟雪岭','ice',snow.spawn,{subtitle:'雪停在半空里。山那边，一直是同一个傍晚。',...snow})
- add(53,'沉日沙海','fire',sands.spawn,{subtitle:'太阳挂在沙丘上，很多年没有落下去。',...sands})
 
  /* 雪下驿站, a solo run of level 33. Fire is the only thing that counts. */
  add(54,'风雪路','ice',[60,566],{

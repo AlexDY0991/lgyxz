@@ -1,6 +1,7 @@
 // Prints one zone's walkable grid for floor.py: every cell a hero can reach
 // from where the zone starts, and every point or pack that stands off it.
 // Run: node tools/mapedit/floor.mjs <zone>
+import '../../src/lands.js'
 import { zones } from '../../src/world.js'
 import { Grid } from '../../src/nav.js'
 import { sizeOf } from '../../src/core.js'

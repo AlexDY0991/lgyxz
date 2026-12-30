@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {geared} from './runs.mjs'
+import '../src/lands.js'
 import {routes} from '../src/world.js'
 const assisted=process.argv.includes('--ai'),late=process.argv.includes('--late') // the raids that never start with fewer than three
 const browser=await launch()

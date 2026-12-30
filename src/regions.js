@@ -25,8 +25,23 @@ preset([52],'snow',[0xe5f4ff,0xb6caef,0x746b71,2.31,0xffd19a,1.56],[.81,.92,1,.3
 preset([53],'sand',[0xffdaa3,0xb8d9f8,0x925739,2.48,0xffe4ad,1.52],[.98,.76,.5,.33],
  [.83,.89,1.04],[1.11,1.05,.84],{effect:5,surface:'sand',air:'sand'})
 // Under the isles: lantern light on the near side, crystal light on the far.
-preset([71],'cave',[0xffd9a6,0x8f9cc8,0x3a3340,2.3,0xb79bff,1.9],[.5,.42,.72,.24],
+preset([71,72,73],'cave',[0xffd9a6,0x8f9cc8,0x3a3340,2.3,0xb79bff,1.9],[.5,.42,.72,.24],
  [.84,.88,1.12],[1.08,1.01,.95],{surface:'stone',air:'cave'})
+// The hold: lamp gold over deep water. The bones: pale, with sea light in them.
+preset([74,75],'hold',[0xffd6a0,0x7fa6bd,0x40352c,2.4,0x9be0ff,1.7],[.55,.72,.8,.26],
+ [.82,.95,1.04],[1.1,1.03,.92],{surface:'stone',air:'cave'})
+preset([76,77],'bone',[0xf6ecd6,0x8fb4cc,0x4a4350,2.4,0x9be8ff,1.75],[.62,.86,.95,.28],
+ [.84,.95,1.08],[1.04,1.03,1],{surface:'stone',air:'cave'})
+preset([78,79],'underice',[0xe2f2ff,0x9ec4ea,0x55607a,2.35,0xffd19a,1.6],[.6,.85,1,.34],
+ [.8,.95,1.14],[1,1.04,1.09],{surface:'stone',air:'cave'})
+preset([80,81,82],'crypt',[0xffdcae,0x93a4c6,0x463e46,2.35,0xaecbff,1.75],[.62,.66,.82,.26],
+ [.84,.91,1.1],[1.1,1.03,.93],{surface:'stone',air:'cave'})
+preset([83,84,85],'buried',[0xffdcaa,0xa7a8b8,0x6e4a33,2.42,0xffd79a,1.6],[.92,.72,.48,.28],
+ [.9,.91,1],[1.1,1.03,.88],{surface:'sand',air:'cave'})
+preset([86,87],'glass',[0xffd690,0x8b8fc0,0x5c3c30,2.42,0xffc66a,1.8],[1,.76,.4,.32],
+ [.88,.88,1.08],[1.12,1.03,.86],{surface:'sand',air:'cave'})
+preset([503,623,633],'longnight',[0xd5e2ff,0x7f95cf,0x3d3a55,2.3,0xffc98a,1.8],[.34,.42,.72,.3],
+ [.86,.93,1.12],[1.04,1.02,.98],{surface:'stone',air:'night'})
 const base={id:'base',shade:[1,1,1],glint:[1,1,1]}
 export const themeFor=z=>scenes.get(z.id)||base
 export const hot=z=>z.mood==='fire'&&!themeFor(z).surface

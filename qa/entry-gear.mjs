@@ -1,6 +1,7 @@
 /** Report outcomes with ordinary, unmodified gear at each area's entry level. */
 import assert from 'node:assert/strict'
 import {debut,heroes,JOINS} from '../src/core.js'
+import '../src/lands.js'
 import {levels} from '../src/world.js'
 import {play} from './runs.mjs'
 const roster=debut.filter(h=>!JOINS[h])

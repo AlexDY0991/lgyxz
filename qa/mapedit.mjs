@@ -8,6 +8,7 @@ import {mkdtempSync,readFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {Grid} from '../src/nav.js'
+import '../src/lands.js'
 import {nav} from '../src/world.js'
 const dir=mkdtempSync(join(tmpdir(),'maps-'))
 const server=spawn(process.execPath,['tools/mapedit/serve.mjs','0'],{env:{...process.env,MAPS_DIR:dir},stdio:['ignore','pipe','inherit']})

@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { existsSync } from 'node:fs'
 import { Grid,follow } from '../src/nav.js'
+import '../src/lands.js'
 import { zones,nav } from '../src/world.js'
 import { dst,seedRng,MW,MH,code } from '../src/core.js'
 

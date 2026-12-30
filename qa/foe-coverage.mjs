@@ -3,6 +3,7 @@
  * The manifest records reviewed changes, not a claim that an existing mesh
  * has been redesigned just because it meets the render budget. */
 import assert from 'node:assert/strict'
+import '../src/lands.js'
 import {zones,levels,closed} from '../src/world.js'
 import {beasts} from '../src/encounters.js'
 import {LEVEL_CAP} from '../src/core.js'

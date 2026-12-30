@@ -770,7 +770,7 @@ export class Combat {
   cd(p,key,t,duration)
   if(p.loan&&key===heroes[p.hero-1].mastery?.id&&key!=='H09X'&&p.book.includes('T01'))p.state.rewindUntil=t+3
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
-  if(ult&&has(p,'SB01'))p.state.zenith=t+8
+  if(ult){if(has(p,'SB01'))p.state.zenith=t+8;this.play?.great?.(this,p)}
   if(isDamaging&&target)p.target=target.id
   animate(p,ult?'R':isDamaging&&key!=='H12X'?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):

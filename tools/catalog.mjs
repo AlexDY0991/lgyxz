@@ -6,6 +6,7 @@ import path from 'node:path'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {fingerprint} from './revision.mjs'
+import '../src/lands.js'
 import {zones,routes} from '../src/world.js'
 process.chdir(fileURLToPath(new URL('..',import.meta.url)))
 const pages=['README.md','index.html','src','sky','build.mjs','server.mjs','package.json','package-lock.json','tools','qa','docs','art','public','build','licenses','启动游戏.command','局域网开房.command','.gitignore']

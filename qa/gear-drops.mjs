@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import {geared} from './runs.mjs'
+import '../src/lands.js'
 import {zones} from '../src/world.js'
 const browser=await launch()
 try{

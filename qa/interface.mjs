@@ -7,6 +7,7 @@ import {launch,execGame,canvasControls} from './browser.mjs'
 import {geared} from './runs.mjs'
 import {addItem} from '../src/loot.js'
 import {dungeonIds} from '../src/core.js'
+import '../src/lands.js'
 import {openDungeons} from '../src/world.js'
 const [out='build/qa-interface',old]=process.argv.slice(2)
 fs.mkdirSync(out,{recursive:true})

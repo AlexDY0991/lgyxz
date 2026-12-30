@@ -1,6 +1,5 @@
 import {castView} from './cast-view.js'
 import {spotlight} from './spotlight.js'
-import {gloom} from './caves.js'
 import {forceWinter} from './season.js'
 import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
@@ -13,7 +12,8 @@ import {UI} from './ui/ui.js'
 import {Media,Base} from './ui/base.js'
 import {Buzz,strained,warningTime} from './impact.js'
 // Keep WebGL and models off the path to the first interactive title frame.
-const theatre=()=>import('./terrain.js')
+// The dungeons, the outlying fields and the caves (lands.js) come with it.
+const theatre=()=>Promise.all([import('./terrain.js'),import('./lands.js')]).then(([t])=>t)
 import {zones} from './world.js'
 import {clamp,dst,lerp,frameDt} from './core.js'
 const $=id=>document.getElementById(id)
@@ -179,7 +179,7 @@ export class Client extends Wire {
   },()=>this.error('没有打开，请检查网络后再试。'))
  }
  /** The game without a server (src/practice.js), fetched once. */
- async practice(){return this.sim??=await import('./practice.js')}
+ async practice(){if(!this.sim){await import('./lands.js');this.sim=await import('./practice.js')}return this.sim}
  /** 中文 / English, at once and without leaving the world. */
  async language(to){
   this.lang=to;this.vault.put('lang',to)
@@ -309,7 +309,7 @@ export class Client extends Wire {
  }
  async swap(f){
   const key=++this.revision
-  this.loading=true;this.winAt=0;this.ec=0;this.queue=[];this.wantedZone=zones[f.zone]
+  this.loading=true;this.winAt=0;this.ec=0;this.queue=[];
   this.ui.present('loading');this.ui.notes=[]
   const film=this.coda?this.last:before[f.zone];this.coda=0
   await this.tale(film);if(key!==this.revision)return
@@ -322,7 +322,7 @@ export class Client extends Wire {
   try{
    await this.stage();if(key!==this.revision)return
    this.engine.targetWidth=this.settings.zoom;this.demoWidth()
-   progress(30)
+   progress(30);this.wantedZone=zones[f.zone]
    await this.engine.setZone(this.wantedZone,f.me,fraction=>progress(30+fraction*65))
    if(key!==this.revision)return
    await this.engine.settle(this.frame,this.frame.me,()=>key===this.revision)
@@ -344,8 +344,8 @@ export class Client extends Wire {
  }
  async stage(){
   if(this.engine)return
-  const {Theatre,rangedCue}=await theatre()
-  this.bells.ranged=rangedCue
+  const {Theatre,rangedCue,gloom}=await theatre()
+  this.bells.ranged=rangedCue;this.gloom=gloom
   if(!this.engine){this.engine=new Theatre($('stage'),$('weather'));this.resize()}
  }
  /** Whoever is picked on the character list gets their map and body ready in
@@ -355,8 +355,8 @@ export class Client extends Wire {
   if(key!==this.primed){this.primed=key;this.primeAt=now+450;return}
   if(!key||now<this.primeAt)return
   this.primeAt=1/0
-  const z=zones[row.zone],on=()=>this.primed===key&&!this.frame
-  if(z)this.stage().then(()=>on()&&this.engine.rehearse(z,row.hero,on)).catch(e=>console.warn('prime',e))
+  const on=()=>this.primed===key&&!this.frame
+  this.stage().then(()=>on()&&zones[row.zone]&&this.engine.rehearse(zones[row.zone],row.hero,on)).catch(e=>console.warn('prime',e))
  }
  simulate(dt){
   const u=this.ui
@@ -413,7 +413,7 @@ export class Client extends Wire {
    this.pad?.moveId!=null||this.pad?.attackId!=null||this.pad?.cast||this.holdAttack||this.manual||this.right
   const shot=this.demo?{}:spotlight(this.spot??={},f,this.queue,now,focus,{motion:opts.motion,busy})
   u.beat=this.spot?.beat
-  gloom(f,zones[f.zone],now/1000)
+  this.gloom?.(f,zones[f.zone],now/1000)
   if(shot.tone){f.tone=shot.tone;f.mood=true}else if(f.mood)f.tone=f.mood=undefined
   focus.busy=!!busy
   focus.near=shot.near||castView(this.castView,f,this.queue,now,busy)

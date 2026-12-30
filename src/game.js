@@ -3,7 +3,9 @@ import {KEEPS,taleOf,shut,keepsOf,told} from './tales/list.js'
 import {talePay} from './quests.js'
 import {lookSlots,pattern,appearance,collected} from './livery.js'
 import { Drops } from './drops.js'
+import './lands.js'
 import { Journey } from './journey.js'
+import {hourLeft,hourWait} from './depths.js'
 import { finish,guide,level,reach,toll,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
@@ -312,6 +314,7 @@ export class Game {
   if(barred(z)&&!this.preview)return
   if(toll(p.data,need))return g.note(p,z.place+' · 凭月卡进入','g13')
   if(level(p.data)<need&&!this.preview)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
+  if(z.hours&&hourLeft(this.now())<=0&&!this.preview){const m=Math.ceil(hourWait(this.now())/6e4);return g.note(p,'门还关着 · '+(m>=60?Math.floor(m/60)+' 小时 ':'')+m%60+' 分钟后打开')}
   // Out of a cave a hero stands where they went in.
   const mouth=g.z.under===id&&zones[id].points.find(b=>b.value===g.z.id)
   if(!z.dungeon){this.returnHome(p,id,mouth?this.scene(id).grid.nearest(mouth.x,mouth.y+22):undefined);return}
