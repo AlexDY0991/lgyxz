@@ -5833,8 +5833,6 @@ AI / 镜像	AI / Mirrors
 最后一盏灯还没亮	One lamp is still dark
 跳过这一段？	Skip this chapter?
 以后可以在标题页的“第一章”重看。	You can replay it from "Chapter One" on the title screen.
-{}将在 {} 级版本加入	{} joins with the level {} update
-{} 级版本加入	Joins with the Lv {} update
 先离开副本，再打开故事	Leave the dungeon first, then open the story
 古龙	Ancient Dragon
 鲸	Whale

@@ -2,6 +2,7 @@
 // poses. No source rig, root travel, FBX loader or independent combat clock.
 // Clip channels: local pelvis offset (leg lengths), local bone quaternions,
 // and two weapon orientations in actor space.
+import {footing} from './footing.js'
 import * as T from 'three'
 import curves from './hero-motion.json' with {type:'json'}
 const bones=['hips','chest','neck','thighL','calfL','footL','thighR','calfR','footR','armL','foreL','armR','foreR','blade','shield']
@@ -46,6 +47,8 @@ export function motion(b,id,h0){
  for(const name of bones){const bone=new T.Object3D();bone.name=name;root.add(bone);rig[name]=bone}
  const mixer=new T.AnimationMixer(root),actions=new Map()
  const toe=new V(),rotation=new Q(),rot=new T.Euler(),tmp=new Q(),ankle=new V()
+ const balance=footing(b,id,leg)
+ let velocity=0
  let cycle=0,run=0,move=0,guard=0,turn=1,hurt=1,flash=0,dead=0
  function layer(name,t,w){
   if(w<.0001)return
@@ -76,6 +79,7 @@ export function motion(b,id,h0){
  }
  function step(speed,dt,scale){
   const v=Math.min(105,Math.max(0,speed))
+  velocity=v
   const lerp=T.MathUtils.lerp
   move=lerp(move,smooth(v/18),1-Math.exp(-dt*19))
   run=lerp(run,smooth((v-27)/32),1-Math.exp(-dt*16))
@@ -144,6 +148,16 @@ export function motion(b,id,h0){
    }
    if(id===12&&!strike&&!dying)b.armR.rotation.x+=.38*move*Math.cos(cycle*2*Math.PI)
   }
+  if(!full&&!reduced&&(action==='shot'||action==='Q')&&id!==3){
+   const settle=(1-smooth((p-.16)/.84))*(1-move)
+   const kick=Math.sin(Math.PI*Math.min(1,p/.52))*settle
+   base.position.y-=.052*settle
+   base.position.z-=.045*kick
+   for(const side of ['L','R']){
+    b['thigh'+side].rotation.x-=.22*settle
+    b['calf'+side].rotation.x+=.42*settle
+   }
+  }
   if(b.mantle){
    // The cloth is long enough to drag. Keep the lower panel clear of
    // the boots and trail it along the ground as the wearer falls.
@@ -183,6 +197,7 @@ export function motion(b,id,h0){
   }
   if(!dying)floor()
   else base.position.y=Math.max(.28,base.position.y)
+  balance(velocity,dt,cycle,action,p,reduced||dying||unit?.stun||unit?.dash||unit?.lift>0)
   if(roll>0){
    // The shield pack has no roll. Tuck into one forward rotation; the
    // server already supplies horizontal displacement and jump height.

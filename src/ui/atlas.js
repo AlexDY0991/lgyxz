@@ -1,7 +1,7 @@
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {span,english,own,either,tr} from '../tongue.js'
-import {billing,debut,waits,JOINS,heroes,skills,learned,clamp,lerp} from '../core.js'
+import {billing,waits,heroes,skills,learned,clamp,lerp} from '../core.js'
 import {armorOf} from '../gear.js'
 import {level} from '../loot.js'
 import {bondsOf} from '../bonds.js'
@@ -231,7 +231,7 @@ export class Atlas extends Base {
   this.air(false)
   this.iconButton('back','back','返回',left,51,()=>this.back(),40)
   this.text('创建角色',left+37,52,20,antique,'left',serif,600,2.8)
-  const wait=waits(this.select),big=this.app.mobile?1.28:1,wide=either(480,Math.max(480,w*.36))*(big>1?1.25:1),head=big>1?1.14:1
+  const big=this.app.mobile?1.28:1,wide=either(480,Math.max(480,w*.36))*(big>1?1.25:1),head=big>1?1.14:1
   this.text('选择职业   ·   创建后职业不能更换',left+either(163,300),53,14*big,dim)
   const labelY=clamp(h*.192,145,211)
   this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3*big,accent,'left',ui,500,1.44)
@@ -256,14 +256,16 @@ export class Atlas extends Base {
   this.para(sp.detail,left,y+142,big>1?either(640,510):485,16*big,ivory,25,ui,3)
   // Faces shrink to fit between the left margin and the 选定 button. Past
   // thirteen they would be too small to tap: twelve to a page, then 更多.
-  const bonds=bondsOf(this.select)
-  const all=billing.length,paged=all>13,page=paged?Math.floor(billing.indexOf(this.select)/12):0,shown=paged?billing.slice(page*12,page*12+12):billing
+  const bonds=bondsOf(this.select).filter(b=>!b.heroes.some(waits))
+  // Who joins with a later version is not shown here at all.
+  const cast=billing.filter(id=>!waits(id))
+  const all=cast.length,paged=all>13,page=paged?Math.floor(cast.indexOf(this.select)/12):0,shown=paged?cast.slice(page*12,page*12+12):cast
   const bx=w-left-301,n=paged?13:all,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
   this.text('同行旅人'+(paged?'  '+(page+1)+' / '+Math.ceil(all/12):''),left,bottom-54,13*big,antique,'left',serif,500,1.12)
   line(g,[left+(paged?150:98)*big*either(1,1.3),bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
-  const choose=id=>{if(waits(id))return this.notice(heroes[id-1].name+'将在 '+JOINS[id]+' 级版本加入');this.select=id;this.selectedSkill=1;this.swapTime=this.time}
+  const choose=id=>{this.select=id;this.selectedSkill=1;this.swapTime=this.time}
   if(paged){
-   const x=left+stepX*12,next=debut[(page+1)*12]||debut[0]
+   const x=left+stepX*12,next=cast[(page+1)*12]||cast[0]
    const on=this.action('morePick','更多角色',x,bottom-30,fw+2,fh+32,()=>choose(next))
    this.rect(x,bottom-29,fw,fh,'#141a24d8');trim(g,x+.5,bottom-28.5,fw-1,fh-1,on?ivory:'#72634b',null,4,.91)
    this.center('›',x+fw/2,bottom-29+fh/2,30,on?ivory:gold,0,serif)
@@ -272,22 +274,19 @@ export class Atlas extends Base {
   for(const [i,id] of shown.entries()){
    const a=heroes[id-1],x=left+stepX*i
    const on=this.action('pick'+id,a.name,x,bottom-30,fw+2,fh+32,()=>choose(id))
-   const active=this.select===id,late=waits(id)
+   const active=this.select===id
    if(active){g.save();g.globalCompositeOperation='lighter';glowAt(g,a.color,x+fw/2,bottom+14,76,.36);g.restore()}
    g.save();cutPath(g,x,bottom-29,fw,fh,5);g.clip()
    this.image('face'+id,x,bottom-29,fw,fh)
-   if(late)this.rect(x,bottom-29,fw,fh,'#0a0d16ea')
-   else if(!active&&!on)this.rect(x,bottom-29,fw,fh,'#080a1363')
-   if(late)this.center(JOINS[id]+' 级',x+fw/2,bottom-29+fh/2,fw<70?17:20,'#a89c84',.5,number,600)
+   if(!active&&!on)this.rect(x,bottom-29,fw,fh,'#080a1363')
    g.restore()
    trim(g,x+.5,bottom-28.5,fw-1,fh-1,active?gold:on?ivory:'#72634b',null,4,active?1.6:.91)
    if(active)lozenge(g,x+fw/2,bottom-29,6.1,ivory,'#ba8850')
-   const tie=!late&&bonds.find(b=>b.heroes.includes(id)&&id!==this.select)
+   const tie=bonds.find(b=>b.heroes.includes(id)&&id!==this.select)
    if(tie){glowAt(g,tie.c,x+fw-7,bottom-22,12,.6);lozenge(g,x+fw-7,bottom-22,4.6,tie.c,'#3a2418')}
-   this.center(a.name,x+fw/2,bottom-29+fh+21,(fw<70?14.5:16)*head,late?'#7d766b':active?gold:on?ivory:'#b6aea4',fw<70?1:2,serif,600,stepX-4)
+   this.center(a.name,x+fw/2,bottom-29+fh+21,(fw<70?14.5:16)*head,active?gold:on?ivory:'#b6aea4',fw<70?1:2,serif,600,fw+2)
   }
-  if(wait)this.button('enter',JOINS[this.select]+' 级版本加入',bx,bottom-9,301,58,()=>choose(this.select))
-  else this.button('enter','选定 '+hero.name,bx,bottom-9,301,58,()=>this.app.nameHero(this.select),true)
+  this.button('enter','选定 '+hero.name,bx,bottom-9,301,58,()=>this.app.nameHero(this.select),true)
   if(bonds.length)this.text('羁绊  ·  '+bonds.map(b=>b.name+'（'+b.heroes.filter(h=>h!==this.select).map(h=>heroes[h-1].name).join('、')+'）').join('   '),bx+150,bottom-34,14*head,'#ffd0b0','center',ui,500,.5,360,true)
   this.text('下一步为角色取名',bx+150,bottom+74,13.4*head,pale,'center',ui,400,.5,330)
  }

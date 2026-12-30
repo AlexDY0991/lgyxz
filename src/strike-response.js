@@ -33,6 +33,36 @@ export function respond(b,k,yaw,unit){
  const dx=Math.sin(k.a-yaw),dz=Math.cos(k.a-yaw)
  const power=(unit.boss?.2:unit.elite||unit.chief?.56:1)*(k.w>1?.47:.285)
  const bend=pulse(t)*power,lag=pulse((t-.09)/.91)*power
+ // Let the shoulder take the blow before a guard loses his weapon line.
+ // A quadruped absorbs it with the far leg pair and unloads the near one.
+ const catchUp=pulse((t-.17)/.83)*power
+ if(b.pawfL){
+  for(const s of [-1,1]){
+   const side=s<0?'L':'R'
+   for(const end of ['f','b']){
+    const front=end==='f'?1:-1
+    const load=catchUp*(.52+.73*dz*front+.41*dx*s)
+    b['thigh'+end+side].rotation.x-=load
+    b['calf'+end+side].rotation.x+=1.76*load
+    b['paw'+end+side].rotation.x-=.76*load
+   }
+  }
+  if(b.mandible){
+   b.mandible.rotation.x+=.66*lag
+   b.earL.rotation.x-=.88*catchUp;b.earR.rotation.x-=1.07*catchUp
+  }
+ }else if(b.foreL&&b.thighL){
+  const lean=(Math.abs(dx)>.25?dx:k.reverse?-1:1)
+  for(const s of [-1,1]){
+   const side=s<0?'L':'R'
+   const load=(.62+s*lean*.32)*Math.max(0,catchUp)
+   b['thigh'+side].rotation.x-=load
+   b['calf'+side].rotation.x+=1.62*load
+   b['arm'+side].rotation.z+=s*catchUp*(1.1+.37*s*lean)
+   b['arm'+side].rotation.x-=dz*(.74*bend-.95*catchUp)
+   b['fore'+side].rotation.x+=.82*catchUp
+  }
+ }
  b.chest.rotation.x+=bend*dz
  b.chest.rotation.z-=bend*dx
  b.chest.rotation.y+=bend*(.61*dx+(k.reverse?-.35:.35)*dz)
@@ -51,6 +81,7 @@ export function contactSound(bells,event,model,amount){
  const now=bells.ctx.currentTime
  if(bells.gates.surface>now)return
  bells.gates.surface=now+.095
+ if([2,4,7,8,9,10,13].includes(event.basic||event.hero))amount*=.31
  const hard=event.crit||event.heavy
  const note=(hz,to,duration,gain,delay=0,type='wind')=>
   bells.voice(hz,duration,gain*amount*(hard?1.2:1),delay,type,to,.002)

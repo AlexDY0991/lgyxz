@@ -1,8 +1,8 @@
 /** Client-only impact marks. No extra textures, lights or network timers. */
-import {S,clamp} from './core.js'
+import {S,U,clamp} from './core.js'
 import {themeFor,hot} from './regions.js'
 import {polygon} from './nav.js'
-import {PI,tau,cos,sin,out,px,line,poly,arc,star,glowAt,shade} from './ink.js'
+import {PI,tau,cos,sin,out,px,line,dot,poly,arc,star,glowAt,shade} from './ink.js'
 
 export const lean=v=>v.reduced||v.view?.strained||v.view?.quality==='low'
 export const particleLimit=v=>v.reduced?64:lean(v)?116:v.frame?.threats?.length?180:300
@@ -155,4 +155,72 @@ export function finishMark(g,e,s,k,small,reduced){
   poly(g,[-w*2,0,0,-w,3*w,0],'#f3ffff')
   g.restore()
  }
+}
+
+// Sample the player's posed boots before the ground pass. Keep at most
+// three short scuffs, anchored on the map even during a camera push.
+export function footfalls(v,g,dt){
+ const p=v.me,a=v.view?.actors?.get(p?.id)
+ if(!p?.player||!a?.space||p.dead||p.dash||p.pose==='dodge'||p.lift>0||p.trail||
+   lean(v)||v.frame.threats?.length||v.apparition||dt>.16){
+  v.boots=null;return false
+ }
+ let state=v.boots
+ if(state?.a!==a){
+  const left=a.space.getObjectByName('footL'),right=a.space.getObjectByName('footR')
+  if(!left||!right)return false
+  state=v.boots={a,steps:[],speed:0,run:0,feet:[{joint:left},{joint:right}]}
+ }
+ const speed=p.speed||0
+ const brake=speed<12&&state.speed>=12&&state.run>.12
+ state.run=speed>=28?state.run+dt:speed<12?0:state.run
+ state.speed=speed
+ const s=v.scale
+ let low=null
+ for(const foot of state.feet){
+  const point=foot.joint.localToWorld(v.joint.set(0,0,.076))
+  foot.x=point.x*U;foot.y=point.z*U*S;foot.h=point.y
+  if(!low||foot.h<low.h)low=foot
+  const press=px((.23-foot.h)/.14)
+  if(press>0){
+   const [x,y]=v.screen(foot)
+   g.save();g.translate(x,y);g.scale(s,s*S);g.rotate(PI/2-p.a)
+   g.scale(1,.55);dot(g,0,0,3.1,shade('#130e18',press*.34));g.restore()
+  }
+  foot.land=speed>26&&foot.up&&foot.h<.153
+  if(foot.h>.205)foot.up=true
+  if(foot.land)foot.up=false
+ }
+ if(brake||low.land){
+  if(state.steps.length===3)state.steps.shift()
+  state.steps.push({x:low.x,y:low.y,a:PI/2-p.a,age:0,brake,kind:v.yule?'frost':surface(v.zone,low.x,low.y)})
+ }
+ for(const m of state.steps){
+  m.age+=dt
+  const k=px(m.age/(m.brake?.39:.235)),f=1-k
+  if(!f)continue
+  const [x,y]=v.screen(m),water=m.kind==='water'
+  const tint=water?'#a3ebff':m.kind==='frost'?'#e2f6ff':m.kind==='cinder'?'#ffaf60':m.kind==='sand'?'#ffd490':'#d9bf99'
+  g.save();g.translate(x,y);g.scale(s,s*S);g.rotate(m.a)
+  const d=out(k)*(m.brake?16:8)
+  if(water)arc(g,d,tint,f*.74,.32,5.69)
+  else{
+   // Raked edges and a soft dust fan behind the planted sole.
+   for(const side of [-1,1]){
+    const r=side*(1.2+d*.26)
+    if(m.brake){
+     poly(g,[1,side,-d,r*.68,-d*.4,r*.9],shade('#231d20',f*.58))
+     line(g,[0,side,-d*.44,r*.81,-d*1.12,r*.7],shade(tint,f*.72),.42)
+    }
+    for(let i=0;i<4;i++){
+     const u=.32+i*.215
+     dot(g,-d*u,r*u*(1+.33*sin(4*i)),(.8+i*.61)*(.55+k),shade(tint,f*f*.43))
+     dot(g,-d*(u+.23),r*(u+.42),(.32+i*.11)*f,shade(tint,.86*f))
+    }
+   }
+  }
+  g.restore()
+ }
+ while(state.steps[0]?.age>=.39)state.steps.shift()
+ return true
 }

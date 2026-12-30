@@ -66,8 +66,44 @@ export function forgedSurface(tex){
 
 // Two close-up bosses. All grain is attached to undeformed skin coordinates,
 // so it follows the limbs. The width filter drops threads before they alias.
-export function heirloom(shader,stag){
- const finish=stag?`
+export function heirloom(shader,type){
+ const finish=type==='watch'?`
+   if(materialID>6.5 && materialID<7.5){
+    // Dark, tight reeds. The weft winds between the radial splits.
+    float radius=length(restPt.xz-vec2(0.,-.023));
+    float cane=atan(restPt.z+.023,restPt.x)*10.186;
+    float warp=fibre(cane+.11*sin(44.*radius));
+    float weft=fibre(radius*41.+.21*warp);
+    float wet=smoothstep(.17,.38,patina);
+    float stain=smoothstep(.3,.56,radius)*(.52-.31*wet);
+    tone=clamp(.38+.44*wet+.21*warp+.24*weft-stain,.16,1.41);
+    relief+=.23*weft+.35*warp;
+    diffuseColor.rgb*=vec3(1.,.91,.79);
+   }else if(steel>.5){
+    float oxide=smoothstep(.28,.49,patina);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.026,.125,.099),oxide*.75);
+    tone*=.79+.56*oxide;
+   }else if(cloth>.5){
+    tone*=.59+patina+.24*fibre(roughUV.x*23.);
+   }`:type==='whale'?`
+   if(fur>.5){
+    // Cold water mottling, small pale islands and rolling grey ridges.
+    vec2 p=vec2(restPt.x+.38*restPt.y,restPt.z-.31*restPt.y);
+    float tide=texture2D(surface3,p*1.43).r;
+    float freckles=texture2D(surface3,p*5.4).r;
+    float salt=smoothstep(.37,.51,freckles)*smoothstep(.28,.4,tide);
+    float flank=smoothstep(.18,.44,abs(restPt.x));
+    float groove=fibre(p.x*11.+2.8*tide+.85*sin(p.y*11.));
+    float scars=smoothstep(.76,1.,groove)*flank;
+    tone=clamp(.38+1.54*tide+.24*groove+.82*salt,.21,1.65);
+    diffuseColor.rgb*=vec3(.67,.93,1.08);
+    diffuseColor.rgb+=vec3(.25,.36,.34)*salt+vec3(.035,.098,.092)*scars;
+    relief+=.48*tide+.24*groove+.17*salt;
+   }else if(materialID>6.5&&materialID<7.5){
+    float row=fibre(11.*clothUV.y+.09*fibre(15.*clothUV.x));
+    tone*=.63+.21*row+.55*patina;
+    relief+=.29*row;
+   }`:type==='stag'?`
    if(materialID>7.5){
     // Fur follows each tapered lock, from the broad root to the pale tip.
     float strand=clothUV.x*15.+.36*sin(10.*clothUV.y)+.49*patina;

@@ -31,14 +31,21 @@ function grip(b,k,x,y,z){
   .multiply(target)
  seat?.()
 }
-export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec){
+export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec,reduced=false){
  const {armL:l,armR:r,foreL:el,foreR:er,chest,neck}=b
  const cast=Math.max(0,swing,guard),load=Math.max(0,-swing),reverse=action==='attack2'?-1:1
  const lift=action==='attack3'?load*2:0
  const breath=Math.sin(sec*2.13)
+ // The server has already launched the projectile at phase zero. At
+ // release the wrist leaves the string, not the other way round.
+ const shot=!reduced&&(action==='shot'||action==='Q')
+ const brace=shot?1-smooth((phase-.28)/.72):0
+ const snap=shot?smooth(phase/.14)*(1-smooth((phase-.14)/.49)):0
  if(id===2||id===9){
-  const aim=action==='shot'?smooth(phase/.21)*(1-smooth((phase-.38)/.62)):cast,tilt=id===9?.38:-.44
-  chest.rotation.y=-.26-.87*aim+.14*b.hips.rotation.y
+  const aim=shot?brace:action==='shot'?smooth(phase/.21)*(1-smooth((phase-.38)/.62)):cast,tilt=id===9?.38:-.44
+  chest.rotation.y=-.26-.87*aim+.14*b.hips.rotation.y+.15*snap
+  chest.rotation.x-=.11*brace
+  chest.rotation.z+=(id===9?.12:-.17)*snap
   r.rotation.set(-.4-1.03*aim-.32*arm,-.22+.51*aim,.27+.47*aim)
   er.rotation.set(-.85+.72*aim,0,0)
   // Keep Zhuo Hang's idle bow clear of the forearm. Both arches return
@@ -48,7 +55,16 @@ export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec){
   l.rotation.x=-.14+.8*arm*(1-aim)-.46*aim
   l.rotation.z=-.25-.79*aim
   el.rotation.set(-.91-1.19*aim,.54*aim,.67*aim)
-  drawBow(b,draw,aim)
+  if(shot){
+   // Counterbalanced release. The bow arm holds the shot line as
+   // the drawing elbow travels back and the string settles.
+   const free=smooth(phase/.17)
+   l.rotation.y-=.68*free*brace
+   l.rotation.x+=.42*snap
+   el.rotation.x-=.29*snap
+   r.rotation.x-=.13*snap
+   drawBow(b,brace*(1-smooth(phase/.105))-.046*Math.sin(phase*39)*snap,aim*(1-free))
+  }else drawBow(b,draw,aim)
  }else if(id===3){
   // Alternate lead and rear fist, with a high double guard.
   const jab=reverse===1?cast:0,cross=reverse===-1?cast:0
@@ -81,6 +97,27 @@ export function weaponPose(b,id,action,phase,move,arm,swing,guard,ult,sec){
   r.rotation.z=.22+(tide?.92:frost?.22:.63)*cast
   er.rotation.x=-.69-.32*move-(frost?.16:.49)*cast
   grip(b,'L',.12+.11*arm+(frost?1.06:tide?.42:.19)*cast,.13,.19+(tide?.43:.07)*cast)
+ }
+ if(shot&&id!==2&&id!==9&&id!==3){
+  const flick=brace-.63*snap
+  if(id===8){
+   // Send the ice from a high wrist and let the rod dip into the recoil.
+   l.rotation.x-=1.14*flick;el.rotation.x+=.68*flick
+   r.rotation.z+=.68*brace
+   chest.rotation.x+=.22*snap-.12*brace
+  }else if(id===4||id===10){
+   const side=id===4?1:-1
+   chest.rotation.y+=side*(.57*brace-.87*snap)
+   chest.rotation.z+=side*.23*snap
+   r.rotation.x-=1.24*brace;er.rotation.x+=.48*brace
+   l.rotation.z-=.58*brace
+  }else if(id===7){
+   r.rotation.y+=.82*flick;er.rotation.x-=.34*brace
+   chest.rotation.z+=.14*snap
+  }else if(id===13){
+   l.rotation.x-=1.17*flick;el.rotation.x+=.52*brace
+   r.rotation.z+=.72*brace;chest.rotation.y-=.37*brace
+  }
  }
  neck.rotation.y=-.73*chest.rotation.y
 }

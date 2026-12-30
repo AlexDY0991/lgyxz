@@ -1314,9 +1314,9 @@ export function makeActor(kind,livery=0){
  if(bodyMat){
   if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.2:1);lit(shader,light);cel(shader)}
   else{
-   const artisan=type==='host'||type==='stag'
+   const artisan=['host','stag','whale','watch'].includes(type)
    bodyMat.customProgramCacheKey=()=>artisan?type:coat?'coated-beast':'beast'
-   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type==='stag');finishFoe(shader,finish);cel(shader,[1,.62,.42])}
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
   }
  }
  const props=new T.SkinnedMesh(geo,bodyMat)
@@ -1458,7 +1458,7 @@ export function makeActor(kind,livery=0){
     all.hem.rotation.set(.04+.2*move+.055*Math.sin(sec*2.1-.9)+.076*stride,.09*stride+.08*force,-.07*turn+.022*Math.sin(sec*2.4))
    }
    if(clips&&!all.mantle&&look!==1&&look!==11&&look!==12){
-    weaponPose(all,look,action,phase,move,clips.arm,swing,block,skill,sec)
+    weaponPose(all,look,action,phase,move,clips.arm,swing,block,skill,sec,reduced)
    }
    if(clips)clips.play(sec,dt,action,phase,dying,unit,spin,reduced)
    if(all.skirtFL)drape(all,sec,move,stride,turn,loss)

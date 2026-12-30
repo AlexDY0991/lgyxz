@@ -343,7 +343,8 @@ export class Client extends Wire {
  }
  async stage(){
   if(this.engine)return
-  const {Theatre}=await theatre()
+  const {Theatre,rangedCue}=await theatre()
+  this.bells.ranged=rangedCue
   if(!this.engine){this.engine=new Theatre($('stage'),$('weather'));this.resize()}
  }
  /** Whoever is picked on the character list gets their map and body ready in

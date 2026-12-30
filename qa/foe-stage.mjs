@@ -19,10 +19,10 @@ try{
   ['winter',288,17,'soldier','miner','echoes','frozen'],['desert',246,17,'patron','sander','hawker'],
   ['odd',241,19,'jar','standin','hood'],
   ['twilight',328,19,'frozen','patron','burier','hourguard'],
-  ['watch',216,19],['keeper',242,24],['judge',245,25],
+  ['watch',186,21],['keeper',242,24],['judge',245,25],
   ['ink',297,16,'scribe','librarian','siren','drowned'],
   ['court',302,16,'verger','juror','hanger','mourner','buyer'],
-  ['stag',226,30],['curator',193,20],['warden',258,33],['wyrm',298,36],['whale',356,46],
+  ['stag',226,30],['curator',193,20],['warden',258,33],['wyrm',298,36],['whale',330,41],
   ['field',210,14,'hound','bee','wind','iron'],['archive',207,13,'soldier','moth','scribe','ray'],
   ['pack',376,0,'hound','soldier','wind','bee','iron']
  ]
