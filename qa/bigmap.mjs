@@ -175,7 +175,8 @@ console.log('Field physics: '+Object.keys(wet).length+' water samples blocked, 2
  const ids=q=>[...(q.sites||[]).map(v=>'site:'+v.id),...q.packs.filter(v=>v.chief?.skill).map(v=>v.id),...q.points.filter(v=>v.kind==='story'||v.kind==='cache').map(v=>v.id)]
  const known=new Set(Object.values(zones).filter(q=>q!==z&&q.base!==z.id).flatMap(ids))
  assert.deepEqual(ids(z).filter(id=>known.has(id)),[])
- const go=preview=>{const w=new Game({preview}),p=w.join(createProfile(1));w.send(p,{op:'travel',zone:40});w.tick();return [w,p]}
+ // Noon, when no golden visitor (a sand fox, twice a day) is about.
+ const go=preview=>{const w=new Game({preview,now:()=>Date.UTC(2026,0,5,12)}),p=w.join(createProfile(1));w.send(p,{op:'travel',zone:40});w.tick();return [w,p]}
  if(closed.has(z.region)){assert.notEqual(go(false)[1].scene.z.id,40);assert.ok(!huntSites.some(v=>v.zone===40))}
  const [w,p]=go(true);assert.equal(p.scene.z.id,40)
  // A field boss calls the islands' own creatures, not the old ones.

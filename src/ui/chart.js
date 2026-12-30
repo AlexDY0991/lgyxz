@@ -62,7 +62,8 @@ function pins(v,z,here){
  if(here&&f.way?.kind&&f.way.kind!=='friend')out.push({x:f.way.x,y:f.way.y,name:wayOf(f.way.kind).name,kind:'story',go:{},key:'way'})
  if(here&&f.way?.tip)out.push({x:f.way.tip.x,y:f.way.tip.y,name:f.way.tip.name,kind:'story',go:{},key:'tip'})
  if(here&&f.surge)out.push({x:f.surge.x,y:f.surge.y,name:'兽潮 · '+f.surge.name,kind:'boss',go:{},key:'surge'})
- if(here)for(const m of f.units)if(m.foe&&!m.dead&&!m.dummy&&(m.boss||m.elite))out.push({x:m.x,y:m.y,name:m.name||'精英',kind:'foe',go:{id:m.id},key:'m'+m.id})
+ if(here&&f.guest)out.push({x:f.guest.x,y:f.guest.y,name:'金色来客',kind:'boss',go:{},key:'guest'})
+ if(here)for(const m of f.units)if(m.foe&&!m.dead&&!m.dummy&&m.affix!=='gold'&&(m.boss||m.elite))out.push({x:m.x,y:m.y,name:m.name||'精英',kind:'foe',go:{id:m.id},key:'m'+m.id})
  return out
 }
 function pickAt(v,z,here,list){
@@ -185,7 +186,7 @@ export function travelMap(v,groups){
  v.text((bands[z.id]?'怪物 '+bands[z.id].join('–')+' 级':z.dungeon?'副本':'公共区域')+(seen?'    探索 '+seen.got+'/'+seen.all:''),a,88,22,jade,'left',ui,500,0,w)
  score(g,a,114,w)
  const quick=list.filter(q=>['gate','exit','service','practice','boss'].includes(q.kind)||q.kind==='foe')
-  .sort((s,t)=>(t.key==='surge')-(s.key==='surge')||(here?dst(f.me,s)-dst(f.me,t):0)).slice(0,c.pick?3:5)
+  .sort((s,t)=>(t.key==='guest')-(s.key==='guest')||(t.key==='surge')-(s.key==='surge')||(here?dst(f.me,s)-dst(f.me,t):0)).slice(0,c.pick?3:5)
  v.text(quick.length?'快捷地点':z.subtitle||'',a,146,22,antique,'left',ui,500,0,w)
  quick.forEach((q,i)=>{
   const Y=168+i*76

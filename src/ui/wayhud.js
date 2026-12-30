@@ -12,7 +12,7 @@ export function wayHud(v,f){
  const w=f.way,p=!!v.app.pad,g=v.g
  if(f.boss||f.duel||f.hush||f.me.dead||f.marks?.offer||f.rush&&!w.job)return
  const l=v.safeL+28,r=v.W-v.safeR-28,x=p?(l+400+r-216-(v.app.online?4:3)*82-46)/2:v.W/2
- let y=(p?f.prep?214:28:20)+(waits(f)?p?66:42:0)+(f.surge?p?66:42:0)
+ let y=(p?f.prep?214:28:20)+(waits(f)?p?66:42:0)+(f.surge||f.guest?p?66:42:0)
  if(w.kind){
   const q=wayOf(w.kind),t=v.time
   if(v.wayId!==w.id){v.wayId=w.id;v.wayFrom=t}

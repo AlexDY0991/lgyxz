@@ -28,6 +28,7 @@ try{
  await page.evaluate(()=>{const w=qaGame.world,from=Math.floor(Date.now()/864e5)*864e5+19*36e5+6e4,t=Date.now();w.roads=true;w.now=()=>from+Date.now()-t})
  await go(+process.env.ZONE||52,{x:900,y:900});await page.waitForFunction(()=>!qaGame.loading&&qaGame.actor.scene.guest);await page.waitForTimeout(2500);await calm();await shot('guest-call')
  await go(+process.env.ZONE||52);await page.waitForTimeout(1800);await calm();await shot('guest')
+ await page.evaluate(()=>qaGame.ui.open('map'));await page.waitForTimeout(1200);await shot('guest-map');await page.evaluate(()=>qaGame.ui.close())
  await page.evaluate(()=>{const g=qaGame.actor.scene,e=g.mobs.find(m=>m.group==='guest');e.hp=e.mhp*.6});await page.waitForTimeout(700);await shot('guest-flees')
  // A chart: four scraps, then the cross.
  await page.evaluate(()=>{qaGame.actor.data.trial=false;qaGame.world.travel(qaGame.actor,8);qaGame.actor.lastHit=-9;qaGame.actor.data.scrap=4;qaGame.send({op:'gear',action:{op:'chart'}})});await page.waitForTimeout(900)

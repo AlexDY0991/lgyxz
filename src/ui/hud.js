@@ -206,6 +206,7 @@ export class HUD extends Atlas {
    if(w.kind&&w.kind!=='friend')at(w,'#ffd27a',6);if(w.tip)at(w.tip,'#cfe4ff',5)
   }
   if(f.surge)star(g,(f.surge.x-p.x)*k,(f.surge.y-p.y)*k,5.4,'#ff9a5c')
+  if(f.guest){let x=(f.guest.x-p.x)*k,y=(f.guest.y-p.y)*k;const d=Math.hypot(x,y),l=r-8;if(d>l){x*=l/d;y*=l/d}star(g,x,y,6.4,'#ffd23f')}
   if(f.star)star(g,(f.star.x-p.x)*k,(f.star.y-p.y)*k,4,ICE)
   g.save();g.rotate(PI-p.a)
   poly(g,[0,-6,4.7,5,0,3,-4.7,5],ivory)
