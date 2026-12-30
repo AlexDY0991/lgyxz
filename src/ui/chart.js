@@ -1,6 +1,6 @@
 /** The phone's map: it fills the screen, drags with one finger, zooms with
  * two, and a tap picks a place first and shows what it is. */
-import {WAYS} from '../ways.js'
+import {wayOf} from '../ways.js'
 import {span,either} from '../tongue.js'
 import {clamp,code,dst,sizeOf} from '../core.js'
 import {level,reach,toll} from '../loot.js'
@@ -59,7 +59,7 @@ function pins(v,z,here){
   const known=p.seen?.includes('site:'+s.id)
   out.push({x:s.x,y:s.y,name:known?s.name:'未探索',kind:'site',known,go:{},key:'s'+s.id})
  }
- if(here&&f.way?.kind&&f.way.kind!=='friend')out.push({x:f.way.x,y:f.way.y,name:WAYS[f.way.kind].name,kind:'story',go:{},key:'way'})
+ if(here&&f.way?.kind&&f.way.kind!=='friend')out.push({x:f.way.x,y:f.way.y,name:wayOf(f.way.kind).name,kind:'story',go:{},key:'way'})
  if(here&&f.way?.tip)out.push({x:f.way.tip.x,y:f.way.tip.y,name:f.way.tip.name,kind:'story',go:{},key:'tip'})
  if(here&&f.surge)out.push({x:f.surge.x,y:f.surge.y,name:'兽潮 · '+f.surge.name,kind:'boss',go:{},key:'surge'})
  if(here)for(const m of f.units)if(m.foe&&!m.dead&&!m.dummy&&(m.boss||m.elite))out.push({x:m.x,y:m.y,name:m.name||'精英',kind:'foe',go:{id:m.id},key:'m'+m.id})

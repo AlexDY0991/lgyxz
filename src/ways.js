@@ -10,7 +10,15 @@ export const WAYS={
  peddler:{name:'驼铃老沙',min:5,call:75,sec:75,c:'#e0b070',see:'路边传来驼铃声',tip:'每样东西每人只卖一次'},
  friend:{name:'同路人',min:4,call:0,sec:150,c:'#8fdcb4',see:'有人跟上了你的脚步',tip:'一起走一段'}
 }
+/** 差事 (jobs.js): asked for by a bounty or a commission, not met by chance. */
+export const JOBS={
+ track:{name:'追脚印',c:'#cfe0f2',tip:'顺着脚印往前找'},
+ find:{name:'找东西',c:'#ffe08a',tip:'就在这一带，走近了会发光'},
+ hold:{name:'守灯',c:'#ffb45e',tip:'点起灯，守满一分钟'},
+ escort:{name:'送灯',c:'#ffc766',tip:'陪着灯走，它离了人就停'}
+}
 export const wayKinds=Object.keys(WAYS)
+export const wayOf=k=>WAYS[k]||JOBS[k]
 export const wayKey=k=>'way:'+k
 export const met=p=>wayKinds.filter(k=>p.seen?.includes(wayKey(k)))
 /** Three things 老沙 sells, and what each costs at a level. */

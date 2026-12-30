@@ -1,5 +1,5 @@
 import {mobileHUD} from './mobile.js'
-import {surgePill} from './quests.js'
+import {surgePill} from './nightdoor.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
 import {castArt,markBar,beatCard} from './markdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'

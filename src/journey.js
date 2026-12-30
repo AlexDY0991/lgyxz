@@ -15,7 +15,7 @@ import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {echoHit,ECHO_MAX} from './echo.js'
 import {GEM_DROPS,GEM_LV,rawGem} from './gems.js'
-import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
+import {DAILY,DAILY_FROM,dayOf,rollDaily,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyOpen,bountyPay,altPay,goalText,payText,counts,siteOf,atSite,huntSites,fieldBosses} from './quests.js'
 import {moment} from './moments.js'
 import {haul,votes,stars,task as courtTask,stand,silence} from './court.js'
 import {frost} from './frost.js'
@@ -24,7 +24,7 @@ import {vigil} from './vigil.js'
 import {arriveMarks,oweMarks,huntMark,choosing,tickMarks,markBurden,markKill,lends} from './markcraft.js'
 import {giveBack,KEEPERS} from './returns.js'
 import {fade,cut,spill,beat} from './swarm.js'
-import {tickWays,leaveWays,touchWay,wayGoal,flee} from './wayside.js'
+import {tickWays,leaveWays,touchWay,wayGoal,jobGoal,flee} from './wayside.js'
 const GOLD='#ffcb78',SKY='#77def6',MINT='#7fe9b1'
 const oneOf=(p,ids)=>ids.find(k=>!p.data.tasks.includes(k))
 const completed=(p,i)=>!!(p.data.quest&(1<<i))
@@ -207,7 +207,7 @@ export class Journey extends Encounters {
    if(p.bounty>=b.goal.n){
     p.bounty=0;finish(p,b.id)
     if(q.focus==='b')q.focus=''
-    this.pay(q,'悬赏完成 · '+b.title,bountyPay(b),b.lv)
+    this.pay(q,'悬赏完成 · '+b.title,d.alt===undefined?bountyPay(b):altPay(bountyPay(b),d.alt),b.lv)
    }
   }
   const day=p.daily
@@ -272,6 +272,11 @@ export class Journey extends Encounters {
    const den=this.z.packs.find(g=>g.id===goal.ref),foe=this.mobs.find(v=>live(v)&&v.chief&&v.group===goal.ref)
    return go(title,foe?hint:'它刚被打倒，过一会儿会再出现',foe||{x:den.x,y:den.y},z,step)
   }
+  if(goal.k==='job'){
+   const s=siteOf(goal.ref);if(z!==s.zone)return travel(s.zone)
+   const now=jobGoal(this,p,goal)
+   return now?go(goal.n>1?title:now.title,now.hint,now,z,step):go(title,hint,this.grid.nearest(s.x,s.y),z,step)
+  }
   if(goal.k==='elite'){
    const best=huntingGround(reach(p.data),z)
    if(!bands[z])return travel(best)
@@ -288,7 +293,7 @@ export class Journey extends Encounters {
  suggest(p){
   const d=p.data,b=bountyOpen(d),lv=reach(d)
   if(b&&(b.goal.k!=='boss'||p.party||lv>b.lv))return this.quest(p,'b')
-  const i=d.daily?d.daily.list.findIndex(g=>g.got<g.n&&['site','elite'].includes(g.k)):-1
+  const i=d.daily?d.daily.list.findIndex(g=>g.got<g.n&&['site','elite','job'].includes(g.k)):-1
   return i<0?null:this.quest(p,'d'+i)
  }
  /** Beast tides: every quarter hour or so foes gather at a named place whose

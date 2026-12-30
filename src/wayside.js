@@ -12,6 +12,7 @@ import {bands} from './world.js'
 import {WORDS,WORD_GIFTS,wordKey,heard} from './whispers.js'
 import {TUNE} from './tune.js'
 import {WAYS,wayKinds,wayKey,met,WARES} from './ways.js'
+import {jobRules} from './jobs.js'
 export {WAYS,wayKinds,wayKey,met,WARES}
 
 const GOLD='#ffd27a'
@@ -120,6 +121,7 @@ const begin={
  }
 }
 
+const jobs=jobRules({snap,pick,long,beads,post,raise,foes,say,drop,human,pool})
 /** Starts one for this hero; `kind` picks it (tests), else one not met lately. */
 export function startWay(g,p,kind){
  const lv=Math.min(MAX_LEVEL,Math.max(1,p.stat.lv)),bag=p.wayBag??=[]
@@ -290,6 +292,7 @@ const over={
 /** F beside something of ours. */
 export function touchWay(g,p,b){
  const w=g.ways.find(v=>v.id===b.way);if(!w)return
+ if(w.job)return jobs.touch(g,p,b)
  if(b===w.dig)return g.channel(p,'挖开松土',1.1,()=>{if(!g.ways.includes(w))return;g.fx('loot',b,{to:pick(p),c:GOLD,r:14});w.people.add(p.id);finish(g,w,1,'引路蛾带你找到一包旧物')})
  if(b.ware)return trade(g,w,p,b)
  if(b.prop==='bell'){
@@ -336,7 +339,7 @@ export function tickWays(g,dt){
  if(!roads(g.z)||!g.world.roads)return
  const t=g.t
  for(const p of g.players)if(human(p)&&(g.world.frame+p.id)%8===0){
-  listen(g,p)
+  listen(g,p);jobs.start(g,p)
   if(t-p.lastHit<3){p.calmAt=0;continue}
   p.calmAt||=t
   if(p.data.trial||guideStep(p.data)&&p.stat.lv<3||p.stat.lv<2)continue
@@ -348,6 +351,13 @@ export function tickWays(g,dt){
  for(const w of [...g.ways]){
   w.now=t
   if(!g.players.some(p=>p.id===w.for&&!p.bot)&&!near(g,w).length){drop(g,w);continue}
+  if(w.job){
+   // Walked away from for good: it waits where it began.
+   if(!near(g,w,980).some(p=>p.id===w.for||w.people.has(p.id)))drop(g,w)
+   else if(t>=w.until)jobs.over(g,w)
+   else if(!w.ask)jobs.run[w.kind](g,w,dt)
+   continue
+  }
   if(t>=w.until){over[w.kind](g,w);continue}
   run[w.kind](g,w,dt)
  }
@@ -381,16 +391,19 @@ export function leaveWays(g,p){
  for(const w of [...g.ways])if(w.for===p.id&&!g.players.some(q=>q!==p&&w.people.has(q.id)&&!q.bot))drop(g,w)
 }
 export const wayLevel=(g,group)=>g.ways?.find(w=>w.id===group)?.lv
+/** One's own errand comes before whatever else is near. */
+const nearest=(g,p)=>(g.ways||[]).filter(v=>dst(v,p)<560||v.people.has(p.id)).sort((a,b)=>!!b.job*b.people.has(p.id)-!!a.job*a.people.has(p.id)||dst(a,p)-dst(b,p))[0]
+/** The errand of this hero, for the objective of the bounty that asked for it. */
+export const jobGoal=(g,p,q)=>{const w=g.ways?.find(w=>w.job&&w.kind===q.job&&w.ref===q.ref&&w.people.has(p.id));return w?jobs.goal(w):null}
 /** What this hero is told: the one nearest, and the words within earshot. */
 export function wayView(g,p){
  if(!g.ways)return undefined
- const w=g.ways.filter(v=>dst(v,p)<560||v.people.has(p.id)).sort((a,b)=>dst(a,p)-dst(b,p))[0]
- const h=p.hush,s=p.spoke?.until>g.t&&p.spoke.o,out={}
- if(w)Object.assign(out,{id:w.id,kind:w.kind,x:w.x,y:w.y,left:Math.max(0,w.until-g.t),on:!!w.on,
+ const w=nearest(g,p),h=p.hush,s=p.spoke?.until>g.t&&p.spoke.o,out={}
+ if(w)Object.assign(out,{id:w.id,kind:w.kind,x:w.x,y:w.y,left:w.job?0:Math.max(0,w.until-g.t),on:!!w.on,
   ...w.kind==='moth'?{i:w.i,n:w.beads.length,dig:!!w.dig}:{},...w.kind==='rescue'?{hp:Math.max(0,w.hp)}:{},
   ...w.kind==='bells'?{listen:!!w.play||!w.on,step:w.step||0,len:w.seq.length,rung:w.rung&&g.t-w.rung.t<.5?w.rung:null,spots:w.spots}:{},
   ...w.kind==='star'?{orbs:w.orbs.map(o=>({x:o.x,y:o.y,n:o.n,k:Math.min(1,(g.t-o.from)/(o.land-o.from)),done:!!o.done,got:!!o.by})),got:w.got,fell:w.fell}:{},
-  ...w.kind==='voice'?{turned:!!w.turned}:{},...w.hero?{hero:w.hero}:{},
+  ...w.kind==='voice'?{turned:!!w.turned}:{},...w.hero?{hero:w.hero}:{},...w.job?jobs.view(g,w):{},
   ...w.say&&w.say.until>g.t?{say:{text:w.say.text,x:w.say.at.x,y:w.say.at.y,left:w.say.until-g.t}}:{}})
  if(h)out.hush={d:Math.round(h.d),a:dir(p,h.o),...h.d<135?{x:h.o.x,y:h.o.y,text:h.o.a}:{}}
  if(s)out.spoke={x:s.x,y:s.y,a:s.a,b:s.b,left:p.spoke.until-g.t}
@@ -400,7 +413,8 @@ export function wayView(g,p){
 }
 /** The same as an objective to walk to. */
 export function wayGoal(g,p){
- const w=g.ways?.filter(v=>dst(v,p)<560||v.people.has(p.id)).sort((a,b)=>dst(a,p)-dst(b,p))[0]
+ const w=nearest(g,p)
+ if(w?.job)return jobs.goal(w)
  if(!w||w.kind==='friend'||w.kind==='voice'&&!w.turned)return null
  return {title:WAYS[w.kind].name,hint:w.dig?'它停在这里，挖开看看':WAYS[w.kind].tip,x:w.x,y:w.y,...w.dig?{id:w.dig.id}:{}}
 }
