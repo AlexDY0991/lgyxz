@@ -32,7 +32,7 @@ for(const id of [...Object.keys(caves).map(Number),503,623,633]){
  if(z.depth&&!z.base)assert(z.points.some(b=>b.kind==='story')&&z.points.some(b=>b.id==='chest'))
 }
 // In by each mouth, and out again to it.
-for(const [field,list] of Object.entries(mouths))for(const m of [...list,zones[field].points.find(b=>b.id==='night')]){
+for(const [field,list] of Object.entries(mouths))for(const m of zones[field].points.filter(b=>b.id==='night'||list.some(q=>q.id===b.id))){
  const {w,p}=hero(true,40);w.travel(p,+field);let g=p.scene;p.x=m.x;p.y=m.y;clear(g)
  g.interact(p,m.id);run(w,.2);g=p.scene;assert.equal(g.z.id,m.value,m.id)
  const up=g.point('up');clear(g);p.x=up.x;p.y=up.y;g.interact(p,'up');run(w,.2);assert.equal(p.scene.z.id,+field)
