@@ -7,7 +7,9 @@ import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
 import {taleOf,chapterNow,wickHere,told} from './tales/list.js'
 import {NPCS} from './npcs.js'
 import {winter,wintry} from './season.js'
-import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
+import {zones,regions,routes,bands,packLevels,levels,layers,closed,barred,explored} from './world.js'
+import {deepPlays} from './depths.js'
+import {DEPTHS_OPEN} from './caves.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
 import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
@@ -54,7 +56,7 @@ const briefs={20:'清掉洞里的野兽，打倒荆牙狼王，根隙深处的�
 const smithToo='铁匠：“这把刀，总差最后一锤……咦，你手里那把，哪来的？”'
 const placeText=z=>zones[z]?.name
 // Floors from 54 up bring their whole script along (frost.js, dune.js).
-const plays={...frost,...dune,...vigil}
+const plays={...frost,...dune,...vigil,...deepPlays}
 for(const [z,s] of Object.entries(plays)){
  if(s.demands)demands[z]=s.demands
  if(s.locked)strings[z]=s.locked
@@ -874,7 +876,8 @@ export class Journey extends Encounters {
    // A hidden cache shows only up close, and stays gone once searched.
    if(b.kind==='cache'&&(p.data.seen.includes(b.id)||dst(p,b)>150))return false
    if(b.kind==='boss'&&(this.bossActive||this.clear))return false
-   if(b.kind==='mechanism'&&!this.bossActive&&![9,10,12].includes(this.z.id))return false
+   if(b.kind==='mechanism'&&!this.bossActive&&![9,10,12].includes(this.z.id)&&!this.z.dark)return false
+   if(b.depths&&!DEPTHS_OPEN&&!this.world.preview)return false
    if(b.id==='notch'&&!(b.mark>this.t)||b.id==='whale'&&this.bossActive)return false
    if(b.id.startsWith('mirror')&&this.z.id===10&&(!this.correct||this.flags.mirror))return false
    return true
@@ -1386,11 +1389,17 @@ export class Journey extends Encounters {
   if(toll(p.data,FREE_LEVEL+1)&&told(p.data,'lamp'))return {...g('第二卷 · 坠星群岛','凭月卡继续往前走，点这里看看'),open:'card',step:'月卡开放'}
   const todo=this.suggest(p)
   if(todo)return todo
+  if(this.z.dark)return this.lampGoal(p,g)
   if(this.z.depth>1)return g('长夜狩猎',this.z.depth<3?'怪物更强，掉落更多；传送口通往下一层':'最深的一层，精英掉史诗的机会更高',this.huntSpot(p))
   if(z===8)return g('云冠港集结','按 M 选地图，按 P 召集同伴','pier')
   if(z===1)return g('原野巡游','可以刷怪、重复守铃、找遗箱，或按 M 去别处','bell2')
   if(z!==5)return g('自由历练','刷怪、开遗箱，或按 M 去别处',this.huntSpot(p))
   return g('召来负钟巨鲸','到海崖中央的大钟旁按 F','whale')
+ }
+ /** Down in the dark: the nearest lamp that can be lit. */
+ lampGoal(p,g){
+  const b=closest(this.points.filter(b=>b.id.startsWith('lamp')&&this.t>=(b.cold||0)),p,Infinity)
+  return g('矿洞狩猎',b?'点亮矿灯看得更远，也会引来精英，掉落更好':'灯都用过了，等灯油渗上来再点',b||this.huntSpot(p))
  }
  /** The nearest living foe whose level is closest to yours. */
  huntSpot(p){
@@ -1568,7 +1577,7 @@ const roads=(z,to)=>{
  if(extra[z])return 'home'
  return ({1:{8:'port',5:'sea',20:'root'},5:{1:'road',8:'home',22:'archive',40:'isles'},40:{8:'port',5:'sea',52:'snow'},52:{8:'port',40:'isles',53:'sands',54:'inn',57:'belfry4'},53:{8:'port',52:'snow',61:'market',64:'belfry5'},8:{1:'camp',5:'camp',...extra}})[z]?.[to]||null
 }
-const ground=id=>zones[id]?.base??id,floor=id=>zones[id]?.depth||1
+const ground=id=>zones[id]?.base??zones[id]?.under??id,floor=id=>zones[id]?.depth||1
 /** The gate to take from zone z toward zone to, layers included. */
 const gateTo=(z,to)=>{
  if(ground(z)!==ground(to))return floor(z)>1?'up':roads(z,ground(to))
@@ -1578,7 +1587,7 @@ const gateTo=(z,to)=>{
 const huntingGround=(lv,here)=>{
  const need=id=>zones[id].minLevel??(floor(id)>1?bands[id][0]:levels[zones[id].region])
  const miss=id=>{const [a,b]=bands[id];return lv<a||lv>b?99:Math.abs(lv-(a+b)/2)}
- const open=[1,5,18,19,40,52,53,...layers].filter(id=>lv>=need(id)&&!closed.has(zones[id].region))
+ const open=[1,5,18,19,40,52,53,...layers].filter(id=>lv>=need(id)&&!barred(zones[id]))
  const best=open.reduce((u,v)=>miss(v)<miss(u)?v:u)
  return bands[here]&&open.includes(here)&&miss(here)<=miss(best)+1.5?here:best
 }

@@ -4,6 +4,7 @@ import field from './maps/field.json' with { type: 'json' }
 import isles from './maps/isles.json' with { type: 'json' }
 import {SKY_OPEN} from './sky.js'
 import {frontier} from './frontier.js'
+import {caves,mouths,DEPTHS_OPEN} from './caves.js'
 export const routes={P0:[8],P1:[1],P2:[5,18,19],P3:[40],S1:[20,9,21,4],S2:[22,10,23,6],S3:[41,42,43],M1:[24,11,13,25,3],M2:[26,12,14,27,7],M3:[44,45,46,47],M4:[48,49,50,51],
  P4:[52],P5:[53],S4:[54,55,56],M5:[57,58,59,60],S5:[61,62,63],M6:[64,65,66,67]}
 export const levels={P0:1,P1:1,P2:11,P3:21,S1:8,S2:15,S3:26,M1:20,M2:20,M3:30,M4:30,P4:31,S4:33,M5:35,P5:36,S5:37,M6:40}
@@ -16,6 +17,8 @@ export const closed=new Set(Object.keys(levels).filter(k=>levels[k]>LEVEL_CAP||L
  * a level that is not open yet stay out, unless scouting (?isles). */
 export const openDungeons=scout=>dungeons.map((d,i)=>i).filter(i=>scout||!closed.has(dungeons[i].id))
  .sort((a,b)=>(dungeons[a].id[0]==='M')-(dungeons[b].id[0]==='M')||a-b)
+/** Not to be entered yet, unless scouting: a closed region, or a cave. */
+export const barred=z=>closed.has(z.region)||!!z.under&&!DEPTHS_OPEN
 /** From which level somebody may enter a zone. */
 export const needOf=z=>z.minLevel??(z.depth>1?bands[z.id][0]:levels[z.region])
 export function packLevels(z){
@@ -469,6 +472,15 @@ export function addLayers(base,depth=3,step=4){
  }
 }
 for(const b of [1,5])addLayers(b)
+/* The caves under the grounds (caves.js): floors of their own, with their own
+ * picture. `under` is the ground they open from; no tab on the travel map. */
+for(const [id,{band,...c}] of Object.entries(caves)){
+ const top=zones[c.under]
+ layers.push(+id)
+ zones[id]={id:+id,region:top.region,index:0,place:top.place,dungeon:false,party:false,next:undefined,big:true,...c}
+ bands[id]=band
+}
+for(const [id,b] of Object.entries(mouths))zones[id].points.push(b)
 
 /** Exploration of a big map: named places walked into and hidden caches searched. */
 export const exploreIds=z=>[...(z.sites||[]).map(s=>'site:'+s.id),...(z.points||[]).filter(b=>b.kind==='cache').map(b=>b.id)]

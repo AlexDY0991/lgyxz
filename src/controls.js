@@ -196,7 +196,7 @@ export class Controls extends Social {
   if(this.hover?.foe)return
   best=Infinity
   for(let b of f.points){
-   if(b.kind==='mechanism'&&!b.marked&&!['root','mirror1','mirror2','mirror3'].includes(b.id))continue
+   if(b.kind==='mechanism'&&!b.marked&&!b.head&&!['root','mirror1','mirror2','mirror3'].includes(b.id))continue
    const d=Math.hypot(q.x-b.x,q.y-b.y+3)
    let label= !this.ui.hidden&&Math.abs(q.x-b.x)<36/e.scale&&Math.abs(q.y-b.y+19/e.scale)<10/e.scale
    if((d<Math.max(9,min)||label)&&d<best){this.hotPoint=b;best=d;this.hover=null}

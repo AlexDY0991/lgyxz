@@ -825,7 +825,7 @@ export class Details {
 
  atmosphere(g,view){
   const s=this.scale,t=this.time,m=this.zone.mood,w=this.W,h=this.H,mode=m==='sun'?0:m==='fire'?1:m==='sea'?2:3
-  const air=view.region.air,ash=mode===1&&!air,rain=mode===2
+  const air=view.region.air,ash=mode===1&&!air,rain=mode===2&&air!=='cave'
   const sand=air==='sand',snow=air==='snow',rift=air==='rift'
   g.save()
   const danger=!!this.frame.threats?.length
@@ -936,8 +936,8 @@ export class Details {
     if(b.name&&!f.hush){const [x,y]=this.screen(b,53*(b.tall||1));text(b.name,x,y,'#f3e3c2',size,600,textFace)}
     continue
    }
-   if(b.kind==='mechanism'&&/^lamp/.test(b.id)&&!b.name){
-    if(b.lit){const [x,y]=this.screen(b,30),r=(21+1.6*sin(t*7+b.x)+sin(t*11.3+b.y))*s;g.save();g.globalCompositeOperation='lighter';glowAt(g,'#ffc56a',x,y,r*1.7,.5);glowAt(g,'#fff0c2',x,y,r*.55,.6);g.restore()}
+   if(b.kind==='mechanism'&&/^lamp/.test(b.id)&&(!b.name||b.head&&b.lit)){
+    if(b.lit){const [x,y]=b.head?this.screen({x:b.x+b.head[0],y:b.y+b.head[1]}):this.screen(b,30),r=(21+1.6*sin(t*7+b.x)+sin(t*11.3+b.y))*s;g.save();g.globalCompositeOperation='lighter';glowAt(g,'#ffc56a',x,y,r*1.7,.5);glowAt(g,'#fff0c2',x,y,r*.55,.6);g.restore()}
     continue
    }
    if(b.spent&&!b.repeat||b.kind==='mechanism'&&!b.marked&&!b.lit&&b.lit!==false)continue

@@ -7,7 +7,7 @@ import { Journey } from './journey.js'
 import { finish,guide,level,reach,toll,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
 import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
-import { zones,regions,routes,levels,layers,bands,closed,needOf } from './world.js'
+import { zones,regions,routes,levels,layers,bands,closed,barred,needOf } from './world.js'
 import {GEMS_OPEN} from './gems.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,aided,raidAllies,raidRole,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
@@ -132,7 +132,7 @@ export class Game {
   this.people.set(q.id,q)
   q.alias=String(name||profile.name||'').slice(0,14);q.savedAt=this.time
   const home=profile.pos?.zone
-  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)&&(!closed.has(z.region)||this.preview)&&!toll(profile,needOf(z))
+  const z=zones[home],kept=z&&!z.dungeon&&(!z.big||profile.pos.m===1)&&(!barred(z)||this.preview)&&!toll(profile,needOf(z))
   this.scene(kept?home:1).enter(q,kept?profile.pos:undefined)
   return q
  }
@@ -299,18 +299,20 @@ export class Game {
   p.data.duration=Math.round((p.data.duration||0)+Math.max(0,this.time-(p.savedAt??this.time)))
   p.savedAt=this.time
  }
- returnHome(p,id=8){
-  this.detach(p);this.scene(id).enter(p)
+ returnHome(p,id=8,at){
+  this.detach(p);this.scene(id).enter(p,at)
  }
  travel(p,id,training=false,bots=2,echo=0,ai=0,mirrors=[]){
   if(p.bot||!allowed.includes(id))return
   const g=p.scene,z=zones[id]
   if(g.z.id===id&&!z.dungeon)return g.note(p,'已经在这里')
   const need=needOf(z)
-  if(closed.has(z.region)&&!this.preview)return
+  if(barred(z)&&!this.preview)return
   if(toll(p.data,need))return g.note(p,z.place+' · 凭月卡进入','g13')
   if(level(p.data)<need&&!this.preview)return g.note(p,need+' 级可进入'+(z.minLevel||z.depth>1?z.name:z.place))
-  if(!z.dungeon){this.returnHome(p,id);return}
+  // Out of a cave a hero stands where they went in.
+  const mouth=g.z.under===id&&zones[id].points.find(b=>b.value===g.z.id)
+  if(!z.dungeon){this.returnHome(p,id,mouth?this.scene(id).grid.nearest(mouth.x,mouth.y+22):undefined);return}
   if(p.disconnected)return
   const party=this.partyOf(p),crew=party?this.mates(p).filter(q=>!q.disconnected).length:1
   echo=z.trial?0:echo===WEEKLY&&z.region&&decreeFor(z.region,level(p.data),this.now())?WEEKLY:echoStep(p.data,dungeons.findIndex(d=>d.id===z.region),z.region,level(p.data),echo)
@@ -635,7 +637,7 @@ export class Game {
   if(c.op==='mark'){pickMark(g,p,c.i);return}
   // 守夜战 and 回响之塔 put a hero back where the call came from.
   if(c.op==='return'&&g.z.trial){
-   const at=p.data.pos,z=zones[at?.zone],ok=z&&!z.dungeon&&(!closed.has(z.region)||this.preview)&&!toll(p.data,needOf(z))
+   const at=p.data.pos,z=zones[at?.zone],ok=z&&!z.dungeon&&(!barred(z)||this.preview)&&!toll(p.data,needOf(z))
    this.detach(p);this.scene(ok?at.zone:8).enter(p,ok&&(!z.big||at.m===1)?at:null);return
   }
   if(c.op==='return'&&g.z.id!==8){this.returnHome(p);return}
@@ -735,9 +737,9 @@ export class Game {
   const g=p.scene,t=g.t
   // On a large map only what is near this hero is sent; heroes and the boss
   // always are. Small maps send everything, as before.
-  const big=g.z.big,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
+  const big=g.z.big,seen=g.play?.sees,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
   const crowd=crowdFor(p,g.players),shown=crowd===g.players?null:new Set(crowd)
-  const actors=crowd.concat(shown?g.pets.filter(u=>shown.has(u.owner)):g.pets,g.mobs,g.folk||[],bodies(g)).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
+  const actors=crowd.concat(shown?g.pets.filter(u=>shown.has(u.owner)):g.pets,g.mobs,g.folk||[],bodies(g)).filter(u=>!u.gone&&(u.player||u.boss||near(u)&&(!seen||!u.foe||seen(g,p,u))))
   const roster=actors.map(u=>packUnit(u,t))
   const me=roster.find(u=>u.id===p.id)
   // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.

@@ -1,5 +1,6 @@
 import {castView} from './cast-view.js'
 import {spotlight} from './spotlight.js'
+import {gloom} from './caves.js'
 import {forceWinter} from './season.js'
 import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
@@ -412,6 +413,7 @@ export class Client extends Wire {
    this.pad?.moveId!=null||this.pad?.attackId!=null||this.pad?.cast||this.holdAttack||this.manual||this.right
   const shot=this.demo?{}:spotlight(this.spot??={},f,this.queue,now,focus,{motion:opts.motion,busy})
   u.beat=this.spot?.beat
+  gloom(f,zones[f.zone],now/1000)
   if(shot.tone){f.tone=shot.tone;f.mood=true}else if(f.mood)f.tone=f.mood=undefined
   focus.busy=!!busy
   focus.near=shot.near||castView(this.castView,f,this.queue,now,busy)

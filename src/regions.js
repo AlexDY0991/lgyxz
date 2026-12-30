@@ -24,6 +24,9 @@ preset([52],'snow',[0xe5f4ff,0xb6caef,0x746b71,2.31,0xffd19a,1.56],[.81,.92,1,.3
  [.74,.93,1.17],[.99,1.04,1.1],{air:'snow'})
 preset([53],'sand',[0xffdaa3,0xb8d9f8,0x925739,2.48,0xffe4ad,1.52],[.98,.76,.5,.33],
  [.83,.89,1.04],[1.11,1.05,.84],{effect:5,surface:'sand',air:'sand'})
+// Under the isles: lantern light on the near side, crystal light on the far.
+preset([71],'cave',[0xffd9a6,0x8f9cc8,0x3a3340,2.3,0xb79bff,1.9],[.5,.42,.72,.24],
+ [.84,.88,1.12],[1.08,1.01,.95],{surface:'stone',air:'cave'})
 const base={id:'base',shade:[1,1,1],glint:[1,1,1]}
 export const themeFor=z=>scenes.get(z.id)||base
 export const hot=z=>z.mood==='fire'&&!themeFor(z).surface

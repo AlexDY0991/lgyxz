@@ -8401,3 +8401,18 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 这一趟没有出手，没有掉落和通关奖励。	You took no part in this run: no loot and no clear reward.
 打怪、治疗、给队友加盾、解机关都算出手。	Fighting, healing, shielding allies and working mechanisms all count.
 这一趟没有出手，没有掉落和通关奖励。打怪、治疗、给队友加盾、解机关都算出手。	You took no part in this run: no loot and no clear reward. Fighting, healing, shielding allies and working mechanisms all count.
+星矿深井	The Star Mine Deeps
+灯灭了很多年。点亮它，矿里的东西也看得见你。	The lamps went out years ago. Light one, and whatever is down here sees you too.
+回坠星群岛	Back to the Fallen Star Isles
+这盏灯还亮着	This lamp is still burning
+矿洞狩猎	Hunting in the Deeps
+点亮矿灯看得更远，也会引来精英，掉落更好	A lit lamp shows you more, and draws an elite with better loot
+灯都用过了，等灯油渗上来再点	Every lamp is spent. Wait for the oil to rise
+井口的绞盘	The Winch over the Shaft
+绳子还绷得很直，下面吊着东西。	The rope is still taut. Something hangs on the end of it.
+绞盘上钉着一块木牌：“二层往下，点灯不许过三盏。”	A board is nailed to the winch: "Below the second level, no more than three lamps."
+灯油还没渗上来	The oil is still rising
+{} 秒后能再点	Light it again in {} s
+灯亮了	The lamp is lit
+有东西看见了光	Something has seen it
+一层	Level 1
