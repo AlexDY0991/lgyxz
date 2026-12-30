@@ -189,6 +189,27 @@ exec runuser -u longge -- "$NODEDIR/bin/node" --no-warnings "$APP/tools/deploy/g
 GIFT
 chmod +x /usr/local/bin/longge-card
 
+# 看网络状况：longge-net（用法见 tools/deploy/net.mjs）。
+cat > /usr/local/bin/longge-net <<NETS
+#!/usr/bin/env bash
+journalctl -u longge --since "-2 days" --no-pager -o cat | grep '"net":' | "$NODEDIR/bin/node" --no-warnings "$APP/tools/deploy/net.mjs" "\$@"
+NETS
+chmod +x /usr/local/bin/longge-net
+
+# 网络不稳的玩家：换用更耐掉包的发送方式（Linux 自带的 BBR）。对本机其他应用
+# 同样有效。不想要就删掉 /etc/sysctl.d/90-longge.conf 再重启。
+modprobe tcp_bbr 2>/dev/null || true
+if grep -qw bbr /proc/sys/net/ipv4/tcp_available_congestion_control 2>/dev/null; then
+  cat > /etc/sysctl.d/90-longge.conf <<NET
+net.core.default_qdisc=fq
+net.ipv4.tcp_congestion_control=bbr
+net.ipv4.tcp_slow_start_after_idle=0
+net.ipv4.tcp_notsent_lowat=16384
+NET
+  [ -d /etc/modules-load.d ] && echo tcp_bbr > /etc/modules-load.d/longge.conf
+  sysctl -q -p /etc/sysctl.d/90-longge.conf || echo "网络设置没有生效，不影响游戏。"
+fi
+
 systemctl daemon-reload
 systemctl enable -q longge
 if [ -n "$level_target$up_target" ]; then
@@ -237,4 +258,5 @@ echo "  查看日志：journalctl -u longge -f"
 echo "  更新游戏：longge-update"
 echo "  处理举报：longge-reports"
 echo "  送月卡：  longge-card 账号 天数"
+echo "  看网络：  longge-net"
 echo "  存档位置：$DATA/campaign.sqlite（每日自动备份到 $DATA/backups）"

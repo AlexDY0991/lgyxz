@@ -6196,14 +6196,22 @@ AI / 镜像	AI / Mirrors
 沙子往上流。	The sand runs upward.
 沙漏倒了过来，重新开始。	The hourglass turns over and begins again.
 # src/knacks.js, src/ui/knackdial.js
-对着敌人举盾得 1 颗龙魂，还会把他们的攻击引过来；每挡下一次再得 1 颗，护盾挡下的也算。刚举起盾的一瞬间挡下，不受伤，还会立刻反击，多得 2 颗。攒满 3 颗，下一个伤害招式会放出一条龙，撞穿一整条直线。	Raise your shield at a foe for 1 dragon soul and draw attacks to you; every blow it or a ward stops is 1 more. Stop one the instant the shield goes up: no damage, an instant counter, and 2 extra. At 3, your next attack skill sends a dragon down the whole line.
-脚下的光圈每 1.2 秒合拢一次。合拢的一刻放招就是踩准，音符会追着敌人打；踩空会少一格。踩准 4 次，全队加速，并震开一圈声浪。	The ring at your feet closes every 1.2 seconds. Use a skill as it closes and notes chase your foes; miss and you lose one step. Hit 4 beats to speed up the party and burst a ring of sound.
-每次打中敌人都会结一层霜。小怪 3 层冻住，再打一下就碎；首领 8 层直接炸开。结了霜的敌人倒下时，会把旁边的也炸碎。	Every hit leaves a layer of frost. Three layers freeze a common foe, and the next hit shatters it; a boss cracks at eight. A frosted foe that falls shatters those beside it.
-在 5 米外用普攻打中，攒 1 道晨光；挨打会掉 1 道。攒满 5 道，下一个伤害招式射出破晓，贯穿一整条直线。	Land a basic attack from 5 yards or more to gather 1 ray of light; being hit costs 1. At 5, your next attack skill looses Daybreak through everything in a line.
-前三招各是一个音，三个都唱过就成一首歌。最后一个音决定是哪首：第一招是浪歌，打伤敌人；第二招是护歌，给全队护盾；第三招是愈歌，给全队回血。	Your first three skills are three notes. Sing all three and they make a song, named by the last: skill 1 strikes foes, skill 2 shields the party, skill 3 heals the party.
-招式打中敌人或自己挨打，都会攒花瓣，护盾挡下的也算。满 5 瓣，下一次普攻变成落英：砸开周围的敌人并嘲讽他们，再给身边队友回血。	Skills that land and hits you take both gather petals, even when a ward stops the blow. At 5, your next basic attack bursts: it slams and taunts foes around you and heals nearby allies.
-打中敌人，刀会变热，越热出手越快，停手会凉。烧满后，下一个伤害招式爆燃：炸开一圈火，而且几乎立刻就能再放一次。	Hits heat your blade; the hotter it is, the faster you strike. Rest and it cools. At full heat, your next attack skill erupts in a ring of fire and is ready again almost at once.
-打中带蝶印的敌人，或附近有敌人倒下，就多一只小月蛾。养满 6 只，下一个伤害招式放它们一起扑上去，并给自己和最虚弱的队友回血。	Hit a foe with your butterfly mark, or see one fall nearby, to gain a small moth. At 6, your next attack skill sends them all in, healing you and your weakest ally.
+举盾、挡下攻击，都能攒龙魂。满 3 颗，下一个伤害招式放出一条龙，撞穿一条直线。敌人打到的一瞬间举盾，不受伤，还会反击。	Raise your shield or block a blow to gain a dragon soul. At 3, your next attack skill sends a dragon down a line. Raise it the instant a blow lands: no damage, and you counter.
+光圈合拢时放招，音符会追着敌人打。踩准 4 次，全队加速，并震开一圈声浪。没踩准也不扣。	Use a skill as the rings meet and notes chase your foes. 4 on beat speed up the party and burst a ring of sound. A miss costs nothing.
+打中敌人会结霜。小怪 3 层冻住，再打一下就碎；首领 8 层炸开。	Hits leave frost. Three layers freeze a common foe, and the next hit shatters it. A boss cracks at eight.
+在 5 米外用普攻打中，攒 1 道晨光；挨打少 1 道。满 5 道，下一个伤害招式射穿一条直线。	Land a basic attack from 5 yards or more to gather 1 light; being hit costs 1. At 5, your next attack skill pierces a whole line.
+前三招各放一次，就唱成一首歌。最后放哪招，就是哪首：第一招伤敌，第二招给全队护盾，第三招给全队回血。	Use each of your first 3 skills once to sing a song. The last one names it: skill 1 strikes foes, skill 2 shields the party, skill 3 heals the party.
+招式打中敌人、自己挨打，都攒花瓣。满 5 瓣，下一次普攻砸开周围的敌人，并给自己和队友回血。	Skills that land and hits you take both gather petals. At 5, your next basic attack slams foes around you and heals you and nearby allies.
+打中敌人，刀会变热，出手更快；停手就凉。烧满后，下一个伤害招式炸开一圈火，很快又能再放。	Hits heat your blade and speed your strikes; rest and it cools. At full heat, your next attack skill erupts in fire and is soon ready again.
+打中带蝶印的敌人，或附近有敌人倒下，就多一只月蛾。满 6 只，下一个伤害招式放它们扑上去，还能给你和最虚弱的队友回血。	Hit a foe with your butterfly mark, or see one fall nearby, to gain a moth. At 6, your next attack skill sends them all in and heals you and your weakest ally.
+举盾攒龙魂，满 3 颗，放招出龙。	Block for souls. At 3, cast a dragon.
+光圈合拢时放招，准 4 次全队加速。	Cast as the rings meet. 4 speed up all.
+打 3 下冻住小怪，再打一下碎冰。	3 hits freeze. One more shatters.
+站远普攻攒晨光，满 5 道再放招。	Attack from afar. At 5, cast.
+前三招各放一次，唱成一首歌。	Use skills 1, 2, 3 once to sing a song.
+打中或挨打攒花瓣，满 5 瓣用普攻。	Hits give petals. At 5, basic attack.
+连着打别停，刀烧满了再放招。	Keep hitting. When it is hot, cast.
+打带蝶印的敌人，满 6 只再放招。	Hit marked foes. At 6 moths, cast.
 龙魂	Dragon Souls
 龙啸	Dragon's Roar
 踩点	On the Beat
@@ -6755,14 +6763,6 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 婆婆现在数到十二，就喊我去吃饭。	Now when Granny counts to twelve, she calls me in for supper.
 沙漠里那盏，我托人三天添一次油。	Someone fills the one in the desert for me, every three days.
 你那块打火石还在吧？……那就好。	You still have your flint, right? ...Good.
-举盾攒满三颗龙魂，再用伤害技能放龙。	Block to fill all 3 souls, then use a damage skill.
-光圈合拢时放招，踩准四次全队加速。	Cast as the rings meet. Four beats speed up the party.
-命中小怪三次冻结，再打一下碎冰。	Hit a foe 3 times to freeze it. Hit again to shatter.
-在五米外普攻，攒满五道晨光再放招。	Attack from over 5 m away. Cast at 5 charges.
-前三招各唱一次，最后一音决定效果。	Use each of your first 3 skills. The last sets the song.
-命中或挨打攒花瓣，满五瓣普攻回血。	Deal or take hits. At 5 petals, attack to heal allies.
-连续命中升温，刀热满后放伤害技能。	Keep hitting to build heat. Use a damage skill at full heat.
-打带蝶印的敌人，攒满六只月蛾再放招。	Hit marked foes. Cast a damage skill at 6 moths.
 {} 技能	Skill {}
 新的一章	New chapter
 开始游戏	Play Now

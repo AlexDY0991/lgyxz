@@ -292,7 +292,7 @@ export class Controls extends Social {
     const q=f.units.find(q=>q.id===this.allyId&&!q.dead)
     if(q)aim={x:q.x,y:q.y}
    }
-   this.send({op:'cast',i,...aim,manual,buffer:true})
+   this.send({op:'cast',i,...aim,manual,buffer:true,...(me.kind||me.model)===7&&this.shownAt?{seen:this.shownAt}:{}})
   }else if(i===4)this.send({op:'roll',...aim})
   else this.send({op:i===5?'potion':'extra'})
  }

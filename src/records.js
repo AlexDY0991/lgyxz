@@ -17,10 +17,12 @@ export class Records{
   if(file!==':memory:')mkdirSync(dirname(file),{recursive:true,mode:0o700})
   this.now=now
   this.db=new DatabaseSync(file)
+  // With a write-ahead log NORMAL cannot corrupt the file, and a crash of the
+  // game loses nothing. FULL made everybody wait for the disk at every pickup.
   this.db.exec(`
   PRAGMA journal_mode=WAL;
+  PRAGMA synchronous=NORMAL;
   PRAGMA foreign_keys=ON;
-  PRAGMA synchronous=FULL;
   PRAGMA busy_timeout=4000;
   CREATE TABLE IF NOT EXISTS hero(
     owner TEXT NOT NULL, slot INTEGER NOT NULL, name TEXT NOT NULL, kind INTEGER NOT NULL,

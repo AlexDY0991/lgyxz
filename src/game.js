@@ -668,6 +668,7 @@ export class Game {
    break
   }
   case 'cast':
+   p.heard=Number.isFinite(c.seen)?clamp(c.seen,g.t-.7,g.t):undefined
    if(c.buffer)g.requestSkill(p,c.i,where)
    else{p.buffer=null;g.cast(p,c.i,where)}
    break

@@ -18,9 +18,11 @@ try{
   await page.waitForFunction(()=>qaGame.episode&&!qaGame.loading,null,{timeout:90000})
   await page.evaluate(async()=>{
    const a=qaGame,e=a.episode
-   for(let n=0;n<1110;n++){
+   // Up to the first fight outside the port, half a second in, whatever is said before it.
+   for(let n=0,fight=0;n<9000&&fight<16;n++){
     pilot.hand(e,n);e.tick()
-    if(n===1109||a.frame.zone!==e.g.z.id||n%10===0){
+    fight=e.g.z.id!==8&&!e.talking&&!e.quiet&&!e.ending&&e.g.mobs.some(m=>m.aggro&&!m.dead)?fight+1:0
+    if(fight===16||a.frame.zone!==e.g.z.id||n%10===0){
      const f=e.snapshot(e.actor,true)
      a.queue=[];f.events=[];a.receive(f)
      for(let i=0;a.loading&&i<800;i++)await new Promise(r=>setTimeout(r,50))
@@ -45,7 +47,7 @@ try{
     if(!!window.TONGUE!==(lang==='en'))throw Error('wrong language')
     a.resize()
     await a.engine.settle(a.frame,a.episode.eye||a.frame.me)
-    u.knackFrom=a.clock-1;u.knackTip=false;u.knackSeen={1:1}
+    u.knackSeen={1:1};u.knackAt=undefined;u.knackFrom=a.clock-1
     a.paint(performance.now()+120,.04,true)
     const c=document.createElement('canvas'),g=c.getContext('2d')
     c.width=innerWidth;c.height=innerHeight
@@ -62,12 +64,14 @@ try{
      if(!q||u.hit(q.x+q.w/2,q.y+q.h/2)?.id!==q.id)throw Error('cannot reach '+q?.id)
      q.cb()
     }
-    tap(hint)
-    const full=snap()
-    tap(find('knackClose'));u.draw(a.clock)
-    if(find('knackClose')||find('knackHint'))throw Error('did not dismiss')
-    tap(find('knack'));u.draw(a.clock)
-    if(!find('knackClose'))throw Error('cannot reopen')
+    if(hint.h>96)throw Error('more than a line or two')
+    // A tap puts it away; the dial brings it back; left alone it goes by itself.
+    tap(hint);u.draw(a.clock)
+    if(find('knackHint'))throw Error('did not dismiss')
+    tap(find('knack'));a.clock+=.5;const full=snap()
+    if(!find('knackHint'))throw Error('cannot reopen')
+    a.clock+=6;u.draw(a.clock)
+    if(find('knackHint'))throw Error('did not leave by itself')
     return {small,full}
    },lang)
    for(const name of ['small','full'])if(result[name])fs.writeFileSync(dir+'/'+lang+'-'+width+'-'+name+'.jpg',Buffer.from(result[name],'base64'))

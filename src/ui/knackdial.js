@@ -4,18 +4,8 @@ import {tr} from '../tongue.js'
 import {heroes} from '../core.js'
 import {KNACKS,SONGS,onBeat} from '../knacks.js'
 import {glowAt,arc,lozenge,px,shade,sin} from '../ink.js'
-// The phone's automatic tip shares the gap between the stick and potions.
-// The full reference stays available on tap, even after the first encounter.
-export const firstHint={
- 1:'举盾攒满三颗龙魂，再用伤害技能放龙。',
- 7:'光圈合拢时放招，踩准四次全队加速。',
- 8:'命中小怪三次冻结，再打一下碎冰。',
- 9:'在五米外普攻，攒满五道晨光再放招。',
- 10:'前三招各唱一次，最后一音决定效果。',
- 11:'命中或挨打攒花瓣，满五瓣普攻回血。',
- 12:'连续命中升温，刀热满后放伤害技能。',
- 13:'打带蝶印的敌人，攒满六只月蛾再放招。'
-}
+/** One line, a few seconds, gone. The whole rule is in the skill book. */
+export const TIP=5.5
 const NOTE=['#ff9fc8','#8fd8ff','#a6f3c4']
 /** Which of the first three places would let it go now. */
 const spends=(h,key,i,me)=>h===10?!(me.notes>>i&1):h===7||!['H01W','H09E','H13E','B02'].includes(key)
@@ -37,7 +27,7 @@ export function knackHud(v,f){
  }
  g.save();g.font=v.canvasFont(z,serif,600);const wide=g.measureText(tr(K.name)).width;g.restore()
  v.text(K.name,x,y,z,full?gold:ivory,'left',serif,600,1,170,true);const x0=x+Math.min(170,wide)+(p?20:15)
- v.action('knack',K.name,x-6,y-(p?29:15),p?250:210,p?58:30,()=>{v.knackTip=!v.knackTip},p?null:{title:K.name,line:heroes[h-1].name+' · 绝活',detail:K.text})
+ v.action('knack',K.name,x-6,y-(p?29:15),p?250:210,p?58:30,()=>{v.knackFrom=v.knackFrom&&v.time-v.knackFrom<TIP?0:v.time},p?null:{title:K.name,line:heroes[h-1].name+' · 绝活',detail:K.text})
  let end=x0
  if(K.max===100){
   const w=p?120:96;v.rect(x0-1,y-4,w+2,8,'#0b0a0ecc');const q=g.createLinearGradient(x0,0,x0+w,0);q.addColorStop(0,'#8f2a10');q.addColorStop(.6,'#ff7a2a');q.addColorStop(1,'#ffe08a')
@@ -51,36 +41,23 @@ export function knackHud(v,f){
  if(say)v.text(say,end,y,z,left>=0?NOTE[left]:gold,'left',ui,600,.4,p?200:170,true)
  // The first time this hero has anything to show, say how it works.
  const seen='knack'+h
- if(!v.knackSeen?.[h]){(v.knackSeen??={})[h]=v.app.vault.get(seen)?1:2;if(v.knackSeen[h]===2)v.knackFrom=0}
+ if(!v.knackSeen?.[h]){(v.knackSeen??={})[h]=v.app.vault.get(seen)?1:2;v.knackFrom=0}
  if(v.knackSeen[h]===2&&!f.boss&&(n>0||h===8||h===7)&&f.units.some(u=>u.foe&&u.aggressive)){v.knackSeen[h]=1;v.app.vault.put(seen,1);v.knackFrom=t}
- // It waits for the line at the foot of the screen, and stands above one that comes while it is open.
- if(v.notes.length&&v.knackFrom&&t-v.knackFrom<12)v.knackFrom+=t-(v.knackAt??t)
- v.knackAt=t;if(v.notes.length&&!v.knackTip)return
- const age=v.knackFrom?t-v.knackFrom:99
- if(!v.knackTip&&age>12||f.marks?.offer)return
- if(p&&!v.knackTip&&firstHint[h]){
-  if(v.app.pad.cast||v.card)return
-  const left=(v.safeL||0)+364,right=at[5][0]-at[5][2]-18
-  const width=Math.min(580,right-left)
-  if(width<260)return
-  const bx=Math.max(left,Math.min(v.W/2-width/2,right-width))
-  const size=24,rows=v.lines(firstHint[h],width-78,size,ui,500)
-  const bh=Math.max(72,rows.length*31+22),by=y-34-bh
-  const alpha=px(age/.32)*px((12-age)/.45)
-  if(alpha>.25)v.action('knackHint',K.name,bx,by,width,bh,()=>{v.knackTip=true})
-  g.save();g.globalAlpha=alpha
-  trim(g,bx,by,width,bh,shade(c,.73),'#10131be8',10,1.6)
-  const mid=by+bh/2
-  lozenge(g,bx+22,mid,7,gold,shade(c,.9))
-  rows.forEach((s,i)=>v.text(s,bx+41,mid+(i-(rows.length-1)/2)*31,size,ivory,'left',ui,500,0,width-78,true))
-  g.strokeStyle=gold;g.lineWidth=3;g.beginPath()
-  g.moveTo(bx+width-25,mid-8);g.lineTo(bx+width-17,mid);g.lineTo(bx+width-25,mid+8);g.stroke()
-  g.restore()
-  return
- }
- const w=p?620:436,size=p?22:15.6,lh=p?31:23,rows=v.lines(K.text,w-40,size,ui,400),bh=rows.length*lh+(p?62:50),bx=p?v.W/2-w/2:x-8,by=Math.min(p?v.H*.725:v.H-184,v.notes.length?v.H-157-(v.risen||0):1e4)-bh,a=v.knackTip?1:px(age/.4)*px((12-age)/.6)
- if(p&&v.knackTip)v.action('knackClose',K.name,bx,by,w,bh,()=>{v.knackTip=false;v.knackFrom=0})
- g.save();g.globalAlpha=a;trim(g,bx,by,w,bh,shade(c,.75),'#100e15ee',9,1.5)
- v.text(heroes[h-1].name+'的绝活 · '+K.name,bx+20,by+(p?26:21),p?24:17,gold,'left',serif,600,1,w-40,true)
- rows.forEach((s,i)=>v.text(s,bx+20,by+(p?60:46)+i*lh,size,ivory,'left',ui,400,0,w-40));g.restore()
+ // It waits for the line at the foot of the screen, and for a menu or an aim.
+ const since=Math.min(.2,t-(v.knackAt??t)),age=v.knackFrom?t-v.knackFrom:99;v.knackAt=t
+ if(age>=TIP)return
+ if(v.notes.length||f.marks?.offer||p&&(v.app.pad.cast||v.card)){v.knackFrom+=since;return}
+ const size=p?24:16,lh=p?31:22,pad=p?41:30
+ const low=p?(v.safeL||0)+364:x-8,high=p?at[5][0]-at[5][2]-18:v.W-20,room=Math.min(p?580:470,high-low)
+ if(room<240)return
+ const rows=v.lines(K.tip,room-pad-22,size,ui,500)
+ g.save();g.font=v.canvasFont(size,ui,500);const long=Math.max(...rows.map(s=>g.measureText(s).width));g.restore()
+ const w=Math.min(room,long+pad+24),bh=rows.length*lh+(p?30:20),bx=p?Math.max(low,Math.min(v.W/2-w/2,high-w)):low,by=y-(p?34:20)-bh,mid=by+bh/2
+ const alpha=px(age/.25)*px((TIP-age)/.4)
+ // A tap anywhere on it puts it away.
+ v.action('knackHint',K.name,bx,by,w,bh,()=>{v.knackFrom=0})
+ g.save();g.globalAlpha=alpha
+ trim(g,bx,by,w,bh,shade(c,.73),'#10131be8',p?10:7,1.5);lozenge(g,bx+pad/2+1,mid,p?7:5,gold,shade(c,.9))
+ rows.forEach((s,i)=>v.text(s,bx+pad,mid+(i-(rows.length-1)/2)*lh,size,ivory,'left',ui,500,0,w-pad-12,true))
+ g.restore()
 }
