@@ -113,7 +113,7 @@ export class Client extends Wire {
    if(this.revision!==revision)return
    const e=new Episode(id,row?.hero||this.vault.get('firstChime')||1,{name:row?.name,look:row?.look||0,motion:this.settings.motion,control:this.settings.control})
    e.draw=v=>drawStory(v,e);e.row=row
-   for(const b of new Set(['bust'+e.hero,...e.tale.art||[]]))this.ui.media.load(b)
+   for(const b of new Set(['bust'+e.hero,...e.tale.art||[]])){this.ui.media.load(b);if(/^npc/.test(b))this.ui.media.load('folk'+b.slice(3))}
    this.episode=e;this.lobby=this.online;this.online=false
    this.world=e;this.actor=e.actor;this.playTime=0;this.ec=0
    this.receive(e.snapshot(e.actor));e.flush()

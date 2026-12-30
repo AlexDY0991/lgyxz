@@ -6,9 +6,11 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {S,U,link,dst} from './core.js'
 import {NPCS,NPC_HEIGHT} from './npcs.js'
-import {solid,askSkin,makeFolk} from './townsfolk.js'
+import {solid,askSkin,raised,makeFolk} from './townsfolk.js'
 import {isWinter} from './season.js'
 import {hatted} from './yuletide.js'
+import {makeActor} from './models.js'
+import {askBody,bodyFor} from './bodies.js'
 import {diffuseAccess} from './patina.js'
 
 const V=(x,y,z)=>new T.Vector3(x,y,z)
@@ -306,6 +308,15 @@ function body(n){
  const who=makeFolk(n.art,link),group=new T.Group();who.space.scale.setScalar(1.13);group.rotation.x=-LEAN;group.add(who.space);group.who=who;group.at=null
  return group
 }
+/** The heroes who walk through the stories are the ones people play. */
+export const HEROES={npcdrake:1,npccamellia:11,npcluna:13}
+function hero(n){
+ const type=HEROES[n.art],group=new T.Group(),skin={};let a=null;group.rotation.x=-LEAN;group.at=null
+ const come=()=>{if(!skin.gone){a=makeActor(type);group.add(a.space)}}
+ bodyFor(type)?come():Promise.resolve(askBody(type)).then(()=>bodyFor(type)?come():skin.lost=true)
+ group.who={skin,hero:true,get here(){return !!a},pose:(dt,t,{yaw,moving,pace})=>a?.pose(yaw,moving?pace||58:0,t+type,dt,'',0,0,{}),dispose(){skin.gone=true;a?.dispose()}}
+ return group
+}
 export class Fixtures {
  constructor(scene){
   this.system=new T.Group();this.objects=new Map();this.folk=new Map();scene.add(this.system)
@@ -344,12 +355,17 @@ export class Fixtures {
   for(const [id,obj] of this.objects)if(!id.startsWith('slab'))obj.visible=false
   for(const q of this.folk.values())q.visible=false
   const dt=Math.min(.1,Math.max(0,t-(this.last??t)));this.last=t
+  let busy=false
   for(const b of frame.points||[]){
    const n=b.kind==='service'?NPCS[b.id]:b.kind==='extra'&&b
    if(!n)continue
    let q=this.folk.get(b.id)
    if(q?.who?.skin.lost){(this.lost??=new Set()).add(n.art);q.removeFromParent();q.who.dispose();q=null}
-   if(!q){q=solid(n.art)&&!this.lost?.has(n.art)?body(n):townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
+   // Taken by the light, a hero is the picture of a hero until given back.
+   if(q&&HEROES[n.art]&&!this.lost?.has(n.art)&&!!q.who===!!b.ghost){q.removeFromParent();q.who?.dispose();q=null}
+   // A body takes a moment to raise: one new person in a frame.
+   if(!q&&solid(n.art)&&!raised(n.art)){if(busy)continue;busy=true}
+   if(!q){q=this.lost?.has(n.art)?townsfolk(n):HEROES[n.art]&&!b.ghost?hero(n):solid(n.art)?body(n):townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
    // Stand just behind the spot, so a hero walking up stays in front.
    q.visible=true;q.position.set(b.x/U,0,(b.y-(b.way?0:7))/(S*U))
    if(q.who){
@@ -357,12 +373,13 @@ export class Fixtures {
     // turns after a player, and a walk only leans a little the way it goes.
     const px=b.x/U,pz=(b.y-(b.way?0:7))/(S*U)
     if(b.moving&&q.at&&Math.hypot(px-q.at[0],pz-q.at[1])>1e-4)q.way=TURN*Math.sin(Math.atan2(px-q.at[0],pz-q.at[1]))
-    q.at=[px,pz];q.scale.setScalar(b.tall||n.tall||1)
-    q.visible=!!q.who.material.map.image
+    q.at=[px,pz];q.scale.setScalar(q.who.hero?1:b.tall||n.tall||1)
+    q.visible=q.who.hero?q.who.here:!!q.who.material.map.image
     q.who.pose(dt,t,{moving:!!b.moving,pace:b.pace,yaw:b.moving?q.way??0:0})
+    if(q.who.hero)continue
     const mat=q.who.material,m=frame.tone,ghost=!!b.ghost
-    if(mat.transparent!==ghost){mat.transparent=ghost;mat.depthWrite=!ghost;mat.blending=ghost?T.AdditiveBlending:T.NormalBlending;q.who.mesh.castShadow=!ghost;mat.needsUpdate=true}
-    if(ghost){mat.color.setRGB(...b.ghost);mat.opacity=(b.fadeTo??1)*(.72+.12*Math.sin(t*1.7+b.x*.05))}else if(m)mat.color.setRGB(m[0]*1.1,m[1]*1.08,Math.min(1,m[2]*1.05)).multiplyScalar(q.who.tone);else mat.color.setScalar(q.who.tone)
+    if(mat.transparent!==ghost){mat.transparent=ghost;mat.alphaToCoverage=!ghost;mat.depthWrite=!ghost;mat.blending=ghost?T.AdditiveBlending:T.NormalBlending;q.who.mesh.castShadow=!ghost;mat.needsUpdate=true}
+    if(ghost){mat.color.setRGB(...b.ghost);mat.opacity=(b.fadeTo??1)*(.72+.12*Math.sin(t*1.7+b.x*.05))}else if(m)mat.color.setRGB(m[0]*1.1,m[1]*1.08,Math.min(1,m[2]*1.05));else mat.color.setHex(0xffffff)
     continue
    }
    const breathe=Math.sin(t*1.9+b.x)*.008
