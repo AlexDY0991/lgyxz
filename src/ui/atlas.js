@@ -104,7 +104,7 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,x=Math.max(312,(w-Math.min(w,h*2.17))/2+.205*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
   emblem(g,x,y-104,.881,.91)
-  this.paintedTitle(either('龙哥传说','Legends of Longge'),x,y,clamp(w*.064,80,99)*either(1,.56))
+  this.paintedTitle(either('龙哥传说','Legends of Longge'),x,y,clamp(w*.064,80,99)*either(1,.49))
   const v=y+76
   for(let d of [-1,1]){
    g.save();g.translate(x,v);g.scale(d,1)
@@ -231,15 +231,15 @@ export class Atlas extends Base {
   this.air(false)
   this.iconButton('back','back','返回',left,51,()=>this.back(),40)
   this.text('创建角色',left+37,52,20,antique,'left',serif,600,2.8)
-  const wait=waits(this.select)
-  this.text('选择职业   ·   创建后职业不能更换',left+either(163,300),53,14,dim)
+  const wait=waits(this.select),big=this.app.mobile?1.28:1,wide=either(480,Math.max(480,w*.36))*(big>1?1.25:1),head=big>1?1.14:1
+  this.text('选择职业   ·   创建后职业不能更换',left+either(163,300),53,14*big,dim)
   const labelY=clamp(h*.192,145,211)
-  this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3,accent,'left',ui,500,1.44)
+  this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3*big,accent,'left',ui,500,1.44)
   this.paintedTitle(hero.name,left-3,labelY+66,65,'left')
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
-  this.text('「'+hero.quote+'」',left-7,labelY+157,21,ivory,'left',serif,600,1.11,450,true)
-  this.text(own(tr('独行')+'  ·  '+keyed(hero.solo,this.app.settings.control)),left,labelY+204,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
-  this.text(own(tr('组队')+'  ·  '+keyed(hero.team,this.app.settings.control)),left,labelY+232,15.5,pale,'left',ui,400,0,either(480,Math.max(480,w*.36)))
+  this.text('「'+hero.quote+'」',left-7,labelY+155,21*head,ivory,'left',serif,600,1.11,450*big,true)
+  this.text(own(tr('独行')+'  ·  '+keyed(hero.solo,this.app.settings.control)),left,labelY+200,15.5*big,pale,'left',ui,400,0,wide)
+  this.text(own(tr('组队')+'  ·  '+keyed(hero.team,this.app.settings.control)),left,labelY+231,15.5*big,pale,'left',ui,400,0,wide)
   let y=Math.max(labelY+263,(labelY+bottom)*.5-6)
   let list=[hero.passiveSkill,...hero.skills]
   const spells=spellButtons(this.app.settings.control)
@@ -248,19 +248,19 @@ export class Atlas extends Base {
    const on=this.action('skill'+j,s.name,x,y,64,79,()=>this.selectedSkill=j)
    if(on)this.selectedSkill=j
    this.artIcon(s.icon,x,y,57,this.selectedSkill===j?gold:faint,this.selectedSkill===j)
-   this.center(j?spells[j-1]:'被动',x+29,y+72,j?14:13,j&&j!==4?dim:gold,0,j?latin:ui,500)
+   this.center(j?spells[j-1]:'被动',x+29,y+72,(j?14:13)*head,j&&j!==4?dim:gold,0,j?latin:ui,500)
   }
   const sp=list[this.selectedSkill||0]
-  this.text(sp.name,left,y+114,21,gold,'left',serif,600,.4)
-  this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+span(sp.name)*22+18,y+114,14,dim)
-  this.para(sp.detail,left,y+147,485,16,ivory,24,ui,3)
+  this.text(sp.name,left,y+110,21*head,gold,'left',serif,600,.4,240)
+  this.text(this.selectedSkill?sp.cd+' 秒冷却':'专属被动',left+either(span(sp.name)*22*head+18,250),y+110,14*big,dim)
+  this.para(sp.detail,left,y+142,big>1?either(640,510):485,16*big,ivory,25,ui,3)
   // Faces shrink to fit between the left margin and the 选定 button. Past
   // thirteen they would be too small to tap: twelve to a page, then 更多.
   const bonds=bondsOf(this.select)
   const all=billing.length,paged=all>13,page=paged?Math.floor(billing.indexOf(this.select)/12):0,shown=paged?billing.slice(page*12,page*12+12):billing
   const bx=w-left-301,n=paged?13:all,stepX=Math.min(100,(bx-28-left)/n),fw=Math.min(82,stepX-8),fh=fw*79/82
-  this.text('同行旅人'+(paged?'  '+(page+1)+' / '+Math.ceil(all/12):''),left,bottom-54,13,antique,'left',serif,500,1.12)
-  line(g,[left+(paged?150:98),bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
+  this.text('同行旅人'+(paged?'  '+(page+1)+' / '+Math.ceil(all/12):''),left,bottom-54,13*big,antique,'left',serif,500,1.12)
+  line(g,[left+(paged?150:98)*big*either(1,1.3),bottom-54,left+stepX*n-18,bottom-54],horiz(g,left+98,Math.max(1,stepX*n-116),shade(antique,.6),shade(antique,0)),.8)
   const choose=id=>{if(waits(id))return this.notice(heroes[id-1].name+'将在 '+JOINS[id]+' 级版本加入');this.select=id;this.selectedSkill=1;this.swapTime=this.time}
   if(paged){
    const x=left+stepX*12,next=debut[(page+1)*12]||debut[0]
@@ -284,12 +284,12 @@ export class Atlas extends Base {
    if(active)lozenge(g,x+fw/2,bottom-29,6.1,ivory,'#ba8850')
    const tie=!late&&bonds.find(b=>b.heroes.includes(id)&&id!==this.select)
    if(tie){glowAt(g,tie.c,x+fw-7,bottom-22,12,.6);lozenge(g,x+fw-7,bottom-22,4.6,tie.c,'#3a2418')}
-   this.center(a.name,x+fw/2,bottom-29+fh+20,fw<70?14.5:16,late?'#7d766b':active?gold:on?ivory:'#b6aea4',fw<70?1:2,serif,600,stepX-4)
+   this.center(a.name,x+fw/2,bottom-29+fh+21,(fw<70?14.5:16)*head,late?'#7d766b':active?gold:on?ivory:'#b6aea4',fw<70?1:2,serif,600,stepX-4)
   }
   if(wait)this.button('enter',JOINS[this.select]+' 级版本加入',bx,bottom-9,301,58,()=>choose(this.select))
   else this.button('enter','选定 '+hero.name,bx,bottom-9,301,58,()=>this.app.nameHero(this.select),true)
-  if(bonds.length)this.text('羁绊  ·  '+bonds.map(b=>b.name+'（'+b.heroes.filter(h=>h!==this.select).map(h=>heroes[h-1].name).join('、')+'）').join('   '),bx+150,bottom-34,14,'#ffd0b0','center',ui,500,.5,360,true)
-  this.text('下一步为角色取名',bx+150,bottom+74,13.4,pale,'center',ui,400,.5,330)
+  if(bonds.length)this.text('羁绊  ·  '+bonds.map(b=>b.name+'（'+b.heroes.filter(h=>h!==this.select).map(h=>heroes[h-1].name).join('、')+'）').join('   '),bx+150,bottom-34,14*head,'#ffd0b0','center',ui,500,.5,360,true)
+  this.text('下一步为角色取名',bx+150,bottom+74,13.4*head,pale,'center',ui,400,.5,330)
  }
  loading(){
   const w=this.W,h=this.H,g=this.g

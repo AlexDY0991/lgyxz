@@ -304,7 +304,7 @@ function head(b,h){
 // Shared profiles for each hand. The same bones as the original halberd
 // and shield keep weapon trails and grip poses in combat unchanged.
 function polearm(grip,id){
- const blue=id%2===1,edge=blue?0x9cdeed:0xffce74,core=blue?0x247687:0x762819,light=blue?0x66faff:0xff882b
+ const blue=id%2===1,edge=blue?0xc6ced8:0xe6bb6c,core=blue?0x33282a:0x6b1f18,light=0xffa040
  link(grip,core,[0,-.7,0],[0,1.16,0],.029,.026)
  for(const y of [-.66,-.13,.13,.52,.93])pipe(grip,gilt,.038,.038,.052,[0,y,0])
  const head=bone(grip,'halberdHead',0,1.14,0)
@@ -336,7 +336,68 @@ function polearm(grip,id){
  pipe(head,gilt,.052,.033,.09,[0,-.02,0])
  for(let i=0;i<4;i++)curve(head,core,[[0,0,0],[-.05,.01,.012*i],[-.09-i*.022,-.17-i*.026,0]],.015,'cloth')
 }
+/** A rod that swells and thins along its way; `r` gives the radius at 0..1. */
+function taper(b,c,pts,r,k='metal',n=18){
+ const path=new T.CatmullRomCurve3(pts.map(p=>v(...p))),g=new T.TubeGeometry(path,n,1,8),a=g.attributes.position,q=v()
+ for(let i=0;i<=n;i++){
+  path.getPointAt(i/n,q);const w=r(i/n)
+  for(let j=0;j<=8;j++){const m=i*9+j;a.setXYZ(m,q.x+(a.getX(m)-q.x)*w,q.y+(a.getY(m)-q.y)*w,q.z+(a.getZ(m)-q.z)*w)}
+ }
+ return piece(b,g,c,z,z,[1,1,1],k)
+}
+/** One cupped petal, dark at the heart, with a gold hem. */
+function petal(b,turn,len,wide,lift,z0,[deep,bright]){
+ const pos=[],uv=[],idx=[],tones=[],across=[-1,-.91,-.5,0,.5,.91,1],along=[0,.2,.4,.6,.78,.945,1],n=6,m=6,A=col(deep),B=col(bright),gold=col(0xd9ac62),c=new T.Color()
+ for(let i=0;i<=m;i++)for(let j=0;j<=n;j++){
+  const t=along[i],u=across[j],x=u*wide*Math.pow(Math.sin(Math.min(1,t*.86+.07)*PI),.62),y=len*(t-.07*t*u*u+(t>.99?.05*(1-Math.abs(u)):0))
+  pos.push(x*Math.cos(turn)+y*Math.sin(turn),(y*Math.cos(turn)-x*Math.sin(turn))*1.16,z0+lift*t*t+.03*u*u*(1-t*.5)-.014*(1-Math.abs(u)))
+  uv.push(j/n,t);c.copy(A).lerp(B,t*.85+.15*u*u);if(i===m||j%n===0&&t>.3)c.copy(gold)
+  tones.push(c.r,c.g,c.b)
+  if(i&&j){const q=i*(n+1)+j;idx.push(q-n-2,q-1,q,q,q-n-1,q-n-2)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(idx.map((_,i)=>idx[i%3===1?i+1:i%3===2?i-1:i]));g.computeVertexNormals()
+ piece(b,g,bright,z,z,[1,1,1],'cloth').userData.tones=tones
+}
+// The shield 顾山茶 carries on her portrait: one open camellia, gold at every hem.
+function blossom(b,ember,style){
+ const gold=0xd9ac62,n=6
+ piece(b,new T.CylinderGeometry(.3,.27,.045,20),0x7a1a26,[0,0,-.03],[PI/2,0,0],[1,1,1.16],'metal')
+ for(let i=0;i<n;i++)petal(b,(i+.5)*TAU/n,.43,.215,.02,.0,[0x7d1322,0xc4303c])
+ for(let i=0;i<5;i++)petal(b,i*TAU/5,.29,.155,.045,.045,[0x8f1828,0xd2424a])
+ for(let i=0;i<4;i++)petal(b,(i+.4)*TAU/4,.16,.095,.06,.085,[0x9c1f2d,0xde5d5f])
+ oval(b,gold,[0,0,.115],[.05,.058,.035],z,'metal',12);oval(b,ember,[0,0,.143],[.02,.023,.012],z,'glow',8)
+ for(let i=0;i<9;i++){const a=i*TAU/9;oval(b,0xf2d48c,[.06*Math.sin(a),.069*Math.cos(a),.12],[.012,.012,.012],z,'metal',6)}
+ if(style>=3)for(let i=0;i<n;i++){const a=i*TAU/n,x=Math.sin(a),y=Math.cos(a)*1.16;tip(b,gold,[.32*x,.32*y,-.01],[.4*x,.4*y,.0],[.49*x,.49*y,.02],.026)}
+}
+// 龙骁's: a gold dragon coiled up the face of a dark iron tower shield.
+function dragon(b,ember){
+ const gold=0xd8a24c,pale=0xf0cd84
+ taper(b,gold,[[.02,-.4,.05],[.13,-.31,.075],[.13,-.19,.09],[-.03,-.12,.1],[-.15,-.02,.1],[-.13,.11,.1],[.02,.14,.11],[.1,.2,.135]],t=>.012+.036*Math.sin(Math.min(1,t*1.12)*PI*.62),'metal',28)
+ for(let i=0;i<9;i++){const a=[[.17,-.33],[.185,-.24],[.12,-.115],[0,-.07],[-.12,.06],[-.19,-.03],[-.2,.08],[-.1,.19],[0,.2]][i];tip(b,pale,[a[0]*.86,a[1]*.94,.1],[a[0]*.98,a[1],.115],[a[0]*1.12,a[1]*1.04+.02,.11],.013)}
+ // Head turned to the viewer's side: brow, muzzle, jaw, horns and mane.
+ oval(b,gold,[.115,.225,.155],[.06,.055,.05],[0,0,-.5],'metal',12)
+ oval(b,gold,[.055,.262,.18],[.058,.033,.036],[0,0,-.55],'metal',10);oval(b,0x8f5e28,[.066,.225,.17],[.045,.016,.026],[0,0,-.35],'metal',8)
+ for(const q of [.015,-.02]){tip(b,pale,[.13,.26,.17+q],[.2,.33,.15+q],[.205,.42,.13+q],.018);tip(b,gold,[.15,.215,.15+q],[.215,.225,.13+q],[.25,.27+q*2,.11],.017)}
+ oval(b,ember,[.095,.255,.2],[.012,.01,.01],z,'glow',8)
+ curve(b,pale,[[.03,.27,.2],[-.05,.3,.17],[-.1,.27,.14]],.006,'metal',8)
+ for(const [x,y,d] of [[.12,-.2,1],[-.15,.0,-1]])for(const e of [-.045,0,.045])tip(b,gold,[x,y,.1],[x+d*.05,y+e*.8-.02,.13],[x+d*.07,y+e*1.5-.055,.1],.013)
+}
+// 柳行歌's lyre on the portrait: a gold phoenix whose neck carries the strings.
+function phoenix(b,ember,style){
+ const gold=0xd9a955,pale=0xf3d592,wood=0x5a2c1c
+ taper(b,gold,[[-.27,.21,0],[-.17,.08,.01],[-.02,.01,.015],[.13,.06,.01],[.23,.2,0],[.255,.38,0],[.2,.54,0],[.09,.63,0],[-.01,.62,.01]],t=>.014+.05*Math.sin(PI*Math.pow(t,.72))*(1-.35*t),'metal',30)
+ taper(b,wood,[[-.18,.1,.045],[-.02,.035,.058],[.12,.08,.045]],t=>.006+.017*Math.sin(PI*t),'leather',10)
+ oval(b,gold,[-.015,.622,.005],[.046,.037,.034],[0,0,.25],'metal',12)
+ tip(b,0x8f5e28,[-.045,.615,.01],[-.085,.592,.012],[-.105,.55,.012],.018)
+ for(const q of [-1,1])oval(b,ember,[-.022,.632,.034*q],[.009,.009,.006],z,'glow',8)
+ for(const [x,y,u,w] of [[.0,.65,.05,.75],[.03,.655,.11,.75],[.06,.65,.17,.72]])tip(b,pale,[x,y,0],[(x+u)/2,(y+w)/2+.012,0],[u,w,0],.011)
+ for(let i=0;i<8;i++){const a=-.55+i*.34,x=.03+.235*Math.cos(a),y=.33+.27*Math.sin(a),l=(style>2?.14:.105)*(1-.05*i);tip(b,i%2?pale:gold,[x,y,0],[x+l*.55*Math.cos(a-.5),y+l*.55*Math.sin(a-.5),.01],[x+l*1.15*Math.cos(a-.85),y+l*1.15*Math.sin(a-.85),0],.024)}
+ for(const [x,y] of [[-.27,.21],[-.23,.15]])tip(b,pale,[x,y,0],[x-.06,y+.05,0],[x-.075,y+.13,0],.017)
+ for(let i=0;i<8;i++){const t=i/7;link(b,ember,[-.17+.28*t,.09-.05*Math.sin(PI*t),.03],[.02+.18*t,.6-.13*t*t,.012],.0028,.0028,'glow')}
+}
 function shield(b,trim,ember,rose=false,fine=false,style=0){
+ if(rose&&fine)return blossom(b,ember,style)
  const pos=(b,x,y,z0)=>[x,y,z0]
  const pts=style===3?[[0,.53],[.13,.37],[.32,.42],[.29,.06],[.17,-.31],[0,-.56],[-.17,-.31],[-.29,.06],[-.32,.42],[-.13,.37]]:
   style===4?[[0,.43],[.24,.36],[.36,.14],[.31,-.17],[.19,-.31],[0,-.44],[-.19,-.31],[-.31,-.17],[-.36,.14],[-.24,.36]]:
@@ -344,7 +405,7 @@ function shield(b,trim,ember,rose=false,fine=false,style=0){
   style===2?Array.from({length:20},(_,j)=>[.349*Math.sin(j*PI/10),.436*Math.cos(j*PI/10)]):
   [[0,.48],[.092,.388],[.275,.338],[.25,.047],[.16,-.244],[0,-.51],[-.16,-.244],[-.25,.047],[-.275,.338],[-.092,.388]]
  extrude(b,rose?0xd69a86:0x574638,pts,.047,[0,0,-.045])
- for(const [s,c,k] of (rose?fine?[[.97,0xd69a86,.009],[.88,0xf3ebe2,.033]]:[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
+ for(const [s,c,k] of (rose?[[.97,0xd69a86,.009],[.9,0xf6efe6,.033],[.75,0xb0283e,.05],[.62,0xf6efe6,.067]]:[[.97,trim,.009],[.9,0x2a2827,.033],[.75,0x60241d,.05],[.62,0x25252a,.067]]))extrude(b,c,pts.map(([x,y])=>[x*s,y*s]),.012,[0,0,k])
  if(style>=3){
   for(const s of [-1,1]){
    const x=s*(style===3?.245:.30)
@@ -354,29 +415,7 @@ function shield(b,trim,ember,rose=false,fine=false,style=0){
   }
   if(style===4)ring(b,gilt,[0,0,.079],.257,.017,z,[1,1.05,1])
  }
- if(rose&&fine){
-  // A pink rose on crimson leaves, as on her portrait.
-  const gold=0xc98a6c,at=(a,r)=>[r*Math.sin(a),.05+r*Math.cos(a)]
-  for(const [a,l] of [[0,.2],[PI,.27],[1.15,.17],[-1.15,.17],[2.1,.16],[-2.1,.16]]){
-   const [x,y]=at(a,l*.62);oval(b,0x9c2036,[x,y,.052],[l*.3,l*.62,.016],[0,0,-a],'cloth',10)
-   const [u,v]=at(a,l*1.18);link(b,gold,[x,y,.066],[u,v,.05],.008,.003)
-  }
-  // Broad flat petals, darker outside, each turn tucked inside the last.
-  for(let ring=0;ring<4;ring++){
-   const n=[6,5,4,3][ring],r=[.088,.056,.03,.012][ring],wide=[.062,.049,.034,.022][ring]
-   for(let i=0;i<n;i++){
-    const a=i*TAU/n+ring*.7,[x,y]=at(a,r)
-    oval(b,[0xcf6377,0xe48797,0xf0a9b1,0xf8c9c9][ring],[x,y,.068+ring*.009],[wide,wide*.72,.011],[.16*Math.cos(a),.16*Math.sin(a),-a],'cloth',12)
-   }
-  }
-  oval(b,ember,[0,.05,.108],[.011,.011,.008],z,'glow',8)
-  for(const s of [-1,1]){
-   curve(b,gold,[[0,-.44,.045],[s*.08,-.27,.055],[s*.19,-.05,.05],[s*.225,.2,.045],[s*.16,.33,.045]],.008)
-   curve(b,gold,[[s*.225,.2,.045],[s*.14,.22,.05],[s*.12,.28,.05],[s*.17,.3,.05]],.006)
-   for(let j=0;j<5;j++)oval(b,gold,[s*(.235-.02*j),.29-j*.105,.045],[.011,.013,.013],z,'metal',6)
-  }
-  return
- }
+ if(fine){dragon(b,ember);return}
  for(const s of [-1,1]){
   for(let i=0;i<4;i++)tip(b,trim,[0,-.1+.04*i,.10],[s*(.12+i*.014),-.033+.085*i,.13],[s*(.143+.025*i),.104+.103*i,.11],.023)
   for(let j=0;j<7;j++)oval(b,whiteGold,[s*(.228-.012*j),.317-j*.076,.045],[.010,.012,.013],z,'metal',6)
@@ -479,6 +518,7 @@ function inlay(b,h,t,g,style){
  }
 }
 function trinket(b,h,t,g,fine=false,style=0){
+ if(h===7&&fine)return phoenix(b,g,style)
  if(style)inlay(b,h,t,g,style)
  if(h===8&&fine){
   // 温雪: a silver rod under a burst of ice, after her portrait.
@@ -666,16 +706,16 @@ function enamel(id){
  return id<enamels.length?col(enamels[id]):new T.Color().setHSL((id*.382)%1,.61,.37)
 }
 function trimKit(shader,weapon,coat,depth=1){
- const tint=id=>new T.Vector4(...enamel(id).toArray(),id?1:0)
+ const tint=id=>new T.Vector4(...enamel(id).toArray(),id?depth:0)
  shader.uniforms.weaponHue={value:tint(weapon)}
  shader.uniforms.coatHue={value:tint(coat)}
  shader.vertexShader='attribute float kitPart; uniform vec4 weaponHue, coatHue;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
   if(kitPart>.5){
    vec4 hue=kitPart<1.5?weaponHue:coatHue;
    float light=dot(vColor.rgb,vec3(.32,.52,.16));
-   vec3 enamel=hue.rgb*(.24+light*1.64)+.18*vColor.rgb;
-   // Polished highlights keep their silver edge instead of taking the dye.
-   vColor.rgb=mix(vColor.rgb,mix(enamel,vColor.rgb,smoothstep(.46,.95,light)*.63),hue.a*${depth.toFixed(2)});
+   vec3 enamel=hue.rgb*(.05+light*1.95)+.18*vColor.rgb;
+   // Polished highlights keep their silver edge, and gold stays gold.
+   vColor.rgb=mix(vColor.rgb,mix(enamel,vColor.rgb,smoothstep(.46,.95,light)*.63),hue.a*(1.-.9*smoothstep(.08,.28,vColor.r-vColor.b)));
   }`)
 }
 // The two shoulders share a single skinned draw and the weapon material.
@@ -1272,7 +1312,7 @@ export function makeActor(kind,livery=0){
  const finish=isHuman?null:{value:0,light:{value:new T.Vector4(0,0,0,0)}}
  const bodyMat=mat?.clone()
  if(bodyMat){
-  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.42:1);lit(shader,light);cel(shader)}
+  if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.2:1);lit(shader,light);cel(shader)}
   else{
    const artisan=type==='host'||type==='stag'
    bodyMat.customProgramCacheKey=()=>artisan?type:coat?'coated-beast':'beast'
@@ -1291,15 +1331,15 @@ export function makeActor(kind,livery=0){
   if(outfit)skinMat.customProgramCacheKey=()=>'pattern-mail'
   skinMat.onBeforeCompile=shader=>{
    // The clothes are painted for this one person, so armour dyes them and
-   // never covers them: plates (7) take most of the colour, cloth a breath.
+   // never covers them: plates (7) take a wash of the colour, cloth a breath.
    if(outfit){
     shader.uniforms.mailColor={value:enamel(outfit)}
     shader.uniforms.collar={value:painted.rig.neck*painted.k-.02}
-    shader.vertexShader='attribute float _part; uniform float collar; varying float dyeing;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dyeing=abs(_part-7.)<.5?.62:_part<.5&&position.y<collar?.3:_part>5.5&&_part<6.5?.3:0.;')
+    shader.vertexShader='attribute float _part; uniform float collar; varying float dyeing;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n dyeing=abs(_part-7.)<.5?.24:_part<.5&&position.y<collar?.08:_part>5.5&&_part<6.5?.15:0.;')
     shader.fragmentShader='uniform vec3 mailColor; varying float dyeing;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
      // Gold trim and skin keep their own colour.
      float dyeLight=dot(diffuseColor.rgb,vec3(.32,.53,.15)),dyeWarm=smoothstep(.1,.3,diffuseColor.r-diffuseColor.b);
-     diffuseColor.rgb=mix(diffuseColor.rgb,mailColor*(.16+dyeLight*1.7),dyeing*(1.-.8*dyeWarm));`)
+     diffuseColor.rgb=mix(diffuseColor.rgb,mailColor*(.1+dyeLight*1.8),dyeing*(1.-.8*dyeWarm));`)
    }
    shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',
     '#include <skinning_vertex>\ntransformed.y=max(.002,transformed.y);')
