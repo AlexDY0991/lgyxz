@@ -218,7 +218,11 @@ function slash(g,e,P,k,t,floor,low){
  const R=e.r,a=PI*.5-e.a,jab=e.key==='H03Q',bell=e.key==='F04'||e.key==='H07E'
  const sgn=jab&&e.salt%2||e.flip?-1:1
  const span=e.angle||1,fin=out(px(k*(bell?1.37:1.65)))
- const pos=a-sgn*span+sgn*span*2*fin,len=sgn*span*2*fin
+ // After contact the leading edge carries on, but its wake clears the
+ // target's face and shoulders in time to see the follow-through.
+ const cut=!floor&&!e.mob&&(e.key==='H01Q'||e.basic===1||e.basic===11||e.basic===12)
+ const taper=cut?out(ramp(.093,.32,t)):0
+ const pos=a-sgn*span+sgn*span*2*fin,len=sgn*span*2*fin*(1-.73*taper)
  const fadeout=peak(k,.08,.41),z=e.salt
  const radius=(bell?.15+.83*fin:.67+.31*fin)*R
  shift(g,0,floor?0:-11+(jab?z%10-4:0),1,S)
@@ -245,8 +249,8 @@ function slash(g,e,P,k,t,floor,low){
   }
   g.restore();return
  }
- fade(g,fadeout)
- const edge=e.basic?e.heavy?.15:.092:jab?.124:.164
+ fade(g,fadeout*(1-.56*taper))
+ const edge=(e.basic?e.heavy?.15:.092:jab?.124:.164)*(1-.71*taper)
  if(!low&&!e.basic)for(let i=0;i<16;i++){
   const b=pos-len*r(z+i*17),x=radius*cos(b),y=radius*sin(b)
   plume(g,x,y,16+R*.23,8+R*.184,b+PI/2+t*.28,i,P[0],.62*(1-k))
@@ -267,7 +271,7 @@ function slash(g,e,P,k,t,floor,low){
   if(!low&&e.heavy){
    const tail=sgn*Math.min(Math.abs(len),span*.86)
    // A broad bevel catches light, then breaks into fine tangential sparks.
-   stroke(g,radius*.948,pos-tail,tail,.21*R,P,.55,z)
+   stroke(g,radius*.948,pos-tail,tail,.21*R*(1-.83*taper),P,.55,z)
    light(g,P[1],radius*cos(pos),radius*sin(pos),R*.24,.74*(1-k))
    for(let i=0;i<7;i++){
     const j=z+i*13,b=pos-tail*r(j),d=radius*(1+r(j+1)*k*.39)
@@ -1195,6 +1199,7 @@ function paint(g,e,vis,floor,low){
    const accent=!low&&!ally&&e.hero&&Number.isFinite(e.a)&&(e.heavy||e.crit)
    if(local){
     vis.strokeBudget--
+    if(e.hero===1||e.hero===11||e.hero===12)g.globalAlpha*=1-.79*out(ramp(.078,.223,t))
     contactStroke(g,e,k,P,vis)
    }else if(accent)contact(g,e,k,radius,P)
    if(!spot&&!low&&(e.crit||e.heavy)){

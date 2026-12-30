@@ -13,7 +13,7 @@ import {regionFloor} from './region-floor.js'
 import {footprints,storyThings} from './story-art.js'
 import {hot} from './regions.js'
 import {airBudget} from './battle-light.js'
-import {imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
+import {footfalls,imprint,groundMarks,finishMark,lean,particleLimit} from './impact-art.js'
 import {tr,span,own,either} from './tongue.js'
 import {briarRims} from './briar.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
@@ -40,7 +40,7 @@ export class Details {
   this.hidden=false;this.reduced=false;this.W=1280;this.H=720
  }
  reset(z){
-  this.marks.length=0;this.spells.clear();this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
+  this.boots=null;this.marks.length=0;this.spells.clear();this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
   const r=seedRng(z.id+395)
   this.air=Array.from({length:228},()=>({x:r(),y:r(),z:.18+r()*.82,t:r()*tau,s:r()}))
  }
@@ -144,6 +144,7 @@ export class Details {
    g.restore()
   }
   for(const x of frame.fields||[])this.field(x,g,frame.t)
+  const boots=footfalls(this,g,dt)
   groundMarks(this,g,dt)
   this.risk=imminent(frame.threats,this.me)
   backdrop(g,this,this.apparition)
@@ -162,7 +163,7 @@ export class Details {
    const [x,y]=this.screen(u)
    if(x<-110||x>w+110||y<-110||y>h+128)continue
    const me=u.id===this.me?.id
-   if(u.speed>26){
+   if(u.speed>26&&!(me&&boots)){
     const last=this.stride.get(u.id)||0
     if(t-last>(u.speed>67?.112:.186)){
      this.stride.set(u.id,t);this.burst(u,u.trail?4:2,u.trail?ICE:this.yule?'#eef5ff':hot(this.zone)?FIRE:'#c9b395',8,.43,.11)

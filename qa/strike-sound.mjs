@@ -6,7 +6,7 @@ import {build} from 'esbuild'
 import {launch} from './browser.mjs'
 const [dir]=process.argv.slice(2)
 const ranged=!!process.env.RANGED
-const cases=ranged?{H09P:'soldier',H08Q:'mirror',H04Q:'hound',H02Q:'soldier',H07Q:'crab',H10Q:'hound',H13Q:'mirror'}:{H12P:'soldier',H09Q:'hound',H08Q:'mirror',H01Q:'crab'}
+const cases=process.env.WEIGHT?{H12P:'soldier',H01Q:'hound'}:ranged?{H09P:'soldier',H08Q:'mirror',H04Q:'hound',H02Q:'soldier',H07Q:'crab',H10Q:'hound',H13Q:'mirror'}:{H12P:'soldier',H09Q:'hound',H08Q:'mirror',H01Q:'crab'}
 const code=(await build({stdin:{resolveDir:'.',contents:"export {rangedCue} from './src/ranged-audio.js';export {Bells} from './src/sound.js';export {contactSound} from './src/strike-response.js'"},globalName:'sound',format:'iife',bundle:true,write:false})).outputFiles[0].text
 const browser=await launch()
 try{
