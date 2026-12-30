@@ -10,7 +10,7 @@ import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,explored} from './world.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
-import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
+import {receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
 import {DROPS,rollRank,makeItem,finder} from './gear.js'
 import {TUNE} from './tune.js'
 import {echoHit,ECHO_MAX} from './echo.js'
@@ -108,7 +108,7 @@ export class Journey extends Encounters {
   if(this.run&&!this.run.training&&!p.bot&&['S1','S2','M1','M2'].includes(this.z.region)){
    const ledger=this.run.xp??=new Map(),i=dungeons.findIndex(d=>d.id===this.z.region)
    if(!ledger.has(p.id)&&(i>=2||p.data.quest&(1<<(2+i*2))))
-    ledger.set(p.id,{unit:killXp(level(p.data)),paid:0,packs:0,chiefs:0})
+    ledger.set(p.id,{unit:purse(level(p.data)),paid:0,packs:0,chiefs:0})
   }
   p.loan=null;p.trail=[]
   Object.assign(p,this.grid.nearest(which.x,which.y))
@@ -503,7 +503,7 @@ export class Journey extends Encounters {
   const scale=gap>=3?Math.max(.2,1-.25*(gap-2)):gap<0?1+Math.min(.16,-.08*gap):1
   const pay=Math.min(lv,before+2),field=this.z.dungeon?1:TUNE.fieldHp
   if(!full(p)){
-   const xp=Math.round(killXp(pay)*(e.elite?5:1)*scale*party*rich*field)
+   const xp=Math.round(killXp(pay)*brisk(before)*(e.elite?5:1)*scale*party*rich*field)
    grant(p,xp);this.fx('number',e,{text:'+'+xp+' 经验',style:'xp',c:'#ffe1a0',source:q.id,personal:true})
    this.updateLevel(q,before)
   }
