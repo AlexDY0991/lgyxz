@@ -6,6 +6,7 @@ import {clamp,dst,step,heroes} from './core.js'
 import {live,at,expose,animate,closest,inside,setHero} from './combat.js'
 import {GOLD,SKY,here,named,crowd,quiet,nearFoe,pick} from './stagecraft.js'
 import {echoLift} from './echo.js'
+import {climbed} from './decree.js'
 import {offer,plain,paths,blessing,RIFT,ROOMS} from './boons.js'
 import {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf} from './trial-calendar.js'
 export {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf,weekOf,trialMax,TRIAL_LV} from './trial-calendar.js'
@@ -121,6 +122,7 @@ function settle(g,p){
  if(g.z.id===TOWER){
   const t=towerOf(d,now),pay=climbPay(n,lv);out.best=n>(s.old?.[p.id]||0)
   d.tower=[t[0],Math.max(t[1],n),Math.max(t[2],n),Math.max(t[3],s.got?.[p.id]||0)]
+  if(n)climbed(d,t[0],n,s.reach||0)
   Object.assign(out,pay,s.won?.[p.id]);out.gold=pay.gold+(s.won?.[p.id]?.gold||0);grant(d,pay.xp,pay.gold,0)
  }else{
   const v=vigilOf(d,now),full=v[1]<FULL,pay=vigilPay(n,lv,full);out.best=n>(s.old?.[p.id]||0)
@@ -272,6 +274,7 @@ function nextFloor(g){
 }
 function passed(g){
  const s=g.trial,n=s.done=s.n
+ s.reach=s.clock||0
  for(const v of g.mobs)if(live(v)&&!v.dead){v.gone=true;g.fx('smoke',v,{c:'#8fb7ff',r:22})}
  g.mobs=g.mobs.filter(v=>!v.gone);g.threats=[];breathe(g,g.z.id===RIFT?.24:.35)
  if(g.z.id===RIFT){
@@ -335,7 +338,8 @@ const tick=(g,dt)=>{
   s.phase='rest';s.until=g.t+REST-1;return
  }
  if(s.phase==='rest'&&g.t>=s.until&&crew.length)return g.z.id===VIGIL?nextWave(g):nextFloor(g)
- if(s.phase==='fight')g.z.id===VIGIL?tickNight(g):tickTower(g)
+ // Only the fighting counts against the clock, not the choosing.
+ if(s.phase==='fight'){s.clock=(s.clock||0)+dt;g.z.id===VIGIL?tickNight(g):tickTower(g)}
 }
 const left=(g,s)=>Math.max(0,Math.ceil(s.until-g.t))
 function task(g,p,make){

@@ -21,6 +21,7 @@ export const trialPanel=id=>zones[id]?.region==='rift'?'rift':'night'
 export const riftDoor=v=>door(v,'时间裂隙','riftPage')
 export const nightDoor=v=>door(v,'守夜人的火堆','nightPage')
 export const bellDoor=v=>door(v,'归还小钟','bellPage')
+export const weekDoor=v=>door(v,'本周钟令','weekPage')
 export const todayDoor=v=>door(v,'今日活动','todayPage')
 export const feudDoor=v=>door(v,'野外 PK','feudPage')
 /** 故事 is a part of its own as well. */

@@ -383,6 +383,7 @@ export class Client extends Wire {
   if(!this.demo)this.drive(Math.min(dt,.25))
   this.fps=this.fps?this.fps*.95+.05/Math.max(dt,.001):60
   const f=this.demo?this.frame:this.interpolated(now)
+  this.shownAt=f.t
   if(this.qa)this.qa.push({t:now,x:f.me.x,y:f.me.y,lx:this.frame.me.x,pose:this.frame.me.pose,act:!!this.pred?.active,others:f.units.filter(u=>u.player&&u.id!==f.me.id).map(u=>[u.id,u.x,u.y])})
   const p=f.me,b=f.boss&&f.units.find(q=>q.id===f.boss)
   const detail=e.detail,opts=this.settings

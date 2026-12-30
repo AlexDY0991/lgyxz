@@ -1,3 +1,4 @@
+import {LAWS} from '../decree.js'
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './nightdoor.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
@@ -226,7 +227,7 @@ export class HUD extends Atlas {
   g.restore()
   // On a phone the place name comes first, the clock below it.
   const pad=this.app.pad
-  if(f.elapsed)this.text(timer(f.elapsed)+(f.training?'   演练':''),x,y+r+(pad?55:20),pad?19:13.2,pale,'center',number,500,.8,165,true)
+  if(f.elapsed)this.text(timer(f.elapsed)+(f.training?'   演练':f.law?'   '+LAWS.find(l=>l.id===f.law).name:''),x,y+r+(pad?55:20),pad?19:13.2,pale,'center',number,500,.8,165,true)
  }
  bossBar(f,b){
   const w=this.W,g=this.g

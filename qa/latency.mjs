@@ -18,10 +18,11 @@ const proxy=net.createServer(client=>{
  const server=net.connect(host.port,'127.0.0.1')
  // Only the game socket is slowed; page files load at full speed.
  let slow=null
- const pipe=(from,to)=>{let free=0;from.on('data',b=>{
+ const pipe=(from,to)=>{let free=0;const line=[];// two timers due together may fire either way round
+ from.on('data',b=>{
   if(slow===null)slow=/upgrade:\s*websocket/i.test(b.toString('latin1',0,Math.min(b.length,2048)))
   if(!slow)return to.write(b)
-  const at=Math.max(free,Date.now()+LAG+Math.random()*JITTER);free=at;setTimeout(()=>to.write(b),at-Date.now())})}
+  const at=Math.max(free,Date.now()+LAG+Math.random()*JITTER);free=at;line.push(b);setTimeout(()=>to.write(line.shift()),at-Date.now())})}
  pipe(client,server);pipe(server,client)
  const end=()=>{client.destroy();server.destroy()};client.on('error',end);server.on('error',end);client.on('close',end);server.on('close',end)
 })

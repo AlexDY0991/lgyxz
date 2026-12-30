@@ -4,6 +4,7 @@ import {PATHS,TALENTS,TALENT_LV,TALENT_MAX,talentBar,talentLeft,talentPoints,tal
 import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../trial-calendar.js'
 import {blessing,RIFT,ROOMS} from '../boons.js'
 export {todayPage} from './today.js'
+export {weekPage} from './weekpage.js'
 import {BELLS,PRIZES,bellState,bellsBack,bellsHeld} from '../returns.js'
 import {level,reach} from '../loot.js'
 import {cardGate} from './nightdoor.js'

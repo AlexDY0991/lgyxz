@@ -263,7 +263,7 @@ export function lootBook(v){
   })
   center(v,either('每队另掉优秀、精良各 1 件','Party bonus  1 Uncommon + 1 Rare')+(info.practice?' · '+info.practice:''),x+630,y+655,22,antique,1160)
   if(slots.includes(0))center(v,tr('武器类型')+'  '+list(KINDS),x+630,y+625,20,jade,1160)
-  if(echo)center(v,echoGain(echo),x+630,y+692,22,jade,1160)
+  if(echo>0)center(v,echoGain(echo),x+630,y+692,22,jade,1160)
   return
  }
  v.image('map'+code(routes[d.id].at(-1)),X,Y,W,126,'cover',.5,.41)
@@ -271,7 +271,7 @@ export function lootBook(v){
  trim(g,X,Y,W,126,'#836d4d',null,6)
  v.text(d.boss,X+21,Y+51,33,ivory,'left',serif,600,2,W*.64)
  v.text(info.set,X+21,Y+99,23,gold,'left',ui,500,0,W-40)
- if(echo)v.text('共鸣 '+echo,X+W-22,Y+48,23,ivory,'right')
+ if(echo>0)v.text('共鸣 '+echo,X+W-22,Y+48,23,ivory,'right')
  const header=(title,top,sub)=>{
   v.text(title,X,top,25,gold,'left',serif,600,.8,205)
   if(sub)v.text(sub,X+W,top,20,antique,'right',ui,500,0,W-220)

@@ -22,6 +22,7 @@ import {Accounts,Limiter,callerOf,accountKey} from './src/accounts.js'
 import {Cards} from './src/cards.js'
 import {Words} from './src/words.js'
 import {Wards,REASONS,FOREVER,when} from './src/wards.js'
+import {weekView} from './src/decree.js'
 import {build as buildRanks,entry as rankEntry,nextTurn,BOARDS} from './src/ranks.js'
 import {level,touch} from './src/loot.js'
 import {arrive} from './src/tales/list.js'
@@ -378,7 +379,7 @@ export async function startHost(opts={}){
   if(m)m.receipts.push({run:run.id,result})
   if(result.seconds>0){
    const c=clears.get(run.id)||{dungeon:result.idx,seconds:result.seconds,team:[]}
-   c.team.push({...(run.solo?{solo:true}:run.ai?{ai:run.ai}:{}),name:p.data.name,hero:p.hero,lv:level(p.data)})
+   c.team.push({...(run.solo?{solo:true}:run.ai?{ai:run.ai}:{}),...(run.week?{week:run.week}:{}),name:p.data.name,hero:p.hero,lv:level(p.data)})
    clears.set(run.id,c)
   }
  }})
@@ -482,7 +483,7 @@ export async function startHost(opts={}){
  const rankView=m=>{
   const name=m.p.data.name,mine={}
   for(const b of BOARDS){const r=ranks.index[b.id]?.get(name);if(r)mine[b.id]=r}
-  return {type:'ranks',at:ranks.at,next:ranks.next,every:rankEvery,boards:ranks.boards,mine}
+  return {type:'ranks',at:ranks.at,next:ranks.next,every:rankEvery,boards:ranks.boards,mine,week:weekView(ranks.week,name)}
  }
  const flew=[] // when each course last had its record announced
  const fly=(m,c)=>{
@@ -628,7 +629,9 @@ export async function startHost(opts={}){
   const ws=m.ws,p=m.p
   if(!ws||ws.readyState!==1||ws.rejected||p.disconnected)return
   if(ws.bufferedAmount>2*1024*1024){ws.terminate();return}
-  if(ws.bufferedAmount>210000)return
+  // A line that has stopped moving gets no more until it does: it needs the
+  // newest picture then, not half a minute of old ones.
+  if(ws.bufferedAmount>48000){m.held=(m.held||0)+1;return}
   const fresh=m.received!==p.data.v||m.bankSeen!==m.bank.v
   const frame=world.snapshot(p,fresh)
   send(ws,{type:'frame',frame})
@@ -643,7 +646,11 @@ export async function startHost(opts={}){
   try{c=JSON.parse(buf.toString('utf8'))}catch{return reject(ws,'无法识别的消息。')}
   if(!c||typeof c!=='object'||Array.isArray(c))return reject(ws,'无法识别的操作。')
   if(!ws.session)return hello(ws,c)
-  if(c.op==='pingTime'){send(ws,{type:'pong'});return}
+  if(c.op==='pingTime'){
+   send(ws,{type:'pong'})
+   if(ws.member&&Number.isFinite(c.ms))line.push([ws.member.p.id,clampTo(c.ms,9999),clampTo(c.slack,1000),clampTo(c.fps,240)])
+   return
+  }
   const m=ws.member
   if(!m||m.ws!==ws){
    if(['roster','create','remove','play'].includes(c.op))return lobbyOp(ws,c)
@@ -699,6 +706,20 @@ export async function startHost(opts={}){
    try{if(m.account)accounts.markSeen(m.account);world.disconnect(m.p);save([m],true)}catch(e){reportError(e)}
   })
  })
+ // How the lines are doing, once every five minutes, for longge-net: how many
+ // play, their delay, how unsteady, how many frames a second they draw, and
+ // the longest the world itself kept everybody waiting. Nobody is named.
+ let line=[],slowest=0,lineAt=Date.now()
+ const clampTo=(v,top)=>Math.round(Math.max(0,Math.min(top,Number(v)||0)))
+ const lines=()=>{
+  if(Date.now()-lineAt<300000)return
+  lineAt=Date.now()
+  const who=new Map();for(const r of line)(who.get(r[0])||who.set(r[0],[]).get(r[0])).push(r)
+  const mid=(l,k)=>l.map(r=>r[k]).sort((a,b)=>a-b)[l.length>>1]
+  const all=[...who.values()].map(l=>[0,mid(l,1),mid(l,2),mid(l,3)])
+  if(all.length)console.log(JSON.stringify({net:{t:new Date().toISOString(),n:all.length,ms:mid(all,1),worst:Math.max(...all.map(r=>r[1])),far:all.filter(r=>r[1]>250).length,rough:all.filter(r=>r[2]>220).length,slow:all.filter(r=>r[3]<24).length,hitch:Math.round(slowest)}}))
+  line=[];slowest=0
+ }
  const tick=()=>{
   if(!members.size)return
   hall.frame++
@@ -710,7 +731,9 @@ export async function startHost(opts={}){
     clears.clear()
    }
    for(const m of [...members.values()])if(!world.people.has(m.p.id))retire(m,false)
-   save(members.values())
+   // Everyone who changed is written together, three times a second: both sides
+   // of a trade are always in one commit. A finished dungeon does not wait.
+   if(hall.frame%10===0||[...members.values()].some(m=>m.receipts.length))save(members.values())
   }catch(err){reportError(err,'存档')}
   try{
    if(hall.frame%2===0){
@@ -727,7 +750,8 @@ export async function startHost(opts={}){
  let last=performance.now(),clock=0
  const sim=setInterval(()=>{
   const now=performance.now();clock+=Math.min(.25,(now-last)/1000);last=now
-  while(clock>=frameDt){clock-=frameDt;tick()}
+  while(clock>=frameDt){clock-=frameDt;const t=performance.now();tick();slowest=Math.max(slowest,performance.now()-t)}
+  lines()
  },13)
  rebuildRanks()
  const rankClock=setInterval(()=>{if(Date.now()>=ranks.next)rebuildRanks()},15000)

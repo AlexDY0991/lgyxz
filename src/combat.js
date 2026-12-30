@@ -1,4 +1,5 @@
 import {oiled} from './wayside.js'
+import {lawDeal,lawTake} from './decree.js'
 import { S,U,angleDist,dir,dst,clamp,heroes,step,skills } from './core.js'
 import { remedy,POTION_CD,touch,stats,active,tally,SKILL_STEP,SKILL_CD } from './loot.js'
 import { foeHit,mitigation } from './gear.js'
@@ -328,7 +329,7 @@ export class Combat {
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)*oiled(p)
+  let amount=ratio*p.stat.power*reach*(this.law?lawDeal(this,p):1)*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)*oiled(p)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
   if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
   // 碎影 fall to any skill, and to the second plain blow at the latest.
@@ -339,7 +340,7 @@ export class Combat {
    if(!amount)return
    if(p.sum)p.sum.dealt+=amount
    p.lastHit=this.t;p.engaged=this.t+4.5
-  }else v.hp-=amount
+  }else{v.hp-=amount;if(this.law==='chain'&&!seep&&!v.dummy)this.sharePain(p,v,amount)}
   v.flash=this.t+.095;v.lastHit=this.t
   if(p.stat.leech&&p.player&&!v.dummy)this.heal(null,p,amount*p.stat.leech,true)
   if(!v.dummy&&!v.player){
@@ -462,6 +463,7 @@ export class Combat {
    damage*=this.cover(p)*(1-(p.stat?.tal?.ward||0))*(1-(p.stat?.bless?.plate||0))
    if(p.state.breath?.until>time)damage*=1-p.state.breath.n
    if(!blow)damage*=this.menace||1
+   if(this.law)damage*=lawTake(this,p,e)
   }
   if(!props.must&&!props.dot&&!blow)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?(e?.boss?TUNE.hitRaid:TUNE.hitRaidTrash):TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
@@ -748,7 +750,7 @@ export class Combat {
    p.echo=p.echo.filter(e=>e.end>t&&!eligible.includes(e))
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
-  let duration=data.cd*(1-stat.haste)*(1-SKILL_CD*rank)*(1-(stat.cool||0))*(ult?1-(stat.tal?.ult||0):1)
+  let duration=data.cd*(this.law==='hurry'?.8:1)*(1-stat.haste)*(1-SKILL_CD*rank)*(1-(stat.cool||0))*(ult?1-(stat.tal?.ult||0):1)
   if(p.state.stepped&&!ult){p.state.stepped=false;duration=Math.max(.5,duration-1.2);cd(p,'GC05',t,6)}
   // Skills that need somebody: a foe to mark, or a friend to go to.
   const foe=['H02X','H03X','H13X'].includes(key)?cursorTarget&&inside(cursorTarget,p,10*U)?cursorTarget:this.target(p,aim,10*U):null

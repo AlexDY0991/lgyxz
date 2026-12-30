@@ -70,9 +70,12 @@ export function knackCast(g,p,{key,index,harm,ult,a,spot,target}){
   for(const q of new Set([p,weak]))if(q)g.heal(p,q,p.stat.power*.45)
  }
 }
-/** 踩点: notes fly out on the beat; the fourth in the bag is for everybody. */
+/** 踩点: notes fly out on the beat; the fourth in the bag is for everybody.
+ * Judged by the ring the player saw when pressing, not by when a slow line
+ * brought it here. A miss costs nothing. */
 function beat(g,p,target){
- if(!onBeat(g.t)){if(p.knack>0)p.knack--;return}
+ const seen=p.heard??g.t;p.heard=undefined
+ if(!onBeat(seen))return
  word(g,p,'踩准',TONE[7]);art(g,p,p,'beat',{hero:7,who:p.id,note:p.knack||0})
  const list=target?[target,...unitsIn(g.foes(p),target,4*U).filter(v=>v!==target)].slice(0,3):[]
  for(let i=0;i<(list.length?3:0);i++){

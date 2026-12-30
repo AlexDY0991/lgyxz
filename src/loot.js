@@ -482,7 +482,7 @@ export const pityText=(p,i)=>{
  * a separate roll may add this dungeon's set piece, plus reroll stones.
  * alone: nobody to share with. A team throws dice for the set piece, so there
  * the count towards the guarantee keeps running. */
-export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=false,progress,ai=0){
+export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=false,progress,ai=0,week=false){
  const start=p.xp
  const d=dungeons[i],first=p.wins[i]===0,raid=isRaid(i),table=raid?DROPS.raid:DROPS.solo
  const q=i<2?milestone(p,2+i*2):null,lv=level(p),floor=parseInt(d.level)||1,pay=echoPay(echo)
@@ -494,9 +494,9 @@ export function settle(p,i,rng=Math.random,seconds=0,alone=true,echo=0,solo=fals
  const xp=p.xp-start
  p.wins[i]++
  const key=clearKey(d.id,solo,ai),best=p.best[key]
- if(seconds&&(!best||seconds<best))p.best[key]=Math.ceil(seconds)
+ if(seconds&&!week&&(!best||seconds<best))p.best[key]=Math.ceil(seconds)
  // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
- const ilv=Math.max(echo?lv:Math.min(lv,Math.max(30,floor+9)),floor)
+ const ilv=Math.max(echo||week?lv:Math.min(lv,Math.max(30,floor+9)),floor)
  const rank=rollRank(table,rng),prize=makeItem(echo&&rank===3&&rng()<pay.orange?4:rank,Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
  const owner=finder(p.hero,rng)
  const dry=p.dry[d.id]||0,pity=dry>=PITY

@@ -2,8 +2,9 @@ import {Controls} from './controls.js'
 import {zones,nav} from './world.js'
 import {clamp,lerp,dst,S,PROTOCOL} from './core.js'
 // Online rendering runs this far behind the freshest snapshot so that late
-// packets still have a neighbour to blend towards.
-const BUFFER=.1
+// packets still have a neighbour to blend towards: a little on a steady line,
+// more on one that comes in fits and starts.
+const BUFFER=.1,DEEPEST=.4
 // Pauses before the second, third and fourth try to get in.
 const KNOCKS=[900,2500,5000]
 // Skills that carry the caster somewhere (combat.js impel/rush): treated like a roll.
@@ -61,7 +62,7 @@ export class Wire extends Controls {
     // Only one request at a time: a delayed pong still belongs to its ping.
     const now=performance.now()
     if(sentAt===null&&now>=nextPing&&!this.loading&&!document.hidden){
-     sentAt=now;this.send({op:'pingTime'})
+     sentAt=now;this.send({op:'pingTime',...this.latency?{ms:this.latency,slack:Math.round((this.slack||0)*1000),fps:Math.round(this.fps||0)}:{}})
     }
    }else if(m.type==='pong'&&sentAt!==null){
     const now=performance.now(),rtt=now-sentAt
@@ -140,10 +141,13 @@ export class Wire extends Controls {
  /** Called for every snapshot received while online. */
  remember(f,scene){
   const sec=performance.now()/1000
-  if(scene||!this.snaps){this.snaps=[];this.offs=[]}
-  this.snaps.push(f);if(this.snaps.length>14)this.snaps.shift()
-  this.offs.push(f.t-sec);if(this.offs.length>45)this.offs.shift()
+  if(scene||!this.snaps){this.snaps=[];this.offs=[];this.view=this.ownView=null}
+  this.snaps.push(f);if(this.snaps.length>22)this.snaps.shift()
+  this.offs.push(f.t-sec);if(this.offs.length>60)this.offs.shift()
   this.clockOff=Math.max(...this.offs)
+  // How late all but the very worst of the last four seconds came.
+  const off=this.offs.slice().sort((a,b)=>a-b)
+  this.slack=clamp(this.clockOff-off[Math.floor(off.length*.06)]+.085,BUFFER,DEEPEST)
  }
  interpolated(now){
   const f=this.frame
@@ -166,17 +170,32 @@ export class Wire extends Controls {
   const me=mine?{...latest.me,x:mine.x,y:mine.y,a:mine.a,speed:mine.speed,pose:mine.pose,phase:mine.phase}:latest.me
   return {...latest,units:units.map(u=>u.id===latest.id?me:u),me,t:lerp(a.t,b.t,alpha)}
  }
- /** Positions from a short jitter buffer: the pair of snapshots around
-  * (estimated server time - BUFFER). Everything else is the newest frame. */
+ /** Positions from a jitter buffer: the pair of snapshots around (estimated
+  * server time - lag). Everything else is the newest frame. The moment shown
+  * never runs back; after a gap it hurries through what was missed instead of
+  * leaping over it. */
  buffered(now){
   const f=this.frame,list=this.snaps
   if(!list||list.length<2||this.ui.paused)return f
-  const rt=now/1000+this.clockOff-BUFFER
-  const i=list.findIndex(s=>s.t>=rt)
-  if(i<=0)return i===0?this.blend(list[0],list[0],0,f):f
-  const a=list[i-1],b=list[i]
-  if(a.zone!==b.zone||a.scene!==b.scene||b.t<=a.t)return f
-  return this.blend(a,b,clamp((rt-a.t)/(b.t-a.t),0,1),f)
+  const sec=now/1000,dt=clamp(sec-(this.viewAt??sec),0,1),last=list.at(-1).t
+  this.viewAt=sec
+  this.lag=(this.lag??BUFFER)+clamp((this.slack??BUFFER)-(this.lag??BUFFER),-.03*dt,.4*dt)
+  const go=(v,lag)=>{
+   const due=sec+this.clockOff-lag
+   return Math.min(last,v==null||Math.abs(due-v)>1.5?due:clamp(due,v,v+3*dt))
+  }
+  const pair=rt=>{
+   const i=list.findIndex(s=>s.t>=rt)
+   if(i<=0)return i===0?[list[0],list[0],0]:null
+   const a=list[i-1],b=list[i]
+   return a.zone!==b.zone||a.scene!==b.scene||b.t<=a.t?null:[a,b,clamp((rt-a.t)/(b.t-a.t),0,1)]
+  }
+  this.view=go(this.view,this.lag);this.ownView=go(this.ownView,BUFFER)
+  const world=pair(this.view),shown=world?this.blend(...world,f):f
+  // One's own hero answers the hand: it never waits for the deeper buffer.
+  if(this.ownView-this.view<.02)return shown
+  const own=pair(this.ownView),me=own?this.blend(...own.map((v,k)=>k<2?{...v,units:v.units.filter(u=>u.id===f.id)}:v),f).me:f.me
+  return {...shown,me,units:shown.units.map(u=>u.id===f.id?me:u)}
  }
  /** WASD movement is simulated here first and reported to the server, which
   * checks it. The server's position takes over while it moves the hero

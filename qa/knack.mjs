@@ -24,7 +24,7 @@ const start=(hero,n=1,away=30,o={})=>{
 const lost=v=>v.mhp-v.hp
 
 // Everyone of the first eight has one, told in the skill book.
-for(const n of debut){const K=KNACKS[n],s=knackSkill(heroes[n-1],n);assert.ok(K?.name&&K.text.length>30,n);assert.equal(s.detail,K.text)}
+for(const n of debut){const K=KNACKS[n],s=knackSkill(heroes[n-1],n);assert.ok(K?.name&&K.text.length>30&&K.text.length<72&&K.tip.length<=19,n);assert.equal(s.detail,K.text)}
 
 // 龙魂: raising the shield at somebody is worth one, a blow it stops another;
 // the dragon goes through everybody on the line.
@@ -44,13 +44,15 @@ for(const n of debut){const K=KNACKS[n],s=knackSkill(heroes[n-1],n);assert.ok(K?
  // Late is an ordinary block.
  const b=start(1,1,28);b.p.hp=b.p.mhp;b.cast(1);b.run(.8);b.g.hurt(b.p,b.foes[0],.5);assert.equal(b.count('H01G'),0);assert.ok(b.p.hp<b.p.mhp)
 }
-// 踩点: on the ring notes fly and the count goes up; off it, it goes down.
+// 踩点: on the ring notes fly and the count goes up; off it, nothing is lost.
 {
- const {p,g,foes,count,run,cast}=start(7,3)
+ const {w,p,g,foes,count,run,cast}=start(7,3)
  const until=ok=>{for(let i=0;i<60&&onBeat(g.t)!==ok;i++)run(1/30)}
  for(let i=1;i<4;i++){until(false);until(true);cast(0);assert.equal(p.knack,i);run(.5)}
- assert.ok(count('H07K')>=6);until(true);until(false);cast(0);assert.equal(p.knack,2)
- for(let i=0;i<2;i++){run(.4);until(false);until(true);cast(0)}
+ assert.ok(count('H07K')>=6);until(true);until(false);cast(0);assert.equal(p.knack,3,'a miss costs nothing')
+ // A slow line brings the press in late: it counts by the ring that was on the screen.
+ run(.4);until(true);until(false);const late=g.t;assert.ok(onBeat(late-.2)&&!onBeat(late))
+ p.busy=0;p.cool[p.book[0]]=0;w.send(p,{op:'cast',i:0,x:foes[0].x,y:foes[0].y,seen:late-.2,buffer:true})
  assert.equal(p.knack,0);run(.4);assert.equal(count('H07F'),1);assert.ok(p.state.song>g.t)
  // The ring a player sees is a moment late, so the window leans that way.
  assert.ok(onBeat(BEAT*5)&&onBeat(BEAT*5+.3)&&onBeat(BEAT*5-.08)&&!onBeat(BEAT*5+.5)&&!onBeat(BEAT*5-.3))
