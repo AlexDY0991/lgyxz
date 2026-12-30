@@ -816,6 +816,19 @@ function watch(){
   curve(hat,0x85613b,straw.slice(1,6).map(([h,r])=>[r*sin(a),h+.006+.021*r*sin(a*5)-r*.066*cos(a),r*cos(a)*.968]),.008,'leather',6)
  }
  ring(hat,0x4e3025,[0,.109,0],.302,.015,[half,0,0])
+ // Bound brim, knotted repair and dark varnished crown.
+ for(const [y,r,w,c] of [[.27,.076,.017,bronze],[.19,.183,.009,0x74442a],[.026,.518,.013,0x442718],[.018,.55,.009,0xbd8646]]){
+  curve(hat,c,row(t=>[r*sin(t*TAU),y-r*.066*cos(t*TAU)+.021*r*sin(t*TAU*5),r*cos(t*TAU)*.968],45),w,'leather',44)
+ }
+ oval(hat,0x502b22,[0,.285,0],[.063,.038,.063],O,'leather',9)
+ for(let j=0;j<13;j++){
+  const a=.45+j*.049
+  link(hat,j%3?0xa04325:0xe59b48,[.47*sin(a),.046-.03*cos(a),.46*cos(a)],[.562*sin(a+.03),-.009-.036*cos(a),.553*cos(a+.03)],.009,.007,'cloth',5)
+ }
+ for(const side of [-1,1]){
+  const t=side*.88
+  curve(hat,0x8c271c,[[0,.32,0],[t*.12,.24,.093],[t*.32,.113,.19],[t*.46,.052,.344],[t*.5,-.074,.304]],.013,'cloth',15)
+ }
  for(const s of [-1,1]){
   oval(head,0xffae4c,[s*.063,.086,.179],[.041,.012,.011],[0,.23*s,.15*s],'glow',8)
   for(let j=0;j<9;j++){

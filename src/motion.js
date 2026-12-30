@@ -144,6 +144,16 @@ export function motion(b,id,h0){
    }
    if(id===12&&!strike&&!dying)b.armR.rotation.x+=.38*move*Math.cos(cycle*2*Math.PI)
   }
+  if(!full&&!reduced&&(action==='shot'||action==='Q')&&id!==3){
+   const settle=(1-smooth((p-.16)/.84))*(1-move)
+   const kick=Math.sin(Math.PI*Math.min(1,p/.52))*settle
+   base.position.y-=.052*settle
+   base.position.z-=.045*kick
+   for(const side of ['L','R']){
+    b['thigh'+side].rotation.x-=.22*settle
+    b['calf'+side].rotation.x+=.42*settle
+   }
+  }
   if(b.mantle){
    // The cloth is long enough to drag. Keep the lower panel clear of
    // the boots and trail it along the ground as the wearer falls.

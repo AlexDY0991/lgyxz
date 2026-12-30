@@ -9,7 +9,10 @@ import {Playbill} from '../src/playbill.js'
 import {beasts} from '../src/encounters.js'
 const [out,file='build/龙哥英雄传-直接游玩.html']=process.argv.slice(2)
 const fps=20,w=800,h=368
-const cases=[['H12P','soldier',68,158],['H09Q','hound',26,210],['H08Q','mirror',30,200],['H01Q','iron',27,175]]
+const cases=process.env.RANGED?[
+ ['H09P','soldier',28,201],['H08Q','mirror',27,183],['H04Q','hound',27,175],
+ ['H02Q','soldier',26,210],['H07Q','iron',27,234],['H10Q','hound',27,191],['H13Q','mirror',27,177]
+]:[['H12P','soldier',68,158],['H09Q','hound',26,210],['H08Q','mirror',30,200],['H01Q','iron',27,175]]
 const browser=await launch()
 try{
  const {page,errors}=await execGame(browser,pathToFileURL(file).href+'?qa',w,h,

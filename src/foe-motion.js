@@ -153,17 +153,31 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.hips.position.y+=.34*air-.1*windup+.42*Math.max(0,swing)*alive
   b.chest.scale.set(1-flat*.55,1+flat,1-flat*.55)
   b.chest.rotation.y*=.35;b.chest.rotation.x=-.1*move+.32*swing-.3*windup
+  // The cap stores the spring. Keep the floor planted until launch.
+  b.chest.scale.x+=.24*windup;b.chest.scale.z+=.2*windup
+  b.chest.scale.y-=.17*windup
+  b.chest.rotation.z+=.19*windup-.1*swing
   // It bursts flat where it stands instead of sinking through the floor.
   b.hips.position.y+=.52*loss;b.hips.rotation.x*=1-loss
   b.cap.rotation.set(-.12*move+.1*late,0,.09*slow-.2*turn);b.bud.rotation.set(-.35*move+.12*late-.4*windup,0,.2*slow)
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['arm'+s].rotation.set(-.2-1.1*windup+.9*swing,0,k*(.3+.55*air+.5*windup));b['thigh'+s].rotation.x=.5*air-.1;b['calf'+s].rotation.x=.3*air}
  }else if(type==='hound'){
+  // Crouch like a stalking animal. The front paws rake out on release.
+  b.hips.position.y-=.11*windup
+  b.chest.rotation.x+=.32*windup-.32*swing
+  b.neck.rotation.x-=.36*windup+.1*swing
+  for(const side of ['L','R']){
+   b['thighf'+side].rotation.x-=.35*windup+.76*swing
+   b['calff'+side].rotation.x+=.46*windup+.12*swing
+   b['thighb'+side].rotation.x+=.32*windup+.31*swing
+   b['calfb'+side].rotation.x-=.84*windup
+  }
   // Fold the ears before a pounce and prick one to listen at rest.
   const fold=(.38*windup+.19*move+.5*loss)
   b.earL.rotation.set(-fold-.13*late,.19*turn,.09+.08*slow)
   b.earR.rotation.set(-fold-.09*slow,.16*turn,-.1+.07*late)
   b.tail.rotation.x=-.12+.09*late-.36*windup
-  b.mandible.rotation.x=.046+.042*(1+slow)+.135*move+.17*windup+.37*Math.max(0,swing)
+  b.mandible.rotation.x=.046+.29*windup+.042*(1+slow)+.135*move+.17*windup+.37*Math.max(0,swing)
  }else if(type==='soldier'){
   for(const k of gear)b[k].scale.setScalar(patrol[unit?.model]?.includes(k)?1:.0001)
   b.glaive.scale.setScalar(unit?.model==='soldier.mine'?.0001:1)
@@ -296,6 +310,10 @@ export function strikePose(b,form,action,p,reduced){
   b.armL.rotation.z-=.33*a+.42*h
   b.foreL.rotation.x-=.44*a
   if(form==='cut'){
+   // Raise the pole high above the free shoulder before a cleave.
+   b.armR.rotation.z+=.49*w
+   b.chest.rotation.y+=.34*w
+   b.armL.rotation.z-=.54*w
    staff(b,w,h)
    for(const side of ['L','R']){
     const flex=.22*a+.27*q

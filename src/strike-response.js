@@ -51,6 +51,7 @@ export function contactSound(bells,event,model,amount){
  const now=bells.ctx.currentTime
  if(bells.gates.surface>now)return
  bells.gates.surface=now+.095
+ if([2,4,7,8,9,10,13].includes(event.basic||event.hero))amount*=.31
  const hard=event.crit||event.heavy
  const note=(hz,to,duration,gain,delay=0,type='wind')=>
   bells.voice(hz,duration,gain*amount*(hard?1.2:1),delay,type,to,.002)

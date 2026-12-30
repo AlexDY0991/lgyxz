@@ -1,3 +1,4 @@
+export {rangedCue} from './ranged-audio.js'
 import {bindPhase,contactSound,finishView} from './strike-response.js'
 import {performanceCast} from './ultimate-stage.js'
 /**
@@ -10,7 +11,7 @@ export {knackHud} from './ui/knackdial.js'
 export {cutIn} from './ui/cutin.js'
 export {wayHud} from './ui/wayhud.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'
-import {flare,brighter,fadeLight,lightLevel,contact} from './battle-light.js'
+import {flare,brighter,fadeLight,lightLevel,contact,passingLight} from './battle-light.js'
 import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
@@ -615,7 +616,8 @@ export class Theatre{
   const low=this.quality==='low'||this.strained,warning=!!frame.threats?.length
   this.detail.apparition=performanceCast(this,frame)
   this.light=brighter(fadeLight(this.light,dt),this.nextLight)
-  const light=brighter(this.light,this.detail.apparition?.spill)
+  const travel=passingLight(this.detail.spells.fx,this.me,low||warning||this.detail.reduced||this.detail.apparition)
+  const light=brighter(brighter(this.light,travel),this.detail.apparition?.spill)
   this.nextLight=null
   const level=lightLevel(light,warning,low,this.detail.reduced)
   const u=this.u,tone=frame.tone
@@ -640,7 +642,7 @@ export class Theatre{
   if(level){
    u.flash.value.set(light.x,light.y);u.accent.value.set(light.c);u.radius.value=light.radius
    this.spark.color.copy(u.accent.value)
-   this.spark.position.set(light.x/U,1.28,light.y/(S*U))
+   this.spark.position.set(light.x/U,light.height??1.28,light.y/(S*U))
   }
   u.haze.value.fromArray((!this.yule&&this.region.haze)||haze[this.zone.mood]||haze.sun)
   if(low||this.detail.reduced)u.haze.value.w=0

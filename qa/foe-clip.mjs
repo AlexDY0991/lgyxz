@@ -98,7 +98,7 @@ try{
   }
   assert(loaded&&touched&&ready&&m.swing.name===cast&&p.hp<p.mhp)
   if(kind==='curator')assert(b.mobs.some(u=>u.kind==='double'),'missing reflection')
-  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior,first,edition:officers?'第 28 轮 · 首领':'第 27 轮 · '+edition})
+  const pics=await page.evaluate(args=>film(args),{list,focus,title:title+'    '+cast,prior:!!prior,first,edition:officers?'第 28 轮 · 首领':process.env.FIRST?'第 32 轮 · 起手':'第 27 轮 · '+edition})
   for(const [i,pic] of pics.entries()){
    const write=k=>fs.writeFileSync(out+'/'+k+'.jpg',Buffer.from(pic,'base64'))
    if(list[i].tag)write(kind+'-'+list[i].tag)

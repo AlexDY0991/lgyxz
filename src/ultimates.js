@@ -88,6 +88,7 @@ function sunder(g,e,t,k,P,floor,low,{r,plume}){
   const d=L*f,X=cos(a)*d-sin(a)*jag(i),Y=(sin(a)*d+cos(a)*jag(i))*S,h=(19+22*r(z+i))*out(px(q*4))*(1-q*q)
   light(g,P[0],X,Y-h*.4,13,.62*(1-q),h*1.1)
   if(!low)plume(g,X,Y-h*.5,19,17+12*q,r(i)*PI,z+i,i%2?P[0]:P[1],.8*(1-q))
+  g.save();g.globalAlpha*=.8
   // Quenched iron: orange flakes spin edge-on, then cool to red.
   // Fast sparks leave a tapered trail tangent to their ballistic arc.
   const life=1-q
@@ -109,6 +110,7 @@ function sunder(g,e,t,k,P,floor,low,{r,plume}){
     line(g,[-3*life,0,.75,0],col('#fff7b4',life),.55);g.restore()
    }
   }
+  g.restore()
  }
  // The falling edge itself: one bright vertical cut.
  if(t<.34){

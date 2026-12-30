@@ -560,6 +560,15 @@ function whale(){
   }
   panel(tail,fluke,36,9,(u,v)=>new Color(blue).lerp(new Color(turquoise),.33+.24*sin(u*58)+.19*v).lerp(new Color(cream),.73*v**7))
   for(let i=1;i<8;i++)curve(tail,0x689993,row(t=>fluke(.109*i+.034*t,.96*t),5),.006,'leather',5)
+  // A salt-stained gold current sweeps along the brow. Use the same
+  // cross sections as the body to keep the ornament on the surface.
+  for(let j=0;j<2;j++){
+   const seam=brow.slice(1,6).map(([z,w,h],i)=>{
+    const a=.19+.15*j+.16*sin(i*1.57)-.025*i
+    return [s*(w+.007)*sin(a),(h+.006)*cos(a)-.014,z]
+   })
+   curve(head,j?0x92c3b1:brass,seam,j?.005:.009,'metal',12)
+  }
   // Scrimshaw scars and mineral colonies on the exposed forehead.
   for(let i=0;i<3;i++){
    const scar=t=>{
@@ -600,6 +609,13 @@ function whale(){
     return [x*cos(a)+z*sin(a),y+.234*(1-v)**2+.069*v*(2*u-1)**4,z*cos(a)-x*sin(a)]
    }
    panel(tower,roof,16,7,(u,v)=>new Color(0x19272d).lerp(new Color(0x538881),.35+.23*cos(u*TAU*8)+.27*v))
+   // Distinct rows of glazed tiles with exposed bronze corner bells.
+   for(let rib=1;rib<8;rib++)curve(tower,rib===4?0x81b6a6:0x215356,row(v=>{
+    const q=roof(rib/8,.2+.8*v);q[1]+=.005;return q
+   },6),.006,'leather',6)
+   const tip=roof(1,1),bob=[tip[0],tip[1]-.087,tip[2]]
+   link(tower,brass,tip,bob,.006,.005)
+   lozenge(tower,0xffb363,bob,[.023,.036,.023],O,'glow')
    curve(tower,brass,row(u=>roof(u,1)),.012,'metal',8)
    curve(tower,brass,row(v=>roof(0,v)),.009,'metal',8)
    const x=(cos(a)+sin(a))*r*.592,z=(cos(a)-sin(a))*r*.592

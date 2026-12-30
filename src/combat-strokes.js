@@ -232,6 +232,21 @@ function coronation(g,v,a,u){
 // A shield is on heldR. Its companion pole or sword is on heldL.
 const reaches=[0,1.54,.62,.14,.75,0,0,.42,.86,.62,.76,.8,1.2,.53]
 export function weaponJoint(id){return id===2||id===9||id===3?'heldR':'heldL'}
+// Sample the launch point once after the current skeleton is posed.
+// A ricochet starts on another target and must never return to the hand.
+export function launchPoint(e,vis){
+ if(e.origin!==undefined)return e.origin
+ const id=e.basic||Number(e.key?.slice(1,3))
+ if(e.source!==vis.me?.id||![2,4,8,9,10,13].includes(id))return
+ const actor=vis.view?.actors?.get(e.source)
+ if(!actor?.group?.visible)return
+ e.origin=null
+ const hand=actor.space.getObjectByName(weaponJoint(id))
+ if(!hand)return
+ const p=tip(hand,id===2||id===9?0:reaches[id])
+ if(Math.hypot(e.x-vis.me.x,e.y-vis.me.y)>10||Math.hypot(p.x-e.x,p.y-e.y)>46)return
+ return e.origin={x:p.x-e.x,y:p.y-e.y+14}
+}
 export function weaponPaths(v,g){
  const view=v.view
  if(v.reduced||view.strained||view.quality==='low'||!view.actors)return
