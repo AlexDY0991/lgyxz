@@ -1,3 +1,4 @@
+import {attention} from './foe-life.js'
 import {respond} from './strike-response.js'
 import {validLivery,unpackLivery} from './livery.js'
 import {formFor,strikePose,collapse,habit} from './foe-motion.js'
@@ -1373,10 +1374,11 @@ export function makeActor(kind,livery=0){
  const cloak=cloth&&ch.children.find(a=>a.material===cloakBase),cloakMat=cloak&&cloakBase.clone()
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light);cel(shader)}}
  const clips=isHuman?motion(all,look,h0):null
+ const life=isHuman?null:attention(type)
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null)=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null,bearing)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1407,7 +1409,8 @@ export function makeActor(kind,livery=0){
   const isArcher=look===2||look===9,guard=look===1||look===11
   // Keep the stag on its feet long enough to take the weight on its
   // foreknees. The ordinary exponential drop is over in two phone frames.
-  loss=type==='stag'&&!reduced?(dying?Math.min(1,loss+dt/.84):0):damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
+  const fallTime=type==='stag'?.84:life&&unit?.foe&&!unit.boss&&!unit.dummy?.42:0
+  loss=fallTime&&!reduced?(dying?Math.min(1,loss+dt/fallTime):0):damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
   hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
   ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash+(combo===3?.34*swing:0),.25*stride+.81*windup-(combo===2?-.78:.96)*swing+.34*block,-.049*stride-.048*turn)
@@ -1509,6 +1512,7 @@ export function makeActor(kind,livery=0){
    }
   }
   space.scale.setScalar(size*altScale)
+  if(life)return life(all,unit,sec,dt,lastYaw,bearing,move,reduced||(!dying&&!!action),loss)
  }
  let altScale=1
  return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}

@@ -736,7 +736,14 @@ export class Game {
   const big=g.z.big,near=u=>!big||!Number.isFinite(u?.x)||dst(u,p)<SIGHT
   const crowd=crowdFor(p,g.players),shown=crowd===g.players?null:new Set(crowd)
   const actors=crowd.concat(shown?g.pets.filter(u=>shown.has(u.owner)):g.pets,g.mobs,g.folk||[],bodies(g)).filter(u=>!u.gone&&(u.player||u.boss||near(u)))
-  const roster=actors.map(u=>packUnit(u,t))
+  // Only identify a watched ally already present in this snapshot.
+  // Do not reveal an actor outside the observer's visibility budget.
+  const watched=new Set(actors.filter(u=>(u.player||u.pet)&&!u.dead).map(u=>u.id))
+  const roster=actors.map(u=>{
+   const v=packUnit(u,t)
+   if(u.foe&&!u.dead&&!u.dummy&&!u.boss&&u.aggro&&watched.has(u.aggro))v.gaze=u.aggro
+   return v
+  })
   const me=roster.find(u=>u.id===p.id)
   // Only rivals are drawn and aimed at as foes; to everyone else they stay heroes.
   if(p.duel&&p.duel.phase!=='over')for(const q of p.duel.sides[1-p.side]){

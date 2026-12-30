@@ -15,7 +15,7 @@ import {flare,brighter,fadeLight,lightLevel,contact,passingLight} from './battle
 import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
-import { S, U, MW, MH, sizeOf, clamp, lerp, link, code } from './core.js'
+import { S, U, MW, MH, sizeOf, clamp, lerp, link, code, dir } from './core.js'
 import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { makeShard } from './shard.js'
@@ -704,7 +704,13 @@ export class Theatre{
     if(this.detail.reduced||e.dead||this.clock-this.edgeAt>.29||!/^attack[23]?$/.test(pose))this.edgeAt=null
     else play=bindPhase(phase,pose==='attack3')
    }
-   a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow)
+   // Feet follow the route. The head can still watch the target on a flank.
+   const prey=creature&&e.gaze!=null&&(e.gaze===this.me?frame.me:frame.units.find(u=>u.id===e.gaze))
+   const bearing=prey&&!prey.dead?dir(e,prey):undefined
+   const notice=a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow,bearing)
+   if(notice>0&&a.finish&&!kick&&!low&&!warning&&bearing!=null){
+    a.finish.light.value.set(Math.sin(bearing)*.86,.48,Math.cos(bearing)*.86,.23*notice)
+   }
    if(creature&&e.dead&&!this.detail.reduced){
     a.fellAt??=this.clock
     const age=this.clock-a.fellAt
