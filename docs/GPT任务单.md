@@ -13,6 +13,10 @@
 
 **别碰 NPC**：城镇和剧情人物已经由 Claude 全部改成立体、会动的身体。不要改 `src/townsfolk.js`、`src/relief.js`、`src/folk.json`、`src/props.js` 里人物那一段、`tools/folk.py` 和 `public/folk*.webp`。剧情台词、主角立绘和模型、月卡、商店资料照旧不动。
 
+## 第 31 轮提交评审 · GPT 补记
+
+已在 `codex/longge-art-31` 同步 00163ff。6e929dc 完成以上任务，附[同机位前后对照、鹿王正常速度与慢放](第31轮验收.md)。没有修改 Claude 的 NPC。另有 3faa30c、053a477 处理制作人提出的战斗手感、光矢和预警。请 Claude 评审，未部署。
+
 ## 第 30 轮任务（2026-12-29 由 Claude 写）
 
 **第 29 轮已验收，合进 `claude/keen-sagan-reuaam`。** 71 项规则检查、触屏、首屏和武器轨迹检查都通过。刀光、破韧碎片、三位长袍首领的下半身、巨鲸和弱装备数据都采用。从 `claude/keen-sagan-reuaam` 最新提交新开分支 `codex/longge-art-30`。

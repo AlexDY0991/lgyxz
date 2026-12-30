@@ -63,3 +63,52 @@ export function forgedSurface(tex){
  }
  return mat
 }
+
+// Two close-up bosses. All grain is attached to undeformed skin coordinates,
+// so it follows the limbs. The width filter drops threads before they alias.
+export function heirloom(shader,stag){
+ const finish=stag?`
+   if(materialID>7.5){
+    // Fur follows each tapered lock, from the broad root to the pale tip.
+    float strand=clothUV.x*15.+.36*sin(10.*clothUV.y)+.49*patina;
+    float comb=fibre(strand)+.46*fibre(2.31*strand+clothUV.y);
+    float lock=sin(16.*clothUV.x+patina*3.);
+    float tip=smoothstep(.36,1.,clothUV.y);
+    tone=clamp(.82+.39*comb+.23*lock+.54*tip+1.85*(patina-.29),.24,1.94);
+    diffuseColor.rgb+=vec3(.036,.059,.048)*max(0.,comb+.25)*(.22+tip);
+    relief+=.37*comb;
+   }else if(materialID>2.5&&materialID<3.5){
+    // Deep bark furrows, warm sapwood on broken ridges, cool lichen at forks.
+    float ring=clothUV.x*7.+.67*sin(clothUV.y*13.+roughUV.x*3.)+patina*.86;
+    float grain=fibre(ring)+.38*fibre(ring*2.7);
+    float moss=smoothstep(.32,.53,patina)*(1.-smoothstep(.58,.91,clothUV.y));
+    tone=clamp(.83+.61*grain+1.7*(patina-.28)+.46*clothUV.y,.21,1.89);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.058,.136,.098),.79*moss);
+    diffuseColor.rgb+=vec3(.12,.078,.034)*max(0.,grain)*.71;
+    relief+=.36*grain;
+   }`:`
+   if(cloth>.5){
+    // Indigo twill. The wider diamond repeat survives at phone scale.
+    vec2 warp=vec2(restPt.x+.57*restPt.z,restPt.y+.42*restPt.z);
+    vec2 bias=vec2(warp.x+warp.y,warp.x-warp.y);
+    float weave=fibre(bias.x*43.)+.52*fibre(bias.y*58.);
+    float border=max(fibre(bias.x*7.),fibre(bias.y*7.));
+    float silk=smoothstep(.75,1.,border);
+    float dye=smoothstep(.17,.49,patina);
+    float hem=1.-smoothstep(.4,.93,restPt.y);
+    tone=clamp(.65+.26*weave+.64*dye+.29*silk-.21*hem,.26,1.73);
+    diffuseColor.rgb+=vec3(.056,.048,.024)*silk*dye+vec3(.048,.027,.014)*hem*dye;
+    relief+=.23*weave+.12*silk;
+   }else if(fur>.5||steel>.5){
+    float wear=smoothstep(.27,.52,patina+.04*fibre(restPt.y*24.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.18,.075,.023),.38*(1.-wear));
+    tone*=.66+.78*wear;
+    relief+=.18*wear;
+   }`
+ shader.fragmentShader=`float fibre(float t){
+  return cos(t*6.283185)*(1.-smoothstep(.19,.51,fwidth(t)));
+ }\n`+shader.fragmentShader
+  .replace('// Broad brushwork:',finish+'\n    // Broad brushwork:')
+  .replace('mix(1.02,tone,.38)','mix(1.02,tone,.83)')
+  .replace('float worn=.2*steel+.14*mesh+.06*fur+.05*cloth+step(6.5,materialID)*.24;', 'float worn=.28*mesh+.39*fur+.33*cloth+step(6.5,materialID)*.44;')
+}

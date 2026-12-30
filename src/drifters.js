@@ -64,6 +64,20 @@ function host(){
  link(head,gold,[-.341,.389,0],[.306,.367,0],.014,.009)
  ring(head,gold,[-.349,.39,0],.033,.011)
  for(let i=0;i<4;i++)link(head,red,[-.35,.368,0],[-.364+i*.01,.193,.034],.008,.004,'cloth')
+ // Gilt piping and a square seal on top of the cap, visible from above.
+ const cap=(x,z)=>[x,.454-.238*z,-.042+z]
+ for(const side of [-1,1]){
+  const x=side*.128
+  link(head,old,cap(x,-.115),cap(x,.115),.009,.008)
+  link(head,gold,cap(-.128,side*.115),cap(.128,side*.115),.006,.005)
+  curve(head,straw,[cap(0,-.077),cap(.069*side,0),cap(0,.077)],.005,'metal',6)
+  // Gold stitch along the shoulder and a worn line of smaller stitches.
+  const seam=[[.103*side,.442,.092],[.223*side,.387,.117],[.286*side,.296,.146],[.33*side,.197,.091]]
+  curve(chest,old,seam,.016,'cloth',10)
+  curve(chest,gold,seam.map(([x,y,z])=>[x,y+.008,z+.008]),.006,'metal',10)
+ }
+ slab(head,red,cap(0,0),[.069,.014,.069],[.24,.785,0],'cloth')
+ ring(head,gold,cap(0,0),.019,.006,[PI/2+.24,0,0])
  const book=bone(b.handL,'ledger',0,0,.132)
  for(const s of [-1,1]){
   const page=bone(book,'folio'+(s<0?'L':'R'))
@@ -75,6 +89,8 @@ function host(){
  const pen=held(b)
  link(pen,old,[0,-.35,0],[0,.69,0],.033,.054,'leather')
  link(pen,gold,[0,.57,0],[0,.684,0],.058,.057)
+ for(let j=0;j<5;j++)ring(pen,j===2?red:gold,[0,.545-j*.023,0],.05,.008,flat)
+ for(let j=0;j<3;j++)link(pen,0x976342,[.031*Math.sin(j*2),-.13,.031*Math.cos(j*2)],[.05*Math.sin(j*2),.49,.05*Math.cos(j*2)],.005,.002,'leather')
  lock(pen,straw,ink,[[0,.675,0],[0,.754,0],[.022,.826,0],[.081,.941,0]],[.048,.084,.063,.001],.86,12)
  return freezeParts(b.root)
 }

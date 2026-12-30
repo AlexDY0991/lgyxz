@@ -88,15 +88,27 @@ function sunder(g,e,t,k,P,floor,low,{r,plume}){
   const d=L*f,X=cos(a)*d-sin(a)*jag(i),Y=(sin(a)*d+cos(a)*jag(i))*S,h=(19+22*r(z+i))*out(px(q*4))*(1-q*q)
   light(g,P[0],X,Y-h*.4,13,.62*(1-q),h*1.1)
   if(!low)plume(g,X,Y-h*.5,19,17+12*q,r(i)*PI,z+i,i%2?P[0]:P[1],.8*(1-q))
-  // Slabs of rock flung up beside the cut.
-  g.save();g.globalCompositeOperation='source-over'
-  for(const s of [-1,1]){
-   const w=2.8+3*r(z+i+s*3),u=X-sin(a)*s*(4+q*11),v=Y+cos(a)*S*s*(4+q*11)-h*(.45+.5*r(z+i*3+s))
-   g.save();g.translate(u,v);g.rotate(s*q*3+i)
-   poly(g,[-w,w*.4,-w*.3,-w,w*.9,-w*.4,w*.5,w*.8],col('#2a1f1b',px((1-q)*3)))
-   line(g,[-w*.3,-w,w*.9,-w*.4],col(P[1],.8*(1-q)),.7);g.restore()
+  // Quenched iron: orange flakes spin edge-on, then cool to red.
+  // Fast sparks leave a tapered trail tangent to their ballistic arc.
+  const life=1-q
+  for(const side of [-1,1]){
+   const seed=z+i*17+side*3,w=1.1+1.6*r(seed),heat=px(1-q*1.32)
+   const dx=-sin(a)*side*(11+19*r(seed+2)),dy=cos(a)*S*side*19
+   const H=21+r(seed+4)*28,u=X+q*dx,v=Y+dy*q-4*H*q*life
+   g.save();g.translate(u,v);g.rotate(side*q*6+i)
+   g.scale(.28+.72*Math.abs(cos(q*11+i)),1)
+   g.globalCompositeOperation='source-over'
+   poly(g,[-w,.7*w,-.6*w,-2.3*w,.94*w,-.3*w,.3*w,1.8*w],col(heat>.52?'#ff9220':'#b63213',px(life*3)))
+   poly(g,[-.6*w,-2.3*w,.94*w,-.3*w,0,.7*w],col('#fff3b1',heat))
+   g.restore()
+   for(let j=0;j<(low?1:3);j++){
+    const vx=dx*(1.3+r(seed+10+j)),vy=dy+15*sin(seed+j),rise=H*(.57+r(seed+5+j))
+    const x=X+vx*q,y=Y+vy*q-4*rise*q*life
+    g.save();g.translate(x,y);g.rotate(Math.atan2(vy-4*rise*(1-2*q),vx))
+    poly(g,[-(5+8*r(seed+j))*life,0,0,-.52,.85,0,0,.52],col('#ff6814',life))
+    line(g,[-3*life,0,.75,0],col('#fff7b4',life),.55);g.restore()
+   }
   }
-  g.restore()
  }
  // The falling edge itself: one bright vertical cut.
  if(t<.34){

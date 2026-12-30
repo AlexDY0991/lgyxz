@@ -1,3 +1,4 @@
+import {bindPhase,contactSound,finishView} from './strike-response.js'
 import {performanceCast} from './ultimate-stage.js'
 /**
  * Orthographic theatre. The painted diffuse plate supplies complex architecture.
@@ -371,7 +372,7 @@ export class Theatre{
   this.dress(snow)
   this.fires=[...snow?LAMPS:[],...z.fire||[]].slice(0,8);this.lightsAt=-1e9
   addLight(z,this.fires,null,this.u.light.value,this.u.lamp.value)
-  this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0;this.push.x=this.push.y=0;this.kicks.clear()
+  this.detail.reset(z);this.fixtures.reset(z);this.covers.reset(z);this.fx.length=0;this.tremor=0;this.push.x=this.push.y=0;this.kicks.clear();this.edgeAt=this.finisher=null;this.finishNext=0
   report?.(1)
  }
  look(focus){
@@ -555,6 +556,10 @@ export class Theatre{
  }
  toMap(x,y){return {x:this.x+x/this.scale,y:this.y+y/this.scale}}
  screen(x,y){return [(x-this.x)*this.scale,(y-this.y)*this.scale]}
+ strikeSound(e,bells,amount){
+  const target=this.detail.actors?.get(e.who)
+  if(target?.foe&&!target.player)contactSound(bells,e,target.model,amount)
+ }
  event(e){
   const flash=flare(e,this.me)
   if(flash&&this.sees(e))this.nextLight=brighter(this.nextLight,flash)
@@ -563,7 +568,17 @@ export class Theatre{
    const w=weigh(e,this.me),old=this.kicks.get(e.who)
    // A flurry must not pin a body in place: one hold per .22 s.
    const held=old?.held>this.clock-.22?old.held:0
-   this.kicks.set(e.who,{t:this.clock,a:e.a,m:e.heavy?1.6:e.crit?1.3:1,w,held:held||(HOLD[w]?this.clock:0),stop:held?0:this.clock+HOLD[w]})
+   const pose=this.detail.me?.pose
+   if(w&&[1,11,12].includes(e.basic)&&this.shake!==false){
+    this.edgeAt=this.clock
+    if(e.heavy&&this.clock>=(this.finishNext||0)){
+     this.finisher={id:e.source,start:this.clock,x:e.x,y:e.y}
+     this.finishNext=this.clock+2.7
+    }
+   }
+   // Allied ticks cannot erase the first contact of a local strike.
+   if(w||!old?.w||this.clock-old.t>.16)
+    this.kicks.set(e.who,{t:this.clock,a:e.a,reverse:pose==='attack2',m:e.heavy?1.6:e.crit?1.3:1,w,held:held||(HOLD[w]?this.clock:0),stop:held?0:this.clock+HOLD[w]})
   }
   // The target recoils independently. Never freeze a previous world frame:
   // the camera, other actors and floor warnings must follow the live state.
@@ -586,7 +601,8 @@ export class Theatre{
   this.clock+=dt
   // The exercise supplies an already eased focus. Keep the map, skeletons,
   // projected effects and hit coordinates on the same orthographic camera.
-  const near=!this.detail.reduced&&focus.near
+  const kickView=finishView(this,frame,focus,this.detail.reduced||!this.shake||this.strained||focus.busy||this.quality==='low')
+  const near=!this.detail.reduced&&(focus.near||kickView)
   // Step back for a chief, so its marks and the way out of them stay in view.
   this.room=lerp(this.room,frame.boss?this.H<520?1.36:1.24:1,1-Math.exp(-dt*1.6))
   if(near)this.pan(near.x,near.y,dt,0,0,true,near.zoom)
@@ -630,7 +646,7 @@ export class Theatre{
   if(low||this.detail.reduced)u.haze.value.w=0
   else if(warning)u.haze.value.w*=.4
   // Effects for actors that left sight also have a finite lifetime.
-  for(const [id,kick] of this.kicks)if(this.clock-kick.t>.31)this.kicks.delete(id)
+  for(const [id,kick] of this.kicks)if(this.clock-kick.t>.36)this.kicks.delete(id)
   const living=new Set()
   for(const e of frame.units){
    let a=this.actors.get(e.id)
@@ -646,19 +662,22 @@ export class Theatre{
    a.group.position.set(e.x/U,.005,e.y/(U*S))
    const tall=(e.scale||1)*stature(e)
    a.group.scale.setScalar(tall)
-   const kick=this.kicks.get(e.id);let still=false,hot=0,flinch=0
+   const kick=this.kicks.get(e.id);let still=false,hot=0,flinch=0,blow=null
+   if(a.finish)a.finish.light.value.w=0
    const creature=e.foe&&!e.player&&!e.dummy
    const braced=creature&&(e.cast||e.pose==='wind'||e.pose==='slam'||e.stagger)
    if(kick){
-    const age=this.clock-kick.t,span=kick.w>1?.3:.2
+    const age=this.clock-kick.t,span=kick.w>1?.35:.265
     if(age>span||e.dead)this.kicks.delete(e.id)
     else{
      // Recoil away from the blow: big for ordinary foes, slight for elites,
-     // none for bosses (they only flash).
+     // none for bosses (their spine can still react).
      const motion=!this.detail.reduced&&!braced
      const push=creature?(kick.w>1?.23:.16):(kick.w>1?.42:.34)
      const m=motion?kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*recoil(age,span)*push:0
-     if(creature&&motion)flinch=Math.sin(age/span*Math.PI)*recoil(age,span)*kick.m*(e.boss?.24:e.elite?.65:1.55)
+     if(creature&&motion&&kick.w){
+      kick.age=age;blow=kick
+     }else if(creature&&motion)flinch=Math.sin(age/span*Math.PI)*recoil(age,span)*kick.m*(e.boss?.24:e.elite?.65:1.55)
      a.group.position.x+=Math.sin(kick.a)*m;a.group.position.z+=Math.cos(kick.a)*m
      // Squashed by the blow, then springing back up.
      if(motion&&kick.w&&!e.boss){
@@ -666,6 +685,11 @@ export class Theatre{
       a.group.scale.set(tall*(1+q*.6),tall*(1-q),tall*(1+q*.6))
      }
      still=motion&&this.clock<kick.stop;hot=GLOW[kick.w]*(1-Math.min(1,age/.11))
+     if(a.finish&&creature&&motion&&kick.w&&!low){
+      const strength=(kick.w>1?1.7:1.1)*Math.max(0,1-age/.19)**2
+      a.finish.light.value.set(-Math.sin(kick.a)*.94,.34,-Math.cos(kick.a)*.94,strength)
+      hot*=.19
+     }
     }
    }
    a.space.position.y=e.lift||0
@@ -673,7 +697,12 @@ export class Theatre{
    // still moves with the live world; only its own animation waits.
    if(!still||!a.last)a.last=[e.a||0,e.speed||0,this.clock+e.id*.07,e.pose||'',e.phase||0]
    const [face,speed,clock,pose,phase]=a.last
-   a.pose(face,speed,clock,still?1e-4:dt,pose,phase,e.dead,e,flinch,frame.threats,this.detail.reduced)
+   let play=phase
+   if(e.id===this.me&&this.edgeAt!=null){
+    if(this.detail.reduced||e.dead||this.clock-this.edgeAt>.29||!/^attack[23]?$/.test(pose))this.edgeAt=null
+    else play=bindPhase(phase,pose==='attack3')
+   }
+   a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow)
    if(creature&&e.dead&&!this.detail.reduced){
     a.fellAt??=this.clock
     const age=this.clock-a.fellAt

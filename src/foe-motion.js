@@ -359,16 +359,39 @@ export function collapse(b,type,broken,loss,flinch){
  const drop=broken*(1-loss),fold=drop*.62+loss
  if(type==='stag'){
   b.neck.rotation.x+=.61*drop+.16*flinch
-  b.hips.rotation.x-=.93*loss
-  // Fold the legs under the torso. Counter-roll the neck so the lower
-  // antler never spears through the floor as the shoulders tip.
-  b.hips.rotation.z+=.73*loss-.13*drop
-  b.neck.rotation.z-=.64*loss
-  b.neck.rotation.x+=.47*loss
-  b.hips.position.y+=.21*loss
-  for(const s of ['L','R']){
-   b['thighf'+s].rotation.x-=.49*fold
-   b['calff'+s].rotation.x+=1.22*fold
+  b.hips.rotation.z-=.13*drop
+  for(const side of ['L','R']){
+   b['thighf'+side].rotation.x-=.49*drop
+   b['calff'+side].rotation.x+=1.22*drop
+  }
+  if(loss>0){
+   // Foreknees meet the ground first. Flex the hocks later, then let
+   // the bell and mask follow, keeping the antler crown above the ribs.
+   const ease=(a,d)=>{
+    const t=Math.max(0,Math.min(1,(loss-a)/d))
+    return t*t*(3-2*t)
+   }
+   const fore=ease(.045,.46),rear=ease(.32,.48),bow=ease(.51,.42)
+   const settle=Math.sin(Math.PI*ease(.68,.32))
+   const pitch=.4*fore-.34*rear
+   b.hips.position.y+=.7*loss-.23*fore-.174*rear-.016*settle
+   b.hips.rotation.x+=pitch-1.17*loss
+   b.hips.rotation.z+=.024*fore-.15*loss
+   b.hips.rotation.y-=.52*fore
+   b.neck.rotation.y+=.37*fore+.18*bow
+   b.neck.rotation.z+=.25*fore
+   b.neck.rotation.x+=.14*bow-.8*pitch+.047*settle
+   b.shrine.rotation.x+=.18*Math.sin(loss*10)*(1-loss)-.24*bow
+   for(const side of ['L','R']){
+    const hock=ease(.15,.51)+.066*Math.sin(Math.PI*ease(.19,.34))
+    const knee=side==='L'?fore:ease(.06,.455)
+    b['thighf'+side].rotation.x-=.57*knee+pitch
+    b['calff'+side].rotation.x+=2.25*knee
+    b['pawf'+side].rotation.x-=1.55*knee
+    b['thighb'+side].rotation.x+=1.45*hock-pitch
+    b['calfb'+side].rotation.x-=3.04*hock
+    b['pawb'+side].rotation.x+=1.5*hock
+   }
   }
  }else if(type==='warden'||poles.has(type)){
   b.armR.rotation.x+=.57*drop-.33*flinch
