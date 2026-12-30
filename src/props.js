@@ -6,6 +6,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {S,U,link,dst} from './core.js'
 import {NPCS,NPC_HEIGHT} from './npcs.js'
+import {solid,askSkin,makeFolk} from './townsfolk.js'
 import {isWinter} from './season.js'
 import {hatted} from './yuletide.js'
 import {diffuseAccess} from './patina.js'
@@ -273,7 +274,7 @@ function npcMap(art){
 export function prepareTownsfolk(z,focus){
  const folk=(z.points||[]).filter(b=>b.kind==='service'&&NPCS[b.id])
  if(!folk.length)return null
- return Promise.all(folk.sort((a,b)=>dst(a,focus)-dst(b,focus)).map(b=>npcMap(NPCS[b.id].art).ready))
+ return Promise.all(folk.sort((a,b)=>dst(a,focus)-dst(b,focus)).map(b=>solid(NPCS[b.id].art)?askSkin(NPCS[b.id].art,link):npcMap(NPCS[b.id].art).ready))
 }
 let blob
 function shadowBlob(){
@@ -299,6 +300,11 @@ function townsfolk({art,size}){
  group.air=!!size;group.add(shade,fig);group.figure=fig;group.shade=shade;group.base=fig.scale.clone()
  return group
 }
+/** The same person as a body with bones, where there is one (townsfolk.js). */
+function body(n){
+ const who=makeFolk(n.art,link),group=new T.Group();who.space.scale.setScalar(1.26);group.add(who.space);group.who=who;group.at=null
+ return group
+}
 export class Fixtures {
  constructor(scene){
   this.system=new T.Group();this.objects=new Map();this.folk=new Map();scene.add(this.system)
@@ -313,6 +319,7 @@ export class Fixtures {
   return q
  }
  reset(z){
+  for(const q of this.folk.values())q.who?.dispose()
   this.system.clear();this.objects.clear();this.folk.clear()
   // Old pillars that only stand there (the 3v3 yard); 'slab' keeps them drawn.
   for(const [n,[x,y]] of (z.pillars||[]).entries()){
@@ -335,13 +342,27 @@ export class Fixtures {
  paint(frame,t){
   for(const [id,obj] of this.objects)if(!id.startsWith('slab'))obj.visible=false
   for(const q of this.folk.values())q.visible=false
+  const dt=Math.min(.1,Math.max(0,t-(this.last??t))),me=frame.me;this.last=t
   for(const b of frame.points||[]){
    const n=b.kind==='service'?NPCS[b.id]:b.kind==='extra'&&b
    if(!n)continue
    let q=this.folk.get(b.id)
-   if(!q){q=townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
+   if(q?.who?.skin.lost){(this.lost??=new Set()).add(n.art);q.removeFromParent();q.who.dispose();q=null}
+   if(!q){q=solid(n.art)&&!this.lost?.has(n.art)?body(n):townsfolk(n);this.folk.set(b.id,q);this.system.add(q)}
    // Stand just behind the spot, so a hero walking up stays in front.
    q.visible=true;q.position.set(b.x/U,0,(b.y-(b.way?0:7))/(S*U))
+   if(q.who){
+    // Solid people turn to whoever comes near, and walk where they are going.
+    const px=b.x/U,pz=(b.y-(b.way?0:7))/(S*U),dx=me?me.x/U-px:0,dz=me?me.y/(U*S)-pz:9,near=me&&Math.hypot(dx,dz)<5.2,to=Math.atan2(dx,dz)
+    if(b.moving&&q.at&&Math.hypot(px-q.at[0],pz-q.at[1])>1e-4)q.way=Math.atan2(px-q.at[0],pz-q.at[1])
+    q.at=[px,pz];q.scale.setScalar(b.tall||n.tall||1)
+    q.visible=!!q.who.material.map.image
+    q.who.pose(dt,t,{moving:!!b.moving,pace:b.pace,look:near&&!b.moving?to:null,yaw:b.moving?q.way??0:near?Math.max(-.75,Math.min(.75,to)):q.way?Math.max(-.6,Math.min(.6,q.way)):.12*Math.sin(b.x)})
+    const mat=q.who.material,m=frame.tone,ghost=!!b.ghost
+    if(mat.transparent!==ghost){mat.transparent=ghost;mat.depthWrite=!ghost;mat.blending=ghost?T.AdditiveBlending:T.NormalBlending;q.who.mesh.castShadow=!ghost;mat.needsUpdate=true}
+    if(ghost){mat.color.setRGB(...b.ghost);mat.opacity=(b.fadeTo??1)*(.72+.12*Math.sin(t*1.7+b.x*.05))}else if(m)mat.color.setRGB(m[0]*1.1,m[1]*1.08,Math.min(1,m[2]*1.05)).multiplyScalar(q.who.tone);else mat.color.setScalar(q.who.tone)
+    continue
+   }
    const breathe=Math.sin(t*1.9+b.x)*.008
    if(q.air)q.figure.position.y=.2+breathe*7
    else q.figure.scale.set(q.base.x*(1-breathe*.5),q.base.y*(1+breathe),1)

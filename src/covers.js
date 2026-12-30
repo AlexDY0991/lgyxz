@@ -27,11 +27,12 @@ export function coverShader(paint){
  screen=vec2(gl_FragCoord.x/res.x,1.-gl_FragCoord.y/res.y);
  // One texel is a good eight pixels on screen. Red says whose it is, alpha how
  // much of it the outline fills: blended, the edge is a line and not a stair.
+ // A thin edge cannot tell its own number: only a half-full texel is asked.
  vec2 at=(box.xy+screen*box.zw)*coverGrid-.5,cell=floor(at),part=at-cell;float full=0.,mine=0.;
  for(int i=0;i<4;i++){
   vec2 o=vec2(mod(float(i),2.),floor(float(i)*.5)),w=mix(1.-part,part,o);
   vec4 hit=texture2D(coverMask,(cell+o+.5)/coverGrid);
-  full+=w.x*w.y*hit.a;mine=max(mine,step(abs(hit.r*255.-coverId),.5));
+  full+=w.x*w.y*hit.a;mine=max(mine,step(.45,hit.a)*step(abs(hit.r*255.-coverId),1.4));
  }
  if(full<.5||mine<.5)discard;`)
 }
@@ -48,9 +49,12 @@ export class Covers{
   const list=z.covers||LARGE[z.art]||[]
   if(!list.length)return
   const [c,g]=maskCanvas(z);g.imageSmoothingEnabled=false
+  // Numbers stand apart: a canvas rounds the colour of a half-filled texel, and
+  // the neighbour's number there cut pieces out of people in front of a wall.
+  const apart=Math.floor(255/list.length)
   list.forEach((cover,i)=>{
    const pts=cover.slice(4)
-   g.fillStyle=`rgb(${i+1},0,0)`;g.beginPath()
+   g.fillStyle=`rgb(${(i+1)*apart},0,0)`;g.beginPath()
    for(let j=0;j<pts.length;j+=2)g.lineTo(pts[j],pts[j+1])
    g.closePath();g.fill()
   })
@@ -70,7 +74,7 @@ export class Covers{
    // Bridge rails, masonry and units in front keep their normal depth.
    const canopy=z.canopies?.includes(i)
    const material=new T.ShaderMaterial({
-    uniforms:{...this.u,walker:this.walker,res:this.res,coverMask:this.mask,coverGrid:this.grid,coverId:{value:i+1}},
+    uniforms:{...this.u,walker:this.walker,res:this.res,coverMask:this.mask,coverGrid:this.grid,coverId:{value:(i+1)*apart}},
     vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:canopy?'uniform vec2 walker;\n'+this.fragment.replace('gl_FragColor=vec4(color,1.);',`
       float d=length((m-walker)*vec2(1.,.68));
