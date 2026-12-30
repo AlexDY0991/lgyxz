@@ -291,7 +291,7 @@ export class Panels extends RankBoard(Sheets) {
   if(!r){this.close();return}
   if(this.app.pad)return spoilsPage(this,r)
   const d=dungeons[r.idx],rel=r.rel,tx=d.name+'  ·  '+timer(r.seconds)
-  const {x,y,w,h}=this.shell(r.training?'演练完成':r.first?'首次通关':'钟片归位',tx,864,563)
+  const {x,y,w,h}=this.shell(r.idle?'首领已倒下':r.training?'演练完成':r.first?'首次通关':'钟片归位',tx,864,563)
   const a=x+36,b=x+367,g=this.g
   this.image('map'+code(zones[f.zone].art||f.zone),a,y+104,298,335,'cover',.51,.42)
   this.rect(a,y+104,298,335,vert(g,y+104,335,'#05070800','#05070815','#07090aff'))
@@ -299,11 +299,11 @@ export class Panels extends RankBoard(Sheets) {
   this.text(d.boss,a+21,y+371-up,23.5,ivory,'left',serif,600,2,255)
   this.text('已击败    /    '+(r.entrants??f.peers.filter(v=>v.same).length)+' 人',a+21,y+409-up,14.4,gold)
   if(r.cuts)this.text('击倒 '+r.cuts.n+' · 最长连斩 '+r.cuts.best,a+21,y+415,14.4,pale,'left',ui,500,0,262)
-  this.heading(r.training?'本地演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
+  this.heading(r.idle?'没有出手':r.training?'本地演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){
-   this.para('返回副本页，选择正式挑战。',b,y+188,446,16,pale,26)
-   this.para('演练不产生掉落。',b,y+301,447,15.8,antique,25)
+   this.para(r.idle?'这一趟没有出手，没有掉落和通关奖励。':'返回副本页，选择正式挑战。',b,y+188,446,16,pale,26)
+   this.para(r.idle?'打怪、治疗、给队友加盾、解机关都算出手。':'演练不产生掉落。',b,y+301,447,15.8,antique,25)
   }else{
    rows.push([r.prize,gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
    if(rel)rows.push([rel,gearName(rel),(r.pity?'保底套装   ·   ':'套装部件   ·   ')+slotNames[rel.slot],rarity[4]])

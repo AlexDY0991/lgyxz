@@ -132,7 +132,7 @@ try{
  grant(b,a,'revoke')
  await until(()=>!loan(a,b),'revoke')
  for(const e of last.mobs)last.kill(e,mirror)
- last.run.elapsed=137;last.summon(actor(a));last.kill(last.boss,mirror)
+ last.run.elapsed=137;last.summon(actor(a));last.lend(actor(a));last.kill(last.boss,mirror)
  await until(()=>a.profile.best.M2AI===137,'assisted settlement')
  assert.equal(a.profile.wins[3],1)
  assert(!mirror.rewards&&!actor(b).rewards)

@@ -8396,3 +8396,8 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 两座副本都走完了，本周的装备已经领过。	Both dungeons are done and this week's gear is claimed.
 两座副本都走完一次，再得一件史诗或传说装备。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。	Clear both once for an Epic or Legendary piece. The solo board counts runs made alone. Raids with AI allies count too.
 每周一换一条规则，两座副本第一次走完有奖励	A new rule every Monday. The first clear of each dungeon pays a reward
+没有出手	No Part in the Fight
+这一趟没有出手，没有掉落和通关奖励	You took no part in this run: no loot and no clear reward
+这一趟没有出手，没有掉落和通关奖励。	You took no part in this run: no loot and no clear reward.
+打怪、治疗、给队友加盾、解机关都算出手。	Fighting, healing, shielding allies and working mechanisms all count.
+这一趟没有出手，没有掉落和通关奖励。打怪、治疗、给队友加盾、解机关都算出手。	You took no part in this run: no loot and no clear reward. Fighting, healing, shielding allies and working mechanisms all count.

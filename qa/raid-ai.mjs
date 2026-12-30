@@ -49,7 +49,7 @@ for(const id of ['M1','M2']){
   last.summon(p)
   assert.equal(last.boss.mhp,id==='M1'?160875:206250)
   p.data.dry[id]=12;p.data.best[id]=64;p.data.best[id+'Solo']=93
-  run.elapsed=150;last.kill(last.boss,bots[0]);last.victory()
+  run.elapsed=150;for(const u of last.players)last.lend(u);last.kill(last.boss,bots[0]);last.victory()
   assert.equal(receipts.length,n)
   assert(team.every(u=>u.data.wins[idx]===1&&u.rewards.ai===ai&&u.rewards.entrants===n+ai))
   assert(bots.every(b=>!b.data.wins[idx]&&!b.rewards&&!b.data.best[id+'AI']))
@@ -156,7 +156,7 @@ for(const id of ['M3','M4','M5','M6']){
   const last=w.scene(routes[id].at(-1),s.run)
   for(const a of [...s.players]){s.leave(a);last.enter(a)}
   for(const e of last.mobs)last.kill(e,bots[0])
-  last.summon(p);s.run.elapsed=150;last.kill(last.boss,bots[0]);last.victory()
+  last.summon(p);s.run.elapsed=150;for(const u of last.players)last.lend(u);last.kill(last.boss,bots[0]);last.victory()
   assert(list.every(u=>u.data.wins[idx]===1&&u.rewards.ai===ai&&u.rewards.entrants===3))
   const best=readProfile(JSON.parse(JSON.stringify(p.data))).best
   assert.equal(best[id+'AI'],150);assert.equal(best[id],undefined)

@@ -110,7 +110,7 @@ export class Encounters extends Combat {
   for(const q of this.mobs)if(q!==v&&live(q)&&!q.dummy&&!q.shard&&!(q.invuln>this.t)&&dst(q,v)<near){near=dst(q,v);o=q}
   if(!o)return
   const n=amount*.3*(o.shell>this.t?.48:1);o.hp-=n;o.flash=this.t+.095;o.lastHit=this.t
-  credit(o,p,n,this.t);o.tags.set(p.id,this.t)
+  credit(o,p,n,this.t);o.tags.set(p.id,this.t);this.lend(p)
   this.fx('beam',v,{to:at(o),c:'#c9a4ff',source:p.id})
   if(o.hp<=0){o.hp=0;if(!o.dead)this.kill(o,p)}
  }
@@ -121,7 +121,7 @@ export class Encounters extends Combat {
   this.after(.9,()=>{
    this.harmful(e,[h],.06)
    for(const v of [...this.mobs])if(v!==e&&live(v)&&!v.dummy&&!(v.invuln>this.t)&&dst(v,e)<44&&p?.stat){
-    const n=v.mhp*(v.boss?.01:v.elite?.08:.3);v.hp-=n;v.flash=this.t+.095;credit(v,p,n,this.t);v.tags.set(p.id,this.t)
+    const n=v.mhp*(v.boss?.01:v.elite?.08:.3);v.hp-=n;v.flash=this.t+.095;credit(v,p,n,this.t);v.tags.set(p.id,this.t);this.lend(p)
     this.fx('number',v,{text:String(Math.round(n)),who:v.id,c:'#ffc766',source:p.id})
     if(v.hp<=0){v.hp=0;if(!v.dead)this.kill(v,p)}
    }
@@ -566,7 +566,7 @@ export class Encounters extends Combat {
   b.mtough=b.tough=(publicBoss?75:d.tough)+35*Math.max(0,strength-2)
   // Long enough for its name and its line to be read (src/spotlight.js).
   b.a=dir(b,p);b.attackAt=this.t+2.6;b.round=0
-  this.bossActive=true;this.pull=this.t;this.rescues=Math.ceil(n/2)
+  this.bossActive=true;this.pull=this.t;if(this.run)this.run.met=this.world.time;this.rescues=Math.ceil(n/2)
   this.resetEntityState()
   for(const q of this.players){
    if(!live(q))continue

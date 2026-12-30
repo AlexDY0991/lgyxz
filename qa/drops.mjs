@@ -141,6 +141,7 @@ for(const crew of [[a],[a,b]]){
  scene.mobs=[];scene.summon(a);scene.rng=()=>0
  const gems=GEM*crew.filter(q=>q.stat.lv>=20).length
  const before=bag(a),gold=a.data.gold,stones=a.data.stone,forged=a.data.forgeStone
+ for(const q of crew)scene.lend(q) // whoever stands by is paid nothing (qa/fair.mjs)
  scene.kill(scene.boss,a)
  assert.equal(bag(a),before);assert.ok(a.data.gold>gold)
  assert.equal(scene.drops.size,crew.length*4+2+gems)

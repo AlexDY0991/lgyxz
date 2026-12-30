@@ -298,7 +298,7 @@ export function vendorPage(v){
 }
 
 export function spoilsPage(v,r){
- const f=v.frame,p=v.profile,g=v.g,d=dungeons[r.idx],{x,y,w}=v.shell(r.training?'演练完成':r.first?'首次通关':'钟片归位','',1240,724)
+ const f=v.frame,p=v.profile,g=v.g,d=dungeons[r.idx],{x,y,w}=v.shell(r.idle?'首领已倒下':r.training?'演练完成':r.first?'首次通关':'钟片归位','',1240,724)
  const a=x+34,iw=390,b=a+iw+34,W=w-iw-102,H=470
  v.image('map'+code(zones[f.zone].art||f.zone),a,y+98,iw,H,'cover',.51,.42)
  v.rect(a,y+300,iw,H-202,vert(g,y+300,H-202,'#05070800','#07090afa'));trim(g,a,y+98,iw,H,'#a27a49',null,6,1.6)
@@ -310,8 +310,8 @@ export function spoilsPage(v,r){
  if(!r.training)v.text(best>=r.seconds?'个人最快':'最快 '+timer(best),a+iw-22,y+474-up,22,best>=r.seconds?jade:antique,'right',ui,500,0,171)
  if(r.cuts)v.text('击倒 '+r.cuts.n+' · 最长连斩 '+r.cuts.best,a+24,y+534,21,gold,'left',ui,500,0,iw-48)
  v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518-up,22,pale,'left',ui,400,0,iw-48)
- title(v,r.training?'演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
- if(r.training)v.para('演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
+ title(v,r.idle?'没有出手':r.training?'演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
+ if(r.training)v.para(r.idle?'这一趟没有出手，没有掉落和通关奖励。打怪、治疗、给队友加盾、解机关都算出手。':'演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
  else{
   [r.prize,r.rel].filter(Boolean).forEach((t,i)=>{
    const Y=y+170+i*126,c=rarity[t.rank]

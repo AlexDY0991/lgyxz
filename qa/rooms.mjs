@@ -279,7 +279,9 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   const helper=throne.players.find(q=>q.bot)
   for(const e of throne.mobs)throne.kill(e,helper)
   throne.run.elapsed=137
-  throne.summon(throne.players[0]);throne.kill(throne.boss,helper)
+  throne.summon(throne.players[0])
+  for(const q of throne.players)throne.lend(q) // whoever stands by is paid nothing (qa/fair.mjs)
+  throne.kill(throne.boss,helper)
   await until(()=>duo.every(g=>g.frame.rewards?.ai===1&&g.profile.best.M2AI===137),'both paid exactly once')
   for(const g of duo)g.send({op:'return'})
   await until(()=>duo.every(g=>g.frame.zone===8&&!g.frame.peers.some(p=>p.bot)),'AI stays inside raid')

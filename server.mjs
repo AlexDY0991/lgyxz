@@ -526,11 +526,11 @@ export async function startHost(opts={}){
  const hall={chat:[],people:new Set(),frame:0}
  const playing=new Map() // owner -> member
  const tagOf=(owner,slot)=>owner+'.'+slot
- const save=(arr,force=false)=>{
+ const save=(arr,force=false,must=null)=>{
   const list=[]
-  for(const m of arr){
+  for(const m of must?new Set([must,...arr]):arr){
    const p=m.p
-   if(force||m.version!==p.data.v||world.time-m.saved>5||m.receipts.length||m.bank.v!==m.bankV){
+   if(force||m===must||m.version!==p.data.v||world.time-m.saved>5||m.receipts.length||m.bank.v!==m.bankV){
     world.savePosition(p)
     list.push({owner:m.owner,slot:m.slot,profile:p.data,bank:m.bank,receipts:m.receipts,member:m})
    }
@@ -539,10 +539,13 @@ export async function startHost(opts={}){
   if(!db.commit(list.map(e=>({...e,tag:tagOf(e.owner,e.slot)}))))throw Error('Settlement already recorded')
   for(const {member:m} of list){m.version=m.p.data.v;m.receipts=[];m.saved=world.time;m.bankV=m.bank.v}
  }
+ // One hero on the way in or out. Everybody else who changed goes into the same
+ // commit: a trade must never reach the disk with only one of its two sides.
+ const saveWith=m=>save(members.values(),false,m)
  const announce=(text,owner)=>tellAll({type:'chat',sys:true,text,t:Date.now()},owner)
  const retire=(m,leave=true)=>{
   if(leave)world.remove(m.p)
-  save([m],true)
+  saveWith(m)
   if(m.account&&online.get(m.account)===m){
    if(m.ws)accounts.markSeen(m.account)
    online.delete(m.account)
@@ -620,7 +623,7 @@ export async function startHost(opts={}){
    p.tag=tag;p.bank=m.bank;m.bank.v=m.bank.v||0
    members.set(tag,m);playing.set(s.owner,m);hall.people.add(m)
    if(m.account){const old=online.get(m.account);if(old&&old!==m&&old.ws)reject(old.ws,'账号已在其他地方登录。');online.set(m.account,m)}
-   met(m);save([m],true)
+   met(m);saveWith(m)
    attach(ws,m)
    announce(m.display+' 进入了世界',m.owner)
   }
@@ -703,7 +706,7 @@ export async function startHost(opts={}){
    const m=ws.member
    if(!m||m.ws!==ws)return
    m.ws=null
-   try{if(m.account)accounts.markSeen(m.account);world.disconnect(m.p);save([m],true)}catch(e){reportError(e)}
+   try{if(m.account)accounts.markSeen(m.account);world.disconnect(m.p);saveWith(m)}catch(e){reportError(e)}
   })
  })
  // How the lines are doing, once every five minutes, for longge-net: how many

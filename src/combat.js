@@ -178,6 +178,10 @@ export class Combat {
   this.fx('nova',p,{c:sky,r:3*U,flash:.3,shake:.4,source:p.id,key:'H08P'})
   for(const v of unitsIn(this.foes(p),p,3*U)){this.slowMob(v,.5,2);this.hit(p,v,1.1)}
  }
+ /** Lending a hand: striking a foe, or mending and shielding somebody else.
+  * What a dungeon pays asks for it (journey.js). Kept in world time, which
+  * runs on from floor to floor. */
+ lend(p){if(p.player)p.hand=this.world.time}
  guard(owner,p,n,seconds,c=moon,mirror=false,frost=false){
   if(!live(p)||this.parted(owner,p))return
   if(owner.state?.warm>this.t){n*=1.6;owner.state.warm=0}
@@ -185,6 +189,7 @@ export class Combat {
   if(p.ward&&p.shield>amount&&p.ward.end>this.t+.6)return
   if(p.ward)this.endWard(p)
   p.ward={owner,end:this.t+seconds,c,mirror,frost};p.shield=amount
+  if(owner!==p)this.lend(owner)
   this.fx('ward',p,{c,r:20,who:p.id});this.vigil(owner,p)
  }
  /** 守夜: whoever heals or shields, and whoever receives it, hits harder. */
@@ -199,6 +204,7 @@ export class Combat {
   if(!quiet&&owner?.state?.warm>this.t){n*=1.6;owner.state.warm=0}
   const total=n*(1+(owner?.stat?.heal||0))*this.temper(p),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount;if(owner?.sum)owner.sum.healed+=amount
+  if(owner&&owner!==p&&amount>=1)this.lend(owner)
   // 合唱: half of what one singer is healed for reaches the other as well.
   const twin=!quiet&&!this.sung&&this.singer(p)
   if(twin){this.sung=true;try{this.heal(null,twin,total*.5)}finally{this.sung=false}}
@@ -347,7 +353,7 @@ export class Combat {
    p.lastHit=this.t;p.engaged=this.t+4.5
    if(!v.aggro)v.aggro=p.id
    credit(v,p,amount,this.t)
-   v.tags.set(p.id,this.t)
+   v.tags.set(p.id,this.t);this.lend(p)
   }
   const a=dir(p,v)
   if(!seep)this.fx('hit',v,{who:v.id,basic:basic?p.hero:undefined,c:ctx?.c||playerColor(p),r:ctx?.ult?26:heavy?19:14,source:p.id,key:ctx?.key,hero:p.player?p.hero:undefined,crit:kind==='crit',heavy:heavy||!!ctx?.ult,a})

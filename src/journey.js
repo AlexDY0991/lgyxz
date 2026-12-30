@@ -383,7 +383,7 @@ export class Journey extends Encounters {
   if(attacker&&!e.boss){const a=dir(attacker,e),k=e.elite?5:12;this.grid.move(e,Math.sin(a)*k,Math.cos(a)*k*S)}
   this.fx('death',e,{who:e.id,...(attacker?.player?{source:attacker.id,a:dir(attacker,e)}:{}),big:!!(e.boss||e.elite),c:e.boss?GOLD:e.elite?SKY:'#c68050',r:e.boss?82:e.elite?30:16,shake:e.boss?1.9:.18,flash:e.boss?.78:.10})
   if(attacker?.stat)this.spoils(attacker,e)
-  if(attacker?.player)cut(this,attacker)
+  if(attacker?.player){cut(this,attacker);this.lend(attacker)}
   if(e===this.boss){beat(this,e,'fell');this.victory();return}
   if(e.jar){this.unjar(e);this.announce(this.jarWords().free);return}
   if(e.kind==='standin')burstRobe(this,e)
@@ -424,7 +424,10 @@ export class Journey extends Encounters {
   if(wakes[z.id]&&e.chief)this.completion(wakes[z.id])
   if(z.dungeon){
    // Gear and stones are rolled per kill, separately from pack experience.
-   const nearby=this.players.filter(q=>!q.bot&&live(q)&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20))
+   // Only those who lent a hand (combat.js lend) within twenty seconds:
+   // standing by is not enough, mending a friend is.
+   const now=this.world.time,helped=this.players.filter(q=>!q.bot&&now-q.hand<20&&(dst(q,e)<157||this.t-e.tags.get(q.id)<20)),nearby=helped.filter(live)
+   if(this.run&&!e.shard&&!e.prop){const w=this.run.work??={};this.run.fell=(this.run.fell||0)+1;for(const q of helped)w[q.id]=(w[q.id]||0)+1}
    if(!e.chief&&!this.run?.training)for(const q of nearby)this.loot(q,e,nearby)
    return
   }
@@ -577,15 +580,17 @@ export class Journey extends Encounters {
   this.play?.end?.(this)
   const idx=dungeons.findIndex(d=>d.id===this.z.region)
   const seconds=Math.round(run.elapsed)
-  const crew=this.players.filter(q=>!q.bot)
+  const crew=this.players.filter(q=>!q.bot&&(run.training||this.earned(q)))
   const bonusGroups=new Set()
   this.mobs.forEach(e=>{if(!e.boss)e.gone=true})
   for(const p of this.players){
    if(p.bot)continue
    let result={idx,training:true,seconds}
-   if(!run.training){
+   const idle=!run.training&&!crew.includes(p)
+   if(idle){result.idle=true;this.note(p,'这一趟没有出手，没有掉落和通关奖励','g13')}
+   else if(!run.training){
     const before=level(p.data)
-    result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai,!!run.week)
+    result=settle(p.data,idx,this.rng,seconds,this.players.filter(q=>!q.bot&&(q===p||p.party&&q.party===p.party)).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai,!!run.week)
     if(run.week){
      const pay=book(p.data,run.week,this.z.region,seconds,run.size===1,level(p.data))
      result.week={...pay,name:decreeOf(run.week).law.name}
@@ -616,7 +621,7 @@ export class Journey extends Encounters {
    p.rewards=result
    if(p.dead)rest(p,this.t,true)
    p.mail.push({kind:'victory',result})
-   if(!run.training)this.note(p,'首领已倒下 · 点击掉落物或靠近按 F 拾取','g13','loot')
+   if(!run.training&&!idle)this.note(p,'首领已倒下 · 点击掉落物或靠近按 F 拾取','g13','loot')
   }
  }
  /** 本周钟令: what follows when a foe falls under this week's rule. */
@@ -908,7 +913,14 @@ export class Journey extends Encounters {
   if(this.z.sweep)return !this.mobs.some(v=>live(v)&&!v.dummy)
   return demands[this.z.id]?.every(k=>!!this.flags[k])||false
  }
+ /** Whether a hero earned what this run pays: a hand in the last fight, or in
+  * a third of what fell on the way there. */
+ earned(p){
+  const r=this.run
+  return p.hand>=(r.met??Infinity)||(r.work?.[p.id]||0)*3>=Math.max(3,r.fell||0)
+ }
  mechanism(p,b){
+  this.lend(p)
   const id=b.id,z=this.z.id,t=this.t
   if(z===41)return this.knock(p,b)
   if(this.play?.use&&(!this.flags[id]||this.bossActive)&&this.play.use(this,p,b)!==false)return
