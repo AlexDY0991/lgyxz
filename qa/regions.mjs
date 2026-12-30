@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {themeFor,hot} from '../src/regions.js'
-import {zones,nav} from '../src/world.js'
+import {zones,nav,closed} from '../src/world.js'
 import {surface} from '../src/impact-art.js'
 import {Game} from '../src/game.js'
 import {createProfile} from '../src/loot.js'
@@ -38,7 +38,7 @@ for(const [id,x,y] of [[8,643.5,436.5],[52,570,2030]]){
  }
  const hero=createProfile(1,true,'旧营地')
  hero.pos={zone:id,x,y,m:1}
- if(id===52)assert.equal(new Game({online:true,preview:true}).join(readProfile(JSON.parse(JSON.stringify(hero)))).scene.z.id,1)
+ if(id===52)assert.equal(new Game({online:true,preview:true}).join(readProfile(JSON.parse(JSON.stringify(hero)))).scene.z.id,closed.has('P4')?1:52)
  const game=new Game({online:id===8,preview:id===52})
  const back=game.join(readProfile(JSON.parse(JSON.stringify(hero))))
  assert.equal(back.scene.z.id,id)

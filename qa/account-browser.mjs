@@ -33,7 +33,7 @@ const early=async()=>{
  await c.page.fill('#acct-name','先点注册');await c.page.fill('#acct-pass','chime13');await c.page.click('#accept');await signedIn(c.page);await c.page.context().close()
 }
 // After the prologue comes the first chapter, which has its own way out.
-const past=async c=>{await c.wait(6000);await c.press('Escape');await c.wait(500);await c.page.mouse.click(778,474)}
+const past=async c=>{await c.wait(6000);await c.press('Escape');await c.wait(4000);await c.press('Escape');await c.wait(500);await c.page.mouse.click(778,474)}
 const snap=async(c,name)=>{if(shots)await c.page.screenshot({path:path.join(shots,name+'.png')})}
 const signedIn=page=>page.waitForFunction(()=>JSON.parse(localStorage.getItem('longge.chimes.v3.account'))&&document.getElementById('veil').hidden)
 try{

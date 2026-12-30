@@ -28,6 +28,8 @@ await Promise.all([['zh',1],['en',1],['zh',0]].map(async([lang,sell])=>{
  await shot('page')
  // The isles on the map, and the new dungeons, lead to the page.
  await page.evaluate(()=>{qaGame.ui.close();qaGame.ui.open('map')});await page.waitForTimeout(500)
+ // With more than a dozen places the list comes a chapter at a time.
+ if((await ids()).includes('chapter1')){await tap('chapter1');await page.waitForTimeout(400)}
  const row=await page.evaluate(()=>qaGame.ui.areas.filter(a=>/坠星群岛|Fallen Star/.test(a.label||'')||a.id.endsWith('40')).map(a=>a.id));assert(row.length,'the isles are on the map: '+(await ids()))
  await tap(row[0]);await has('toCard');await shot('map');await tap('toCard');await page.waitForFunction(()=>qaGame.ui.panel==='card')
  // With a card: no gate, no buy button.

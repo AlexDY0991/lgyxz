@@ -176,7 +176,7 @@ export class UI extends Panels {
  /** Inside a story: lines go on with any of the usual keys, Esc asks to skip. */
  storyKey(code){
   const e=this.app.episode,press=id=>{const a=this.areas.find(a=>a.id===id);if(a)this.invoke(a);return true}
-  if(code==='Escape')return press('storySkip')
+  if(code==='Escape')return press(e.leap?'introSkip':'storySkip')
   if(['Enter','NumpadEnter','Space','KeyF'].includes(code)){if(e.ending)return press('storyDone');if(e.talking)return press('talkNext')}
   return !this.inGame||!e.actor.dealt&&['Tab','KeyH','KeyB','KeyK','KeyM','KeyP','KeyJ','KeyC','KeyL','KeyN','KeyZ','KeyO'].includes(code)
  }

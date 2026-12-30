@@ -5809,7 +5809,7 @@ AI / 镜像	AI / Mirrors
 阿芯	Wick
 第一章	Chapter One
 多出来的一下	The Extra Stroke
-钟停在第十三下。天，已经三天没有亮。	The bells stopped on the thirteenth stroke. It has not been morning for three days.
+钟停在第十三下。天，已经三天没有亮。	The bell stopped at thirteen. No morning for three days.
 去桥头帮忙	Help at the bridge
 守门的人只有一个	Only one guard holds the gate
 推动摇杆，跑到桥头	Push the stick and run to the bridge
@@ -8255,3 +8255,9 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 大前天夜里，我躺在床上数。十一，十二……十三。	Three nights back I'm lying in bed, counting. Eleven. Twelve. ...Thirteen.
 我当是自己老糊涂了。披上衣裳出去一看，街上站满了人，都在数。	I thought, that's it, my mind's gone. So I put my coat on and went out, and the whole street was standing there, counting.
 第二天，天没亮。到今天，也没亮。	Next morning it didn't get light. Hasn't since.
+主线第二、三卷，第六到第十五章	Volumes Two and Three, Chapters 6 to 15
+等级上限 40，三张新地图	Level cap 40, three new maps
+坠星群岛、霜钟雪岭、沉日沙海	Fallen Star Isles, Frostbell Ridge, Sunken Sun Desert
+七座新副本	Seven new dungeons
+失钟镇、雪下驿站、沙漏集市，和四座团队副本	Lostbell Town, the Snowbound Inn, the Hourglass Bazaar and four raids
+第五招 25 级解锁，天赋 31 级开放	Fifth skill at level 25, talents from level 31
