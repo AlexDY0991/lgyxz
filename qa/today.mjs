@@ -11,8 +11,8 @@ const page=(lv=0)=>({profile:p.data,frame:w.snapshot(p),app:{online:true,follow(
 let v=page(),rows=todayRows(v);assert.deepEqual(rows.map(q=>q.id),['guide']);rows[0].go();assert.equal(v.app.went,'track')
 d.tasks.push(...guide.map(g=>g.id));d.xp=9e9;p.scene.updateLevel(p,1);p.scene.progress(p);w.tick()
 v=page();rows=todayRows(v)
-const ids=rows.map(q=>q.id);assert.ok(rows.length>=6&&rows.length<=8);for(const id of ['daily','bounty','arena'])assert.ok(ids.includes(id),id)
-assert.ok(rows.every(q=>q.name&&q.state&&q.line&&(q.go||q.done)))
+const ids=rows.map(q=>q.id);assert.ok(rows.length>=6&&rows.length<=10);for(const id of ['daily','bounty','guest','w','week'])assert.ok(ids.includes(id),id)
+assert.ok(rows.every(q=>q.name&&q.state&&q.line&&(q.go||q.done||['guest','c'].includes(q.id))),'only 金色来客 has nowhere to go between its hours')
 if(MAX_LEVEL<31)assert.ok(!ids.some(id=>['night','bells'].includes(id)),'nothing of what is not open yet')
 // Going after a field boss: the goal names it, and lets go once it is down.
 const boss=ids.find(id=>id.startsWith('f:'));assert.ok(boss)

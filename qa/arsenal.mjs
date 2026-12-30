@@ -7,7 +7,7 @@ import path from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {Game,frameDt} from '../src/game.js'
 import {finder,fits,fitsText,TIERS,KINDS,ARMOR,SETS,POWERS,SLOTS,setsFor,kindOf,patternName,makeItem,itemName,itemIcon,grade,gearScore,wearError,mainStat,sumGear,powerText,pickPower} from '../src/gear.js'
-import {createProfile,addItem,gearAction,settle,price,stats} from '../src/loot.js'
+import {createProfile,addItem,gearAction,settle,price,stats,required,touch} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {setHero} from '../src/combat.js'
 import {heroes,playable,seedRng,LEVEL_CAP} from '../src/core.js'
@@ -37,7 +37,7 @@ for(const h of playable){
   const t=makeItem(4,i%7,20,rng,-1,h);assert.equal(wearError(h,20,t),'')
   const p=POWERS[t.power];assert.equal(p.slot,t.slot);assert.ok(!p.heroes||p.heroes.includes(h));assert.ok(itemName(t).startsWith(p.name));assert.ok(itemIcon(t))
  }
- for(let i=0;i<4;i++){const d=createProfile(h);let n=0,own=0;for(let k=0;k<400;k++){const r=settle(d,i,rng).rel;if(r){n++;own+=mine.includes(r.set);assert.ok(!r.power);assert.ok(fits(r).length&&fits(r).some(q=>SETS[r.set].heroes.includes(q)),'a set piece suits somebody')}d.bag.length=0}assert.ok(n>8);assert.ok(own>=n*.3,'own sets stay common '+own+'/'+n)}
+ for(let i=0;i<4;i++){const d=createProfile(h);d.xp=required(20);const got=new Set();for(let k=0;k<60;k++){for(const r of settle(d,i,{rng,week:k+1}).picks){got.add(r.set);assert.ok(!r.power&&mine.includes(r.set)&&fits(r).includes(h),'every piece offered is for the one who chooses')}d.bag.length=0;d.equip.fill(0)}assert.equal(got.size,2,'both sets come up')}
 }
 // Monsters drop gear for every class, always whole for some hero, and at
 // least a third for the finder's own.
@@ -61,7 +61,7 @@ assert.match(powerText(old),/洗炼一次/);assert.deepEqual(readProfile(structu
 assert.match(gearAction(d,{op:'reroll',uid:old.uid}),/获得传说特效/);assert.equal(old.power,'GA01')
 const kept=a.power;gearAction(d,{op:'reroll',uid:a.uid});assert.equal(a.power,kept)
 for(const bad of [{power:'GB02'},{power:'nope'},{rank:3},{kind:'板砖'},{alt:7}]){const c=structuredClone(d);Object.assign(c.bag.find(t=>t.uid===a.uid),bad);assert.throws(()=>readProfile(c),JSON.stringify(bad))}
-assert.ok(price(0,4)[0]<=40,'the tutorial purchase stays affordable')
+assert.ok(price(0,4)<=40,'the tutorial purchase stays affordable')
 
 // Two pieces of each set change the sheet; every power reaches combat once.
 for(const [i,s] of SETS.entries()){
@@ -122,12 +122,12 @@ assert.deepEqual(Object.entries(seen).filter(([,n])=>!n).map(([k])=>k),[],'effec
 }
 // Forging everything lights the hero up for others too, bots and gaps never.
 {
- const w=new Game({rng:seedRng(3),online:true}),p=w.join(geared(1,20,2,9)),q=w.join(geared(2,20,2)),glow=()=>w.snapshot(q).units.find(u=>u.id===p.id).glow
+ const w=new Game({rng:seedRng(3),online:true}),p=w.join(geared(1,20,2,6)),q=w.join(geared(2,20,2)),glow=()=>w.snapshot(q).units.find(u=>u.id===p.id).glow
  w.tick();assert.equal(glow(),undefined)
- p.data.up=[10,10,10,10,10,10,9];p.data.gold=1e6;p.data.dust=1e4;p.data.forgeStone=99;p.data.stone=9
- assert.match(gearAction(p.data,{op:'upgrade',i:6},()=>0),/全身 \+10，点亮冰辉/);assert.equal(glow(),1)
- p.data.up=Array(7).fill(15);assert.equal(glow(),2)
- const off=p.data.equip[3];p.data.equip[3]=0;assert.equal(glow(),undefined);p.data.equip[3]=off
+ const all=n=>{for(const t of p.data.bag)t.up=n;touch(p.data)};all(7);p.data.bag.find(t=>t.uid===p.data.equip[6]).up=6;p.data.gold=1e6;p.data.soul=9;touch(p.data)
+ assert.match(gearAction(p.data,{op:'upgrade',i:6},()=>0),/全身 \+7，点亮冰辉/);assert.equal(glow(),1)
+ all(9);assert.equal(glow(),2)
+ const off=p.data.equip[3];p.data.equip[3]=0;touch(p.data);assert.equal(glow(),undefined);p.data.equip[3]=off
 }
 // Raise the cap in a copy of the source: characters, gear and saves still hold.
 const dir=mkdtempSync(path.join(tmpdir(),'longge-cap-'))

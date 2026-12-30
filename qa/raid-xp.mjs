@@ -33,19 +33,19 @@ function run(id,lv,{story=false,training=false,start=required(lv)}={}){
  // Jump past the other floors with the same run to isolate settlement.
  const last=w.scene(path.at(-1),s.run)
  s.leave(p);last.enter(p)
- const before=data.xp,gold=data.gold,dust=data.dust
+ const before=data.xp,gold=data.gold
  last.summon(p);kill(last.boss);last.victory()
  if(training){assert.equal(data.wins[i],0);assert.equal(data.xp,start);assert.equal(data.gold,gold);return}
  const r=p.rewards
  assert.equal(data.wins[i],1)
  assert.equal(r.mobXp,mob);assert.equal(r.xp,data.xp-before)
- assert.equal(r.gold,data.gold-gold);assert.equal(r.dust,data.dust-dust)
- assert.equal(data.xp-start,Math.min(cap-start,story?(i===0?6000:8000):25*unit))
+ assert.equal(r.gold,data.gold-gold)
+ assert.equal(data.xp-start,Math.min(cap-start,story?(i===0?6000:8000):(lv<20?25:130)*unit))
  assert.equal(r.capped,data.xp===cap)
  assert.equal(readProfile(JSON.parse(JSON.stringify(data))).xp,data.xp)
  if(story){
   assert.equal(gold+r.gold,gold+(i?100:80))
-  const xp=data.xp,g=settle(data,i,w.rng)
+  const xp=data.xp,g=settle(data,i,{rng:w.rng})
   assert.equal(g.xp,data.xp-xp);assert(g.xp<6000)
  }
  console.log(id,lv,story?'story':'normal','mob',mob,'clear',r.xp,'cap',r.capped)

@@ -37,7 +37,7 @@ for(const lv of TIERS)for(let s=1;s<=4;s++){
  const [a,b,c]=pieces.map(t=>t.fx[0][1])
  assert.ok(a>b&&b>c)
 }
-assert.equal(names.size,TIERS.length*12)
+assert.equal(names.size,TIERS.filter(lv=>itemTier(lv)===lv).length*12,'one family for every tier still made')
 const tank=createProfile(1,false,'重甲'),mage=createProfile(13,false,'布甲')
 const bank=readBank(null),chest=addItem(tank,2,2,-1,rng,15)
 assert.match(equip(tank,chest),/需 15/)

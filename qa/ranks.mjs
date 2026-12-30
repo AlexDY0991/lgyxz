@@ -53,7 +53,7 @@ const db=new Records(file),keys=[]
 const seed=(name,hero,xp,rank,up=0)=>{
  const k=createSecret(),p=createProfile(hero,false,name)
  p.xp=xp;p.gold=100
- if(rank>=0)for(let j=0;j<7;j++){const it=addItem(p,rank,j,-1,seedRng(j+hero),20);p.equip[j]=it.uid}
+ if(rank>=0)for(let j=0;j<7;j++){const it=addItem(p,rank,j,-1,seedRng(j+hero),20);p.equip[j]=it.uid;if(up>0)it.up=up}
  p.up=Array(7).fill(up)
  db.create(digest(k),0,p);keys.push(k);return p
 }
@@ -67,7 +67,7 @@ try{
  let r=a.got.findLast(m=>m.type==='ranks')
  assert.deepEqual(r.boards.lv.map(x=>x.name),['强者','中坚','新人'])
  assert.deepEqual(r.boards.score.map(x=>x.name),['强者','中坚','新人'])
- assert.equal(r.boards.score[0].v,scoreOf(slots(strong),strong.up),'score matches the sheet')
+ assert.equal(r.boards.score[0].v,scoreOf(slots(strong)),'score matches the sheet')
  assert.equal(r.mine.lv.rank,3,'my rank');assert.ok(r.next>r.at&&r.every===30*60000,'30-minute clock')
  assert.equal(r.boards.atk[0].v,entry(strong).st.atk)
  // A recorded clear appears after the next rebuild, not before.

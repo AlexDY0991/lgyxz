@@ -47,7 +47,7 @@ assert.equal(trialMax(TOWER),2);assert.equal(trialMax(VIGIL),5)
   const k=p.offer[0],had=p.boons[k]||0;choose(g,s);assert.equal(p.boons[k],had+1);assert.equal(p.offer,null);g.send(p,{op:'boon',i:0});assert.equal(p.boons[k],had+1,'one each time')
  }
  assert.ok(seen.size>=3)
- assert.equal(p.data.tower[1],10);assert.equal(p.data.tower[3],10);const a=floorPay(5),b=floorPay(10);assert.equal(p.data.gold,a.gold+b.gold);assert.equal(p.data.forgeStone,a.forge+b.forge)
+ assert.equal(p.data.tower[1],10);assert.equal(p.data.tower[3],10);const a=floorPay(5),b=floorPay(10);assert.equal(p.data.gold,a.gold+b.gold);assert.equal(p.data.bless,a.bless+b.bless)
  assert.ok(p.stat.bless,'blessings count');const strong=p.stat.power
  // Falling ends it; the result waits on the screen; F does nothing more.
  until(g,()=>s.trial.phase==='fight',10);p.invuln=0;p.boons.again=0;p.hp=1;p.shield=0;s.hurt(p,null,9,{must:true})

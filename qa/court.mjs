@@ -7,7 +7,7 @@ import {seedRng,dst,dungeons,step,playable,crewMax} from '../src/core.js'
 import {inside,expose} from '../src/combat.js'
 import {zones,nav,closed,openDungeons,routes} from '../src/world.js'
 import {vow} from '../src/moments.js'
-import {SET_SLOT,SET_CHANCE} from '../src/gear.js'
+import {SET_SLOT} from '../src/gear.js'
 import {weigh,verdict,bells,bear,stand} from '../src/court.js'
 import {geared} from './runs.mjs'
 
@@ -26,7 +26,7 @@ const said=(p,out)=>out.push(...p.mail.splice(0).map(m=>m.text||''))
 {// Closed: no gate, no tab. Every point, pack and mark of the four floors is reachable.
  if(closed.has('M4'))assert(!openDungeons().some(i=>dungeons[i].id==='M4'))
  const at=dungeons.findIndex(d=>d.id==='M4');assert.equal(at,6,'old saves count wins by position')
- assert.equal(SET_SLOT.length,dungeons.length);assert.equal(SET_CHANCE.length,dungeons.length);assert.equal(crewMax('M4'),7)
+ assert.equal(SET_SLOT.length,dungeons.length);assert.equal(crewMax('M4'),7)
  assert(zones[40].points.some(b=>b.kind==='gate'&&b.value===48))
  for(const id of floors){
   for(const k of ['land','map'])assert(existsSync(new URL('../public/'+k+id+'.webp',import.meta.url)))

@@ -21,9 +21,9 @@ export function geared(hero,lv,rank,up=0,seed=1){
  for(let s=0;s<7;s++){
   const t=addItem(d,rank,s,-1,rng,lv)
   for(const a of [...t.fx,...t.ex])if(a[0]==='str'||a[0]==='int')a[0]=mainStat(hero)
-  d.equip[s]=t.uid
+  d.equip[s]=t.uid;if(up)t.up=Math.min(MAX_UP,up)
  }
- d.up=Array(7).fill(up)
+ d.up=Array(7).fill(Math.min(MAX_UP,up))
  let n=lv-1;d.pts=[0,0,0,0]
  while(n>0){const i=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]))[0];if(i===undefined)break;d.pts[i]++;n--}
  return d
@@ -110,8 +110,8 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
    if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})
    // Points go to the ultimate first, then evenly across the rest.
    if(pointsLeft(d)>0){const order=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]));if(order.length)go(p,{op:'gear',action:{op:'skillUp',i:order[0]}})}
-   const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
-   if(!guideStep(d)&&d.up[k]<MAX_UP&&d.forgeStone>=c[2]&&d.gold>c[0]*1.5&&d.dust>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
+   const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1,d.bag.find(t=>t.uid===d.equip[k])?.lv)
+   if(!guideStep(d)&&d.up[k]<MAX_UP&&d.soul>=c[2]&&d.gold>c[0]*1.5&&d.bless>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
   let way=null
   if(g.hush&&time>=g.hush.from-.15&&time<=g.hush.until)return

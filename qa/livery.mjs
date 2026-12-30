@@ -5,6 +5,7 @@ import os from 'node:os'
 import {Game} from '../src/game.js'
 import {playable} from '../src/core.js'
 import {createProfile,addItem,stats} from '../src/loot.js'
+import {TIERS,itemTier} from '../src/gear.js'
 import {readProfile,createSecret} from '../src/saves.js'
 import {packLivery,unpackLivery,appearance,pattern,lookSlots,sample} from '../src/livery.js'
 import {Records,digest} from '../src/records.js'
@@ -17,7 +18,7 @@ const pin=(slot,pattern)=>({op:'pin',slot,pattern})
 const print=t=>({op:'imprint',slot:t.slot,uid:t.uid,pattern:pattern(t),consume:true})
 const load=d=>readProfile(structuredClone(d))
 for(const slot of lookSlots){
- for(const k of [...Array(28).keys(),...Array.from({length:12},(_,i)=>32+i)]){
+ for(const k of [...Array(28).keys()].filter(k=>itemTier(TIERS[k>>1])===TIERS[k>>1]).concat([...Array.from({length:12},(_,i)=>32+i)])){
   assert.equal(pattern(sample(slot,k)),k)
   const pair=[k,k];assert.deepEqual(unpackLivery(packLivery(pair)),pair)
  }
@@ -72,7 +73,7 @@ for(let n=0;n<42;n++){
  assert.equal(appearance(migrated),0);assert(!migrated.prints&&!migrated.pins)
 }
 const refund=load({...old,dye:1,dyes:[0,1,2,2]})
-assert.deepEqual([refund.gold,refund.dust],[1000,40]);assert.equal(load(refund).gold,1000)
+assert.deepEqual([refund.gold,refund.refund],[1200,[1200]]);assert.equal(load(refund).gold,1200)
 const bad=load({...old,prints:[[-2,0,0,42.2,null],true],pins:[1,3]})
 assert.deepEqual(bad.prints,[[0],[]]);assert(!bad.pins)
 console.log('PASS 11 heroes, 2 slots, patterns, auto gear, presets, pins, protected items, duplicate and legacy save checks')

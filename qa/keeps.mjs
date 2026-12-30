@@ -4,7 +4,7 @@ import {strict as assert} from 'node:assert'
 import {Game,frameDt} from '../src/game.js'
 import {geared} from './runs.mjs'
 import {seedRng,LEVEL_CAP} from '../src/core.js'
-import {createProfile,level,required,guideStep} from '../src/loot.js'
+import {slowness,createProfile,level,required,guideStep} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {arrive,TALES,KEEPS,taleOf,told,shut,waiting,keepsOf,keepOf} from '../src/tales/list.js'
 import {talePay} from '../src/quests.js'
@@ -21,17 +21,17 @@ const world=(d,seed=3)=>{const w=new Game({rng:seedRng(seed),online:true});retur
  assert.equal(new Set(Object.values(KEEPS).map(k=>k.art)).size,9)
 }
 {// Paid once, and only when it is open.
- const [w,p]=world(hero(6)),d=p.data,sum=()=>[d.xp,d.gold,d.dust,d.stone].join(),was=sum()
+ const [w,p]=world(hero(6)),d=p.data,sum=()=>[d.xp,d.gold,d.bless,d.stone].join(),was=sum()
  for(const id of ['bells','drake','nothing',null,7,'__proto__'])w.send(p,{op:'tale',id});assert.equal(sum(),was);assert(!d.keep)
- const pay=talePay(taleOf('opening')),before={xp:d.xp,gold:d.gold,dust:d.dust,stone:d.stone}
+ const pay=talePay(taleOf('opening')),before={xp:d.xp,gold:d.gold,bless:d.bless,stone:d.stone}
  w.send(p,{op:'tale',id:'opening'})
- for(const k of ['xp','gold','dust','stone'])assert.equal(d[k]-before[k],pay[k],k)
+ for(const k of ['xp','gold','bless','stone'])assert.equal(d[k]-before[k],pay[k],k)
  assert(told(d,'opening')&&d.keep==='flint'&&keepOf(d)==='flint')
  const once=sum();w.send(p,{op:'tale',id:'opening'});assert.equal(sum(),once,'a second time pays nothing')
  const n=d.bag.length+d.serial;w.send(p,{op:'tale',id:'bells'});assert(told(d,'bells')&&d.bag.length+d.serial>n,'a later main chapter also gives a piece of gear')
- // The first chapter is worth a level, and so is each one from volume two on
- // (half the way there is the story); the others help, they do not carry.
- for(const t of TALES)if(t.lv<LEVEL_CAP)assert.equal(level({xp:required(t.lv)+talePay(t).xp}),t.lv+(t.lv===1||t.part>5?1:0),t.id)
+ // The first chapter is worth a level; the others help, they do not carry:
+ // from level 20 on a level asks for more than the story gives.
+ for(const t of TALES)if(t.lv<LEVEL_CAP)assert.equal(level({xp:required(t.lv)+talePay(t).xp}),t.lv+(t.lv===1||t.part>5&&slowness(t.lv)===1?1:0),t.id)
 }
 {// From chapter one into the world: the port, 阿芯, 小月's chapter, then the bells.
  const run=(w,s)=>{for(let i=0;i<s/frameDt;i++){w.tick();w.flush()}},fresh=skip=>{const d=createProfile(12,false,'Rowan');if(!skip)arrive(d,'opening');const w=new Game({rng:seedRng(3),online:true}),p=w.join(d);w.send(p,{op:'tale',id:'opening',skip});return [w,p,d]}

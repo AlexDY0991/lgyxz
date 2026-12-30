@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import {dungeons,playable} from '../src/core.js'
 import {dropInfo,catalog,sources,collection,comparison} from '../src/ui/dungeon-loot.js'
-import {SET_SLOT,SLOTS,PITY,SETS,affixLines,makeItem} from '../src/gear.js'
-const v={app:{},profile:{dry:{},xp:0,hero:1}}
+import {SET_SLOT,SLOTS,SETS,affixLines,makeItem} from '../src/gear.js'
+const v={app:{},profile:{xp:0,hero:1}}
 for(const [i,d] of dungeons.entries()){
  const {set,practice}=dropInfo(v,i),labels=new Set()
  for(const slot of SET_SLOT[i])for(const hero of playable){
@@ -11,7 +11,7 @@ for(const [i,d] of dungeons.entries()){
   assert.equal(JSON.stringify(profile),before)
   assert(sets.length>=2)
   assert.equal(loose.length,7)
-  assert.equal(mats.length,2)
+  assert.equal(mats.length,3)
   for(const q of [...sets,...loose,...mats]){
    if(!q.t||q.t.set>=0)labels.add(q.name)
    labels.add(q.label)
@@ -27,29 +27,26 @@ for(const [i,d] of dungeons.entries()){
  for(const k of SET_SLOT[i])assert(set.includes(SLOTS[k]))
  assert.equal(text.includes('长弓'),SET_SLOT[i].includes(0))
  if(i===2)assert(text.includes('潮钟树甲')&&!text.includes('潮钟风靴'))
- for(const name of [...SLOTS,'强化石','洗炼石'])assert(text.includes(name))
+ for(const name of [...SLOTS,'祝福之石','灵魂之石','洗炼石'])assert(text.includes(name))
  assert.equal(practice.includes('演练无掉落'),d.id[0]==='M')
  assert(!text.includes('宝石'))
  assert.equal(text.includes('潮钟'),i<7)
  assert.equal(text.includes('陨火'),i>=4&&i<=6)
  assert.equal(text.includes('踏雪'),[7,8].includes(i))
  assert.equal(text.includes('流沙'),i>=9)
- v.profile.dry[d.id]=PITY
- assert(dropInfo(v,i).set.includes('本次保底'))
- delete v.profile.dry[d.id]
+ assert(set.includes('二选一'))
 }
 assert.match(dropInfo(v,2,5).main,/传说 52%/)
-assert.match(dropInfo(v,2,5).set,/13%/)
 v.app.scout=true
 assert(catalog(v,2,0,2).mats.some(q=>q.name==='月长石'&&q.help.includes('20 级')))
 assert.deepEqual(sources(2,0,'gem')[0],['尾王','×3'])
 v.app.online=true
 assert(!catalog(v,2,0,2).mats.some(q=>q.name==='月长石'))
-console.log('PASS dungeon loot, set pools, echo, pity, gem gate')
+console.log('PASS dungeon loot, set pools, echo, pick of two, gem gate')
 
-const p={hero:1,xp:0,equip:Array(7).fill(0),bag:[],up:Array(7).fill(12)}
+const p={hero:1,xp:0,equip:Array(7).fill(0),bag:[],up:Array(7).fill(0)}
 const add=(k,slot,page=0)=>{
- const item={...makeItem(4,slot,1,()=>.6,k,1),uid:p.bag.length+1,page}
+ const item={...makeItem(4,slot,1,()=>.6,k,1),uid:p.bag.length+1,page,up:6}
  p.bag.push(item)
  return item
 }

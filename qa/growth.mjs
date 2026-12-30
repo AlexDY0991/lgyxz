@@ -1,7 +1,7 @@
 /** The 31-40 stage of growing: its four sets, seven legendary effects, the
  * talents, raising a piece to the next level, and the blessings. */
 import {strict as assert} from 'node:assert'
-import {SETS,POWERS,setsFor,pickPower,makeItem,sumGear,TIERS,ascendTo,ascendCost,wearError} from '../src/gear.js'
+import {SETS,POWERS,setsFor,pickPower,makeItem,sumGear,wearError,gain,GAIN} from '../src/gear.js'
 import {createProfile,gearAction,stats,required,level,settle,SKILL_CAP} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {seedRng,playable,dungeons,heroes,U} from '../src/core.js'
@@ -26,7 +26,7 @@ for(const h of playable){
 assert.deepEqual(setsFor(1,12),setsFor(1,12,'S1'))
 for(const id of ['S4','S5','M5','M6']){
  const i=idx(id),p=at(40,4),seen=new Set()
- for(let n=0;n<400;n++){const r=settle(p,i,rng,500,false);if(r?.rel)seen.add(r.rel.set);p.bag.length=0}
+ for(let n=0;n<40;n++){for(const t of settle(p,i,{rng,seconds:500,week:n+1}).picks)seen.add(t.set);p.bag.length=0}
  for(const s of seen)assert.ok(SETS[s].only.includes(id),id+' dropped '+SETS[s].name)
  assert.ok(seen.size>0,id+' never dropped a set')
 }
@@ -64,25 +64,13 @@ assert.equal(TALENTS.length,15);assert.equal(talentPoints(30),0);assert.equal(ta
 }
 for(const p of PATHS)for(const t of p.list)assert.ok(!t.text(1).includes('{')&&t.text(1)!==t.text(2))
 
-// ---- Raising a piece.
+// ---- Raising a piece is gone: what is worn from a lower tier is outgrown by enhancing the new one.
 {
- const p=at(35),t=makeItem(4,0,20,rng,0,1),before=JSON.stringify(t.fx),power=t.power
- t.uid=901;t.page=0;p.serial=950;p.bag.push(t);p.gold=1e6;p.dust=1e5;p.forgeStone=0
- assert.equal(ascendTo(t,35),35);const [g,d,n]=ascendCost(t,35)
- assert.match(gearAction(p,{op:'ascend',uid:901}),/强化石/);p.forgeStone=n
- assert.match(gearAction(p,{op:'ascend',uid:901,to:30}),/重新确认/)
- assert.match(gearAction(p,{op:'ascend',uid:901,to:35}),/升阶完成/)
- assert.equal(t.lv,35);assert.equal(t.required,35);assert.equal(t.set,0);assert.equal(t.power,power)
- assert.equal(p.gold,1e6-g);assert.equal(p.dust,1e5-d);assert.equal(p.forgeStone,0)
- const was=JSON.parse(before);t.fx.forEach(([k,v],i)=>{assert.equal(k,was[i][0]);assert.ok(k.startsWith('sk')?v===was[i][1]:v>was[i][1],k)})
- assert.match(gearAction(p,{op:'ascend',uid:901}),/不能升得更高/)
- assert.equal(wearError(1,35,t),'')
- const blue=makeItem(2,1,20,rng,-1,1);blue.uid=902;blue.page=0;p.bag.push(blue);assert.match(gearAction(p,{op:'ascend',uid:902}),/史诗以上/)
- assert.equal(readProfile(JSON.parse(JSON.stringify(p))).bag.find(q=>q.uid===901)?.lv,35,'it survives a save')
- // Not stronger than one found at that level: the best line of a raised piece stays within the best found.
- const best=Math.max(...Array.from({length:300},()=>makeItem(4,0,35,rng,0,1).fx[0][1])),up=[]
- for(let i=0;i<200;i++){const q=at(35),o=makeItem(4,0,20,rng,0,1);o.uid=1;q.bag.push(o);q.gold=q.dust=1e6;q.forgeStone=999;gearAction(q,{op:'ascend',uid:1});up.push(o.fx[0][1])}
- assert.ok(Math.max(...up)<=best*1.03,'raised '+Math.max(...up)+' found '+best)
+ const p=at(40),t=makeItem(4,0,20,rng,0,1);t.uid=901;t.page=0;p.serial=950;p.bag.push(t);p.gold=p.soul=p.bless=1e6
+ assert.equal(gearAction(p,{op:'ascend',uid:901,to:40}),undefined,'an old page may still ask');assert.equal(t.lv,20);assert.equal(p.gold,1e6)
+ // A tier is worth more than the first six steps, less than all nine: the next set is welcome, the old one not worthless.
+ const mean=lv=>{let n=0;for(let i=0;i<300;i++)n+=makeItem(4,2,lv,rng,0,1).fx[0][1];return n/300},one=mean(30)/mean(20)
+ assert.ok(one>gain(4)&&one<gain(9),'one tier x'+one.toFixed(2)+', nine steps x'+gain(9));assert.ok(GAIN.every((n,i)=>!i||n-GAIN[i-1]>=(GAIN[i-1]-(GAIN[i-2]||0))),'each step gives at least what the last one gave')
 }
 
 // ---- Blessings.

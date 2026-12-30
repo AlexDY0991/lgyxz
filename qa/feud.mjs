@@ -4,6 +4,7 @@ import {strict as assert} from 'node:assert'
 import {Game,frameDt} from '../src/game.js'
 import {createProfile,addItem} from '../src/loot.js'
 import {takeAway,losable} from '../src/feud.js'
+import {MATS} from '../src/gear.js'
 import {PK_OPEN,PK_LV,ORANGE,RED,RED_MAX,CALM,BUSY,SPARE,KEEP,BACK} from '../src/pk.js'
 import {heroes} from '../src/core.js'
 import {TUNE} from '../src/tune.js'
@@ -96,13 +97,13 @@ const save=p=>readProfile(JSON.parse(JSON.stringify(p.data)))
  const things=d=>d.bag.length,[w,a,b]=world([1,2],{luck:0})
  const d=b.data;for(let i=0;i<3;i++)addItem(d,2,i,-1,()=>.4,20)
  for(const t of d.bag)t.lock=true
- on(w,a);d.stone=0;d.forgeStone=0;const all=things(d);slay(a,b);assert.equal(things(d),all,'locked things stay');assert.equal(a.scene.drops.size,0)
+ on(w,a);for(const k of MATS)d[k]=0;const all=things(d);slay(a,b);assert.equal(things(d),all,'locked things stay');assert.equal(a.scene.drops.size,0)
  for(const t of d.bag)t.lock=false
  // Worn pieces that a stored set also uses leave both, and the save still opens.
- d.sets[b.hero-1][0]={ids:d.books[b.hero-1].slice(),equip:d.equip.slice()};d.forgeStone=40
+ d.sets[b.hero-1][0]={ids:d.books[b.hero-1].slice(),equip:d.equip.slice()};d.bless=40
  w.send(b,{op:'use'});run(w,CALM+.1);place(a,X,Y);place(b,X+20,Y)
  const worn=d.equip.filter(Boolean).length;slay(a,b)
- assert.equal(things(d),all-2,'one from the bag, one from the body');assert.equal(d.equip.filter(Boolean).length,worn-1);assert.equal(d.forgeStone,36)
+ assert.equal(things(d),all-2,'one from the bag, one from the body');assert.equal(d.equip.filter(Boolean).length,worn-1);assert.equal(d.bless,36)
  assert.equal(a.scene.drops.size,3);assert.equal(save(b).bag.length,all-2);assert.equal(save(b).sets[b.hero-1][0].equip.filter(Boolean).length,worn-1)
  // Not again for a while.
  w.send(b,{op:'use'});run(w,CALM+.1);place(a,X,Y);place(b,X+20,Y)

@@ -45,7 +45,7 @@ const join=(w,h,lv)=>{const d=geared(h,lv,3,5);d.trial=false;d.card=9e15;d.name=
 // Booking: the best time, one pay each, a chest for both.
 {
  const w=at('edge'),d=decreeOf(w),p={}
- assert.equal(book(p,w,'S9',100,true,30),null);const a=book(p,w,d.solo,300.4,true,30);assert.ok(a.forge&&!a.chest);assert.deepEqual(p.week,[w,300,0,1])
+ assert.equal(book(p,w,'S9',100,true,30),null);const a=book(p,w,d.solo,300.4,true,30);assert.ok(a.gold&&!a.chest);assert.deepEqual(Object.keys(a).sort(),['chest','gold'],'coin and a look, never strength');assert.deepEqual(p.week,[w,300,0,1])
  assert.equal(book(p,w,d.solo,280,true,30),null);assert.equal(p.week[1],280);book(p,w,d.solo,100,false,30);assert.equal(p.week[1],280,'with company: not on the solo board')
  const b=book(p,w,d.raid,900,false,30);assert.ok(b.chest);assert.equal(p.week[3],7);assert.equal(book(p,w,d.raid,800,false,30),null);assert.equal(p.week[2],800)
  assert.deepEqual(weekDone(p,w+1),[w+1,0,0,0]);assert.ok(book(p,w+1,decreeOf(w+1).solo,50,true,30))

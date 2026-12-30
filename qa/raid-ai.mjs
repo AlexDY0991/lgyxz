@@ -48,18 +48,18 @@ for(const id of ['M1','M2']){
   last.drops.clear()
   last.summon(p)
   assert.equal(last.boss.mhp,id==='M1'?160875:206250)
-  p.data.dry[id]=12;p.data.best[id]=64;p.data.best[id+'Solo']=93
+  p.data.best[id]=64;p.data.best[id+'Solo']=93
   run.elapsed=150;for(const u of last.players)last.lend(u);last.kill(last.boss,bots[0]);last.victory()
   assert.equal(receipts.length,n)
   assert(team.every(u=>u.data.wins[idx]===1&&u.rewards.ai===ai&&u.rewards.entrants===n+ai))
   assert(bots.every(b=>!b.data.wins[idx]&&!b.rewards&&!b.data.best[id+'AI']))
-  assert(p.rewards.pity&&p.rewards.rel);assert.equal(p.data.dry[id],0)
+  assert.equal(p.rewards.picks.length,2);assert.equal(p.data.picks.length,1)
   const loot=[...last.drops.values()]
   assert(loot.every(d=>d.team.every(i=>team.some(u=>u.id===i))))
   assert.equal(loot.filter(d=>d.item.material==='stone').length,n)
-  assert.equal(loot.filter(d=>!d.item.material).length,2+n+team.filter(u=>u.rewards.rel).length)
-  const guaranteed=loot.find(d=>d.item===p.rewards.rel)
-  assert.deepEqual(guaranteed.team,[p.id])
+  assert.equal(loot.filter(d=>!d.item.material).length,2+n)
+  const guaranteed=loot.find(d=>d.item===p.rewards.prize)
+  assert(guaranteed.team.includes(p.id)&&guaranteed.team.every(i=>team.some(u=>u.id===i)),'never a bot\'s')
   for(const bot of bots){
    w.distribution.pickup(last,bot,guaranteed)
    for(const [key,r] of w.distribution.pending){w.distribution.vote(bot,key,'need');assert(!r.votes.has(bot.id))}

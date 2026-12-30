@@ -19,12 +19,13 @@ const setup=(lv,goal,{seed=3,n=1,bounty}={})=>{
  for(let i=0;i<n;i++){
   const d=geared([12,1,10][i],Math.min(40,lv),3,6);d.trial=false;d.card=9e15;d.quest=127;d.name='试'+i
   d.tasks=guide.map(s=>s.id).concat(bounties.map(b=>b.id).filter(id=>id!==bounty))
-  const p=w.join(d);w.detach(p);w.scene(s.zone).enter(p,s);p.data.daily=null;p.wayAt=1e12;team.push(p)
+  const p=w.join(d);w.detach(p);w.scene(s.zone).enter(p,s);p.data.daily=null;p.wayAt=p.jobAt=1e12;team.push(p)
  }
  const p=team[0],g=p.scene;for(const m of g.mobs)m.gone=true;g.mobs=[];g.surgeAt=1e12
  w.tick()
  const give=p=>{if(!bounty)p.data.daily={day:p.data.daily.day,lv,list:[{...goal,got:0},{k:'elite',n:9,got:0},{k:'elite',n:9,got:0}],all:false}}
  for(const q of team){w.tick();for(let i=0;i<20&&!q.data.daily;i++)w.tick();give(q)}
+ for(const q of team)q.jobAt=0 // what the day itself drew must not begin first
  const go=(o,q=p)=>{const c=g.grid.nearest(o.x,o.y);q.x=c.x;q.y=c.y;q.route=null}
  const run=(sec,each)=>{for(let i=0;i<sec*30;i++){for(const q of team)q.lastAction=w.time;if(each?.(i)===true)return true;w.tick()}return false}
  return {w,g,p,team,go,run,way:()=>g.ways.find(w=>w.job)}
@@ -58,10 +59,10 @@ for(const [i,site] of huntSites.entries())if(i%part[1]===part[0])for(const job o
 }
 // Each bounty that is an errand, with both of its answers.
 for(const b of bounties)if(b.goal.k==='job'&&part[0]===0)for(const pick of TOLD[b.id].pick?[0,1]:[0]){
- const s=setup(b.lv,b.goal,{bounty:b.id}),d=s.p.data,bag=d.bag.length,forge=d.forgeStone,asked=play(s,pick)
+ const s=setup(b.lv,b.goal,{bounty:b.id}),d=s.p.data,bag=d.bag.length,bless=d.bless,asked=play(s,pick)
  assert.equal(asked,!!TOLD[b.id].pick);assert.ok(d.tasks.includes(b.id),b.id);assert.equal(d.bounty,0)
  const pay=asked?altPay(bountyPay(b),pick):bountyPay(b)
- assert.equal(d.bag.length-bag,pay.rank?1:0,b.id);assert.equal(d.forgeStone-forge,pay.forge||0,b.id)
+ assert.equal(d.bag.length-bag,pay.rank?1:0,b.id);assert.equal(d.bless-bless,pay.bless||0,b.id)
 }
 if(part[0]===0){
  // A lamp left alone goes out, says so, and may be lit again.

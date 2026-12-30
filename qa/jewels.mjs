@@ -35,7 +35,7 @@ const act=(p,op,o={})=>gearAction(p,{op,...o})
  assert.match(act(p,'gemOpen',{at:2}),/先开前一个孔/)
  const gold=p.gold;assert.equal(act(p,'gemOpen',{at:1}),'开孔成功');assert.equal(p.gold,gold-HOLE[1][0]);assert.equal(act(p,'gemOpen',{at:1}),undefined);assert.equal(p.gold,gold-HOLE[1][0])
  assert.match(act(p,'gemSet',{at:1,g:1}),/不能镶两颗同种/);assert.equal(p.gems[0],1)
- assert.match(act(p,'gemOpen',{at:2}),/\+10/);p.up[0]=10;assert.equal(act(p,'gemOpen',{at:2}),'开孔成功')
+ assert.match(act(p,'gemOpen',{at:2}),/\+7/);p.up[0]=7;assert.equal(act(p,'gemOpen',{at:2}),'开孔成功')
  act(p,'gemSet',{at:1,g:id(4,2)});act(p,'gemSet',{at:0,g:1})
  assert.equal(all(),3);assert.equal(p.inlay[0],1)
  assert.equal(act(p,'gemOut',{at:0}),'已取下 1 级红宝石');assert.equal(act(p,'gemOut',{at:0}),undefined);assert.equal(p.gems[0],2);assert.equal(all(),3)
@@ -64,12 +64,12 @@ const act=(p,op,o={})=>gearAction(p,{op,...o})
 {
  // What they give: the right stats, only under a piece that is worn.
  for(const hero of [1,4,9]){
-  const p=ready(hero),a=stats(p),bare=scoreOf(slots(p),p.up),full=lv=>Array.from({length:21},(_,i)=>id([0,1,2][i%3],lv)),dps=s=>s.power*(1+s.crit*(s.cdmg-1))/(1-s.haste)
+  const p=ready(hero),a=stats(p),bare=scoreOf(slots(p)),full=lv=>Array.from({length:21},(_,i)=>id([0,1,2][i%3],lv)),dps=s=>s.power*(1+s.crit*(s.cdmg-1))/(1-s.haste)
   p.inlay=full(5);const b=stats(p),gain=dps(b)/dps(a);assert.ok(gain>1.12&&gain<1.32,hero+' a full set of the best gives '+gain.toFixed(3))
   p.inlay=full(1);const small=dps(stats(p))/dps(a);assert.ok(small>1.02&&small<1.1,hero+' '+small)
   p.inlay=Array.from({length:21},(_,i)=>id([3,4,5][i%3],5));const c=stats(p);assert.ok(c.hp>a.hp&&c.arm>a.arm&&c.res>a.res&&c.haste>a.haste&&c.haste<=.45)
   assert.ok(c.hp/a.hp<1.4,'hp x'+c.hp/a.hp)
-  assert.ok(scoreOf(slots(p),p.up,p.inlay)>bare);assert.equal(scoreOf(slots(p),p.up,bareInlay()),bare)
+  assert.ok(scoreOf(slots(p),p.inlay)>bare);assert.equal(scoreOf(slots(p),bareInlay()),bare)
   p.equip[0]=0;assert.equal(gemLines(p.inlay,slots(p),'str').length,gemLines(full(1),[null,...Array(6).fill(1)],'str').length+6)
  }
  assert.deepEqual(gemTotals([1,8,...Array(19).fill(0)],[1],'int'),['智力 +0.7','致命 +0.4%']);assert.equal(gemScore([5,-1,0],0),30)

@@ -42,13 +42,14 @@ assert.ok(echoLift('S3',40)>1.3&&echoLift('S5',37)===1&&echoLift('S1',20)===1)
 
 // Pay: more of everything, once more for a step passed the first time.
 p=hero(40);const i=idx('S3');p.wins[i]=3;p.bag.length=0
-const flat=settle(p,i,rng,300,true),r=settle(p,i,rng,300,true,4)
-assert.equal(r.gold,Math.round(dungeons[i].gold*echoPay(4).share));assert.ok(r.step&&p.echo.S3===4&&r.echo===4);assert.equal(flat.echo,undefined)
-assert.equal(settle(p,i,rng,300,true,4).step,false);settle(p,i,rng,300,true,2);assert.equal(p.echo.S3,4)
-let orange=[0,0];for(let n=0;n<3000;n++)for(const [k,e] of [[0,0],[1,10]])if(settle(p,i,rng,300,true,e).prize.rank===4)orange[k]++
+let week=1;const pay=(i,echo=0,seconds=300)=>settle(p,i,{rng,seconds,solo:true,echo,week:week++})
+const flat=pay(i),r=pay(i,4)
+assert.equal(r.gold,Math.round(dungeons[i].gold*3*echoPay(4).share));assert.equal(r.bless-flat.bless,echoPay(4).bless);assert.ok(r.step&&p.echo.S3===4&&r.echo===4);assert.equal(flat.echo,undefined)
+assert.equal(pay(i,4).step,false);pay(i,2);assert.equal(p.echo.S3,4)
+let orange=[0,0];for(let n=0;n<3000;n++)for(const [k,e] of [[0,0],[1,10]])if(pay(i,e).prize.rank===4)orange[k]++
 assert.ok(orange[1]>orange[0]*2.4,orange.join())
 // Gear from an old dungeon stops growing past level 30 unless 共鸣 is on.
-assert.equal(settle(p,idx('S1'),rng,60,true).prize.lv,30);assert.equal(settle(p,idx('S1'),rng,60,true,1).prize.lv,40);assert.equal(settle(p,idx('S5'),rng,60,true).prize.lv,40)
+assert.equal(pay(idx('S1'),0,60).prize.lv,30);assert.equal(pay(idx('S1'),1,60).prize.lv,40);assert.equal(pay(idx('S5'),0,60).prize.lv,40)
 assert.deepEqual(readProfile(JSON.parse(JSON.stringify({...p,bag:[],equip:p.equip.map(()=>0)}))).echo,p.echo)
 assert.match(echoText(10),/炸开.*出手更快.*血药/);assert.ok(!/炸开/.test(echoText(2)));assert.match(echoGain(3),/36%/)
 console.log('echo ok')

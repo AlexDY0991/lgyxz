@@ -75,7 +75,7 @@ const said=(p,t)=>p.mail.some(m=>m.text?.includes(t))
  // The refund for a retired cape colour is announced once, on entering.
  const {w,p,g}=field(6),d=p.data,seen=[],note=g.note.bind(g)
  g.note=(q,text,...rest)=>{seen.push(text);return note(q,text,...rest)}
- d.refund=[500,20];g.leave(p);g.enter(p);assert.ok(seen.some(t=>t.includes('退回 500 金、20 星尘')))
+ d.refund=[500];g.leave(p);g.enter(p);assert.ok(seen.some(t=>t.includes('退回 500 金')))
  assert.ok(!('refund' in d));seen.length=0;g.leave(p);g.enter(p);assert.ok(!seen.some(t=>t.includes('披风')))
 }
 {

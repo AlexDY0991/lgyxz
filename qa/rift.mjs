@@ -70,7 +70,7 @@ for(const i of [1,2]){
 // Stacked marks hit each player at most once and always use the entry size.
 for(const n of [1,2,3]){
  const {w,team,p,g,tick,send}=start(n),s=g.trial
- const before=team.map(q=>[q.data.gold,q.data.dust,q.data.forgeStone])
+ const before=team.map(q=>[q.data.gold,q.data.bless,q.data.soul])
  team.forEach(q=>send(q,'boon',{i:0}))
  tick(Math.ceil(3.3/frameDt))
  const strike=()=>{
@@ -84,7 +84,7 @@ for(const n of [1,2,3]){
  assert.equal(w.snapshot(p).trial.limit,n*2+1)
  strike();assert.equal(s.cracks,n*2);assert(!g.clear)
  strike();assert(g.clear);assert.equal(s.why,'时裂达到上限')
- assert.deepEqual(team.map(q=>[q.data.gold,q.data.dust,q.data.forgeStone]),before)
+ assert.deepEqual(team.map(q=>[q.data.gold,q.data.bless,q.data.soul]),before)
  if(n===1){send(p,'retry');tick();assert.equal(p.scene.trial.cracks,0)}
 }
 {
@@ -114,8 +114,8 @@ for(const n of [1,2,3]){
 console.log('PASS Rift stacked hits, shared thresholds, reconnect, no failure pay, reset, dodge and ring boundaries')
 for(const n of [1,2,3]){
  const {w,team,p,g,tick,send}=start(n)
- const purse=q=>[q.data.gold,q.data.dust,q.data.forgeStone,q.data.xp]
- const expected=team.map(q=>{const [a,b,c,x]=purse(q);return [a+riftPay.gold,b+riftPay.dust,c+riftPay.forge,x]})
+ const purse=q=>[q.data.gold,q.data.bless,q.data.soul,q.data.xp]
+ const expected=team.map(q=>{const [a,b,c,x]=purse(q);return [a+riftPay.gold,b+riftPay.bless,c,x]})
  const kinds=new Set()
  for(let floor=1;floor<=ROOMS;floor++){
   assert.equal(g.trial.phase,'pick')

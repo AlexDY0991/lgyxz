@@ -17,7 +17,7 @@ const hero=()=>{const d=createProfile(4,false,'归钟');d.xp=required(40);d.card
  const d=hero();assert.equal(giveBack(d,rng),null)
  d.seen.push('belln1','belln2','belln3');assert.equal(bellsHeld(d).length,3);assert.equal(bellState(d,BELLS[0]),1)
  let r=giveBack(d,rng);assert.equal(r.total,3);assert.equal(d.gold,[31,31,32].reduce((n,lv)=>n+bellPay(lv).gold,0));assert.deepEqual(r.gifts,[]);assert.equal(giveBack(d,rng),null,'only once')
- const stones=d.forgeStone;d.seen.push('belln4');r=giveBack(d,rng);assert.deepEqual(r.gifts,[[4,PRIZES[0][0]]]);assert.equal(d.forgeStone,stones+6)
+ const stones=d.stone,bless=d.bless;d.seen.push('belln4');r=giveBack(d,rng);assert.deepEqual(r.gifts,[[4,PRIZES[0][0]]]);assert.deepEqual([d.stone-stones,d.bless-bless],[3,4])
  for(const b of BELLS)if(!d.seen.includes(b.id))d.seen.push(b.id)
  const had=d.bag.length;r=giveBack(d,rng);assert.equal(r.total,24);assert.equal(r.gifts.length,5);assert.equal(d.bag.length,had+3);assert.equal(d.bag.at(-1).rank,4);assert.equal(bellsBack(d),24)
  assert.equal(bellsBack(readProfile(JSON.parse(JSON.stringify(d)))),24)
