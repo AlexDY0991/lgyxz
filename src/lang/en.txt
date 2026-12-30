@@ -3204,7 +3204,7 @@ H 隐藏界面	H: hide
 移出	Remove
 选中队员	Select a member
 同图队友每人 +10% 经验，最多 +40%	Each party member on the map adds 10% XP, up to 40%
-20 级团队副本可独行、带 AI 或演练	Lv 20 raids: solo, with AI or practice
+团队副本人不够时，可带 AI 队友	Short of players for a raid? Bring AI allies
 离开队伍	Leave party
 确定退出当前队伍？	Leave this party?
 创建队伍	Create Party
@@ -3412,7 +3412,7 @@ O 好友	O for friends
 队长正在召集。确认后，出发时会一起传送进副本。	The leader is calling. If you confirm, you travel to the dungeon together.
 {} 级才能参加	Needs level {}
 等待队长出发	Waiting for the leader
-需要 3 人以上队伍	Needs a party of 3 or more
+3 人起，人不够可带 AI 队友	3 or more. AI allies can fill in
 可单刷，也可组队	Solo or with a party
 全员确认后出发。首领强度和掉落数量随人数提升。	Starts when everyone confirms. More players mean a stronger boss and more drops.
 可单人挑战，或由队长召集团队。	Go alone, or let the leader call the party.
@@ -5463,6 +5463,9 @@ AI 榜	AI board
 带上	Add
 补齐	Fill
 补齐阵容	Fill team
+AI 补位	AI allies
+凑齐三人	Fill to three
+两名队友补齐三种职责，按三人难度挑战。	Two allies cover the missing roles, at three-player difficulty.
 AI / 镜像	AI / Mirrors
 补齐 · 四人难度	Fill for 4
 镜像只借用战斗属性，无法查看装备	Mirrors use combat stats only. Gear cannot be inspected.

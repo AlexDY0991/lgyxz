@@ -109,7 +109,7 @@ export function readProfile(data){
  p.journal=copyArray(data.journal,48,m=>m&&small(m.title)&&small(m.line)&&/^(sk|g|fr|pa)\d{1,2}$/.test(m.icon))
  for(const id of dungeonIds){
   if(valid(data.best?.[id]))p.best[id]=data.best[id]
-  if(soloRaid(id))for(const key of [id+'Solo',id+'AI'])if(valid(data.best?.[key]))p.best[key]=data.best[key]
+  for(const key of [soloRaid(id)&&id+'Solo',id[0]==='M'&&id+'AI'])if(key&&valid(data.best?.[key]))p.best[key]=data.best[key]
   if(valid(data.dry?.[id],0,PITY))p.dry[id]=data.dry[id]
  }
  const pos=data.pos

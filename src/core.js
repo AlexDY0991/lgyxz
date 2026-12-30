@@ -27,12 +27,17 @@ export const PARTY_MAX=LEVEL_CAP<30||['M3','M4'].every(id=>LATER.includes(id))?5
 export const soloRaid=id=>id==='M1'||id==='M2'
 // A bard contributes damage and buffs, but cannot replace a tank or healer.
 export const raidRole=id=>heroes[successor(id)-1]?.job==='增益'?'输出':heroes[successor(id)-1]?.job
+// Helpers come from the heroes everybody can meet: Drake, Melody, Winter.
+const aides={坦克:1,治疗:10,输出:8}
 export function raidAllies(roster){
  const filled=new Set(roster.map(raidRole))
- return ['坦克','治疗','输出'].filter(role=>!filled.has(role)).map(role=>playable.find(i=>raidRole(i)===role))
+ return Object.keys(aides).filter(role=>!filled.has(role)).map(role=>aides[role])
 }
 // Two humans of the same role may opt into a fourth member at four-player difficulty.
-export const raidSeats=(id,roster)=>soloRaid(id)&&roster.length>=1&&roster.length<=2?raidAllies(roster).length:0
+export const raidSeats=(id,roster)=>id[0]==='M'&&roster.length>=1&&roster.length<=2?raidAllies(roster).length:0
+// The first two raids take any number of helpers; the later ones need three
+// heroes on the floor, so the computer has to make up the difference.
+export const aided=(id,roster,ai)=>Number.isInteger(ai)&&ai>0&&ai<=raidSeats(id,roster)&&(soloRaid(id)||roster.length+ai>=3)
 export const clearKey=(id,solo,ai)=>id+(ai?'AI':solo?'Solo':'')
 export const regroup=r=>isRaid(r.idx)&&!r.training&&!r.solo&&!(r.ai&&r.entrants-r.ai===1)
 export const needsParty=id=>id[0]==='M'&&!soloRaid(id)

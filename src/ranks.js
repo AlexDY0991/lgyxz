@@ -33,7 +33,7 @@ export const BOARDS=[
  {id:'boss',label:'首领克制',group:'属性',get:c=>c.st.boss,show:r=>pct(r.v)},
  ...openDungeons().flatMap(i=>{
   const d=dungeons[i],board={id:'d'+i,label:d.name,group:'副本',dungeon:i,party:isRaid(i),show:r=>clock(r.v)}
-  return soloRaid(d.id)?[board,{...board,id:'solo'+i,label:d.name+' · 单人',solo:true},{...board,id:'ai'+i,label:d.name+' · AI',ai:true}]:[board]
+  return isRaid(i)?[board,...soloRaid(d.id)?[{...board,id:'solo'+i,label:d.name+' · 单人',solo:true}]:[],{...board,id:'ai'+i,label:d.name+' · AI',ai:true}]:[board]
  })
 ]
 export const clock=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')

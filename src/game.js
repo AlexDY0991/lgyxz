@@ -9,7 +9,7 @@ import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
 import { zones,regions,routes,levels,layers,bands,closed,needOf } from './world.js'
 import {GEMS_OPEN} from './gems.js'
-import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,raidSeats,raidAllies,raidRole,frameDt } from './core.js'
+import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,aided,raidAllies,raidRole,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
 import { echoStep } from './echo.js'
@@ -21,7 +21,7 @@ import { fallView } from './fallen.js'
 import { rushView } from './swarm.js'
 import { wayView, bodies } from './wayside.js'
 
-const rallyMin=z=>!z.party?1:soloRaid(z.region)?2:TUNE.raidMin
+const rallyMin=(z,ai)=>!z.party?1:soloRaid(z.region)||ai?2:TUNE.raidMin
 const allowed=Object.keys(routes).map(k=>routes[k][0]).concat([18,19,VIGIL,TOWER,RIFT],layers)
 const finite=Number.isFinite
 const limited=(v,a,b,f)=>finite(v)?clamp(v,a,b):f
@@ -280,7 +280,7 @@ export class Game {
   if(!g)return
   g.leave(p)
   if(g.run&&g.z.party&&!g.run.training&&!g.clear){
-   if(soloRaid(g.z.region)){
+   if(soloRaid(g.z.region)||g.run.ai){
     if(g.players.length&&(g.bossActive||!g.players.some(live)))g.wipe('人数变化 · 重新集结')
    }else if(g.players.length===1){
     const q=g.players[0];g.leave(q);this.scene(8).enter(q)
@@ -318,13 +318,13 @@ export class Game {
    !this.online||!Number.isInteger(ai)||mirrors.length>ai||new Set(mirrors).size!==mirrors.length||
    mirrors.some(id=>typeof id!=='string'||id.length!==36)))return
   if(ai!==0){
-   if(!Number.isInteger(ai)||ai<1||!soloRaid(z.region)||training&&training!=='solo')return
+   if(!Number.isInteger(ai)||ai<1||!z.party||training&&training!=='solo')return
    if(party&&training!=='solo'&&crew<2)return g.note(p,'队伍人数变化，请重新召集')
    const team=training==='solo'?[p]:this.mates(p).filter(q=>!q.disconnected)
-   if(ai>raidSeats(z.region,team.map(q=>q.hero)))return g.note(p,'只能补充队伍缺少的职责')
+   if(!aided(z.region,team.map(q=>q.hero),ai))return g.note(p,'只能补充队伍缺少的职责')
   }
   // Solo dungeons can still be run together: a party leader calls the party.
-  if(soloRaid(z.region)&&training!==true&&(training==='solo'||crew<2)){this.begin([p],id,false,echo,ai,mirrors);return}
+  if((soloRaid(z.region)||ai)&&training!==true&&(training==='solo'||crew<2)){this.begin([p],id,false,echo,ai,mirrors);return}
   if(!z.party&&(training==='solo'||crew<2||!this.online)){this.begin([p],id,false,echo);return}
   if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
@@ -337,7 +337,7 @@ export class Game {
    return
   }
   if(!this.online)return g.note(p,'本地可选择队友演练 · 正式掉落需真人组队')
-  if(!party||party.members.length<Math.max(2,rallyMin(z)))return g.note(p,z.party?'团队副本需要 '+TUNE.raidMin+' 人以上组队 · 按 P 创建队伍':'先组队 · 按 P 创建队伍')
+  if(!party||party.members.length<Math.max(2,rallyMin(z,ai)))return g.note(p,z.party?'团队副本需要 '+TUNE.raidMin+' 人以上组队 · 按 P 创建队伍':'先组队 · 按 P 创建队伍')
   if(party.leader!==p.id)return g.note(p,'由队长发起召集')
   const most=z.trial?trialMax(id):crewMax(z.region)
   if(crew>most)return g.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人')
@@ -351,12 +351,12 @@ export class Game {
  launch(p){
   const party=p&&this.partyOf(p),prep=party?.prep
   if(!prep||prep.host!==p.id||p.bot)return
-  const z=zones[prep.id],need=z.minLevel??levels[z.region],least=rallyMin(z)
+  const z=zones[prep.id],need=z.minLevel??levels[z.region],least=rallyMin(z,prep.ai)
   const team=prep.ready.map(q=>this.people.get(q)).filter(q=>q&&!q.disconnected&&q.party===party.id&&!q.duel&&!this.feud.held(q)&&reach(q.data)>=need)
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   const most=z.trial?trialMax(prep.id):crewMax(z.region)
   if(team.length>most){p.scene.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人');return}
-  if(prep.ai&&(!team.includes(p)||prep.ai>raidSeats(z.region,team.map(q=>q.hero)))){
+  if(prep.ai&&(!team.includes(p)||!aided(z.region,team.map(q=>q.hero),prep.ai))){
    party.prep=null
    return p.scene.note(p,'队伍人数变化，请重新召集')
   }
@@ -368,7 +368,7 @@ export class Game {
   if(!members.some(p=>!p.bot))return
   if(id===RIFT&&(members.length>trialMax(id)||ai||echo||training||members.some(p=>p.bot||reach(p.data)<z.minLevel)))return
   if(ai){
-   if(training||!Number.isInteger(ai)||ai<1||ai>raidSeats(z.region,members.map(q=>q.hero)))return
+   if(training||!aided(z.region,members.map(q=>q.hero),ai))return
    // Fresh, transient heroes. No account, party membership or persistent inventory.
    // Check the grant at launch (also after a rally or retry), not just in the picker.
    const shots=mirrors.length?this.resolveMirrors?.(members,mirrors):[]

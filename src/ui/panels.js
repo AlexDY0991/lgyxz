@@ -271,12 +271,12 @@ export class Panels extends RankBoard(Sheets) {
    if(!mine)this.button('ready',ok?'确认参加':need+' 级才能参加',b,y+597,l,47,()=>this.propose({op:'party',act:'ready'}),true,false,ok)
    else{
     this.button('unready',host?'取消召集':'取消确认',b,y+597,189,47,()=>this.app.send({op:'unready'}))
-    this.button('launch',host?'立即出发':'等待队长出发',b+203,y+597,l-203,47,()=>this.propose({op:'launch'}),true,false,host&&group.ready.length>=(required?3:raid?2:1))
+    this.button('launch',host?'立即出发':'等待队长出发',b+203,y+597,l-203,47,()=>this.propose({op:'launch'}),true,false,host&&group.ready.length>=(required&&!group.ai?3:raid?2:1))
    }
    return
   }
   const crew=f.peers.filter(v=>!v.bot&&!v.away).length
-  this.heading(raid?'团队副本':'单人副本',b,y+440,l,required?'需要 3 人以上队伍':'可单刷，也可组队')
+  this.heading(raid?'团队副本':'单人副本',b,y+440,l,required?'3 人起，人不够可带 AI 队友':'可单刷，也可组队')
   this.para(soloRaid(region)?'一至三人按三人难度，四至五人难度递增。':raid?'全员确认后出发。首领强度和掉落数量随人数提升。':f.party&&crew>=2?'可单人挑战，或由队长召集团队。':'可单人挑战或组队进入。',b,y+484,l,14.8,pale,23,ui,3)
   if(ok&&aiEntry(this,region,zid,echo,b,y+597,l,47))return
   if(f.party&&crew>=(required?3:2)){

@@ -7,7 +7,7 @@ import {startHost} from '../server.mjs'
 import {Guest,until} from './rooms.mjs'
 import {cap,stats,touch} from '../src/loot.js'
 import {setHero} from '../src/combat.js'
-import {playable,raidRole,raidAllies,raidSeats} from '../src/core.js'
+import {playable,waits,raidRole,raidAllies,raidSeats} from '../src/core.js'
 import {Records,digest} from '../src/records.js'
 import {routes} from '../src/world.js'
 import {Game} from '../src/game.js'
@@ -26,17 +26,18 @@ for(const x of playable)for(const y of [0,...playable]){
  assert.deepEqual(new Set(members.map(q=>raidRole(q.hero))),new Set(['坦克','治疗','输出']))
  assert.deepEqual(members.filter(q=>q.bot).map(q=>q.hero),raidAllies(heroes))
 }
-assert.deepEqual(raidAllies([2]),[1,4])
-assert.deepEqual(raidAllies([11]),[4,2])
-assert.deepEqual(raidAllies([10]),[1,2])
-assert.deepEqual(raidAllies([7]),[1,4])
+assert.deepEqual(raidAllies([2]),[1,10])
+assert.deepEqual(raidAllies([11]),[10,8])
+assert.deepEqual(raidAllies([10]),[1,8])
+assert.deepEqual(raidAllies([7]),[1,10])
 assert.equal(raidSeats('M1',[2,3,8]),0)
 {
  const w=new Game(),p=w.join(geared(8,20,2))
  w.travel(p,24,true,2)
  assert(p.scene.run.training)
- assert.deepEqual(p.scene.players.map(q=>q.hero),[8,1,4])
+ assert.deepEqual(p.scene.players.map(q=>q.hero),[8,1,10])
 }
+assert(playable.every(x=>raidAllies([x]).every(i=>!waits(i))))
 console.log('PASS every solo and ordered duo, including bard and repeated roles')
 
 // A repeated role can take a fourth participant only by opting into the higher difficulty.
@@ -123,7 +124,7 @@ try{
  assert.notDeepEqual(mirror.stat.rank,actor(b).stat.rank)
  host.world.inspect(actor(a),mirror.id)
  assert(!actor(a).mail.some(m=>m.kind==='peek'))
- assert.deepEqual(s.players.map(q=>q.hero),[2,11,4])
+ assert.deepEqual(s.players.map(q=>q.hero),[2,11,10])
  assert(!host.world.people.has(mirror.id))
  assert(!JSON.stringify(host.world.snapshot(actor(a))).includes(tank))
  const last=host.world.scene(7,s.run)

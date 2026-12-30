@@ -575,7 +575,7 @@ export class Journey extends Encounters {
    if(!run.training){
     const before=level(p.data)
     result=settle(p.data,idx,this.rng,seconds,crew.filter(q=>q===p||p.party&&q.party===p.party).length<2,this.echo,run.solo,run.xp?.get(p.id),run.ai)
-    if(soloRaid(this.z.region))result.entrants=run.size
+    if(soloRaid(this.z.region)||run.ai)result.entrants=run.size
     if(result.step)this.note(p,'共鸣 '+this.echo+' 首次通过'+(this.echo<ECHO_MAX?' · 可以挑战共鸣 '+(this.echo+1):''),'g16','title')
     // A guaranteed set piece is its owner's alone: no dice.
     for(const item of [result.prize,result.rel])if(item)this.world.distribution.place(this,boss,item,p,result.pity&&item===result.rel?[p]:crew)
@@ -763,7 +763,8 @@ export class Journey extends Encounters {
   this.mechanism(p,b)
  }
 
- interact(p,id){
+ /** own: a job only this helper can do, such as ringing its own bell. */
+ interact(p,id,own=false){
   if(p.dead){
    if(!this.z.dungeon){rest(p,this.t,true);p.x=this.z.spawn[0];p.y=this.z.spawn[1];this.world.feud?.arrive(p)}
    else if(!this.z.party&&!p.usedRevive)this.revive(p)
@@ -773,7 +774,7 @@ export class Journey extends Encounters {
   }
   if(p.hold||this.reviveAt||p.disconnected)return
   const b=id!==undefined?this.point(id):this.closestPoint(p,38)
-  if(p.bot&&this.run?.ai&&!(b?.player&&b.dead)&&b?.kind!=='mechanism')return
+  if(p.bot&&this.run?.ai&&!(b?.player&&b.dead)&&b?.kind!=='mechanism'&&!own)return
   if(b?.item&&this.drops.has(b.id))return this.world.distribution.pickup(this,p,b)
   if(!b){this.note(p,'靠近目标再按 F');return}
   if(dst(b,p)>38){this.directions(p,b.x,b.y,b.id);return}
@@ -1361,7 +1362,9 @@ export class Journey extends Encounters {
   if(cage)target=cage
   const a=this.players.indexOf(p),gap=target?Math.min(79,p.stat.reach*U*.73):24+a*3
   let where=target?step(target,dir(target,chief)+a*.55,gap):step(chief,chief.a+2+a*.93,gap)
-  if(dst(p,chief)>199&&!this.bossActive){
+  // Some floors split the party: a job marked far lets a helper off the leash.
+  const job=this.play?.errand?.(this,p,q=>q.bot),near=job&&dst(p,job)
+  if(dst(p,chief)>199&&!this.bossActive&&!job?.far){
    if(dst(p,chief)>291){Object.assign(p,this.grid.nearest(chief.x,chief.y));this.fx('smoke',p,{c:SKY,r:16})}
    where=chief;target=null
   }
@@ -1411,10 +1414,9 @@ export class Journey extends Encounters {
   }
   // On the scripted floors they lend a hand wherever one is missing.
   if(!special&&!dead){
-   const job=this.play?.errand?.(this,p,q=>q.bot),near=job&&dst(p,job)
-   if(job&&(near>(job.hold??20)||!target)){
-    if(job.use&&near<30&&!p.hold&&!(target&&!p.load)){this.interact(p,job.use);p.input={};return}
-    if(near<205||p.load){where=job;special=near>(job.hold??20)&&(!target||!job.use||!!p.load)}
+   if(job&&!(job.own&&target)&&(near>(job.hold??20)||!target)){
+    if(job.use&&near<30&&!p.hold&&!(target&&!p.load)){this.interact(p,job.use,job.own);p.input={};return}
+    if(near<205||p.load||job.far){where=job;special=near>(job.hold??20)&&(!target||!job.use||!!p.load)}
    }
   }
   p.input={run:special}

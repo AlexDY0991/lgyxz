@@ -3,11 +3,12 @@ import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
 import {launch,execGame} from './browser.mjs'
 import {geared} from './runs.mjs'
-const assisted=process.argv.includes('--ai')
+import {routes} from '../src/world.js'
+const assisted=process.argv.includes('--ai'),late=process.argv.includes('--late') // the raids that never start with fewer than three
 const browser=await launch()
 try{
  for(const phone of [true,false])for(const lang of ['zh','en']){
-  const profile=geared(1,20,4,15),tag=(phone?'phone':'desktop')+'-'+lang
+  const profile=geared(1,late?40:20,4,15),tag=(phone?'phone':'desktop')+'-'+lang
   profile.pos={zone:8,x:450,y:350}
   const init="localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'low',saver:true}));"+(phone?'window.LONGGE_MOBILE=true;':'')+
    "localStorage.setItem('longge.chimes.v3.lang',JSON.stringify('"+lang+"'));localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"))"
@@ -25,11 +26,13 @@ try{
   await wait(600)
   // As in qa/english.mjs, freeze 3D redraw while exercising the real UI.
   await page.evaluate(()=>{qaGame.engine.draw=()=>{}})
-  for(const [id,zone] of [['M1',24],['M2',26]]){
+  if(late)await page.evaluate(()=>qaGame.world.card(qaGame.actor,Date.now()+9e9))
+  for(const [id,zone] of late?['M3','M5'].map(id=>[id,routes[id][0]]):[['M1',24],['M2',26]]){
    await page.evaluate(id=>{const u=qaGame.ui;u.close();u.partyAt=id;u.open('party')},id)
    await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='drill'))
    await test('raid-ui-'+tag+'-'+id)
-   const ai=assisted?(id==='M1'?1:2):0
+   const ai=late?2:assisted?(id==='M1'?1:2):0
+   if(late)assert(!await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='solo')))
    if(ai){
     await area('ai');await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='ai2'))
     await test('raid-ai-'+tag+'-'+id)
