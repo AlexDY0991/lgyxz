@@ -1,8 +1,8 @@
 // Read the target chosen by the encounter. A flanker can keep watching
 // its prey independently of the direction its feet are travelling.
 const families={
- hound:'pack',wolf:'pack',elk:'pack',
- soldier:'guard',mirror:'guard',acolyte:'guard',scribe:'guard',
+ hound:'pack',wolf:'pack',elk:'pack',wyrm:'pack',
+ soldier:'guard',mirror:'guard',acolyte:'guard',scribe:'guard',warden:'guard',bare:'guard',
  moth:'wing',ray:'wing',wisp:'wing',moss:'bud',crab:'claw'
 }
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -55,6 +55,12 @@ export function attention(type){
    hips.rotation.z+=side*.102*hurt
    b.tail.rotation.x+=.59*ready-.93*hurt
    b.tail.rotation.y+=look*.59+.39*side*hurt
+   if(type==='wyrm'){
+    const spread=.58*start-.25*late-.43*hurt
+    b.wingL.rotation.z-=spread
+    b.wingR.rotation.z+=spread
+    b.jaw.rotation.x+=.52*start+.18*ready+.24*hurt+.1*breath
+   }
    if(b.mandible){
     b.earL.rotation.x+=.48*start-.73*hurt
     b.earR.rotation.x+=.64*late-.52*hurt
@@ -87,6 +93,7 @@ export function attention(type){
     b['thigh'+s].rotation.x-=bend
     b['calf'+s].rotation.x+=1.72*bend
    }
+   if(b.clapper)b.clapper.rotation.x+=.38*start-.61*late+.18*breath
    if(b.crest){
     b.crest.rotation.x-=.41*late+.16*breath
     b.scarf.rotation.z+=.55*late

@@ -1,3 +1,4 @@
+import {study,warning as studyWarning} from './bounty.js'
 import {FightLabels} from './fight-labels.js'
 import {backdrop,wake} from './ultimate-stage.js'
 import {release,weaponPaths} from './combat-strokes.js'
@@ -154,6 +155,10 @@ export class Details {
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
   const now=frame.t+Math.min(.15,t-this.beatAt)
   this.warnTime=this.liveTime??frame.t
+  for(const u of frame.units)if(u.study){
+   const clip=study(u)
+   if(clip&&!frame.threats?.length)studyWarning(this,g,u,clip)
+  }
   for(const x of frame.threats||[]){
    if(x.cue||x.rift)drawStrike(this,x,g)
    else this.warning(x,g,x.hand?now:frame.t)

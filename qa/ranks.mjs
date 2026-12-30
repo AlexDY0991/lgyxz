@@ -13,7 +13,7 @@ import {createSecret} from '../src/saves.js'
 import {openDungeons,closed} from '../src/world.js'
 import {makeItem,gearScore,scoreOf,SETS} from '../src/gear.js'
 import {build,BOARDS,TOP,entry} from '../src/ranks.js'
-import {seedRng} from '../src/core.js'
+import {seedRng,isRaid} from '../src/core.js'
 
 // Scores: bigger numbers, bigger score, whoever wears the piece.
 const rng=seedRng(3),avg=(r,lv)=>{let n=0;for(let i=0;i<300;i++)n+=gearScore(makeItem(r,i%7,lv,rng));return n/300}

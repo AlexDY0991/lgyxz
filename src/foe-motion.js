@@ -248,6 +248,7 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
    const arm=b['arm'+side]
    arm.rotation.y=arm.rotation.y*(1-aim)+(side==='L'?-1:1)*(.48*windup-.26*swing)
    arm.rotation.x=-.43*windup+.14*swing
+   arm.rotation.z=0
   }
   const pinch=(.065*slow-.44*windup+.25*swing)*alive
   b.thumbL.rotation.y=-pinch;b.thumbR.rotation.y=pinch

@@ -450,12 +450,13 @@ export class Theatre{
  sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
  fitting(value,back,hero){return fitting(this,value,back,hero)}
  /** Puts a body on the stage, or takes the one that has been waiting. */
- cast(e){
+ cast(e,zone=this.zone?.id){
   let a=this.understudy
   if(a?.type===e.model&&current(a)&&!e.livery){this.understudy=null;return a}
   const shade=typeof e.model==='string'&&e.model.startsWith('shard')
   if(!shade)askBody(e.model)
-  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery);a.type=e.model;a.group=new T.Group()
+  const island=e.foe&&!e.dummy&&zone>=40&&zone<=51 ? (e.geode?2:1) : 0
+  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery,island);a.type=e.model;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
   a.extent=extent

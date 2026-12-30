@@ -61,6 +61,8 @@ const packUnit=(u,t)=>{
  if(u.scale)v.scale=u.scale
  if(u.boss)v.boss=true
  if(u.elite)v.elite=true
+ // A promoted shore crab still has barnacles, even when crowned.
+ if(u.kind==='crystal')v.geode=true
  if(u.shard)v.shard=true
  if(u.chief)v.chief=true
  if(u.affix)v.affix=u.affix
