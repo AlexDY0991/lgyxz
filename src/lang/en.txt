@@ -8332,7 +8332,7 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 追脚印	Follow the Prints
 到{}找到脚印，跟到尽头	Find the prints at {} and follow them to the end
 找回{}	Recover: {}
-在{}一带找 {} 件，走近了会发光	Find {2} around {1}. They glow when you come close
+在{}一带找 {} 件，走近了会发光	Find {2} near {1}. They glow up close
 守灯	Guard the Lamp
 到{}点起灯，守满一分钟	Light the lamp at {} and guard it for a minute
 送灯	Walk the Lamp

@@ -42,11 +42,12 @@ export function rushHud(v,f){
 let key='',from=0
 export function markHud(v,f){
  const m=f.marks,p=v.app.pad
- carried(v,f)
- if(!m.offer){key='';v.markLater=false;return}
+ if(!m.offer){key='';v.markLater=false;carried(v,f);return}
  const now=v.time,id=m.offer.map(c=>c.id+c.lv).join()
  if(id!==key){key=id;from=now;v.markLater=false;v.app.cue?.('bell')}
+ // The bells already carried stay out from under the cards.
  if(v.markLater){
+  carried(v,f)
   const w=p?236:190,h=p?64:40
   v.button('markOpen','选钟印 · '+m.left,v.W/2-w/2,p?96:78,w,h,()=>{v.markLater=false},true);return
  }
