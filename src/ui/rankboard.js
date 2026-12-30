@@ -14,22 +14,17 @@ function desk(v,kit){
  const sub=!net?'联机时开放':r?.at?'前 '+TOP+' 名  ·  每 '+Math.round(r.every/60000)+' 分钟刷新  ·  '+hhmm(r.at)+' 更新，下次 '+hhmm(r.next):'正在读取…'
  const {x,y,w,h}=v.shell('排行榜',sub,1144,690),g=v.g
  v.askRanks()
- // Categories on the left.
- const ax=x+33,lw=196
- let yy=y+104,group='';const step=Math.min(28,(h-209)/BOARDS.length)
- for(const b of BOARDS){
-  if(b.group!==group){
-   group=b.group
-   v.text(group,ax,yy+8,13.4,dim,'left',ui,500,2)
-   line(g,[ax+40,yy+8,ax+lw,yy+8],horiz(g,ax+40,lw-40,'#5a4a36','#2a2520'),.8)
-   yy+=27
-  }
+ // Categories on the left, one group of boards at a time.
+ const ax=x+33,lw=196,GROUPS=[...new Set(BOARDS.map(b=>b.group))],shown=boardOf(v.rankTab).group,list=BOARDS.filter(b=>b.group===shown)
+ GROUPS.forEach((q,i)=>v.button('rankGroup'+i,q,ax+i*66,y+96,62,34,()=>{v.rankTab=BOARDS.find(b=>b.group===q).id;v.rankPage=0},q===shown))
+ let yy=y+146;const step=Math.min(34,(h-180)/list.length)
+ for(const b of list){
   const on=v.action('rank-'+b.id,b.label,ax,yy-2,lw,step,()=>{v.rankTab=b.id;v.rankPage=0}),at=v.rankTab===b.id
   if(at||on)v.rect(ax,yy-2,lw,step,horiz(g,ax,lw,at?'#b9905244':'#b990521e','#b9905200'))
   if(at)v.rect(ax,yy-2,2.4,step,gold)
-  v.text(b.label,ax+16,yy+11.5,15.2,at?gold:on?ivory:pale,'left',serif,600,.5,lw-60)
+  v.text(b.label,ax+16,yy+step/2-2,15.2,at?gold:on?ivory:pale,'left',serif,600,.5,lw-60)
   const mine=r?.mine?.[b.id]
-  if(mine&&mine.rank<=TOP)v.text('第 '+mine.rank,ax+lw-6,yy+11.5,12.2,at?gold:dim,'right',number,500)
+  if(mine&&mine.rank<=TOP)v.text('第 '+mine.rank,ax+lw-6,yy+step/2-2,12.2,at?gold:dim,'right',number,500)
   yy+=step
  }
  v.divider(ax+lw+22,y+103,560)
@@ -110,12 +105,13 @@ function handheld(v,kit){
  if(r?.at)v.text(hhmm(r.at)+' 更新',x+W0-84,y+41,21,dim,'right')
  const pick=id=>{v.rankTab=id;v.rankPage=0}
  tabs(v,'rankGroup',GROUPS,GROUPS.indexOf(board.group),a,y+88,L,i=>pick(BOARDS.find(q=>q.group===GROUPS[i]).id),58)
- const list=BOARDS.filter(q=>q.group===board.group),two=list.length>6,cw=two?(L-10)/2:L,ch=two?80:Math.min(86,Math.floor(552/list.length)-10)
+ const list=BOARDS.filter(q=>q.group===board.group),two=list.length>6,slim=list.length>12,cw=two?(L-10)/2:L,ch=slim?Math.floor(586/Math.ceil(list.length/2))-10:two?80:Math.min(86,Math.floor(552/list.length)-10)
  list.forEach((q,i)=>{
   const X=a+(two?i%2*(cw+10):0),Y=y+162+(two?i>>1:i)*(ch+10),on=q===board,mine=r?.mine?.[q.id]
   v.action('rank-'+q.id,q.label,X,Y,cw,ch,()=>pick(q.id))
   trim(g,X,Y,cw,ch,on?gold:'#4d4233',on?horiz(g,X,cw,'#5b422b','#2b211a'):'#0d0f1399',5,on?1.8:1.1)
-  v.text(q.label,X+16,Y+(two?28:ch/2+1),two?23:26,on?gold:ivory,'left',serif,600,.5,cw-either(28,two?28:128))
+  v.text(q.label,X+(slim?12:16),Y+(two&&!slim?28:ch/2+1),slim?21:two?23:26,on?gold:slim&&mine?.rank<=TOP?jade:ivory,'left',serif,600,slim?0:.5,slim?cw-20:cw-either(28,two?28:128))
+  if(slim)return // no room for a second line: a rank of mine shows in jade
   const s=mine&&mine.rank<=TOP?'第 '+mine.rank+' 名':'未上榜'
   if(two)v.text(s,X+16,Y+57,20,mine&&mine.rank<=TOP?jade:dim);else v.text(s,X+cw-16,Y+ch/2+1,21,mine&&mine.rank<=TOP?jade:dim,'right')
  })

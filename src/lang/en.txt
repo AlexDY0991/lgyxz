@@ -191,23 +191,23 @@
 矿灯	Miner's Lamps
 旅人的遗箱	A Traveler's Chest
 星矿深井	The Star Mine Deeps
-一层	Level 1
+一层	Floor 1
 灯灭了很多年。点亮它，矿里的东西也看得见你。	The lamps went out years ago. Light one, and whatever is down here sees you too.
 回坠星群岛	Back to the Fallen Star Isles
-坐绞盘下二层	Ride the winch to Level 2
+坐绞盘下二层	Ride the winch to Floor 2
 井口的绞盘	The Winch over the Shaft
 绳子还绷得很直，下面吊着东西。	The rope is still taut. Something hangs on the end of it.
 绞盘上钉着一块木牌：“二层往下，点灯不许过三盏。”	A board is nailed to the winch: "Below the second level, no more than three lamps."
-二层	Level 2
+二层	Floor 2
 木桥架在黑水上。走得越深，晶簇越亮，人声越少。	Plank bridges over black water. The deeper you go, the brighter the crystal, and the fewer the voices.
-回一层	Up to Level 1
-下到三层	Down to Level 3
+回一层	Up to Floor 1
+下到三层	Down to Floor 3
 墙上的正字	Tally on the Wall
 墙上用粉笔画满了正字，数着下井的日子。	The wall is covered in chalk tallies, counting the days underground.
 最后一笔没有画完，粉笔还搁在地上。	The last stroke was never finished. The chalk is still lying on the floor.
-三层	Level 3
+三层	Floor 3
 矿挖到这里就停了。那块大晶石，没人敢动第一镐。	The digging stopped here. Nobody dared swing the first pick at the great crystal.
-回二层	Up to Level 2
+回二层	Up to Floor 2
 没升井的人	The One Who Never Came Up
 没动过的饭盒	Untouched Lunch Tin
 饭盒还是满的，摆了两双筷子。	The tin is still full, with two pairs of chopsticks laid beside it.

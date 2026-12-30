@@ -412,9 +412,9 @@ export class Sheets extends HUD {
   this.heading('技能等级',ax,y+545,300,'')
   const names=spellButtons(this.app.settings.control)
   for(let j=0;j<4;j++){
-   const xx=ax+j*76,n=st.pts[j]+1
+   const xx=ax+j*78,n=st.pts[j]+1
    this.text(names[j],xx,y+584,14,dim,'left',number,600)
-   this.text('Lv '+n+(st.skill[j]?' +'+st.skill[j]:''),xx+18,y+584,15,n>1||st.skill[j]?jade:pale,'left',number,500)
+   this.text('Lv '+n+(st.skill[j]?' +'+st.skill[j]:''),xx+17,y+584,st.skill[j]?13.4:15,n>1||st.skill[j]?jade:pale,'left',number,500,0,58)
   }
   if(!peek)this.text('未分配技能点  '+pointsLeft(p),ax,y+620,13.4,pointsLeft(p)>0?gold:faint)
   else if(!peek.bot&&!peek.away&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))

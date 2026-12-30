@@ -53,6 +53,7 @@ try{
  await open('bag');await shot('bag');for(const [i,name] of [[1,'armory1'],[3,'forge']]){const id='armory'+i;if(await page.evaluate(id=>qaGame.ui.areas.some(a=>a.id===id),id)){await tap(id);await shot(name)}}
  for(let i=0;i<4;i++)if(await page.evaluate(i=>qaGame.ui.areas.some(a=>a.id==='forgeTab'+i),i)){await tap('forgeTab'+i);await shot('forge-tab'+i)}
  for(const id of ['today','quests','sheet','merchant','ranks']){await open(id);await shot(id)}
+ await page.evaluate(()=>{qaGame.ui.rankTab='ai3'});await page.waitForTimeout(300);await shot('ranks-dungeons')
  await open('tales');for(const i of [3])if(await page.evaluate(i=>qaGame.ui.areas.some(a=>a.id==='vol-'+i),i))await tap('vol-'+i);await shot('tales')
  // Hand to hand, with materials.
  await page.evaluate(()=>qaGame.ui.close());Object.assign(him,{x:me.x+30,y:me.y});guest.send({op:'trade',act:'ask',id:me.id});await page.waitForTimeout(600);await page.evaluate(id=>qaGame.send({op:'trade',act:'accept',id}),him.id);await page.waitForFunction(()=>qaGame.ui.panel==='trade');await shot('trade')
