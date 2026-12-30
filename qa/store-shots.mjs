@@ -23,7 +23,7 @@ const SCENES={
  watchman:{team:[7,1,10],room:43,lv:22,boss:true,cast:[3,0,2]},
  field:{team:[12,1,9,8],zone:1,lv:12,tide:9,cast:[3,2,1]},
  isles:{team:[13,9,1],zone:40,lv:24,tide:8,cast:[3,2,1]},
- port:{team:[1,7,8,9,10,11,12,13],zone:8,lv:20,at:[520,268],calm:true},
+ port:{team:[1,8,9,12],zone:8,lv:20,stand:[[274,422],[294,398],[226,388],[222,417]],calm:true},
  map:{team:[1],zone:1,lv:18,calm:true,open:'map'},
  bag:{team:[9],zone:8,lv:20,calm:true,open:'bag'},
  book:{team:[8],zone:8,lv:20,calm:true,open:'skills'},
@@ -59,7 +59,8 @@ for(const key of wanted.split(',')){
    await page.screenshot({path:out+'/'+key+tag+'-'+(++n)+'.png'})
   }
   await tap('venture');await page.tap('#acct-login');await page.fill('#acct-name','storefront');await page.fill('#acct-pass','pass123456');await page.tap('#accept');await page.waitForSelector('#veil',{state:'hidden'})
-  await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='account'));await tap('venture')
+  // Signed in, the hero list opens by itself, sometimes under the notices.
+  await page.waitForFunction(()=>qaGame.ui.screen==='roster')
   if(s.pick){
    await tap('create');for(const h of s.pick){if(h>1)await tap('pick'+h);await page.waitForFunction(h=>qaGame.assets.get('hero'+h)?.naturalWidth>0,h);await page.waitForTimeout(5200);await shot('-'+h)}
    continue
@@ -80,7 +81,7 @@ for(const key of wanted.split(',')){
    // Where the most foes of this level stand together.
    let spot=s.at||g.z.spawn
    if(!s.calm){const list=g.mobs.filter(m=>!m.dead&&!m.boss&&Math.abs((m.lv||1)-s.lv)<4),near=m=>list.filter(q=>Math.hypot(q.x-m.x,q.y-m.y)<90).length,m=list.sort((a,b)=>near(b)-near(a))[0];if(m){spot=[m.x-30,m.y+20];console.log(key,'foes',near(m),m.name,m.x|0,m.y|0)}}
-   all.forEach((p,i)=>{p.scene.leave(p);const [x,y]=spot;g.enter(p,{x:x+(i%4-1.5)*26,y:y+Math.floor(i/4)*24+(i%2)*12})})}
+   all.forEach((p,i)=>{p.scene.leave(p);const [x,y]=s.stand?.[i]||[spot[0]+(i%4-1.5)*26,spot[1]+Math.floor(i/4)*24+(i%2)*12];g.enter(p,{x,y})})}
   // A beast tide (Scene.tickSurge) brings a pack like this one; here it need not be waited for.
   const tide=()=>{const c=lead;g.mobs.filter(m=>!m.dead&&!m.boss&&Math.abs((m.lv||1)-s.lv)<5).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)).slice(0,s.tide).forEach((m,i)=>{const a=i*2.4;if(Math.hypot(m.x-c.x,m.y-c.y)>110){m.x=c.x+(48+i*4)*Math.cos(a);m.y=c.y+(34+i*3)*Math.sin(a);m.home&&(m.home={x:m.x,y:m.y})}m.hp=Math.max(m.hp,m.mhp*.5)})}
   await page.waitForFunction(z=>qaGame.frame?.zone===z&&!qaGame.loading,g.z.id).catch(async()=>{throw Error('camera is at '+await page.evaluate(()=>[qaGame.ui.screen,qaGame.frame?.zone,qaGame.loading])+' for '+g.z.id+' lead '+lead.scene.z.id)})
