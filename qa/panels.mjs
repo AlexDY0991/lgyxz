@@ -9,7 +9,7 @@ import {makeItem} from '../src/gear.js'
 
 const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null
 const profile=geared(13,12,2,3)
-Object.assign(profile,{name:'银铃',gold:2600,dust:80})
+Object.assign(profile,{name:'银铃',gold:2600,bless:12})
 for(let i=0;i<20;i++)profile.bag.push({...makeItem(i%5,i%7,i%3?8:1,()=>(i*7%10)/10,-1,13),uid:++profile.serial,page:0,lock:i===3})
 const setup="window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"))"
 const browser=await launch()

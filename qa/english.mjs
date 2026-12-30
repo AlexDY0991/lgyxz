@@ -16,7 +16,7 @@ import {current} from '../src/ui/news.js'
 
 const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null,list=process.argv.includes('--list')
 const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8,()=>.5,set,13),uid:900+slot})
-Object.assign(profile,{name:'Bell',gold:2600,dust:80,stone:9,forgeStone:4})
+Object.assign(profile,{name:'Bell',gold:2600,bless:12,soul:3,stone:9})
 const probe=()=>{
  const P=CanvasRenderingContext2D.prototype,fill=P.fillText,measure=P.measureText
  window.words=[]
@@ -105,7 +105,7 @@ const one=async(name,width,height,phone=true)=>{
   u.draw=function(t){
    const f=this.frame
    if(mock.roll)Object.assign(f,{rolls:[{id:7,item:robe,left:17,count:1,total:4}],lootResult:{line:'远山 掷出 87 点',details:'Bell 42'}})
-   f.rewards={idx:0,rel:boots,prize:blade,first:true,seconds:372,xp:6000,gold:80,dust:4,stone:2,forgeStone:1}
+   f.rewards={idx:0,picks:[boots,blade],prize:blade,first:true,seconds:372,xp:6000,gold:80,bless:5,soul:1,stone:2}
    return draw.call(this,t)
   }
  },{robe:mk(3,2),blade:mk(4,0),boots:mk(4,4,1)})
@@ -129,7 +129,7 @@ const later=async(name,width,height,phone=true)=>{
   await page.goto(host.url+'/?qa&isles');await tap('venture');await tap('row0');if(!phone)await page.keyboard.press('Enter')
   const playing=z=>page.waitForFunction(z=>qaGame.ui.screen==='play'&&!qaGame.loading&&qaGame.frame?.zone===z,z,{timeout:25000})
   await playing(await page.evaluate(()=>new Promise(r=>{const t=setInterval(()=>{if(qaGame.frame){clearInterval(t);r(qaGame.frame.zone)}},50)})))
-  await page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]});qaGame.engine.draw=()=>{};const p=qaGame.actor,d=p.data;d.xp=9e9;d.gold=80000;d.dust=5000;d.forgeStone=300;d.seen.push(...[1,2,3,4,5,6,7,8].map(n=>'page:'+n));p.scene.updateLevel(p,1)})
+  await page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]});qaGame.engine.draw=()=>{};const p=qaGame.actor,d=p.data;d.xp=9e9;d.gold=80000;d.bless=300;d.soul=40;d.ore1=d.ore2=d.ore3=60;d.scrap=3;d.seen.push(...[1,2,3,4,5,6,7,8].map(n=>'page:'+n));p.scene.updateLevel(p,1)})
   const open=async(id,then)=>{await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);if(await page.evaluate(()=>qaGame.ui.panel))await check(then||id)}
   for(const z of [52,53]){await page.evaluate(z=>qaGame.world.returnHome(qaGame.actor,z),z);await playing(z);await page.waitForTimeout(900);await check('zone'+z);await open('map','map');await page.evaluate(()=>qaGame.ui.close())}
   for(const id of ['talents','night','bells','feud','quests','today','sheet','bag','skills','ranks','camp'])await open(id)

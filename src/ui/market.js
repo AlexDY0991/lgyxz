@@ -28,15 +28,15 @@ export function pickPage(v){
   v.artIcon(t,X+22,Y+22,104,c)
   v.text(gearName(t),X+146,Y+48,30,c,'left',serif,600,1,W-164)
   v.text(slotShort[t.slot]+' · '+typeOf(t)+' · '+t.lv+' 级',X+146,Y+84,21,antique,'left',ui,500,0,W-164)
-  v.text('评分 '+gearScore(t)+(now?'　身上这件 '+gearScore(now):''),X+146,Y+114,21,gold,'left',ui,600,0,W-164)
+  v.text('评分 '+gearScore(t),X+146,Y+114,21,gold,'left',ui,600,0,W-164);if(now)v.text('身上这件 '+gearScore(now),X+290,Y+114,21,antique,'left',ui,600,0,W-306)
   let Z=lines(v,p,t,X+24,Y+164,W-40)
   const set=SETS[t.set],have=slots(p).filter(a=>a?.set===t.set&&a.slot!==t.slot).length+1
   if(set){
    v.text(set.name+'  '+have+'/4',X+24,Z+16,23,gold,'left',serif,600,1)
-   v.para('2 件  '+set.two,X+24,Z+50,W-48,20,have>=2?gold:dim,27,ui,2)
-   v.para('4 件  '+set.four,X+24,Z+104,W-48,20,have>=4?gold:dim,27,ui,3)
+   v.para('2 件  '+set.two,X+24,Z+46,W-48,20,have>=2?gold:dim,25,ui,2)
+   v.para('4 件  '+set.four,X+24,Z+76,W-48,20,have>=4?gold:dim,25,ui,3)
   }
-  v.button('pick'+i,'选这件',X+W/2-130,Y+392,260,72,()=>{v.gear({op:'pick',i});if(p.picks.length<2)v.pickedAt=v.time},true)
+  v.button('pick'+i,'选这件',X+W/2-130,Y+400,260,68,()=>{v.gear({op:'pick',i});if(p.picks.length<2)v.pickedAt=v.time},true)
  })
  v.button('pickLater','以后再选',x+w/2-110,y+636,220,62,()=>v.close())
 }
@@ -45,7 +45,7 @@ const time=ms=>ms>=36e5?Math.ceil(ms/36e5)+' 小时':Math.max(1,Math.ceil(ms/6e4
 function look(v,q){v.app.send({op:'market',act:'look',tab:q.tab==='gear'?'gear':'mats',sub:q.tab==='gear'?q.slot:q.mat,page:q.page,fit:q.fit});q.asked=v.time}
 export function auctionPage(v){
  const p=v.profile,g=v.g,{x,y}=v.shell('拍卖行','',1240,724),W0=1240,l=x+34
- v.text('只收金币 · 成交收 '+Math.round(FEE*100)+'% 手续费',x+206,y+42,21,dim,'left',ui,500)
+ v.text('只收金币 · 成交收 '+Math.round(FEE*100)+'% 手续费',x+either(206,264),y+42,21,dim,'left',ui,500)
  mark(g,'coin',x+W0-262,y+41,29,gold,1.6);v.text(coin(p.gold),x+W0-240,y+42,25,gold,'left',number,600,0,150)
  const say=(a,b='')=>{v.center(a,x+W0/2,y+350,28,antique,1,serif,600,W0-90);if(b)v.center(b,x+W0/2,y+396,22,dim,.4,ui,500,W0-90)}
  if(!v.app.online)return say('联机时开放','拍卖行里是其他玩家上架的东西。')
@@ -83,7 +83,7 @@ export function auctionPage(v){
   }else{
    v.text(materials[o.mat].name+'  ×'+o.n,a+72,Y+20,24,c,'left',serif,600,.3,260)
    v.text('每个 '+(o.price/o.n<10?(o.price/o.n).toFixed(1):Math.round(o.price/o.n))+' 金',a+72,Y+45,19,dim,'left',ui,500,0,260)
-   v.text(o.seller,a+350,Y+30,20,antique,'left',ui,500,0,170);v.text('还剩 '+time(o.left),a+540,Y+30,19,dim,'left',ui,500,0,150)
+   v.text(o.seller,a+340,Y+30,20,antique,'left',ui,500,0,150);v.text('还剩 '+time(o.left),a+504,Y+30,19,dim,'left',ui,500,0,136)
   }
   const poor=p.gold<o.price
   mark(g,'coin',a+W-(gear?276:290),Y+30,24,poor?danger:gold,1.6);v.text(coin(o.price),a+W-(gear?258:270),Y+31,23,poor?danger:gold,'left',number,600,0,106)
@@ -104,7 +104,7 @@ export function auctionPage(v){
  v.artIcon(t,b+16,y+174,80,c)
  v.text(gearName(t)+(t.up?' +'+t.up:''),b+110,y+194,25,c,'left',serif,600,.4,R-124)
  v.text(typeOf(t)+' · '+t.lv+' 级',b+110,y+224,20,antique,'left',ui,500,0,R-124)
- v.text('评分 '+gearScore(t)+(cur?'　身上 '+gearScore(cur):''),b+110,y+250,20,gold,'left',ui,600,0,R-124)
+ v.text('评分 '+gearScore(t),b+110,y+250,20,gold,'left',ui,600,0,R-124);if(cur)v.text('身上 '+gearScore(cur),b+226,y+250,20,antique,'left',ui,600,0,R-240)
  let Y=lines(v,p,t,b+16,y+292,R-24,20,1)
  const set=SETS[t.set],pow=powerText(t)
  if(set){v.para(set.name+' · 2 件  '+set.two,b+16,Y+8,R-32,18.5,gold,25,ui,3);Y+=74}

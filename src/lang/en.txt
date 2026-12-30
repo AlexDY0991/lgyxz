@@ -342,7 +342,7 @@
 # src/combat.js
 抵抗	Resisted
 眩晕	Stunned
-破韧	Broken
+破韧	Break
 打断	Interrupted
 借时	Borrowed Time
 精准闪避	Perfect Dodge
@@ -9078,3 +9078,6 @@ AI / 镜像	AI / Mirrors
 （海上的风停了。他把箱子推回了门边。）	(Out at sea the wind drops. He pushes the trunk back beside the door.)
 四十一双新鞋，一双也没走成。	Forty-one pairs of new shoes, and not one of them left.
 港口	The Port
+
+# src/ui/armory.js
+有月卡才能继续升级	Level up further with the Monthly Pass

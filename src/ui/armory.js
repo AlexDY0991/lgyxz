@@ -1,7 +1,7 @@
 import {lens} from './gear-view.js'
 import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
-import {heroes,clamp} from '../core.js'
+import {heroes,clamp,LEVEL_CAP} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,MATS,gain,affixLines,gearScore,scoreOf,rerollGold,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold} from '../gear.js'
 import {aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,full} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
@@ -103,7 +103,7 @@ function equipped(v,p,x,y,w){
   v.text(q.stat.source,b,y+492,21,gold,'left',ui,500,0,552)
   v.para(STAT_HELP[q.stat.key]||'',b,y+536,552,22,pale,32,ui,3)
  }else{
-  v.text(full(p)?'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
+  v.text(full(p)?level(p)<LEVEL_CAP?'有月卡才能继续升级':'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
   if(who&&!p.bot&&!p.away&&v.app.online)v.button('askTrade','请求交易',b,y+542,553,75,()=>v.app.send({op:'trade',act:'ask',id:p.id}),true)
   else if(!who){
    v.button('detailsBag','更换装备',b,y+542,265,75,()=>openArmory(v,1))

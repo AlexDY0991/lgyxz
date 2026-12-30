@@ -5,12 +5,14 @@ import {resolve} from 'node:path'
 import {launch,execGame} from './browser.mjs'
 import {geared} from './runs.mjs'
 import {layout} from '../src/touch.js'
+import {touch} from '../src/loot.js'
 
 const browser=await launch()
 try{
  const profile=geared(12,20,2,7)
- Object.assign(profile,{name:'小曹',stone:8,forgeStone:5,dust:70})
- profile.up[1]=14;profile.up[2]=15
+ Object.assign(profile,{name:'小曹',stone:8,bless:2,soul:2,gold:9000})
+ for(const [i,up] of [7,5,9].entries()){const t=profile.bag.find(t=>t.uid===profile.equip[i]);t.up=up}
+ touch(profile)
  const setup="window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"))"
  const c=await execGame(browser,pathToFileURL(resolve('build/龙哥英雄传-直接游玩.html')).href+'?qa',852,393,setup)
  const {page,wait,scale,w,h,test}=c
@@ -64,7 +66,7 @@ try{
  await area('worn0');assert.ok(await canUpgrade())
  await page.evaluate(()=>qaGame.world.rng=()=>.999)
  await area('upgrade')
- assert.deepEqual(await page.evaluate(()=>[qaGame.actor.data.up[0],qaGame.actor.data.forgeStone]),[7,4])
+ assert.deepEqual(await page.evaluate(()=>[qaGame.actor.data.up[0],qaGame.actor.data.soul]),[6,1])
  await test('touch-fail',140)
  await page.evaluate(()=>qaGame.world.rng=Math.random)
  await area('forgeTab1');await test('touch-wash')

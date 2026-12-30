@@ -10,7 +10,7 @@ import {makeItem} from '../src/gear.js'
 
 const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null
 const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8,()=>.5,set,13),uid:900+slot})
-Object.assign(profile,{name:'银铃',gold:2600,dust:80,stone:9,forgeStone:4})
+Object.assign(profile,{name:'银铃',gold:2600,bless:12,soul:3,stone:9})
 const setup="window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"))"
 const browser=await launch()
 const one=async(name,width,height,safe)=>{
@@ -72,7 +72,7 @@ const one=async(name,width,height,safe)=>{
   u.draw=function(t){
    const f=this.frame
    if(mock.roll)Object.assign(f,{rolls:[{id:7,item:robe,left:17,count:1,total:4}],lootResult:{line:'远山 掷出 87 点',details:'银铃 42'}})
-   f.rewards={idx:0,cuts:{n:213,best:64},rel:boots,prize:blade,first:true,seconds:372,xp:6000,gold:80,dust:4,stone:2,forgeStone:1}
+   f.rewards={idx:0,cuts:{n:213,best:64},picks:[boots,blade],prize:blade,first:true,seconds:372,xp:6000,gold:80,bless:5,soul:1,stone:2}
    return draw.call(this,t)
   }
  },{robe:mk(3,2),blade:mk(4,0),boots:mk(4,4,1)})

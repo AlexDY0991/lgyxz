@@ -19,7 +19,7 @@ try{
   for(let n=0;n<9;n++)addItem(p,n%5,n%7,-1,()=>.63,15)
   const rel=addItem(p,4,2,0,()=>.51,20)
   p.equip[3]=addItem(p,4,3,0,()=>.51,20).uid
-  p.dust=25
+  p.bless=25
   p.pos={zone:8,x:450,y:350};p.name='Longge'
   const init='window.LONGGE_MOBILE='+mobile+';'+(mobile?'Object.defineProperty(navigator,"userAgent",{value:"iPhone"});':'')+
    Object.entries({lang,hero0:p,config:{sound:false,saver:true,quality:'low'}}).map(([k,v])=>'localStorage.setItem("longge.chimes.v3.'+k+'",JSON.stringify('+JSON.stringify(v)+'))').join(';')
@@ -110,14 +110,14 @@ try{
    await shot(name)
    await area(close)
   }
-  const wallet=()=>page.evaluate(()=>{const p=qaGame.ui.profile;return JSON.stringify([p.gold,p.dust,p.bag,p.equip])})
+  const wallet=()=>page.evaluate(()=>{const p=qaGame.ui.profile;return JSON.stringify([p.gold,p.bless,p.soul,p.bag,p.equip])})
   for(const id of old?['bag','skills','victory']:['bag','merchant','skills','victory']){
    await page.evaluate(({id,rel})=>{
     const a=qaGame,u=a.ui
     u.close()
     if(id==='victory'){
      const f=a.frame
-     f.rewards={idx:2,cuts:{n:213,best:64},seconds:251,entrants:3,prize:u.profile.bag[0],rel,pity:true,stone:4,forgeStone:1,gem:{count:1},gold:240,dust:18,mobXp:1260,xp:3600}
+     f.rewards={idx:2,cuts:{n:213,best:64},seconds:251,entrants:3,prize:u.profile.bag[0],picks:[rel,rel],stone:4,bless:5,soul:1,gem:{count:1},gold:240,mobXp:1260,xp:3600}
      f.drops=[{rolling:false,id:891,start:f.t,origin:{x:f.me.x,y:f.me.y},item:f.rewards.prize,x:f.me.x+20,y:f.me.y}];f.rolls=[]
      a.winAt=0
     }
@@ -149,7 +149,7 @@ try{
    if(id==='victory'){
     if(!old){
      const before=await wallet()
-     await inspect('inspectLoot1','reward');await panel(id)
+     await inspect('pickLook0','reward');await panel(id)
      await inspect('inspectLoot0','weapon','close');await panel(id)
      assert.equal(await wallet(),before)
     }

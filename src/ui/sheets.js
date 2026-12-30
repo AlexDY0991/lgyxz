@@ -9,7 +9,7 @@ import {HUD} from './hud.js'
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons} from '../core.js'
+import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons,LEVEL_CAP} from '../core.js'
 import {knackSkill} from '../knacks.js'
 import {typeOf,powerText,materials,MATS,gain,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,rerollGold,CRAFT_FROM,CRAFT_ORE,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
 import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost,full} from '../loot.js'
@@ -406,7 +406,7 @@ export class Sheets extends HUD {
   this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
   this.text(h.name+'  ·  '+h.job+'  ·  '+h.role+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
   const lv=st.lv,lo=required(lv),hi=required(lv+1),part=full(p)?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
-  this.text(full(p)?'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
+  this.text(full(p)?level(p)<LEVEL_CAP?'有月卡才能继续升级':'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+(hi-lo),ax,y+495,13.4,dim)
   this.rect(ax,y+507,300,5,'#3a332a');this.rect(ax,y+507,300*part,5,'#c9a55f')
   this.heading('技能等级',ax,y+545,300,'')
   const names=spellButtons(this.app.settings.control)
