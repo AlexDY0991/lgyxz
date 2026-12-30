@@ -11,7 +11,7 @@ globalThis.show=async(art,views,size=[420,560],opt={})=>{
  views.forEach(([yaw,elev,o={}],i)=>{
   const h=o.h||2.6,cam=new T.OrthographicCamera(-h/2*size[0]/size[1],h/2*size[0]/size[1],h/2,-h/2,.1,60),m=o.y||1.02
   cam.position.set(0,m+20*Math.sin(elev),20*Math.cos(elev));cam.lookAt(0,m,0)
-  for(let j=0;j<50;j++)a.pose(.04,(o.t||3)+j*.04,{yaw,moving:!!o.moving,look:o.look??null})
+  for(let j=0;j<50;j++)a.pose(.04,(o.t||3)+j*.04,{yaw,moving:!!o.moving})
   gpu.setViewport(i*size[0],0,...size);gpu.setScissor(i*size[0],0,...size);gpu.render(scene,cam)
  })
  return a.mesh.geometry.index.count/3

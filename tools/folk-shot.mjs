@@ -1,6 +1,6 @@
 /** Looks at one of the solid townsfolk (src/townsfolk.js) from several sides.
  *   node tools/folk-shot.mjs npc1 out.jpg "[[0,.62],[3.14,.6],[-2,.6,{moving:true,t:3.3}]]"
- * Every view is [turn, camera pitch, {h,y,look,moving,t}]. */
+ * Every view is [turn, camera pitch, {h,y,moving,t}]. */
 import {build} from 'esbuild'
 import fs from 'node:fs';import path from 'node:path';import {launch} from '../qa/browser.mjs'
 const root=path.resolve(import.meta.dirname,'..'),[,,art,out,views,size='[420,560]']=process.argv

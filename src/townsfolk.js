@@ -184,7 +184,7 @@ const PEOPLE={
    b.tube({flat:true,rings:[[122,48,24,2],[122,72,24,2.5],[122,79,24,8],[122,92,24,17],[122,98,24,17],[122,101,24,12],[122,108,24,13.5],[122,124,24,15],[122,140,24,13],[122,145,24,11],[122,152,24,17],[122,161,24,18],[122,162,24,3]],on:'lamp',n:8,sub:2,glow:t=>t>5.4&&t<8.4?1.2:0})
   },
   // Small, and looking up at everybody.
-  tilt:-.34,lamp:['lamp',122,122,24]
+  tilt:-.2,lamp:['lamp',122,122,24]
  },
  /** 老铁, the smith, with his hammer across the shoulder. */
  npc1:{
@@ -282,19 +282,18 @@ export function makeFolk(art,link){
   // The warm air round a lamp that is carried about.
   const [on,x,y,z]=p.lamp,at=p.bones[on],glow=new T.Sprite(halo());glow.position.set((x-at[1])*K,(at[2]-y)*K,(z-at[3])*K);glow.scale.setScalar(.95);glow.renderOrder=3;bones[on].add(glow);space.halo=glow
  }
- let yaw=null,head=0,stride=0,go=0,own=Math.random()*9
+ let yaw=null,stride=0,go=0,own=Math.random()*9
  const turn=(n,x=0,y=0,z=0)=>bones[n]?.rotation.set(x,y,z)
- const pose=(dt,t,{yaw:want=0,moving=false,pace=62,look=null}={})=>{
+ const pose=(dt,t,{yaw:want=0,moving=false,pace=62}={})=>{
   t+=own;const near=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
   if(yaw===null)yaw=want;yaw+=near(yaw,want)*(1-Math.exp(-dt*(moving?9:3.2)))
   go+=((moving?1:0)-go)*(1-Math.exp(-dt*8));stride+=dt*pace*.145*(moving?1:.4)
-  const eyes=look===null?.22*Math.sin(t*.31)*Math.max(0,Math.sin(t*.17)):clamp(near(yaw,look),-.85,.85)
-  head+=(eyes-head)*(1-Math.exp(-dt*4))
+  const head=.05*Math.sin(t*.31)
   const breath=Math.sin(t*1.75),sway=Math.sin(t*.62)*(1-go),s=Math.sin(stride),c=Math.cos(stride)
   space.rotation.y=yaw
   bones.hips.position.copy(rest.hips);bones.hips.position.y+=.022*Math.abs(c)*go-.012*go;bones.hips.position.x+=.014*sway
   turn('hips',.03*go,.07*s*go,.012*sway);turn('chest',.045*go+.012*breath,-.12*s*go+.03*Math.sin(t*.47)*(1-go),-.02*sway)
-  turn('neck',(p.tilt??-.24)-.03*go-.014*breath+.03*Math.sin(t*.53),head*.72,.035*Math.sin(t*.39)*(1-go));bones.chest.rotation.y+=head*.2
+  turn('neck',(p.tilt??-.12)-.03*go-.014*breath+.03*Math.sin(t*.53),head*.72,.035*Math.sin(t*.39)*(1-go));bones.chest.rotation.y+=head*.2
   for(const [k,d] of [['R',1],['L',-1]]){
    const q=d*s,lift=Math.max(0,d*c)
    turn('thigh'+k,-.42*q*go,0,-.014*sway);turn('calf'+k,(.14+.62*lift)*go,0,0);turn('foot'+k,(.36*q-.3*lift)*go,0,0)
