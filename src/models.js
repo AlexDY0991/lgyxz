@@ -5,7 +5,7 @@ import {monsterMotion} from './impact.js'
 import {motion} from './motion.js'
 import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
-import {forgedSurface} from './surface.js'
+import {forgedSurface,heirloom} from './surface.js'
 import {cel} from './toon.js'
 import {BEASTS} from './beasts.js'
 /**
@@ -1274,8 +1274,9 @@ export function makeActor(kind,livery=0){
  if(bodyMat){
   if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.42:1);lit(shader,light);cel(shader)}
   else{
-   bodyMat.customProgramCacheKey=()=>coat?'coated-beast':'beast'
-   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
+   const artisan=type==='host'||type==='stag'
+   bodyMat.customProgramCacheKey=()=>artisan?type:coat?'coated-beast':'beast'
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type==='stag');finishFoe(shader,finish);cel(shader,[1,.62,.42])}
   }
  }
  const props=new T.SkinnedMesh(geo,bodyMat)
@@ -1364,7 +1365,9 @@ export function makeActor(kind,livery=0){
   braced=damp(braced,defending?1:0,1-Math.exp(-dt*21))
   const block=clips?braced:defending?1:0,skill=action==='R'?punch:0,dash=action==='dodge'?punch:0
   const isArcher=look===2||look===9,guard=look===1||look===11
-  loss=damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
+  // Keep the stag on its feet long enough to take the weight on its
+  // foreknees. The ordinary exponential drop is over in two phone frames.
+  loss=type==='stag'&&!reduced?(dying?Math.min(1,loss+dt/.84):0):damp(loss,dying?1:0,dt?Math.min(1,dt*7):1)
   hips.position.y=h0-(isHuman?.058:0)+breathing*.009+(.022-.037*Math.cos(gait*2))*move-.109*windup-.115*block-.214*dash-.18*skill-.7*loss
   hips.rotation.set(.135*move+.097*block+.38*dash+1.17*loss,-stride*.17,-turn*.13+loss*.15)
   ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash+(combo===3?.34*swing:0),.25*stride+.81*windup-(combo===2?-.78:.96)*swing+.34*block,-.049*stride-.048*turn)

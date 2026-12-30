@@ -42,7 +42,11 @@ try{
   }
   const fall=kind==='stag'&&!!process.env.FALL,turn=!!process.env.TURN&&!fall
   if(fall){focus.width=334;focus.y=y-8}
-  const images=await page.evaluate(async({frame,focus,turn,boss,fall})=>{
+  if(process.env.PORTRAIT&&['stag','host'].includes(kind)){
+   focus.width=kind==='stag'?302:190
+   focus.y=y-(kind==='stag'?21:19)
+  }
+  const images=await page.evaluate(async({frame,focus,turn,boss,fall,steps})=>{
    const a=qaGame,e=a.engine,v=e.detail
    e.targetWidth=focus.width;e.quality='high';e.strained=false;v.hidden=v.hideNames=true
    await e.setZone(a.demo.world.scene(frame.zone).z,focus)
@@ -50,7 +54,7 @@ try{
    const c=document.createElement('canvas'),g=c.getContext('2d')
    c.width=852;c.height=392
    const pics=[]
-   for(let i=0;i<(fall?11:turn?26:boss?2:1);i++){
+   for(let i=0;i<(fall?steps:turn?26:boss?2:1);i++){
     frame.t=1+i*.06;e.clock=2+i*.06
     for(const u of frame.units){
      if(boss)u.hp=i>=(turn?9:1)?39:91
@@ -64,7 +68,7 @@ try{
     pics.push(c.toDataURL('image/jpeg',.97).split(',')[1])
    }
    return pics
-  },{frame,focus,turn,boss,fall})
+  },{frame,focus,turn,boss,fall,steps:Number(process.env.STEPS)||11})
   for(const [i,s] of images.entries())fs.writeFileSync(dir+'/'+kind+'-'+String(i).padStart(2,'0')+'.jpg',Buffer.from(s,'base64'))
   console.log(kind,images.length)
  }

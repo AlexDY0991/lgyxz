@@ -113,3 +113,29 @@ for(const opt of [{warning:true},{reduced:true}]){
 assert.ok(paint(dawn).draws>0)
 assert.ok(paint(dawn,{warning:true,foe:true}).draws>0)
 console.log('PASS three instant rays, three moving projectiles, friendly Dawnfield and hostile warnings')
+
+// The crown stays clear of the ground as the animal folds. Record bone
+// heights in unscaled rig units so changing the boss scale cannot pass this.
+for(const fps of [20,60]){
+ const stag=makeActor('stag')
+ const height=name=>stag.space.getObjectByName(name).matrixWorld.elements[13]/stag.size
+ const sample=(t,dead)=>{
+  stag.pose(-.53,0,t,1/fps,'',0,dead,{foe:true,boss:true,dead,hp:dead?0:100,mhp:100},0,[])
+  stag.space.updateMatrixWorld(true)
+ }
+ sample(0,false)
+ for(let i=1;i<=fps;i++){
+  sample(i/fps,true)
+  for(const part of ['pawfL','pawfR','pawbL','pawbR'])assert.ok(height(part)>0,part+' penetrated the floor')
+  assert.ok(height('shrine')>height('hips')+.72)
+  if(i===Math.round(fps*.45)){
+   assert.ok(height('calffL')<height('calfbL')-.09)
+   assert.ok(height('hips')>.435)
+  }
+ }
+ assert.ok(height('hips')<.4&&height('hips')>.34)
+ sample(1.1,false)
+ assert.ok(height('hips')>.76)
+ stag.dispose()
+}
+console.log('PASS stag kneel, crown height, feet and recovery at 20 and 60 fps')
