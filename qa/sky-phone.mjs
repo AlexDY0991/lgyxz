@@ -125,7 +125,7 @@ async function desk(){
  const tap=async id=>{await has(id);const [x,y]=await spot(id);await page.mouse.click(x,y);await page.waitForTimeout(200)}
  await page.goto(host.url+'/?qa');await tap('venture');await tap('pick8');await tap('enter')
  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept')
- await tap('storySkip');await tap('yes');await say(()=>!qaGame.episode&&qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>qaGame.ui.open('sky'));await page.waitForTimeout(1200);await shot('sky-offline')
+ await tap('introSkip');await tap('storySkip');await tap('yes');await say(()=>!qaGame.episode&&qaGame.ui.inGame&&qaGame.engine.zone);await page.evaluate(()=>qaGame.ui.open('sky'));await page.waitForTimeout(1200);await shot('sky-offline')
  assert.equal(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='takeoff')),false);await ctx.close()
 }
 const only=process.argv[2]&&!process.argv[2].startsWith('--')?process.argv[2]:''

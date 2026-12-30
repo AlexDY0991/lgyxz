@@ -27,7 +27,7 @@ async function desk(){
  const tap=async id=>{await has(id);const [x,y]=await spot(id);await page.mouse.click(x,y);await page.waitForTimeout(200)}
  await page.goto(host.url+'/?qa');await tap('venture');await tap('pick8');await tap('enter')
  await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','阿青');await page.click('#accept')
- await tap('storySkip');await tap('yes');await say(()=>!qaGame.episode&&qaGame.ui.inGame&&qaGame.engine.zone);await page.waitForTimeout(500)
+ await tap('introSkip');await tap('storySkip');await tap('yes');await say(()=>!qaGame.episode&&qaGame.ui.inGame&&qaGame.engine.zone);await page.waitForTimeout(500)
  await page.evaluate(()=>qaGame.ui.open('arena'));await has('trioBots1');await page.waitForTimeout(700);await shot('desk-page')
  assert.equal(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='trioQueue'&&!a.off&&a.cb)),false,'no matching without a server')
  await tap('trioBots1');await say(()=>qaGame.frame.duel?.phase==='fight'&&qaGame.engine.zone?.id===31&&!qaGame.loading,null,30000)

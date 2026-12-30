@@ -159,5 +159,5 @@ export function drawStory(v,e){
  if(!still)meters(v,e)
  chapter(v,e);if(!e.talking)bark(v,e)
  curtain(v,e)
- if(!e.ending&&!v.panel&&!e.actor.dealt){const w=phone?142:104,h=phone?60:40;v.button('storySkip','跳过',W-(v.safeR||0)-w-(phone?28:24),phone?(still?16:246):(still?14:210),w,h,()=>v.ask('跳过这一段？',e.row?'跳过不会得到奖励和信物。以后随时可以从“故事”里重看。':'以后可以在标题页的“第一章”重看。',()=>v.app.finishStory(),'跳过'))}
+ if(!e.ending&&!v.panel&&!e.actor.dealt){const w=phone?142:104,h=phone?60:40;v.button(e.leap?'introSkip':'storySkip','跳过',W-(v.safeR||0)-w-(phone?28:24),phone?(still?16:246):(still?14:210),w,h,()=>e.leap?e.leap():v.ask('跳过这一段？',e.row?'跳过不会得到奖励和信物。以后随时可以从“故事”里重看。':'以后可以在标题页的“第一章”重看。',()=>v.app.finishStory(),'跳过'))}
 }

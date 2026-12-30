@@ -15,7 +15,7 @@ const answer={
  [BLAZE]:[['me','礼拜堂！包在我身上！……礼拜堂在哪边？']]
 }
 const lamps=[[352,398],[372,430],[474,432],[378,462],[492,456],[398,484],[508,478],[420,508],[530,504],[446,534],[556,532],[470,560]]
-const crowd=['npc3','npc4','npc7','npc5','npc9','npc2','npc8']
+const crowd=['npc3','npc4','npc7','npc5','npc9','npc6','npc8']
 
 function port(e,lit){
  for(const [x,y] of lamps)e.lamp(x,y)
@@ -30,6 +30,43 @@ function comes(e,n,from=[520,562],lamp=true){
  return b
 }
 
+/** Before the chapter: 石翁 tells how east and west came to live on one street.
+ * The eye goes where his story goes. `leap` skips him and nothing else. */
+const told=[
+ ['坐，坐，不急。你问这港里的人，怎么长得都不一样？',222,400,1.4,.1],
+ ['都是坐船来的嘛。东边来的卖茶，西边来的修钟。碰上大风，全挤到咱们这湾里躲着。',722,426,1.06,3.4],
+ ['说好了，风一停就走。',668,404,1.16,5],
+ ['风停了，卖茶的欠着修钟的酒钱，修钟的看上了卖茶的闺女。得，谁也没走。',330,372,1.12,3.2],
+ ['那修钟的，就是我爷爷。',222,400,1.4,2.4],
+ ['哎，说到哪儿了？……对，钟。'],
+ ['钟楼上那口大钟，比他们来得都早。敲十二下，一天就过完了。我听了七十年，没错过。',352,118,1.12,3],
+ ['大前天夜里，我躺在床上数。十一，十二……十三。',360,96,1.3,4],
+ ['我当是自己老糊涂了。披上衣裳出去一看，街上站满了人，都在数。',300,384,1.16,3],
+ ['第二天，天没亮。到今天，也没亮。',330,372,1,6]
+]
+const TWELVE=7
+function* sage(e){
+ e.stage(8,{x:520,y:562,a:3.8})
+ port(e,2)
+ e.extra('npc2',{x:262,y:408,tall:1.06,name:'石翁',c:'#8fd0d8'})
+ ;[['npc7',292,424],['npc4',312,408],['npc5',338,430],['npc3',300,372],['npc6',372,404]].forEach(([a,x,y])=>e.extra(a,{x,y}))
+ let seen=-1,at=0,rung=0,gone=false
+ e.leap=()=>{gone=true;e.lines=null}
+ e.each=()=>{
+  if(!e.lines)return
+  const i=e.line,[,x,y,zoom,len]=told[i]
+  if(i!==seen){seen=i;at=e.time;if(x)e.look(x,y,zoom,len);
+   if(i===told.length-1)e.tone(.3,.36,.66)
+   if(i===TWELVE+1)for(const [a,x,y] of [['npc8',418,372],['npc9',236,366],['npc1',392,430],['npc8',206,428]])e.extra(a,{x,y})}
+  // Three strokes over the tower, and the last one comes late.
+  if(i===TWELVE&&rung<3&&e.time-at>[.5,1.5,3.3][rung])e.toll({x:396,y:118},rung<2?5:13,rung++<2?70:150)
+ }
+ e.look(222,400,1.4,0);e.fade(0,1.4)
+ const from=e.time;yield ()=>gone||e.time-from>1.5
+ if(!gone)yield e.say(...told.map(([text])=>['sage',text]))
+ e.leap=()=>{};e.fade(1,gone?.3:1.3);yield gone?.35:1.5
+}
+
 function* gate(e){
  const drake=e.hero===DRAKE,luna=e.hero===LUNA,keeper=drake?CAMELLIA:DRAKE
  e.stage(8,{x:306,y:404,a:1.2})
@@ -39,6 +76,8 @@ function* gate(e){
  e.look(506,540,1.3,0);e.fade(0,1.6)
  comes(e,0);comes(e,1)
  yield .7
+ // From here on the button skips the whole chapter.
+ e.leap=null
  e.title('第一章 · 多出来的一下','钟停在第十三下。天，三天没亮了。')
  e.look(438,470,1.24,3.4)
  yield 2.1
@@ -194,7 +233,7 @@ function* home(e){
  e.stage(8,{x:500,y:534,a:3.8})
  port(e,11)
  e.cast(keeper,{x:428,y:462});e.cast('wick',{x:392,y:436})
- ;[[262,404],[236,430],[288,434],[222,398],[306,418],[256,446],[330,440]].forEach(([x,y],i)=>e.extra(crowd[i],{x,y}))
+ ;[[262,404],[236,430],[288,434],[222,398],[306,418],[256,446],[330,440]].forEach(([x,y],i)=>e.extra(i===5?'npc2':crowd[i],{x,y}))
  const girl=self?null:e.cast(LUNA,{x:512,y:548},{follow:true})
  e.fade(0,1.2);yield .8
  e.quiet=false
@@ -217,6 +256,6 @@ function* home(e){
  yield e.end('第一章 · 多出来的一下','十二盏灯，都亮着。')
 }
 export const opening={
- name:'第一章 · 多出来的一下',art:['omen','bustwick','bust1','bust9','bust13','bust11'],
- *play(e){yield* gate(e);yield* road(e);yield* chapel(e);yield* home(e)}
+ name:'第一章 · 多出来的一下',art:['omen','npc2','bustwick','bust1','bust9','bust13','bust11'],
+ *play(e){yield* sage(e);yield* gate(e);yield* road(e);yield* chapel(e);yield* home(e)}
 }

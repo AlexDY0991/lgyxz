@@ -55,7 +55,7 @@ try{
   assert.deepEqual(await page.evaluate(()=>[qaGame.episode.actor.hero,qaGame.episode.actor.name]),[11,'花钟'])
   assert.deepEqual(await data(),before)
   if(online){assert.ok(await finish());await area('storyDone')}
-  else{await area('storySkip');await area('yes')}
+  else{await area('introSkip');await area('storySkip');await area('yes')}
   await world()
   // Finished: a level and the first keepsake. Skipped: as the character was.
   if(online){
