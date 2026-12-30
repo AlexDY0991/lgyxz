@@ -16,7 +16,7 @@ function desk(v,kit){
  v.askRanks()
  // Categories on the left, one group of boards at a time.
  const ax=x+33,lw=196,GROUPS=[...new Set(BOARDS.map(b=>b.group))],shown=boardOf(v.rankTab).group,list=BOARDS.filter(b=>b.group===shown)
- GROUPS.forEach((q,i)=>v.button('rankGroup'+i,q,ax+i*66,y+96,62,34,()=>{v.rankTab=BOARDS.find(b=>b.group===q).id;v.rankPage=0},q===shown))
+ GROUPS.forEach((q,i)=>v.button('rankGroup'+i,either(q,['Main','Stats','Runs'][i]),ax+i*66,y+96,62,34,()=>{v.rankTab=BOARDS.find(b=>b.group===q).id;v.rankPage=0},q===shown))
  let yy=y+146;const step=Math.min(34,(h-180)/list.length)
  for(const b of list){
   const on=v.action('rank-'+b.id,b.label,ax,yy-2,lw,step,()=>{v.rankTab=b.id;v.rankPage=0}),at=v.rankTab===b.id
