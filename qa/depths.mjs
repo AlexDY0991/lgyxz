@@ -6,6 +6,7 @@ import {createProfile,required} from '../src/loot.js'
 import {zones,barred,nav,packLevels,bands,layers,layerId} from '../src/world.js'
 import {MINE,mouths,caves} from '../src/caves.js'
 import {DEPTHS_OPEN} from '../src/core.js'
+import {expose} from '../src/combat.js'
 import {LAMP,TIDE,SONG,ICE,STATUE,HOURS} from '../src/depths.js'
 const day=864e5
 const hero=(preview,lv=24,now=()=>20600*day+3600e3)=>{
@@ -28,7 +29,7 @@ for(const id of [...Object.keys(caves).map(Number),503,623,633]){
  assert(lv.every(l=>l>=lo-1&&l<=hi+1),id+' levels '+lv)
  for(const b of [...z.points,...z.packs])if(!(z.base&&b.kind==='chest'))assert(n.open(b.x,b.y),id+' '+b.id)
  const from=n.nearest(...z.spawn)
- for(const b of [...z.points,...z.packs])assert(n.path?.(from.x,from.y,b.x,b.y)!==null,id+' reach '+b.id)
+ for(const b of [...z.points,...z.packs])assert(n.path(from,b).length>0,id+' reach '+b.id)
  if(z.depth&&!z.base)assert(z.points.some(b=>b.kind==='story')&&z.points.some(b=>b.id==='chest'))
 }
 // In by each mouth, and out again to it.
@@ -105,4 +106,13 @@ console.log('PASS '+Object.keys(caves).length+' floors and three nights: levels,
  w.travel(p,87);assert.equal(p.scene.z.id,86,'shut');now=HOURS.every*7001+60e3;w.travel(p,87);const g=p.scene;assert.equal(g.z.id,87)
  p.mhp=p.hp=1e9;run(w,5);const king=()=>g.mobs.find(v=>v.group==='king87'&&v.chief&&!v.dead&&!v.gone);assert(king(),'the keeper');clear(g);run(w,6);assert(!king(),'once');now+=HOURS.every;run(w,6);assert(king(),'and the next time')
 }
-console.log('PASS lamps, tide, song, ice, statues, doors, hours')
+// 压舱的人: the swung chain spares whoever stands at his stones, then a crack runs down the planks.
+{
+ const {p,g,still}=enter(75,24),e=g.mobs.find(v=>v.sig==='ballast');assert.equal(e?.name,'压舱的人')
+ const next=()=>{g.threats.length=0;Object.assign(e,{sigAt:0,attackAt:0,swing:null,stagger:0});still(e.x+60,e.y);assert(g.signature(e,p),'his turn');return g.threats.filter(h=>h.source===e.id)}
+ const at=(h,n)=>expose({x:h.x+n,y:h.y,radius:p.radius},h)
+ const [ring]=next();assert.equal(ring.shape,'ring')
+ assert.deepEqual([at(ring,16),at(ring,70),at(ring,125)],[false,true,false],'safe close in and well away')
+ const [line]=next();assert.equal(line.shape,'line');assert(at(line,40)&&!expose({x:line.x+40,y:line.y+60,radius:p.radius},line),'straight at the hero')
+}
+console.log('PASS lamps, tide, song, ice, statues, doors, hours, the ballast')

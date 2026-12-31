@@ -1,17 +1,24 @@
 // 成长路线推算：三种玩家从 20 级玩到 40 级，每周到哪、有什么。只用内存数据，不碰存档。
-// node qa/economy-life.mjs [20-29级经验倍数] [30-35级] [36-39级] [每天攒几小时双倍经验]
+// node qa/economy-life.mjs [20-29级经验倍数] [30-35级] [36-39级] [每天攒几小时双倍经验] [one：每锤一颗祝福；不写就按游戏里的实际价格]
+// 倍数不写就用游戏里的 TUNE.climb。倍数只乘在 plainNeed 上，levelNeed 已经乘过一次，不能再乘。
 // 假设写在这里，上架后用真实数据换掉：
 const KILLS=1000        // 真人每小时打倒的小怪（12 月实测金币反推，脚本代打是 1600 以上）
 const BLESS=8,SOUL=1    // 野外每小时出的祝福、灵魂
 const RUN={min:14,bless:5,soul:.6} // 每周前两次副本，每次的时间和宝石
 const OTHER=.12         // 塔、交易、整理背包、跑路占掉的时间
 import {seedRng} from '../src/core.js'
-import {levelNeed,killXp} from '../src/loot.js'
-import {bounties,bountyPay,dailyPay} from '../src/quests.js'
+import {plainNeed,slowness,levelNeed,killXp} from '../src/loot.js'
+import {upCost} from '../src/gear.js'
+import assert from 'node:assert/strict'
+import {bounties,bountyPay,dailyPay,talePay} from '../src/quests.js'
 import {WHOLE as tales} from '../src/tales/list.js'
-const [m2=2,m3=3,m4=m3,REST=0]=process.argv.slice(2).map(Number),need=n=>levelNeed(n)*(n<30?m2:n<36?m3:m4)
+const args=process.argv.slice(2),ONE=args.at(-1)==='one'
+const [m2=slowness(20),m3=slowness(30),m4=slowness(36),REST=0]=args.slice(0,ONE?-1:undefined).map(Number),need=n=>plainNeed(n)*(n<30?m2:n<36?m3:m4)
+// With no arguments this must be the climb the game itself asks for.
+if(m2===slowness(20)&&m3===slowness(30)&&m4===slowness(36))for(let n=20;n<40;n++)assert.equal(need(n),levelNeed(n),'level '+n)
+const step=v=>ONE?1:upCost(v+1)[1]
 const main=tales.filter(t=>t.part>5&&t.lv<=40),chance=[.8,.6,.4],rng=seedRng(5)
-const share=[20,25,30,35].map(a=>{let hunt=0,quest=0;for(let n=a;n<a+5;n++)hunt+=levelNeed(n);for(const t of main)if(t.lv>=a&&t.lv<a+5)quest+=levelNeed(t.lv);for(const b of bounties)if(b.lv>=a&&b.lv<a+5)quest+=bountyPay(b).xp;return a+'→'+(a+5)+' 任务占 '+Math.round(quest/hunt*100)+'%'})
+const share=[20,25,30,35].map(a=>{let hunt=0,quest=0;for(let n=a;n<a+5;n++)hunt+=need(n);for(const t of main)if(t.lv>=a&&t.lv<a+5)quest+=talePay(t).xp;for(const b of bounties)if(b.lv>=a&&b.lv<a+5)quest+=bountyPay(b).xp;return a+'→'+(a+5)+' 任务占 '+Math.round(quest/hunt*100)+'%'})
 console.log('现在：',share.join('  '))
 let raw=0;for(let n=20;n<40;n++)raw+=need(n)/(KILLS*1.16*killXp(n));console.log('倍数',m2,m3,m4,'· 每天双倍',REST,'小时','· 20→40 全靠打怪',Math.round(raw),'小时')
 for(const [name,week,days] of [['一周 5 小时',5,5],['一周 10 小时',10,6],['一周 20 小时',20,7]]){
@@ -24,13 +31,13 @@ for(const [name,week,days] of [['一周 5 小时',5,5],['一周 10 小时',10,6]
    const hunt=week*(1-OTHER)-2*RUN.min/60-.3
    for(let d=0;d<days;d++){rest=Math.min(REST*4,rest+REST*7/days) // 没上线的日子也攒，最多攒四天
     for(let q=0;q<10;q++){h+=week/days/10;{const t=hunt/days/10,x=Math.min(t,rest);rest-=x;gain((t+x)*KILLS*1.16*killXp(Math.min(lv,40)))}
-     for(const t of main)if(!told.has(t.id)&&t.lv<=lv){told.add(t.id);gain(levelNeed(t.lv))}
+     for(const t of main)if(!told.has(t.id)&&t.lv<=lv){told.add(t.id);gain(talePay(t).xp)}
      for(const b of bounties)if(b.lv>=20&&!told.has(b.id)&&b.lv<=lv){told.add(b.id);gain(bountyPay(b).xp)}}
     gain(3*dailyPay(lv).xp)
     const now=lv>=40?40:lv>=30?30:20
     if(now!==tier){tier=now;up.fill(0);set.clear()} // 换档，全部从 +0 开始
     bless+=BLESS*hunt/days;soul+=SOUL*hunt/days
-    while(bless>=1&&up.some(v=>v<6)){bless--;up[up.findIndex(v=>v<6)]++}
+    for(let i;(i=up.findIndex(v=>v<6))>=0&&bless>=step(up[i]);){bless-=step(up[i]);up[i]++}
     while(tier>=30&&soul>=1){const i=up.findIndex(v=>v>=6&&v<9);if(i<0)break;soul--;up[i]=rng()<chance[up[i]-6]?up[i]+1:6}
     if(tier===40){if(!seen6&&up.every(v=>v>=6))seen6=w+1;if(!seen9&&up[0]===9)seen9=w+1;if(!seenAll&&up.every(v=>v===9))seenAll=w+1}
    }

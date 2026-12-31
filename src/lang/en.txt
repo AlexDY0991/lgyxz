@@ -1215,6 +1215,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 沙暴	Sandstorm
 钟鸣震地	Bell Quake
 钟索	Bell Chain
+抡锚链	Anchor Swing
+压舱石	Dead Ballast
 更夫：“别告诉他们。他们以为，明天会来。”	Watchman: “Don't tell them. They think tomorrow will come.”
 退潮	Ebb
 十字浪	Crosscurrent

@@ -129,8 +129,9 @@ export class Drops {
    if(pile)pile.push(item)
    else scene.note(p,'拾取 '+ranks[item.rank]+' '+gearLine(item)+suffix,gearIcon(item),'loot')
   }
-  const rare=d.item.rank>=3
-  if(!pile||pile.length===1||rare)scene.fx('loot',d,{to:{x:p.x,y:p.y},source:p.id,c:rare?rarity[d.item.rank]:'#ffda87',rare,r:12,personal:true})
+  // 祝福 and 灵魂 always get their own receipt: the client flies that very stone.
+  const rare=d.item.rank>=3,jewel=['bless','soul'].includes(d.item.material)
+  if(!pile||pile.length===1||rare||jewel)scene.fx('loot',d,{drop:d.id,to:{x:p.x,y:p.y},source:p.id,c:rare?rarity[d.item.rank]:'#ffda87',rare,r:12,personal:true})
   return true
  }
  view(p){

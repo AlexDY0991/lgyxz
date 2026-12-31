@@ -83,7 +83,7 @@ cave(74,{title:'沉船底舱 · 一层',under:40,mood:'sea',band:[21,22],floor:1
 cave(75,{title:'沉船底舱 · 二层',under:40,mood:'sea',band:[23,24],floor:2,dark:[.56,.57,.64],
  subtitle:'最底下的一层舱。水声很近，像贴着耳朵。',
  up:[260,625,200,620],upName:'回一层',menu:hold,
- king:{room:2,x:770,y:330,name:'压舱的人',hp:5.2,skill:'toll',rest:900,enemies:['anchor','drowned','drowned']},
+ king:{room:2,x:770,y:330,name:'压舱的人',hp:5.2,skill:'ballast',rest:900,enemies:['anchor','drowned','drowned']},
  fire:[[175,580,40,.5],[572,195,16,.3],[886,160,16,.3],[1040,170,16,.3],[462,190,16,.3],[1022,490,16,.3]].map(([x,y,r,a])=>[k(x),k(y),k(r),a]),
  points:[...ford(1,430,355,600,625),...ford(2,900,350,1080,565),
   thing('sunk1','露出来的木箱',240,300),thing('sunk2','露出来的木箱',1270,300),thing('sunk3','露出来的木箱',800,680),

@@ -1,5 +1,6 @@
 // 经济评审的独立测算（Claude）。只用内存数据，不碰存档和线上。
-// node qa/economy-check.mjs
+// 只对得上强化重做以前的版本（提交 66b70a9 之前）：先 git worktree 检出 66b70a9~1，再在那里运行。
+// 现在的成长和强化花费看 qa/economy-life.mjs。
 import {seedRng,dungeons,heroes} from '../src/core.js'
 import {createProfile,settle,receiveItem,required,levelNeed,killXp,level} from '../src/loot.js'
 import {makeItem,sumGear,worth,setsFor,SETS,upCost,UP_STEP,DROPS,TIERS,wearError,rerollExtras,REROLL_STONES,migrateGear,STATS,ascendCost,itemTier} from '../src/gear.js'

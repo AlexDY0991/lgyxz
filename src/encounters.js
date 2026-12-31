@@ -74,7 +74,8 @@ export const fieldBoss={
  echo:{first:4,cd:11,calls:[[.45,['iron']]]},
  sand:{first:3.5,cd:10,calls:[[.5,['spike','drake']]]},
  past:{first:2.5,cd:8,calls:[]},
- toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3}
+ toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3},
+ ballast:{first:3,cd:8,calls:[[.6,['acolyte','acolyte']]],rage:.3}
 }
 /** Who answers a field boss's call out on the newer maps. */
 const help={40:{hound:'miner',iron:'dial',spike:'crystal',drake:'skiff',acolyte:'echoes'},
@@ -545,6 +546,15 @@ export class Encounters extends Combat {
    }else{
     const far=near.sort((a,b)=>dst(b,e)-dst(a,e))[0]||target
     this.strikeWind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.46,{physical:true}),1.3)
+   }
+  }else if(e.sig==='ballast'){
+   // 压舱的人: the anchor chain swung round him, safe close to his stones, and
+   // then his whole weight, a crack running down the planks.
+   if((e.tolls=(e.tolls||0)+1)%2){
+    this.strikeWind(e,1.9,'抡锚链 · 可打断',true,[ring(e,98,42)],h=>this.harmful(e,h,.56,{physical:true,stun:.4}),1.5)
+   }else{
+    const far=near.sort((a,b)=>dst(b,e)-dst(a,e))[0]||target
+    this.strikeWind(e,1.45,'压舱石',false,[bar(e,step(e,dir(e,far),190),17)],h=>this.harmful(e,h,.5,{physical:true}),1.4)
    }
   }
   return true
