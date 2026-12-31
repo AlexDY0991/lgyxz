@@ -9123,10 +9123,10 @@ AI / 镜像	AI / Mirrors
 种下蝶印，造成 110% 伤害，再放 6 只飞蛾扑上去，每只 20%。5 秒内月蛾对它们的伤害翻倍。	Plant a mark for 110% damage and send 6 moths at 20% each. Her moths deal double damage to marked enemies for 5 seconds.
 队里缺治疗时，当治疗	Heal, when the party has no healer
 留意队友的血	Watch your allies' health
-月蛾每 1.5 秒咬一口，造成 35% 伤害，并为附近最虚弱的队友回复 35% 法强的生命。	Her moth bites every 1.5 seconds for 35% damage and heals the weakest ally nearby for 35% Spell Power.
-种下蝶印，造成 110% 伤害，并为最虚弱的两名队友各回复 70% 法强的生命。	Plant a mark for 110% damage and heal the two weakest allies for 70% Spell Power each.
-为自己和选中的队友各回复 140% 法强的生命，再加 110% 法强的护盾，持续 4 秒。	Heal yourself and a chosen ally for 140% Spell Power each, with a 110% Spell Power shield for 4 seconds.
-召来蝶群，5 次各造成 50% 伤害，每次为 10 码内的队友回复 75% 法强的生命。	Call a swarm that strikes 5 times for 50% damage, each time healing allies within 10 m for 75% Spell Power.
+月蛾每 1.5 秒咬一口，造成 35% 伤害，并为附近最虚弱的队友回复 20% 法强的生命。	Her moth bites every 1.5 seconds for 35% damage and heals the weakest ally nearby for 20% Spell Power.
+种下蝶印，造成 110% 伤害，并为最虚弱的两名队友各回复 45% 法强的生命。	Plant a mark for 110% damage and heal the two weakest allies for 45% Spell Power each.
+为自己和选中的队友各回复 95% 法强的生命，再加 90% 法强的护盾，持续 4 秒。	Heal yourself and a chosen ally for 95% Spell Power each, with a 90% Spell Power shield for 4 seconds.
+召来蝶群，5 次各造成 50% 伤害，每次为 10 码内的队友回复 60% 法强的生命。	Call a swarm that strikes 5 times for 50% damage, each time healing allies within 10 m for 60% Spell Power.
 有队友时，让大家更强	With a party: make everyone stronger
 10 码内的队友伤害提高 6%。走动会拾到音符，最多 2 枚，伤害招式用掉 1 枚，多打 90%。	Allies within 10 m deal 6% more damage. Walking picks up notes, 2 at most. A damage skill spends one for 90% extra damage.
 音符弹向敌人，首击 145%，再弹两次，各 75%。	A note strikes for 145% damage and bounces twice for 75% each.

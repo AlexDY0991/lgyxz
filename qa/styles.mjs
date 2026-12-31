@@ -107,7 +107,7 @@ assert.equal(ownLv('B02'),1)
  const a=start(13,0,3,60),b=start(13,1,3,60);for(const s of [a,b]){s.p.engaged=s.g.t+99;s.run(3)}
  assert.equal(a.g.pets.filter(q=>q.owner===a.p||q.owner===a.p.id).length,3);assert.equal(b.g.pets.filter(q=>q.owner===b.p||q.owner===b.p.id).length,1)
  a.cast(0);a.run(1);assert.equal(a.count('H13K'),6)
- b.p.hp=b.p.mhp*.4;const hp=b.p.hp;b.cast(0);b.run(.6);assert.ok(b.p.hp>hp+b.p.stat.power*.6)
+ b.p.hp=b.p.mhp*.4;const hp=b.p.hp;b.cast(0);b.run(.6);assert.ok(b.p.hp>hp+b.p.stat.power*.4)
 }
 // 柳行歌: 合奏 lifts whoever stands by, 独奏 only himself, and hits harder.
 {

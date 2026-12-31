@@ -200,11 +200,11 @@ const moves={
   },({g,p,spot,ring,later,stat})=>{
    g.fx('bolt',p,{to:spot,c:MINT,duration:.2,key:'H13Q',source:p.id})
    later(.2,()=>ring(spot,2*U,1.1,MINT,v=>print(g,p,v,5)))
-   later(.3,()=>{for(const q of weakest(g,p).slice(0,2)){g.fx('bolt',spot,{to:at(q),c:MINT,duration:.3,silent:true,key:'H13P',source:p.id});g.heal(p,q,stat.power*.7)}})
+   later(.3,()=>{for(const q of weakest(g,p).slice(0,2)){g.fx('bolt',spot,{to:at(q),c:MINT,duration:.3,silent:true,key:'H13P',source:p.id});g.heal(p,q,stat.power*.45)}})
   }],
- H13E:[null,({g,p,stat,k})=>{for(const q of new Set([p,g.ally(p,k.aim)])){g.heal(p,q,stat.power*1.4);g.guard(p,q,stat.power*1.1,4,MINT)}}],
+ H13E:[null,({g,p,stat,k})=>{for(const q of new Set([p,g.ally(p,k.aim)])){g.heal(p,q,stat.power*.95);g.guard(p,q,stat.power*.9,4,MINT)}}],
  H13R:[null,({g,p,spot,ring,later,hit,stat})=>{
-  const pulse=()=>{for(const q of unitsIn(g.friends(p),p,10*U))g.heal(p,q,stat.power*.75)}
+  const pulse=()=>{for(const q of unitsIn(g.friends(p),p,10*U))g.heal(p,q,stat.power*.6)}
   ring(spot,4*U,.5,MINT);pulse()
   for(let i=1;i<=4;i++)later(i,()=>{g.fx('burst',spot,{c:MINT,r:4*U,key:'H13R',source:p.id});for(const v of unitsIn(g.foes(p),spot,4*U))hit(v,.5);pulse()})
  }],
@@ -279,7 +279,7 @@ export function bite(g,p,v){
  g.hit(p,v,(s===0?.22:s===1?.35:.45)*twice,null,'followup')
  if(s!==1)return
  const q=weakest(g,p).find(q=>q.hp<q.mhp)
- if(q){g.fx('bolt',v,{to:at(q),c:MINT,duration:.3,silent:true,key:'H13P',source:p.id});g.heal(p,q,p.stat.power*.35)}
+ if(q){g.fx('bolt',v,{to:at(q),c:MINT,duration:.3,silent:true,key:'H13P',source:p.id});g.heal(p,q,p.stat.power*.2)}
 }
 
 // ---- what a way does by itself ---------------------------------------------
