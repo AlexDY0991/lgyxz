@@ -37,6 +37,16 @@ const got=frame(10.49)
 assert(stones.handled.has(got.events.find(e=>e.type==='loot')))
 assert.equal(p.data.bless,before+1)
 assert.equal(stones.trails.length,1)
+// Draw the return at least once. The airborne mesh is gone at this point.
+{
+ let lights=0
+ const ctx=new Proxy({globalAlpha:1,createRadialGradient:()=>({addColorStop(){}}),
+  drawImage(_,x,y){assert(Number.isFinite(x)&&Number.isFinite(y));lights++}
+ },{get:(g,k)=>g[k]??(()=>{})})
+ globalThis.document={createElement:()=>({getContext:()=>ctx})}
+ try{stones.flights(ctx,(x,y)=>[x,y],false,true)}finally{delete globalThis.document}
+ assert(lights>0)
+}
 assert.deepEqual(attacks(),[0])
 frame(11)
 assert.equal(stones.trails.length,0)
@@ -93,3 +103,10 @@ console.log('PASS blessing, soul, ordinary drops, party isolation, early pickup,
  assert.equal(fx.live.size,0)
  console.log('PASS real gather tick and two timed pickups',spans)
 }
+
+// The body of each chime must stay in the bright register, with no
+// sub-octave thump or descending sine ramp underneath it.
+const modes=voices.filter(v=>v[4]==='sine')
+assert(modes.every(([hz,,,,,end])=>hz>=1900&&hz===end))
+assert.deepEqual([...new Set(modes.filter(v=>v[1]>1.4).map(v=>v[0]))],[2240,1990,2650])
+console.log('PASS fixed bright glass modes, no low strike')

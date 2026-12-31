@@ -69,7 +69,7 @@ export function ground(view,f){
   const u=ox+(x-ox)*k,v=oy+(y-oy)*k-68*Math.sin(k*Math.PI)
   const dock=feet&&Math.abs(x-feet[0])<82&&Math.abs(y-feet[1])<68
   if(stone){
-   if(!stones.draw(g,stone,x,y,ox,oy,motion,danger,view.app.settings.quality==='low',dock,big))continue
+   if(!stones.landed(stone,motion))continue
   }else{
    const {height,flash,alpha}=beacon(t.rank,age,motion,danger,mat)
    g.save();g.globalAlpha*=alpha

@@ -10,6 +10,7 @@ import {zones} from '../src/world.js'
 const browser=await launch()
 try{
  for(const lang of ['zh','en']){
+  if(process.env.TAKE&&lang!==process.env.TAKE)continue
   const profile=geared(1,20,4,10)
   profile.pos={zone:1,x:zones[1].spawn[0],y:zones[1].spawn[1]}
   profile.gather=0
@@ -35,10 +36,17 @@ try{
     if(type==='dock')f.drops=f.drops.map((d,i)=>i?d:{...d,x:p.x,y:p.y})
     f.threats=type==='warning'?[{shape:'circle',x:p.x+45,y:p.y,c:'#ff6042',cue:'disc',r:51,start:f.t-.7,end:f.t+.32}]:[]
     a.settings.motion=type!=='low'
-    a.settings.quality=type==='low'?'low':'high'
+    e.quality=a.settings.quality=type==='low'?'low':'high'
     a.receive(f);a.paint(now+age*1000,.05,true);u.draw(now/1000+age)
     await Promise.all(Object.values(u.media.loading))
     e.draw(f,{x:p.x,y:p.y},0,true);u.draw(now/1000+age)
+    for(const pool of e.crystals.pools){
+     const item=pool[0],mesh=item?.stone.children[0]
+     if(!item?.root.visible||item.root.parent!==e.scene||!mesh.isMesh||!mesh.material.depthTest||!mesh.castShadow)
+      throw Error('missing world geometry')
+     if(type==='warning'&&item.light.visible)throw Error('spill in danger zone')
+     if(type==='low'&&!mesh.material.uniforms.simple.value)throw Error('low quality budget')
+    }
     for(const d of ds.slice(0,2))for(const id of [d.id,'icon'+d.id]){
      const hit=u.areas.find(q=>q.id===id)
      if(!hit)throw Error('no target '+id+' '+type)

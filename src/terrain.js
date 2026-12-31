@@ -1,3 +1,4 @@
+import {StoneStage} from './stone-cut.js'
 import {StoneDrops} from './stone-drop.js'
 export {rangedCue} from './ranged-audio.js'
 export {gloom} from './gloom.js'
@@ -282,6 +283,7 @@ export class Theatre{
   driver.shadowMap.enabled=true;driver.shadowMap.type=T.PCFShadowMap;driver.autoClear=true
   this.detail=new Details(effects)
   this.stones=new StoneDrops()
+  this.crystals=new StoneStage()
   this.cam=new T.OrthographicCamera(-14,14,8,-8,.01,420)
   this.scene=new T.Scene()
   this.fixtures=new Fixtures(this.scene)
@@ -749,6 +751,7 @@ export class Theatre{
   this.detail.prepare(this,frame,dt)
   this.signs.needsUpdate=true
   this.fixtures.paint(frame,this.clock)
+  this.crystals.paint(this,warning,low)
   this.gpu.render(this.scene,this.cam)
   this.detail.paint(this,frame,focus,dt)
  }

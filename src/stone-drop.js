@@ -1,27 +1,26 @@
 import {dst} from './core.js'
-import {drawCut,returning} from './stone-cut.js'
+import {glowAt,star,px} from './ink.js'
 
-const impact=.32
+export const impact=.32
 const gems={
  bless:{tone:'#ffda83',ink:'#40200d',fire:'#ff941f',rim:'#fff6b1'},
  soul:{tone:'#dcc3ff',ink:'#251644',fire:'#965bff',rim:'#e9edff',soul:true}
 }
 
-// A hard contact followed by slightly detuned crystal modes. The second,
-// smaller stone in the violet cluster answers after the initial strike.
+// A glass edge, without the descending half-frequency knock of a bell.
+// Keep the sustained energy in the upper midrange, the bright overtones short.
 export function ringStone(bells,kind,delay=0){
  const strike=(hz,at,gain)=>{
-  const mode=(ratio,duration,level,rise=.002)=>bells.voice(hz*ratio,duration,gain*level,at,'sine',hz*ratio,rise)
-  bells.voice(3800,.056,.088*gain,at,'wind',1230,.001)
-  bells.voice(hz*.52,.16,.115*gain,at,'sine',hz*.42,.002)
-  mode(1,1.96,.19)
-  mode(1.003,1.28,.069,.008)
-  mode(1.503,1.03,.056)
-  mode(2.372,.53,.037)
-  mode(3.113,.175,.017)
+  const mode=(ratio,duration,level,rise=.0015)=>bells.voice(hz*ratio,duration,gain*level,at,'sine',hz*ratio,rise)
+  bells.voice(6400,.031,.036*gain,at,'wind',4800,.0009)
+  mode(1,1.52,.149)
+  mode(1.0021,1.15,.043,.006)
+  mode(1.996,.44,.057)
+  mode(2.617,.19,.023)
+  mode(3.07,.092,.012)
  }
- if(kind==='bless')strike(1318,delay,1)
- else if(kind==='soul'){strike(784,delay,.86);strike(1175,delay+.165,.79)}
+ if(kind==='bless')strike(2240,delay,1)
+ else if(kind==='soul'){strike(1990,delay,.84);strike(2650,delay+.165,.74)}
 }
 
 // Consume only the owner's existing snapshots and loot events. No new
@@ -83,13 +82,23 @@ export class StoneDrops{
   }
   this.now=now
  }
- draw(g,s,x,y,ox,oy,motion,danger,low,dock,big){
-  const age=Math.max(0,s.age),k=motion?Math.min(1,age/impact):1
-  const u=ox+(x-ox)*k,v=oy+(y-oy)*k-(danger?32:79)*Math.sin(Math.PI*k)
-  if(!dock||k<1)drawCut(g,s.gem,u,v,motion?age-impact:2,motion,danger,low,big?1:.72)
-  return k===1
- }
+ landed(s,motion){return !motion||s.age>=impact}
  flights(g,pos,danger,big){
   for(const t of this.trails) returning(g,t.gem,pos(t.ev.x,t.ev.y),pos(t.ev.to.x,t.ev.to.y),(this.now-t.start)/460,danger,big)
  }
+}
+
+function returning(g,gem,from,to,k,danger,big){
+ g.save()
+ g.globalCompositeOperation='lighter'
+ const size=big?1:.72
+ if(danger)g.globalAlpha*=.26
+ for(let i=6;i>=0;i--){
+  const q=px(k-i*.029),p=q*q*(3-2*q)
+  const x=from[0]+p*(to[0]-from[0]),y=from[1]+p*(to[1]-from[1])-size*(34+p*28+74*Math.sin(q*Math.PI))
+  const r=(1-i/7)*px((1-k)*5)*size
+  glowAt(g,gem.fire,x,y,25*r,.72)
+  star(g,x,y,r*14,gem.rim,k*2.4)
+ }
+ g.restore()
 }
