@@ -5800,7 +5800,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 仓库	Storage
 锻造	Forge
 金币	Gold
-金币　买东西、强化、洗炼和打造都要用。	Gold: for buying, upgrading, reforging and orders at the forge.
+金币　买东西、洗炼和打造都要用。	Gold: for buying, reforging and orders at the forge.
 返回属性	Back to stats
 前往锻造	To the forge
 角色属性	Character Stats
@@ -7215,7 +7215,7 @@ AI 队友	AI Allies
 {}/秒	{}/s
 技能等级	Skill levels
 装备上的技能等级词条，按技能栏顺序	Skill levels from gear, in the order of your skill bar
-买东西、强化、洗炼和打造都要用。	For buying, upgrading, reforging and orders at the forge.
+买东西、洗炼和打造都要用。	For buying, reforging and orders at the forge.
 {} 级{}{}	Level {}{}{}
 正在使用	In use
 身上 {}{}	Worn {}{}
@@ -9083,3 +9083,13 @@ AI / 镜像	AI / Mirrors
 
 # src/ui/armory.js
 有月卡才能继续升级	Level up further with the Monthly Pass
+先把它放进背包再强化	Move it to your bag first
++7 到 +9 要用灵魂之石	+7 to +9 take a Soul Stone
++1 到 +6 用祝福之石就行	+1 to +6 only take a Blessing Stone
+再点一下	Tap again
+点一下拿起，再点装备就强化	Pick it up, then tap a piece of gear
+没成会回到 +{}，灵魂照扣。再点一下就敲	A miss goes back to +{} and the Soul Stone is spent. Tap again to strike
+拿着{}：点一件装备就强化，再点宝石放下	Holding {}: tap gear to upgrade it, tap the stone to put it back
++1 到 +6 必成	+1 to +6, sure
++7 到 +9	+7 to +9
+点一下宝石拿起来，再点装备，就强化了。	Tap a stone to pick it up, then tap a piece of gear.

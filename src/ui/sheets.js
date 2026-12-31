@@ -1,6 +1,7 @@
 import {lens} from './gear-view.js'
 import {span,either,english} from '../tongue.js'
 import {skillPage,signaturePair} from './handheld.js'
+import {held,use,over,stone,inHand,play,stepOf,grab,strike} from './anvil.js'
 import {drawArmory,ores,craftBill,canPay} from './armory.js'
 import {gemsOn} from './jewelcase.js'
 import {talentsOn,talentsWait} from './nightdoor.js'
@@ -103,7 +104,7 @@ export class Sheets extends HUD {
    const m=materials[k],left=x+112-(list.length-i)*63-(m?0:40)
    if(m)this.artIcon(m.icon,left-13,y-13,26);else mark(this.g,'coin',left,y,19,gold)
    this.text(coin(p[k]||0),left+16,y+1,14.5,p[k]?m?ivory:gold:dim,'left',number,600,.1,m?34:74)
-   this.action('currency'+i,m?m.name:'金币',left-14,y-20,m?60:100,40,null,{title:(m?m.name:'金币')+'  '+(p[k]||0),detail:m?m.help:'买东西、强化、洗炼和打造都要用。'},false)
+   this.action('currency'+i,m?m.name:'金币',left-14,y-20,m?60:100,40,()=>grab(this,k),{title:(m?m.name:'金币')+'  '+(p[k]||0),detail:m?m.help:'买东西、洗炼和打造都要用。'},this.panel==='bag'&&(k==='bless'||k==='soul'))
   }
  }
  gear(action){this.app.send({op:'gear',action})}
@@ -209,6 +210,10 @@ export class Sheets extends HUD {
  }
  inventory(){
   if(this.app.pad)return drawArmory(this)
+  this.wares();const b=this.bounds
+  if(!this.inv.make){inHand(this,b.x+33,b.y+664,1078,14.5);play(this)}
+ }
+ wares(){
   const p=this.profile,me=this.frame.me,h=heroes[p.hero-1]
   const {x,y,w}=this.shell('行装','',1144,681)
   const g=this.g,q=this.inv
@@ -236,13 +241,15 @@ export class Sheets extends HUD {
   const keys=spellButtons(this.app.settings.control)
   for(let i=0;i<7;i++){
    const b=worn(p,i),xx=ax+(i%2)*156,yy=y+360+(i>>1)*64
-   const on=this.action('worn'+i,slotNames[i],xx,yy,149,52,()=>{q.slot=i;q.uid=b?.uid;q.confirm=0},iTip(p,b,keys))
+   const on=this.action('worn'+i,slotNames[i],xx,yy,149,52,()=>{if(b&&held(this))use(this,b);q.slot=i;q.uid=b?.uid;q.confirm=0},iTip(p,b,keys))
    if(b)this.artIcon(b,xx,yy,48,rarity[b.rank],chosen===b||on)
    else{
     trim(g,xx,yy,48,48,on?gold:'#594b3a','#151418',4)
     mark(g,'plus',xx+24,yy+24,19,faint)
    }
-   this.text(slotNames[i]+(p.up[i]?' +'+p.up[i]:''),xx+56,yy+13,13.2,dim)
+    if(b)over(this,b,xx,yy,48)
+   const up=b?stepOf(this,b):0
+   this.text(slotNames[i]+(up?' +'+up:''),xx+56,yy+13,13.2,dim)
    this.text(b?gearName(b):'空位',xx+56,yy+35,14.4,b?rarity[b.rank]:dust,'left',serif,600,.17,93)
    if(b)this.text(b.lv+'',xx+43,yy+45,11,ivory,'right',number,600)
   }
@@ -262,12 +269,13 @@ export class Sheets extends HUD {
    const t=bag[i+q.offset*per]
    if(t){
     const sel=q.multi&&q.picks.has(t.uid)
-    const click=q.multi?()=>{sel?q.picks.delete(t.uid):q.picks.add(t.uid);q.bulk=0}:()=>{q.uid=t.uid;q.slot=t.slot;q.confirm=0}
+    const click=q.multi?()=>{sel?q.picks.delete(t.uid):q.picks.add(t.uid);q.bulk=0}:()=>{if(!inBank&&held(this))use(this,t);q.uid=t.uid;q.slot=t.slot;q.confirm=0}
     this.action('item'+t.uid,gearName(t),xx,yy,53,53,click,q.multi||chosen!==t&&pick!==t?iTip(p,t,keys):null)
     g.save();if(q.multi&&!sel&&q.picks.size)g.globalAlpha=.55
     this.artIcon(t,xx,yy,53,rarity[t.rank],sel||t===chosen&&!q.multi||t===pick||this.hot(xx,yy,53,53))
     g.restore()
     this.text(t.lv+'',xx+49,yy+47,11,ivory,'right',number,600)
+    if(!inBank&&!q.multi)over(this,t,xx,yy,53)
     if(sel){dot(g,xx+12,yy+12,8.5,'#c99d5c');mark(g,'check',xx+12,yy+12,12,'#1a140d',2.6)}
     else if(!inBank&&better(p,t))mark(g,'plus',xx+44,yy+10,11,jade,2.3)
     if(t.lock){dot(g,xx+40,yy+12,8,'#0b0b10');mark(g,'lock',xx+40,yy+12,12,gold)}
@@ -330,12 +338,9 @@ export class Sheets extends HUD {
   this.text('强化   +'+now+(u?'  →  +'+(now+1):'  ·  已满级'),cx,y+421,17,gold,'left',serif,600,.5,either(205,212))
   this.text(u?'成功率  '+u[2]+'%':'词条 +'+Math.round((gain(now)-1)*100)+'%',cx+340,y+421,15,u?.[1]?'#ffae62':jade,'right',ui,400,0,either(150,118))
   if(u){
-   const costs=[['祝福之石',u[0],p.bless],['灵魂之石',u[1],p.soul]].filter(q=>q[1])
-   for(const [j,[name,need,have]] of costs.entries()){
-    this.text(name+' '+need,cx+j*140,y+451,14,have<need?danger:ivory,'left',ui,500,0,100)
-   }
+   for(const [j,k] of ['bless','soul'].entries())stone(this,k,cx+j*172,y+436,168,32)
   }else this.text('这件装备已经强化到头了',cx,y+451,14,antique)
-  this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>this.gear({op:'upgrade',uid:t.uid,target:now+1}),true,false,!!u&&t.page===0&&p.bless>=u[0]&&p.soul>=u[1],
+  this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>strike(this,t),true,false,!!u&&t.page===0&&p.bless>=u[0]&&p.soul>=u[1],
    {title:'强化',detail:'+1 到 +6 每次一颗祝福之石，一定成功。+7 到 +9 每次一颗灵魂之石，没成会回到 +'+SAFE_UP+'，装备不会坏。强化等级跟着这件装备走。\n'+auraLine(p),note:'最高 +'+MAX_UP})
   this.button('reroll','洗炼  1 石 · '+gg+' 金',cx+172,y+473,168,40,()=>this.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=1&&p.gold>=gg&&!t.lock,
    {title:'洗炼',detail:'重置额外词条及其数量，保留固定词条。',note:'洗炼石 '+p.stone+' / 1    金币 '+gg})

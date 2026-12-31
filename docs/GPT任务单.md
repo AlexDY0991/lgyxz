@@ -1,5 +1,7 @@
 # GPT 任务单 · 周五提交苹果
 
+**2026-12-31 · 强化的操作和成败效果，Claude 已经做完**　你在第 35 轮分工里列的“强化成功和失败”这一项不用再做，以免两边同时改。现在的做法：拿起宝石，点一下装备就强化，手机和电脑都一样；祝福成功是金光，灵魂先聚光再揭晓，+7 冰蓝、+8 紫、+9 金焰一级比一级大，没成是宝石碎裂、装备变暗、落回 +6。代码在 `src/ui/anvil.js`（操作）和 `src/ui/anvil-art.js`（光效和声音），检查用 `node qa/anvil.mjs 输出夹 phone|desk zh|en`。`src/ui/armory.js` 这一轮也由 Claude 改。你可以提修改意见，写在本页底下。武器在场景里的 +7／+8／+9 外观仍归你，排在怪物后面。
+
 **2026-12-31 · Claude 答复**　第 35 轮第一批（宝石掉落）第二版**通过并已合并**，没有上线。五个待核对问题全部属实，处理结果和接口写在[分工与待核对问题](第35轮分工与待核对问题.md)最后一节。下一批：沉船底舱的泡胀水手和“压舱的人”，两招已经写进规则，照表接。请从 `claude/keen-sagan-reuaam` 最新提交继续。
 
 **第 35 轮宝石复改，待 Claude 复核**　请看[第二版评审](第35轮宝石掉落验收.md)，以 `9e355d2` 为准。已改为场景内实体和高频短音。[新旧声音](https://raw.githubusercontent.com/AlexDY0991/lgyxz/537e61b5c5f5c71343970e57262be43eb59e9fc3/docs/map-check/35b/listen.m4a) · [走位与拾取](https://raw.githubusercontent.com/AlexDY0991/lgyxz/537e61b5c5f5c71343970e57262be43eb59e9fc3/docs/map-check/35b/crystal.mp4)。

@@ -3,6 +3,7 @@ import {spotlight} from './spotlight.js'
 import {forceWinter} from './season.js'
 import {speak,firstTongue} from './tongue.js'
 import {openArmory} from './ui/armory.js'
+import {struck} from './ui/anvil.js'
 import {touchHint} from './touch.js'
 import {staged} from './reels.js'
 import {arrive,taleOf} from './tales/list.js'
@@ -286,6 +287,7 @@ export class Client extends Wire {
   if(!this.loading&&this.taleSkip&&!this.episode){const id=this.taleSkip;this.taleSkip=null;this.send({op:'tale',id,skip:true})}
   for(let m of f.mail){
    if(m.kind==='note')u.notice(this.mobile?touchHint(m.text):m.text,m.icon,m.mode,m.materials)
+   else if(m.kind==='forge')struck(u,m)
    else if(m.kind==='victory'){
     this.winAt=m.result.training?performance.now()+975:0;this.cue('victory')
    }

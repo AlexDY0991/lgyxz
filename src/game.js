@@ -477,6 +477,7 @@ export class Game {
   if(/^gem/.test(c.op)&&!this.gems)return
   let before=p.data.v,prev=p.hero
   const was=p.data.name
+  const piece=c.op==='upgrade'&&p.data.bag.find(t=>t.uid===c.uid),had=piece&&{was:piece.up||0,soul:p.data.soul,all:p.data.soul+p.data.bless}
   const result=gearAction(p.data,c,this.rng,this.now())
   if(c.op==='rename'&&p.data.name!==was){
    // The register is written first. If it refuses, nothing was sold.
@@ -485,7 +486,12 @@ export class Game {
    }
    p.alias=p.data.name
   }
-  if(result)g.note(p,result)
+  // A stone was spent: what came of it plays on the piece itself (ui/anvil.js).
+  if(piece&&p.data.soul+p.data.bless<had.all){
+   const up=piece.up||0,ok=up>had.was
+   p.mail.push({kind:'forge',uid:piece.uid,was:had.was,up,ok,stone:p.data.soul<had.soul?'soul':'bless',text:result})
+   if(ok&&up>6)g.fx('rise',p,{r:18+up*2,who:p.id,c:['#8fd8ff','#b48cff','#ffc65c'][up-7],silent:true})
+  }else if(result)g.note(p,result)
   if(before!==p.data.v){
    if(['book','load','hero'].includes(c.op))p.loan=null
    setHero(p)
