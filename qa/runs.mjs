@@ -111,8 +111,8 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
    if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})
    // Points go to the ultimate first, then evenly across the rest.
    if(pointsLeft(d)>0){const order=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]));if(order.length)go(p,{op:'gear',action:{op:'skillUp',i:order[0]}})}
-   const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1,d.bag.find(t=>t.uid===d.equip[k])?.lv)
-   if(!guideStep(d)&&d.up[k]<MAX_UP&&d.soul>=c[2]&&d.gold>c[0]*1.5&&d.bless>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
+   const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
+   if(!guideStep(d)&&d.up[k]<MAX_UP&&d.bless>=c[0]&&d.soul>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }
   let way=null
   if(g.hush&&time>=g.hush.from-.15&&time<=g.hush.until)return

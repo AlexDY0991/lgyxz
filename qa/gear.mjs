@@ -32,7 +32,7 @@ const mob=DROPS.mob,perKill=mob.ranks.map(p=>p*mob.chance)
 assert.ok(perKill[0]>.033&&perKill[1]>.018)
 assert.deepEqual(perKill.slice(2).map(x=>Math.round(x*1e6)),[7200,1620,180])
 // 祝福 is the common find, 灵魂 the rare one, and big game gives more of both.
-for(const [a,b] of [[DROPS.mob,DROPS.elite],[DROPS.elite,DROPS.chief]])for(const k of ['bless','soul','stone'])assert.ok(a[k]<b[k]);assert.ok(mob.bless>15*mob.soul)
+for(const [a,b] of [[DROPS.mob,DROPS.elite],[DROPS.elite,DROPS.chief]])for(const k of ['bless','soul','stone'])assert.ok(a[k]<b[k]);assert.ok(mob.bless>5*mob.soul)
 let orange=0;for(let i=0;i<100000;i++)if(rollRank(mob,rng)===4)orange++
 assert.ok(orange>75&&orange<165,'orange '+orange)
 
@@ -69,7 +69,7 @@ assert.ok(changed);assert.equal(JSON.stringify(t.fx),fixed);assert.equal(p.stone
 // Salvage gives coin, the ore of its level from 20 on, and half its 祝福 back.
 {const g=p.gold,want=salvage(t);assert.equal(want.ore1,undefined);gearAction(p,{op:'dismantle',uid:t.uid});assert.equal(p.gold,g+want.gold);assert.ok(want.gold<sellGold(t))
  for(const [lv,key] of [[20,'ore1'],[30,'ore1'],[35,'ore2'],[40,'ore3']])assert.equal(salvage({rank:4,lv,set:-1,up:0})[key],3)
- assert.equal(salvage({rank:3,lv:20,set:-1,up:6}).bless,10);assert.equal(salvage({rank:3,lv:20,set:-1,up:9}).bless,10)}
+ assert.equal(salvage({rank:3,lv:20,set:-1,up:6}).bless,3);assert.equal(salvage({rank:3,lv:20,set:-1,up:9}).bless,3)}
 
 // 红绫 buys gear: less than she asks for the same piece, never what is locked or worn.
 {
@@ -92,7 +92,7 @@ const q=createProfile(1,false,'刷本');q.card=9e15;q.xp=required(20)
 let souls=0,low=0
 for(let week=1;week<=300;week++){
  const i=2+week%2,g=settle(q,i,{rng,week})
- assert.equal(g.stone,DROPS.raid.stone*(i<2?0:1)||DROPS.solo.stone);assert.equal(g.bless,5);souls+=g.soul
+ assert.equal(g.stone,DROPS.raid.stone*(i<2?0:1)||DROPS.solo.stone);assert.equal(g.bless,2);souls+=g.soul
  if(g.prize.rank<3)low++
  assert.equal(g.picks.length,2);assert.ok(g.picks.every(t=>t.set>=0&&SET_SLOT[i].includes(t.slot)&&!wearError(1,20,t)));assert.equal(g.left,1)
  assert.equal(settle(q,i,{rng,week}).left,0);const w=q.wins[i],third=settle(q,i,{rng,week})
@@ -125,30 +125,30 @@ assert.equal(q.stone+q.bless+q.soul,0,'materials fall to the ground, they are no
  const p=createProfile(1,false,'工匠');p.xp=required(20);p.gold=1e6
  const t=addItem(p,3,0,-1,rng,20);p.equip[0]=t.uid;assert.equal(MAX_UP,9)
  for(let k=1;k<=MAX_UP;k++){
-  const [g,bless,soul,chance]=upCost(k,20)
+  const [bless,soul,chance]=upCost(k)
   assert.match(gearAction(p,{op:'upgrade',i:0,target:k===1?5:k-1}),/等级已变化/)
   p.bless=p.soul=0;const poor=structuredClone(p);assert.match(gearAction(p,{op:'upgrade',i:0}),k<=6?/祝福之石/:/灵魂之石/);assert.deepEqual(p,poor)
   p.bless=bless;p.soul=soul
-  if(k<=6){assert.deepEqual([bless,soul,chance],[k,0,100])}
+  if(k<=6){assert.deepEqual([bless,soul,chance],[1,0,100])}
   else{
    assert.deepEqual([bless,soul,chance],[0,1,[80,60,40][k-7]])
-   const gold=p.gold;assert.match(gearAction(p,{op:'upgrade',i:0},()=>.999),/没有成.*\+6/);assert.equal(t.up,6);assert.equal(p.gold,gold-g);assert.equal(p.soul,0)
+   const gold=p.gold;assert.match(gearAction(p,{op:'upgrade',i:0},()=>.999),/没有成.*\+6/);assert.equal(t.up,6);assert.equal(p.gold,gold,'never gold');assert.equal(p.soul,0)
    t.up=k-1;p.soul=1
   }
-  const gold=p.gold;gearAction(p,{op:'upgrade',uid:t.uid,target:k},()=>0);assert.equal(t.up,k);assert.equal(p.gold,gold-g);assert.equal(p.bless+p.soul,0);assert.equal(p.up[0],k)
+  const gold=p.gold;gearAction(p,{op:'upgrade',uid:t.uid,target:k},()=>0);assert.equal(t.up,k);assert.equal(p.gold,gold);assert.equal(p.bless+p.soul,0);assert.equal(p.up[0],k)
  }
  assert.match(gearAction(p,{op:'upgrade',i:0}),/顶级/);assert.equal(readProfile(JSON.parse(JSON.stringify(p))).bag.find(x=>x.uid===t.uid).up,9)
  // It leaves with the piece; a fresh one of the same kind is judged as if raised as far.
  const plain=addItem(p,4,0,-1,()=>.9,20);assert.ok(better(p,plain));gearAction(p,{op:'equip',uid:plain.uid});assert.equal(p.up[0],0);gearAction(p,{op:'equip',uid:t.uid});assert.equal(p.up[0],9)
 }
-// 老铁 makes the slot that is asked for; 红绫 trades 祝福, three dear ones a day.
+// 老铁 makes the slot that is asked for; 红绫 trades 祝福, one dear one a day.
 {
  const p=createProfile(4,false,'打造');p.card=9e15;p.xp=required(35);p.gold=1e6;p.bag.length=0;p.equip.fill(0);const now=1.8e12
- assert.match(gearAction(p,{op:'craft',i:2,ore:'ore2'}),/40 份霜纹银/);p.ore2=40;assert.match(gearAction(p,{op:'craft',i:2,ore:'ore2'}),/3 颗祝福/);p.bless=3
+ assert.match(gearAction(p,{op:'craft',i:2,ore:'ore2'}),/40 份霜纹银/);p.ore2=40;assert.match(gearAction(p,{op:'craft',i:2,ore:'ore2'}),/1 颗祝福/);p.bless=1
  const gold=p.gold;assert.match(gearAction(p,{op:'craft',i:2,ore:'ore2'},rng),/老铁打好了/);const t=p.bag.at(-1);assert.deepEqual([t.rank,t.slot,t.lv,wearError(4,35,t)],[4,2,30,'']);assert.equal(p.gold,gold-3000);assert.equal(p.ore2+p.bless,0)
- p.xp=required(40);for(const k of ['ore1','ore3']){p[k]=40;p.bless=3;gearAction(p,{op:'craft',i:0,ore:k},rng)}assert.deepEqual(p.bag.slice(-2).map(t=>t.lv),[30,40],'only the ore of the sands goes past thirty')
- for(let k=0;k<3;k++)assert.match(gearAction(p,{op:'blessBuy'},rng,now),/买到/);assert.match(gearAction(p,{op:'blessBuy'},rng,now),/卖完/);assert.match(gearAction(p,{op:'blessBuy'},rng,now+864e5),/买到/)
- const g=p.gold;assert.match(gearAction(p,{op:'blessSell',n:4}),/×4/);assert.equal(p.gold-g,1000);assert.equal(p.bless,0);assert.equal(gearAction(p,{op:'blessSell',n:1}),'祝福之石不够')
+ p.xp=required(40);for(const k of ['ore1','ore3']){p[k]=40;p.bless=1;gearAction(p,{op:'craft',i:0,ore:k},rng)}assert.deepEqual(p.bag.slice(-2).map(t=>t.lv),[30,40],'only the ore of the sands goes past thirty')
+ assert.match(gearAction(p,{op:'blessBuy'},rng,now),/买到/);assert.match(gearAction(p,{op:'blessBuy'},rng,now),/卖完/);assert.match(gearAction(p,{op:'blessBuy'},rng,now+864e5),/买到/)
+ const g=p.gold;assert.match(gearAction(p,{op:'blessSell',n:2}),/×2/);assert.equal(p.gold-g,1000);assert.equal(p.bless,0);assert.equal(gearAction(p,{op:'blessSell',n:1}),'祝福之石不够')
 }
 // The rework of 2026-12: slot enhancement moves onto what is worn, never for less; 星尘 and 强化石 become 祝福.
 {
@@ -156,7 +156,7 @@ assert.equal(q.stone+q.bless+q.soul,0,'materials fall to the ground, they are no
  const old=JSON.parse(JSON.stringify(p));delete old.forgeV;old.up=[15,9,7,6,3,0,13];old.dust=200;old.forgeStone=9;delete old.bless
  for(const t of old.bag){delete t.up;if(t.armor)t.armor='布甲'}
  const back=readProfile(old),at=s=>back.bag.find(t=>t.uid===back.equip[s])
- assert.deepEqual([0,1,2,3,4,5,6].map(s=>at(s).up||0),[9,8,7,6,3,0,9]);assert.equal(back.bless,10+3+2);assert.ok(!('dust' in back)&&!('forgeStone' in back))
+ assert.deepEqual([0,1,2,3,4,5,6].map(s=>at(s).up||0),[9,8,7,6,3,0,9]);assert.equal(back.bless,3+1+2);assert.ok(!('dust' in back)&&!('forgeStone' in back))
  assert.equal(at(2).armor,'皮甲','黎晓 wears leather now');assert.equal(wearError(9,20,at(2)),'')
  assert.deepEqual(readProfile(JSON.parse(JSON.stringify(back))),back,'converted once')
 }

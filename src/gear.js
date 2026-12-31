@@ -306,9 +306,9 @@ export const statText=(k,v,keys=null)=>{
  * are safe; 灵魂 decides the last three, and a miss goes back to +6. */
 export const GAIN=[0,5,10,15,20,25,30,40,52,65],MAX_UP=9,SAFE_UP=6
 export const gain=up=>1+GAIN[clamp(up|0,0,MAX_UP)]/100
-/** Going to +k: gold, 祝福, 灵魂, chance in percent. The dearer the piece's
- * level, the more gold. */
-export const upCost=(k,lv=20)=>k<=SAFE_UP?[Math.round((20*k+10*k*k)*Math.max(1,lv/12)),k,0,100]:[lv*50*(k-SAFE_UP),0,1,[80,60,40][k-SAFE_UP-1]]
+/** Going to +k: 祝福, 灵魂, chance in percent. One stone a blow and never gold:
+ * gold is what 洗炼 takes. */
+export const upCost=k=>k<=SAFE_UP?[1,0,100]:[0,1,[80,60,40][k-SAFE_UP-1]]
 /** One line per affix, fixed first. Upgrades scale every number. */
 export function affixLines(t,up=t.up||0,keys=null,hero=0){
  const m=gain(up)
@@ -317,7 +317,7 @@ export function affixLines(t,up=t.up||0,keys=null,hero=0){
 }
 /** The five things hunting is for. Each does one job and all can change hands. */
 export const materials={
- bless:{name:'祝福之石',icon:'g58',rank:2,help:'敲 +1 到 +6 用，一定成功。所有怪物都会掉，坠星群岛出得多。'},
+ bless:{name:'祝福之石',icon:'g58',rank:2,help:'敲 +1 到 +6 用，一次一颗，一定成功。所有怪物都有机会掉，很少见，坠星群岛出得多一些。'},
  soul:{name:'灵魂之石',icon:'g59',rank:3,help:'冲 +7 到 +9 用。精英和野外首领掉落，霜钟雪岭出得多。'},
  stone:{name:'洗炼石',icon:'g19',rank:1,help:'洗炼装备，重新随机生成额外词条。精英掉得多。'},
  ore1:{name:'星砂铁',icon:'g60',rank:1,help:'坠星群岛和它的洞穴出产。攒够了请老铁打一件指定部位的传说。'},
@@ -331,21 +331,22 @@ export const ORES={isles:'ore1',snow:'ore2',sands:'ore3'}
 export const oreFor=lv=>lv>=36?'ore3':lv>=31?'ore2':'ore1'
 /** 老铁 makes a named slot: so much ore and gold for an orange piece. The ore
  * of the isles and the snow is good up to level 30. */
-export const CRAFT_FROM=21,CRAFT_ORE=40,CRAFT_BLESS=3
+export const CRAFT_FROM=21,CRAFT_ORE=40,CRAFT_BLESS=1
 export const craftTier=(ore,lv)=>itemTier(ore==='ore3'?lv:Math.min(lv,30))
 export const craftGold=lv=>lv*100
 /** What a drop that is not gear is: a stone by its key, or a gem. */
 export const matter=t=>t.material==='gem'?{name:gemName(t.gem),icon:GEMS[kindAt(t.gem)].icon,help:'镶在装备部位上，提高属性。20 级后在锻造里使用'}:materials[t.material]
-/** Taking a piece apart: the ore of its level, and back the 祝福 of the better
- * half of its steps. White and green are only worth coin. */
+/** Taking a piece apart: the ore of its level, and back half the 祝福
+ * that went into it. White and green are only worth coin. */
 export const salvage=t=>{
  const ore=t.lv>=20?t.set>=0?4:[0,0,0,1,3][t.rank]:0,up=Math.min(t.up||0,SAFE_UP)
- return {gold:Math.round(sellGold(t)*(t.rank<3?.7:.4)),...ore?{[oreFor(t.lv)]:ore}:{},...up>1?{bless:Math.floor(up*(up+1)/4)}:{}}
+ return {gold:Math.round(sellGold(t)*(t.rank<3?.7:.4)),...ore?{[oreFor(t.lv)]:ore}:{},...up>1?{bless:Math.floor(up/2)}:{}}
 }
 /** What 红绫 pays: about half an hour's finds make one good upgrade, and always
  * less than her own price for the same piece. */
 export const sellGold=t=>Math.round((t.set>=0?400:[12,24,60,150,320][t.rank])*(t.lv+10)/30)
-export const rerollGold=t=>Math.round(t.lv*[4,8,15,30,50][t.rank])
+/** One 洗炼石 and this much gold a try: 2000 for an orange piece of level 20, 4000 at 40. */
+export const rerollGold=t=>Math.round(t.lv*[8,16,30,60,100][t.rank])
 
 /** Everything gear adds up to, with base and bonus kept apart for tooltips. */
 export function sumGear(hero,lv,list,inlay){
@@ -425,11 +426,11 @@ export const scoreOf=(list,inlay)=>list.reduce((s,t,i)=>s+(t?gearScore(t)+gemSco
 /** Drop tables: chance per kill, then white/green/blue/purple/orange. */
 export const DROPS={
  // Only white and green increase. Per kill, blue stays at .72%, purple .162%, orange .018%.
- mob:{chance:.15,ranks:[.60,.34,.048,.0108,.0012],bless:.0062,soul:.0003,stone:.0016,ore:.012,label:'小怪'},
- elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],bless:.045,soul:.011,stone:.06,ore:.15,scrap:.035,label:'精英'},
- chief:{chance:1,ranks:[0,.20,.50,.25,.05],bless:.5,soul:.03,stone:.4,ore:1,scrap:.12,label:'小首领'},
- solo:{chance:1,ranks:[0,0,0,.85,.15],bless:5,soul:.2,stone:2,label:'单人副本尾王'},
- raid:{chance:1,ranks:[0,0,0,.60,.40],bless:5,soul:.35,stone:3,label:'团队副本尾王'}
+ mob:{chance:.15,ranks:[.60,.34,.048,.0108,.0012],bless:.0017,soul:.0003,stone:.0008,ore:.012,label:'小怪'},
+ elite:{chance:.35,ranks:[.20,.35,.30,.12,.03],bless:.013,soul:.011,stone:.03,ore:.15,scrap:.035,label:'精英'},
+ chief:{chance:1,ranks:[0,.20,.50,.25,.05],bless:.15,soul:.03,stone:.2,ore:1,scrap:.12,label:'小首领'},
+ solo:{chance:1,ranks:[0,0,0,.85,.15],bless:2,soul:.2,stone:1,label:'单人副本尾王'},
+ raid:{chance:1,ranks:[0,0,0,.60,.40],bless:2,soul:.35,stone:2,label:'团队副本尾王'}
 }
 export function rollRank(table,rng=Math.random){
  let r=rng()
@@ -468,8 +469,8 @@ export function reforge(data){
   return t
  })
  // A slot that was raised but stands empty: its work comes back as 祝福.
- for(let s=0;s<7;s++)if(up[s]>0&&!bag.some(t=>t?.uid===equip[s]&&t.slot===s)){const n=Math.min(6,up[s]|0);spare+=n*(n+1)/2}
- const {dust=0,forgeStone=0,...rest}=data,bless=Math.min(500,Math.round((dust|0)/20)+Math.round((forgeStone|0)/3))+spare
+ for(let s=0;s<7;s++)if(up[s]>0&&!bag.some(t=>t?.uid===equip[s]&&t.slot===s)){const n=Math.min(6,up[s]|0);spare+=n}
+ const {dust=0,forgeStone=0,...rest}=data,bless=Math.min(150,Math.round((dust|0)/70)+Math.round((forgeStone|0)/10))+spare
  return {...rest,forgeV:1,bag,bless:(data.bless|0)+bless}
 }
 /** 黎晓 and 柳行歌 wear leather now: their own cloth becomes the same in leather. */

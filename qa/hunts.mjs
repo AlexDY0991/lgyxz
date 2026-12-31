@@ -60,7 +60,7 @@ const strike=(g,e,p)=>{e.tags.set(p.id,g.t);p.hand=g.world.time;g.kill(e,p)}
  idle.x=100;idle.y=100;for(const q of [a,b]){const c=g.grid.nearest(e.x+16,e.y);q.x=c.x;q.y=c.y;e.tags.set(q.id,g.t)}
  e.tags.delete(idle.id);idle.hand=-99
  const had=team.map(q=>[q.data.bless,q.data.soul,q.data.bag.length]);g.kill(e,a);s.run(1)
- for(const [i,q] of [a,b].entries()){assert.ok(q.data.bless>=had[i][0]+5&&q.data.soul>=had[i][1]+1&&q.data.bag.length===had[i][2]+1,'every hand is paid');assert.equal(q.data.guest,v.id)}
+ for(const [i,q] of [a,b].entries()){assert.ok(q.data.bless>=had[i][0]+2&&q.data.soul>=had[i][1]+1&&q.data.bag.length===had[i][2]+1,'every hand is paid');assert.equal(q.data.guest,v.id)}
  assert.equal(idle.data.soul,had[2][1],'whoever stood aside is not')
  s.run(20);assert.ok(!g.mobs.some(m=>m.group==='guest'&&live(m)),'once a visit')
  const back=readProfile(JSON.parse(JSON.stringify(a.data)));assert.equal(back.guest,v.id)
@@ -85,7 +85,7 @@ for(const [lv,zone] of [[14,1],[26,40],[34,52],[39,53]]){
   if(!now.foe&&i%90===0){const b=g.points.find(b=>b.way===now.id);p.x=b.x;p.y=b.y;g.interact(p,b.id)}
   if(now.foe&&i%20===0)for(const m of g.mobs)if(m.group===now.id&&live(m))g.kill(m,p)
  }),'dug and won')
- assert.ok(!d.chart&&d.bag.length===bag+1&&d.bless>=bless+4,'one chest for one map')
+ assert.ok(!d.chart&&d.bag.length===bag+1&&d.bless>=bless+1,'one chest for one map')
  s.run(6);assert.ok(!g.ways.some(w=>w.kind==='dig'))
 }
 // ---- the week's three names

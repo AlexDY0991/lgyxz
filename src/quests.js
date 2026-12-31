@@ -55,8 +55,8 @@ export function rollDaily(day,name,lv){
  return {day,lv,list:[hunt,strong,other].map(g=>({...g,got:0})),all:false}
 }
 export const dailyDone=d=>d?d.list.filter(g=>g.got>=g.n).length:0
-export const dailyPay=lv=>({xp:Math.round(killXp(lv)*4)*10,gold:30+8*lv,stone:1})
-export const dailyChest=(lv,gem=false)=>({xp:0,gold:60+10*lv,bless:2,stone:1,rank:2,...gem&&lv>=GEM_LV?{gem:2}:{}})
+export const dailyPay=lv=>({xp:Math.round(killXp(lv)*4)*10,gold:30+8*lv})
+export const dailyChest=(lv,gem=false)=>({xp:0,gold:60+10*lv,bless:1,stone:1,rank:2,...gem&&lv>=GEM_LV?{gem:2}:{}})
 
 /** Bounties open one after another; each waits for its level. rank: quality
  * of the gear it always gives (2 blue, 3 purple), slot: which piece. What is
@@ -105,12 +105,12 @@ const board=[
 export const bounties=board.filter(b=>b.lv<=LEVEL_CAP)
 /** An errand that ends with a choice: the second answer pays in coin and
  * a stone for the smith, the first in gear. */
-export const altPay=(r,alt)=>alt?{...r,rank:undefined,slot:undefined,gold:Math.round(r.gold*1.6),bless:(r.bless||0)+1}:{...r,rank:r.rank||2}
-export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,stone:2,...b.goal.k==='boss'?{bless:2}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
+export const altPay=(r,alt)=>alt?{...r,rank:undefined,slot:undefined,gold:Math.round(r.gold*1.6),stone:(r.stone||0)+1}:{...r,rank:r.rank||2}
+export const bountyPay=b=>({xp:Math.round(killXp(b.lv)*6)*10,gold:60+14*b.lv,stone:1,...b.goal.k==='boss'?{bless:1}:{},...b.gear?{rank:b.gear[0],slot:b.gear[1]}:{}})
 /** What a finished story pays, once: the main chapters like a big bounty. */
 /** From the second volume on a chapter pays a fixed sum: what a whole level
  * would ask without the slow climb. */
-export const talePay=t=>({xp:t.part>5?plainNeed(t.lv):Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,bless:t.part?2:1,stone:t.part?3:2,...t.part>1?{rank:3}:{}})
+export const talePay=t=>({xp:t.part>5?plainNeed(t.lv):Math.round(killXp(t.lv)*(t.part?9:6))*10,gold:60+16*t.lv,bless:1,stone:t.part?2:1,...t.part>1?{rank:3}:{}})
 /** The first bounty not finished, whatever level it asks for. */
 export const bountyOf=p=>bounties.find(b=>!p.tasks.includes(b.id))||null
 export const bountyOpen=p=>{const b=bountyOf(p);return b&&reach(p)>=b.lv&&!guideStep(p)?b:null}

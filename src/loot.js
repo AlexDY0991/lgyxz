@@ -103,9 +103,9 @@ export function price(tier,lv){
  const n=itemTier(lv)===4?2:itemTier(lv) // a first purchase stays cheap
  return tier?160+40*n:20+10*n
 }
-/** 红绫 always buys 祝福 at a low price and has a few dear ones a day, so the
+/** 红绫 always buys 祝福 at a low price and has a single dear one a day, so the
  * stone has a floor and a ceiling while the auction house is still quiet. */
-export const BLESS_SELL=250,BLESS_BUY=1500,BLESS_DAY=3
+export const BLESS_SELL=500,BLESS_BUY=4000,BLESS_DAY=1
 const shopDay=now=>Math.floor((now+8*3600e3)/864e5)
 export const blessLeft=(p,now=Date.now())=>BLESS_DAY-(p.shop?.[0]===shopDay(now)?p.shop[1]:0)
 /** Whether t would be an improvement over what is worn in its slot, once it is
@@ -409,10 +409,9 @@ export function gearAction(p,c,rng=Math.random,now=Date.now()){
   const at=it.up||0
   if(at>=MAX_UP)return '已强化至顶级'
   if(c.target!==undefined&&c.target!==at+1)return '强化等级已变化，请重新确认消耗'
-  const [g,bless,soul,chance]=upCost(at+1,it.lv)
+  const [bless,soul,chance]=upCost(at+1)
   if(p.bless<bless)return '需要 '+bless+' 颗祝福之石 · 打怪掉落'
   if(p.soul<soul)return '需要 '+soul+' 颗灵魂之石 · 精英和野外首领掉落'
-  if(!spend(p,g))return '需要 '+g+' 金'
   p.bless-=bless;p.soul-=soul;tally(p,'ups')
   if(chance<100&&rng()*100>=chance){it.up=SAFE_UP;result='没有成 · '+gearName(it)+' 回到 +'+SAFE_UP;break}
   const was=aura(p)
@@ -567,7 +566,7 @@ export function settle(p,i,{rng=Math.random,seconds=0,echo=0,solo=false,progress
  // Past level 30 an old dungeon only keeps up with its heroes through 共鸣.
  const ilv=Math.max(echo||decree?lv:Math.min(lv,Math.max(30,floor+9)),floor)
  const rank=rollRank(table,rng),prize=makeItem(echo&&rank===3&&rng()<pay.orange?4:rank,Math.floor(rng()*7),ilv,rng,-1,finder(p.hero,rng))
- const bless=(counted?table.bless:1)+pay.bless,soul=counted&&rng()<table.soul?1:0
+ const bless=(counted?table.bless:first?1:0)+pay.bless,soul=counted&&rng()<table.soul?1:0
  // Below level 20 a dungeon offers its set piece the first time only.
  const picks=counted||first?offerOf(p,i,ilv,floor,rng):null
  if(picks){p.picks.push({place:d.id,items:picks});p.picks=p.picks.slice(-6)}

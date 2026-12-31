@@ -23,9 +23,9 @@ export const FLOORS={clear:'清场',hold:'撑住',thief:'追钟贼',elite:'精�
 
 export const vigilPay=(w,lv,full)=>{
  const n=Math.min(w,20),k=full?1:.3
- return {xp:Math.round(killXp(lv)*2.4*n*k),gold:Math.round((90+n*3)*n*k),bless:full?Math.floor(n/5):0,items:full?(n>=5)+(n>=10):0}
+ return {xp:Math.round(killXp(lv)*2.4*n*k),gold:Math.round((90+n*3)*n*k),bless:full?Math.floor(n/10):0,items:full?(n>=5)+(n>=10):0}
 }
-export const floorPay=n=>({gold:300+30*n,bless:1+Math.floor(n/10),item:n%10===0})
+export const floorPay=n=>({gold:300+30*n,bless:n%10?0:1,item:n%10===0})
 export const climbPay=(n,lv)=>({xp:Math.round(killXp(lv)*1.8*n),gold:22*n})
 
 // ---- Shared clockwork -----------------------------------------------------

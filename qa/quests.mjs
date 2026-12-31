@@ -52,7 +52,7 @@ const said=(p,t)=>p.mail.some(m=>m.text?.includes(t))
  p.focus='d0';assert.match(g.goal(p).title,/伐木场  0 \/ 4/);assert.equal(g.goal(p).src,'d0');assert.ok(g.goal(p).x)
  const gold=d.gold,stone=d.stone
  for(const m of g.mobs.filter(m=>['saw','yard'].includes(m.group)).slice(0,4)){p.x=m.x;p.y=m.y;fell(g,p,m)}
- assert.equal(d.daily.list[0].got,4);assert.equal(p.focus,'','done, so no longer followed');assert.ok(d.gold>=gold+dailyPay(8).gold&&d.stone===stone+1);assert.ok(said(p,'委托完成 1 / 3'))
+ assert.equal(d.daily.list[0].got,4);assert.equal(p.focus,'','done, so no longer followed');assert.ok(d.gold>=gold+dailyPay(8).gold&&d.stone===stone,'gold only: stones are for the field');assert.ok(said(p,'委托完成 1 / 3'))
  const elite=g.mobs.find(m=>m.elite&&!m.chief&&m.lv>=4&&live(m));p.x=elite.x;p.y=elite.y;fell(g,p,elite);assert.equal(d.daily.list[1].got,1)
  const bag=d.bag.length
  tally(d,'ups');run(w,1);assert.equal(d.daily.list[2].got,1);assert.ok(d.daily.all);assert.equal(d.bag.length,bag+1,'the chest holds one piece');assert.equal(d.bag.at(-1).rank,2)

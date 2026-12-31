@@ -65,7 +65,7 @@ export function guestFell(g,e){
   const p=q.data,lv=level(p);if(p.guest===id)continue
   p.guest=id
   if(lv-w.lv>TUNE.gapLoot){give(p,{gold:100});g.note(q,'金色来客 · 等级高出太多，只有 100 金','g13','loot');continue}
-  const r={gold:120+12*w.lv,bless:lv<20?6:5,...lv<20?{}:{soul:1}}
+  const r={gold:120+12*w.lv,bless:2,...lv<20?{}:{soul:1}}
   const t=receiveItem(p,makeItem(g.rng()<.12?4:3,Math.floor(g.rng()*7),Math.min(w.lv,lv),g.rng,-1,q.hero)),gems=g.world.gems&&lv>=GEM_LV?2:0
   give(p,r);for(let i=0;i<gems;i++)p.gems[rawGem(g.rng)-1]++
   const line=haulText(r)+(gems?' · 宝石 ×'+gems:'')+' · '+gearName(t)
@@ -79,7 +79,7 @@ export const guestView=(g,p)=>g.guest&&!p.duel?{name:g.guest.name,x:g.guest.x,y:
 export function chartPaid(g,q){
  const p=q.data,lv=level(p),site=siteOf(p.chart),s=huntSites.find(s=>s.id===p.chart),foe=Math.min(lv,(s?.lv||lv)+1)
  p.chart='';if(q.focus==='c')q.focus=''
- const r={gold:200+20*foe,bless:4,stone:2,...foe<20?{}:{soul:g.rng()<.5?1:0}};if(!r.soul)delete r.soul
+ const r={gold:200+20*foe,bless:1,stone:1,...foe<20?{}:{soul:g.rng()<.5?1:0}};if(!r.soul)delete r.soul
  const t=receiveItem(p,makeItem(g.rng()<.3?4:3,Math.floor(g.rng()*7),foe,g.rng,-1,q.hero))
  give(p,r);const line=haulText(r)+' · '+gearName(t);record(p,'寻宝图 · '+site.name,line,gearIcon(t));touch(p)
  g.fx('chest',q,{source:q.id});g.note(q,'挖到了地图上的箱子','g63','loot');g.note(q,line,gearIcon(t),'loot')

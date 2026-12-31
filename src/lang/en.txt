@@ -2300,7 +2300,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 终极	Ultimate
 键	key
 祝福之石	Blessing Stone
-敲 +1 到 +6 用，一定成功。所有怪物都会掉，坠星群岛出得多。	Takes gear from +1 to +6 and never fails. Any monster may drop it, most often on the Fallen Star Isles.
+敲 +1 到 +6 用，一次一颗，一定成功。所有怪物都有机会掉，很少见，坠星群岛出得多一些。	Takes gear from +1 to +6, one stone a step, and never fails. Any monster may drop it, though rarely; the Fallen Star Isles give a few more.
 灵魂之石	Soul Stone
 冲 +7 到 +9 用。精英和野外首领掉落，霜钟雪岭出得多。	Takes gear from +7 to +9. Elites and field bosses drop it, most often on Frostbell Ridge.
 洗炼石	Reforge Stone
@@ -3413,11 +3413,11 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 学徒合上账本，在最后一页写：“两清。”	The apprentice closes the books and writes on the last page: “All settled.”
 影子动了。娘走出来，陪他看了一下午。	The shadow moves. Mama comes out and watches it with him all afternoon.
 阿禾把它贴在耳边，听了很久，只说：“这一口，先放我这儿。会有人来取的。”	Ahe holds it to her ear and listens for a long time. All she says is: “Let me keep this one. Someone will come for it.”
-祝福之石 ×4、洗炼石 ×3	4 Blessing Stones, 3 Reforge Stones
+祝福之石 ×1、洗炼石 ×3	1 Blessing Stone, 3 Reforge Stones
 史诗装备一件	One Epic item
 2000 金	2000 gold
-史诗装备一件、祝福之石 ×4	1 Epic item, 4 Blessing Stones
-祝福之石 ×8、洗炼石 ×5	8 Blessing Stones, 5 Reforge Stones
+史诗装备一件、祝福之石 ×1	1 Epic item, 1 Blessing Stone
+祝福之石 ×2、洗炼石 ×5	2 Blessing Stones, 5 Reforge Stones
 传说装备一件	One Legendary item
 送回 {} 口	{} returned
 
@@ -5782,7 +5782,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 武器类型	Weapon Types
 战盾：龙骁、顾山茶。长弓：陆弦、黎晓。利刃：贺一鸣、裴燃。法杖：沈汐、温雪、龙小月。乐器：柳行歌、苏音。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Drake, Camellia. Longbow: Archer, Dawn. Blade: Ace, Blaze. Staff: Marina, Winter, Luna. Instrument: Lark, Melody. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
 装备词条	Gear Lines
-白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条。强化跟着装备走，最高 +9。+1 到 +6 用祝福之石，一定成功；+7 到 +9 用灵魂之石，没成会回到 +6，装备不会坏。+6 加三成，+9 加六成半。身上七件都到 +7，角色点亮冰辉；都到 +9，换成金焰，旁人也看得到。	Common to Rare gear has 2 fixed lines, Epic 3 and Legendary 4, plus random extra lines. Reforging rerolls the extra lines. Upgrades stay with the piece, up to +9. +1 to +6 take Blessing Stones and never fail. +7 to +9 take Soul Stones; a miss goes back to +6 and nothing breaks. +6 adds 30%, +9 adds 65%. With all seven slots at +7 your character glows with Frostglow, at +9 with Goldflame, and everyone can see it.
+白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条，每次一颗洗炼石加金币，装备等级和品质越高，金币越多。强化跟着装备走，最高 +9。+1 到 +6 每次一颗祝福之石，一定成功；+7 到 +9 每次一颗灵魂之石，没成会回到 +6，装备不会坏。+6 加三成，+9 加六成半。身上七件都到 +7，角色点亮冰辉；都到 +9，换成金焰，旁人也看得到。	Common to Rare gear has 2 fixed lines, Epic 3 and Legendary 4, plus random extra lines. Reforging rerolls the extra lines for one Reforge Stone and gold, more gold for higher level and quality. Upgrades stay with the piece, up to +9. +1 to +6 take one Blessing Stone each and never fail. +7 to +9 take one Soul Stone each; a miss goes back to +6 and nothing breaks. +6 adds 30%, +9 adds 65%. With all seven slots at +7 your character glows with Frostglow, at +9 with Goldflame, and everyone can see it.
 背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。	When the bag is full, loot goes to the pickup tray. Locked, worn or loadout gear cannot be salvaged.
 五种材料	Five Materials
 祝福之石、灵魂之石、洗炼石、地方料和残图都在野外打。群岛祝福多，雪岭灵魂多，沙海残图和传说装备多，洞穴越深掉得越多。攒够 40 份地方料，可以请老铁打一件指定部位的传说。这些材料都能交易，也能上拍卖行。同一个角色一天里打得太久，祝福和灵魂会掉得慢一些，第二天恢复。	Blessing Stones, Soul Stones, Reforge Stones, local ores and Map Scraps all come from hunting in the open. The Isles give more Blessings, the Ridge more Souls, the Desert more scraps and Legendaries, and the deeper a cave, the more there is. For 40 of one ore Old Iron makes a Legendary for the slot you choose. All of these can be traded or sold at the Auction House. If one character hunts very long in a day, Blessings and Souls drop more slowly until the next day.
@@ -5899,7 +5899,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 请先解锁装备	Unlock the gear first
 洗炼结果无法撤销	Reforging cannot be undone
 这件装备已经强化到头了。	This piece cannot go any higher.
-没成会回到 +{}，灵魂和金币照扣，装备不会坏。	A miss goes back to +{}. The Soul Stone and gold are spent, but the gear never breaks.
+没成会回到 +{}，灵魂照扣，装备不会坏。	A miss goes back to +{}. The Soul Stone is spent, but the gear never breaks.
 +{} 以前每次都会成功。	Up to +{} it never fails.
 确认洗炼	Confirm Reforge
 消耗 1 颗洗炼石与 {} 金币，重新生成「{}」的额外词条。	Spend 1 Reforge Stone and {} gold to roll the extra lines of {} again.
@@ -7112,7 +7112,7 @@ Ctrl + 技能	Ctrl + skill
 价格	Price
 买下并改名	Buy and Rename
 红绫收，也卖一点	Scarlet buys them and sells a few
-卖给红绫每颗 {} 金，随时都收。她每天只留 {} 颗出来卖，每颗 {} 金。多出来的祝福，挂到拍卖行通常更划算。	She pays {} gold for each Blessing at any time. She keeps only {} a day to sell, at {} gold each. If you have plenty, the Auction House usually pays better.
+卖给红绫每颗 {} 金，随时都收。她每天只留 {} 颗出来卖，每颗 {} 金。多出来的祝福，挂到拍卖行通常更划算。	She pays {} gold for each Blessing at any time. She sells only {} a day, at {} gold. If you have plenty, the Auction House usually pays better.
 今天还能买 {}	{} left to buy today
 {} 颗	{} pcs
 今天卖完了，明天再来	Sold out today. Come back tomorrow
@@ -7267,7 +7267,7 @@ AI 队友	AI Allies
 选择装备	Choose an item
 词条 +{}%	Lines +{}%
 这件装备已经强化到头了	This piece cannot go any higher
-+1 到 +6 用祝福之石，一定成功。+7 到 +9 用灵魂之石，没成会回到 +{}，装备不会坏。强化等级跟着这件装备走。	+1 to +6 take Blessing Stones and never fail. +7 to +9 take Soul Stones; a miss goes back to +{} and the gear never breaks. Upgrades stay with this piece.
++1 到 +6 每次一颗祝福之石，一定成功。+7 到 +9 每次一颗灵魂之石，没成会回到 +{}，装备不会坏。强化等级跟着这件装备走。	+1 to +6 take one Blessing Stone each and never fail. +7 to +9 take one Soul Stone each; a miss goes back to +{} and the gear never breaks. Upgrades stay with this piece.
 最高 +{}	Up to +{}
 1 石	1 stone
 重置额外词条及其数量，保留固定词条。	Rerolls the extra lines and their number. The fixed lines stay.

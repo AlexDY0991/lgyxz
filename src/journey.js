@@ -365,7 +365,7 @@ export class Journey extends Encounters {
   if(s.wave<3){if(!s.rest)s.rest=t+3;else if(t>=s.rest){s.rest=0;this.surgeWave()}return}
   for(const p of crowd)if(s.people.has(p.id)&&!p.data.trial){
    const lv=Math.min(s.lv+2,p.stat.lv)
-   this.pay(p,'击退兽潮 · '+s.name,{xp:Math.round(killXp(lv)*3)*10,gold:40+8*lv,bless:1,stone:1,rank:this.rng()<.25?3:2},s.lv)
+   this.pay(p,'击退兽潮 · '+s.name,{xp:Math.round(killXp(lv)*3)*10,gold:40+8*lv,bless:this.rng()<.3?1:0,stone:1,rank:this.rng()<.25?3:2},s.lv)
   }
   this.announce(s.name+'守住了 · 参战 '+s.people.size+' 人','','info');this.endSurge()
  }
@@ -946,9 +946,9 @@ export class Journey extends Encounters {
  exploreDone(p){
   const {got,all}=explored(this.z,p.data),key='explored'+this.z.id
   if(got<all||p.data.seen.includes(key))return
-  p.data.seen.push(key);give(p.data,{gold:300,bless:2})
-  record(p.data,'踏遍'+this.z.name,'找到了全部 '+all+' 处地点与宝箱 · 300 金 · 祝福之石 ×2','g16')
-  this.note(p,'踏遍'+this.z.name+' · 300 金 · 祝福之石 ×2','g15','loot')
+  p.data.seen.push(key);give(p.data,{gold:300,bless:1})
+  record(p.data,'踏遍'+this.z.name,'找到了全部 '+all+' 处地点与宝箱 · 300 金 · 祝福之石 ×1','g16')
+  this.note(p,'踏遍'+this.z.name+' · 300 金 · 祝福之石 ×1','g15','loot')
  }
  /** The story to go on with: 小月's first, as a last lesson, then the main one. */
  nextTale(p){

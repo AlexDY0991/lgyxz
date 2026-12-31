@@ -325,21 +325,21 @@ export class Sheets extends HUD {
   const current=worn(p,slot)
   if(current&&current!==t)this.compareCard(p,t,current,cx,y,keys)
   else this.itemCard(p,t,cx,y)
-  const now=t.up||0,u=now<MAX_UP?upCost(now+1,t.lv):null,gg=rerollGold(t)
+  const now=t.up||0,u=now<MAX_UP?upCost(now+1):null,gg=rerollGold(t)
   line(g,[cx,y+397,cx+340,y+397],'#655139',1)
   this.text('强化   +'+now+(u?'  →  +'+(now+1):'  ·  已满级'),cx,y+421,17,gold,'left',serif,600,.5,either(205,212))
-  this.text(u?'成功率  '+u[3]+'%':'词条 +'+Math.round((gain(now)-1)*100)+'%',cx+340,y+421,15,u?.[2]?'#ffae62':jade,'right',ui,400,0,either(150,118))
+  this.text(u?'成功率  '+u[2]+'%':'词条 +'+Math.round((gain(now)-1)*100)+'%',cx+340,y+421,15,u?.[1]?'#ffae62':jade,'right',ui,400,0,either(150,118))
   if(u){
-   const costs=[['金币',u[0],p.gold],['祝福之石',u[1],p.bless],['灵魂之石',u[2],p.soul]].filter(q=>q[1])
+   const costs=[['祝福之石',u[0],p.bless],['灵魂之石',u[1],p.soul]].filter(q=>q[1])
    for(const [j,[name,need,have]] of costs.entries()){
     this.text(name+' '+need,cx+j*140,y+451,14,have<need?danger:ivory,'left',ui,500,0,100)
    }
   }else this.text('这件装备已经强化到头了',cx,y+451,14,antique)
-  this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>this.gear({op:'upgrade',uid:t.uid,target:now+1}),true,false,!!u&&t.page===0&&p.gold>=u[0]&&p.bless>=u[1]&&p.soul>=u[2],
-   {title:'强化',detail:'+1 到 +6 用祝福之石，一定成功。+7 到 +9 用灵魂之石，没成会回到 +'+SAFE_UP+'，装备不会坏。强化等级跟着这件装备走。\n'+auraLine(p),note:'最高 +'+MAX_UP})
+  this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>this.gear({op:'upgrade',uid:t.uid,target:now+1}),true,false,!!u&&t.page===0&&p.bless>=u[0]&&p.soul>=u[1],
+   {title:'强化',detail:'+1 到 +6 每次一颗祝福之石，一定成功。+7 到 +9 每次一颗灵魂之石，没成会回到 +'+SAFE_UP+'，装备不会坏。强化等级跟着这件装备走。\n'+auraLine(p),note:'最高 +'+MAX_UP})
   this.button('reroll','洗炼  1 石 · '+gg+' 金',cx+172,y+473,168,40,()=>this.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=1&&p.gold>=gg&&!t.lock,
    {title:'洗炼',detail:'重置额外词条及其数量，保留固定词条。',note:'洗炼石 '+p.stone+' / 1    金币 '+gg})
-  this.text(u?.[2]?'没成会回到 +'+SAFE_UP+'，灵魂和金币照扣，装备不会坏。':'强化等级跟着这件装备走。',cx,y+532,13.2,dim,'left',ui,400,0,340)
+  this.text(u?.[1]?'没成会回到 +'+SAFE_UP+'，灵魂照扣，装备不会坏。':'强化等级跟着这件装备走。',cx,y+532,13.2,dim,'left',ui,400,0,340)
   const reason=wear?'':wearError(p.hero,level(p),t)
   this.button('equip',wear?'卸下':reason||'装备',cx,y+552,165,39,()=>this.gear({op:'equip',uid:t.uid}),true,false,!reason&&t.page!==2)
   this.button('store',t.page===0?'存入仓库':'取入背包',cx+175,y+552,165,39,()=>{if(t.page===0){q.uid=null;this.gear({op:'deposit',uid:t.uid})}else this.gear({op:'store',uid:t.uid})},false,false,t.page===2||this.frame.zone===8&&!wear&&!t.bind)

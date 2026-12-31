@@ -397,13 +397,13 @@ function forge(v,p,x,y,w){
  slots(p).forEach((item,i)=>tile(v,item,'worn'+i,b+80*i,y+87,73,!!item&&item===t,item?()=>q.uid=item.uid:null,'+'+(item?.up||0)))
  v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim,'left',ui,400,0,553)
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}
- const u=now<MAX_UP?upCost(now+1,t.lv):null,max=!reroll&&!u,gg=rerollGold(t),boost=k=>Math.round((gain(k)-1)*100)+'%'
+ const u=now<MAX_UP?upCost(now+1):null,max=!reroll&&!u,gg=rerollGold(t),boost=k=>Math.round((gain(k)-1)*100)+'%'
  v.text(reroll?'重置额外词条':slotNames[t.slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1,350)
- v.text(reroll?'保留固定词条':u?'成功率  '+u[3]+'%':'已满级',b+552,y+223,25,u&&u[3]<100&&!reroll?'#ffae62':jade,'right',ui,400,0,either(230,190))
+ v.text(reroll?'保留固定词条':u?'成功率  '+u[2]+'%':'已满级',b+552,y+223,25,u&&u[2]<100&&!reroll?'#ffae62':jade,'right',ui,400,0,either(230,190))
  v.text(reroll?'洗炼后立即替换原有的额外词条。':'全部词条  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     跟着这件装备走',b,y+271,22,pale,'left',ui,400,0,553)
- const costs=reroll?[['stone',1],['gold',gg]]:u?[['bless',u[1]],['soul',u[2]],['gold',u[0]]].filter(q=>q[1]):[]
+ const costs=reroll?[['stone',1],['gold',gg]]:u?[['bless',u[0]],['soul',u[1]]].filter(q=>q[1]):[]
  costs.forEach(([k,need],i)=>due(v,p,k,need,b,y+336+i*62,552))
- v.para(reroll?t.lock?'请先解锁装备':'洗炼结果无法撤销':!u?'这件装备已经强化到头了。':u[2]?'没成会回到 +'+SAFE_UP+'，灵魂和金币照扣，装备不会坏。':'+'+SAFE_UP+' 以前每次都会成功。',b,y+(costs.length>2?510:486),552,21,u?.[2]&&!reroll?'#ffae62':antique,28,ui,2)
+ v.para(reroll?t.lock?'请先解锁装备':'洗炼结果无法撤销':!u?'这件装备已经强化到头了。':u[1]?'没成会回到 +'+SAFE_UP+'，灵魂照扣，装备不会坏。':'+'+SAFE_UP+' 以前每次都会成功。',b,y+(costs.length>2?510:486),552,21,u?.[2]&&!reroll?'#ffae62':antique,28,ui,2)
  v.button(reroll?'reroll':'upgrade',reroll?'洗炼':max?'已满级':'强化',b,y+542,552,79,()=>{
   if(reroll)v.ask('确认洗炼','消耗 1 颗洗炼石与 '+gg+' 金币，重新生成「'+gearName(t)+'」的额外词条。',()=>{v.back();v.gear({op:'reroll',uid:t.uid})},'洗炼')
   else v.gear({op:'upgrade',uid:t.uid,target:now+1})

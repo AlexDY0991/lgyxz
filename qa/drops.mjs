@@ -147,7 +147,7 @@ for(const crew of [[a],[a,b]]){
  assert.equal(scene.drops.size,crew.length*4+2+gems)
  assert.equal(a.data.stone,stones);assert.equal(a.data.bless,blessed)
  const mats=[...scene.drops.values()].filter(d=>d.item.material&&d.team.includes(a.id))
- assert.deepEqual(mats.map(d=>[d.item.material,d.item.count]),[['stone',2],['bless',5],['soul',1],...GEM&&a.stat.lv>=20?[['gem',2]]:[]])
+ assert.deepEqual(mats.map(d=>[d.item.material,d.item.count]),[['stone',1],['bless',2],['soul',1],...GEM&&a.stat.lv>=20?[['gem',2]]:[]])
  assert.equal(w.snapshot(a).rolls.length,crew.length===1?0:2)
  scene.kill(scene.boss,a);assert.equal(scene.drops.size,crew.length*4+2+gems)
 }

@@ -169,7 +169,7 @@ function finish(g,w,k,text){
   g.pay(p,text||W.name,r,lv)
   const n=met(p.data).length
   if(first)g.note(p,'路上见闻 '+n+' / '+wayKinds.length+' · '+W.name,'g16','learn')
-  if(first&&n===wayKinds.length)g.pay(p,'路上的事，你都遇见过了',{xp:0,gold:300,bless:3,stone:3,rank:3},p.stat.lv)
+  if(first&&n===wayKinds.length)g.pay(p,'路上的事，你都遇见过了',{xp:0,gold:300,bless:1,stone:3,rank:3},p.stat.lv)
  }
  drop(g,w)
 }

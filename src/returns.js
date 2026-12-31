@@ -45,8 +45,8 @@ export const bellsHeld=p=>BELLS.filter(b=>bellState(p,b)===1)
 export const bellPay=lv=>({xp:14*killXp(lv),gold:60+3*lv})
 /** Presents for the 4th, 8th … 24th bell: [what it says, what it is]. */
 export const PRIZES=[
- ['祝福之石 ×4、洗炼石 ×3',{bless:4,stone:3}],['史诗装备一件',{rank:3}],['2000 金',{gold:2000}],
- ['史诗装备一件、祝福之石 ×4',{rank:3,bless:4}],['祝福之石 ×8、洗炼石 ×5',{bless:8,stone:5}],['传说装备一件',{rank:4}]
+ ['祝福之石 ×1、洗炼石 ×3',{bless:1,stone:3}],['史诗装备一件',{rank:3}],['2000 金',{gold:2000}],
+ ['史诗装备一件、祝福之石 ×1',{rank:3,bless:1}],['祝福之石 ×2、洗炼石 ×5',{bless:2,stone:5}],['传说装备一件',{rank:4}]
 ]
 /** Hands over everything carried; returns what to tell, or null. */
 export function giveBack(d,rng){
