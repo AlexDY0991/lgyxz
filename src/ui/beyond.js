@@ -37,7 +37,7 @@ export function talentPage(v){
   if(c.icon)v.artIcon(c.icon,X+12,y+104,72,shut?dim:gold)
   const tx=X+(c.icon?96:20)
   v.text(c.name,tx,y+124,either(26,22),shut?dim:ivory,'left',serif,600,1,cw-(c.icon?104:36))
-  v.text(shut?c.lv+' 级开放':c.at?'已选':'请选一个',tx,y+160,20,shut?dim:c.at?jade:gold,'left',ui,500,0,cw-(c.icon?104:36))
+  v.text(shut?either(c.lv+' 级开放','Level '+c.lv):c.at?'已选':'请选一个',tx,y+160,20,shut?dim:c.at?jade:gold,'left',ui,500,0,cw-(c.icon?104:36))
   c.list.forEach(([name,text],j)=>{
    const Y=top+j*(ch+gap),sel=c.at===j+1,on=v.action('fork'+i+'-'+j,name,X,Y,cw,ch,()=>shut?v.notice(c.lv+' 级开放'):sel||c.pick(j+1))
    trim(g,X,Y,cw,ch,sel?gold:on?antique:'#4d4233',vert(g,Y,ch,sel?shade(h.color,.30):'#1c1d20','#111317'),7,sel?2.6:1.3)

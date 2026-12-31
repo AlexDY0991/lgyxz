@@ -244,7 +244,7 @@ export function vendorPage(v){
  const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
  const at=v.showGearShop==='bless'?4:v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
  v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3,96)
- tabs(v,['toMed','equipmentShop','tier1','toCard','toBless','toSell'],either(['血药','优秀装备','精良装备','改名卡','祝福','卖装备'],['Potion','Green','Blue','Name','Bless','Sell']),at,x+140,y+4,720,i=>{if(i===5){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===4?'bless':i===3?'card':i>0;v.shopTier=i===2?1:0})
+ tabs(v,['toMed','equipmentShop','tier1','toCard','toBless','toSell'],either(['血药','优秀装备','精良装备','改名卡','祝福','卖装备'],['Potion','Uncommon','Rare','Rename','Blessing','Sell']),at,x+140,y+4,either(720,820),i=>{if(i===5){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===4?'bless':i===3?'card':i>0;v.shopTier=i===2?1:0})
  purse(v,coins(p),x+w-84,y+41)
  if(!at){
   const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430
@@ -295,7 +295,7 @@ export function vendorPage(v){
    trim(g,X,Y,cw,290,'#564831',vert(g,Y,290,'#292521','#14161c'),6)
    v.center(either('点图标看属性','Tap icons for stats'),X+cw/2,Y+51,25,gold,1,serif,600,cw-32)
    score(g,X+28,Y+92,cw-56)
-   for(const [j,s] of [either('装备等级 '+itemTier(lv),'Gear level '+itemTier(lv)),either('固定属性  2 条','2 base stats'),either('随机附加 '+rank+' 条',rank+' bonus rolls')].entries())v.center(s,X+cw/2,Y+136+j*50,23,j===2?jade:pale,0,ui,500,cw-30)
+   for(const [j,s] of [either('装备等级 '+itemTier(lv),'Gear level '+itemTier(lv)),either('固定属性  2 条','2 base affixes'),either('随机附加 '+rank+' 条',rank+' bonus affixes')].entries())v.center(s,X+cw/2,Y+136+j*50,23,j===2?jade:pale,0,ui,500,cw-30)
    continue
   }
   const t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)},cur=worn(p,i)
@@ -305,7 +305,7 @@ export function vendorPage(v){
   lens(v,'previewGear'+tier+i,t,X+14,Y+16,96,'shop')
   v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text(either('可提升','↑'),X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
   v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
-  v.text(cur?either('身上   '+ranks[cur.rank]+' '+cur.lv+' 级','Worn: '+tr(ranks[cur.rank])+' Lv '+cur.lv):either('身上   空','Worn: none'),X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
+  v.text(cur?either('身上   '+ranks[cur.rank]+' '+cur.lv+' 级','Equipped: '+tr(ranks[cur.rank])+' Lv '+cur.lv):either('身上   空','Equipped: none'),X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
   v.text(gc+' 金',X+16,Y+184,23,p.gold>=gc?gold:danger,'left',ui,600,0,cw-30)
   v.button('buy'+tier+i,shut?'10 级开放':'购买',X+14,Y+212,cw-28,64,()=>v.gear({op:'buy',tier,i}),false,false,!shut&&p.gold>=gc)
  }

@@ -1,6 +1,8 @@
 /** The English game, page by page: no Chinese left on the screen, no words on
  * top of each other, none running out of its button or its panel.
- *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later] */
+ * With --lang zh the same walk is made in Chinese. Either way no letter on a
+ * page is smaller than an eye can read at arm's length.
+ *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later] [--lang zh] */
 import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -14,17 +16,17 @@ import {table} from '../tools/tongue.mjs'
 import {routes} from '../src/world.js'
 import {current} from '../src/ui/news.js'
 
-const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null,list=process.argv.includes('--list')
+const at=process.argv.indexOf('--shots'),dir=at>0?path.resolve(process.argv[at+1]):null,list=process.argv.includes('--list'),LANG=process.argv.includes('--lang')?process.argv[process.argv.indexOf('--lang')+1]:'en'
 const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8,()=>.5,set,13),uid:900+slot})
 Object.assign(profile,{name:'Bell',gold:2600,bless:12,soul:3,stone:9})
 const probe=()=>{
  const P=CanvasRenderingContext2D.prototype,fill=P.fillText,measure=P.measureText
- window.words=[]
+ window.words=[];window.TINY=[8.6,10.4]
  P.fillText=function(s,x,y,max){
   if(this.canvas.id&&this.globalAlpha>.3){
    const t=this.getTransform(),size=+(this.font.match(/([\d.]+)px/)||[])[1]||16,w=Math.min(measure.call(this,s).width,max??1e9),l=this.textAlign==='center'?x-w/2:this.textAlign==='right'?x-w:x
    const mid=this.textBaseline==='middle'?y:y-size*.35
-   words.push({s:String(s),on:this.canvas.id,x:(l*t.a+t.e),y:((mid-size*.42)*t.d+t.f),w:w*t.a,h:size*.84*t.d,size,tight:max!==undefined&&measure.call(this,s).width>max*1.12})
+   words.push({s:String(s),on:this.canvas.id,x:(l*t.a+t.e),y:((mid-size*.42)*t.d+t.f),w:w*t.a,h:size*.84*t.d,size,css:size*Math.hypot(t.a,t.b)*innerWidth/this.canvas.width,tight:max!==undefined&&measure.call(this,s).width>max*1.12})
   }
   return max===undefined?fill.call(this,s,x,y):fill.call(this,s,x,y,max)
  }
@@ -34,15 +36,16 @@ const browser=await launch(),wrong=[]
 const checker=(page,name)=>{
  const check=async (label,chart=label==='map')=>{
   await page.waitForTimeout(120)
-  const bad=await page.evaluate(async chart=>{
+  const bad=await page.evaluate(async ([chart,zh])=>{
    const v=qaGame.ui,draw=v.draw,shell=v.shell,out=[],G=devicePixelRatio*0+v.canvas.width/v.W
    // One frame, from the panel upwards: what it covers does not count.
    // Nor do the messages that pass over a page; they are read on the play screen.
    if(v.panel)v.notes=[]
    await new Promise(done=>{v.shell=function(...a){words.length=0;return shell.apply(this,a)};v.draw=function(t){words.length=0;const r=draw.call(this,t);v.draw=draw;v.shell=shell;done();return r}})
-   const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>/\p{Script=Han}/u.test(s)&&!/中文|远山|大家好|一起吗/.test(s)
+   const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>!zh&&/\p{Script=Han}/u.test(s)&&!/中文|远山|大家好|一起吗/.test(s)
    for(const w of seen)if(han(w.s))out.push('中文: '+w.s)
    for(const w of seen)if(w.tight)out.push('squeezed: '+w.s)
+   if(!chart&&v.panel){const least=v.app.pad?TINY[0]:TINY[1];for(const w of seen)if(w.css<least&&!w.painted)out.push('too small ('+w.css.toFixed(1)+'): '+w.s)}
    if(!chart)for(const w of seen)if(w.x<-2||w.x+w.w>v.canvas.width+2)out.push('off screen: '+w.s)
    if(!chart&&v.panel&&v.bounds)for(const w of seen)if(w.x<v.bounds.x*G-3||w.x+w.w>(v.bounds.x+v.bounds.w)*G+3)out.push('out of the panel: '+w.s)
    if(!chart)for(const [i,a] of seen.entries())for(const b of seen.slice(i+1)){
@@ -57,7 +60,7 @@ const checker=(page,name)=>{
    const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n
    while(n=walk.nextNode())if(han(n.data)&&!n.parentElement.closest('script,style,template,noscript,[data-own]')&&n.parentElement.getClientRects().length)out.push('中文 in a dialog: '+n.data.trim())
    return [...new Set(out)]
-  },chart)
+  },[chart,LANG==='zh'])
   // Whatever the dialogs hold stays inside them.
   for(const w of await page.evaluate(()=>{
    const box=document.getElementById('dialog');if(document.getElementById('veil').hidden||!box)return []
@@ -70,7 +73,7 @@ const checker=(page,name)=>{
  return check
 }
 const one=async(name,width,height,phone=true)=>{
- const c=await execGame(browser,pathToFileURL(path.resolve('build/龙哥英雄传-直接游玩.html')).href+'?qa',width,height,(phone?setup('en'):setup('en').replace('window.LONGGE_MOBILE=true;',''))),{page}=c
+ const c=await execGame(browser,pathToFileURL(path.resolve('build/龙哥英雄传-直接游玩.html')).href+'?qa',width,height,(phone?setup(LANG):setup(LANG).replace('window.LONGGE_MOBILE=true;',''))),{page}=c
  const tap=async id=>{
   await page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:25000}).catch(()=>{throw Error(name+': no button '+id)})
   const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id)
@@ -111,7 +114,8 @@ const one=async(name,width,height,phone=true)=>{
  },{robe:mk(3,2),blade:mk(4,0),boots:mk(4,4,1)})
  await open('victory');await check('spoils')
  assert.equal(c.errors.length,0,String(c.errors))
- const missed=await page.evaluate(()=>[...TONGUE.missed].slice(0,200));for(const m of missed)wrong.push(name+' never found · '+m)
+ const missed=await page.evaluate(()=>[...globalThis.TONGUE?.missed||[]].slice(0,200));for(const m of missed)wrong.push(name+' never found · '+m)
+ if(LANG==='zh')return c.ctx.close()
  // Back to Chinese on the spot.
  await page.evaluate(()=>{qaGame.ui.close();return qaGame.language('zh')});await open('settings')
  await page.waitForFunction(()=>words.slice(-400).some(w=>w.s==='游戏设置'),null,{timeout:6000}).catch(()=>{throw Error(name+': Chinese does not come back')})
@@ -123,7 +127,7 @@ const later=async(name,width,height,phone=true)=>{
  const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
  try{
   const ctx=await browser.newContext(phone?{viewport:{width,height},deviceScaleFactor:dir?2:1,isMobile:true,hasTouch:true}:{viewport:{width,height}}),page=await ctx.newPage(),errors=[],check=checker(page,name)
-  page.on('pageerror',e=>errors.push(e.stack));await page.addInitScript('globalThis.LONGGE_OFFLINE=true;'+(phone?setup('en'):setup('en').replace('window.LONGGE_MOBILE=true;','')))
+  page.on('pageerror',e=>errors.push(e.stack));await page.addInitScript('globalThis.LONGGE_OFFLINE=true;'+(phone?setup(LANG):setup(LANG).replace('window.LONGGE_MOBILE=true;','')))
   const has=id=>page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:9000}).catch(()=>{throw Error(name+': no button '+id)})
   const tap=async id=>{await has(id);const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await page.mouse.click(x,y);await page.waitForTimeout(110)}
   await page.goto(host.url+'/?qa&isles');await tap('venture');await tap('row0');if(!phone)await page.keyboard.press('Enter')
@@ -144,7 +148,7 @@ const later=async(name,width,height,phone=true)=>{
    await page.evaluate(()=>{const g=qaGame.actor.scene;for(const u of [...g.mobs])if(!u.boss&&!u.dead){u.hp=1;g.hit(qaGame.actor,u,9)}g.drops.clear()});await page.waitForTimeout(900);await check('zone'+z+'-clear')
   }
   for(const z of [68,69]){await page.evaluate(z=>{const w=qaGame.world,p=qaGame.actor;w.returnHome(p,52);w.travel(p,z,true,0)},z);await playing(z);await page.waitForTimeout(900);await check('zone'+z)}
-  assert.deepEqual(errors,[]);for(const m of await page.evaluate(()=>[...TONGUE.missed]))wrong.push(name+' never found · '+m)
+  assert.deepEqual(errors,[]);for(const m of await page.evaluate(()=>[...globalThis.TONGUE?.missed||[]]))wrong.push(name+' never found · '+m)
   await ctx.close()
  }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,name+'-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
 }
@@ -207,7 +211,7 @@ const online=async()=>{
   await page.evaluate(()=>qaGame.home());await tap('account');await check('account');await page.tap('#acct-close');await page.waitForSelector('.leave');await check('leave')
   await page.fill('#bye-pass','secret1');await page.fill('#bye-word','delete');await page.tap('#accept');await shut();await page.waitForTimeout(300);await check('gone')
   assert.deepEqual(errors,[])
-  const own=['远山','大家好','一起吗'];for(const m of await page.evaluate(()=>[...TONGUE.missed]))if(!own.some(o=>m.includes(o)))wrong.push(name+' never found · '+m)
+  const own=['远山','大家好','一起吗'];for(const m of await page.evaluate(()=>[...globalThis.TONGUE?.missed||[]]))if(!own.some(o=>m.includes(o)))wrong.push(name+' never found · '+m)
   await ctx.close()
  }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,'online-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
 }

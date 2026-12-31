@@ -19,9 +19,9 @@ export function dropInfo(v,i,echo=0){
  const d=dungeons[i],kind=isRaid(i)?'raid':'solo',t=DROPS[kind],pay=echoPay(echo)
  const orange=t.ranks[4]+t.ranks[3]*pay.orange
  const slots=list(SET_SLOT[i].map(k=>SLOTS[k]))
- const main=either('尾王主装备  史诗 ','Final boss   Epic ')+pct(1-orange)+either(' · 传说 ',' · Legendary ')+pct(orange)
+ const main=either('尾王主装备  史诗 ','Final Boss   Epic ')+pct(1-orange)+either(' · 传说 ',' · Legendary ')+pct(orange)
  const set=either('套装 · ','Sets · ')+slots+either('   二选一',' · pick 1 of 2')
- const practice=isRaid(i)?either('演练无掉落','No practice loot'):''
+ const practice=isRaid(i)?either('演练无掉落','No loot in practice'):''
  return {main,set,orange,practice}
 }
 
@@ -112,7 +112,7 @@ function collectionView(v,q,pieces,x,y,w){
   trim(v.g,x+20,Y,w-40,101,owned?'#967347':'#50483e',owned?'#49392977':'#0d111a',5)
   v.artIcon(item,x+30,Y+10,81,owned?c:'#8c7960')
   v.text(SLOTS[slot],x+129,Y+39,25,ivory)
-  v.text(equipped?either('穿戴中','Equipped'):owned?either('背包中','In bag'):either('未持有','Missing'),x+w-37,Y+39,23,c,'right')
+  v.text(equipped?either('穿戴中','Equipped'):owned?either('背包中','In Inventory'):either('未持有','Missing'),x+w-37,Y+39,23,c,'right')
   v.text(list(places.map(d=>d.name)),x+129,Y+78,21,antique,'left',ui,500,0,w-167)
  }
  center(v,either('穿戴 '+n+'/4  ·  2 件、4 件激活效果',n+'/4 equipped  ·  Bonuses at 2 and 4'),x+w/2,y+567,22,jade,w-42)
@@ -141,7 +141,7 @@ function compareView(v,q,x,y,w){
  const {current,pairs,extra,error}=comparison(v.profile,q,spellButtons(v.app.settings.control)),a=x+w/4,b=x+3*w/4,W=w/2-28
  v.text(either('按各自强化算','With upgrades'),x+23,y+48,24,gold,'left',serif,600,0,w-189)
  line(v.g,[x+w/2,y+91,x+w/2,y+537],'#64543c',1.2)
- for(const [cx,item,label] of [[a,current,either('当前穿戴','Equipped')],[b,q.t,either('掉落示例','Possible drop')]]){
+ for(const [cx,item,label] of [[a,current,either('当前穿戴','Equipped')],[b,q.t,either('掉落示例','Possible Drop')]]){
   const color=item?QCOLOR[item.rank]:pale
   center(v,label+(item?either('  '+item.lv+' 级','  Lv '+item.lv):''),cx,y+101,22,pale,W)
   if(item)v.artIcon(item,cx-42,y+125,84,color)
@@ -162,7 +162,7 @@ function compareView(v,q,x,y,w){
  const n=q.t.set>=0?'2–3':'1–2'
  row(b,either('随机附加 '+n+' 条',n+' bonus rolls'),4,jade)
  line(v.g,[x+25,y+543,x+w-25,y+543],'#64543c',1.2)
- center(v,error?tr(error):either('掉落数值随机 · 不含套装与特效','Random rolls · effects excluded'),x+w/2,y+574,22,error?'#ffad82':antique,w-42)
+ center(v,error?tr(error):either('掉落数值随机 · 不含套装与特效','Random values · effects excluded'),x+w/2,y+574,22,error?'#ffad82':antique,w-42)
 }
 
 function detail(v,b,q,x,y,w,h){
@@ -225,7 +225,7 @@ function detail(v,b,q,x,y,w,h){
    v.para(s,X+88,Y,W-88,21,ivory,27,ui,3)
   }
  }else{
-  v.text(either('品质几率','Quality rates'),X,y+492,25,gold)
+  v.text(either('品质几率','Rarity Rates'),X,y+492,25,gold)
   v.para(b.info.main,X,y+540,W,22,ivory,30,ui,2)
  }
 }
@@ -234,7 +234,7 @@ export function lootBook(v){
  const b=v.bookLoot,{i,echo,items}=b,d=dungeons[i],slots=SET_SLOT[i]
  const {x,y}=v.shell(tr(d.name)+'   ·   '+tr('掉落详情'),'',1260,736)
  const X=x+32,W=656,g=v.g,Y=y+98
- v.button('rates',b.rates?either('装备预览','Items'):either('掉落几率','Chances'),x+796,y+12,175,54,()=>b.rates=!b.rates,false,b.rates)
+ v.button('rates',b.rates?either('装备预览','Items'):either('掉落几率','Drop Rates'),x+796,y+12,175,54,()=>b.rates=!b.rates,false,b.rates)
  v.button('dunDrops','返回',x+984,y+12,179,54,()=>v.back())
  const info=b.info??=dropInfo(v,i,echo)
  if(b.rates){
@@ -287,7 +287,7 @@ export function lootBook(v){
    else center(v,q.label||q.name,xx+n/2,top+n+22,21,on?ivory:pale,step-5)
   })
  }
- header(either('传说套装','Legendary sets'),y+267,slots.length===1?runsText(v.profile,weekOf(Date.now())):'')
+ header(either('传说套装','Legendary Sets'),y+267,slots.length===1?runsText(v.profile,weekOf(Date.now())):'')
  if(slots.length>1)slots.forEach((slot,j)=>{
   const step=433/slots.length
   v.button('setSlot'+slot,SLOTS[slot],X+W-433+step*j,y+231,step-6,50,()=>{
@@ -295,7 +295,7 @@ export function lootBook(v){
   },false,slot===b.slot)
  })
  row('sets',y+291,99)
- header(either('史诗散件','Epic gear'),y+464,either('按当前职业举例','Examples for your class'))
+ header(either('史诗散件','Epic Gear'),y+464,either('按当前职业举例','Examples for your class'))
  row('loose',y+484,85)
  header(either('材料','Materials'),y+634,info.practice)
  row('mats',y+646,items.mats.length>3?55:65)

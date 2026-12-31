@@ -121,7 +121,7 @@ function equipped(v,p,x,y,w){
   const sel=q.stat?.key===key
   v.action('stat'+key,label,X,Y-30,267,60,()=>q.stat={key,source,label})
   trim(g,X,Y-27,267,54,sel?'#a08452':null,sel?'#765a353f':'#070a0d66',3)
-  v.text(label,X+11,Y,22,main?jade:antique)
+  v.text(label,X+11,Y,22,main?jade:antique,'left',ui,400,0,either(undefined,165))
   v.text(value,X+255,Y,23,main?jade:ivory,'right',number,600,0,147)
  })
  if(q.stat){

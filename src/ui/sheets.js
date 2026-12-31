@@ -232,7 +232,7 @@ export class Sheets extends HUD {
   for(let [i,[k,v,id,src,off,use]] of statRows(st).filter(r=>brief.includes(r[2])).entries()){
    const xx=ax+i%2*158,yy=y+180+22*(i>>1)
    this.action('stat'+id,k,xx-4,yy-15,150,21,null,{title:k+'  '+v,detail:STAT_HELP[id]||STAT_HELP[id.slice(0,2)]||'',note:src},false)
-   this.text(k,xx,yy,13.4,this.hot(xx-4,yy-15,150,21)?gold:use?jade:dim);this.text(String(v),xx+140,yy,14.6,use?jade:ivory,'right',number,500)
+   this.text(k,xx,yy,13.4,this.hot(xx-4,yy-15,150,21)?gold:use?jade:dim,'left',ui,400,0,either(undefined,100));this.text(String(v),xx+140,yy,14.6,use?jade:ivory,'right',number,500)
   }
   this.action('toSheet','全部属性',ax+190,y+285,114,22,()=>{this.peek=null;this.open('sheet')})
   this.text('详细属性  ›',ax+300,y+298,12.2,this.hot(ax+190,y+285,114,22)?gold:faint,'right')
@@ -559,7 +559,7 @@ export class Sheets extends HUD {
    // A narrow card gives a two-word name two rows.
    const rows=english()&&w<150?this.lines(s.name,w-72,13.6,serif,600).slice(0,2):[s.name],two=rows.length>1
    rows.forEach((row,i)=>this.text(row,xx+64,yy+(two?8:15)+i*16,two?13.6:16,locked?dim:ivory,'left',serif,600,.08,w-73))
-   this.text(inUse?'已装  '+keys[at]:locked?studyHint(p,s.id):markText,xx+64,yy+(two?46:41),13.2,inUse?jade:dim)
+   this.text(inUse?'已装  '+keys[at]:locked?english()&&w<150?'Lv '+studyHint(p,s.id).match(/\d+/)?.[0]:studyHint(p,s.id):markText,xx+64,yy+(two?46:41),13.2,inUse?jade:dim)
   }
   kin.forEach((s,j)=>tile(s,j,a+j*wide,y+331,1,wide))
   this.heading('职业研修',a,y+428,617,training?'演武场试用':h.role+'  ·  随等级解锁')

@@ -30,7 +30,7 @@ export function skillPage(v){
  v.text(training?'离港后恢复原配置':'随等级自动提升',x+either(230,training?330:270),y+41,24,dim,'left',ui,600)
  if(training)signaturePair(v,h,b+wide-352,y+12,266,58)
  if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','招式与天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
- if(!training&&STYLES[p.hero])v.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+1280+more-(talentsOn(v)?600:330),y+12,250,58,()=>v.open('styles'),true)
+ if(!training&&STYLES[p.hero])v.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+1280+more-(talentsOn(v)?600:330)-either(0,40),y+12,either(250,290),58,()=>v.open('styles'),true)
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
  const gap=136,tw=gap-8,early=s=>!training&&level(p)<ownLv(s.id)?ownLv(s.id)+' 级学会':''
