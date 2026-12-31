@@ -15,7 +15,7 @@ export {cutIn} from './ui/cutin.js'
 export {wayHud} from './ui/wayhud.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'
 import {flare,brighter,fadeLight,lightLevel,contact,passingLight} from './battle-light.js'
-import {fitting} from './tryon.js'
+import {fitting,shimmer} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code, dir } from './core.js'
@@ -454,7 +454,8 @@ export class Theatre{
   await breath();if(on())thumb()
  }
  sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
- fitting(value,back,hero){return fitting(this,value,back,hero)}
+ fitting(...a){return fitting(this,...a)}
+ shimmer(...a){return shimmer(this,...a)}
  /** Puts a body on the stage, or takes the one that has been waiting. */
  cast(e,zone=this.zone?.id){
   let a=this.understudy
@@ -735,7 +736,7 @@ export class Theatre{
    const width=footprint*(creature&&e.elite?1.16:1)
    a.contact.scale.set(width,footprint*(e.player?.84:1.01),1)
    if(a.finish)a.finish.value=creature&&!e.dead?(e.boss?2:e.elite?1:0):0
-   a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37)
+   a.setAura?.(e.dead?0:e.glow||0,this.clock+e.id*.37,e.dead?0:e.edge||0,e.id===this.me||!(this.strained||this.quality==='low'))
    a.mesh.material.emissive.setHex(e.double?0x1c1630:e.foe?0x80301a:0x853824).multiplyScalar(e.double?1.3:e.flash?Math.min(.25,e.flash)*3.8:0)
    if(hot>.01)a.mesh.material.emissive.addScalar(hot*(e.boss?.45:1))
    // Somebody's yesterday: the shape of them, made of light.

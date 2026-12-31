@@ -1,6 +1,7 @@
 import {readGather} from './gather.js'
 import {KEEPS,taleOf,shut,keepsOf,told} from './tales/list.js'
 import {talePay} from './quests.js'
+import {edges} from './radiance.js'
 import {lookSlots,pattern,appearance,collected} from './livery.js'
 import { Drops } from './drops.js'
 import './lands.js'
@@ -54,7 +55,7 @@ const packUnit=(u,t)=>{
  const v={id:u.id,x:brief(u.x),y:brief(u.y),model:u.model,a:brief(u.a||0),speed:Math.round(u.speed||0),
   hp:Math.ceil(u.hp),mhp:Math.ceil(u.mhp),name:u.name,radius:u.radius}
  if(u.foe){v.foe=true;if(u.lv)v.lv=u.lv}
- if(u.player){v.player=true;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data);if(n)v.glow=n}
+ if(u.player){v.player=true;v.kind=u.hero;v.lv=u.stat.lv;if(u.party)v.party=u.party;const n=u.bot?0:aura(u.data),e=u.bot?0:edges(u.data.up);if(n)v.glow=n;if(e)v.edge=e}
  if(u.player&&u.look)v.livery=u.look
  if(u.folk)v.folk=true
  if(u.load)v.load=u.load.name

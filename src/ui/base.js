@@ -1,5 +1,7 @@
 import {itemIcon} from '../gear.js'
 import {setArt} from './set-art.js'
+import {stepOf} from './anvil.js'
+import {sheen,edgeStep} from '../radiance.js'
 import {clamp,link,code,lerp,seedRng} from '../core.js'
 import {span,either} from '../tongue.js'
 import {makeCanvas,star,arc,line,dot,poly,path,lozenge,shade,glowAt,cloudLayer,appleTouch,textFace,uiFace,PI,cos,sin,tau,px,wrap} from '../ink.js'
@@ -312,6 +314,8 @@ export class Base {
    this.rect(x+6,y+4,w-12,1.5,focus?'#fff3bb':'#f9d59e66')
   }
   if(color)trim(g,x+2.7,y+2.7,w-5.4,w-5.4,color,null,2,.89)
+  const step=item&&w>=28?edgeStep(stepOf(this,item)):0
+  if(step)sheen(g,x,y,w,step,this.time,!this.app.settings.motion)
   if(focus){sides(g,x,y,w,w,true);this.rect(x+6,y+w-2,w-12,1.38,gold)}
  }
  tipDraw(){

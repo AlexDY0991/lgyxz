@@ -1,5 +1,6 @@
 import {MATERIALS} from '../gather.js'
 import {ranks,rarity,gearName,worn,imprintError} from '../loot.js'
+import {figure} from './armory.js'
 import {kindOf,armorOf} from '../gear.js'
 import {lookSlots,pattern,sample,collected,appearance,unpackLivery,packLivery} from '../livery.js'
 import {trim,vert,serif,ui,gold,ivory,jade,antique,score,danger,dim} from './base.js'
@@ -63,7 +64,7 @@ export function outfit(v){
  const comparing=canCompare&&q.compare
  const source=pin===null?'跟随装备':'已固定'
  const state=!trying||comparing?source:next===current?'外观相同':press?'拓印预览':'试穿中'
- g.drawImage(v.app.engine.fitting(comparing?current:next,!!q.back,p.hero),cx-238,cy-238,476,476)
+ figure(v,p,comparing?current:next,!!q.back,cx-238,cy-238,476)
  v.center(state,cx,y+596,23,!trying||comparing?ivory:jade,1,ui,500,440)
  for(const [j,name] of ['正面','背面'].entries())
   v.button('view'+j,name,cx-244+j*143,y+626,135,62,()=>q.back=!!j,false,!!q.back===!!j)

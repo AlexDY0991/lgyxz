@@ -10,6 +10,7 @@ import {strike,weaponPose} from './locomotion.js'
 import { diffuseAccess } from './patina.js'
 import {forgedSurface,heirloom,tidemark} from './surface.js'
 import {cel} from './toon.js'
+import {edgeOf} from './radiance.js'
 import {BEASTS} from './beasts.js'
 /**
  * The Thirteenth Chime • original characters
@@ -1208,10 +1209,12 @@ function damp(x,y,s){return x+(y-x)*s}
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
  * armour gains light; white cloth has no room for more, so it takes the hue. */
 function lit(shader,light,edge=3.1){
- shader.uniforms.aura=light.aura;shader.uniforms.auraTime=light.time
+ shader.uniforms.aura=light.aura;shader.uniforms.auraTime=light.time;shader.uniforms.worn=light.worn
+ // Every piece keeps its own light: gearPart says which one a point belongs to.
+ shader.vertexShader='attribute float gearPart;uniform vec4 worn[6];varying vec4 piece;varying float along;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n piece=worn[int(gearPart+.5)];along=position.x*2.+position.y*3.+position.z*2.;')
  // Two soft edge reflections follow the surface, so overlapping dark
  // silhouettes separate without outlines, point lights or a screen pass.
- shader.fragmentShader='uniform vec4 aura;uniform float auraTime;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ shader.fragmentShader='uniform vec4 aura;uniform float auraTime;varying vec4 piece;varying float along;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
   float bevel=1.-clamp(abs(normal.z),0.,1.);
   vec3 skyEdge=mix(vec3(.34,.18,.064),vec3(.085,.225,.34),smoothstep(-.52,.57,normal.x));
   outgoingLight+=skyEdge*bevel*bevel*smoothstep(-.36,.64,normal.y+.45*abs(normal.x));
@@ -1223,6 +1226,13 @@ function lit(shader,light,edge=3.1){
    float glow=aura.w*(rim*(1.05+.25*sin(auraTime*2.6))+band*.3);
    float pale=smoothstep(.12,.6,max(gl_FragColor.r,max(gl_FragColor.g,gl_FragColor.b)));
    gl_FragColor.rgb=mix(gl_FragColor.rgb+aura.rgb*glow,mix(gl_FragColor.rgb,pow(aura.rgb,vec3(1.35))*1.25,min(.85,glow*1.15)),pale);
+  }
+  if(piece.w>0.){
+   vec3 look=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
+   float rim=pow(1.-abs(dot(normal,look)),2.2),blade=step(.6,piece.w);
+   float run=pow(.5+.5*sin(along*2.2-auraTime*3.1),9.),beat=.86+.14*sin(auraTime*2.4);
+   float shine=piece.w*beat*(rim*mix(.8,.62,blade)+blade*(.06+.5*run));
+   gl_FragColor.rgb=mix(gl_FragColor.rgb,piece.rgb*(.35+gl_FragColor.rgb),min(.6,shine*.5))+piece.rgb*shine*.3;
   }`)
 }
 /** The same shape in other weather: dark tone, light tone, colour of its light,
@@ -1266,6 +1276,58 @@ function finishFoe(shader,finish){
      outgoingLight+=contactLight.w*glint*faced*(.63+1.6*fres+.7*sheen);
     }`)
 }
+/** The colours a body wears its pieces in: ice, violet, gold flame. */
+const pieceLight=[null,[.34,.70,.96],[.45,.36,.98],[1,.52,.14]]
+const slotBone=n=>/^(held|halberd|upperString|lowerString)/.test(n)?1:/^(neck|hair)/.test(n)?2:/^(fore|hand)/.test(n)?4:/^(calf|foot)/.test(n)?5:/^(chest|hips|arm|thigh|skirt|mantle|hem)/.test(n)?3:0
+/** Marks a skinned body with the piece each point is covered by. */
+function pieces(geo,bones){
+ if(geo.attributes.gearPart)return
+ const of=bones.map(b=>{for(let p=b.parent;p;p=p.parent)if(heldBones.has(p.name))return 1;return slotBone(b.name)}),ix=geo.attributes.skinIndex,wt=geo.attributes.skinWeight,a=new Uint8Array(ix.count)
+ for(let i=0;i<a.length;i++){let k=0;for(let j=1;j<4;j++)if(wt.getComponent(i,j)>wt.getComponent(i,k))k=j;a[i]=of[ix.getComponent(i,k)]||0}
+ geo.setAttribute('gearPart',new T.BufferAttribute(a,1))
+}
+/** Soft light that clings to a held weapon and drifts off it. Points are spread
+ * over the weapon once, bone by bone, and ride on the bone that holds them. */
+const embers=new WeakMap()
+function spread(geo,bones){
+ if(embers.has(geo))return embers.get(geo)
+ const pos=geo.attributes.position,ix=geo.attributes.skinIndex,part=geo.attributes.gearPart,ids=geo.index.array,a=v(),b=v(),c=v(),tris=[],out=[]
+ let area=0
+ for(let i=0;i<ids.length;i+=3){
+  if(part.getX(ids[i])!==1)continue
+  a.fromBufferAttribute(pos,ids[i]);b.fromBufferAttribute(pos,ids[i+1]);c.fromBufferAttribute(pos,ids[i+2])
+  area+=b.clone().sub(a).cross(c.clone().sub(a)).length();tris.push([area,ids[i],ids[i+1],ids[i+2]])
+ }
+ let r=.37;const rng=()=>r=(r*997.13+.171)%1,by=new Map()
+ // A small blade takes fewer points than a halberd and shield, so both shine alike.
+ const many=Math.round(Math.min(66,Math.max(36,area*26)))
+ for(let n=0;n<many&&tris.length;n++){
+  const w=(n+rng())/many*area,t=tris.find(t=>t[0]>=w)||tris.at(-1);let p=rng(),q=rng();if(p+q>1){p=1-p;q=1-q}
+  a.fromBufferAttribute(pos,t[1]);b.fromBufferAttribute(pos,t[2]).sub(a);c.fromBufferAttribute(pos,t[3]).sub(a)
+  const at=a.clone().addScaledVector(b,p).addScaledVector(c,q),bone=ix.getX(t[1]);if(!by.has(bone))by.set(bone,[])
+  by.get(bone).push(at.applyMatrix4(bones[bone].userData.unbind),rng())
+ }
+ for(const [bone,l] of by){
+  const g=new T.BufferGeometry(),n=l.length/2
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array(l.filter((_,i)=>!(i%2)).flatMap(p=>[p.x,p.y,p.z])),3))
+  g.setAttribute('seed',new T.BufferAttribute(new Float32Array(n).map((_,i)=>l[2*i+1]),1));out.push([bone,g])
+ }
+ embers.set(geo,out);return out
+}
+const emberMat=light=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{light:{value:light.worn.value[1]},auraTime:light.time,tall:{value:400}},
+ vertexShader:`attribute float seed;uniform vec4 light;uniform float auraTime,tall;varying float a;
+void main(){
+ // Half of them stay as a glow on the metal, the rest rise and go out.
+ float k=light.w-.42,loose=step(.78-.5*k,seed),life=fract(auraTime*(.32+.3*seed)+seed*7.3),rise=loose*life;
+ vec4 at=modelMatrix*vec4(position,1.);
+ at.y+=rise*(.1+.17*light.w);at.x+=loose*sin(auraTime*2.+seed*40.)*.035*life;
+ gl_Position=projectionMatrix*viewMatrix*at;gl_Position.z-=.0006*gl_Position.w;
+ float size=mix(.40+.05*sin(auraTime*2.4+seed*20.),(.07+.07*light.w)*(1.-.55*life),loose);
+ gl_PointSize=size*length(modelMatrix[1].xyz)*projectionMatrix[1][1]*tall*.5/gl_Position.w;
+ a=mix(.05+.13*k,(.35+.75*k)*sin(3.1416*life),loose);
+}`,
+ fragmentShader:`uniform vec4 light;varying float a;
+void main(){float d=length(gl_PointCoord-.5)*2.,f=max(0.,1.-d);f*=f;vec3 c=mix(light.rgb,vec3(1.),.2*f)*f*a;float m=max(.0001,max(c.r,max(c.g,c.b)));gl_FragColor=vec4(c/m,m);}`})
 const lights=[[0,0,0,0],[.34,.80,1,1.05],[1,.56,.14,1.4]]
 export const shortest=a=>Math.atan2(Math.sin(a),Math.cos(a))
 // Skirt panels are pushed by whichever leg reaches them: the front ones by a
@@ -1312,7 +1374,7 @@ export function makeActor(kind,livery=0,island=0){
  const {geo,template,body}=prototypes.get(key)
  const space=new T.Group(),root=template.clone(true),skel=[],all={}
  root.traverse(b=>{all[b.name]=b;skel.push(b)})
- const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0}}:null
+ const light=isHuman?{aura:{value:new T.Vector4()},time:{value:0},worn:{value:Array.from({length:6},()=>new T.Vector4())}}:null
  const finish=isHuman?null:{value:0,light:{value:new T.Vector4(0,0,0,0)}}
  const bodyMat=mat?.clone()
  if(bodyMat){
@@ -1326,6 +1388,7 @@ export function makeActor(kind,livery=0,island=0){
  const props=new T.SkinnedMesh(geo,bodyMat)
  props.add(root);root.updateMatrixWorld(true)
  const skeleton=new T.Skeleton(skel)
+ if(isHuman){pieces(geo,skel);if(body)pieces(body,skel)}
  props.bind(skeleton);props.castShadow=true;props.receiveShadow=true;props.frustumCulled=false
  let mesh=props,skinMat=null
  if(body){
@@ -1520,8 +1583,24 @@ export function makeActor(kind,livery=0,island=0){
   if(clip)perform(all,clip,reduced)
   if(life)return life(all,unit,sec,dt,lastYaw,bearing,move,reduced||!!clip||(!dying&&!!action),loss)
  }
- let altScale=1
- return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec){if(light){light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec}},dispose(){clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
+ let altScale=1,veil=null
+ return {space,pose,mesh,size,livery,finish,get attackForm(){return form},painted:!!painted,setScale(x){altScale=x},setAura(n,sec,edge=0,rich=true,bright=1){
+  if(!light)return
+  light.aura.value.fromArray(lights[n]||lights[0]);light.aura.value.w*=painted?.rig.aura||1;light.time.value=sec
+  // The whole-set light already covers the body, so then only the weapon adds its own.
+  for(let i=0;i<5;i++){const s=edgeOf(edge,i),c=pieceLight[s];if(c)light.worn.value[i+1].set(...c,i?n?0:.22+.09*s:(.7+.25*s)*bright);else light.worn.value[i+1].set(0,0,0,0)}
+  const show=rich&&edgeOf(edge,0)>0
+  if(show&&!veil){
+   const m=emberMat(light),px=new T.Vector2();veil=[]
+   skel.forEach((b,i)=>b.userData={...b.userData,unbind:skeleton.boneInverses[i]})
+   for(const [i,g] of spread(geo,skel)){
+    const p=new T.Points(g,m);p.frustumCulled=false;p.renderOrder=3
+    p.onBeforeRender=gpu=>{const t=gpu.getRenderTarget();m.uniforms.tall.value=t?t.height:gpu.getDrawingBufferSize(px).y;m.uniformsNeedUpdate=true}
+    skel[i].add(p);veil.push(p)
+   }
+  }
+  if(veil)for(const p of veil)p.visible=show
+ },dispose(){veil?.[0]?.material.dispose();clips?.dispose();skeleton.dispose();bodyMat?.dispose();skinMat?.dispose();cloakMat?.dispose();if(cloth)ch.children.filter(a=>a.isMesh).forEach(a=>a.geometry.dispose());space.removeFromParent()}}
 }
 export function warmModel(type){
  if(!prototypes.has(type)){const t=makeActor(type);t.dispose()}

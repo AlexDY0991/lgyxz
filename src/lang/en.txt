@@ -5762,6 +5762,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 20 级开放，在菜单或锻造里打开。宝石镶在七个部位上，换装备时保留，取下免费。每个部位有三个孔：第一个免费，第二个花金币，第三个还要强化到 +7。同一部位不能镶两颗同种。三颗同级同种合成高一级，也可以花金币换种类。来自野外精英、副本首领和每日委托宝箱。	Opens at level 20 in the menu or in Forge. Gems sit in your seven gear slots, stay when you change gear, and can be removed for free. Each slot has three sockets: the first is free, the second costs gold, and the third also needs the slot at +7. One slot cannot hold two gems of a kind. Three gems of one kind and level make one of the next level, and gold can turn a gem into another kind. They come from elites in the open, dungeon bosses and the daily quest chest.
 
 # src/ui/armory.js
+看模型	Figure
+看立绘	Portrait
 角色	Character
 仓库	Storage
 锻造	Forge

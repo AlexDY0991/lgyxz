@@ -2,7 +2,7 @@ import {lens} from './gear-view.js'
 import {span,either,english,tr} from '../tongue.js'
 import {skillPage,signaturePair} from './handheld.js'
 import {held,use,over,stone,inHand,play,stepOf,grab,strike} from './anvil.js'
-import {drawArmory,ores,craftBill,canPay} from './armory.js'
+import {drawArmory,ores,craftBill,canPay,asModel,posed} from './armory.js'
 import {gemsOn} from './jewelcase.js'
 import {talentsOn,talentsWait} from './nightdoor.js'
 import {tradePage} from './deal.js'
@@ -408,8 +408,11 @@ export class Sheets extends HUD {
   this.divider(bx-22,y+103,560);this.divider(cx-24,y+103,560)
   // Portrait and who this is.
   trim(g,ax,y+100,300,368,'#6d5a40','#0d0e12',6)
-  g.save();cutPath(g,ax+3,y+103,294,362,5);g.clip();this.image('hero'+p.hero,ax+3,y+103,294,362,'cover',.5,.16)
+  g.save();cutPath(g,ax+3,y+103,294,362,5);g.clip()
+  const model=asModel(this,p)
+  if(model)posed(this,p,ax+3,y+103,294,362,326,2);else this.image('hero'+p.hero,ax+3,y+103,294,362,'cover',.5,.16)
   this.rect(ax+3,y+383,294,82,vert(g,y+383,82,'#0d0e1200','#0d0e12e8'));g.restore()
+  if(this.app.engine?.scene)this.button('asModel',model?'看立绘':'看模型',ax+204,y+111,84,32,()=>this.asModel=!model)
   this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
   this.text(h.name+'  ·  '+wayText(p,h)+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
   const lv=st.lv,lo=required(lv),hi=required(lv+1),part=full(p)?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)

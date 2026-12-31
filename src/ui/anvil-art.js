@@ -4,10 +4,11 @@ import {glowAt,px,out,tau,star,shade} from '../ink.js'
 import {seedRng} from '../core.js'
 import {ivory,number,serif} from './base.js'
 import {LAND} from './anvil.js'
+import {EDGE} from '../radiance.js'
 
 const hue={bless:['#ffd27a','#fff3c8','#ff9d3c'],soul:['#b48cff','#efe6ff','#7a4dff']}
 /** The last three steps look like more each time; the ninth is the gold flame. */
-const step={7:['#8fd8ff','#eefaff','#4f9dff'],8:['#b48cff','#f3eaff','#7a4dff'],9:['#ffc65c','#fff6d6','#ff7a2e']}
+const step={7:EDGE[1],8:EDGE[2],9:EDGE[3]}
 const ease=t=>t*t*(3-2*t)
 const add=(g,f)=>{g.save();g.globalCompositeOperation='lighter';f();g.restore()}
 function ring(g,x,y,r,c,w,a){if(a<=0||r<=0)return;g.save();g.globalAlpha=a;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,0,tau);g.stroke();g.restore()}
