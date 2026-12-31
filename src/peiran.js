@@ -224,19 +224,41 @@ function edge(g,v,e,c,power,low){
  line(g,[x.x-e.x,x.y-e.y,y.x-e.x,y.y-e.y],shade(c,power),1.72)
  glowAt(g,c,y.x-e.x,y.y-e.y,low?9:16,.67*power)
 }
-function dashing(g,e,k,low){
+function dashing(g,e,k,low,hero){
  const dx=e.to.x-e.x,dy=e.to.y-e.y,d=Math.hypot(dx,dy)
  if(d<1)return
  const h=e.way,dir=e.again?-1:1
  g.translate(0,-10);g.rotate(Math.atan2(dy,dx))
- const n=low?2:h?3:5,end=out(px(k*2.35)),start=.81*k*k
+ if(h){
+  // The leading edge follows the actual shoulder even if a wall
+  // shortens the rush. A single bow wave breaks into hot chips.
+  const travel=hero?px(((hero.x-e.x)*dx+(hero.y-e.y)*dy)/(d*d)):out(px(k*2.35))
+  g.translate(d*travel,0)
+  g.globalAlpha*=1-smooth((k-.29)/.62)
+  const r=19+11*out(k)
+  const bow=(t,z)=>{
+   const a=(t-.5)*2.58
+   return [(r+z)*cos(a)-7,(r+z*.6)*sin(a)]
+  }
+  ribbon(g,bow,6.9,ash,low)
+  glowAt(g,gold,r-8,0,11,.63,26)
+  for(const side of [-1,1]){
+   const length=Math.min(42,d*travel+8)
+   ribbon(g,(u,z)=>[7-length*u,side*(14+u*(9+7*k))+z],1.68,[red,fire,white,white],true)
+   if(!low)for(let i=0;i<8;i++){
+    const x=8-length*noise(i+8),y=side*(11+17*noise(i*3)+k*10)
+    poly(g,[x-6,y+side*1.4,x,y-1,x+2,y,x,y+.63],i%3?gold:white)
+   }
+  }
+  return
+ }
+ const n=low?2:5,end=out(px(k*2.35)),start=.81*k*k
  g.globalAlpha*=1-k
  for(let i=0;i<n;i++){
   const y=i-(n-1)/2
-  ribbon(g,(u,z)=>[(start+(end-start)*u)*d,y*(h?9:6)*(1-u*.7)+dir*sin(PI*u)*(h?3:8)+z],
-   h?6.4:i===2?3.5:1.35,h?ash:e.again?[red,red,white,white]:heat,true)
+  ribbon(g,(u,z)=>[(start+(end-start)*u)*d,y*6*(1-u*.7)+dir*sin(PI*u)*8+z],
+   i===2?3.5:1.35,e.again?[red,red,white,white]:heat,true)
  }
- if(!low&&h)sparks(g,k,25,false)
 }
 function mantle(g,t,c,low){
  for(const s of [-1,1]){
@@ -361,7 +383,7 @@ export function bladeArt(g,e,v,floor,low){
   return true
  }
  if(e.type==='rush'){
-  if(!floor)dashing(g,e,k,low)
+  if(!floor)dashing(g,e,k,low,v.actors.get(e.source))
   else if(h)split(g,e.to.x-e.x,e.to.y-e.y,k,true,false)
   return true
  }
