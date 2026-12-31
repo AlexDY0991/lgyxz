@@ -76,9 +76,9 @@ export function tradePage(v,tr){
   if(power)v.para(power,b+20,Y+228-(power.length>34?26:0),half-40,20,sel.power?gold:dim,25,ui,2)
   lines.slice(0,8).forEach((l,i)=>v.text(l,b+20+i%2*(half/2-10),Y+103+(i>>1)*31,22,i<fixed.length?ivory:jade,'left',ui,500,0,half/2-34))
  }else v.para('点一件装备查看词条。\n穿戴中、上锁、绑定和预设里的装备不能交易。',b+22,Y+62,half-44,23,dim,38)
- const B=y+604,H=82
+ const B=y+612,H=82
  pager(v,Object.assign(q,{page:q.page||0}),a,B+42,pack,18)
- v.text(both?tr.mine.ok?'等待对方确认':'请核对双方的物品和金币，确认后立即交换。':tr.mine.lock?'等待对方锁定':'任何一方改动，双方都要重新锁定。',b,B-16,21,both?gold:pale,'left',ui,500,0,half)
+ v.text(both?tr.mine.ok?'等待对方确认':'请核对双方的物品和金币，确认后立即交换。':tr.mine.lock?'等待对方锁定':'任何一方改动，双方都要重新锁定。',b,B-18,21,both?gold:pale,'left',ui,500,0,half)
  const each=(half-24)/3.4
  v.button('tradeCancel','取消',b,B+36,each,H,()=>send('cancel'))
  v.button('tradeLock',tr.mine.lock?'已锁定':'锁定',b+each+12,B+36,each,H,()=>send('lock'),!tr.mine.lock,false,!tr.mine.lock)

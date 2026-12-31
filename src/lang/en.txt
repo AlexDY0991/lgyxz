@@ -6240,7 +6240,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 天赋	Talents
 终结	Capstone
 请选一个	Choose one
-每类选一个	Pick one per row
+每类选一个	Pick one per category
 每招选一种	Pick one per move
 攻击开关	Attack Mode
 打开后，招式会伤到附近玩家（队友除外）。关闭时仍可还手。	While on, your skills damage nearby players outside your party. While off, you can still fight back.
@@ -7362,6 +7362,21 @@ AI 队友	AI Allies
 主属性	Primary Stat
 攻击力 +{}	+{} Attack
 护甲 +{}	+{} Armor
+力量 +{}	+{} Strength
+智力 +{}	+{} Intellect
+致命 +{}	+{} Crit Chance
+致命伤害 +{}	+{} Crit Damage
+生命 +{}	+{} Life
+闪避 +{}	+{} Dodge
+急速 +{}	+{} Cooldown Reduction
+移速 +{}	+{} Movement Speed
+治疗加成 +{}	+{} Healing
+韧性 +{}	+{} Tenacity
+吸血 +{}	+{} Life Leech
+生命回复 +{}	+{} Life Regen
+首领克制 +{}	+{} Boss Damage
+破韧 +{}	+{} Stagger
+翻滚恢复 +{}	+{} Dodge Recovery
 法术强度 +{}	+{} Spell Power
 魔抗 +{}	+{} Magic Resist
 装备 +{}{}	Gear +{}{}

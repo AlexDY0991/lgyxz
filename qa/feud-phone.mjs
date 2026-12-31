@@ -66,7 +66,7 @@ try{
  // Seen by somebody else, on a desktop.
  const e=await new Guest(host.url,1,'青石').join();assert.ok((await (await fetch(host.url+'/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'register',name:'青石号',pass:'secret1',key:e.key})})).json()).ok);e.ws.close();await until(()=>!world.people.get(e.id)||world.people.get(e.id).disconnected,'left')
  const desk=await open(false);await desk.page.evaluate(()=>{qaGame.shown=true});await desk.tap('venture');await desk.page.fill('#acct-name','青石号');await desk.page.fill('#acct-pass','secret1');await desk.page.click('#accept')
- await desk.page.waitForSelector('#veil',{state:'hidden'});await desk.tap('venture');await desk.tap('newsOk');await desk.tap('row0')
+ await desk.page.waitForSelector('#veil',{state:'hidden'});await desk.see(()=>qaGame.ui.screen==='roster');await desk.tap('newsOk');await desk.tap('row0')
  await desk.see(()=>qaGame.ui.inGame&&qaGame.engine.zone);await desk.page.evaluate(()=>{qaGame.told=new Proxy({},{get:()=>1,has:()=>true,ownKeys:()=>[]})})
  const d=put(await desk.page.evaluate(()=>qaGame.frame.id),X+20,Y+50);await desk.see(id=>qaGame.frame.units.find(u=>u.id===id)?.tint===2,me);await desk.has('feud')
  await desk.page.waitForTimeout(800);await desk.shot('8-desk');await desk.page.keyboard.press('KeyZ');await desk.has('feudSwitch');await desk.shot('9-desk-page')

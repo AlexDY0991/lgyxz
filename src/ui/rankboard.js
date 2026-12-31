@@ -25,7 +25,7 @@ export function rankPage(v,kit){
   const X=a+(two?i%2*(cw+10):0),Y=y+162+(two?i>>1:i)*(ch+10),on=q===board||party&&q.dungeon===board.dungeon,rank=best(q),up=rank<=TOP
   v.action('rank-'+q.id,q.label,X,Y,cw,ch,()=>pick(q.id))
   trim(g,X,Y,cw,ch,on?gold:'#4d4233',on?horiz(g,X,cw,'#5b422b','#2b211a'):'#0d0f1399',5,on?1.8:1.1)
-  v.text(q.label,X+(two?12:16),Y+(two&&up?28:ch/2+1),two?23:26,on?gold:ivory,'left',serif,600,.5,cw-(two?20:up?128:28))
+  v.text(q.label,X+(two?12:16),Y+(two&&up?28:ch/2+1),two?23:26,on?gold:ivory,'left',two?either(serif,ui):serif,600,.5,cw-(two?20:up?128:28))
   if(up)v.text('第 '+rank+' 名',two?X+12:X+cw-16,Y+(two?57:ch/2+1),21,jade,two?'left':'right')
  })
  v.divider(b-18,y+98,616)
