@@ -1,3 +1,4 @@
+import {bladeBeat} from './peiran.js'
 import {wreckRole} from './wreck.js'
 import {StoneStage} from './stone-cut.js'
 import {StoneDrops} from './stone-drop.js'
@@ -719,7 +720,7 @@ export class Theatre{
    // Feet follow the route. The head can still watch the target on a flank.
    const prey=creature&&e.gaze!=null&&(e.gaze===this.me?frame.me:frame.units.find(u=>u.id===e.gaze))
    const bearing=prey&&!prey.dead?dir(e,prey):undefined
-   const notice=a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow,bearing)
+   const notice=a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow,bearing,e.model===12?bladeBeat(this.detail.spells.fx,e):null)
    if(notice>0&&a.finish&&!kick&&!low&&!warning&&bearing!=null){
     a.finish.light.value.set(Math.sin(bearing)*.86,.48,Math.cos(bearing)*.86,.23*notice)
    }

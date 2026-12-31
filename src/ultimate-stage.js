@@ -28,7 +28,7 @@ export function performanceCast(view,frame){
   const a=t*4+id*.67
   const spill=low||frame.boss?null:{x:me.x+14*cos(a),y:me.y+11*sin(a),
    radius:51,rank:2,power:alpha*(.16+.19*sin(PI*px(t/.81))),c:tones[id][2]}
-  return {spill,x,y,cx,cy,dx:X-x,dy:Y-y,t,id,scale,low,angle:PI/2-(e.a||0),alpha:alpha*(frame.boss?.58:1)}
+  return {spill,blade:id===12&&e.way!=null,x,y,cx,cy,dx:X-x,dy:Y-y,t,id,scale,low,angle:PI/2-(e.a||0),alpha:alpha*(frame.boss?.58:1)}
  }
 }
 // Floor pass, before damage markers. The actors cut into these silhouettes.
@@ -42,6 +42,7 @@ export function backdrop(g,v,state){
   a.addColorStop(0,shade(dark,.21));a.addColorStop(.66,shade(dark,.61));a.addColorStop(1,'#050719ba')
   g.fillStyle=a;g.fillRect(0,0,v.W,v.H)
  }
+ if(state.blade){g.restore();return}
  g.translate(x,y);g.scale(scale,scale)
  glowAt(g,mid,0,-51,151,.59,137)
  let X=0,Y=-62,r=1,theta=0,flat=1
@@ -103,7 +104,7 @@ export function backdrop(g,v,state){
 // Air pass. Short attacks scatter debris, sustained spells let it orbit.
 // No random allocations or timer callbacks per particle.
 export function wake(g,s){
- if(!s)return
+ if(!s||s.blade)return
  const {id,x,y,dx,dy,cx,cy,angle,t,alpha,scale,low}=s
  const [,mid,c,edge]=tones[id],count=low?7:17
  g.save();g.globalAlpha=alpha

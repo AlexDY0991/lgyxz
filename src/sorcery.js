@@ -1,3 +1,4 @@
+import {bladeArt,bladeLife,bindBlade} from './peiran.js'
 import {spirits} from './apparitions.js'
 import {contactStroke,locateContact,emberSeam,launchPoint} from './combat-strokes.js'
 /**
@@ -1177,6 +1178,7 @@ function paint(g,e,vis,floor,low){
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
  if(e.key==='H13P'&&e.type==='bolt'||e.key==='H03X'&&e.type==='slash')g.globalAlpha*=.58
  if(e.key==='H08X'&&e.type==='wave')g.globalAlpha*=.52
+ if(bladeArt(g,e,vis,floor,low)){g.restore();return}
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
  case 'knack':if(wayLife[e.key])wayFx(g,e,t,k,floor,low);else knackArt(g,e,P,t,k,x,y,floor,low);break
@@ -1244,7 +1246,7 @@ export class SpellLayer{
  constructor(){this.fx=[];this.serial=0;this.casters=new Set();preloadDecals()}
  clear(){this.fx.length=0}
  add(e){
-  const life=lifespan(e)
+  const life=bladeLife(e)||lifespan(e)
   if(!life)return false
   const fx=this.fx
   // Recasting replaces the old link / stance, but not delayed damage.
@@ -1262,7 +1264,9 @@ export class SpellLayer{
    const at=fx.findIndex(q=>q.type==='hit'||q.basic)
    fx.splice(Math.max(0,at),1)
   }
-  fx.push({...e,p:family(e),age:0,life,salt:(++this.serial*37)%511})
+  const mark={...e,p:family(e),age:0,life,salt:(++this.serial*37)%511}
+  bindBlade(mark,fx)
+  fx.push(mark)
   return true
  }
  draw(vis,g,floor,dt=0){

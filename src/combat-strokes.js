@@ -152,7 +152,7 @@ export function contactStroke(g,e,k,P,vis){
 
 // Convert a point along a bone's local Y axis to map space. Reproject
 // history each frame so that a camera pan cannot stretch a sword trail.
-function tip(b,y){
+export function tip(b,y){
  const m=b.matrixWorld.elements
  return {x:U*(m[12]+m[4]*y),y:U*((m[14]+m[6]*y)*S-(m[13]+m[5]*y)*up)}
 }

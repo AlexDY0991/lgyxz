@@ -101,7 +101,16 @@ export class Combat {
  fx(type,pos,props={}){
   if(this.fxQueue.length>=350)return
   // A skill's picture may follow the way of fighting and the choice made.
-  if(props.source&&/^H\d\d[QWER]$/.test(props.key)){
+  if(props.source&&(props.basic===12||/^H12[QWERP]$/.test(props.key))){
+   // Emit zero explicitly for quick blades. Old duels omit the way entirely.
+   const p=this.players.find(q=>q.id===props.source),s=way(p)
+   if(s>=0){
+    const i=props.basic?4:'QWERP'.indexOf(props.key[3]),fork=p.fork?.[i]
+    props={way:s,...fork?{fork}:{},...props}
+    if(i===2&&fork===1&&!s&&p.state.again>this.t)props.again=true
+    if(i===4&&!s&&fork===2&&p.hp<p.mhp*.5)props.blood=true
+   }
+  }else if(props.source&&/^H\d\d[QWER]$/.test(props.key)){
    const p=this.players.find(q=>q.id===props.source),fork=p&&way(p)>=0?p.fork?.['QWER'.indexOf(props.key[3])]:0
    if(p&&way(p)===1||fork)props={...way(p)===1?{way:1}:{},...fork?{fork}:{},...props}
   }

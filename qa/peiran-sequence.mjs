@@ -1,0 +1,29 @@
+// One real actor and one immobilised sparring partner. The same seed,
+// starting positions and camera are used for both recordings.
+import {Game} from '../src/game.js'
+import {step,dir,seedRng} from '../src/core.js'
+import {geared} from './runs.mjs'
+export const FPS=20
+export function sequence(style,i,fork=0,{count=25,again=false,kill=false,elite=false}={}){
+ const w=new Game({rng:seedRng(33),online:true,marks:false,swarm:false})
+ const d=geared(12,40,3,6,12)
+ d.styles[11]=style;d.forks={['12.'+style]:Array(5).fill(fork)}
+ const p=w.join(d);p.scene.leave(p)
+ const g=w.scene(7)
+ g.enter(p,{x:416,y:306});g.clear=true;g.mobs=[];g.pets=[]
+ p.stat.crit=0;p.a=1.94;p.invuln=0
+ const o=step(p,p.a,i===2?50:39)
+ const v=Object.assign(g.spawn('soldier',o,'training'),{hp:kill?1:1e8,mhp:1e8,stun:1e7,aggro:p.id,speed:0,elite,affix:null,lv:40,a:dir(o,p)})
+ p.attackAt=1e8;w.tick();w.flush()
+ const frames=[]
+ for(let j=0,n=0;j<count;j++){
+  p.attackAt=1e8
+  while(n<Math.floor(j*30/FPS)){w.tick();n++}
+  if(j===2||again&&j===13)g.cast(p,i,{x:v.x,y:v.y,manual:true})
+  const f=w.snapshot(p,false)
+  const units=f.units.filter(u=>u.id===p.id||u.id===v.id)
+  frames.push(structuredClone({zone:7,t:f.t,units,me:units.find(u=>u.id===p.id),events:f.events,points:[],threats:[],fields:[]}))
+  w.flush()
+ }
+ return frames
+}

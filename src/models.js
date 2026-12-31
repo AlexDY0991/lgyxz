@@ -1466,7 +1466,7 @@ export function makeActor(kind,livery=0,island=0){
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
- const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null,bearing)=>{
+ const pose=(yaw,speed,sec,dt,action='',phase=0,dying=0,unit,flinch=0,marks,reduced=false,blow=null,bearing,bladeBeat)=>{
   let f=1-Math.exp(-dt*14)
   move=damp(move,Math.min(1,speed/50),f)
   if(lastYaw===null)lastYaw=yaw
@@ -1551,7 +1551,7 @@ export function makeActor(kind,livery=0,island=0){
    if(clips&&!all.mantle&&look!==1&&look!==11&&look!==12){
     weaponPose(all,look,action,phase,move,clips.arm,swing,block,skill,sec,reduced)
    }
-   if(clips)clips.play(sec,dt,action,phase,dying,unit,spin,reduced)
+   if(clips)clips.play(sec,dt,action,phase,dying,unit,spin,reduced,bladeBeat)
    if(all.skirtFL)drape(all,sec,move,stride,turn,loss)
    if(cloth)cloth(sec,move,gait*.4,turn,loss)
   }else {

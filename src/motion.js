@@ -87,7 +87,7 @@ export function motion(b,id,h0){
   this.move=move;this.sway=move*Math.sin(2*Math.PI*cycle+.48)
   this.arm=.48*move*Math.cos(2*Math.PI*cycle+.25)
  }
- function play(sec,dt,action,p,dying,unit,spin,reduced){
+ function play(sec,dt,action,p,dying,unit,spin,reduced,blade){
   const lerp=T.MathUtils.lerp
   if(Math.abs(spin)>.78&&turn>=1)turn=0
   turn=Math.min(1,turn+dt/.32)
@@ -105,11 +105,13 @@ export function motion(b,id,h0){
   let left=1
   const add=(k,t,blend)=>{const w=clamp(blend)*left;layer(k,t,w);left-=w}
   if(dying)add('death',dead,smooth(dead*9))
-  const big=action==='R'&&!dying&&!reduced
+  if(reduced||dying||id!==12)blade=null
+  const big=!blade&&action==='R'&&!dying&&!reduced
   const open=big?smooth(p*3.3)*smooth((1-p)*2.7):0
   if(big&&shield)add('guard',open,open*(id===1?.62:.94))
   // The ember blade reaches the ground by the end of the travelling fissure.
-  if(strike)add(key,attackTime(key,big&&id===12?p+.081*Math.sin(Math.PI*p):p),Math.min(smooth(p*9),smooth((1-p)*9)))
+  if(blade)add(blade.clip,attackTime(blade.clip,blade.phase),blade.weight)
+  else if(strike)add(key,attackTime(key,big&&id===12?p+.081*Math.sin(Math.PI*p):p),Math.min(smooth(p*9),smooth((1-p)*9)))
   if(shield)add('guard',guard,smooth(guard*2))
   if(hurt<1||action==='impact'){
    const t=action==='impact'?p:hurt
@@ -195,6 +197,12 @@ export function motion(b,id,h0){
    case 13:chest.z+=.24*pull;b.armR.rotation.x-=.65*open;head.x-=.19*open;break
    }
   }
+  if(blade){
+   base.rotation.y+=blade.turn
+   b.chest.rotation.x+=blade.bend
+   b.neck.rotation.x-=blade.bend*.56
+   b.armR.rotation.z+=blade.guard
+  }
   if(!dying)floor()
   else base.position.y=Math.max(.28,base.position.y)
   balance(velocity,dt,cycle,action,p,reduced||dying||unit?.stun||unit?.dash||unit?.lift>0)
@@ -222,6 +230,7 @@ export function motion(b,id,h0){
   if(pole){
    const q=rig.blade.quaternion
    if(roll>0)q.slerp(tmp.setFromEuler(rot.set(0,0,1.54)),smooth(roll*2))
+   if(blade)q.premultiply(tmp.setFromEuler(rot.set(blade.bend,blade.turn,0,'YXZ')))
    grip('L',q)
    if(shield)grip('R',rig.shield.quaternion)
   }
