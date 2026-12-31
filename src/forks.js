@@ -15,7 +15,7 @@ export const forksOf=(p,hero=p.hero,style=styleOfSave(p,hero))=>p.forks?.[slot(h
 export const forksAt=(p,lv)=>forked(p.hero)?forksOf(p).map((n,i)=>lv<FORK_LV[i]?0:n):none()
 export function setFork(p,i,n,lv){
  if(!forked(p.hero)||!(i in FORK_LV)||![1,2].includes(n))return false
- if(lv<FORK_LV[i])return FORK_LV[i]+' 级开放这处改法'
+ if(lv<FORK_LV[i])return FORK_LV[i]+' 级开放变体'
  const list=forksOf(p).slice();if(list[i]===n)return false
  list[i]=n;(p.forks??={})[slot(p.hero,styleOfSave(p))]=list
  return true

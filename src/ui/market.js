@@ -21,7 +21,7 @@ export function pickPage(v){
  const p=v.profile,q=p.picks?.[0]
  if(!q){v.close();return}
  const {x,y,w}=v.shell('套装二选一',(dungeons.find(d=>d.id===q.place)?.name||'')+(p.picks.length>1?'  ·  后面还有 '+(p.picks.length-1)+' 次':''),1180,724),g=v.g,W=(w-90)/2
- v.center('挑一件留下，另一件不要了。选中的绑定自用，可以强化和洗炼，不能交易。',x+w/2,y+106,22,pale,.4,ui,500,w-80)
+ v.center('二选一，选中后绑定，不可交易',x+w/2,y+106,22,pale,.4,ui,500,w-80)
  q.items.forEach((t,i)=>{
   const X=x+34+i*(W+22),Y=y+136,c=rarity[t.rank],now=worn(p,t.slot)
   trim(g,X,Y,W,478,c+'aa',vert(g,Y,478,'#221d1a','#0d0f13'),7,1.5)
@@ -48,13 +48,13 @@ export function auctionPage(v){
  v.text('只收金币 · 成交收 '+Math.round(FEE*100)+'% 手续费',x+either(206,264),y+42,21,dim,'left',ui,500)
  mark(g,'coin',x+W0-262,y+41,29,gold,1.6);v.text(coin(p.gold),x+W0-240,y+42,25,gold,'left',number,600,0,150)
  const say=(a,b='')=>{v.center(a,x+W0/2,y+350,28,antique,1,serif,600,W0-90);if(b)v.center(b,x+W0/2,y+396,22,dim,.4,ui,500,W0-90)}
- if(!v.app.online)return say('联机时开放','拍卖行里是其他玩家上架的东西。')
- if(level(p)<AUCTION_LV)return say(AUCTION_LV+' 级开放','到时候可以把用不上的装备和材料卖给别人。')
+ if(!v.app.online)return say('联机时开放','')
+ if(level(p)<AUCTION_LV)return say(AUCTION_LV+' 级开放','可与其他玩家买卖装备和材料')
  const q=v.auction??={tab:'mats',mat:-1,slot:-1,page:0,fit:true,asked:-99,sell:null},m=v.app.market,port=v.frame.zone===8
  if(v.time-q.asked>(m?6:2.5))look(v,q)
  const go=o=>{Object.assign(q,{page:0,at:0},o);look(v,q)}
  tabs(v,'auc',['材料','装备','我的'+(m?.due.length?' · 可领取':'')],['mats','gear','mine'].indexOf(q.tab),l,y+82,560,i=>go({tab:['mats','gear','mine'][i]}),60)
- if(!port)v.text('这里只能看，回云冠港才能买卖',x+W0-34,y+113,21,danger,'right',ui,500,0,560)
+ if(!port)v.text('回云冠港后可买卖',x+W0-34,y+113,21,danger,'right',ui,500,0,560)
  else v.text('上架 '+HOURS+' 小时没卖出会退回',x+W0-34,y+113,21,dim,'right',ui,500,0,560)
  if(!m)return say('正在读取…')
  if(q.tab==='mine')return mine(v,q,m,l,y+160,W0-68,port)
@@ -134,7 +134,7 @@ function mine(v,q,m,l,y,W,port){
   trim(g,l,y+488,L,64,gold,horiz(g,l,L,'#4a3722','#1c1712'),6,1.6)
   v.text('待领取   '+[gold_&&coin(gold_)+' 金',back&&'退回 '+back+' 件'].filter(Boolean).join('  ·  '),l+20,y+520,23,gold,'left',ui,600,0,L-190)
   v.button('take','领取',l+L-158,y+494,150,52,()=>v.app.send({op:'market',act:'take'}),true,false,port)
- }else v.text('卖出后的金币和没卖出的东西，会在这里等你领。',l,y+520,20,dim,'left',ui,500,0,L)
+ }else v.text('金币和未售出的物品在这里领取',l,y+520,20,dim,'left',ui,500,0,L)
  v.divider(l+L+15,y,540)
  title(v,'我要上架',r,y+14,R,'先选一样')
  const pack=p.bag.filter(t=>t.page===0&&!t.bind&&!protectedBy(p,t)),have=MATS.filter(k=>p[k]>0),n=70,cols=8,gap=R/cols
@@ -144,10 +144,10 @@ function mine(v,q,m,l,y,W,port){
  pack.slice(q.bagAt*per,q.bagAt*per+per).forEach((t,i)=>{tile(v,t,'sg'+t.uid,r+i%cols*gap,y+128+(i/cols|0)*(n+4),n-6,q.sell===t.uid,()=>q.sell=t.uid);plus(v,t,r+i%cols*gap+n-10,y+142+(i/cols|0)*(n+4),16)})
  if(pages>1)v.button('bagNext',(q.bagAt+1)+' / '+pages+'  下一页',r+R-190,y+428,190,44,()=>q.bagAt=(q.bagAt+1)%pages)
  const mat=materials[q.sell],t=pack.find(a=>a.uid===q.sell),name=mat?mat.name:t?gearName(t):''
- if(!mat&&!t)return v.para('穿着的、上锁的、绑定的和预设里的装备不能上架。',r,y+494,R,20,dim,27,ui,2)
+ if(!mat&&!t)return v.para('穿戴、上锁、绑定或预设中的装备不能上架',r,y+494,R,20,dim,27,ui,2)
  v.text(name,r,y+452,24,t?rarity[t.rank]:ivory,'left',serif,600,.4,pages>1?R-200:R)
  const usual=mat&&m.usual[q.sell]
  v.text(usual?'最近大约每个 '+coin(usual)+' 金':mat?'最近还没有人卖过':'评分 '+gearScore(t)+' · '+typeOf(t)+' · '+t.lv+' 级',r,y+484,20,antique,'left',ui,500,0,R)
  const put=n=>v.app.askAmount('上架 '+name+(mat?' ×'+n:''),'填总价。卖出后收 '+Math.round(FEE*100)+'% 手续费，其余归你。',PRICE_MAX,price=>v.app.send({op:'market',act:'sell',...mat?{mat:q.sell,n}:{uid:t.uid},price}),usual?usual*n:'',{label:'总价（金币）',quick:[100,1000,10000,100000]})
- v.button('sell',mat?'填数量和价格':'填价格并上架',r,y+502,R,56,()=>mat?v.app.askAmount('上架 '+name,'一次上架几个？买的人要整份买下。',p[q.sell],put,'',{label:'数量',quick:[1,5,10,50].filter(n=>n<p[q.sell]).concat(p[q.sell])}):put(1),true,false,port&&m.mine.length<LOTS)
+ v.button('sell',mat?'填数量和价格':'填价格并上架',r,y+502,R,56,()=>mat?v.app.askAmount('上架 '+name,'整份出售，不可拆开买',p[q.sell],put,'',{label:'数量',quick:[1,5,10,50].filter(n=>n<p[q.sell]).concat(p[q.sell])}):put(1),true,false,port&&m.mine.length<LOTS)
 }

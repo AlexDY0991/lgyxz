@@ -15,7 +15,7 @@ function template(p,slot,id){
 }
 function confirmPrint(v,t){
  const {uid,slot}=t,id=pattern(t)
- v.ask('确认拓印',gearName(t)+'  ·  '+ranks[t.rank]+'  ·  Lv. '+t.lv+'  #'+uid+'\n拓印将永久消耗这件装备，只保留外观。属性不会转移，无法撤销。',()=>{
+ v.ask('确认拓印',gearName(t)+'  ·  '+ranks[t.rank]+'  ·  Lv. '+t.lv+'  #'+uid+'\n会消耗这件装备，只保留外观，无法撤销。',()=>{
   v.back()
   v.gear({op:'imprint',uid,slot,pattern:id,consume:true})
  },'消耗并拓印')
@@ -86,10 +86,10 @@ export function outfit(v){
   v.text(press?(hint||'可拓印'):pin===key?'使用中':'',X+w-14,Y+39,21,press&&hint?dim:jade,'right',ui,500,0,175)
  })
  if(!press&&entries.length===1){
-  v.center('还没有收录这个部位的外观',X+w/2,y+350,24,ivory,0,ui,500,w-20)
+  v.center('暂无外观',X+w/2,y+350,24,ivory,0,ui,500,w-20)
   v.button('collect','从背包拓印',X+153,y+393,302,72,()=>{reset();q.press=true},true)
  }
- if(!entries.length)v.center('背包里没有该部位的装备',X+w/2,y+354,23,antique,0,ui,500,w-20)
+ if(!entries.length)v.center('背包里没有可用装备',X+w/2,y+354,23,antique,0,ui,500,w-20)
  if(pages>1){
   v.button('prev','上一页',X,y+528,148,59,()=>{q.page--;q.uid=null;q.compare=false},false,false,q.page>0)
   v.center((q.page+1)+' / '+pages,X+w/2,y+557,22,antique)
@@ -97,10 +97,10 @@ export function outfit(v){
  }
  score(g,X,y+602,w)
  if(press){
-  v.para('拓印会消耗选中的装备，同款只需收录一次。',X,y+635,327,21,danger,27,ui,3)
+  v.para('会消耗选中的装备',X,y+635,327,21,danger,27,ui,3)
   v.button('consume','拓印此件',X+346,y+622,262,77,()=>confirmPrint(v,picked),true,false,!!picked&&!comparing&&!err(picked))
  }else{
-  v.para('固定后更换装备仍保留外观，不影响属性。',X,y+635,330,21,antique,27,ui,3)
+  v.para('换装备后外观不变',X,y+635,330,21,antique,27,ui,3)
   v.button('applyLook',choice===pin?'使用中':choice===null?'恢复跟随':'固定外观',X+346,y+622,262,77,()=>v.gear({op:'pin',slot,pattern:choice}),true,false,!comparing&&choice!==pin)
  }
 }
@@ -110,7 +110,7 @@ export function pickup(v){
  const {x,y}=v.shell('自动拾取','',864,714),X=x+44,w=776
  const title=(text,Y)=>{v.text(text,X,y+Y,27,gold,'left',serif,600,1);score(g,X+260,y+Y,w-260)}
  title('个人装备',113)
- v.text('自动拾取所选品质及以上的装备',X,y+158,23,ivory,'left',ui,500,0,w)
+ v.text('自动拾取品质',X,y+158,23,ivory,'left',ui,500,0,w)
  for(const [i,label] of ['手动',...ranks].entries()){
   const l=X+i%3*264,t=y+187+Math.floor(i/3)*90
   v.button('quality'+i,label,l,t,248,78,()=>v.pickDraft=d&~7|i,false,i===rank)
@@ -118,8 +118,8 @@ export function pickup(v){
  }
  title('个人材料',397)
  for(const i of [0,1])v.button('mat'+i,i?'自动拾取':'手动',X+i*396,y+429,380,78,()=>v.pickDraft=d&~MATERIALS|i*MATERIALS,false,!!i===!!(d&MATERIALS))
- v.text('靠近后拾取，背包满时装备进入待取区。',X,y+547,22,antique,'left',ui,500,0,w)
- v.text('共享物品和遗落物手动捡，掷骰规则不变。',X,y+581,22,antique,'left',ui,500,0,w)
+ v.text('背包满时，装备进入待取区',X,y+547,22,antique,'left',ui,500,0,w)
+ v.text('共享物品和遗落物需手动拾取',X,y+581,22,antique,'left',ui,500,0,w)
  v.button('disablePick','全部关闭',X,y+613,248,76,()=>v.pickDraft=0,false,false,!!d)
  v.button('savePick',changed?'保存设置':'已保存',X+264,y+613,w-264,76,()=>v.gear({op:'gather',value:d}),true,false,changed)
 }

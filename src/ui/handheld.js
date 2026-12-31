@@ -27,9 +27,9 @@ export function skillPage(v){
  const a=x+34,b=x+747,wide=499+more,lv=level(p),st=stats(p),hub=v.frame.zone===8
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
- v.text(training?'离港后恢复原配置':'随等级自动变强',x+either(230,training?330:270),y+41,24,dim,'left',ui,600)
+ v.text(training?'离港后恢复原配置':'随等级自动提升',x+either(230,training?330:270),y+41,24,dim,'left',ui,600)
  if(training)signaturePair(v,h,b+wide-352,y+12,266,58)
- if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','改法与天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
+ if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','招式与天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
  if(!training&&STYLES[p.hero])v.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+1280+more-(talentsOn(v)?600:330),y+12,250,58,()=>v.open('styles'),true)
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
@@ -95,9 +95,9 @@ export function skillPage(v){
   const cap=SKILL_CAP[at]+1,now=st.pts[at]+1,n=(wide-16-(cap-1)*7)/cap,own='QWER'.indexOf(s.id[3]),can=forked(p.hero)&&/^H\d\d[QWER]$/.test(s.id),fk=can&&forkTold(p,s,lv)
   v.text('等级  '+now+' / '+cap+(st.skill[at]?'     装备 +'+st.skill[at]:''),b,y+430,24,gold,'left',ui,600)
   for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+454,n,13,i<now?null:'#5a4a36',i<now?'#f0c778':'#0b0d11',2,1)
-  if(can&&lv<FORK_LV[own])v.text(FORK_LV[own]+' 级开放改法',b,y+500,21,dim)
-  else if(can)v.para(fk?tr('改法')+' · '+tr(fk[0])+'  '+tr(fk[1]):'这一招可以选改法了',b,y+496,wide-16,20,fk?jade:gold,26,ui,2)
-  else v.text('升级后自动变强，伤害、治疗、护盾都会提高。',b,y+500,20,dim,'left',ui,400,0,wide-16)
+  if(can&&lv<FORK_LV[own])v.text(FORK_LV[own]+' 级开放变体',b,y+500,21,dim)
+  else if(can)v.para(fk?tr('变体')+' · '+tr(fk[0])+'  '+tr(fk[1]):'可选变体',b,y+496,wide-16,20,fk?jade:gold,26,ui,2)
+  else v.text('随等级自动提升',b,y+500,20,dim,'left',ui,400,0,wide-16)
  }else if(!passive){
   v.button('assign',!ok?studyHint(p,s.id):at===slot?'已装配':(at>=0?'交换至':'装配至')+'第 '+(slot+1)+' 格',b,y+525,wide-16,72,()=>{
    if(at>=0)book[at]=book[slot]
@@ -241,7 +241,7 @@ export function partyPage(v,captions){
  }else if(night)v.button('toNight',zones[group.id].name+'正在召集 · 去看看',r,y+641,w,73,()=>v.open(trialPanel(group.id)),true)
  else if(group){
   const host=group.host===f.id
-  v.text(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'本次带一名镜像，成绩计入 AI 榜。':group.ai?'本次带一名 AI，成绩计入 AI 榜。':group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
+  v.text(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'一名镜像同行 · AI 榜':group.ai?'一名 AI 同行 · AI 榜':group.ready.length+' 人已确认    剩余 '+group.left+' 秒',r,y+603,24,jade)
   if(!ready)v.button('ready',ok?'确认参加':label,r,y+641,w,73,()=>go({op:'party',act:'ready'}),true,false,ok)
   else{
    v.button('unready',host?'取消召集':'取消确认',r,y+641,271,73,()=>a.send({op:'unready'}))

@@ -28,7 +28,7 @@ export function weekPage(v){
  g.restore();mark(g,'bell',X+66,y+152,40,ivory,1.6)
  v.text(law.name,X+134,y+130,38,ivory,'left',serif,600,3,180)
  v.text(law.text,X+134,y+177,23,pale,'left',ui,500,0,W-160)
- v.text('在这两座副本和回响之塔里生效，所有人都一样',X+W-22,y+128,21,antique,'right',ui,500,0,W-370)
+ v.text('在这两座副本和回响之塔生效',X+W-22,y+128,21,antique,'right',ui,500,0,W-370)
  const card=(i,id,title,sub,need,mineText,note,rows,last,show,go)=>{
   const w=380,cx=X+i*(w+16),Y=y+226,h=458,ok=lv>=need
   trim(g,cx,Y,w,h,'#6e5838','#0d1117',6,1.3)
@@ -57,5 +57,5 @@ export function weekPage(v){
  dun(0,d.solo,1);dun(1,d.raid,2)
  card(2,TOWER,'回响之塔',TRIAL_LV+' 级',TRIAL_LV,climb[1]?'我的本周最高   第 '+climb[1]+' 层'+(all?.mine?.tower?'   ·   第 '+all.mine.tower.rank+' 名':''):'还没有本周成绩',
   '层数相同，用时少的在前',all?.tower,null,r=>'第 '+r.v+' 层',()=>v.open('night'))
- v.text(mine[3]&4?'两座副本都走完了，本周的外观都领过了。':'两座副本都走完一次，再送一款新外观。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。',X+W/2,y+701,20,mine[3]&4?jade:antique,'center',ui,500,0,W)
+ v.text(mine[3]&4?'本周外观已领完':'两座都通关，再送一款新外观',X+W/2,y+701,20,mine[3]&4?jade:antique,'center',ui,500,0,W)
 }

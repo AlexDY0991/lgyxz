@@ -35,9 +35,9 @@ export function use(v,t){
  const k=held(v),a=v.anvil;if(!k||!t)return false
  if(v.time<a.wait||a.play.some(s=>still(v,s)))return true
  const need=wants(t),at=t.up||0
- if(t.page!==0)v.notice('先把它放进背包再强化')
- else if(!need)v.notice('这件装备已经强化到头了')
- else if(need!==k)v.notice(need==='soul'?'+7 到 +9 要用灵魂之石':'+1 到 +6 用祝福之石就行',materials[need].icon)
+ if(t.page!==0)v.notice('先把它放进背包')
+ else if(!need)v.notice('已达最高强化')
+ else if(need!==k)v.notice(need==='soul'?'+7 到 +9 要用灵魂之石':'+1 到 +6 用祝福之石',materials[need].icon)
  else if(at>SAFE_UP&&a.sure!==t.uid)a.sure=t.uid
  else strike(v,t)
  return true
@@ -73,7 +73,7 @@ export function over(v,t,x,y,n){
 export function stone(v,k,x,y,w,h,note=''){
  const g=v.g,on=held(v)===k,n=v.profile[k]||0,m=materials[k],size=Math.min(h-12,68)
  kit(v).from[k]=[x+6+size/2,y+h/2]
- const hot=v.action('stone-'+k,m.name,x,y,w,h,()=>grab(v,k),{icon:m.icon,title:m.name,detail:m.help,note:'点一下拿起，再点装备就强化'})
+ const hot=v.action('stone-'+k,m.name,x,y,w,h,()=>grab(v,k),{icon:m.icon,title:m.name,detail:m.help,note:'点宝石，再点装备'})
  trim(g,x,y,w,h,on?tone[k]:hot?'#a98a5c':'#54483a',on?tone[k]+'2b':'#0c0e13d0',5,on?2.6:1.2)
  if(on){g.save();g.globalCompositeOperation='lighter';glowAt(g,tone[k],...kit(v).from[k],size,.42);g.restore()}
  const small=w<130&&h>50,ix=small?x+(w-size)/2:x+6
@@ -92,7 +92,7 @@ export function stone(v,k,x,y,w,h,note=''){
 export function inHand(v,x,y,w,size){
  const k=held(v);if(!k)return
  const a=v.anvil,t=a.sure&&v.profile.bag.find(t=>t.uid===a.sure)
- const text=t?'没成会回到 +'+SAFE_UP+'，灵魂照扣。再点一下就敲':'拿着'+materials[k].name+'：点一件装备就强化，再点宝石放下'
+ const text=t?'失败回到 +'+SAFE_UP+'。再点一次强化':'已拿起'+materials[k].name+'，点装备强化'
  v.rect(x,y-size,w,size*2,'#0a0910d9');v.center(text,x+w/2,y,size,t?'#ffb38f':tone[k],0,ui,500,w-20)
 }
 /** Last of all, over the page. */

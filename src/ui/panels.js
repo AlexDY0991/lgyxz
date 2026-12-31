@@ -175,7 +175,7 @@ export class Panels extends RankBoard(Sheets) {
   const f=this.frame,z=zones[f.zone]
   const fn=()=>{this.close();this.app.send(c)}
   if(z.dungeon&&!f.clear&&c.op!=='unready'&&c.op!=='launch'){
-   this.ask('离开'+z.place+'？','离开会中断这次挑战。已获得的物品会保留，再进副本从入口开始。',fn,'离开副本')
+   this.ask('离开'+z.place+'？','挑战会中断，已获得的物品保留。',fn,'离开副本')
   }else fn()
  }
  friends(x,y,w=576){
@@ -211,7 +211,7 @@ export class Panels extends RankBoard(Sheets) {
   this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / '+PARTY_MAX:'')
   this.divider(b-29,y+103,557)
   if(net&&!f.party&&!f.invites?.length){
-   this.para('同一地图内，每名队友提供 10% 经验加成，最高 40%。',a,y+160,505,15.5,pale,25,ui,3)
+   this.para('同图队友每人 +10% 经验，最多 +40%',a,y+160,505,15.5,pale,25,ui,3)
    this.button('makeParty','创建队伍',a,y+240,160,42,()=>this.app.send({op:'party',act:'create'}),true)
   }else this.friends(a,y+156,510)
   const invites=f.invites||[]
@@ -269,7 +269,7 @@ export class Panels extends RankBoard(Sheets) {
   if(group){
    const host=group.host===f.id
    this.heading('召集  ·  '+zones[group.id].place,b,y+440,l,group.ready.length+' 人确认   /   '+group.left+' 秒')
-   this.para(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'本次带一名镜像，成绩计入 AI 榜。':group.ai?'本次带一名 AI，成绩计入 AI 榜。':host?'队员确认后立即出发，或等倒计时结束。全员确认会自动出发。':'队长正在召集。确认后，出发时会一起传送进副本。',b,y+484,l,14.8,pale,23,ui,3)
+   this.para(group.ai===2?'随行两名 · 四人难度 · AI 榜':group.mirrors?'一名镜像同行 · AI 榜':group.ai?'一名 AI 同行 · AI 榜':host?'全员确认后自动出发':'确认后等待出发',b,y+484,l,14.8,pale,23,ui,3)
    if(!mine)this.button('ready',ok?'确认参加':need+' 级才能参加',b,y+597,l,47,()=>this.propose({op:'party',act:'ready'}),true,false,ok)
    else{
     this.button('unready',host?'取消召集':'取消确认',b,y+597,189,47,()=>this.app.send({op:'unready'}))
@@ -279,7 +279,7 @@ export class Panels extends RankBoard(Sheets) {
   }
   const crew=f.peers.filter(v=>!v.bot&&!v.away).length
   this.heading(raid?'团队副本':'单人副本',b,y+440,l,required?'3 人起，人不够可带 AI 队友':'可单刷，也可组队')
-  this.para(soloRaid(region)?'一至三人按三人难度，四至五人难度递增。':raid?'全员确认后出发。首领强度和掉落数量随人数提升。':f.party&&crew>=2?'可单人挑战，或由队长召集团队。':'可单人挑战或组队进入。',b,y+484,l,14.8,pale,23,ui,3)
+  this.para(soloRaid(region)?'一至三人按三人难度，四至五人难度递增。':raid?'人数越多，首领越强，掉落越多':'',b,y+484,l,14.8,pale,23,ui,3)
   if(ok&&aiEntry(this,region,zid,echo,b,y+597,l,47))return
   if(f.party&&crew>=(required?3:2)){
    const half=required?l:(l-10)/2
@@ -304,8 +304,8 @@ export class Panels extends RankBoard(Sheets) {
   this.heading(r.idle?'没有出手':r.training?'本地演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+125,457,r.training?'随行队友':p.wins[r.idx]+' 胜')
   const rows=[]
   if(r.training){
-   this.para(r.idle?'这一趟没有出手，没有掉落和通关奖励。':'返回副本页，选择正式挑战。',b,y+188,446,16,pale,26)
-   this.para(r.idle?'打怪、治疗、给队友加盾、解机关都算出手。':'演练不产生掉落。',b,y+301,447,15.8,antique,25)
+   this.para(r.idle?'未参与战斗，没有奖励':'',b,y+188,446,16,pale,26)
+   this.para(r.idle?'治疗、护盾、解机关也算参与':'演练没有掉落',b,y+301,447,15.8,antique,25)
   }else{
    if(r.prize)rows.push([r.prize,gearName(r.prize),ranks[r.prize.rank]+'   ·   '+slotNames[r.prize.slot],rarity[r.prize.rank]])
    for(const [i,[icon,label,sub,c]] of rows.entries()){
@@ -323,9 +323,9 @@ export class Panels extends RankBoard(Sheets) {
     pair.forEach((t,i)=>{this.artIcon(t,b+i*66,Y,58,rarity[4]);lens(this,'pickLook'+i,t,b+i*66,Y,58,'loot')})
     this.text('套装二选一',b+142,Y+16,17.5,rarity[4],'left',serif,600,1,150);this.text(left?'挑一件，绑定自用':'已经选好',b+142,Y+43,13.4,pale,'left',ui,400,0,160)
     this.button('toPicks',left?'去挑选':'已选',b+330,Y+8,112,42,()=>this.open('picks'),true,false,left)
-   }else this.para(r.spent?'本周的完整奖励已经领过。再打只有少量金币和经验，没有掉落，下周一恢复。':runsText(p,weekOf(Date.now())),b,y+(r.spent?190:256),446,14.8,pale,24,ui,3)
+   }else this.para(r.spent?'本周奖励已领完，再打只有少量金币和经验。下周一重置。':runsText(p,weekOf(Date.now())),b,y+(r.spent?190:256),446,14.8,pale,24,ui,3)
    this.text([haulText({bless:r.bless,soul:r.soul,stone:r.stone}),r.gem&&'宝石 ×'+r.gem.count,...(r.week?.looks||[]).map(n=>'新外观 '+n)].filter(Boolean).join('     '),b,y+318,15.2,jade,'left',ui,400,0,448)
-   this.text(r.capped?'已满级，装备与材料照常结算':'已入账',b,y+370,14,jade,'left',ui,500,0,448)
+   this.text(r.capped?'已满级':'已入账',b,y+370,14,jade,'left',ui,500,0,448)
    this.text((r.mobXp?'怪群经验 +'+r.mobXp+'  ':'')+(r.xp?'通关经验 +'+r.xp+'  ':'')+r.gold+' 金币',b,y+395,16.3,gold,'left',ui,500,0,448)
    this.text('材料自己拾取 · 装备拾取或掷骰   /   最快 '+timer(p.best[clearKey(d.id,r.solo,r.ai)]??r.seconds),b,y+426,14,dim,'left',ui,400,0,448)
   }
@@ -432,7 +432,7 @@ export class Panels extends RankBoard(Sheets) {
     })
    })
    this.divider(a+472,y+161,383)
-   this.para('青色读条可打断。技能可提前 0.2 秒按下。精准闪避后，1.5 秒内下一次普攻反击。',a,y+590,696,15.1,pale,24)
+   this.para('青色读条可打断。精准闪避后，下一次普攻会反击。',a,y+590,696,15.1,pale,24)
    this.button('tune','游戏设置',x+w-228,y+575,188,43,()=>this.open('settings'),true)
   }else if(t===2){
    this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–'+MAX_LEVEL+' 级')
@@ -447,7 +447,7 @@ export class Panels extends RankBoard(Sheets) {
     this.text(q[3]+' 经验   /   '+q[4]+' 金',x+w-40,yy,14.4,antique,'right',ui)
    }
    score(g,a,y+550,w-74)
-   this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'每个角色的等级、装备和招式各自独立，仓库在账号内共享。',a,y+598,15.8,gold,'left',ui,400,.25,703)
+   this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'仓库由同账号角色共用',a,y+598,15.8,gold,'left',ui,400,.25,703)
    if(f)this.button('trace','追踪目标',x+w-219,y+575,179,46,()=>{this.close();this.app.track()},true)
   }else if(t===3){
    const open=openDungeons(this.app.scout)

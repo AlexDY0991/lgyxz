@@ -22,8 +22,8 @@ const at=(lv,hero=12)=>{const p=createProfile(hero,false,'试招');p.xp=required
 const say=(p,i,n)=>gearAction(p,{op:'fork',i,n})
 { // Opened by level, one of two, free, each way its own.
  const p=at(17);p.gold=0
- assert.match(say(p,1,1),/18 级/);assert.match(say(p,0,1),/换好/);assert.equal(say(p,0,1),undefined,'already so')
- for(const bad of [[0,0],[0,3],[5,1],[-1,1],['x',1],[0,'1'],[0,null]])assert.ok(!/换好/.test(say(p,...bad)||''))
+ assert.match(say(p,1,1),/18 级/);assert.match(say(p,0,1),/已更换/);assert.equal(say(p,0,1),undefined,'already so')
+ for(const bad of [[0,0],[0,3],[5,1],[-1,1],['x',1],[0,'1'],[0,null]])assert.ok(!/已更换/.test(say(p,...bad)||''))
  assert.deepEqual(forksOf(p),[1,0,0,0,0]);assert.equal(say(p,0,2)&&forksOf(p)[0],2);assert.equal(p.gold,0)
  assert.equal(forksWait(p,17),0);assert.equal(forksWait(p,40),4)
  gearAction(p,{op:'style',i:1});assert.deepEqual(forksOf(p),[0,0,0,0,0]);say(p,0,1)
@@ -41,13 +41,13 @@ const say=(p,i,n)=>gearAction(p,{op:'fork',i,n})
  for(const bad of [[0,0],[0,4],[4,1],['x',1],[1,'2']])assert.ok(!/生效/.test(pick(...bad)||''))
  assert.deepEqual(p.talent,[3,0,0,0]);assert.equal(stats(p).tal.second,.2);assert.equal(stats(p).tal.stand,undefined)
  assert.deepEqual(readProfile(JSON.parse(JSON.stringify({...p,talent:Array(15).fill(2),pts:[9,9,9,4]}))).talent,noTalents())
- assert.match(gearAction(p,{op:'skillUp',i:0}),/自动/)
+ assert.match(gearAction(p,{op:'skillUp',i:0}),/刷新/)
  assert.equal(TIERS.length,TALENT_LV.length);for(const t of TIERS)assert.equal(t.list.length,3)
 }
 // Words for every choice, short enough to read.
 for(const hero of FORKED)for(const s of [0,1]){
  const list=FORKS[hero+'.'+s];assert.equal(list.length,FORK_LV.length)
- for(const pair of list){assert.equal(pair.length,2);for(const [name,text] of pair)assert.ok(name.length===2&&text.length<=34&&text.endsWith('。'),name+text)}
+ for(const pair of list){assert.equal(pair.length,2);for(const [name,text] of pair)assert.ok(name.length===2&&text.length<=28&&!text.endsWith('。'),name+text)}
 }
 
 // ---- in a fight ------------------------------------------------------------

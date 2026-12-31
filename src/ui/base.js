@@ -259,7 +259,7 @@ export class Base {
    for(const c of [...s]){
     if(line&&g.measureText(line+c).width>width&&!/[%。，、！？；：）」』”’…]/.test(c)){
      // A number stays whole: it goes to the next line with its last digit.
-     const n=/[\d.]/.test(c)&&line.match(/^(.+?)([\d.]+)$/);if(n){out.push(n[1]);line=n[2]+c}else{out.push(line);line=c}
+     const n=/[\d.]/.test(c)&&line.match(/^(.+?)([\d.]+)$/);if(n){out.push(n[1]);line=n[2]+c}else{out.push(line);line=c===' '?'':c}
     }
     else line+=c
    }

@@ -15,7 +15,7 @@ export function jewelPage(v,kit){
  const {purse,mainStat,level,slots,slotNames,gearName,rarity,trim,vert,horiz,mark,coin,ivory,antique,gold,jade,pale,dim,danger,serif,ui,number}=kit
  const p=v.profile,g=v.g,{x,y,w}=v.shell('宝石镶嵌','',1240,724),l=x+34,W=560,r=l+W+34,R=w-68-W-34
  purse(v,[['coin',p.gold,gold]],x+w-84,y+41)
- v.text('宝石跟着部位走，换装备不用重镶',x+222,y+42,21,dim,'left',ui,500)
+ v.text('换装备后保留',x+222,y+42,21,dim,'left',ui,500)
  if(level(p)<GEM_LV||p.trial){v.center(p.trial?'试玩角色不能镶嵌宝石':GEM_LV+' 级开放',x+w/2,y+380,30,antique,2);return}
  const main=mainStat(p.hero),list=slots(p),q=v.jewel??={at:Math.max(0,p.inlay.indexOf(0)),g:0,turn:false},send=a=>v.gear(a)
  slotNames.forEach((name,i)=>{
@@ -39,7 +39,7 @@ export function jewelPage(v,kit){
  const sum=gemTotals(p.inlay,list,main)
  v.text('宝石加成',l,y+642,23,gold,'left',serif,600,1)
  if(sum.length)sum.forEach((s,i)=>v.text(s,l+i%4*W/4,y+672+(i>>2)*29,20,jade,'left',ui,500,0,W/4-8))
- else v.text('还没有镶宝石。精英怪、副本首领和每日委托宝箱会给。',l,y+674,21,pale,'left',ui,500,0,W)
+ else v.text('精英、副本首领和每日宝箱会掉宝石',l,y+674,21,pale,'left',ui,500,0,W)
  // Every gem owned: a column for each kind, a row for each level.
  v.divider(l+W+17,y+94,610)
  const cw=(R-50)/6
@@ -91,7 +91,7 @@ export function jewelPage(v,kit){
   button(1,2,'gemOut','取下（免费）',()=>send({op:'gemOut',at}),false,true)
  }else if(now){
   const k=at%HOLES,[cost,up]=HOLE[k],first=p.inlay[at-1]<0,low=(p.up[at/HOLES|0]||0)<up
-  card(0,slot+' · 第 '+(k+1)+' 个孔','开孔后可以多镶一颗宝石，换装备也保留。','需要 '+coin(cost)+' 金'+(up?'，并且'+slot+'强化到 +'+up:''))
+  card(0,slot+' · 第 '+(k+1)+' 个孔','可多镶一颗宝石','需要 '+coin(cost)+' 金'+(up?'，并且'+slot+'强化到 +'+up:''))
   button(0,1,'gemOpen',first?'请先开第二个孔':low?slot+'强化到 +'+up+' 后可开':'开孔   '+coin(cost)+' 金',()=>send({op:'gemOpen',at}),true,!first&&!low&&p.gold>=cost)
  }else card(0,slot+' · 空孔','点上面的宝石，再点“镶到'+slot+'”。','同一个部位不能镶两颗同种宝石。')
 }

@@ -253,7 +253,7 @@ export function vendorPage(v){
   v.artIcon('potion',a+85,y+216,220,danger)
   v.center(med.name,a+195,y+500,34,ivory,3);v.center(remedyTier(lv)+' 级血药',a+195,y+546,23,antique,0,ui,500)
   v.text('恢复 '+med.percent+'% 最大生命',b,y+146,33,ivory,'left',serif,600,1)
-  v.text('冷却 '+POTION_CD+' 秒，战斗中也能喝。竞技场里不能使用。',b,y+196,23,pale,'left',ui,500,0,R)
+  v.text('冷却 '+POTION_CD+' 秒，竞技场不可用',b,y+196,23,pale,'left',ui,500,0,R)
   score(g,b,y+232,R)
   v.text('随身携带',b,y+276,24,gold,'left',ui,600);v.text(p.potions+' / '+MAX_POTIONS,b+R,y+276,26,jade,'right',number,600)
   for(let i=0;i<MAX_POTIONS;i++){
@@ -269,7 +269,7 @@ export function vendorPage(v){
   const b=a+520,R=W-520
   glowAt(g,'#d9a44e',a+230,y+320,260,.3);nameCard(v,a,y+170,460,290)
   v.text('改名卡',b,y+146,33,ivory,'left',serif,600,1)
-  v.para('买下马上使用，换一个新名字。等级、装备、好友和排行榜成绩都不变，大家会看到你的新名字。',b,y+196,R,24,pale,38,ui,4)
+  v.para('购买后立即改名',b,y+196,R,24,pale,38,ui,4)
   score(g,b,y+346,R)
   v.text('现在的名字',b,y+390,24,gold,'left',ui,600);v.text(p.name||'试玩角色',b+R,y+390,28,ivory,'right',serif,600)
   v.text('价格',b,y+440,24,gold,'left',ui,600);v.text(RENAME_GOLD+' 金',b+R,y+440,28,p.gold>=RENAME_GOLD?gold:danger,'right',number,600)
@@ -325,7 +325,7 @@ export function spoilsPage(v,r){
  if(r.cuts)v.text('击倒 '+r.cuts.n+' · 最长连斩 '+r.cuts.best,a+24,y+534,21,gold,'left',ui,500,0,iw-48)
  v.text(d.name+'  ·  '+(r.entrants??f.peers.filter(q=>q.same).length)+' 人',a+24,y+518-up,22,pale,'left',ui,400,0,iw-48)
  title(v,r.idle?'没有出手':r.training?'演练':r.ai?'AI 随行 · 本次掉落':'本次掉落',b,y+124,W,r.training?'':'累计 '+p.wins[r.idx]+' 胜')
- if(r.training)v.para(r.idle?'这一趟没有出手，没有掉落和通关奖励。打怪、治疗、给队友加盾、解机关都算出手。':'演练没有掉落。返回副本页，选择正式挑战。',b,y+190,W,25,pale,40)
+ if(r.training)v.para(r.idle?'未参与战斗，没有奖励。治疗、护盾、解机关也算参与。':'演练没有掉落',b,y+190,W,25,pale,40)
  else{
   if(r.prize){
    const t=r.prize,i=0
@@ -352,8 +352,8 @@ export function spoilsPage(v,r){
    v.text(name,X+12,Y-41,21,jade,'left',ui,500,0,width-159)
    v.text('+'+coin(n),X+width-18,Y-41,25,ivory,'right',number,600,0,134)
   })
-  if(r.capped)v.text('已满级，装备与材料照常结算',a+20,y+549,21,jade,'left',ui,500,0,iw-40)
-  if(!r.picks)v.para(r.spent?'本周的完整奖励已经领过。再打只有少量金币和经验，没有掉落，下周一恢复。':runsText(p,weekOf(Date.now())),b,y+(r.spent?190:309),W,22,pale,34,ui,3)
+  if(r.capped)v.text('已满级',a+20,y+549,21,jade,'left',ui,500,0,iw-40)
+  if(!r.picks)v.para(r.spent?'本周奖励已领完，再打只有少量金币和经验。下周一重置。':runsText(p,weekOf(Date.now())),b,y+(r.spent?190:309),W,22,pale,34,ui,3)
   ;[['金币',r.gold,gold],['祝福之石',r.bless,'#9fdcff'],['灵魂之石',r.soul,'#e0a8ff'],['洗炼石',r.stone,'#b5df97'],['宝石',r.gem?.count,'#ffb3d9']].filter(q=>q[1]).forEach(([name,n,c],i,all)=>{
    const width=W/all.length,X=b+(i+.5)*width
    if(i)v.rect(X-width/2,Y-9,1,54,'#92704791')

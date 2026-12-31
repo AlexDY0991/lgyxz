@@ -20,15 +20,15 @@ import {clamp,dst} from '../core.js'
 import {arc,dot,line,lozenge,glowAt,shade} from '../ink.js'
 import {trim,vert,horiz,score,mark,coin,timer,ivory,antique,gold,jade,danger,pale,dim,serif,ui,number} from './base.js'
 
-// ---- 改法与天赋 ------------------------------------------------------------
+// ---- 招式与天赋 ------------------------------------------------------------
 /** Columns of cards; a tap chooses, a tap on another changes it. */
 export function talentPage(v){
- const {x,y}=v.shell('改法与天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),h=heroes[p.hero-1],style=styleOfSave(p),pairs=forked(p.hero)&&forkPairs(p.hero,style)
+ const {x,y}=v.shell('招式与天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),h=heroes[p.hero-1],style=styleOfSave(p),pairs=forked(p.hero)&&forkPairs(p.hero,style)
  const tab=v.forkTab=pairs?v.forkTab||0:1,a=x+34,wide=1172
  const wait=[forksWait(p,lv),talentsWait(p.talent,lv)]
- ;['招式改法','天赋'].forEach((s,i)=>{if(i||pairs){v.button('forkTab'+i,s,x+either(270,330)+i*196,y+12,184,58,()=>{v.forkTab=i;v.refresh()},tab===i);badge(v,x+either(270,330)+i*196+176,y+18,wait[i])}})
- v.text(tab?'每层三选一':either('流派 · ','Style · ')+tr(styleName(p.hero,style)),x+1130,y+41,22,antique,'right',ui,500,0,360)
- const cols=tab?TIERS.map((t,i)=>({name:t.name,lv:TALENT_LV[i],at:p.talent[i],list:t.list.map(o=>[o.name,o.text]),pick:n=>v.gear({op:'talent',i,n})})):
+ ;['招式变体','天赋'].forEach((s,i)=>{if(i||pairs){v.button('forkTab'+i,s,x+either(270,330)+i*196,y+12,184,58,()=>{v.forkTab=i;v.refresh()},tab===i);badge(v,x+either(270,330)+i*196+176,y+18,wait[i])}})
+ if(!tab)v.text(either('流派 · ','Style · ')+tr(styleName(p.hero,style)),x+1130,y+41,22,antique,'right',ui,500,0,360)
+ const cols=tab?TIERS.map((t,i)=>({name:t.en?either(t.name,t.en):t.name,lv:TALENT_LV[i],at:p.talent[i],list:t.list.map(o=>[o.name,o.text]),pick:n=>v.gear({op:'talent',i,n})})):
   pairs.map((list,i)=>({name:i<4?h.skills[i].name:'终结',icon:i<4?h.skills[i].icon:h.passiveSkill.icon,lv:FORK_LV[i],at:forksOf(p)[i],list,pick:n=>v.gear({op:'fork',i,n})}))
  const gap=12,cw=(wide-gap*(cols.length-1))/cols.length,head=106,rows=cols[0].list.length,top=y+92+head,ch=(530-head-gap*(rows-1))/rows,size=tab?either(19,17):either(21,18),step=tab?either(25,22):either(30,24),low=tab?either(66,62):either(82,74)
  cols.forEach((c,i)=>{
@@ -48,13 +48,12 @@ export function talentPage(v){
    g.restore()
   })
  })
- v.center(tab?'每层选一个，两条流派共用。':'竖着看，每招两种改法选一个。换流派，会换成另一套改法。',x+620,y+655,21,antique,0,ui,500)
- v.center('点一下就生效，不收金币，不在战斗中随时能换',x+620,y+687,18,dim,0,ui,400)
+ v.center(tab?'每类选一个':'每招选一种',x+620,y+668,21,antique,0,ui,500)
 }
 
 // ---- 野外 PK ---------------------------------------------------------------
 const law=[
- ['攻击开关','关着：不会误伤别人，被打了也能还手。打开：招式会打到附近的玩家。队友永远打不到。'],
+ ['攻击开关','打开后，招式会伤到附近玩家（队友除外）。关闭时仍可还手。'],
  ['橙名','先动手打无辜的人，名字变橙 '+ORANGE+' 秒。这时谁都可以还手，不算错。'],
  ['红名','击倒无辜的人就会红名，每次 '+RED/60+' 分钟。站在野外按正常速度消退，在安全区、云冠港和副本里要 4 倍时间。'],
  ['掉东西','倒下可能掉背包、身上的装备和石头。上锁的装备不会掉。红名掉得更多，上锁也没用。'],
@@ -66,7 +65,7 @@ export function feudPage(v){
  trim(g,a,y+96,lw,276,k.on?'#ff8a5c':'#766041',vert(g,y+96,276,k.on?'#3d211a':'#1c1d20','#101216'),6,k.on?2.4:1.3)
  v.text('攻击开关',a+24,y+136,30,ivory,'left',serif,600,1)
  v.text(k.on?'开':'关',a+lw-24,y+137,30,k.on?'#ff9a72':dim,'right',serif,700)
- v.para(k.on?'你的招式会打到附近的其他玩家。':'不会误伤别人，也可以还手。',a+24,y+178,lw-48,22,pale,31,ui,2)
+ v.para(k.on?'招式会伤到附近玩家':'不会伤到其他玩家',a+24,y+178,lw-48,22,pale,31,ui,2)
  v.button('feudSwitch',!ok?PK_LV+' 级开启':k.on?'关掉':'打开',a+20,y+276,lw-40,78,()=>v.app.send({op:'pk',act:'switch',on:!k.on}),!k.on,false,ok)
  trim(g,a,y+390,lw,112,'#5a4a36',vert(g,y+390,112,'#17181b','#0f1115'),6,1.3)
  v.text('你的名字',a+24,y+424,22,dim);v.text(name[0],a+lw-24,y+424,28,name[1],'right',serif,700,1);v.text(name[2],a+24,y+468,21,antique,'left',ui,500,0,lw-48)
@@ -84,8 +83,8 @@ export function feudPage(v){
 
 // ---- Where to tonight ------------------------------------------------------
 const say={
- [VIGIL]:['守夜战','场地中间有一口钟，怪从四面涌来，钟碎了就结束。守住 '+WAVES+' 波之后还能继续往下守。','每两波选一次祝福 · 击败敌人给钟蓄力，满了就去敲响它'],
- [TOWER]:['回响之塔','一层一关往上爬：清场、撑住、追钟贼、精英，每 5 层一个首领。倒下就结束。','每过一层选一次祝福 · 每 5 层第一次通过有奖励，每周重新开始']
+ [VIGIL]:['守夜战','守住场地中央的钟。撑过 '+WAVES+' 波后可继续挑战。','每两波选一次祝福 · 钟蓄满后可敲响'],
+ [TOWER]:['回响之塔','逐层挑战，每 5 层一个首领，倒下即结束。','每层选一次祝福 · 每 5 层首通有奖励，每周重置']
 }
 export function nightPage(v){
  const {x,y}=v.shell('守夜人的火堆','',1240,724),g=v.g,f=v.frame,p=v.profile,lv=level(p),now=Date.now(),ok=lv>=TRIAL_LV
@@ -97,8 +96,8 @@ export function nightPage(v){
   v.text(name,X+22,y+272,36,ivory,'left',serif,600,2);v.text('1–'+most+' 人   ·   '+TRIAL_LV+' 级',X+w-22,y+274,23,ok?gold:danger,'right')
   let Y=y+336;Y+=v.para(what,X+22,Y,w-44,23,pale,32,ui,3)+8;v.para(how,X+22,Y,w-44,21,antique,30,ui,2)
   score(g,X+22,y+500,w-44)
-  if(id===VIGIL){const d=vigilOf(p,now),rest=Math.max(0,FULL-d[1]);v.text(d[2]?'最好成绩   守住 '+d[2]+' 波':'还没有守过夜',X+22,y+530,23,ivory);v.text(rest?'今天还有 '+rest+' 次完整奖励':'今天的完整奖励已领完，再打奖励减少',X+22,y+566,22,rest?jade:dim,'left',ui,500,0,w-44)}
-  else{const t=towerOf(p,now);v.text(t[2]?'最好成绩   第 '+t[2]+' 层'+(t[1]?'   ·   本周 第 '+t[1]+' 层':''):'还没有爬过塔',X+22,y+530,23,ivory,'left',ui,500,0,w-44);v.text('下一份奖励在第 '+(t[3]-t[3]%5+5)+' 层',X+22,y+566,22,jade)}
+  if(id===VIGIL){const d=vigilOf(p,now),rest=Math.max(0,FULL-d[1]);v.text(d[2]?'最好成绩   守住 '+d[2]+' 波':'暂无成绩',X+22,y+530,23,ivory);v.text(rest?'今天还有 '+rest+' 次完整奖励':'今日完整奖励已领完，再打奖励减少',X+22,y+566,22,rest?jade:dim,'left',ui,500,0,w-44)}
+  else{const t=towerOf(p,now);v.text(t[2]?'最好成绩   第 '+t[2]+' 层'+(t[1]?'   ·   本周 第 '+t[1]+' 层':''):'暂无成绩',X+22,y+530,23,ivory,'left',ui,500,0,w-44);v.text('下一份奖励在第 '+(t[3]-t[3]%5+5)+' 层',X+22,y+566,22,jade)}
   trialButtons(v,id,X,y+604,w)
  })
 }
@@ -139,7 +138,7 @@ export function riftPage(v){
  v.center('1–3 人   ·   20 级   ·   约 10–15 分钟',cx,y+630,26,ivory,0,ui,500,530)
  trim(g,X,y+96,w,594,'#766041','#0d1117',6)
  const rows=[
-  ['十五层裂隙 · 推荐全身传说 +6','躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。'],
+  ['十五层裂隙 · 推荐全身传说 +6','躲开紫圈，外环亮起时回到中心。每人两次容错，全队共享，用完再中即失败。'],
   ['选择本局招式','保留原招式，或试用专属技和回刻。施放第二格后，三秒内用第三格重置专属技。'],
   ['通关奖励',haulText(riftPay)]
  ]
@@ -148,7 +147,7 @@ export function riftPage(v){
   v.text(title,X+28,Y,28,gold,'left',serif,600,1,520)
   v.para(desc,X+28,Y+48,w-54,23,ivory,31,ui,3)
  })
- v.text('每层选一次祝福，离开后恢复原配置。',X+28,y+560,21,jade,'left',ui,400,0,w-56)
+ v.text('每层选一次祝福，离开后失效',X+28,y+560,21,jade,'left',ui,400,0,w-56)
  trialButtons(v,RIFT,X,y+604,w)
 }
 
@@ -210,7 +209,7 @@ function verdict(v,f,r){
  pay.forEach(([name,n,c],i)=>{const X=x+w*(i+.5)/pay.length;v.center(name,X,y+184,22,dim,0,ui,500);v.center('+'+coin(n),X,y+222,32,c,0,number,600)})
  const items=r.items||[]
  items.slice(0,3).forEach((t,i)=>v.center('获得  '+t.name,v.W/2,y+270+i*33,24,t.rank===4?'#f5aa58':'#c99bf1',0,ui,600,w-60))
- if(!pay.length&&!items.length)v.center('这次没有奖励，再试一次吧',v.W/2,y+230,24,pale,0,ui,500)
+ if(!pay.length&&!items.length)v.center('没有奖励',v.W/2,y+230,24,pale,0,ui,500)
  v.button('trialLeave','离开',x+40,y+h-98,220,70,()=>v.app.send({op:'return'}))
  v.button('trialAgain','再来一次',x+280,y+h-98,w-320,70,()=>v.app.send({op:'retry'}),true)
 }

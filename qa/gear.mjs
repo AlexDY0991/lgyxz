@@ -196,7 +196,7 @@ assert.deepEqual(readProfile(JSON.parse(JSON.stringify(m))).bag,m.bag)
 const sk=createProfile(2,false,'技能')
 assert.deepEqual(stats(sk).rank,[0,0,0,0]);sk.xp=required(12);sk.gold=5000
 assert.equal(stats(sk).pts.reduce((a,b)=>a+b),11);assert.deepEqual(stats(sk).pts,[4,3,3,1])
-assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('自动'));gearAction(sk,{op:'skillReset'});assert.equal(sk.gold,5000)
+assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('刷新'));gearAction(sk,{op:'skillReset'});assert.equal(sk.gold,5000)
 const bad=JSON.parse(JSON.stringify(sk));bad.pts=[9,9,9,4]
 assert.ok(!('pts' in readProfile(bad)));assert.deepEqual(stats(readProfile(bad)).pts,[4,3,3,1])
 // Salvage by chosen qualities, many at once, locks, sort, bank in bulk.

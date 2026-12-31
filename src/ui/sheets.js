@@ -105,7 +105,7 @@ export class Sheets extends HUD {
    const m=materials[k],left=x+112-(list.length-i)*63-(m?0:40)
    if(m)this.artIcon(m.icon,left-13,y-13,26);else mark(this.g,'coin',left,y,19,gold)
    this.text(coin(p[k]||0),left+16,y+1,14.5,p[k]?m?ivory:gold:dim,'left',number,600,.1,m?34:74)
-   this.action('currency'+i,m?m.name:'金币',left-14,y-20,m?60:100,40,()=>grab(this,k),{title:(m?m.name:'金币')+'  '+(p[k]||0),detail:m?m.help:'买东西、洗炼和打造都要用。'},this.panel==='bag'&&(k==='bless'||k==='soul'))
+   this.action('currency'+i,m?m.name:'金币',left-14,y-20,m?60:100,40,()=>grab(this,k),{title:(m?m.name:'金币')+'  '+(p[k]||0),detail:m?m.help:'用于购买、洗炼和打造'},this.panel==='bag'&&(k==='bless'||k==='soul'))
   }
  }
  gear(action){this.app.send({op:'gear',action})}
@@ -168,7 +168,7 @@ export class Sheets extends HUD {
    send({op:inBank?'bankSell':'sell',uids:ok.map(t=>t.uid)})
   },sale,false,ok.length>0&&hub)
   const skip=n-ok.length
-  this.text(sale?'再点一次确认，卖掉后不能买回。':sure?'再点一次确认，拆掉的装备会永久消失。':inBank&&!hub?'仓库管理员在云冠港，回城后才能存取和拆解。':skip?skip+' 件上锁或正在使用，会留下。':'',cx,y+655,13.6,sure||sale?danger:dim,'left',ui,400,0,340)
+  this.text(sale?'再点一次确认，无法买回':sure?'再点一次确认，无法恢复':inBank&&!hub?'回云冠港后可存取和拆解':skip?skip+' 件上锁或正在使用，会留下。':'',cx,y+655,13.6,sure||sale?danger:dim,'left',ui,400,0,340)
  }
  /** A piece next to what is worn in its slot, line by line: green and up
   * where it is higher, red and down where it is lower, each with its own
@@ -296,12 +296,12 @@ export class Sheets extends HUD {
   this.button('sortPack','整理',bx+197,y+515,66,30,()=>this.gear({op:inBank?'bankSort':'sort'}),false,false,canSort&&q.page!==2,
    {title:'整理',detail:'按部位、品质、等级排好'+(inBank?'仓库':'背包')+'里的装备。'})
   this.button('multi',q.multi?'完成':'多选',bx+271,y+515,66,30,()=>{q.multi=!q.multi;q.picks.clear();q.bulk=0;q.uid=null},q.multi,q.multi,true,
-   {title:'多选',detail:'点选多件装备，一次拆解、存取或上锁。'})
+   {title:'多选',detail:'批量拆解、存取或上锁'})
   if(inBank){
    this.heading('仓库金币',bx,y+579,336,'同账号所有角色共用')
    mark(g,'coin',bx+8,y+626,17.4,gold);this.text('金币 '+coin(bank?.gold||0),bx+24,y+626,14,gold,'left',number,600,.16,90)
-   this.button('goldIn','存入…',bx+124,y+610,100,36,()=>this.app.askAmount('存入仓库','把身上的金币存进仓库，同账号的角色都能取用。',p.gold,n=>this.gear({op:'bankGold',amount:n})),false,false,hub&&p.gold>0)
-   this.button('goldOut','取出…',bx+234,y+610,100,36,()=>this.app.askAmount('从仓库取出','从仓库取金币到身上。',bank?.gold||0,n=>this.gear({op:'bankGold',amount:-n})),false,false,hub&&(bank?.gold||0)>0)
+   this.button('goldIn','存入…',bx+124,y+610,100,36,()=>this.app.askAmount('存入仓库','同账号角色共用',p.gold,n=>this.gear({op:'bankGold',amount:n})),false,false,hub&&p.gold>0)
+   this.button('goldOut','取出…',bx+234,y+610,100,36,()=>this.app.askAmount('从仓库取出','',bank?.gold||0,n=>this.gear({op:'bankGold',amount:-n})),false,false,hub&&(bank?.gold||0)>0)
   }else{
    // Choose qualities, then break every matching unlocked, unused piece.
    const junk=p.bag.filter(t=>t.page===0&&q.salv.includes(t.rank)&&!protectedBy(p,t)),dustAll=haulText(salvageAll(junk))
@@ -340,12 +340,12 @@ export class Sheets extends HUD {
   this.text(u?'成功率  '+u[2]+'%':'词条 +'+Math.round((gain(now)-1)*100)+'%',cx+340,y+421,15,u?.[1]?'#ffae62':jade,'right',ui,400,0,either(150,118))
   if(u){
    for(const [j,k] of ['bless','soul'].entries())stone(this,k,cx+j*172,y+436,168,32)
-  }else this.text('这件装备已经强化到头了',cx,y+451,14,antique)
+  }else this.text('已达最高强化',cx,y+451,14,antique)
   this.button('upgrade',u?'强化':'已满级',cx,y+473,162,40,()=>strike(this,t),true,false,!!u&&t.page===0&&p.bless>=u[0]&&p.soul>=u[1],
-   {title:'强化',detail:'+1 到 +6 每次一颗祝福之石，一定成功。+7 到 +9 每次一颗灵魂之石，没成会回到 +'+SAFE_UP+'，装备不会坏。强化等级跟着这件装备走。\n'+auraLine(p),note:'最高 +'+MAX_UP})
+   {title:'强化',detail:'+1 到 +6：祝福之石，必定成功\n+7 到 +9：灵魂之石，失败回到 +'+SAFE_UP+'\n'+auraLine(p),note:'最高 +'+MAX_UP})
   this.button('reroll','洗炼  1 石 · '+gg+' 金',cx+172,y+473,168,40,()=>this.gear({op:'reroll',uid:t.uid}),false,false,p.stone>=1&&p.gold>=gg&&!t.lock,
-   {title:'洗炼',detail:'重置额外词条及其数量，保留固定词条。',note:'洗炼石 '+p.stone+' / 1    金币 '+gg})
-  this.text(u?.[1]?'没成会回到 +'+SAFE_UP+'，灵魂照扣，装备不会坏。':'强化等级跟着这件装备走。',cx,y+532,13.2,dim,'left',ui,400,0,340)
+   {title:'洗炼',detail:'重置额外词条，保留固定词条',note:'洗炼石 '+p.stone+' / 1    金币 '+gg})
+  this.text(u?.[1]?'失败回到 +'+SAFE_UP+'，装备不会损坏':'',cx,y+532,13.2,dim,'left',ui,400,0,340)
   const reason=wear?'':wearError(p.hero,level(p),t)
   this.button('equip',wear?'卸下':reason||'装备',cx,y+552,165,39,()=>this.gear({op:'equip',uid:t.uid}),true,false,!reason&&t.page!==2)
   this.button('store',t.page===0?'存入仓库':'取入背包',cx+175,y+552,165,39,()=>{if(t.page===0){q.uid=null;this.gear({op:'deposit',uid:t.uid})}else this.gear({op:'store',uid:t.uid})},false,false,t.page===2||this.frame.zone===8&&!wear&&!t.bind)
@@ -376,7 +376,7 @@ export class Sheets extends HUD {
    if(cur)this.artIcon(cur,X+28,Y+12,64,rarity[cur.rank])
    this.center(name+(cur?.up?' +'+cur.up:''),X+60,Y+97,15.5,i===at?gold:pale,0,serif,600,112)
   })
-  this.heading('用哪种料',a,y+452,550,'每种料出在不同的地方')
+  this.heading('用哪种料',a,y+452,550,'产地不同')
   ores.forEach((k,i)=>{
    const X=a+i*186,m=materials[k],on=this.action('ore'+i,m.name,X,y+492,176,84,()=>{q.ore=k},{icon:m.icon,title:m.name,detail:m.help})
    trim(g,X,y+492,176,84,k===ore?gold:on?'#8d7350':'#4a3f33',k===ore?'#4a332266':'#141416',5,k===ore?1.8:1)
@@ -385,15 +385,15 @@ export class Sheets extends HUD {
    this.text((p[k]||0)+' / '+CRAFT_ORE,X+80,y+549,15.5,p[k]>=CRAFT_ORE?jade:dim,'left',number,600,0,92)
   })
   this.heading(slotNames[at]+'  ·  '+lv+' 级传说',b,y+119,394,'')
-  this.para(ore==='ore3'?'日炎铜能打到你现在的等级，40 级后可以打 40 级的。':'这种料最高打 30 级的装备。40 级的装备要用沉日沙海的日炎铜。',b,y+170,394,15.4,pale,25,ui,3)
-  this.para('打出来一定是你能穿的橙色装备，带一条传说特效，可以交易，也可以上拍卖行。',b,y+244,394,15.4,pale,25,ui,3)
+  this.para(ore==='ore3'?'装备等级与你相同，最高 40 级':'最高 30 级，40 级装备需用日炎铜',b,y+170,394,15.4,pale,25,ui,3)
+  this.para('必出本职业可用的传说装备，可交易',b,y+244,394,15.4,pale,25,ui,3)
   list.forEach(([k,need],i)=>{
    const m=materials[k],have=p[k]||0,Y=y+346+i*52
    this.rect(b,Y-22,394,44,have>=need?'#090b10aa':'#3a141080')
    if(m)this.artIcon(m.icon,b+10,Y-16,32);else mark(g,'coin',b+26,Y,22,gold)
    this.text(m?m.name:'金币',b+56,Y,16,antique);this.text(coin(have)+'  /  '+coin(need),b+380,Y,16,have>=need?ivory:danger,'right',number,600)
   })
-  this.text(young?CRAFT_FROM+' 级后可以打造':port?'':'老铁的炉子在云冠港，回城后再打。',b,y+516,14.4,danger,'left',ui,500,0,394)
+  this.text(young?CRAFT_FROM+' 级后可以打造':port?'':'回云冠港找老铁打造',b,y+516,14.4,danger,'left',ui,500,0,394)
   this.button('craft','请老铁打造',b,y+546,250,52,()=>this.gear({op:'craft',i:at,ore}),true,false,!young&&port&&canPay(p,list))
   this.button('craftBack','返回行装',b+262,y+546,132,52,()=>{this.inv.make=null})
  }
@@ -500,13 +500,13 @@ export class Sheets extends HUD {
   const put=tr.mine.gold
   for(const [j,[label,v]] of [['-100',put-100],['+100',put+100],['+1000',put+1000],['全部',p.gold],['清零',0]].entries())
    this.button('tg'+j,label,bx+j*55,y+400,50,32,()=>send({act:'gold',amount:v}),false,false,v>=0&&v<=p.gold&&v!==put)
-  this.button('tgAsk','输入…',bx+275,y+400,58,32,()=>this.app.askAmount('交易金币','放上交易栏的金币数量，对方锁定前可以随时修改。',p.gold,n=>send({act:'gold',amount:n}),put||''),false,false,p.gold>0)
+  this.button('tgAsk','输入…',bx+275,y+400,58,32,()=>this.app.askAmount('交易金币','双方锁定前可修改',p.gold,n=>send({act:'gold',amount:n}),put||''),false,false,p.gold>0)
   MATS.forEach((k,i)=>{
    const X=bx+i*47,n=tr.mine.mats?.[k]||0,on=this.action('tk'+k,materials[k].name,X,y+442,42,42,()=>n?send({act:'mat',k,n:0}):this.app.askAmount('放入 '+materials[k].name,'背包里有 '+(p[k]||0)+' 个',p[k]||0,n=>send({act:'mat',k,n}),'',{label:'数量',quick:[1,5,10].filter(n=>n<p[k]).concat(p[k]||0),none:'没有这种材料'}),{title:materials[k].name,line:'背包里有 '+(p[k]||0)+' 个',note:n?'点击取回':'点击放入'})
    this.artIcon(materials[k].icon,X,y+442,42,n?gold:undefined,on);this.text(p[k]||0,X+39,y+477,11.5,ivory,'right',number,600)
   })
   const both=tr.mine.lock&&tr.theirs.lock
-  this.para('先放好物品和金币，点「锁定」。任何一边改动都会解除双方锁定。两边都锁定后，再各自点「确认交易」。',bx,y+502,325,14,pale,22,ui,4)
+  this.para('双方锁定后再确认交易。任何一方改动，都要重新锁定。',bx,y+502,325,14,pale,22,ui,4)
   this.button('tradeLock',tr.mine.lock?'已锁定':'锁定',bx,y+560,160,44,()=>send({act:'lock'}),!tr.mine.lock,false,!tr.mine.lock)
   this.button('tradeOk',tr.mine.ok?'等待对方确认':'确认交易',bx+172,y+560,200,44,()=>send({act:'confirm'}),both&&!tr.mine.ok,false,both&&!tr.mine.ok)
   this.button('tradeCancel','取消交易',bx+384,y+560,150,44,()=>send({act:'cancel'}))
@@ -515,14 +515,14 @@ export class Sheets extends HUD {
   if(this.app.pad)return skillPage(this)
   const p=this.profile,g=this.g,h=heroes[p.hero-1],me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)
   const training=q.trial,book=q.ids,has=k=>training||h.skills.some(s=>s.id===k)||studied(p,k)
-  const {x,y,w}=this.shell(training?'演武场':'招式书',training?'可试用全部研修招式，离港时恢复原配装':'技能配置',1144,701)
+  const {x,y,w}=this.shell(training?'演武场':'招式书',training?'可试用全部招式，不影响原配置':'技能配置',1144,701)
   const a=x+37,b=x+715,rw=393
   if(training)signaturePair(this,h,x+w-298,y+17,190,45)
   this.divider(b-26,y+101,567)
   const lv=level(p),st=stats(p)
-  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','改法与天赋'+(n?'  ·  '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
+  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','招式与天赋'+(n?'  ·  '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
   if(!training&&STYLES[p.hero])this.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+w-(talentsOn(this)?510:300),y+24,190,40,()=>this.open('styles'),true)
-  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'随等级自动变强')
+  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'随等级自动提升')
   const entries=book.map(k=>skills[k]).concat([h.passiveSkill]),gap=124,early=s=>!training&&level(p)<ownLv(s.id)?ownLv(s.id)+' 级学会':''
   for(let [j,s] of entries.entries()){
    const l=a+j*gap+(j>3?21:0),ay=y+149,active=q.i===j
@@ -579,8 +579,8 @@ export class Sheets extends HUD {
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(told(p,s),b,y+204,rw,16.4,pale,25,ui,5)
   this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+(early(s)||wayText(p,h)),b,y+351,16.4,gold,'left',serif,600,1)
-  if(fork)this.para(tr('改法')+' · '+tr(fork[0])+'  '+tr(fork[1]),b,y+376,rw,14.2,jade,20,ui,2)
-  else this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
+  if(fork)this.para(tr('变体')+' · '+tr(fork[0])+'  '+tr(fork[1]),b,y+376,rw,14.2,jade,20,ui,2)
+  else this.text(s.tag?'演武场可试用全部招式':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')
    for(let j=0;j<2;j++){
@@ -592,7 +592,7 @@ export class Sheets extends HUD {
     this.button('loadSet'+j,'使用',b+261,yy,61,35,()=>{this.gear({op:'load',i:j});q.ids=[...item.ids];q.view=q.ids[0];q.i=0},false,false,ok&&!!item)
     this.button('clearSet'+j,'清除',b+331,yy,61,35,()=>this.gear({op:'clear',i:j}),false,false,ok&&!!item)
    }
-  }else this.para('训练场的假人会持续恢复生命。试用期间不改写冒险存档。可以尝试下方两套搭配，再根据手感调整。',b,y+450,rw,16,pale,28)
+  }else this.para('不影响存档，放心试招。',b,y+450,rw,16,pale,28)
   for(let [j,t] of h.builds.entries()){
    const usable=t.ids.every(has)
    this.button('suggest'+j,t.name,b+j*201,y+625,191,42,()=>{q.ids=t.ids.slice();q.view=q.ids[0];q.i=0},false,false,usable,

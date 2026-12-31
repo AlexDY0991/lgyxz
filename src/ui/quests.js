@@ -23,7 +23,7 @@ export function questPage(v){
  v.heading('每日委托',l,y+118,w,d?done+' / '+DAILY:'')
  if(!d){
   trim(g,l,y+142,w,150,'#4b4132','#0a0d1299',5)
-  v.para(p.trial?'试玩角色没有委托，用正式角色进入游戏后开放。':lv<DAILY_FROM||guideStep(p)?'完成新手指引、升到 '+DAILY_FROM+' 级后开放。每天三个委托，奖励经验、金币和强化材料。':'正在领取今天的委托……',l+26,y+196,w-52,24,pale,36)
+  v.para(p.trial?'试玩角色没有委托':lv<DAILY_FROM||guideStep(p)?'完成新手指引、升到 '+DAILY_FROM+' 级后开放':'加载中…',l+26,y+196,w-52,24,pale,36)
  }else{
   d.list.forEach((q,i)=>{
    const Y=y+142+i*136,h=126,ok=q.got>=q.n,[name,hint]=goalText(q)
@@ -41,7 +41,7 @@ export function questPage(v){
   const Y=y+556,h=126
   trim(g,l,Y,w,h,d.all?'#3f6a55':'#a27a49',vert(g,Y,h,d.all?'#12211c':'#3a2a1d','#14110f'),6,1.6)
   glowAt(g,'#d28a45',l+52,Y+h/2,60,.3,50);mark(g,'bag',l+52,Y+h/2,50,d.all?jade:'#ffe1a1',1.5)
-  v.text('三个都完成，再得一份宝箱',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-either(130,245))
+  v.text('全部完成，额外获得宝箱',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-either(130,245))
   const gift=payText(dailyChest(d.lv,gemsOn(v))).join('  ·  '),rows=v.lines(gift,w-104-30,20,ui,500).slice(0,2)
   rows.forEach((row,i)=>v.text(row,l+104,Y+(rows.length>1?70:82)+i*30,21,pale,'left',ui,500,0,w-104-24))
   for(let i=0;i<DAILY;i++){const X=l+w-112+i*34;g.beginPath();g.arc(X,Y+30,11,0,7);g.fillStyle=i<done?'#8fdcb4':'#2b2620';g.fill();g.strokeStyle='#a98753';g.lineWidth=1.4;g.stroke()}
@@ -51,7 +51,7 @@ export function questPage(v){
  v.heading('悬赏',r,y+118,rw,at+' / '+bounties.length)
  trim(g,r,top,rw,H,'#8d7045',vert(g,top,H,'#2b2318','#17130f'),6,1.5)
  glowAt(g,'#c98d4a',r+rw/2,top+20,rw*.6,.13,120)
- if(!b)v.para('悬赏板上的纸条都揭完了。更高等级的悬赏会随新地图一起贴出来。',r+28,top+60,rw-56,25,ivory,40,serif)
+ if(!b)v.para('悬赏已全部完成',r+28,top+60,rw-56,25,ivory,40,serif)
  else{
   const open=lv>=b.lv&&!guideStep(p)&&!p.trial,[name,hint]=goalText(b.goal)
   v.text(b.title,r+28,top+42,32,gold,'left',serif,700,2,rw-150)

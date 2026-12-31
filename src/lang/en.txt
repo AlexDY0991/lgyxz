@@ -1097,7 +1097,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 竞技场	Arena
 一对一	1v1
 属性平衡	Equal stats
-不能喝药	No potions
 断旗校场	Broken Banner Grounds
 三对三	3v3
 三局两胜	Best of three
@@ -5726,27 +5725,27 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 
 # src/ui/answers.js
 拾取与掷骰	Loot and Rolls
-金币自动入账。装备和个人材料落地保留 5 分钟，靠近后可拾取。组队时紫橙装限时 30 秒选择需求或放弃，最高点获得，同点抽签，超时视为放弃。全员放弃或蓝装以下由参战队员先捡先得。	Gold is added automatically. Gear and personal materials stay on the ground for 5 minutes; walk close to pick them up. In a party, everyone has 30 seconds to roll or pass on Epic and Legendary gear. The highest roll wins and ties are drawn by lot. No answer counts as a pass. What everyone passes on, and anything Rare or below, goes to the first fighter who picks it up.
+金币自动入账，装备和材料落地保留 5 分钟。组队时，紫橙装由队员掷骰，30 秒未选视为放弃；其他装备先捡先得。	Gold is added automatically. Gear and materials stay on the ground for 5 minutes. In a party, Epic and Legendary gear is rolled for, and no answer in 30 seconds is a pass. Other gear goes to whoever picks it up first.
 角色与仓库	Characters and Storage
-每个账号可建 5 个角色，职业创建后不能更换。云冠港的仓库同账号所有角色共用，可以存装备和金币。	An account can have 5 characters. A character's class cannot be changed. The storage in Cloudcrown Harbor is shared by all characters of the account and holds gear and gold.
-共六套，每套 4 件，凑齐 2 件、4 件各有效果。力量职业可用潮钟、赤霄（输出）、山岳（守护），智力职业可用暮星、霜月（输出）、春汐（治疗）。20 级后，每个角色每周有两次完整奖励，单人副本和团队副本合起来算。每次通关给你两件套装部件，挑一件带走，绑定自用，优先给你还缺的。第三次起只有少量金币和经验。野外精英和首领也会掉套装，机会很小，掉出来的能交易。	There are six sets of 4 pieces, with effects at 2 and 4 pieces. Strength classes use Tidebell, Crimson Sky (damage) and Mountain (guard). Intellect classes use Duskstar, Frostmoon (damage) and Springtide (healing). From level 20 each character has two full rewards a week, solo and party dungeons counted together. Each full clear offers two set pieces: keep one, bound to you, and pieces you still miss come first. From the third clear on there is only a little gold and XP. Elites and bosses in the open drop set pieces too, very rarely, and those can be traded.
+每个账号可建 5 个角色，职业不能更换。仓库在云冠港，同账号角色共用。	An account can have 5 characters. A character's class cannot be changed. Storage is in Cloudcrown Harbor and shared by all of them.
+每套 4 件，集齐 2 件、4 件各有效果。力量职业：潮钟、赤霄（输出），山岳（守护）。智力职业：暮星、霜月（输出），春汐（治疗）。20 级起，每个角色每周有两次完整副本奖励，每次从两件套装里挑一件，选中后绑定。野外精英和首领也有小概率掉落，可交易。	Sets have 4 pieces, with effects at 2 and 4. Strength classes: Tidebell and Crimson Sky (damage), Mountain (guard). Intellect classes: Duskstar and Frostmoon (damage), Springtide (healing). From level 20 each character has two full dungeon rewards a week: pick one of two set pieces, bound to you. Elites and bosses in the open rarely drop pieces you can trade.
 传说特效	Legendary Effects
-套装以外的橙色装备都带 1 条特效，例如命中减速敌人时脚下生刺。相同特效只算一次。旧的橙装没有特效，去洗炼师处洗炼一次就会获得。	Every orange item outside the sets has 1 effect, such as thorns when you hit a slowed enemy. The same effect counts once. Older orange items have none. Reforge them once to add it.
+套装以外的传说装备都带 1 条特效，相同特效不叠加。旧传说装备没有特效时，洗炼一次即可获得。	Every Legendary outside the sets has 1 effect. The same effect does not stack. If an older Legendary has none, reforge it once to add it.
 武器类型	Weapon Types
-战盾：龙骁、顾山茶。长弓：陆弦、黎晓。利刃：贺一鸣、裴燃。法杖：沈汐、温雪、龙小月。乐器：柳行歌、苏音。商店和任务给的都是自己能用的。怪物和首领会掉所有职业的装备，自己用不上的可以和队友交易。旧武器不受限制。	War Shield: Drake, Camellia. Longbow: Archer, Dawn. Blade: Ace, Blaze. Staff: Marina, Winter, Luna. Instrument: Lark, Melody. Shops and quests only give what you can use. Monsters and bosses drop gear for every class, so trade what you cannot use. Old weapons have no limits.
+战盾：龙骁、顾山茶。长弓：陆弦、黎晓。利刃：贺一鸣、裴燃。法杖：沈汐、温雪、龙小月。乐器：柳行歌、苏音。	War Shield: Drake, Camellia. Longbow: Archer, Dawn. Blade: Ace, Blaze. Staff: Marina, Winter, Luna. Instrument: Lark, Melody.
 装备词条	Gear Lines
-白绿蓝 2 条固定词条，紫 3 条，橙 4 条，另有随机额外词条。洗炼可重置额外词条，每次一颗洗炼石加金币，装备等级和品质越高，金币越多。强化跟着装备走，最高 +9。+1 到 +6 每次一颗祝福之石，一定成功；+7 到 +9 每次一颗灵魂之石，没成会回到 +6，装备不会坏。+6 加三成，+9 加六成半。身上七件都到 +7，角色点亮冰辉；都到 +9，换成金焰，旁人也看得到。	Common to Rare gear has 2 fixed lines, Epic 3 and Legendary 4, plus random extra lines. Reforging rerolls the extra lines for one Reforge Stone and gold, more gold for higher level and quality. Upgrades stay with the piece, up to +9. +1 to +6 take one Blessing Stone each and never fail. +7 to +9 take one Soul Stone each; a miss goes back to +6 and nothing breaks. +6 adds 30%, +9 adds 65%. With all seven slots at +7 your character glows with Frostglow, at +9 with Goldflame, and everyone can see it.
-背包满后拾取或掷骰赢得的装备放到待取区。上锁、穿戴中或被预设占用的装备不能拆解。	When the bag is full, loot goes to the pickup tray. Locked, worn or loadout gear cannot be salvaged.
+品质越高，固定词条越多，另有随机额外词条。洗炼消耗洗炼石和金币，重置额外词条。+1 到 +6 用祝福之石，必定成功；+7 到 +9 用灵魂之石，失败回到 +6，装备不会损坏。七件都到 +7 或 +9，角色会发光。	Better quality means more fixed lines, plus random extra lines. Reforging takes a Reforge Stone and gold and rerolls the extra lines. +1 to +6 take Blessing Stones and never fail. +7 to +9 take Soul Stones; a miss goes back to +6 and the gear is never lost. With all seven at +7 or +9 your character glows.
+背包满时，新装备进入待取区。穿戴、上锁或预设中的装备不能拆解。	When the bag is full, new gear goes to the pickup tray. Gear that is worn, locked or in a loadout cannot be salvaged.
 五种材料	Five Materials
-祝福之石、灵魂之石、洗炼石、地方料和残图都在野外打。群岛祝福多，雪岭灵魂多，沙海残图和传说装备多，洞穴越深掉得越多。攒够 40 份地方料，可以请老铁打一件指定部位的传说。这些材料都能交易，也能上拍卖行。同一个角色一天里打得太久，祝福和灵魂会掉得慢一些，第二天恢复。	Blessing Stones, Soul Stones, Reforge Stones, local ores and Map Scraps all come from hunting in the open. The Isles give more Blessings, the Ridge more Souls, the Desert more scraps and Legendaries, and the deeper a cave, the more there is. For 40 of one ore Old Iron makes a Legendary for the slot you choose. All of these can be traded or sold at the Auction House. If one character hunts very long in a day, Blessings and Souls drop more slowly until the next day.
-同队且在同一张地图时生效：龙骁+龙小月「父女同心」；龙骁+贺一鸣「兄弟同心」；黎晓、苏音、温雪任意两人「晨曲三重奏」，三人齐聚更强；黎晓+顾山茶「花与箭」。	Bonds work in one party on one map. Drake + Luna: Father and Daughter. Drake + Ace: Brothers in Arms. Any two of Dawn, Melody and Winter: Morning Trio, stronger with all three. Dawn + Camellia: Flower and Arrow.
+材料来自野外和洞穴，洞穴越深掉得越多。群岛多祝福之石，雪岭多灵魂之石，沙海多残图和传说装备。40 份地方料可找老铁打造一件传说装备。材料都能交易。每天打得太久，祝福和灵魂之石掉落会变慢，次日恢复。	Materials come from the open and from caves, and deeper caves give more. The Isles have more Blessing Stones, the Ridge more Soul Stones, the Desert more scraps and Legendaries. For 40 of one ore Old Iron makes a Legendary. All can be traded. After a very long day of hunting, Blessing and Soul Stones drop more slowly until the next day.
+同队同图时生效：龙骁+龙小月「父女同心」；龙骁+贺一鸣「兄弟同心」；黎晓、苏音、温雪任意两人「晨曲三重奏」，三人更强；黎晓+顾山茶「花与箭」。	Bonds work in one party on one map. Drake + Luna: Father and Daughter. Drake + Ace: Brothers in Arms. Any two of Dawn, Melody and Winter: Morning Trio, stronger with all three. Dawn + Camellia: Flower and Arrow.
 委托与悬赏	Quests and Bounties
-完成新手指引、升到 5 级后，每天有三个委托，北京时间零点更新，完成自动发奖，三个都完成再得一份宝箱。悬赏从 7 级开始，按等级一张一张往后开，每张只能做一次，多数固定给一件精良或史诗装备。在菜单 → 委托里点「前往」，会一直追踪到完成。	After First Steps and level 5 you get three quests a day. They renew at midnight Beijing time and pay out by themselves; finish all three for a chest. Bounties start at level 7 and open one by one with your level. Each can be done once, and most give a fixed Rare or Epic item. Tap Go in Menu → Quests to follow one until it is done.
+5 级开放每日委托，每天三个，北京时间零点更新，全部完成额外获得宝箱。7 级开放悬赏，每张只能做一次。	Daily quests open at level 5: three a day, new at midnight Beijing time, with a bonus chest for all three. Bounties open at level 7 and can each be done once.
 词缀精英	Elites with Powers
-野外 4 级以上的怪群，刷新时偶尔有一只带词缀的精英。狂暴：残血后出手更快。护盾：隔一阵张开护壳。分裂：倒下变两只小的。迅捷：又快又急。爆裂：倒下后原地爆炸。吸血：打中人会回血。携宝：不打人只会跑，追上它，金币和装备都多。	From level 4 on, monster groups in the fields sometimes bring an elite with a power. Frenzied: attacks faster at low health. Shield: raises a shell now and then. Splitting: falls into two smaller ones. Swift: quick in every way. Explosive: explodes where it falls. Leech: heals when it hits. Treasure Bearer: only runs. Catch it for plenty of gold and gear.
-钟鸣原野有人时，大约每十五分钟来一次兽潮，会提前四十秒通知地点和等级。一共三波，最后一波有头领。出过手的人都能领奖，参战的人越多，怪物也越多。四分钟内没打完，兽潮会散去，没有奖励。	When players are in the Chiming Fields, a Beast Tide comes about every fifteen minutes. Its place and level are announced forty seconds ahead. There are three waves, and a leader in the last. Everyone who fought is rewarded, and more fighters mean more monsters. If it is not beaten in four minutes, the tide scatters without a reward.
+野外 4 级起，偶尔出现带词缀的精英。狂暴：残血时攻击更快。护盾：定时张开护壳。分裂：倒下变两只。迅捷：移动和攻击更快。爆裂：倒下后爆炸。吸血：命中回血。携宝：只会逃跑，击败后金币和装备更多。	From level 4 on, elites in the fields sometimes have a power. Frenzied: attacks faster at low health. Shield: raises a shell now and then. Splitting: falls into two. Swift: moves and attacks faster. Explosive: explodes when it falls. Leech: heals when it hits. Treasure Bearer: only runs, and drops more gold and gear.
+钟鸣原野约每 15 分钟一次，提前 40 秒预告。共三波，4 分钟内击退，参与者都有奖励。	In the Chiming Fields about every 15 minutes, announced 40 seconds ahead. Beat three waves within 4 minutes and everyone who fought is rewarded.
 宝石镶嵌	Gem Setting
-20 级开放，在菜单或锻造里打开。宝石镶在七个部位上，换装备时保留，取下免费。每个部位有三个孔：第一个免费，第二个花金币，第三个还要强化到 +7。同一部位不能镶两颗同种。三颗同级同种合成高一级，也可以花金币换种类。来自野外精英、副本首领和每日委托宝箱。	Opens at level 20 in the menu or in Forge. Gems sit in your seven gear slots, stay when you change gear, and can be removed for free. Each slot has three sockets: the first is free, the second costs gold, and the third also needs the slot at +7. One slot cannot hold two gems of a kind. Three gems of one kind and level make one of the next level, and gold can turn a gem into another kind. They come from elites in the open, dungeon bosses and the daily quest chest.
+20 级开放。每个部位三个孔，换装备后宝石保留，取下免费。同一部位不能镶两颗同种宝石。三颗同级同种可合成高一级。	Opens at level 20. Each slot has three sockets. Gems stay when you change gear and can be removed for free. One slot cannot hold two gems of a kind. Three of one kind and level make one of the next level.
 
 # src/ui/armory.js
 看模型	Figure
@@ -5826,17 +5825,11 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 拆解	Salvage
 {} 将被永久拆解，获得 {}。	{} will be salvaged for good. You get {}.
 卖 {} 金	Sell for {} gold
-{} 卖 {} 金，卖掉后不能买回。	Sell {} for {} gold. It cannot be bought back.
 打哪一件	Which slot
 随机传说	Random Legendary
 不出套装	No set pieces
 用哪种料	Which ore
-每种料出在不同的地方	Each ore comes from a different land
 {} 级传说	Level {} Legendary
-日炎铜能打到你现在的等级，40 级后可以打 40 级的。	Sunfire Copper works up to your own level. From level 40 it makes level 40 gear.
-这种料最高打 30 级的装备。40 级的装备要用沉日沙海的日炎铜。	This ore goes up to level 30 gear. Level 40 gear takes Sunfire Copper from the Sunken Sun Desert.
-打出来一定是你能穿的橙色装备，带一条传说特效，可以交易，也可以上拍卖行。	What he makes is always orange, fits you, and carries one legendary effect. You can trade it or sell it at the Auction House.
-老铁的炉子在云冠港，回城后再打。	Old Iron's forge is in Cloudcrown Harbor. Go back there first.
 请老铁打造	Ask Old Iron
 用 {}，打一件 {} 级传说{}。	Use {} for one level {} Legendary: {}.
 打造	Make it
@@ -5848,14 +5841,10 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 重置额外词条	Rerolls extra lines
 保留固定词条	Fixed lines stay
 成功率	Success rate
-洗炼后立即替换原有的额外词条。	Reforging replaces the extra lines at once.
 全部词条	All lines
 跟着这件装备走	stays with this piece
 请先解锁装备	Unlock the gear first
 洗炼结果无法撤销	Reforging cannot be undone
-这件装备已经强化到头了。	This piece cannot go any higher.
-没成会回到 +{}，灵魂照扣，装备不会坏。	A miss goes back to +{}. The Soul Stone is spent, but the gear never breaks.
-+{} 以前每次都会成功。	Up to +{} it never fails.
 确认洗炼	Confirm Reforge
 消耗 1 颗洗炼石与 {} 金币，重新生成「{}」的额外词条。	Spend 1 Reforge Stone and {} gold to roll the extra lines of {} again.
 查看装备	See gear
@@ -5914,7 +5903,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 再点一次	Add a point
 已点满	Full
 攻击开关	Attack Mode
-关着：不会误伤别人，被打了也能还手。打开：招式会打到附近的玩家。队友永远打不到。	Off: you hit nobody by accident and can still hit back. On: your skills hit players nearby. Your party is never hit.
 橙名	Orange name
 先动手打无辜的人，名字变橙 {} 秒。这时谁都可以还手，不算错。	Strike someone who did nothing and your name is orange for {} s. Anyone may hit you without blame.
 击倒无辜的人就会红名，每次 {} 分钟。站在野外按正常速度消退，在安全区、云冠港和副本里要 4 倍时间。	Defeat someone innocent and your name is red for {} min. It fades at normal speed in the wild, and 4 times slower in safe areas, Cloudcrown Harbor and dungeons.
@@ -5932,8 +5920,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 没有人能随便攻击你而不受罚	Whoever attacks you first pays for it
 开	On
 关	Off
-你的招式会打到附近的其他玩家。	Your skills hit other players nearby.
-不会误伤别人，也可以还手。	You hit nobody by accident and can still hit back.
 {} 级开启	Opens at Lv {}
 关掉	Turn Off
 打开	Turn On
@@ -5942,22 +5928,14 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 还没有和谁交过手	No fights yet
 击倒	Defeated
 败给	Lost to
-场地中间有一口钟，怪从四面涌来，钟碎了就结束。守住 {} 波之后还能继续往下守。	A bell stands in the middle and monsters come from all sides. It is over when the bell breaks. After {} waves you can go on for as long as you hold.
 每两波选一次祝福	Choose a blessing every two waves
-击败敌人给钟蓄力，满了就去敲响它	Defeated foes charge the bell. When it is full, go and ring it
-一层一关往上爬：清场、撑住、追钟贼、精英，每 5 层一个首领。倒下就结束。	Climb floor by floor: clear it, hold out, chase the bell thief, beat the elites, and a boss every 5 floors. It is over when you fall.
-每过一层选一次祝福	Choose a blessing after every floor
-每 5 层第一次通过有奖励，每周重新开始	A reward for the first clear of every 5th floor, new each week
 守夜人的火堆	The Night Watch's Fire
 1–{} 人	1–{} players
 最好成绩	Best result
 守住 {} 波	{} waves held
-还没有守过夜	No vigil kept yet
 今天还有 {} 次完整奖励	{} full rewards left today
-今天的完整奖励已领完，再打奖励减少	No full rewards left today. More runs give less
 第 {} 层{}	Floor {}{}
 本周 第 {} 层	This week: floor {}
-还没有爬过塔	Not climbed yet
 下一份奖励在第 {} 层	Next reward at floor {}
 取消召集	Cancel Call
 取消确认	Take Back
@@ -5972,11 +5950,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 约 10–15 分钟	About 10–15 min
 十五层裂隙	Fifteen floors
 推荐全身传说 +6	Legendary gear at +6 advised
-躲开紫圈，外环亮起时回到中心。每人可承受两次命中，次数全队共享，耗尽后再中即失败。	Dodge purple circles. Return to the center for rings. Share two hits per player. One more ends the run.
 选择本局招式	Choose your skills
 保留原招式，或试用专属技和回刻。施放第二格后，三秒内用第三格重置专属技。	Keep your skills or try Rewind. Cast your signature in slot 2, then use slot 3 within 3s to reset it.
 通关奖励	Clear rewards
-每层选一次祝福，离开后恢复原配置。	Choose a blessing per floor. Your build returns on exit.
 钟	Bell
 钟蓄满了	The bell is charged
 到钟旁敲响它	Go and ring it
@@ -5992,7 +5968,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 新纪录	New record
 今天的完整奖励已领完	No full rewards left today
 获得	You got
-这次没有奖励，再试一次吧	No reward this time. Try once more
 离开	Leave
 再来一次	Once Again
 已归还 {}	Returned {}
@@ -6124,11 +6099,7 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 点这里，自动走过去	Tap to walk there
 
 # src/ui/colosseum.js
-把对方的生命打空就获胜	Bring your opponent to zero health to win
-双方固定 20 级，装备、强化、加点都不算	Both fight at level 20. Gear, upgrades and skill points do not count
-只靠技能、普攻和翻滚	Only skills, basic attacks and rolls
 限时 2 分 30 秒	2 minutes 30 seconds
-时间到，剩余生命多的人获胜	When time is up, the healthier side wins
 战绩	Record
 {} 胜 {} 负	{} W {} L
 还没有战绩	No matches yet
@@ -6137,23 +6108,16 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 点按取消	Tap to cancel
 开始匹配	Find a Match
 和陪练打一场	Fight a sparring partner
-匹配真人对手需要联机。陪练会随机换职业，输赢不计入战绩。	Real opponents need online play. The sparring partner picks a random class, and the result is not recorded.
 邀请玩家	Invite a Player
 {} 人在附近	{} nearby
-附近没有其他玩家。也可以在地图、聊天或队伍里点对方的头像发出邀请。	No other players nearby. You can also invite someone from the map, the chat or your party.
 比试中	In a match
 第一局	Round 1
 第二局	Round 2
 第三局	Round 3
 打倒对方三人赢一局，先赢两局获胜	Defeat all three to win a round. Win two rounds
 倒下后观战	No revives
-这一局不能复活，下一局满血重来	Back at full health next round
-固定 20 级，装备和加点不算，不能喝药	Level 20. No gear, no potions
 每局 {} 秒	{} s a round
-时间到，剩的人多的一队赢	Then the larger team wins
 人不够也能开	Bots join in
-最多等 {} 秒，空位由机器人补上	After {} s they fill empty places
-对面三个都是真人时才记战绩	Only matches against three real players are recorded
 我这一队	My team
 最多 {} 人一起	Up to {} together
 由队长开始	Started by the leader
@@ -6162,7 +6126,6 @@ App Store 暂时没有回应，请稍后再试。	The App Store did not answer. 
 真人或机器人	Player or bot
 机器人	Bot
 6 人	6 players
-再等 {} 秒，空位由机器人补上	{} s until bots fill the empty places
 马上进场	Enter Now
 取消匹配	Cancel Search
 {} 人一起匹配	{} searching together
@@ -6463,8 +6426,6 @@ H 隐藏界面	H: hide
 随行两名	Two allies
 四人难度	4-player difficulty
 AI 榜	AI board
-本次带一名镜像，成绩计入 AI 榜。	One friend mirror. Times go on the AI board.
-本次带一名 AI，成绩计入 AI 榜。	One AI ally. Times go on the AI board.
 {} 人已确认	{} confirmed
 至少 3 人组队	Needs a party of 3
 冷却 {} 秒{}	{} s cooldown{}
@@ -6534,11 +6495,9 @@ O 好友	O for friends
 在暗坛互动 点亮，也可使用道具引导 1.3 秒远程救火。	Tap Use at a dark altar to light it, or use the item for 1.3 seconds to save the fire from afar.
 
 # src/ui/jewels.js
-宝石跟着部位走，换装备不用重镶	Gems belong to the slot and stay when you change gear
 试玩角色不能镶嵌宝石	Trial characters cannot set gems
 没有装备，宝石不生效	No gear here, so the gems do nothing
 宝石加成	Gem Bonus
-还没有镶宝石。精英怪、副本首领和每日委托宝箱会给。	No gems set yet. Elites, dungeon bosses and the daily chest give them.
 {} 换成哪一种？	Change {} into which kind?
 每颗 {} 金	{} gold each
 拥有 {} 颗{}	You have {} {}
@@ -6555,7 +6514,6 @@ O 好友	O for friends
 升到 {} 级	Upgrade to level {}
 取下（免费）	Remove (free)
 第 {} 个孔	Socket {}
-开孔后可以多镶一颗宝石，换装备也保留。	An open socket holds one more gem and stays when you change gear.
 需要 {} 金{}	Costs {} gold{}
 ，并且{}强化到 +{}	, and {} at +{}
 请先开第二个孔	Open the second socket first
@@ -6576,18 +6534,14 @@ O 好友	O for friends
 鞋	Feet
 套装二选一	Set Piece: Pick One of Two
 后面还有 {} 次	{} more to come
-挑一件留下，另一件不要了。选中的绑定自用，可以强化和洗炼，不能交易。	Keep one and leave the other. The one you pick is bound to you. It can be upgraded and reforged, but not traded.
 身上这件 {}	You wear {}
 选这件	Take this one
 以后再选	Decide later
 只收金币	Gold only
 成交收 {}% 手续费	{}% fee on a sale
 联机时开放	Online only
-拍卖行里是其他玩家上架的东西。	Everything here is put up by other players.
-到时候可以把用不上的装备和材料卖给别人。	Later you can sell gear and materials you do not need.
 我的{}	Mine{}
 可领取	To collect
-这里只能看，回云冠港才能买卖	You can look from here. Buying and selling need Cloudcrown Harbor
 上架 {} 小时没卖出会退回	What does not sell in {} hours comes back
 全部	All
 只看能穿的	Only what I can wear
@@ -6605,11 +6559,9 @@ O 好友	O for friends
 花 {} 金，买下后不能退。	It costs {} gold and cannot be returned.
 正在上架	On sale
 还没有上架东西	You have nothing on sale
-卖出后的金币和没卖出的东西，会在这里等你领。	Gold from sales and items that did not sell wait for you here.
 我要上架	Sell something
 先选一样	Choose something first
 没有材料	No materials
-穿着的、上锁的、绑定的和预设里的装备不能上架。	Gear that is worn, locked, bound or in a loadout cannot be listed.
 最近大约每个 {} 金	Lately about {} gold each
 最近还没有人卖过	Nobody has sold one lately
 上架 {}{}	List {}{}
@@ -6618,7 +6570,6 @@ O 好友	O for friends
 填数量和价格	Set amount and price
 填价格并上架	Set price and list
 上架 {}	List {}
-一次上架几个？买的人要整份买下。	How many at once? A buyer takes the whole lot.
 
 # src/ui/markpage.js
 连斩	Combo
@@ -6685,19 +6636,12 @@ O 好友	O for friends
 已拓印	Collected
 可拓印	Eligible
 使用中	Active
-还没有收录这个部位的外观	No looks collected for this slot yet
 从背包拓印	Imprint from bag
-背包里没有该部位的装备	No items for this slot in your bag.
-拓印会消耗选中的装备，同款只需收录一次。	Imprinting destroys the item. Collect each look once.
 拓印此件	Imprint item
-固定后更换装备仍保留外观，不影响属性。	Pin a look to keep it when changing gear. Stats stay the same.
 恢复跟随	Use worn gear
 固定外观	Pin look
 个人装备	Personal gear
-自动拾取所选品质及以上的装备	Collect gear of this quality or higher
 手动	Manual
-靠近后拾取，背包满时装备进入待取区。	Walk close to collect. Extra gear goes to the pickup tray.
-共享物品和遗落物手动捡，掷骰规则不变。	Shared and lost gear stay manual. Rolls are unchanged.
 全部关闭	Turn all off
 保存设置	Save settings
 已保存	Saved
@@ -6747,7 +6691,6 @@ O 好友	O for friends
 启程	Set out
 追踪当前任务	Follow the current quest
 离开{}？	Leave {}?
-离开会中断这次挑战。已获得的物品会保留，再进副本从入口开始。	Leaving ends this run. You keep what you have, and start from the entrance next time.
 离开副本	Leave Dungeon
 随行队友	Companions
 正在等候重连	Waiting to reconnect
@@ -6766,7 +6709,6 @@ O 好友	O for friends
 团队演练	Raid Practice
 还没有队伍	No party yet
 本地旅途	Local journey
-同一地图内，每名队友提供 10% 经验加成，最高 40%。	Each party member on the same map adds 10% XP, up to 40%.
 {} 邀请你入队	{} invites you to a party
 加入	Join
 查看 {} 的装备	See the gear of {}
@@ -6776,16 +6718,11 @@ O 好友	O for friends
 进入副本	Enter Dungeon
 召集	Call
 {} 人确认	{} confirmed
-队员确认后立即出发，或等倒计时结束。全员确认会自动出发。	You leave as soon as everyone confirms, or when the countdown ends.
-队长正在召集。确认后，出发时会一起传送进副本。	The leader is calling. If you confirm, you travel to the dungeon together.
 {} 级才能参加	Needs level {}
 等待队长出发	Waiting for the leader
 3 人起，人不够可带 AI 队友	3 or more. AI allies can fill in
 可单刷，也可组队	Solo or with a party
 一至三人按三人难度，四至五人难度递增。	1–3 face the same raid. Difficulty increases at 4 and 5.
-全员确认后出发。首领强度和掉落数量随人数提升。	Starts when everyone confirms. More players mean a stronger boss and more drops.
-可单人挑战，或由队长召集团队。	Go alone, or let the leader call the party.
-可单人挑战或组队进入。	Alone or with a party.
 先组队（至少 3 人）	Join a party first (at least 3)
 演练完成	Practice Complete
 首次通关	First Clear
@@ -6795,15 +6732,9 @@ O 好友	O for friends
 没有出手	No Part in the Fight
 本地演练	Local practice
 AI 随行	AI-assisted
-这一趟没有出手，没有掉落和通关奖励。	You took no part in this run: no loot and no clear reward.
-返回副本页，选择正式挑战。	Return to Dungeons for a real run.
-打怪、治疗、给队友加盾、解机关都算出手。	Fighting, healing, shielding allies and working mechanisms all count.
-演练不产生掉落。	Practice gives no drops.
 挑一件，绑定自用	Pick one, bound to you
 已经选好	Already chosen
 去挑选	Choose
-本周的完整奖励已经领过。再打只有少量金币和经验，没有掉落，下周一恢复。	This week's full rewards are used. More runs give a little gold and XP but no loot. They return next Monday.
-已满级，装备与材料照常结算	Max level. Gear and materials still drop.
 已入账	Added
 {} 金币	{} gold
 怪群经验 +{}	Mob XP +{}
@@ -6908,7 +6839,6 @@ Ctrl + 技能	Ctrl + skill
 按住看同伴	Hold to see companions
 收起界面	Hide the interface
 返回或游戏菜单	Back or game menu
-青色读条可打断。技能可提前 0.2 秒按下。精准闪避后，1.5 秒内下一次普攻反击。	Interrupt teal casts. Queue a skill up to 0.2s early. After a perfect dodge, counter with a basic attack within 1.5s.
 找齐钟片	Find the Bell Shards
 已取得 {}	You have {}
 冒险档 1–{} 级	Adventure Lv 1–{}
@@ -6916,7 +6846,6 @@ Ctrl + 技能	Ctrl + skill
 原野三铃	Three Chimes
 坠星海崖	Fallen Star Cliffs
 倒影书库	Mirror Archive
-每个角色的等级、装备和招式各自独立，仓库在账号内共享。	Each character has its own level, gear and skills. The storage is shared across the account.
 追踪目标	Follow Target
 尾王必掉史诗或传说装备	The final boss always drops an Epic or Legendary item
 1 人	1 player
@@ -7046,10 +6975,8 @@ Ctrl + 技能	Ctrl + skill
 祝福	Blessings
 卖装备	Sell gear
 {} 级血药	Lv {} potion
-冷却 {} 秒，战斗中也能喝。竞技场里不能使用。	{} s cooldown, also in combat. Not allowed in the arena.
 买 1 瓶	Buy 1
 已经带满	Fully stocked
-买下马上使用，换一个新名字。等级、装备、好友和排行榜成绩都不变，大家会看到你的新名字。	Takes effect at once and gives you a new name. Level, gear, friends and rankings stay the same, and everyone sees the new name.
 现在的名字	Current name
 试玩角色	Trial character
 价格	Price
@@ -7070,8 +6997,6 @@ Ctrl + 技能	Ctrl + skill
 用时	Time
 个人最快	Personal best
 累计 {} 胜	{} win[s] in all
-这一趟没有出手，没有掉落和通关奖励。打怪、治疗、给队友加盾、解机关都算出手。	You took no part in this run: no loot and no clear reward. Fighting, healing, shielding allies and working mechanisms all count.
-演练没有掉落。返回副本页，选择正式挑战。	Practice gives no loot. Return to Dungeons for a real run.
 怪群经验	Mob XP
 通关经验	Clear XP
 场上还有 {} 件没捡{}，离开前记得拾取。	{} item[s] still on the ground{}. Pick them up before you leave.
@@ -7082,13 +7007,8 @@ Ctrl + 技能	Ctrl + skill
 # src/ui/quests.js
 每日零点更新	Renewed at midnight, Beijing time
 每日委托	Daily Quests
-试玩角色没有委托，用正式角色进入游戏后开放。	Trial characters have no quests. They open for a real character.
-完成新手指引、升到 {} 级后开放。每天三个委托，奖励经验、金币和强化材料。	Opens after First Steps at level {}. Three quests a day give XP, gold and upgrade materials.
-正在领取今天的委托……	Getting today's quests…
 已完成	Done
-三个都完成，再得一份宝箱	Do all three for a chest
 悬赏	Bounties
-悬赏板上的纸条都揭完了。更高等级的悬赏会随新地图一起贴出来。	Every note on the board is taken. More bounties come with new maps.
 奖励	Reward
 剩	Left:
 即将到达	Arriving soon
@@ -7158,7 +7078,6 @@ AI 队友	AI Allies
 {}/秒	{}/s
 技能等级	Skill levels
 装备上的技能等级词条，按技能栏顺序	Skill levels from gear, in the order of your skill bar
-买东西、洗炼和打造都要用。	For buying, reforging and orders at the forge.
 {} 级{}{}	Level {}{}{}
 正在使用	In use
 身上 {}{}	Worn {}{}
@@ -7172,9 +7091,6 @@ AI 队友	AI Allies
 得到 {}	You get {}
 确认卖出	Confirm sale
 回云冠港可以卖给红绫	Sell to Scarlet in Cloudcrown Harbor
-再点一次确认，卖掉后不能买回。	Tap again to confirm. Sold items cannot be bought back.
-再点一次确认，拆掉的装备会永久消失。	Tap again to confirm. Salvaged gear is gone for good.
-仓库管理员在云冠港，回城后才能存取和拆解。	The Storage Keeper is in Cloudcrown Harbor. Return there to store, take out or salvage.
 {} 件上锁或正在使用，会留下。	{} locked or in use, kept.
 {} 技能等级	{} skill level
 「{}」套装	“{}” set
@@ -7185,14 +7101,11 @@ AI 队友	AI Allies
 详细属性	More stats
 按部位、品质、等级排好{}里的装备。	Sorts the gear in your {} by slot, quality and level.
 多选	Select
-点选多件装备，一次拆解、存取或上锁。	Choose several items to salvage, store or lock at once.
 仓库金币	Stored gold
 同账号所有角色共用	Shared by all characters of the account
 存入…	Store…
-把身上的金币存进仓库，同账号的角色都能取用。	Put carried gold into the storage for all characters of the account.
 取出…	Take…
 从仓库取出	Take out of the storage
-从仓库取金币到身上。	Take stored gold out.
 按品质拆解	Salvage
 排除锁定、穿戴及预设装备	Skips locked and worn gear
 {}色	{}
@@ -7209,13 +7122,10 @@ AI 队友	AI Allies
 选择仓库物品	Choose a stored item
 选择装备	Choose an item
 词条 +{}%	Lines +{}%
-这件装备已经强化到头了	This piece cannot go any higher
 +1 到 +6 每次一颗祝福之石，一定成功。+7 到 +9 每次一颗灵魂之石，没成会回到 +{}，装备不会坏。强化等级跟着这件装备走。	+1 to +6 take one Blessing Stone each and never fail. +7 to +9 take one Soul Stone each; a miss goes back to +{} and the gear never breaks. Upgrades stay with this piece.
 最高 +{}	Up to +{}
 1 石	1 stone
-重置额外词条及其数量，保留固定词条。	Rerolls the extra lines and their number. The fixed lines stay.
 洗炼石 {}	Reforge Stone {}
-强化等级跟着这件装备走。	Upgrades stay with this piece.
 卖	Sell
 卖掉后不能买回	Sold items cannot be bought back
 得到 {}，拆解后无法恢复	You get {}. Salvaging cannot be undone
@@ -7235,12 +7145,9 @@ AI 队友	AI Allies
 {} 给出	{} gives
 清零	Clear
 输入…	Enter…
-放上交易栏的金币数量，对方锁定前可以随时修改。	Gold you offer. You can change it until the other side locks.
 点击取回	Tap to take back
 点击放入	Tap to put in
-先放好物品和金币，点「锁定」。任何一边改动都会解除双方锁定。两边都锁定后，再各自点「确认交易」。	Add your items and gold, then tap Lock. Any change unlocks both sides. When both are locked, each taps Confirm Trade.
 取消交易	Cancel Trade
-可试用全部研修招式，离港时恢复原配装	Try every extra skill. Your own setup returns when you leave the harbor
 技能配置	Skill Setup
 天赋{}	Talents{}
 可点 {}	{} to spend
@@ -7262,11 +7169,9 @@ AI 队友	AI Allies
 带去试招	Take It for a Trial
 只有{}会	Only {}
 不可替换	Cannot be replaced
-职业研修按等级开放，演武场可以试用全部招式。	Extra skills unlock with your level. Try them all at the Training Grounds.
 装备与招式预设	Gear and Skill Loadouts
 保存已生效的配置	Saves the setup in use
 未保存	Not saved
-训练场的假人会持续恢复生命。试用期间不改写冒险存档。可以尝试下方两套搭配，再根据手感调整。	The training dummies heal all the time, and nothing you try here changes your save. Try the two setups below, then adjust them to taste.
 推荐	Suggested
 确认后生效	Applied when confirmed
 尚缺 {}	Missing {}
@@ -7290,40 +7195,28 @@ AI 队友	AI Allies
 
 # src/ui/today.js
 新手指引	First steps
-完成指引、升到 {} 级后，这里会列出每天能做的事	Finish the first steps and reach level {} to see what each day offers
 还有 {} 到达	Arrives in {}
-一起打退三波怪物，人人有奖励	Beat three waves together. Everyone is rewarded
 已完成 {}/{}	{} of {} done
 明天零点换新的	New ones at midnight
 下一张 {} 级可以揭	Next one at level {}
 纸条都揭完了	All bounties taken
 追上了	Caught
 下次 {}	Next at {}
-每天两次，四片野外各来一只。打倒它，出过力的都有宝石	Twice a day, one in each of the four lands. Everyone who helps beat it gets a stone
 下周一换新的名单	A new list next Monday
-全部打倒得一款新外观	Beat them all for a new look
 在{}	At {}
 残图 {}	Scraps {}
-走到画叉的地方，把箱子挖出来	Go to the cross and dig up the chest
-野外的精英和首领会掉残图，四张拼一张	Elites and bosses in the open drop scraps. Four make a map
 已走完 {}	Cleared {}
-每周一换一条规则，两座副本第一次走完有奖励	A new rule every Monday. The first clear of each dungeon pays a reward
 守夜战 完整奖励还有 {} 次	Night Vigil: {} full reward[s] left
 守夜战 今天已领完	Night Vigil: claimed for today
 本周爬到第 {} 层，下一份奖励在第 {} 层	Tower: floor {} this week, next reward at floor {}
 本周还没有爬塔，第 {} 层有奖励	Tower: not climbed this week, reward at floor {}
 身上有 {} 口，去还给归钟人阿禾	You carry {}. Return them to Ahe
-在雪岭和沙海里找到小钟，还给阿禾	Find small bells in the snow and the desert for Ahe
 {}的野外首领	Field boss of {}
 必出一件装备	always drops gear
 3v3 胜 {} 场	{} 3v3 win[s]
-人不够时由机器人补位，随时能开	Bots fill empty places, so it always starts
 六条航线	Six courses
-在云冠港找凌空，和大家比分数	Find Lingkong in Cloudcrown Harbor and beat the scores
 休息经验 {} 分钟	Rest XP: {} min
 野外打怪双倍	double from hunting
-休息经验用完了	Rest XP is used up
-明天再攒半小时	half an hour more tomorrow
 
 # src/ui/ui.js
 龙骁外观	Drake · Appearance
@@ -7369,8 +7262,6 @@ AI 队友	AI Allies
 地图中间	Middle of the map
 还没遇到	Not met yet
 {} 级后可能遇到	May appear from level {}
-在野外走动时会自己碰上，八种都遇见有大奖	They find you as you roam. Meet all eight for a big reward.
-八种都遇见过了，以后还会再碰上	You have met all eight. They will come again.
 没说完的话	Unfinished Words
 更远的地方	Further away
 {} 句	{}
@@ -7381,7 +7272,6 @@ AI 队友	AI Allies
 {} 天 {} 小时	{} [day|days] {} [hour|hours]
 还有 {}换下一条	Changes in {}
 下周「{}」	Next week: {}
-在这两座副本和回响之塔里生效，所有人都一样	Holds in both dungeons and the Tower of Echoes, for everyone
 榜上还空着，第一名等你来写	Nobody is on the board yet. Be the first
 联机后可以看到本周排行	Go online to see this week's board
 上周第一	Last week's best
@@ -7393,8 +7283,6 @@ AI 队友	AI Allies
 一款新外观	A new look
 我的本周最高	My highest this week
 层数相同，用时少的在前	On the same floor, the faster climb ranks higher
-两座副本都走完了，本周的外观都领过了。	Both dungeons are done. You have this week's looks.
-两座副本都走完一次，再送一款新外观。单人榜只算独自进去的成绩，团队榜带 AI 队友也算。	Finish both dungeons once for one more new look. The solo board counts only runs entered alone; the team board also counts AI teammates.
 
 # src/vigil.js
 守阶人	Keeper of the Stairs
@@ -9136,101 +9024,195 @@ AI / 镜像	AI / Mirrors
 
 # src/ui/armory.js
 有月卡才能继续升级	Level up further with the Monthly Pass
-先把它放进背包再强化	Move it to your bag first
 +7 到 +9 要用灵魂之石	+7 to +9 take a Soul Stone
-+1 到 +6 用祝福之石就行	+1 to +6 only take a Blessing Stone
 再点一下	Tap again
-点一下拿起，再点装备就强化	Pick it up, then tap a piece of gear
-没成会回到 +{}，灵魂照扣。再点一下就敲	A miss goes back to +{} and the Soul Stone is spent. Tap again to strike
-拿着{}：点一件装备就强化，再点宝石放下	Holding {}: tap gear to upgrade it, tap the stone to put it back
 +1 到 +6 必成	+1 to +6, sure
 +7 到 +9	+7 to +9
-点一下宝石拿起来，再点装备，就强化了。	Tap a stone to pick it up, then tap a piece of gear.
 
 # 改法与天赋
 回气	Second Wind
-{} 级开放这处改法	This choice opens at level {}
 余火	Embers
-两刀会点燃敌人，4 秒内再烧掉 60%。	Both cuts set foes alight for another 60% over 4 seconds.
 饮血	Bloodthirst
-每一刀打中，回复 2% 生命。	Each cut that lands restores 2% health.
 不停	Relentless
-从三圈变成五圈，每圈少打两成。	Five spins instead of three. Each deals a fifth less.
 卷风	Whirlpull
-先把 5 码内的小怪拉到身边，再开始转。	Drags common foes within 5 m to you, then spins.
 连冲	Double Dash
-3 秒内可以再冲一次。	Dash again within 3 seconds.
 火影	Fire Shade
-冲刺后 1 秒不受伤，下一刀直接是第三刀。	No damage taken for 1 second after the dash. Your next cut counts as the third.
 入定	Steady Hand
-连砍时少受 40% 伤害，最后一刀再多打 120%。	Take 40% less damage while cutting. The last cut deals 120% more.
 斩尽	No Remainder
-这一招打死敌人，返还一半冷却。	A kill with this skill returns half its cooldown.
 无间	No Gap
-普攻最快能快 36%，原来是 24%。	Your attacks speed up to 36% faster, up from 24%.
 背水	Last Ground
-生命低于一半时，伤害提高 10%，第三刀回血翻倍。	Below half health, deal 10% more damage and every third cut heals twice as much.
 崩山	Landslide
-对精英和首领多削韧 8。	Breaks 8 more toughness on elites and bosses.
 裂地	Split Ground
-刀劲向前飞出 9 码，路上的敌人都受到 130% 伤害。	The blow runs on for 9 m and deals 130% to every foe in its way.
 借力	Borrowed Force
-打中精英或首领后，4 秒内的下一招伤害提高 35%。	After hitting an elite or boss, your next skill within 4 seconds deals 35% more.
 震开	Shockback
-把小怪震开 3 码，并眩晕 1 秒。	Throws common foes back 3 m and stuns them for 1 second.
 沉肩	Low Shoulder
-冲刺后的下一招，伤害提高 60%，原来是 35%。	The skill after your dash deals 60% more, up from 35%.
 铁身	Iron Body
-冲刺后 3 秒，少受 40% 伤害。	Take 40% less damage for 3 seconds after the dash.
 压城	Siege Weight
-劈中的敌人 8 秒内受到的伤害提高 8%，全队都算。	Foes you strike take 8% more damage from the whole party for 8 seconds.
-这一刀打死敌人，返还一半冷却。	A kill with this blow returns half its cooldown.
 破军	Army Breaker
-打破韧性后，断岳立刻可以再用。15 秒一次。	Breaking a foe makes Cliffsplitter ready at once. Every 15 seconds at most.
 千钧	Dead Weight
-第三刀震伤 3 码内所有敌人 60%。	Every third cut deals 60% to all foes within 3 m.
 升至 {} 级{}	Level {} reached{}
 变强的招式：{}	Stronger now: {}
-「{}」可以选改法了	You can choose a change for {}
 按 K 打开	Press K to open
 在招式书中打开	Open it in the Skill Book
-可以选终结了	You can choose your Capstone
-可以选一个「{}」天赋了	A talent is ready to choose: {}
-改法已换好	Your choice is set
 天赋「{}」已生效	Talent active: {}
-招式会随等级自动变强，刷新页面后可以选改法	Skills now grow with your level. Refresh the page to choose their changes.
-保命	Survival
-挡下致命一击，并获得 30% 生命的护盾。两分钟一次。	Survive a killing blow with a 30% shield. Once every 2 minutes.
-每次喝血药，多回复 40%。	Health potions restore 40% more.
-生命低于 35% 时，获得 20% 护盾。45 秒一次。	Below 35% health, gain a 20% shield. Once every 45 seconds.
-赶路	Travel
 快步	Quick Step
-不在战斗中时，移动快 12%。	Move 12% faster out of combat.
-翻滚恢复快 25%。	Dodges come back 25% faster.
 闪身	Slip Away
-每次翻滚后，2 秒内移动快 25%。	Move 25% faster for 2 seconds after a dodge.
-救队友的时间缩短一半。	Reviving an ally takes half the time.
-有队友倒下时，8 秒内自己少受 30% 伤害。	When an ally falls, take 30% less damage for 8 seconds.
-打破敌人的韧性后，全队 6 秒内伤害提高 6%。	Break a foe and the party deals 6% more for 6 seconds.
-打首领	Bosses
 先手	First Blood
-敌人生命高于 70% 时，对它多打 10%。	Deal 10% more to foes above 70% health.
-敌人破韧时，对它多打 10%。	Deal 10% more to broken foes.
-敌人生命低于 30% 时，对它多打 10%。	Deal 10% more to foes below 30% health.
-{} 级开放这层天赋	This tier opens at level {}
-改法与天赋	Changes & Talents
-招式改法	Skill Changes
-每层三选一	Pick one per tier
 终结	Capstone
 请选一个	Choose one
-随等级自动变强	Skills grow with your level
-{} 级开放改法	Choice at level {}
-改法	Change
-这一招可以选改法了	You can choose a change for this skill
-升级后自动变强，伤害、治疗、护盾都会提高。	Gets stronger as you level: damage, healing and shields.
-改法与天赋{}	Changes & Talents{}
-第五招 25 级解锁，改法和天赋陆续开放	Fifth skill at level 25, more changes and talents on the way
 对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过等级上限。	That skill gains 1 level: damage, healing and shields +8%, cooldown −2%. It may go past the usual cap.
-每层选一个，两条流派共用。	Pick one per tier. Both styles share these.
-竖着看，每招两种改法选一个。换流派，会换成另一套改法。	Each column is one skill: pick one of its two changes. The other style has its own set.
-点一下就生效，不收金币，不在战斗中随时能换	Tap to choose. Free to change any time out of combat
+招式变体	Move Variants
+招式与天赋	Moves & Talents
+招式与天赋{}	Moves & Talents{}
+生存	Survival
+机动	Mobility
+首领战	Boss Combat
+每类选一个	Pick one of each
+每招选一种	Pick one per move
+{} 级开放变体	Variants open at level {}
+可选变体	Variant available
+变体	Variant
+随等级自动提升	Improves as you level up
+「{}」可选变体	New variants for {}
+可选终结	You can choose your Capstone
+有新天赋可选	A new talent is ready to choose
+变体已更换	Variant changed
+版本已更新，请刷新页面	The game was updated. Please refresh the page.
+第五招 25 级解锁，招式变体和天赋	Fifth skill at level 25, move variants and talents
+抵挡一次致命伤害，获得 30% 护盾，冷却 2 分钟	Survive a killing blow with a 30% shield. 2 min cooldown
+血药回复 +40%	Potions heal +40%
+生命低于 35% 时，获得 20% 护盾，冷却 45 秒	Below 35% health, gain a 20% shield. 45 s cooldown
+战斗外移动速度 +12%	+12% move speed out of combat
+翻滚恢复速度 +25%	Dodge recovers 25% faster
+翻滚后 2 秒内，移动速度 +25%	+25% move speed for 2 s after a dodge
+救援时间减半	Revive allies twice as fast
+队友倒下后减伤 30%，持续 8 秒	Take 30% less damage for 8 s after an ally falls
+破韧后 6 秒内，全队伤害 +6%	Party damage +6% for 6 s after you Break a foe
+对生命高于 70% 的敌人，伤害 +10%	+10% damage to foes above 70% health
+对破韧的敌人，伤害 +10%	+10% damage to foes in Break
+对生命低于 30% 的敌人，伤害 +10%	+10% damage to foes below 30% health
+点燃敌人，4 秒内再造成 60% 伤害	Sets foes alight for another 60% over 4 s
+每刀命中回复 2% 生命	Each hit restores 2% health
+三圈变五圈，每圈伤害 -20%	Five spins instead of three, each -20% damage
+先把 5 码内的小怪拉到身边	Pulls in common foes within 5 m first
+3 秒内可再冲一次	Dash again within 3 s
+冲刺后无敌 1 秒，下一刀算第三刀	Immune for 1 s after the dash. Your next cut counts as the third
+期间减伤 40%，最后一刀追加 120% 伤害	Take 40% less damage. The last cut adds 120%
+普攻加速上限提高到 36%	Attack speed cap raised to 36%
+生命低于 50% 时，伤害 +10%，第三刀回血翻倍	Below 50% health: +10% damage, and third cuts heal double
+对精英和首领削韧 +8	+8 break on elites and bosses
+刀劲飞出 9 码，沿途造成 130% 伤害	The blow travels 9 m and deals 130% on its way
+命中精英或首领后，4 秒内下一招伤害 +35%	After hitting an elite or boss, your next skill within 4 s deals +35%
+击退小怪 3 码，眩晕 1 秒	Knocks common foes back 3 m and stuns for 1 s
+冲刺后下一招的伤害加成提高到 60%	Next skill after the dash deals +60% damage
+冲刺后减伤 40%，持续 3 秒	Take 40% less damage for 3 s after the dash
+目标 8 秒内受到的伤害 +8%	The target takes 8% more damage for 8 s
+破韧后断岳立即可用，冷却 15 秒	A Break readies Cliffsplitter. 15 s cooldown
+第三刀对 3 码内敌人造成 60% 伤害	Every third cut deals 60% to foes within 3 m
+击杀返还一半冷却	A kill returns half the cooldown
+先把它放进背包	Move it to your bag first
+已达最高强化	Fully upgraded
++1 到 +6 用祝福之石	+1 to +6 use a Blessing Stone
+点宝石，再点装备	Tap the stone, then the gear
+失败回到 +{}。再点一次强化	A miss goes back to +{}. Tap again to upgrade
+已拿起{}，点装备强化	Holding {}. Tap gear to upgrade it
+失败回到 +{}，装备不会损坏	A miss goes back to +{}. The gear is never lost
+立即替换原有额外词条	Replaces the current extra lines at once
+重置额外词条，保留固定词条	Reforges the extra lines. Fixed lines stay
+产地不同	Each from its own region
+装备等级与你相同，最高 40 级	Matches your level, up to 40
+最高 30 级，40 级装备需用日炎铜	Up to level 30. Level 40 gear needs Sunfire Copper
+必出本职业可用的传说装备，可交易	Always a legendary your class can wear. Tradeable
+回云冠港找老铁打造	Craft it with Old Iron in Cloudcrown Harbor
+用于购买、洗炼和打造	For shopping, reforging and crafting
+再点一次确认，无法买回	Tap again to confirm. No buying back
+再点一次确认，无法恢复	Tap again to confirm. This cannot be undone
+回云冠港后可存取和拆解	Return to Cloudcrown Harbor to use storage
+批量拆解、存取或上锁	Salvage, move or lock several at once
+同账号角色共用	Shared by all your characters
+双方锁定前可修改	You can change it until both sides lock
+双方锁定后再确认交易。任何一方改动，都要重新锁定。	Lock on both sides, then confirm. Any change unlocks both.
+可试用全部招式，不影响原配置	Try every skill. Your own setup stays
+不影响存档，放心试招。	Your save is not touched. Try anything.
+演武场可试用全部招式	Try every skill in the Training Grounds
+二选一，选中后绑定，不可交易	Pick one of two. It is bound to you and cannot be traded
+可与其他玩家买卖装备和材料	Trade gear and materials with other players
+回云冠港后可买卖	Trade in Cloudcrown Harbor
+金币和未售出的物品在这里领取	Collect your gold and unsold items here
+穿戴、上锁、绑定或预设中的装备不能上架	Gear that is worn, locked, bound or in a loadout cannot be listed
+整份出售，不可拆开买	Sold as one lot
+会消耗选中的装备	This uses up the selected gear
+换装备后外观不变	The look stays when you change gear
+暂无外观	No looks yet
+背包里没有可用装备	Nothing suitable in your bag
+自动拾取品质	Auto-pick quality and above
+背包满时，装备进入待取区	When your bag is full, gear goes to the pickup tray
+共享物品和遗落物需手动拾取	Shared and dropped items are picked up by hand
+击败对手获胜	Defeat your opponent to win
+双方固定 20 级，装备不生效	Both at level 20. Gear does not count
+时间到，剩余生命多者获胜	At time, more health wins
+陪练不计入战绩。联机后可匹配玩家。	Sparring does not count. Go online to face players.
+附近没有玩家。点玩家头像也可邀请。	No players nearby. You can also tap a portrait to invite.
+下一局满血复活	Back at full health next round
+固定 20 级，装备和药水不生效	Level 20 for all. No gear or potions
+时间到，存活多的一队获胜	At time, the side with more standing wins
+等 {} 秒，机器人补位	Bots fill in after {} seconds
+对手全为玩家时计入战绩	Counts when all three opponents are players
+守住场地中央的钟。撑过 {} 波后可继续挑战。	Defend the bell. After {} waves you may keep going.
+钟蓄满后可敲响	Ring the bell once it is charged
+逐层挑战，每 5 层一个首领，倒下即结束。	Climb floor by floor. A boss every 5 floors. It ends when you fall.
+每层选一次祝福	A blessing each floor
+每 5 层首通有奖励，每周重置	First-clear rewards every 5 floors, reset weekly
+暂无成绩	No record yet
+今日完整奖励已领完，再打奖励减少	Full rewards claimed today. Further runs give less
+每层选一次祝福，离开后失效	A blessing each floor, gone when you leave
+躲开紫圈，外环亮起时回到中心。每人两次容错，全队共享，用完再中即失败。	Avoid purple circles and return to the centre when the ring lights up. Two mistakes each, shared by the party.
+没有奖励	No rewards
+打开后，招式会伤到附近玩家（队友除外）。关闭时仍可还手。	When on, your skills hurt nearby players except allies. When off, you can still fight back.
+招式会伤到附近玩家	Your skills hurt nearby players
+不会伤到其他玩家	You will not hurt other players
+挑战会中断，已获得的物品保留。	The run ends. You keep what you have.
+全员确认后自动出发	Leaves once everyone is ready
+确认后等待出发	Confirm and wait to leave
+人数越多，首领越强，掉落越多	More players: stronger bosses, more loot
+未参与战斗，没有奖励	You did not take part. No rewards
+治疗、护盾、解机关也算参与	Healing, shielding and solving mechanisms count too
+演练没有掉落	Practice gives no loot
+未参与战斗，没有奖励。治疗、护盾、解机关也算参与。	You did not take part, so no rewards. Healing, shielding and solving mechanisms count too.
+本周奖励已领完，再打只有少量金币和经验。下周一重置。	Rewards claimed this week. Further runs give only a little gold and XP. Resets Monday.
+青色读条可打断。精准闪避后，下一次普攻会反击。	Teal cast bars can be interrupted. After a perfect dodge, your next attack counters.
+仓库由同账号角色共用	Storage is shared by all your characters
+冷却 {} 秒，竞技场不可用	{} s cooldown. Not usable in the Arena
+购买后立即改名	Buy it to change your name at once
+试玩角色没有委托	No daily tasks for trial characters
+完成新手指引、升到 {} 级后开放	Finish First Steps and reach level {}
+加载中…	Loading…
+全部完成，额外获得宝箱	Finish all for a bonus chest
+悬赏已全部完成	All bounties done
+完成指引、升到 {} 级后开放每日活动	Finish First Steps and reach level {} to open daily activities
+打退三波怪物，参与就有奖励	Beat three waves. Everyone who helps is rewarded
+每天两次，参与击败可得宝石	Twice a day. Help defeat it for gems
+全部击败得新外观	Beat them all for a new look
+到标记处挖宝	Dig at the mark
+精英和首领会掉残图，四张合一	Elites and bosses drop scraps. Four make a map
+两座副本首通有奖励，每周一更换	First-clear rewards in two dungeons. New rule every Monday
+在雪岭和沙海寻找小钟	Look for small bells in the ridge and the desert
+随时可开，机器人补位	Open any time. Bots fill in
+云冠港 · 凌空	Cloudcrown Harbor · Lingkong
+休息经验已用完	Rest XP used up
+集齐八种有大奖	Meet all eight for a big prize
+已集齐	All eight met
+在这两座副本和回响之塔生效	Active in these two dungeons and the Tower of Echoes
+本周外观已领完	All looks claimed this week
+两座都通关，再送一款新外观	Clear both for another new look
+换装备后保留	Kept when you change gear
+精英、副本首领和每日宝箱会掉宝石	Gems drop from elites, dungeon bosses and daily chests
+可多镶一颗宝石	Holds one more gem
+不能喝药	No potions
+{} 卖 {} 金，无法买回。	Sell {} for {} gold? You cannot buy it back.
+再等 {} 秒，机器人补位	Bots fill in after {} more seconds
+一名镜像同行	1 mirror
+一名 AI 同行	1 AI ally
+会消耗这件装备，只保留外观，无法撤销。	This uses up the gear and keeps only its look. It cannot be undone.
++1 到 +6：祝福之石，必定成功	+1 to +6: Blessing Stone, always works
++7 到 +9：灵魂之石，失败回到 +{}	+7 to +9: Soul Stone, a miss goes back to +{}

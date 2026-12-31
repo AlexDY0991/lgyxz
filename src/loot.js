@@ -461,10 +461,10 @@ export function gearAction(p,c,rng=Math.random,now=Date.now()){
   p.shop=[shopDay(now),BLESS_DAY-blessLeft(p,now)+1];p.bless++;result='买到 祝福之石 ×1';break
  }
  // 改法 and 天赋: free, and a tap on the other one changes it.
- case 'fork':{const r=setFork(p,i,c.n,level(p));if(!r||typeof r==='string')return r||undefined;result='改法已换好';break}
+ case 'fork':{const r=setFork(p,i,c.n,level(p));if(!r||typeof r==='string')return r||undefined;result='变体已更换';break}
  case 'talent':{const r=setTalent(p,i,c.n,level(p));if(!r||typeof r==='string')return r||undefined;result='天赋「'+TIERS[i].list[c.n-1].name+'」已生效';break}
  // Points are gone. A page opened before the update may still ask.
- case 'skillUp':case 'skillReset':case 'talentReset':return '招式会随等级自动变强，刷新页面后可以选改法'
+ case 'skillUp':case 'skillReset':case 'talentReset':return '版本已更新，请刷新页面'
  case 'reroll':{
   // The 洗炼师 rerolls every extra line; fixed lines never change.
   if(!t)return

@@ -25,8 +25,8 @@ function single(v,x,y,kit){
  v.rect(l,y+104,w,330,vert(g,y+104,330,'#0a0c1100','#0a0c1140','#06070bf2'))
  trim(g,l,y+104,w,330,'#7d6540',null,5,1.3)
  v.text('黑日斗场',l+24,y+346,34,ivory,'left',serif,600,2)
- v.text('把对方的生命打空就获胜',l+24,y+394,23,gold)
- ;[['属性平衡','双方固定 20 级，装备、强化、加点都不算'],['不能喝药','只靠技能、普攻和翻滚'],['限时 2 分 30 秒','时间到，剩余生命多的人获胜']].forEach(([t,d],i)=>{
+ v.text('击败对手获胜',l+24,y+394,23,gold)
+ ;[['属性平衡','双方固定 20 级，装备不生效'],['限时 2 分 30 秒','时间到，剩余生命多者获胜']].forEach(([t,d],i)=>{
   const Y=y+472+i*54
   lozenge(g,l+10,Y,6,gold,'#8d5b35')
   v.text(t,l+30,Y,24,ivory,'left',ui,600,0,180);v.text(d,l+w,Y,20,pale,'right',ui,500,0,330)
@@ -38,10 +38,10 @@ function single(v,x,y,kit){
  // Ways in.
  if(net)v.button('arenaQueue',waiting?'匹配中  '+timer(f.queue)+'   ·   点按取消':'开始匹配',r,y+104,rw,92,()=>a.send({op:'duel',act:waiting?'unqueue':'queue'}),true,waiting)
  v.button('arenaCoach','和陪练打一场',r,y+(net?208:104),rw,78,()=>a.send({op:'duel',act:'coach'}),!net,false,!waiting)
- if(!net){v.para('匹配真人对手需要联机。陪练会随机换职业，输赢不计入战绩。',r,y+230,rw,23,pale,34);return}
+ if(!net){v.para('陪练不计入战绩。联机后可匹配玩家。',r,y+230,rw,23,pale,34);return}
  const list=nearby(v),each=74,room=4
  v.heading('邀请玩家',r,y+322,rw,list.length?list.length+' 人在附近':'')
- if(!list.length)v.para('附近没有其他玩家。也可以在地图、聊天或队伍里点对方的头像发出邀请。',r,y+378,rw,22,pale,33)
+ if(!list.length)v.para('附近没有玩家。点玩家头像也可邀请。',r,y+378,rw,22,pale,33)
  list.slice(0,room).forEach((q,i)=>{
   const Y=y+344+i*(each+6)
   trim(g,r,Y,rw,each,'#4b4132','#0a0d1299',5)
@@ -67,14 +67,14 @@ function triple(v,x,y,kit){
  trim(g,l,y+104,w,300,'#7d6540',null,5,1.3)
  v.text('断旗校场',l+24,y+318,34,ivory,'left',serif,600,2)
  v.text('打倒对方三人赢一局，先赢两局获胜',l+24,y+364,23,gold,'left',ui,400,0,w-48)
- ;[['倒下后观战','这一局不能复活，下一局满血重来'],['属性平衡','固定 20 级，装备和加点不算，不能喝药'],['每局 '+LIMIT+' 秒','时间到，剩的人多的一队赢'],['人不够也能开','最多等 '+WAIT+' 秒，空位由机器人补上']].forEach(([t,d],i)=>{
+ ;[['倒下后观战','下一局满血复活'],['属性平衡','固定 20 级，装备和药水不生效'],['每局 '+LIMIT+' 秒','时间到，存活多的一队获胜'],['人不够也能开','等 '+WAIT+' 秒，机器人补位']].forEach(([t,d],i)=>{
   const Y=y+436+i*47
   lozenge(g,l+10,Y,6,gold,'#8d5b35')
   v.text(t,l+30,Y,23,ivory,'left',ui,600,0,172);v.text(d,l+w,Y,20,pale,'right',ui,500,0,326)
  })
  const c=p.counts||{},all=c.trio||0,won=c.trioWin||0
  score(g,l,y+622,w,antique)
- v.text(all?'战绩   '+won+' 胜 '+(all-won)+' 负':'对面三个都是真人时才记战绩',l,y+650,all?24:21,all?gold:dim,'left',ui,all?600:500)
+ v.text(all?'战绩   '+won+' 胜 '+(all-won)+' 负':'对手全为玩家时计入战绩',l,y+650,all?24:21,all?gold:dim,'left',ui,all?600:500)
  if(all)v.text('胜率 '+Math.round(100*won/all)+'%',l+w,y+650,24,jade,'right',number,600)
  // Who comes along: the party, if it fits.
  const mates=net&&f.party?f.peers.filter(m=>!m.bot&&!m.away):[],led=mates.length>1&&f.party.leader!==f.id,many=mates.length>SIZE,go=!led&&!many
@@ -91,7 +91,7 @@ function triple(v,x,y,kit){
   trim(g,r,y+268,rw,150,'#a27a49','#1c1714d9',5,1.4)
   v.center('已找到 '+wait.found+' / 6 人',r+rw/2,y+306,30,gold,1)
   for(let i=0;i<6;i++){const X=r+rw/2+(i-2.5)*52;lozenge(g,X,y+350,13,i<wait.found?gold:'#2a2724',i<wait.found?'#8d5b35':'#4b4132')}
-  v.center(left?'再等 '+left+' 秒，空位由机器人补上':'马上进场',r+rw/2,y+390,22,pale,0,ui,500)
+  v.center(left?'再等 '+left+' 秒，机器人补位':'马上进场',r+rw/2,y+390,22,pale,0,ui,500)
   v.button('trioStop','取消匹配  '+timer(wait.wait),r,y+434,rw,78,send('unqueue'))
  }else if(net){
   v.button('trioQueue',crew.length>1&&go?crew.length+' 人一起匹配':'开始匹配',r,y+268,rw,92,()=>{v.trioBots=false;send('queue')()},true,false,go)

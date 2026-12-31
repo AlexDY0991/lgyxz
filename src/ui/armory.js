@@ -353,7 +353,7 @@ function storage(v,p,x,y,w,wide){
  v.button('lock',t.lock?'解锁':'上锁',b,y+578,R*.2,62,()=>send('lock'))
  v.button('store','存入仓库',b+R*.22,y+578,R*.28,62,()=>send('deposit'),false,false,hub&&!locked&&!pending&&!t.bind)
  v.button('dismantle','拆解',b+R*.52,y+578,R*.2,62,()=>v.ask('确认拆解',gearName(t)+' 将被永久拆解，获得 '+haulText(salvageAll([t]))+'。',()=>{v.back();send('dismantle')},'确认拆解'),false,false,!locked)
- v.button('sell',hub?'卖 '+coin(sellGold(t))+' 金':'回港可卖',b+R*.74,y+578,R*.26,62,()=>v.ask('卖给红绫',gearName(t)+' 卖 '+coin(sellGold(t))+' 金，卖掉后不能买回。',()=>{v.back();v.gear({op:'sell',uids:[t.uid]})},'卖出'),false,false,hub&&!locked)
+ v.button('sell',hub?'卖 '+coin(sellGold(t))+' 金':'回港可卖',b+R*.74,y+578,R*.26,62,()=>v.ask('卖给红绫',gearName(t)+' 卖 '+coin(sellGold(t))+' 金，无法买回。',()=>{v.back();v.gear({op:'sell',uids:[t.uid]})},'卖出'),false,false,hub&&!locked)
 }
 
 /** One line of a bill: what it is, what there is, what it takes. */
@@ -377,7 +377,7 @@ function craft(v,p,x,y,w,b){
   tile(v,cur,'make'+i,X,Y,n,on,()=>{q.make=i},name)
   plus(v,cur,X+n-8,Y+18)
  })
- title(v,'用哪种料',x,y+462,w,'每种料出在不同的地方')
+ title(v,'用哪种料',x,y+462,w,'产地不同')
  ores.forEach((k,i)=>{
   const each=(w+12)/3,X=x+i*each,on=k===ore
   v.action('ore'+i,materials[k].name,X,y+502,each-12,112,()=>{q.ore=k})
@@ -387,10 +387,10 @@ function craft(v,p,x,y,w,b){
   v.text((p[k]||0)+' / '+CRAFT_ORE,X+96,y+578,24,p[k]>=CRAFT_ORE?jade:dim,'left',number,600,0,each-112)
  })
  title(v,slotNames[at]+'  ·  '+lv+' 级传说',b,y+39,553)
- v.para(ore==='ore3'?'日炎铜能打到你现在的等级，40 级后可以打 40 级的。':'这种料最高打 30 级的装备。40 级的装备要用沉日沙海的日炎铜。',b,y+92,552,22,pale,32,ui,2)
- v.para('打出来一定是你能穿的橙色装备，带一条传说特效，可以交易，也可以上拍卖行。',b,y+166,552,22,pale,32,ui,2)
+ v.para(ore==='ore3'?'装备等级与你相同，最高 40 级':'最高 30 级，40 级装备需用日炎铜',b,y+92,552,22,pale,32,ui,2)
+ v.para('必出本职业可用的传说装备，可交易',b,y+166,552,22,pale,32,ui,2)
  list.forEach(([k,need],i)=>due(v,p,k,need,b,y+272+i*64,552))
- v.text(young?CRAFT_FROM+' 级后可以打造':port?'':'老铁的炉子在云冠港，回城后再打。',b,y+518,21,young||!port?danger:antique,'left',ui,500,0,552)
+ v.text(young?CRAFT_FROM+' 级后可以打造':port?'':'回云冠港找老铁打造',b,y+518,21,young||!port?danger:antique,'left',ui,500,0,552)
  v.button('craft','请老铁打造',b,y+542,552,79,()=>v.ask('请老铁打造','用 '+list.map(([k,n])=>k==='gold'?n+' 金':materials[k].name+' ×'+n).join('、')+'，打一件 '+lv+' 级传说'+slotNames[at]+'。',()=>{v.back();v.gear({op:'craft',i:at,ore})},'打造'),true,false,!young&&port&&canPay(p,list))
 }
 function forge(v,p,x,y,w){
@@ -432,14 +432,14 @@ function forge(v,p,x,y,w){
  const u=now<MAX_UP?upCost(now+1):null,max=!reroll&&!u,gg=rerollGold(t),boost=k=>Math.round((gain(k)-1)*100)+'%'
  v.text(reroll?'重置额外词条':slotNames[t.slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1,350)
  v.text(reroll?'保留固定词条':u?'成功率  '+u[2]+'%':'已满级',b+552,y+223,25,u&&u[2]<100&&!reroll?'#ffae62':jade,'right',ui,400,0,either(230,190))
- v.text(reroll?'洗炼后立即替换原有的额外词条。':'全部词条  +'+boost(now)+(u?'  →  +'+boost(now+1):'')+'     跟着这件装备走',b,y+271,22,pale,'left',ui,400,0,553)
+ v.text(reroll?'立即替换原有额外词条':'全部词条  +'+boost(now)+(u?'  →  +'+boost(now+1):''),b,y+271,22,pale,'left',ui,400,0,553)
  const costs=reroll?[['stone',1],['gold',gg]]:u?[['bless',u[0]],['soul',u[1]]].filter(q=>q[1]):[]
  if(reroll)costs.forEach(([k,need],i)=>due(v,p,k,need,b,y+336+i*62,552))
  else{
   stone(v,'bless',b,y+308,270,94,'+1 到 +6 必成');stone(v,'soul',b+282,y+308,270,94,'+7 到 +9')
-  v.text('点一下宝石拿起来，再点装备，就强化了。',b,y+436,22,pale,'left',ui,400,0,552)
+  v.text('点宝石，再点装备',b,y+436,22,pale,'left',ui,400,0,552)
  }
- v.para(reroll?t.lock?'请先解锁装备':'洗炼结果无法撤销':!u?'这件装备已经强化到头了。':u[1]?'没成会回到 +'+SAFE_UP+'，灵魂照扣，装备不会坏。':'+'+SAFE_UP+' 以前每次都会成功。',b,y+(costs.length>2?510:486),552,21,u?.[2]&&!reroll?'#ffae62':antique,28,ui,2)
+ v.para(reroll?t.lock?'请先解锁装备':'洗炼结果无法撤销':!u?'已达最高强化':u[1]?'失败回到 +'+SAFE_UP+'，装备不会损坏':'',b,y+(costs.length>2?510:486),552,21,u?.[2]&&!reroll?'#ffae62':antique,28,ui,2)
  v.button(reroll?'reroll':'upgrade',reroll?'洗炼':max?'已满级':'强化',b,y+542,552,79,()=>{
   if(reroll)v.ask('确认洗炼','消耗 1 颗洗炼石与 '+gg+' 金币，重新生成「'+gearName(t)+'」的额外词条。',()=>{v.back();v.gear({op:'reroll',uid:t.uid})},'洗炼')
   else strike(v,t)

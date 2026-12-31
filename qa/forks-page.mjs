@@ -1,4 +1,4 @@
-/** 改法与天赋 on the screen, on a real server: shut for a beginner, chosen and
+/** 招式与天赋 on the screen, on a real server: shut for a beginner, chosen and
  * changed with a tap, remembered by each way, shown in the skill book.
  *   node qa/forks-page.mjs out-folder phone|desk zh|en */
 import assert from 'node:assert/strict'

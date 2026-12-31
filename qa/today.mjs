@@ -26,5 +26,5 @@ w.send(p,{op:'quest',id:'fly'});w.returnHome(p,8);w.tick();assert.equal(w.snapsh
 for(let i=0;i<60;i++)w.tick()
 assert.ok(d.daily);d.daily.list.forEach(q=>{q.got=q.n});rows=todayRows(page());assert.equal(rows.at(-1).id,'daily');assert.ok(rows.at(-1).done)
 // Skills grow with the level: an old page asking for points gets an answer, nothing else.
-{const v=d.v;assert.match(gearAction(d,{op:'skillUp',i:0,all:true}),/自动/);assert.equal(d.v,v)}
+{const v=d.v;assert.match(gearAction(d,{op:'skillUp',i:0,all:true}),/刷新/);assert.equal(d.v,v)}
 console.log('PASS today: rows, ways there, done last')

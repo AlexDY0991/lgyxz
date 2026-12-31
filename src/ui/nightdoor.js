@@ -13,12 +13,12 @@ import {timer} from './base.js'
 
 /** Whether level 31 content shows for this player: open, or a look round offline. */
 export const beyondOn=v=>!closed.has('P4')||!!v.app.scout&&!v.app.online
-/** 改法与天赋: from the first level that opens anything; how many wait to be chosen. */
+/** 招式与天赋: from the first level that opens anything; how many wait to be chosen. */
 export const talentsOn=(v,p=v.profile)=>level(p)>=(forked(p.hero)?FORK_LV:TALENT_LV)[0]||!!v.app.scout
 export const talentsWait=(v,p)=>forksWait(p,level(p))+open(p.talent,level(p))
 const load=()=>import('./beyond.js')
 const door=(v,title,page)=>later(v,'beyond',title,1240,724,load)?.[page](v)
-export const talentDoor=v=>door(v,'改法与天赋','talentPage')
+export const talentDoor=v=>door(v,'招式与天赋','talentPage')
 export const trialPanel=id=>zones[id]?.region==='rift'?'rift':'night'
 export const riftDoor=v=>door(v,'时间裂隙','riftPage')
 export const nightDoor=v=>door(v,'守夜人的火堆','nightPage')

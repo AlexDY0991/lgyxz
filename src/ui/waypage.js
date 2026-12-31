@@ -46,7 +46,7 @@ export function wayPage(v){
   const row=on?q.tip:level(p)<q.min?q.min+' 级后可能遇到':q.see
   const z=either(18,16),gap=either(24,19);v.lines(row,w-26,z,ui,500).slice(0,either(2,3)).forEach((s,j)=>v.text(s,X+14,Y+either(76,70)+j*gap,z,on?pale:dim,'left',ui,500,0,w-26))
  })
- v.text(met(p).length<wayKinds.length?'在野外走动时会自己碰上，八种都遇见有大奖':'八种都遇见过了，以后还会再碰上',l,y+690,18.5,met(p).length<wayKinds.length?antique:jade,'left',ui,500,0,W)
+ v.text(met(p).length<wayKinds.length?'集齐八种有大奖':'已集齐',l,y+690,18.5,met(p).length<wayKinds.length?antique:jade,'left',ui,500,0,W)
  // The sentences: twelve on a sheet.
  const r=l+W+28,rw=1240-68-W-28,at=v.wordSheet??(zones[v.frame.zone]&&[5,18,19].includes(v.frame.zone)?1:0),list=WORDS.slice(at*12,at*12+12),n=heard(p)
  v.heading('没说完的话',r,y+118,rw,n+' / '+WORDS.length)
