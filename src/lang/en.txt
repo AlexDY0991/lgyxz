@@ -376,6 +376,7 @@
 月蛾	Moon Moth
 影狼	Shadow Wolf
 替身	Decoy
+{} 级学会「{}」	{2} unlocks at level {1}
 
 # src/controls.js
 辅助目标	Assist target
@@ -1917,6 +1918,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 在队伍中查看	See the Party page
 在队伍中创建队伍	Create a party on the Party page
 在队伍中确认	Confirm on the Party page
+带 AI 队友时，出本后才能换职责	You can change role after leaving the dungeon with AI allies
 
 # src/gear.js
 武器	Weapon
@@ -2907,48 +2909,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 可以刷怪、重复守铃、找遗箱，或在旅图中去别处	Fight, guard the chimes again, look for chests, or travel from the Map
 刷怪、开遗箱，或在旅图中去别处	Fight, open chests, or travel from the Map
 到海崖中央的大钟旁互动	Tap Use at the great bell in the middle of the cliffs
-
-# src/knack.js
-{}已满	{} full
-踩准	On beat
-满拍	Full Bar
-落英	Petalfall
-龙反	Dragon Counter
-
-# src/knacks.js
-龙魂	Dragon Souls
-龙啸	Dragon's Roar
-举盾攒龙魂，满 3 颗，放招出龙。	Block for souls. At 3, cast a dragon.
-举盾、挡下攻击，都能攒龙魂。满 3 颗，下一个伤害招式放出一条龙，撞穿一条直线。敌人打到的一瞬间举盾，不受伤，还会反击。	Raise your shield or block a blow to gain a dragon soul. At 3, your next attack skill sends a dragon down a line. Raise it the instant a blow lands: no damage, and you counter.
-踩点	On the Beat
-光圈合拢时放招，准 4 次全队加速。	Cast as the rings meet. 4 speed up all.
-光圈合拢时放招，音符会追着敌人打。踩准 4 次，全队加速，并震开一圈声浪。没踩准也不扣。	Use a skill as the rings meet and notes chase your foes. 4 on beat speed up the party and burst a ring of sound. A miss costs nothing.
-结霜	Frostbite
-碎冰	Shatter
-打 3 下冻住小怪，再打一下碎冰。	3 hits freeze. One more shatters.
-打中敌人会结霜。小怪 3 层冻住，再打一下就碎；首领 8 层炸开。	Hits leave frost. Three layers freeze a common foe, and the next hit shatters it. A boss cracks at eight.
-晨光	Dawnlight
-站远普攻攒晨光，满 5 道再放招。	Attack from afar. At 5, cast.
-在 5 米外用普攻打中，攒 1 道晨光；挨打少 1 道。满 5 道，下一个伤害招式射穿一条直线。	Land a basic attack from 5 yards or more to gather 1 light; being hit costs 1. At 5, your next attack skill pierces a whole line.
-成歌	Three-Note Song
-前三招各放一次，唱成一首歌。	Use skills 1, 2, 3 once to sing a song.
-前三招各放一次，就唱成一首歌。最后放哪招，就是哪首：第一招伤敌，第二招给全队护盾，第三招给全队回血。	Use each of your first 3 skills once to sing a song. The last one names it: skill 1 strikes foes, skill 2 shields the party, skill 3 heals the party.
-花瓣	Petals
-打中或挨打攒花瓣，满 5 瓣用普攻。	Hits give petals. At 5, basic attack.
-招式打中敌人、自己挨打，都攒花瓣。满 5 瓣，下一次普攻砸开周围的敌人，并给自己和队友回血。	Skills that land and hits you take both gather petals. At 5, your next basic attack slams foes around you and heals you and nearby allies.
-刀热	Blade Heat
-爆燃	Eruption
-连着打别停，刀烧满了再放招。	Keep hitting. When it is hot, cast.
-打中敌人，刀会变热，出手更快；停手就凉。烧满后，下一个伤害招式炸开一圈火，很快又能再放。	Hits heat your blade and speed your strikes; rest and it cools. At full heat, your next attack skill erupts in fire and is soon ready again.
-养蛾	Moth Swarm
-扑火	To the Flame
-打带蝶印的敌人，满 6 只再放招。	Hit marked foes. At 6 moths, cast.
-打中带蝶印的敌人，或附近有敌人倒下，就多一只月蛾。满 6 只，下一个伤害招式放它们扑上去，还能给你和最虚弱的队友回血。	Hit a foe with your butterfly mark, or see one fall nearby, to gain a moth. At 6, your next attack skill sends them all in and heals you and your weakest ally.
-绝活	Signature
-{}独有，一开始就会，不用学也不能换。	{} alone has this. Known from the start; it cannot be swapped.
-浪歌	Song of Waves
-护歌	Song of Shelter
-愈歌	Song of Healing
+学会「{}」	Learned {}
+学会第二条流派「{}」	Learned your second style, {}
+在招式书里切换	switch in the skill book
 
 # src/lands.js
 走进长夜	Walk into the long night
@@ -3089,6 +3052,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 再打只有少量金币和经验	More runs give only a little gold and XP
 第 {} 胜	Win {}
 本周完整奖励已领过	This week's full rewards are used
+{} 级学会第二条流派	Second style at level {}
+已换成「{}」	Now fighting as {}
 
 # src/manners.js
 辱骂骚扰	Harassment
@@ -3105,6 +3070,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 {}每隔一会儿会自己敲响	The {} now rings by itself from time to time
 
 # src/marks.js
+碎冰	Shatter
 龙钟	Dragon Bell
 点燃碰到的一切	Sets fire to whatever you touch
 花钟	Bloom Bell
@@ -6442,7 +6408,6 @@ H 隐藏界面	H: hide
 清除	Clear
 清除预设	Clear Loadout
 清除「{}」的装备和招式配置？	Clear the gear and skills of “{}”?
-只有{}会的绝活	{}'s signature
 英雄被动	Hero passive
 冷却 {} 秒	{} s cooldown
 终极技能	Ultimate
@@ -6521,6 +6486,7 @@ AI 榜	AI board
 本次带一名 AI，成绩计入 AI 榜。	One AI ally. Times go on the AI board.
 {} 人已确认	{} confirmed
 至少 3 人组队	Needs a party of 3
+冷却 {} 秒{}	{} s cooldown{}
 
 # src/ui/hud.js
 琥珀树脂	Amber Resin
@@ -6617,10 +6583,6 @@ O 好友	O for friends
 空孔	Empty
 点上面的宝石，再点“镶到{}”。	Tap a gem above, then tap “Set into {}”.
 同一个部位不能镶两颗同种宝石。	A slot cannot hold two gems of the same kind.
-
-# src/ui/knackdial.js
-再唱一个	One more
-下一击	Next hit
 
 # src/ui/later.js
 正在打开…	Opening…
@@ -8901,7 +8863,6 @@ AI / 镜像	AI / Mirrors
 20 级起	Lv 20+
 连斩 {} · 钟鸣	Combo {} · Bell
 击倒 {} · 最长连斩 {}	{} down · Best combo {}
-{}的绝活	{}'s signature
 {} 句 · 已领取	{} · Claimed
 {} 句 · 装备	{} · Gear
 {} 句 · 附魔石	{} · Stones
@@ -9080,6 +9041,120 @@ AI / 镜像	AI / Mirrors
 （海上的风停了。他把箱子推回了门边。）	(Out at sea the wind drops. He pushes the trunk back beside the door.)
 四十一双新鞋，一双也没走成。	Forty-one pairs of new shoes, and not one of them left.
 港口	The Port
+
+# src/stylecast.js
+落英	Petalfall
+龙反	Dragon Counter
+借势	Momentum
+寒锁	Frostlock
+
+# src/styles.js
+愈歌	Song of Healing
+浪歌	Song of Waves
+守阵	Bulwark
+花城	Bloom Wall
+快刀	Swift Blade
+重刀	Heavy Blade
+穿云	Cloudpiercer
+散雨	Arrow Rain
+风雪	Blizzard
+蛾群	Moth Swarm
+引灯	Guiding Light
+独奏	Solo
+
+# src/styletalk.js
+当坦克，护住全队	Tank for the whole party
+好上手	Easy
+格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复 5% 生命。6 秒一次。敌人打到的一瞬间举盾，不受伤，还会反击。	After a block or shield stops damage, your next basic attack deals 80% extra area damage and heals 5% health. Once every 6 seconds. Raise your shield just as a blow lands to take nothing and strike back.
+盾击前方，造成 170% 伤害，减速 30%，持续 2 秒。	Bash ahead for 170% damage and slow by 30% for 2 seconds.
+举盾 2 秒，正面少受 65% 伤害，并让附近的小怪都来打自己。放下时震伤周围 150%。	Raise your shield for 2 seconds: 65% less damage from the front, and nearby monsters turn on you. Lowering it deals 150% damage around you.
+队里有别的坦克时，当输出	Damage, when someone else tanks
+要练举盾的时机	Time your shield
+不再吸引敌人。挡下伤害后，下一次普攻多打 140% 范围伤害。每第 3 次普攻，连带砍伤旁边的敌人。	You no longer draw enemies. After stopping damage, your next basic attack deals 140% extra area damage. Every third basic attack also cuts enemies beside the target.
+一盾砸在面前的敌人身上，造成 230% 伤害，旁边的敌人受到 125%。	Smash one enemy for 230% damage. Enemies beside it take 125%.
+举盾 1 秒，正面少受 65% 伤害，放下时震伤周围 195%。敌人打到的一瞬间举盾，不受伤，并反击 175%。	Raise your shield for 1 second: 65% less damage from the front, then 195% damage around you. Raise it just as a blow lands to take nothing and strike back for 175%.
+向前冲 6 米，造成 195% 伤害，对首领削韧 20。	Charge 6 m for 195% damage and 20 poise damage to bosses.
+展开龙翼，6 秒内自己的伤害提高 20%。5 秒后收翼，放出一条龙，造成 395% 伤害。	Spread your wings and deal 20% more damage for 6 seconds. After 5 seconds they fold and release a dragon for 395% damage.
+塔盾砸向面前 5 米，造成 265% 伤害，削韧 15。	Slam your shield 5 m ahead for 265% damage and 15 poise damage.
+打副本，让全队少受伤	Dungeons: your party takes less damage
+6 码内的队友少受 10% 伤害。招式打中敌人或自己挨打，都会积一瓣花。满 5 瓣，下一次普攻砸开周围敌人，并给自己和队友回血。	Allies within 6 m take 10% less damage. Landing skills or being hit adds a petal. At 5, your next basic attack knocks back enemies around you and heals you and your allies.
+一个人拉一大群怪来刷	Pull a crowd and farm alone
+谁打她，谁受 30% 反伤，旁边的敌人也会被刺到，有护盾时反伤更重。满 5 瓣，下一次普攻伤到 4 码内所有敌人，并回复 6% 生命。	Whoever hits her takes 30% damage back, and those beside them are pricked too. A shield makes it worse for them. At 5 petals, your next basic attack hits everyone within 4 m and heals 6% health.
+举盾冲撞 4 码，造成 105% 伤害并眩晕，再把 6 码内的小怪拉到身边。	Charge 4 m for 105% damage and a stun, then pull monsters within 6 m to you.
+自己获得 20% 生命的护盾，持续 5 秒，并让 8 码内的敌人都来打自己。	Gain a shield worth 20% of your health for 5 seconds and make enemies within 8 m attack you.
+挥盾转两圈，每圈对 3.6 码内的敌人造成 90% 伤害并减速。2 秒内少受 40% 伤害。	Spin twice. Each turn deals 90% damage within 3.6 m and slows. Take 40% less damage for 2 seconds.
+立刻造成 125% 伤害并嘲讽，之后 5 秒花刺不断弹出，每秒 70%。这段时间少受 40% 伤害。	Deal 125% damage and taunt, then thorns burst out for 70% every second for 5 seconds. Take 40% less damage meanwhile.
+一个人打首领，边打边回血	Bosses alone, healing as you fight
+普攻越砍越快，最多快 24%，停手就慢下来。每第 3 刀多打 100%，并回复 4% 生命。	Basic attacks speed up by as much as 24% while you keep hitting. Every third cut deals 100% extra damage and heals 4% health.
+连砍两刀，每刀对前方敌人造成 110% 伤害。	Two quick cuts ahead, 110% damage each.
+连转三圈，每圈对周围造成 80% 伤害并减速，打中就回血。	Spin three times. Each turn deals 80% damage around you, slows, and heals you if it lands.
+向前突进 4.5 码，造成 140% 伤害。落地后普攻立刻达到最快。	Dash 4.5 m for 140% damage. Your basic attacks are at full speed when you land.
+盯住一个敌人连砍六刀，一共约 590% 伤害。它的生命低于 35% 时，再多三成。	Six cuts at one enemy for about 590% damage in all, and a third more if it is below 35% health.
+有队友时，趁首领破韧一刀爆发	With a party: one huge blow when a boss breaks
+要等时机	Wait for your moment
+出刀慢，每刀更重。每第 3 刀多打 135%，并削韧 6。打破韧的敌人，伤害提高 20%。	Slower, heavier cuts. Every third deals 135% extra damage and 6 poise damage. Deal 20% more damage to broken enemies.
+蓄力 0.3 秒，重劈一个敌人，造成 240% 伤害，旁边的敌人受到 95%。	Wind up for 0.3 seconds and cleave one enemy for 240% damage. Enemies beside it take 95%.
+抡刀一圈，主要目标受到 210% 伤害，其他敌人 95%，都削韧 12。	Swing full circle: 210% damage to the main target, 95% to the rest, 12 poise damage to all.
+向前突进 4.5 码，造成 120% 伤害。4 秒内的下一招，伤害提高 35%。	Dash 4.5 m for 120% damage. Your next skill within 4 seconds deals 35% more.
+蓄力半秒，一刀劈下，造成 510% 伤害。目标破韧，或生命低于 35%，再多三成。	Wind up for half a second, then one cut for 510% damage. A third more if the target is broken or below 35% health.
+收刀 0.9 秒，挡下一次攻击并立刻反斩，约 315% 伤害，冷却缩短 4 秒。没等到攻击也会斩出 145%。	Sheathe for 0.9 seconds. Stop one attack and counter for about 315% damage, with 4 seconds off the cooldown. If nothing comes, cut for 145%.
+站远处打首领	Bosses from a distance
+站得越远越疼	Stand far for more damage
+普攻更重，离得越远越疼，8 码处多 40%。打中首领或精英，削韧 4，并让它多受她 10% 伤害。	Heavier basic attacks that hurt more from afar, up to 40% more at 8 m. Hits on bosses and elites deal 4 poise damage and make them take 10% more damage from her.
+射出一支重箭，第一个敌人受到 250% 伤害，后面的敌人 120%，都会减速。	One heavy arrow: 250% damage to the first enemy, 120% to those behind, slowing all.
+6 秒内射程增加 3 码，出手快 40%，每支箭再多打 60%。	For 6 seconds: 3 m more range, 40% faster shots, and 60% extra damage with every arrow.
+蓄力 1.5 秒，再按一次可以提前放箭。贯穿 12 米，造成 140% 到 390% 伤害。蓄满时打断并削韧 30。	Draw for 1.5 seconds; press again to loose early. Pierces 12 m for 140% to 390% damage. A full draw interrupts and deals 30 poise damage.
+刷小怪，一次射一片	Clear packs of monsters
+每次普攻，另外两支箭射向旁边的敌人，各 50% 伤害。	Each basic attack sends two more arrows at nearby enemies for 50% damage each.
+向前散开射出五支箭，每个敌人受到 135% 伤害，被多支射中还会再加。	Five arrows in a fan. Each enemy takes 135% damage, and more if several arrows hit.
+落下光阵，造成 110% 伤害并眩晕小怪，接着下三轮箭雨，每轮 45%。	A ring of light deals 110% damage and stuns monsters, then three volleys fall for 45% each.
+6 秒内射程增加 3 码，出手快 40%，每支箭弹向附近 4 个敌人，各 55%。	For 6 seconds: 3 m more range, 40% faster shots, and every arrow bounces to 4 nearby enemies for 55% each.
+蓄力 1.5 秒，再按一次可以提前放箭。三支箭散开，造成 120% 到 340% 伤害。蓄满时打断并削韧 30。	Draw for 1.5 seconds; press again to loose early. Three arrows spread for 120% to 340% damage. A full draw interrupts and deals 30 poise damage.
+刷小怪，成片冻碎	Freeze and shatter whole packs
+小怪挨 3 下就冻住，再打一下碎开，伤到旁边的敌人 115%。精英和首领要 8 下。脱离受击 4 秒后，凝成冰盾。	Three hits freeze a monster and one more shatters it, dealing 115% damage around. Elites and bosses take 8. An ice shield forms after 4 seconds without being hit.
+打首领，冻住一个往死里打	Bosses: lock one down and break it
+盯住一个目标	Stay on one target
+每打中一次，目标多一层寒，她对它的伤害多 3%。满 10 层炸开，造成 185% 伤害并削韧 15。脱离受击 4 秒后，凝成冰盾。	Each hit adds a layer of cold, worth 3% more damage from her. Ten layers burst for 185% damage and 15 poise damage. An ice shield forms after 4 seconds without being hit.
+一支冰枪刺向一个敌人，造成 230% 伤害，旁边的敌人受到 65%。	An ice lance hits one enemy for 230% damage. Enemies beside it take 65%.
+锁住一个敌人，造成 185% 伤害。小怪和精英冻住 2.5 秒，首领削韧 35。6 秒内全队打它多 8%。	Lock one enemy for 185% damage. Monsters and elites freeze for 2.5 seconds; bosses take 35 poise damage. The whole party deals 8% more damage to it for 6 seconds.
+对一个敌人连续施放 4 秒寒流，一共 700% 伤害。施放时不能移动，少受 40% 伤害。	Pour frost on one enemy for 4 seconds, 700% damage in all. You cannot move, and take 40% less damage.
+刷小怪，月蛾自己会打	Clear packs; the moths fight for you
+三只月蛾跟着她。一只打她的目标，两只打附近的敌人，每 1.5 秒各 22% 伤害。	Three moths follow her. One bites her target and two bite enemies nearby, 22% damage each every 1.5 seconds.
+种下蝶印，造成 110% 伤害，再放 6 只飞蛾扑上去，每只 20%。5 秒内月蛾对它们的伤害翻倍。	Plant a mark for 110% damage and send 6 moths at 20% each. Her moths deal double damage to marked enemies for 5 seconds.
+队里缺治疗时，当治疗	Heal, when the party has no healer
+留意队友的血	Watch your allies' health
+月蛾每 1.5 秒咬一口，造成 35% 伤害，并为附近最虚弱的队友回复 35% 法强的生命。	Her moth bites every 1.5 seconds for 35% damage and heals the weakest ally nearby for 35% Spell Power.
+种下蝶印，造成 110% 伤害，并为最虚弱的两名队友各回复 70% 法强的生命。	Plant a mark for 110% damage and heal the two weakest allies for 70% Spell Power each.
+为自己和选中的队友各回复 140% 法强的生命，再加 110% 法强的护盾，持续 4 秒。	Heal yourself and a chosen ally for 140% Spell Power each, with a 110% Spell Power shield for 4 seconds.
+召来蝶群，5 次各造成 50% 伤害，每次为 10 码内的队友回复 75% 法强的生命。	Call a swarm that strikes 5 times for 50% damage, each time healing allies within 10 m for 75% Spell Power.
+有队友时，让大家更强	With a party: make everyone stronger
+10 码内的队友伤害提高 6%。走动会拾到音符，最多 2 枚，伤害招式用掉 1 枚，多打 90%。	Allies within 10 m deal 6% more damage. Walking picks up notes, 2 at most. A damage skill spends one for 90% extra damage.
+音符弹向敌人，首击 145%，再弹两次，各 75%。	A note strikes for 145% damage and bounces twice for 75% each.
+全队移动快 25%，持续 3 秒；普攻快 10%，持续 5 秒。	The party moves 25% faster for 3 seconds and attacks 10% faster for 5 seconds.
+音浪爆发，造成 290% 伤害。附近全队伤害提高 10%，持续 8 秒。	A burst of sound deals 290% damage. Nearby allies deal 10% more damage for 8 seconds.
+一个人练级、打怪	Leveling and hunting alone
+加成都留给自己，换成更高的伤害。走动会拾到音符，最多 2 枚，伤害招式用掉 1 枚，多打 75%。	Your songs lift only yourself, and you hit harder. Walking picks up notes, 2 at most. A damage skill spends one for 75% extra damage.
+音符连弹五次，首击 125%，之后每次 65%。只有一个敌人时，全打在它身上。	A note strikes five times: 125% damage first, then 65% each. A lone enemy takes them all.
+自己移动快 25%，持续 4 秒。7 秒内每次普攻多飞出两枚音符，各 40%。	Move 25% faster for 4 seconds. For 7 seconds each basic attack sends out two more notes for 40% each.
+一声短促的音爆，造成 175% 伤害，打断并削韧 30。	A short blast for 175% damage that interrupts and deals 30 poise damage.
+连响两道音浪，先 250%，再 170%。自己伤害提高 10%，持续 8 秒。	Two waves of sound, 250% then 170% damage. You deal 10% more damage for 8 seconds.
+换一支曲子，只对自己有效。快板普攻快 15%，并震伤 4 米内敌人 170%；慢板少受 12% 伤害，并获得护盾。	Change your tune, for yourself only. Fast: attack 15% faster and deal 170% damage within 4 m. Slow: take 12% less damage and gain a shield.
+当治疗，全队靠她	Healer: the party relies on her
+8 码内的队友移动快 10%。战斗中每 5 秒，为最虚弱的队友回复 60% 法强的生命。	Allies within 8 m move 10% faster. In combat, heal the weakest ally for 60% Spell Power every 5 seconds.
+唱出一道音浪，敌人受到 150% 伤害，经过的队友回复 65% 法强的生命。	Sing a wave that deals 150% damage and heals allies it passes for 65% Spell Power.
+唤出珊瑚泉 4 秒，每秒为范围内队友回复 45% 法强的生命，对敌人造成 40% 伤害并减速。	Raise a coral spring for 4 seconds. Each second it heals allies inside for 45% Spell Power, and deals 40% damage to enemies and slows them.
+一个人打，或队里已有治疗	Alone, or when someone else heals
+8 码内的队友移动快 10%。战斗中每 5 秒，打中最近的敌人 100%，并为最虚弱的队友回复少量生命。	Allies within 8 m move 10% faster. In combat, every 5 seconds strike the nearest enemy for 100% damage and heal the weakest ally a little.
+唱出一道重浪，敌人受到 235% 伤害，经过的队友回复少量生命。	Sing a heavy wave for 235% damage. Allies it passes heal a little.
+给自己套上水泡。1 秒后水泡炸开，对周围造成 170% 伤害。	Wrap yourself in a bubble. After 1 second it bursts for 170% damage around you.
+唤出珊瑚泉 4 秒，每秒对敌人造成 85% 伤害并减速，队友回复少量生命。	Raise a coral spring for 4 seconds. Each second it deals 85% damage and slows enemies, and heals allies a little.
+唱响安可，造成 380% 伤害，全队回复 60% 法强的生命。前三招冷却缩短 4 秒，自己伤害提高 10%。	An encore for 380% damage that heals the party for 60% Spell Power. Your first three skills come back 4 seconds sooner and you deal 10% more damage.
+流派	Styles
+这位朋友还没有流派。	This friend has no styles yet.
+同样四个键，两种打法。不在战斗中，随时能换。	Same four buttons, two ways to fight. Switch any time out of combat.
+{} 级学会	Unlocks at Lv {}
+换成「{}」	Switch to {}
+招式与等级	Skills & Levels
 
 # src/ui/armory.js
 有月卡才能继续升级	Level up further with the Monthly Pass

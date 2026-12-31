@@ -110,11 +110,10 @@ export class Bells {
    ring(hero===7?392:hero===13?587:330,.18,.03,.016)
   }
  }
- /** 绝活: what each burst sounds like; a small bell when the vessel is full. */
+ /** What the moves of the 流派 and the things on the road sound like. */
  knackCue(e,amount,self){
   const k=amount*(self?1:.4),v=(hz,d,p,at=0,type='sine',end=hz,attack)=>this.voice(hz,d,p*k,at,type,end,attack),c=(hz,p,at=0)=>this.chime(hz,p*k,at)
   switch(e.key){
-  case 'full':if(self){c(659,.05);c(988,.045,.09)}break
   case 'way':c(587,.05);c(880,.04,.12);break
   case 'wayMoth':c(1047+90*(e.i||0),.035);c(1568,.02,.07);break
   case 'wayCoins':[1760,2093,2349].forEach((h,i)=>c(h,.03,i*.05));break
@@ -122,8 +121,6 @@ export class Bells {
   case 'wayCatch':c([523,587,659,698,784,880,988,1047][(e.i||1)-1]||1047,.09);c(1568,.03,.06);break
   case 'wayMiss':v(300,.2,.05,0,'sine',180);break
   case 'wayWord':[440,554,659,880].forEach((h,i)=>c(h,.055,i*.16));v(900,1.2,.05,0,'wind',2200,.4);break
-  case 'beat':if(self)c([392,440,523,587][e.note%4||0],.07);break
-  case 'note':if(self)c([523,659,784][e.i||0],.06);break
   case 'freeze':v(2600,.16,.12,0,'wind',1100);c(1760,.018);break
   case 'H01K':v(104,1.05,.16,0,'sawtooth',46,.05);v(156,.8,.07,.03,'sawtooth',62,.05);v(520,1,.34,0,'wind',150,.05);v(62,.8,.22,.12,'sine',34);break
   case 'H01G':c(196,.13);c(392,.08);v(1900,.2,.22,0,'wind',500);v(110,.4,.18,0,'sawtooth',60);break

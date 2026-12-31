@@ -1,8 +1,9 @@
 import {raidSeats,raidAllies,raidRole,aided,needsParty,heroes} from '../core.js'
+import {seatOf,seatOfSave} from '../styles.js'
 import {gold,jade,pale,ui} from './base.js'
 import {tr} from '../tongue.js'
 
-const humans=v=>v.frame.party?v.frame.peers.filter(q=>!q.bot&&!q.away).map(q=>q.hero):[v.profile.hero]
+const humans=v=>v.frame.party?v.frame.peers.filter(q=>!q.bot&&!q.away).map(seatOf):[seatOfSave(v.profile)]
 
 // Opt in per run. Players can still enter alone, call a human team or practise.
 export function aiEntry(v,region,zone,echo,x,y,w,h){
@@ -28,7 +29,7 @@ export function aiChoices(v,region,zone,echo,x,y,w,h){
  const phone=v.app.pad,size=phone?23:16,line=phone?36:30
  const friends=v.app.online?v.app.friendData?.friends||[]:[]
  const slots=raidAllies(roster),n=slots.length,step=(w+10)/n
- const choices=slots.map(i=>friends.filter(q=>!q.mate&&q.mirror&&raidRole(q.mirror.hero)===raidRole(i)))
+ const choices=slots.map(i=>friends.filter(q=>!q.mate&&q.mirror&&raidRole(seatOf(q.mirror))===raidRole(i)))
  const selected=choices.map((list,i)=>list.find(q=>q.mirror.id===pick.ids[i]))
  if(pick.ids.some((id,i)=>id&&!selected[i])){
   v.aiPick=null;v.notice('镜像已失效或好友在队，请重新选择');return false

@@ -16,7 +16,7 @@ const report=process.argv.includes('--log')
  * enhancement, with skill points spent: what a real player brings. */
 export function geared(hero,lv,rank,up=0,seed=1){
  const d=createProfile(hero,false,'试炼'+hero),rng=seedRng(seed+hero*7)
- d.xp=required(lv);d.quest=127;d.tasks=guide.map(s=>s.id);d.gold=2000
+ d.xp=required(lv);d.quest=127;d.styles?.fill(argOf('--style',0));d.tasks=guide.map(s=>s.id);d.gold=2000
  d.bag=[];d.serial=0
  for(let s=0;s<7;s++){
   const t=addItem(d,rank,s,-1,rng,lv)

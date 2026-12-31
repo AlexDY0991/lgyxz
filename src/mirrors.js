@@ -2,6 +2,7 @@
  * lender's save. A revoked grant cannot be reused after a new share. */
 import {randomUUID} from 'node:crypto'
 import {active,stats,level} from './loot.js'
+import {styleOfSave} from './styles.js'
 
 export class Mirrors{
  constructor(db,accounts){
@@ -15,7 +16,7 @@ export class Mirrors{
   ) STRICT`)
   this.put=db.prepare('INSERT OR REPLACE INTO mirror VALUES(?,?,?,?,?,?,?,?)')
   this.drop=db.prepare('DELETE FROM mirror WHERE a=? AND b=?')
-  this.info=db.prepare('SELECT id,hero,lv FROM mirror WHERE a=? AND b=?')
+  this.info=db.prepare("SELECT id,hero,lv,json_extract(body,'$.style') AS style FROM mirror WHERE a=? AND b=?")
   this.read=db.prepare('SELECT a,hero,lv,body FROM mirror WHERE id=? AND b=?')
  }
  status(a,b){
@@ -32,7 +33,7 @@ export class Mirrors{
   if(level(p)<20)return '角色达到 20 级后可开放镜像。'
   // Gear effect keys, derived ranks and talent effects, never item instances.
   const {base,add,skill,sets,pts,...stat}=stats(p)
-  this.put.run(a,b,m.owner,m.slot,randomUUID(),p.hero,stat.lv,JSON.stringify({stat,book:active(p)}))
+  this.put.run(a,b,m.owner,m.slot,randomUUID(),p.hero,stat.lv,JSON.stringify({stat,book:active(p),style:styleOfSave(p)}))
   return '已向这位好友开放当前战斗快照。'
  }
  resolve(b,ids,team){

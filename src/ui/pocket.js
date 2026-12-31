@@ -8,6 +8,7 @@ import {runsText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,level,requi
 import {itemTier,armored,armorOf,kindOf,materials} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory,pouch} from './armory.js'
+import {wayText} from '../styles.js'
 import {annalsTab,fresh} from './annals.js'
 import {gemsOn,gemsWait,rulesFor} from './jewelcase.js'
 import {beyondOn,talentsWait} from './nightdoor.js'
@@ -62,7 +63,7 @@ export function campMenu(v){
  v.rect(l+3,y+350,W-6,H-255,vert(g,y+350,H-255,'#0a0c1200','#080c13e8','#080c13fc'))
  v.text(v.frame.me.name,l+22,y+474,31,ivory,'left',serif,600,1,W-120,true)
  v.text('Lv.'+lv,l+W-22,y+475,25,gold,'right',number,700)
- v.text(h.name+'  ·  '+h.role,l+22,y+513,22,antique,'left',ui,500,0,W-44)
+ v.text(h.name+'  ·  '+wayText(p,h),l+22,y+513,22,antique,'left',ui,500,0,W-44)
  const from=required(lv),to=required(lv+1),part=to>from&&!full(p)?clamp((p.xp-from)/(to-from),0,1):1
  v.rect(l+22,y+541,W-44,9,'#1b1712');v.rect(l+22,y+541,(W-44)*part,9,horiz(g,l+22,W-44,'#a57a3e','#ffdf9c'))
  v.text('经验',l+22,y+571,20,dim);v.text(Math.floor(part*100)+'%',l+W-22,y+571,20,antique,'right',number,600)

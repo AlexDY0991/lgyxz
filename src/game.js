@@ -11,6 +11,7 @@ import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
 import { zones,regions,routes,levels,layers,bands,closed,barred,needOf } from './world.js'
 import {GEMS_OPEN} from './gems.js'
+import { seatOf,seatOfSave,styleOfSave,STYLES } from './styles.js'
 import { heroes,clamp,dungeons,skills,dst,step,S,sizeOf,SIGHT,cleanHeroName,PARTY_MAX,crewMax,soloRaid,aided,raidAllies,raidRole,frameDt } from './core.js'
 import { swap,tradeable,TRADE_SLOTS } from './trade.js'
 import { TUNE } from './tune.js'
@@ -90,8 +91,8 @@ const packUnit=(u,t)=>{
  if(u.state?.wings>t)v.wings=true
  if(u.state?.chorus>t)v.chorus=true
  if(u.state?.song>t||u.data?.tasks.includes('whale')&&u.speed>42)v.trail=true
- if(u.knack){v.knack=Math.floor(u.knack);if(u.state?.notes)v.notes=u.state.notes}
  if(u.rime?.until>t)v.rime=[u.rime.n,u.rime.need,u.rime.solid>t?1:0]
+ else if(u.cold?.until>t)v.rime=[u.cold.n,u.cold.need,0]
  if(u.invuln>t)v.invuln=true
  if(pose){v.pose=pose;v.phase=brief(clamp((t-u.animAt)/(u.animEnd-u.animAt),0,1))}
  if(u.cast)v.cast={text:u.cast.name,start:u.cast.from,end:u.cast.end,blue:u.cast.blue}
@@ -331,7 +332,7 @@ export class Game {
    if(!Number.isInteger(ai)||ai<1||!z.party||training&&training!=='solo')return
    if(party&&training!=='solo'&&crew<2)return g.note(p,'队伍人数变化，请重新召集')
    const team=training==='solo'?[p]:this.mates(p).filter(q=>!q.disconnected)
-   if(!aided(z.region,team.map(q=>q.hero),ai))return g.note(p,'只能补充队伍缺少的职责')
+   if(!aided(z.region,team.map(seatOf),ai))return g.note(p,'只能补充队伍缺少的职责')
   }
   // Solo dungeons can still be run together: a party leader calls the party.
   if((soloRaid(z.region)||ai)&&training!==true&&(training==='solo'||crew<2)){this.begin([p],id,false,echo,ai,mirrors);return}
@@ -339,7 +340,7 @@ export class Game {
   if(!z.party&&party&&party.leader!==p.id)return g.note(p,'由队长召集 · 也可以离队单人进入')
   if(training&&!this.online){
    const others=[],n=Math.round(limited(bots,1,crewMax(z.region)-1,2))
-   for(const i of new Set([...raidAllies([p.hero]),4,2,1,10,3,13,7])){
+   for(const i of new Set([...raidAllies([seatOf(p)]),4,2,1,10,3,13,7])){
     if(i===p.hero||others.length>=n)continue
     others.push(player(this.alloc(),createProfile(i,true),true))
    }
@@ -366,7 +367,7 @@ export class Game {
   if(team.length<least){p.scene.note(p,'至少 '+least+' 名 '+need+' 级队员确认后才能出发');return}
   const most=z.trial?trialMax(prep.id):crewMax(z.region)
   if(team.length>most){p.scene.note(p,(z.trial?z.name:'这个副本')+'最多 '+most+' 人');return}
-  if(prep.ai&&(!team.includes(p)||!aided(z.region,team.map(q=>q.hero),prep.ai))){
+  if(prep.ai&&(!team.includes(p)||!aided(z.region,team.map(seatOf),prep.ai))){
    party.prep=null
    return p.scene.note(p,'队伍人数变化，请重新召集')
   }
@@ -378,13 +379,13 @@ export class Game {
   if(!members.some(p=>!p.bot))return
   if(id===RIFT&&(members.length>trialMax(id)||ai||echo||training||members.some(p=>p.bot||reach(p.data)<z.minLevel)))return
   if(ai){
-   if(training||!aided(z.region,members.map(q=>q.hero),ai))return
+   if(training||!aided(z.region,members.map(seatOf),ai))return
    // Fresh, transient heroes. No account, party membership or persistent inventory.
    // Check the grant at launch (also after a rally or retry), not just in the picker.
    const shots=mirrors.length?this.resolveMirrors?.(members,mirrors):[]
    if(!shots||shots.length>ai)return members[0].scene.note(members[0],'镜像已失效或好友在队，请重新选择')
-   const slots=raidAllies(members.map(q=>q.hero)).slice(0,ai)
-   const byRole=new Map(shots.map(shot=>[raidRole(shot.hero),shot]))
+   const slots=raidAllies(members.map(seatOf)).slice(0,ai)
+   const byRole=new Map(shots.map(shot=>[raidRole(seatOf(shot)),shot]))
    if(byRole.size!==shots.length||slots.filter(i=>byRole.has(raidRole(i))).length!==shots.length)
     return members[0].scene.note(members[0],'只能补充队伍缺少的职责')
    members=members.concat(slots.map(i=>{
@@ -393,7 +394,7 @@ export class Game {
     const data=createProfile(shot.hero,false,'镜像 · '+heroes[shot.hero-1].name)
     data.xp=required(shot.lv);data.books[shot.hero-1]=shot.book
     const ally=player(this.alloc(),data,true)
-    ally.mirror=shot.stat;setHero(ally,true)
+    ally.mirror=shot.stat;ally.mirrorStyle=shot.style?1:0;setHero(ally,true)
     return ally
    }))
   }
@@ -422,7 +423,9 @@ export class Game {
    g.note(p,'脱战 3 秒后可操作装备');return
   }
   // Practice equipment lives only on this actor. Never touch saved books or presets.
-  if(g.z.id===RIFT&&!g.clear&&['book','load','hero'].includes(c.op))return g.note(p,'离开裂隙后才能更换招式')
+  if(g.z.id===RIFT&&!g.clear&&['book','load','hero','style'].includes(c.op))return g.note(p,'离开裂隙后才能更换招式')
+  // The helpers were chosen to fill the seats this hero left open.
+  if(g.run?.ai&&!g.clear&&(c.op==='style'||c.op==='load'&&(p.data.sets[p.hero-1][c.i]?.style??p.style)!==p.style)&&STYLES[p.hero]?.[0].job!==STYLES[p.hero]?.[1].job)return g.note(p,'带 AI 队友时，出本后才能换职责')
   if(c.op==='loan'||c.op==='endLoan'){
    if(g.z.id!==8||p.duel||p.bot||p.state.charge)return
    if(c.op==='loan'&&!legal(p.data,p.hero,c.ids,true))return
@@ -501,6 +504,8 @@ export class Game {
     g.pending=g.pending.filter(q=>q.owner!==p)
     g.fx('rise',p,{r:31,who:p.id,c:heroes[p.hero-1].color})
    }
+   if(c.op==='style'||c.op==='load'){Object.assign(p.state,{quick:null,poise:0,fury:0,solo:0,storm:0});p.stack=0;p.buffer=null}
+   if(c.op==='style')g.fx('rise',p,{r:26,who:p.id,c:heroes[p.hero-1].color,silent:true})
    if(c.op==='firework'){
     for(let j=0;j<5;j++)g.after(.36*j,()=>g.fx('firework',step(p,j*2.4,10+j*11),{r:22+j*5,c:['#ffe493','#73f3dd','#fd9385','#c0c1ff','#ffe2a2'][j],flash:.21}))
    }
@@ -793,7 +798,7 @@ export class Game {
    hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
   const party=this.partyOf(p)
   const peers=this.mates(p).concat(g.players.filter(q=>q.bot&&(!q.guide||q.guide===p.id))).map(q=>({
-   id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,
+   id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,style:q.style,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,
    hp:Math.ceil(q.hp),mhp:q.mhp,away:q.disconnected,ttl:Math.max(0,Math.ceil(q.expires-this.time))||0,lead:party?.leader===q.id
   }))
   const message=p.mail.splice(0)

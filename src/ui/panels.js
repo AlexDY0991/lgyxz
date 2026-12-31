@@ -1,4 +1,5 @@
 import {lens} from './gear-view.js'
+import {seatOf} from '../styles.js'
 import {english,own,either} from '../tongue.js'
 import {questDoor} from './nightdoor.js'
 import {arenaDoor} from './versus.js'
@@ -16,7 +17,7 @@ import {taleDoor,wayDoor,cardDoor,cardGate,trialPanel,beyondOn} from './nightdoo
 import {skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
+import {jobOf,heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {lootStrip} from './dungeon-loot.js'
 import {weekOf} from '../trial-calendar.js'
 import {armorOf,armored,itemTier,kindOf} from '../gear.js'
@@ -181,12 +182,12 @@ export class Panels extends RankBoard(Sheets) {
   const f=this.frame,g=this.g
   for(let [j,v] of f.peers.entries()){
    const xx=x,yy=y+j*59,on=this.action('friend'+v.id,v.name,xx,yy,w,55,()=>{if(this.panel==='party'){this.partyPick=v.id;return}if(v.same&&v.id!==f.id){this.close();this.app.ally(v.id)}},
-    {title:(v.nick||v.name)+' · '+heroes[v.hero-1].name+' '+heroes[v.hero-1].role,detail:v.lead?'队长':'',note:v.bot?'随行队友':v.away?'正在等候重连':v.same?'在同一地图':'位于另一张地图'})
+    {title:(v.nick||v.name)+' · '+heroes[v.hero-1].name+' · '+jobOf(seatOf(v)),detail:v.lead?'队长':'',note:v.bot?'随行队友':v.away?'正在等候重连':v.same?'在同一地图':'位于另一张地图'})
    if(on||v.id===f.id||v.id===this.partyPick)this.rect(xx,yy,w,56,horiz(g,xx,w,'#68513342','#16151211'))
    this.artIcon('face'+v.hero,xx+2,yy+3,48,v.id===f.id?gold:faint)
    const ready=f.prep?.ready.includes(v.id)
    this.text(v.nick||v.name,xx+66,yy+15,16.5,ivory,'left',serif,600,.6,200)
-   this.text(heroes[v.hero-1].name+' · '+heroes[v.hero-1].job+' · '+v.lv+' 级'+(v.bot?'  /  随行':v.lead?'  /  队长':v.id===f.id?'  /  自己':''),xx+66,yy+39,13,v.lead?gold:dim,'left',ui,400,0,204)
+   this.text(heroes[v.hero-1].name+' · '+jobOf(seatOf(v))+' · '+v.lv+' 级'+(v.bot?'  /  随行':v.lead?'  /  队长':v.id===f.id?'  /  自己':''),xx+66,yy+39,13,v.lead?gold:dim,'left',ui,400,0,204)
    this.text(zones[v.zone]?.name||'整备中',xx+281,yy+16,14.6,v.same?jade:pale,'left',ui,400,0,134)
    this.rect(xx+282,yy+34,129,4,'#504534')
    this.rect(xx+282,yy+34,129*(v.hp/v.mhp),4,'#83b5a7')

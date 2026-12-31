@@ -10,6 +10,7 @@ import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './nightdoor.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
 import {markBar,beatCard} from './markdoor.js'
+import {ownLv} from '../styles.js'
 import {fallenPage} from './fallen.js'
 import {coach} from './coach.js'
 import {ui,serif,number,ivory,antique,gold,jade,danger,mark,horiz,vert} from './base.js'
@@ -138,6 +139,7 @@ export function mobileHUD(v,f){
   const skill=skills[p.book[i]],icon=skill?.icon||['dodge','potion',f.zone===4?'sap':f.zone===6?'ink':'seed'][i-4]
   const cd=(i===4?(p.roll?0:p.rollAt):p.cd[skill?.id|| (i===5?'potion':'')])||0
   const count=i===4?p.roll:i===5?p.potion:i===6?p.extra:null
+  const shut=i<4&&!p.loan&&!f.duel&&p.stat.lv<ownLv(skill?.id||'')
   const counter=i===7&&p.status.counterUntil>f.t
   if(counter){
    g.save();g.translate(x,y)
@@ -148,7 +150,8 @@ export function mobileHUD(v,f){
    g.beginPath();g.arc(x,y,radius+6,-1.57,-1.57+Math.PI*2*(p.status.rewindUntil-f.t)/3)
    g.strokeStyle=jade;g.lineWidth=5;g.stroke()
   }
-  roundIcon(v,icon,x,y,radius,i===3||i===7?'#ffd285':i===5?'#e38365':antique,cd-f.t,i===7?counter?'反击':'普攻':'',count,i===7?a.holdAttack:pad.cast?.i===i)
+  roundIcon(v,icon,x,y,radius,i===3||i===7?'#ffd285':i===5?'#e38365':antique,shut?0:cd-f.t,shut?'':i===7?counter?'反击':'普攻':'',count,i===7?a.holdAttack:pad.cast?.i===i)
+  if(shut){dot(g,x,y,radius-3,'#06070ab8');mark(g,'lock',x,y-8,30,ivory);v.center(ownLv(skill.id)+' 级',x,y+22,20,ivory,0,ui,600)}
  })
  if(candidates(f,a.engine).length>1){
   const x=buttons[7][0]-93,y=buttons[7][1]+96

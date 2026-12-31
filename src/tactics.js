@@ -1,6 +1,7 @@
 /** Server-side decisions only. Use projected world distances and never ask
  * the pathfinder to route around a wall for an optional reposition. */
 import {dir,dst,step,raidRole} from './core.js'
+import {seatOf} from './styles.js'
 
 const interest=(entry,t)=>entry?entry.value*2**((entry.t-t)/6):0
 export function credit(mob,hero,damage,t){
@@ -19,7 +20,7 @@ export function focus(g,e,current,live){
  if(g.play){
   let best=null,high=-1
   for(const p of g.players)if(live(p)){
-   const score=((e.threat.get(p.id)||0)*.32+76)/(35+dst(p,e))+(p.hero===1||p.hero===11?.8:0)
+   const score=((e.threat.get(p.id)||0)*.32+76)/(35+dst(p,e))+(raidRole(seatOf(p))==='坦克'?.8:0)
    if(score>high){high=score;best=p}
   }
   return best
@@ -31,7 +32,7 @@ export function focus(g,e,current,live){
   if(!live(p))continue
   const d=dst(e,p),entry=e.threat.get(p.id)
   if(!e.boss&&p!==current&&(!entry||g.t-entry.t>8||d>145||!g.grid.clear(e,p)))continue
-  const tank=raidRole(p.hero)==='坦克'
+  const tank=raidRole(seatOf(p))==='坦克'
   const score=(76+interest(entry,g.t))*(tank?1.55:1)/(95+d)
   const weighted=p===current?score*1.22:score
   if(weighted>high){high=weighted;best=p}

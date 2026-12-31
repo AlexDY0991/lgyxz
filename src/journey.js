@@ -3,6 +3,7 @@
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
 import {DEPTHS_OPEN,FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {OWN_LV,STYLE_LV,STYLES} from './styles.js'
 import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
 import {taleOf,chapterNow,wickHere,told,asks} from './tales/list.js'
 import {NPCS} from './npcs.js'
@@ -170,6 +171,8 @@ export class Journey extends Encounters {
     const n=studyLevel(p.hero,id)
     if(before<n&&p.stat.lv>=n&&!p.data.learn.includes(id))this.note(p,'解锁「'+skills[id].name+'」 · 按 K 装配',skills[id].icon,'learn')
    }
+   heroes[p.hero-1].skills.forEach((s,i)=>{if(before<OWN_LV[i]&&p.stat.lv>=OWN_LV[i])this.note(p,'学会「'+s.name+'」',s.icon,'learn')})
+   if(before<STYLE_LV&&p.stat.lv>=STYLE_LV&&STYLES[p.hero])this.note(p,'学会第二条流派「'+STYLES[p.hero][1].name+'」 · 在招式书里切换','g15','learn')
    this.note(p,'升至 '+p.stat.lv+' 级 · 获得技能点，按 K 分配',null,'level')
    const top=CROWNS.findLast(([n])=>before<n&&p.stat.lv>=n)
    if(top&&!p.bot&&!p.data.trial){this.world.herald?.(crownText(p.data.name||p.name,top[0]),p);this.note(p,'名字旁边多了一枚印记','g15','learn')}

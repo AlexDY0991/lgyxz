@@ -11,6 +11,7 @@ import {gemAction,noGems,bareInlay} from './gems.js'
 import {echoPay} from './echo.js'
 import {TUNE} from './tune.js'
 import {applyTalents,noTalents,talentBar,talentUsed,talentReset,TALENTS} from './talents.js'
+import {STYLES,STYLE_LV,OWN_LV,styleName,styleOfSave} from './styles.js'
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -126,7 +127,7 @@ export function createProfile(hero=1,trial=false,name='',trialLevel=MAX_LEVEL){
  const p={version:4,gearV:2,forgeV:1,v:1,hero,trial,name,
   xp:trial?required(trialLevel):0,gold:trial?2400:0,bless:trial?60:0,soul:trial?20:0,stone:trial?20:0,ore1:trial?CRAFT_ORE:0,ore2:trial?CRAFT_ORE:0,ore3:trial?CRAFT_ORE:0,scrap:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:3,counts:{},up:Array(7).fill(0),pts:trial?[5,5,5,4]:[0,0,0,0],serial:0,bag:[],equip:Array(7).fill(0),evil:0,
-  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},picks:[],flags:{},duration:0,talent:noTalents(),echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
+  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),styles:heroes.map(()=>0),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},picks:[],flags:{},duration:0,talent:noTalents(),echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?trialLevel:1)
   // Practice heroes wear gear that suits them.
@@ -332,9 +333,13 @@ export function gearAction(p,c,rng=Math.random,now=Date.now()){
  case 'book':
   if(!legal(p,p.hero,c.ids))return '请选已解锁招式，保留本职普通技，终极技放末格'
   p.books[p.hero-1]=c.ids.slice();result='已装配新招式';break
+ case 'style':
+  if(!STYLES[p.hero]||![0,1].includes(i)||styleOfSave(p)===i)return
+  if(i&&level(p)<STYLE_LV)return STYLE_LV+' 级学会第二条流派'
+  p.styles[p.hero-1]=i;result='已换成「'+styleName(p.hero,i)+'」';break
  case 'preset':
   if(![0,1].includes(i)||level(p)<20)return '20 级后开放双预设'
-  p.sets[p.hero-1][i]={ids:[...active(p)],equip:[...p.equip]};result='已记下这套招式和装备';break
+  p.sets[p.hero-1][i]={ids:[...active(p)],equip:[...p.equip],style:styleOfSave(p)};result='已记下这套招式和装备';break
  case 'clear':
   if(![0,1].includes(i))return
   p.sets[p.hero-1][i]=null;result='预设已清空';break
@@ -349,7 +354,7 @@ export function gearAction(p,c,rng=Math.random,now=Date.now()){
    const error=wearError(p.hero,level(p),item)
    if(error)return error
   }
-  p.books[p.hero-1]=[...saved.ids];p.equip=[...saved.equip];result='已换上整套预设';break
+  p.books[p.hero-1]=[...saved.ids];p.equip=[...saved.equip];if(saved.style!==undefined&&STYLES[p.hero])p.styles[p.hero-1]=saved.style;result='已换上整套预设';break
  }
  case 'equip':
   if(!t||t.page===2)return

@@ -1,4 +1,5 @@
 import design from './design.json' with {type:'json'}
+import {STYLES} from './styles.js'
 export const {heroes,learned,areas,dungeons}=design
 // IDs stay stable across saves, assets and network frames.
 export const PROTOCOL=8
@@ -26,12 +27,15 @@ export const PARTY_MAX=LEVEL_CAP<30||['M3','M4'].every(id=>LATER.includes(id))?5
 // Admission is independent of the three-hero combat floor.
 export const soloRaid=id=>id==='M1'||id==='M2'
 // A bard contributes damage and buffs, but cannot replace a tank or healer.
-export const raidRole=id=>heroes[successor(id)-1]?.job==='增益'?'输出':heroes[successor(id)-1]?.job
+// Takes a seat (styles.js): the way a hero fights decides, not the name.
+export const jobOf=seat=>{const n=successor(seat%100);return STYLES[n]?.[seat>=100?1:0].job??heroes[n-1]?.job}
+export const raidRole=seat=>{const job=jobOf(seat);return job==='增益'?'输出':job}
 // Helpers come from the heroes everybody can meet: Drake, Melody, Winter.
 const aides={坦克:1,治疗:10,输出:8}
 export function raidAllies(roster){
  const filled=new Set(roster.map(raidRole))
- return Object.keys(aides).filter(role=>!filled.has(role)).map(role=>aides[role])
+ // Someone fighting as another job may already be the usual helper.
+ return Object.keys(aides).filter(role=>!filled.has(role)).map(role=>role==='坦克'&&roster.some(s=>s%100===1)?11:aides[role])
 }
 // Two humans of the same role may opt into a fourth member at four-player difficulty.
 export const raidSeats=(id,roster)=>id[0]==='M'&&roster.length>=1&&roster.length<=2?raidAllies(roster).length:0

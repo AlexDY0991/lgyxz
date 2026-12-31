@@ -1,11 +1,10 @@
-/** 绝活, the picture: what each hero carries while it fills (worn), and the
- * blow it ends in (knackArt). Map units round the event, like ultimates.js;
+/** The pictures of the strongest blows of the 流派 (stylecast.js), and the frost
+ * on a foe. Map units round the event, like ultimates.js;
  * `floor` passes lie under the actors. Bodies here are painted solid with a dark
  * edge, light goes on top, so they read as drawn things and not as glare. */
 import {S} from './core.js'
 import {tau,PI,sin,cos,px,out,wrap,glowAt as light,shade as col,line,arc,star,poly,dot} from './ink.js'
-import {BEAT} from './knacks.js'
-export const knackLife={full:.7,beat:.45,note:.6,freeze:.5,H01K:1.05,H01G:.62,H07K:.36,H07F:1,H08K:.62,H08S:.42,H09K:.85,H10K:1.5,H11K:1.15,H12K:.95,H13K:.8}
+export const knackLife={freeze:.5,H01K:1.05,H01G:.62,H07K:.36,H07F:1,H08K:.62,H08S:.42,H09K:.85,H10K:1.5,H11K:1.15,H12K:.95,H13K:.8}
 const solid=(g,fn)=>{g.save();g.globalCompositeOperation='source-over';fn();g.restore()}
 const at=(g,x,y,a,k,fn)=>{g.save();g.translate(x,y);if(a)g.rotate(a);if(k!==1)g.scale(k,k);fn();g.restore()}
 const NOTES=['#ff9fc8','#8fd8ff','#a6f3c4']
@@ -277,53 +276,10 @@ export function knackArt(g,e,P,t,k,x,y,floor,low){
  case 'H11K':return bloomArt(g,e,t,k,P,R,floor,low)
  case 'H12K':return blaze(g,e,t,k,P,R,floor,low)
  case 'H13K':return diver(g,e,t,k,P,x,y,floor)
- case 'beat':if(floor){g.save();g.scale(1,S);arc(g,10+22*out(k),col('#ffffff',1-k),2.4*(1-k)+.3);arc(g,10+15*out(k),col(P[1],1-k),1.6);g.restore()}return
- case 'note':if(!floor)glyph(g,0,-34-9*out(k),2.2*(1+.5*(1-px(k*3))),NOTES[e.i||0],0,1-k*k);return
  case 'freeze':if(!floor)solid(g,()=>{for(let i=0;i<5;i++){const a=i/5*tau+.5;spike(g,cos(a)*8,sin(a)*8*S+1,16*out(px(t/.16)),2.4,-cos(a)*4,P,1-k*k)}});else{g.save();g.scale(1,S);arc(g,12+8*k,col(P[2],1-k),1.5);g.restore()}return
- case 'full':
-  if(floor){g.save();g.scale(1,S);light(g,P[1],0,0,30*(1-k)+6,.8*(1-k));arc(g,30*(1-out(k))+7,col(P[2],1-k),2);g.restore();return}
-  for(let i=0;i<(low?5:10);i++){const a=i/10*tau,u=px(k*1.3-i%3*.08);if(u>0&&u<1)star(g,cos(a)*11*(1-u*.4),sin(a)*11*S-u*36,1.5+i%2,col(P[2],1-u),t*5+i)}
  }
 }
 
-/** What a hero carries while it fills. `mine`: the player's own. Whatever goes
- * round is drawn under the actor while it is behind, over it while in front. */
-export function worn(g,u,P,t,now,floor,low,mine){
- const n=u.knack||0,h=u.kind,on=n>0
- switch(h){
- case 7:{
-  if(!floor||!mine||u.speed===undefined)return
-  // The ring closes on the beat; four beads count the ones caught.
-  const f=wrap(now/BEAT,1),near=f>.72||f<.24,c=near?'#fff0c8':P[1]
-  g.save();g.scale(1,S)
-  arc(g,11,col(c,near?.95:.5),near?1.8:.9);arc(g,11+20*(1-f),col(c,.18+.62*f),.7+1.5*f)
-  for(let i=0;i<4;i++){const a=-PI/2+(i-1.5)*.42+PI;dot(g,cos(a)*16,-sin(a)*16,i<n?1.9:1.1,i<n?'#ffe08a':col('#ffffff',.35))}
-  g.restore();return
- }
- case 1:for(let i=0;i<n;i++){
-  const a=t*(n>2?4.4:2.6)+i/3*tau;if(sin(a)<0!==floor)continue
-  const p=b=>[cos(b)*14,sin(b)*14*S-13+sin(b*2+i)*3]
-  for(let j=7;j>0;j--){const [X,Y]=p(a-j*.13);light(g,j%2?P[0]:P[1],X,Y,4.6-j*.45,.6*(1-j/8))}
-  const [X,Y]=p(a);solid(g,()=>{dot(g,X,Y,2.5,'#7a1f0a');dot(g,X,Y,1.9,'#ffb233');dot(g,X-.4,Y-.5,.8,'#fffbe0')})
- }return
- case 9:if(on&&floor)for(let i=0;i<5;i++){
-  // Rays behind her head, one more with every shot from afar.
-  const a=-PI/2+(i-2)*.5,lit=i<n,r0=7.4,r1=lit?n>4?15+sin(t*8+i)*1.4:12.6:9.4,X=cos(a),Y=sin(a)
-  poly(g,[X*r0-Y*1,Y*r0+X*1-27,X*r1,Y*r1-27,X*r0+Y*1,Y*r0-X*1-27],col(lit?'#ffe39a':'#ffffff',lit?.95:.22))
-  if(lit)light(g,P[1],X*11,Y*11-27,5,.5)
- }return
- case 10:for(let i=0;i<3;i++)if(u.notes>>i&1){const a=t*1.4+i/3*tau;if(sin(a)<0!==floor)continue;glyph(g,cos(a)*12,sin(a)*12*S-24+sin(t*3+i)*1.6,1.25,NOTES[i],.2*sin(t*4+i))}return
- case 11:if(on)solid(g,()=>{for(let i=0;i<n;i++){const a=t*(n>4?3.4:1.7)+i/5*tau;if(sin(a)<0!==floor)continue;petal(g,cos(a)*13,sin(a)*13*S-12+sin(t*2+i*2)*2,1.15,a+PI/2+t,.5+.5*Math.abs(sin(t*2.4+i)),i%2?'#ff6f86':'#ffa3ad')}});return
- case 12:{
-  const q=n/100;if(q<.12)return
-  if(floor){g.save();g.scale(1,S);light(g,P[0],0,0,12+10*q,.5*q);g.restore();if(n>=100)solid(g,()=>wall(g,11,11,t+2,false,.85,true));return}
-  if(n>=100)solid(g,()=>wall(g,11,11,t,true,.85,true))
-  for(let i=0;i<Math.round((low?5:11)*q);i++){const v=wrap(i*.618+t*(.6+i%3*.15),1);dot(g,sin(i*7)*10,2-v*32,1.1*(1-v)+.25,i%3?'#ff9a3c':'#ffe9a8')}
-  return
- }
- case 13:for(let i=0;i<n;i++){const a=t*(.9+i%2*.35)*(i%2?1:-1)+i/6*tau;if(sin(a)<0!==floor)continue;const r=12+i%3*3.5;moth(g,cos(a)*r,sin(a)*r*S-17-i%3*4+sin(t*3+i)*2,.62,P,sin(t*17+i*1.9),cos(a+PI/2)*.5,mine?1:.8)}return
- }
-}
 /** Frost on a foe: spikes round its feet, one for each layer. */
 export function rimed(g,u,P,t){
  const [n,need,solidly]=u.rime,R=(u.radius||8)+2,m=need>3?8:3

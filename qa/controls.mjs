@@ -1,4 +1,5 @@
 /** Real player commands with deterministic room ticks. */
+import {heft} from '../src/stylecast.js'
 import assert from 'node:assert/strict'
 import {Game} from '../src/game.js'
 import {seedRng,frameDt,step,dst,U,playable} from '../src/core.js'
@@ -95,8 +96,8 @@ assert(!dodge(.18).p.state.counterUntil)
  const ratios=[],hit=g.hit.bind(g)
  p.stat.crit=0
  g.hit=(a,b,n,...rest)=>{ratios.push(n);return hit(a,b,n,...rest)}
- g.basic(p,m);tick(5);assert.equal(ratios[0],.42*1.2);assert(!p.state.counterUntil)
- tick(16);g.basic(p,m);tick(5);assert.equal(ratios[1],.42)
+ g.basic(p,m);tick(5);assert.equal(ratios[0],.42*heft(p)*1.2);assert(!p.state.counterUntil)
+ tick(16);g.basic(p,m);tick(5);assert.equal(ratios[1],.42*heft(p))
 }
 // A missile already in flight cannot take a later bonus. A fresh bolt
 // must land before the window closes, and missing cannot spend it.

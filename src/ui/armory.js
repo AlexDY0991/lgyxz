@@ -1,3 +1,4 @@
+import {wayText} from '../styles.js'
 import {lens} from './gear-view.js'
 import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
@@ -79,7 +80,7 @@ function equipped(v,p,x,y,w){
  }
  v.text(p.name||h.name,x+30,y+500,36,ivory,'left',serif,600,2,315,true)
  v.text('Lv. '+st.lv,x+w-29,y+500,29,gold,'right',number,600)
- v.text([h.job,h.role,armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
+ v.text([wayText(p,h),armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
  const lo=required(st.lv),fraction=full(p)?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
  v.rect(x+29,y+580,w-58,5,'#504637');v.rect(x+29,y+580,(w-58)*fraction,5,gold)
  const b=x+w+57

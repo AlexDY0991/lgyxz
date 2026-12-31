@@ -19,7 +19,7 @@ import {tr,span,own,either} from './tongue.js'
 import {briarRims} from './briar.js'
 import {drawStrike,foreground,imminent} from './telegraph.js'
 import {SpellLayer,hues} from './sorcery.js'
-import {worn,rimed} from './knack-art.js'
+import {rimed} from './knack-art.js'
 import {NPCS} from './npcs.js'
 import {AURA} from './loot.js'
 import {handAt,affixes} from './signs.js'
@@ -151,7 +151,7 @@ export class Details {
   this.risk=imminent(frame.threats,this.me)
   backdrop(g,this,this.apparition)
   this.spells.draw(this,g,true)
-  this.carry(g,true);this.road(g,true)
+  this.road(g,true)
   // Between two frames from the server the clock hands keep turning.
   if(frame.t!==this.beatT){this.beatT=frame.t;this.beatAt=t}
   const now=frame.t+Math.min(.15,t-this.beatAt)
@@ -212,21 +212,16 @@ export class Details {
   }
   if(this.preview)this.previewArea(g)
  }
- /** 绝活: what heroes carry while it fills, and the frost on foes. */
- carry(g,floor){
+ /** Frost on foes. */
+ carry(g){
   const f=this.frame
   if(f.hush||f.tale)return
-  const low=this.reduced||this.view.quality==='low'||this.view.strained
   for(const u of f.units){
-   if(u.dead||u.gone||!(u.knack||u.rime&&!floor||u.kind===7&&u.id===this.me?.id&&!f.duel))continue
+   if(u.dead||u.gone||!u.rime)continue
    const [x,y]=this.screen(u,(u.lift||0)*12)
    if(x<-60||x>this.W+60||y<-60||y>this.H+90)continue
-   const mine=u.id===this.me?.id
    g.save();g.translate(x,y);g.scale(this.scale,this.scale);g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
-   if(!mine&&u.player)g.globalAlpha=this.risk||this.crowded?.4:.7
-   if(u.rime)rimed(g,u,hues(8),this.time)
-   else worn(g,u,hues(u.kind),this.time,this.beatNow(f.t),floor,low,mine)
-   g.restore()
+   rimed(g,u,hues(8),this.time);g.restore()
   }
  }
  /** 路上的事: what happens beside the way (wayside-art.js). */
@@ -247,11 +242,6 @@ export class Details {
   }
   wayArt(g,{...w,x:q.x,y:q.y},this.time,floor,{put,units:f.units,me:this.me,trail:q.trail,rungAt:q.rungAt,low:this.reduced||this.view.quality==='low'||this.view.strained})
   if(w.kind==='peddler')for(const b of f.points||[])if(b.ware)wareArt(g,b,this.time,put,floor)
- }
- /** The room's clock, carried on smoothly between two of its frames. */
- beatNow(t){
-  if(t!==this.tickT){this.tickT=t;this.tickAt=this.time}
-  return t+Math.min(.2,this.time-this.tickAt)
  }
  /** The ground under a fully forged hero: a frosted ring, or a burning seal. */
  halo(g,u,x,y){
@@ -546,7 +536,7 @@ export class Details {
   for(const v of this.fx)if(v.type!=='number'){this.visual(g,v);v.t+=dt}
   weaponPaths(this,g)
   this.spells.draw(this,g,false,dt)
-  this.carry(g,false);this.road(g,false)
+  this.carry(g);this.road(g,false)
   this.advanceParticles(g,dt);g.restore()
   wake(g,this.apparition)
   this.yule?.air(this,g)

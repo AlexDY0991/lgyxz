@@ -2,12 +2,13 @@ import {LAWS} from '../decree.js'
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './nightdoor.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
-import {castArt,markBar,beatCard} from './markdoor.js'
+import {castArt,markBar,beatCard,told} from './markdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,clamp,code,lerp,dst,sizeOf} from '../core.js'
+import {ownLv,wayText} from '../styles.js'
 import {remedy,POTION_CD,MAX_POTIONS,level,required,gearName,rarity,full} from '../loot.js'
 import {fallenPage} from './fallen.js'
 import {zones,nav,regions,routes} from '../world.js'
@@ -98,13 +99,13 @@ export class HUD extends Atlas {
   glowAt(g,'#030407',160,b+32,731,.99,188)
   this.orb(85,b-53,146,me.hp,me.mhp,me.shield,lv)
   const onOrb=this.action('vitals','角色状态',18,b-119,127,132,()=>this.open('bag'),{
-   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:h.job+' · '+h.role+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
+   title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:wayText(p,h)+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
   const x0=155,y0=b-54,k=46
   const width=6*52+21
   const strip=y0-11,exp=!full(p)?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
   this.text(me.name,x0+1,y0-24,15.8,ivory,'left',serif,600,1.7,100,true)
   const nameW=me.name.length*17+1
-  this.text('·  '+h.role,x0+nameW+6,y0-24,12.5,antique,'left',ui,400,.34,120,true)
+  this.text('·  '+wayText(p,h),x0+nameW+6,y0-24,12.5,antique,'left',ui,400,.34,120,true)
   this.rect(x0,strip,width-4,2.5,'#100d0e')
   this.rect(x0,strip,(width-4)*exp,1.62,horiz(g,x0,width,'#bb8441','#f8d18c','#ad7c49'))
   if(!full(p))star(g,x0+(width-4)*exp,strip,3.7,'#ffedb2')
@@ -124,7 +125,7 @@ export class HUD extends Atlas {
   for(let i=0;i<list.length;i++){
    const x=x0+i*52+(i>=4?15:0),y=y0
    const s=list[i],extra=i>=4,title=s.name
-   const on=this.action('cast'+i,title,x-1,y-2,k+3,k+15,()=>this.app.skill(i),!extra?skillHelp(s):{title:s.name,icon:s.icon,line:i===4?'两次充能':i===5?'药剂':'本场道具',detail:s.detail})
+   const on=this.action('cast'+i,title,x-1,y-2,k+3,k+15,()=>this.app.skill(i),!extra?{...skillHelp(s),detail:told(p,s)}:{title:s.name,icon:s.icon,line:i===4?'两次充能':i===5?'药剂':'本场道具',detail:s.detail})
    const remain=Math.max(0,(i===4?me.rollAt:me.cd[i===5?'potion':s.id])||0)
    const remainTime=Math.max(0,remain-t)
    const off=i===4?me.roll===0:i===5?me.potion===0||remainTime>0:i>5?false:remainTime>0
@@ -133,9 +134,11 @@ export class HUD extends Atlas {
     line(g,[x-9,y+5,x-9,y+k-4],'#96754a',.71)
     lozenge(g,x-9,y+k/2,2.73,antique,'#5c3b26')
    }
+   const shut=!extra&&!me.loan&&!f.duel&&lv<ownLv(s.id)
    this.artIcon(s.icon,x,y,k,i===3?'#ce9d58':on?gold:null,on)
    if(s.id==='T01'&&!off&&me.status.rewindUntil>t)this.rect(x,y-5,k*(me.status.rewindUntil-t)/3,4,jade)
-   if(off){
+   if(shut){this.rect(x+3,y+3,k-6,k-6,'#06070ab8');mark(g,'lock',x+k/2,y+k/2-6,17,ivory);this.center(ownLv(s.id)+' 级',x+k/2,y+k-10,12,ivory,0,ui,600)}
+   else if(off){
     g.save();g.beginPath();g.rect(x+3,y+3,k-6,k-6);g.clip()
     this.rect(x,y,k,k,'#06070aad')
     if(ratio>0){

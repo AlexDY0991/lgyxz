@@ -9,8 +9,8 @@ import {performanceCast} from './ultimate-stage.js'
  * Water, broken reflections, wind, occlusion and pan are evaluated at render time.
  * Simulation coordinates are projected onto the floor in projected map units.
  */
-// The dial of 绝活 and the face behind a big skill come with the 3D view.
-export {knackHud} from './ui/knackdial.js'
+// 流派 in words with its page, and the face behind a big skill, come with the 3D view.
+export {styleText,stylePage} from './styletalk.js'
 export {cutIn} from './ui/cutin.js'
 export {wayHud} from './ui/wayhud.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'

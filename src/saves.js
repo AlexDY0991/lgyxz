@@ -10,6 +10,7 @@ import {layers,zones} from './world.js'
 import {readDaily,readBounty,siteOf} from './quests.js'
 import {weekOk,climbOk} from './decree.js'
 import {talentsOk} from './talents.js'
+import {STYLES,STYLE_LV} from './styles.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true,music:true,saver:false,haptic:true})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -100,8 +101,9 @@ export function readProfile(data){
  while(sets&&sets.length<heroes.length)sets.push([null,null])
  check(all(books,heroes.length,(a,i)=>legal(p,i+1,a)))
  p.books=books
- check(all(sets,heroes.length,(a,i)=>all(a,2,t=>t===null||t&&gear(t.equip)&&legal(p,i+1,t.ids))))
+ check(all(sets,heroes.length,(a,i)=>all(a,2,t=>t===null||t&&gear(t.equip)&&legal(p,i+1,t.ids)&&[undefined,0,1].includes(t.style))))
  p.sets=sets
+ if(Array.isArray(data.styles))p.styles=heroes.map((_,i)=>data.styles[i]===1&&STYLES[i+1]&&level(p)>=STYLE_LV?1:0)
  // Retired classes were both cloth casters. Keep inventory and slot upgrades,
  // remap their skill slots and preserve unlocked electives in both presets.
  const old=p.hero,next=successor(old)

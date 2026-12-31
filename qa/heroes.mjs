@@ -85,10 +85,11 @@ run(bell,75);assert.ok(enemy.stun<=bell.time)
 const moon=new Playbill('H13Q'),scene=moon.actor.scene
 run(moon,25)
 assert.ok(scene.mobs[0].butterflyMarks.get(moon.actor.id)>moon.time)
-assert.equal(scene.pets.length,1)
-scene.removePet(scene.pets[0])
+// 蛾群, her first way, flies three; they come back together.
+assert.equal(scene.pets.length,3)
+for(const q of scene.pets.slice())scene.removePet(q)
 run(moon,210);assert.equal(scene.pets.length,0)
-run(moon,45);assert.equal(scene.pets.length,1)
+run(moon,45);assert.equal(scene.pets.length,3)
 
 const dir=mkdtempSync(join(tmpdir(),'chime-family-'))
 let host

@@ -12,7 +12,8 @@ import { bondsFor,applyBonds } from './bonds.js'
 import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
-import { knackCast,knackLand,knackHurt,knackFell,knackTick,knacked,bloom,answer,haste } from './knack.js'
+import { styleCast,styleEdge,styleLand,styleHurt,styleFell,styleSwing,bloom,bite,moths,answer,haste,heft,thirdCut } from './stylecast.js'
+import { way,styleOfSave,OWN_LV } from './styles.js'
 import { applyMarks,markBasic,markSkill,markCast,markRoll,markHurt,markKill,markEdge,markHaste,markTick } from './markcraft.js'
 
 /** 晨星箭 draws this long, in seconds. */
@@ -63,6 +64,7 @@ export function setHero(p,refill=false){
  if(!p.even){applyBoons(p.stat,p.boons);applyMarks(p.stat,p.marks)}
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
+ p.style=p.even?0:p.mirror?p.mirrorStyle||0:styleOfSave(p.data)
  p.look=p.bot?0:appearance(p.data)
  p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data))]
 }
@@ -74,7 +76,7 @@ export function player(id,profile,bot=false){
 export function rest(p,t,clear=false){
  setHero(p,true)
  Object.assign(p,{dead:false,gone:false,invuln:t+1,down:0,cast:null,lock:0,pin:0,buffer:null,strike:null,engaged:0,target:0,animEnd:0,actUntil:0,stun:0,
-  pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,knack:0,hotAt:0,mothAt:0,soulAt:0,companionAt:0,
+  pose:'',speed:0,route:null,busy:0,autoUse:null,attackAt:0,afterCombat:0,charges:0,shield:0,ward:null,stack:0,soulAt:0,thornAt:null,companionAt:0,
   state:{},echo:[],dash:null,lift:0,lastDash:-10,dodgeCue:null,input:{},hold:null,slow:0,roll:2,rollAt:0,lastHit:-45,moveSum:0,chain:0,
   // Timers are absolute scene times; a new scene restarts its clock at 0.
   nextPing:0,flash:0,slowUntil:0,stagger:0,shell:0,mark:0,combo:0,comboAt:-9,opening:0,budget:0,drove:0,fix:(p.fix|0)+1})
@@ -281,6 +283,7 @@ export class Combat {
    if(k.side&&this.friends(p).some(q=>q!==p&&live(q)&&inside(q,p,10*U)))n*=1+k.side
   }
   if(b)n*=(1+b.edge)*(b.rime&&v.slowUntil>t?1+b.rime:1)
+  n*=styleEdge(this,p,v,broken)
   return p.marks?n*markEdge(this,p,v):n
  }
  relic(p){
@@ -377,8 +380,8 @@ export class Combat {
    }
    if(m.record)m.total+=amount
   }
-  if(ctx||swing)knackLand(this,p,v,ctx,swing)
-  if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;if(!v.dead){this.kill(v,p);knackFell(this,p,v)}}
+  if(ctx||swing)styleLand(this,p,v,ctx,swing)
+  if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;if(!v.dead){this.kill(v,p);styleFell(this,p,v)}}
   if(first&&p.marks)markSkill(this,p,v,ctx)
   if(!direct)return amount
   const t=this.t
@@ -487,7 +490,7 @@ export class Combat {
   }
   if(!props.must&&!props.dot&&damage>p.mhp*.2&&has(p,'GC03')&&ready(p,'GC03',time)){cd(p,'GC03',time,18);damage*=.5;this.fx('number',p,{text:'余温',c:'#ffb67a',style:'word',who:p.id})}
   const whole=damage
-  if(!props.dot&&!props.must&&p.player)knackHurt(this,p,e,block||p.shield>0)
+  if(!props.dot&&!props.must&&p.player)styleHurt(this,p,e)
   if((block||p.shield>0)&&!props.must){
    if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
    if(has(p,'GA02')&&ready(p,'GA02',time)){p.state.roots=true;cd(p,'GA02',time,6)}
@@ -538,14 +541,14 @@ export class Combat {
    const w=g.state.wall
    if(w?.end>this.t&&inside(p,w,6*U)&&(dst(p,w)<14||angleDist(dir(w,p),w.a)>1.45))wall=.55
    if(this.playing(g,p,2))slow=.88
-   if(g.hero!==11)continue
+   if(g.hero!==11||way(g)===1)continue
    if(g!==p&&inside(p,g,6*U))k=Math.min(k,.9)
    if(g.state.bastion>this.t&&inside(p,g.state.bastionAt,3.5*U))k=Math.min(k,k*.7)
   }
   return k*wall*slow
  }
  /** 换个调: is this tune (1 fast, 2 slow) of g's reaching p? */
- playing(g,p,tune){return g.state.tune===tune&&live(g)&&g.book.includes('H07X')&&inside(p,g,10*U)}
+ playing(g,p,tune){return g.state.tune===tune&&(g===p||way(g)!==1)&&live(g)&&g.book.includes('H07X')&&inside(p,g,10*U)}
  /** 羁绊: party mates standing on this map wake their shared bonds. */
  checkBonds(){
   if(this.z.arena)return
@@ -583,14 +586,14 @@ export class Combat {
   const heavy=swing===3
   p.combo=swing;p.comboAt=this.t
   animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,ranged?.42:heavy?.5:.38)
-  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*haste(p)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)*(p.marks?markHaste(this,p):1)
+  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*haste(this,p)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)*(p.marks?markHaste(this,p):1)
   p.target=v.id
   const span=dst(p,v)
   // Only an uncommitted melee swing can be abandoned. A launched bolt,
   // or a cut already on screen, retains its direction and one hit.
   const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,temper,bash,stack,combo,comboAt}
   // 黎晓: the farther the shot, the harder it lands (up to 40% at 8 yards).
-  const far=p.hero===9?1+.4*clamp((span-3*U)/(5*U),0,1):1
+  const far=p.hero===9&&way(p)!==1?1+.4*clamp((span-3*U)/(5*U),0,1):1
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
   else this.after(heavy?.12:.06,()=>{
    if(cut.cancelled)return
@@ -600,7 +603,7 @@ export class Combat {
   this.after(ranged?span/475+.05:heavy?.2:.13,()=>{
    if(cut?.cancelled||!live(v)||v.scene!==this)return
    const third=p.hero===12&&p.stack===2
-   const damage=(bash?1.5:ranged?.56:heavy?.66:.42)+(third?.85:0)
+   const damage=(bash?1.5:ranged?.56:heavy?.66:.42)*heft(p)+(third?thirdCut(p):0)
    const counter=counterUntil>this.t&&counterUntil===p.state.counterUntil&&v.foe&&!v.player&&!v.dummy&&!p.duel
    const landed=this.hit(p,v,damage*(counter?1.2:1)*(keen&&temper?1+temper:1)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
    if(landed&&counter){
@@ -612,25 +615,27 @@ export class Combat {
     p.stack=(p.stack+1)%3
     if(third){
      this.fx('slash',p,{r:54,a:p.a,angle:1.35,c:fire,heavy:true,silent:true,key:'H12P',source:p.id})
-     this.heal(p,p,p.mhp*.04)
+     if(way(p)!==1)this.heal(p,p,p.mhp*.04)
     }
    }
-   if(bash&&knacked(this,p))bloom(this,p,v)
+   if(landed)styleSwing(this,p,v,{heavy,third})
+   if(bash&&way(p)>=0)bloom(this,p,v)
    else if(bash){
     this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,silent:true,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
     for(const u of unitsIn(this.foes(p),p,3*U))if(!u.boss){u.taunt=p.id;u.tauntEnd=this.t+2}
     this.heal(p,p,p.mhp*.06)
    }
    if(p.hero===9&&live(v)&&(v.boss||v.elite||v.chief)){this.stagger(p,v,4);v.sunBy=p.id;v.sunMark=this.t+3}
-   if(dawnUp){
+   if(dawnUp&&way(p)===0&&live(v))this.hit(p,v,.6,null,'followup')
+   else if(dawnUp){
     const seen=new Set([v.id])
-    for(let i=0;i<2;i++){
+    for(let i=0;i<(way(p)===1?4:2);i++){
      const u=closest(this.foes(p),v,5*U,u=>!seen.has(u.id))
      if(!u)break
      seen.add(u.id);this.fx('bolt',v,{to:at(u),c:dawn,duration:.12,source:p.id,basic:9});this.hit(p,u,.55,null,'followup')
     }
    }
-   if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,.8,fire);this.heal(p,p,p.mhp*.05)}
+   if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,way(p)===1?1.6:.8,fire);if(way(p)!==1)this.heal(p,p,p.mhp*.05)}
    if(p.state.roots){p.state.roots=false;this.heal(p,p,p.mhp*.04)}
    if(p.hero===2&&span>=6*U&&p.stack<3){
     p.stack++
@@ -720,6 +725,9 @@ export class Combat {
   if(p.duel&&p.duel.phase!=='fight')return
   const key=p.book[index],data=skills[key]
   if(!data||!ready(p,key,this.t)||this.bars(p,'cast'))return
+  // Own skills come one by one: OWN_LV. The practice hall lends them all.
+  const place=heroes[p.hero-1].skills.findIndex(s=>s.id===key)
+  if(place>0&&!p.loan&&!p.duel&&!p.bot&&p.stat.lv<OWN_LV[place])return this.note(p,OWN_LV[place]+' 级学会「'+data.name+'」',data.icon)
   if(key==='T01'){
    const own=heroes[p.hero-1].mastery?.id
    const rift=this.z.id===RIFT&&(p.boons?.surge||p.boons?.shelter)
@@ -777,7 +785,6 @@ export class Combat {
    ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
   this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   if(p.marks)markCast(this,p,key,ult,isDamaging,ctx)
-  knackCast(this,p,{key,index,harm:isDamaging,ult,a,spot,target})
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)
    if(result&&echo){
@@ -822,6 +829,7 @@ export class Combat {
    this.impel(p,end,len,.25,.07)
    sweep(here,end,17,v=>{hit(v,d);if(fn)fn(v)},fx,'rush')
   }
+  if(styleCast(this,p,key,{ring,fan,sweep,rush,hit,later,a,here,spot,target,aim,stat,t,ctx}))return
   switch(key){
   case 'H01Q':
    later(.07,()=>fan(3.45*U,1.34,1.45,fire,v=>this.slowMob(v,.3,2)));break
@@ -1164,7 +1172,8 @@ export class Combat {
     if(p.loan&&p.book.includes('T01'))p.state.rewindUntil=this.t+3
     cd(p,key,this.t,duration);p.a=face;animate(p,'shot',this.t,.42)
     if(k>=1)this.fx('burst',p,{c:dawn,r:26,flash:.3,shake:.5,source:p.id,key})
-    sweep(at(p),step(p,face,12*U),10+4*k,v=>{if(k>=1)this.stagger(p,v,30,true);hit(v,1.2+2.2*k)},dawn,'bolt')
+    const met=new Set(),wide=way(p)===1
+    for(const d of wide?[0,-.16,.16]:[0])sweep(at(p),step(p,face+d,12*U),10+4*k,v=>{if(met.has(v))return;met.add(v);if(k>=1)this.stagger(p,v,30,true);hit(v,(1.2+2.2*k)*(way(p)===0?1.15:1))},dawn,'bolt')
    };break
   case 'H10X':
    for(const q of mate?[p,mate]:[p])this.heal(p,q,stat.power*(mate?.9:1.4))
@@ -1265,14 +1274,15 @@ export class Combat {
   if(!live(p)||p.hero!==(q.family==='moon'?13:6)||p.scene!==this){this.removePet(q);return}
   if(q.dash){this.slide(q,dt);return}
   if(q.family==='double')return
-  const target=this.foes(p).find(v=>live(v)&&v.id===p.target&&inside(v,p,10*U))||closest(this.foes(p),q,p.duel?12*U:6*U,v=>p.duel||v.aggro&&inside(v,p,9*U))
+  // The first goes where its owner strikes, the other two to whoever is near.
+  const target=!q.free&&this.foes(p).find(v=>live(v)&&v.id===p.target&&inside(v,p,10*U))||closest(this.foes(p),q,p.duel?12*U:6*U,v=>p.duel||v.aggro&&inside(v,p,9*U))
   if(target){
    this.chase(q,target,94,dt,target.radius+13)
    if(inside(target,q,22)&&q.attackAt<=this.t){
     q.a=dir(q,target);animate(q,'attack',this.t,.44);q.attackAt=this.t+1.5
     if(q.family==='moon'){
      this.fx('bolt',q,{to:at(target),c:mint,duration:.15,silent:true,key:'H13P',source:p.id})
-     this.hit(p,target,target.butterflyMarks?.get(p.id)>this.t?.9:.45,null,'followup')
+     bite(this,p,target)
      return
     }
     this.hit(p,target,.48,null,'followup');this.fx('slash',q,{a:q.a,angle:.91,c:lilac,r:20,silent:true,key:'H06P',source:p.id})
@@ -1313,15 +1323,21 @@ export class Combat {
   }
   if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6*(1-(p.stat?.roll||0))}
   if(p.marks)markTick(this,p,dt)
-  if(p.knack||p.stack)knackTick(this,p,dt)
   if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
   if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
   if(p.hero===10&&p.engaged>t&&ready(p,'pass',t)){
-   const q=unitsIn(this.friends(p),p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
-   if(q){cd(p,'pass',t,5);this.fx('beam',p,{to:at(q),c:coral,key:'H10P',source:p.id});this.heal(p,q,p.stat.power*.5)}
+   const s=way(p),q=unitsIn(this.friends(p),p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
+   const v=s===1&&(this.target(p,step(p,p.a,60),8*U)||closest(this.foes(p),p,8*U,v=>v.aggro))
+   if(q||v)cd(p,'pass',t,5)
+   if(v){this.fx('beam',p,{to:at(v),c:coral,key:'H10P',source:p.id});this.hit(p,v,1.1)}
+   if(q){this.fx('beam',p,{to:at(q),c:coral,key:'H10P',source:p.id});this.heal(p,q,p.stat.power*(s===1?.25:s===0?.6:.5))}
   }
   const companion=p.hero===6?'wolf':p.hero===13?'moon':null
-  if(companion&&p.companionAt<=t&&!this.pets.some(v=>v.owner===p&&v.family===companion&&live(v)))this.pet(p,companion,step(p,p.a-1.4,22))
+  if(companion&&p.companionAt<=t){
+   const own=this.pets.filter(v=>v.owner===p&&v.family===companion&&live(v)),most=companion==='moon'?moths(p):1
+   if(own.length<most)this.pet(p,companion,step(p,p.a-1.4+own.length*1.4,22)).free=own.length>0
+   else if(own.length>most)this.removePet(own.pop())
+  }
   if(t-p.lastHit>7&&!this.bossActive&&!p.bot&&!p.duel){
    if(p.hp<p.mhp)this.heal(null,p,p.mhp*.065*dt,true)
   }
