@@ -1,3 +1,4 @@
+import {wreckRole} from './wreck.js'
 import {StoneStage} from './stone-cut.js'
 import {StoneDrops} from './stone-drop.js'
 export {rangedCue} from './ranged-audio.js'
@@ -463,7 +464,7 @@ export class Theatre{
   const shade=typeof e.model==='string'&&e.model.startsWith('shard')
   if(!shade)askBody(e.model)
   const island=e.foe&&!e.dummy&&(zone>=40&&zone<=51||zone>=71&&zone<=87) ? (e.geode?2:1) : 0
-  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(e.model,e.livery,island);a.type=e.model;a.group=new T.Group()
+  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(wreckRole(zone,e)||e.model,e.livery,island);a.type=e.model;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
   a.extent=extent

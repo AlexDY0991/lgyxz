@@ -1,3 +1,4 @@
+import {wreckFloor} from './wreck-cues.js'
 import {study,warning as studyWarning} from './bounty.js'
 import {FightLabels} from './fight-labels.js'
 import {backdrop,wake} from './ultimate-stage.js'
@@ -42,6 +43,7 @@ export class Details {
   this.hidden=false;this.reduced=false;this.W=1280;this.H=720
  }
  reset(z){
+  this.lastAnchor=null
   this.boots=null;this.marks.length=0;this.spells.clear();this.fx.length=0;this.particles.length=0;this.stride.clear();this.zone=z
   const r=seedRng(z.id+395)
   this.air=Array.from({length:228},()=>({x:r(),y:r(),z:.18+r()*.82,t:r()*tau,s:r()}))
@@ -164,6 +166,7 @@ export class Details {
    if(x.cue||x.rift)drawStrike(this,x,g)
    else this.warning(x,g,x.hand?now:frame.t)
   }
+  if(frame.zone===74||frame.zone===75)wreckFloor(this,g)
   for(const u of frame.units){
    if(u.dead||u.gone)continue
    const [x,y]=this.screen(u)
