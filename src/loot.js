@@ -1,10 +1,5 @@
 import {passed} from './tales/list.js'
 import {lookSlots,pattern,collected} from './livery.js'
-/**
- * Account progression and settlement. No browser objects, no networking.
- * This module is also run by the room host. Transactions operate on the
- * server's own copy of a profile. All instance IDs are allocated there.
- */
 import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,FREE_LEVEL,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
 import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,SAFE_UP,GAIN,upCost,salvage,sellGold,rerollGold,materials,MATS,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold,DROPS,rollRank,SET_SLOT,setsFor,finder} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
@@ -13,6 +8,11 @@ import {TUNE} from './tune.js'
 import {applyTalents,noTalents,setTalent,TIERS} from './talents.js'
 import {setFork} from './forks.js'
 import {STYLES,STYLE_LV,OWN_LV,styleName,styleOfSave} from './styles.js'
+/**
+ * Account progression and settlement. No browser objects, no networking.
+ * This module is also run by the room host. Transactions operate on the
+ * server's own copy of a profile. All instance IDs are allocated there.
+ */
 import spec from './design.json' with {type:'json'}
 /** Levels come mostly from hunting: about five hours of steady farming
  * from 1 to 20. The table extends itself when LEVEL_CAP is raised. */
@@ -516,7 +516,7 @@ const dungeonName=id=>dungeons.find(d=>d.id===id)?.name||''
  * Below SET_LV a dungeon is part of the way up and is never counted. */
 export const WEEK_RUNS=2,SET_LV=20
 export const runsLeft=(p,week)=>level(p)<SET_LV?WEEK_RUNS:Math.max(0,WEEK_RUNS-(p.runs?.[0]===week?p.runs[1]:0))
-export const runsText=(p,week)=>level(p)<SET_LV?'':runsLeft(p,week)?'本周完整奖励  还剩 '+runsLeft(p,week)+' / '+WEEK_RUNS+' 次':'本周 '+WEEK_RUNS+' 次完整奖励已领 · 再打只有少量金币和经验'
+export const runsText=(p,week)=>level(p)<SET_LV?'':runsLeft(p,week)?'本周完整奖励还剩 '+runsLeft(p,week)+'/'+WEEK_RUNS+' 次':'本周 '+WEEK_RUNS+' 次完整奖励已领 · 再打只有少量金币和经验'
 /** The two set pieces a full clear offers. The first is one the hero still
  * misses of the set nearest to done; the second is something else. */
 export function offerOf(p,i,ilv,floor,rng){

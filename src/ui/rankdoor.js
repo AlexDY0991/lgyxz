@@ -8,7 +8,7 @@ import {later} from './later.js'
 import {heroes,clamp} from '../core.js'
 import {BOARDS,boardOf,roleOf,TOP} from '../ranks.js'
 
-const PER=15
+const PER=6
 const kit={PER,ivory,antique,gold,dim,faint,pale,jade,serif,ui,number,vert,horiz,trim,mark,line,dot,glowAt,shade,star,requests,tabs,room,heroes,clamp,BOARDS,boardOf,roleOf,TOP}
 export const RankBoard=Base=>class extends Base {
  openRanks(){
@@ -26,7 +26,7 @@ export const RankBoard=Base=>class extends Base {
   const pages=Math.max(1,Math.ceil((this.app.ranks?.boards?.[this.rankTab]?.length||0)/PER))
   this.rankPage=Math.max(0,Math.min(pages-1,this.rankPage+(this.rankWheel>0?1:-1)));this.rankWheel=0
  }
- rankPanel(){later(this,'rank','排行榜',1144,690,()=>import('./rankboard.js'))?.rankPage(this,kit)}
+ rankPanel(){later(this,'rank','排行榜',1280,748,()=>import('./rankboard.js'))?.rankPage(this,kit)}
  /** 飞行挑战: asked for when opened, then kept fresh by the page. */
  skyPage(){later(this,'sky','飞行挑战',1240,724,()=>import('./airfield.js'))?.fieldPage(this,kit)}
 }

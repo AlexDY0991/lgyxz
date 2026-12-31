@@ -33,7 +33,7 @@ export function tabs(v,id,labels,active,x,y,width,on,h=68){
    line(g,[X,y+h,X+step,y+h],horiz(g,X,step,'#aa82442f','#fbd795','#aa82442f'),2)
    lozenge(g,X+step/2,y+h,5,gold)
   }
-  v.center(name,X+step/2,y+h/2,sel?29:25,sel?gold:pale,2,serif,600,step-10)
+  v.center(name,X+step/2,y+h/2,sel?either(29,24):either(25,22),sel?gold:pale,either(2,1),serif,600,step-6)
  })
 }
 export function title(v,text,x,y,w,sub=''){
@@ -427,16 +427,16 @@ function forge(v,p,x,y,w){
   tile(v,item,'worn'+i,b+80*i,y+87,73,!!item&&item===t,item?()=>q.uid=item.uid:null,'+'+(item?stepOf(v,item):0))
   if(!reroll&&item)over(v,item,b+80*i,y+87,73)
  })
- v.text(auraLine(p),b,y+181,20,aura(p)?AURA[aura(p)].c:dim,'left',ui,400,0,553)
+ if(aura(p)||now>=SAFE_UP)v.text(auraLine(p),b,y+183,20,aura(p)?AURA[aura(p)].c:dim,'left',ui,400,0,553)
  if(!t){v.center('请选择锻造装备',b+276,y+365,25,pale);return}
  const u=now<MAX_UP?upCost(now+1):null,max=!reroll&&!u,gg=rerollGold(t),boost=k=>Math.round((gain(k)-1)*100)+'%'
  v.text(reroll?'重置额外词条':slotNames[t.slot]+'   +'+now+(u?'  →  +'+(now+1):''),b,y+223,29,gold,'left',serif,600,1,350)
  v.text(reroll?'保留固定词条':u?'成功率  '+u[2]+'%':'已满级',b+552,y+223,25,u&&u[2]<100&&!reroll?'#ffae62':jade,'right',ui,400,0,either(230,190))
- v.text(reroll?'立即替换原有额外词条':'全部词条  +'+boost(now)+(u?'  →  +'+boost(now+1):''),b,y+271,22,pale,'left',ui,400,0,553)
+ if(!reroll)v.text('全部词条  +'+boost(now)+(u?'  →  +'+boost(now+1):''),b,y+271,22,pale,'left',ui,400,0,553)
  const costs=reroll?[['stone',1],['gold',gg]]:u?[['bless',u[0]],['soul',u[1]]].filter(q=>q[1]):[]
  if(reroll)costs.forEach(([k,need],i)=>due(v,p,k,need,b,y+336+i*62,552))
  else{
-  stone(v,'bless',b,y+308,270,94,'+1 到 +6 必成');stone(v,'soul',b+282,y+308,270,94,'+7 到 +9')
+  stone(v,'bless',b,y+308,270,94,'+1 到 +6');stone(v,'soul',b+282,y+308,270,94,'+7 到 +9')
   v.text('点宝石，再点装备',b,y+436,22,pale,'left',ui,400,0,552)
  }
  v.para(reroll?t.lock?'请先解锁装备':'洗炼结果无法撤销':!u?'已达最高强化':u[1]?'失败回到 +'+SAFE_UP+'，装备不会损坏':'',b,y+(costs.length>2?510:486),552,21,u?.[2]&&!reroll?'#ffae62':antique,28,ui,2)

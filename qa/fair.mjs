@@ -22,16 +22,17 @@ import {geared} from './runs.mjs'
    const [g1,g2]=await Promise.all(['卖家','买家'].map((n,i)=>new Guest(host.url,12,n+way).join()))
    const a=w.people.get(g1.id),b=w.people.get(g2.id)
    if(b.scene!==a.scene){b.scene.leave(b);a.scene.enter(b)}
-   const t=addItem(a.data,4,0);t.lock=false;touch(a.data);b.data.gold=1000;touch(b.data)
+   const t=addItem(a.data,4,0);t.lock=false;a.data.bless=3;b.data.bless=0;touch(a.data);b.data.gold=1000;touch(b.data)
    await pause(450)
    console.log=()=>{} // the ledger line of every trade
    const go=(p,c)=>w.tradeOp(p,c)
    go(b,{act:'ask',id:a.id});go(a,{act:'accept',id:b.id})
    assert(a.trade&&a.trade===b.trade,'trading')
-   go(a,{act:'put',uid:t.uid});go(b,{act:'gold',amount:1000})
+   go(a,{act:'put',uid:t.uid});go(b,{act:'gold',amount:1000});go(a,{act:'mat',k:'bless',n:2})
+   assert.equal(w.trades.get(a.trade).offer[a.id].mats.bless,2,'the stones are on the table')
    go(a,{act:'lock'});go(b,{act:'lock'});go(a,{act:'confirm'});go(b,{act:'confirm'})
    console.log=log
-   assert.equal(a.data.gold>=1000,true,'paid');assert(b.data.bag.some(v=>v.rank===4),'handed over')
+   assert.equal(a.data.gold>=1000,true,'paid');assert(b.data.bag.some(v=>v.rank===4),'handed over');assert.deepEqual([a.data.bless,b.data.bless],[1,2],'stones handed over')
    books.length=0
    if(way==='退出')w.people.get(g2.id)&&g2.send({op:'leave'});else g2.ws.terminate()
    await until(()=>books.some(l=>l.includes(b.data.name)),'saved '+way)

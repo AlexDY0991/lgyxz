@@ -9,8 +9,7 @@ function offer(v,o,who,x,y,w,index){
  const g=v.g,q=v.tradeState,H=226,c=o.ok?'#7fe3b4':o.lock?gold:'#5a4a36'
  trim(g,x,y,w,H,c,vert(g,y,H,o.lock?'#2c241a':'#17181b','#0c0e12'),6,o.lock?2.2:1.2)
  v.artIcon('face'+who.hero,x+14,y+12,58,index?antique:jade)
- v.text(who.name,x+88,y+32,26,ivory,'left',serif,600,1,w-330)
- v.text(index?'对方':'我',x+88,y+60,19,dim)
+ v.text(who.name,x+88,y+42,26,ivory,'left',serif,600,1,w-330)
  const state=o.ok?'已确认':o.lock?'已锁定':'选择中'
  v.text(state,x+w-18,y+42,23,o.ok?jade:o.lock?gold:dim,'right',ui,600)
  if(o.lock)mark(g,o.ok?'check':'lock',x+w-108,y+41,24,o.ok?jade:gold,1.8)

@@ -1,7 +1,7 @@
 /** 见闻录 (a part of its own, see build.mjs): the eight things that happen on the
  * road, and the twenty-four sentences somebody never finished. What has not
  * been met keeps its picture dark; what has not been heard says where to look. */
-import {trim,vert,ivory,antique,gold,jade,pale,dim,serif,ui,number} from './base.js'
+import {trim,vert,ivory,antique,gold,jade,pale,serif,ui,number} from './base.js'
 import {questTabs} from './nightdoor.js'
 import {WAYS,wayKinds,wayKey,met} from '../ways.js'
 import {WORDS,WORD_GIFTS,wordKey,heard} from '../whispers.js'
@@ -33,7 +33,7 @@ export function whereabouts(o){
  return {wn:'地图西北角',en:'地图东北角',ws:'地图西南角',es:'地图东南角',n:'地图北边',s:'地图南边',w:'地图西边',e:'地图东边'}[u+v]||'地图中间'
 }
 export function wayPage(v){
- const g=v.g,p=v.profile,{x,y}=v.shell('见闻录','',1240,724),t=v.time,seen=p.seen||[],l=x+34,W=470
+ const g=v.g,p=v.profile,{x,y}=v.shell('见闻录','',1240,724),lv=level(p),t=v.time,seen=p.seen||[],l=x+34,W=470
  questTabs(v,x,y,3)
  v.heading('路上的事',l,y+118,W,met(p).length+' / '+wayKinds.length)
  wayKinds.forEach((k,i)=>{
@@ -41,28 +41,26 @@ export function wayPage(v){
   trim(g,X,Y,w,h,on?q.c+'a0':'#3c362e',vert(g,Y,h,on?'#241d1a':'#16141a','#0f1114'),6,1.3)
   if(on)glowAt(g,q.c,X+40,Y+36,46,.34)
   g.save();g.translate(X+40,Y+36);if(!on){g.globalAlpha=.2;g.filter='grayscale(1)'}pics[k](g,on?t:0);g.restore()
-  const name=on?q.name:'还没遇到',zn=either(on?24:22,18.5),part=english()?v.lines(name,w-88,zn,ui,600):[name]
-  part.forEach((s,j)=>v.text(s,X+78,Y+36+(j-(part.length-1)/2)*21,zn,on?ivory:dim,'left',either(serif,ui),600,either(.6,0),w-84))
-  const row=on?q.tip:level(p)<q.min?q.min+' 级后可能遇到':q.see
-  const z=either(18,16),gap=either(24,19);v.lines(row,w-26,z,ui,500).slice(0,either(2,3)).forEach((s,j)=>v.text(s,X+14,Y+either(76,70)+j*gap,z,on?pale:dim,'left',ui,500,0,w-26))
+  // Met: its name, and what to do next time. Not yet: only where to look.
+  const row=on?q.tip:lv<q.min?q.min+' 级后可能遇到':q.see,z=either(20,18),gap=either(26,21)
+  if(on){
+   const zn=either(24,19),part=english()?v.lines(q.name,w-88,zn,ui,600):[q.name]
+   part.forEach((s,j)=>v.text(s,X+78,Y+36+(j-(part.length-1)/2)*21,zn,ivory,'left',either(serif,ui),600,either(.6,0),w-84))
+   v.lines(row,w-26,z,ui,500).slice(0,2).forEach((s,j)=>v.text(s,X+14,Y+either(78,76)+j*gap,z,pale,'left',ui,500,0,w-26))
+  }else v.lines(row,w-92,z,ui,500).slice(0,4).forEach((s,j,all)=>v.text(s,X+80,Y+h/2+(j-(all.length-1)/2)*gap,z,antique,'left',ui,500,0,w-90))
  })
  v.text(met(p).length<wayKinds.length?'集齐八种有大奖':'已集齐',l,y+690,18.5,met(p).length<wayKinds.length?antique:jade,'left',ui,500,0,W)
- // The sentences: twelve on a sheet.
- const r=l+W+28,rw=1240-68-W-28,at=v.wordSheet??(zones[v.frame.zone]&&[5,18,19].includes(v.frame.zone)?1:0),list=WORDS.slice(at*12,at*12+12),n=heard(p)
+ // The sentences: six on a sheet, in one row each.
+ const r=l+W+28,rw=1240-68-W-28,at=v.wordSheet??([5,18,19].includes(v.frame.zone)?2:0),list=WORDS.slice(at*6,at*6+6),n=heard(p)
  v.heading('没说完的话',r,y+118,rw,n+' / '+WORDS.length)
- for(const [i,s] of [zones[1].name,'更远的地方'].entries())v.button('words'+i,s+'  '+WORDS.slice(i*12,i*12+12).filter(o=>seen.includes(wordKey(o))).length+'/12',r+i*(rw/2+4),y+140,rw/2-4,50,()=>{v.wordSheet=i},false,i===at)
+ for(let i=0;i<4;i++)v.button('words'+i,(i<2?zones[1].name:'更远的地方')+' '+(i%2+1),r+i*(rw+8)/4,y+138,(rw+8)/4-8,52,()=>{v.wordSheet=i},false,i===at)
  list.forEach((o,i)=>{
-  const on=seen.includes(wordKey(o)),w=(rw-10)/2,h=66,X=r+(i>=6?w+10:0),Y=y+200+i%6*(h+5)
+  const on=seen.includes(wordKey(o)),w=rw,h=66,X=r,Y=y+200+i*(h+5)
   trim(g,X,Y,w,h,on?'#7b8fb8':'#33343c',vert(g,Y,h,on?'#1a2033':'#14141a','#0e1016'),5,1.1)
   if(on){
-   // English runs longer: three or four small rows in place of two.
-   const face=either(serif,ui),cut=(s,z)=>english()?v.lines(s,w-22,z,face,500):[s]
-   let z=either(18.5,15);if(cut(o.a,z).length+cut(o.b,z).length>3)z=13.2
-   const all=[...cut(o.a,z).map(s=>[s,'#c3d2ee']),...cut(o.b,z).map(s=>[s,'#ffe2a6'])],gap=all.length>3?15:all.length>2?19:25
-   all.forEach(([s,c],j)=>v.text(s,X+12,Y+h/2+(j-(all.length-1)/2)*gap+.5,z,c,'left',face,c==='#ffe2a6'?600:500,0,w-20))
+   for(const [j,[s,c]] of [[o.a,'#c3d2ee'],[o.b,'#ffe2a6']].entries())v.text(s,X+16,Y+h/2+(j-.5)*27,20,c,'left',either(serif,ui),j?600:500,0,w-32)
   }else{
-   v.text('……',X+13,Y+22,20,dim,'left',serif,500,2)
-   v.text((at?zones[o.zone].name+' · ':'')+whereabouts(o),X+13,Y+46,17.5,antique,'left',ui,500,0,w-24)
+   v.text((at>1?zones[o.zone].name+' · ':'')+whereabouts(o),X+13,Y+h/2+1,20,antique,'left',ui,500,0,w-24)
   }
  })
  // What comes for six, twelve, eighteen and all of them.
@@ -70,6 +68,6 @@ export function wayPage(v){
  v.rect(r+30,Y,L,6,'#1b1f2c');v.rect(r+30,Y,L*clamp(n/WORDS.length,0,1),6,'#a9c6ff')
  for(const q of WORD_GIFTS){
   const X=r+30+L*q.n/WORDS.length,on=n>=q.n;lozenge(g,X,Y+3,9,on?'#eaf2ff':'#5f667a',on?'#7fa8ff':'#12141c')
-  v.text(q.n+' 句 · '+(on?'已领取':q.rank?'装备':q.stone?'附魔石':'金币'),X,Y+30,17.5,on?jade:antique,'center',ui,500,0,144)
+  v.text(q.n+' 句 · '+(on?'已领取':q.rank?'装备':q.stone?either('洗炼石','Stones'):'金币'),X,Y+30,17.5,on?jade:antique,'center',ui,500,0,144)
  }
 }

@@ -81,7 +81,7 @@ export function lootStrip(v,i,echo,x,y,w,h){
   v.action('preview'+j,q.name,X,y,h,h,()=>open(group,index))
  }
  const X=x+5*(h+gap)
- v.button('moreLoot','掉落详情',X,y,w-(X-x),h,()=>open(),true)
+ v.button('moreLoot','掉落',X,y,w-(X-x),h,()=>open(),true)
 }
 
 const center=(v,s,x,y,n,c,w)=>v.center(s,x,y,n,c,.4,ui,500,w)
@@ -232,7 +232,7 @@ function detail(v,b,q,x,y,w,h){
 
 export function lootBook(v){
  const b=v.bookLoot,{i,echo,items}=b,d=dungeons[i],slots=SET_SLOT[i]
- const {x,y}=v.shell(tr(d.name)+'   ·   '+tr('掉落详情'),'',1260,736)
+ const {x,y}=v.shell(tr(d.name)+'   ·   '+tr('掉落'),'',1260,736)
  const X=x+32,W=656,g=v.g,Y=y+98
  v.button('rates',b.rates?either('装备预览','Items'):either('掉落几率','Drop Rates'),x+796,y+12,175,54,()=>b.rates=!b.rates,false,b.rates)
  v.button('dunDrops','返回',x+984,y+12,179,54,()=>v.back())

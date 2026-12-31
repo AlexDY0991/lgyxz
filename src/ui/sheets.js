@@ -309,7 +309,7 @@ export class Sheets extends HUD {
    ranks.forEach((r,j)=>{
     const xx=bx+j*40,on=q.salv.includes(j),hot=this.action('salv'+j,r,xx,y+605,36,32,()=>{q.salv=on?q.salv.filter(v=>v!==j):[...q.salv,j].sort();q.sure=0},{title:'白绿蓝紫橙'[j]+'色 · '+r+'装备',detail:on?'已选中，再点取消':'点选加入一键拆解'})
     trim(g,xx,y+605,36,32,on?rarity[j]:hot?'#8d7350':'#4a3f33',on?rarity[j]+'2e':'#141416',3.5,on?1.4:1)
-    this.center('白绿蓝紫橙'[j],xx+18,y+621,either(15,11),on?rarity[j]:dim,0,serif,600,34)
+    this.center(either('白绿蓝紫橙'[j],'CUREL'[j]),xx+18,y+621,15,on?rarity[j]:dim,0,serif,600,34)
    })
    const risky=junk.some(t=>t.rank>=3),sure=q.sure===junk.length&&junk.length>0
    this.button('salvage',sure?'确认拆解 '+junk.length+' 件':'拆解 '+junk.length+' 件',bx+206,y+604,131,34,()=>{
@@ -436,7 +436,7 @@ export class Sheets extends HUD {
    if(b){this.artIcon(b,bx+2,yy+3,50,rarity[b.rank],on);this.text(b.lv+'',bx+46,yy+49,11,ivory,'right',number,600)}
    else{trim(g,bx+2,yy+3,50,50,'#594b3a','#151418',4)}
    this.text(b?gearName(b):'空位',bx+66,yy+22,16,b?rarity[b.rank]:dust,'left',serif,600,.3,200)
-   this.text(slotNames[i]+(b?'  ·  '+ranks[b.rank]+'  ·  '+b.lv+' 级':''),bx+66,yy+44,12.8,dim,'left',ui,400,0,200)
+   this.text(slotNames[i],bx+66,yy+44,14,dim,'left',ui,400,0,200)
    if(b?.up)this.text('+'+b.up,bx+326,yy+30,16,gold,'right',number,600)
   }
   const sets=SETS.map((q,k)=>[q,slots(p).filter(a=>a?.set===k).length]).filter(([,n])=>n)
@@ -445,7 +445,6 @@ export class Sheets extends HUD {
    this.text('「'+q.name+'」 '+n+' / 4',bx,yy,14.4,gold,'left',ui,500)
    this.text((n>=2?'✓ ':'')+'2 件 '+q.two+'   '+(n>=4?'✓ ':'')+'4 件 特效',bx+120,yy,13,n>=2?jade:dim,'left',ui,400,0,210)
   }
-  if(!sets.length)this.text('未激活套装',bx,y+604,13.4,faint)
   const selected=this.lookSlot!=null&&worn(p,this.lookSlot)
   if(selected){
    this.itemCard(p,selected,cx,y)
@@ -453,14 +452,16 @@ export class Sheets extends HUD {
    if(!peek)this.button('viewBag','前往行装',cx+168,y+546,171,51,()=>{this.open('bag');this.inv.uid=selected.uid},true)
    return
   }
-  this.heading('属性',cx,y+117,338,'')
-  for(let [i,[k,v,id,src,off,use]] of statRows(st).entries()){
-   const yy=y+157+i*25.4
+  this.heading(either('属性','Stats'),cx,y+117,338,'')
+  // A stat nobody has yet is no news: only what counts is listed.
+  const has=statRows(st).filter(r=>r[2]!=='sk'&&/[1-9]/.test(String(r[1]))),row=Math.min(34,508/has.length)
+  for(let [i,[k,v,id,src,off,use]] of has.entries()){
+   const yy=y+160+i*row
    this.action('row'+id,k,cx-4,yy-16,346,24,null,{title:k+'  '+v,detail:STAT_HELP[id]||STAT_HELP[id.slice(0,2)]||'',note:src},false)
    const hot=this.hot(cx-4,yy-16,346,24)
    if(hot)this.rect(cx-4,yy-16,346,24,horiz(g,cx,346,'#68513330','#16151200'))
-   this.text(k,cx,yy,14.2,hot?gold:use?jade:antique)
-   this.text(String(v),cx+338,yy,15,use?jade:ivory,'right',number,500,0,180)
+   this.text(k,cx,yy,16.5,hot?gold:use?jade:antique,'left',ui,400,0,240)
+   this.text(String(v),cx+338,yy,17,use?jade:ivory,'right',number,500,0,180)
   }
  }
  /** Trading with one player: my backpack, my offer, their offer. */
@@ -515,21 +516,21 @@ export class Sheets extends HUD {
   if(this.app.pad)return skillPage(this)
   const p=this.profile,g=this.g,h=heroes[p.hero-1],me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)
   const training=q.trial,book=q.ids,has=k=>training||h.skills.some(s=>s.id===k)||studied(p,k)
-  const {x,y,w}=this.shell(training?'演武场':'招式书',training?'可试用全部招式，不影响原配置':'技能配置',1144,701)
+  const {x,y,w}=this.shell(training?'演武场':'招式书',training?'离港后恢复原配置':'',1144,701)
   const a=x+37,b=x+715,rw=393
   if(training)signaturePair(this,h,x+w-298,y+17,190,45)
   this.divider(b-26,y+101,567)
   const lv=level(p),st=stats(p)
   if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','招式与天赋'+(n?'  ·  '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
   if(!training&&STYLES[p.hero])this.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+w-(talentsOn(this)?510:300),y+24,190,40,()=>this.open('styles'),true)
-  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'随等级自动提升')
+  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'')
   const entries=book.map(k=>skills[k]).concat([h.passiveSkill]),gap=124,early=s=>!training&&level(p)<ownLv(s.id)?ownLv(s.id)+' 级学会':''
   for(let [j,s] of entries.entries()){
-   const l=a+j*gap+(j>3?21:0),ay=y+149,active=q.i===j
+   const l=a+j*gap+(j>3?21:0),ay=y+138,active=q.i===j
    const on=this.action('slot'+j,s.name,l,ay,97,97,()=>{if(j<4)q.i=j;q.view=s.id},null)
    if(active)this.rect(l-7,ay-6,110,144,vert(this.g,ay,138,'#ae753839','#8f613317','#a5723000'))
    this.artIcon(s.icon,l+14,ay,67,active?gold:faint,on||active)
-   this.keyTag(l+47,ay+64,j>3?36:23,j>3?'被动':keys[j],active)
+   this.keyTag(l+47,ay+64,j>3?either(36,56):23,j>3?'被动':keys[j],active)
    this.center(s.name,l+47,ay+97,15.4,active?gold:pale,.2,serif,600,gap-6)
    if(j<4&&!training){
     const now=st.pts[j]+1,max=SKILL_CAP[j]+1,bonus=st.skill[j]
@@ -537,7 +538,7 @@ export class Sheets extends HUD {
    }
   }
   this.divider(a+494,y+151,108)
-  this.heading('本职招式',a,y+294,617,'选中两招互换')
+  this.heading('本职招式',a,y+300,617,'选中两招互换')
   const put=s=>{
    q.view=s.id
    if(!has(s.id))return
@@ -562,7 +563,7 @@ export class Sheets extends HUD {
    this.text(inUse?'已装  '+keys[at]:locked?english()&&w<150?'Lv '+studyHint(p,s.id).match(/\d+/)?.[0]:studyHint(p,s.id):markText,xx+64,yy+(two?46:41),13.2,inUse?jade:dim)
   }
   kin.forEach((s,j)=>tile(s,j,a+j*wide,y+331,1,wide))
-  this.heading('职业研修',a,y+428,617,training?'演武场试用':h.role+'  ·  随等级解锁')
+  this.heading('职业研修',a,y+428,617,'')
   learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id)).forEach((s,j)=>tile(s,j,a+(j%4)*158,y+468+(j>>2)*75,2))
   const valid=legal(p,p.hero,book,training),current=active(p)
   this.button('initial','恢复本职',a,y+625,132,42,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
@@ -580,7 +581,7 @@ export class Sheets extends HUD {
   this.para(told(p,s),b,y+204,rw,16.4,pale,25,ui,5)
   this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+(early(s)||wayText(p,h)),b,y+351,16.4,gold,'left',serif,600,1)
   if(fork)this.para(tr('变体')+' · '+tr(fork[0])+'  '+tr(fork[1]),b,y+376,rw,14.2,jade,20,ui,2)
-  else this.text(s.tag?'演武场可试用全部招式':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
+  else this.text(s.tag?'':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')
    for(let j=0;j<2;j++){
@@ -592,7 +593,7 @@ export class Sheets extends HUD {
     this.button('loadSet'+j,'使用',b+261,yy,61,35,()=>{this.gear({op:'load',i:j});q.ids=[...item.ids];q.view=q.ids[0];q.i=0},false,false,ok&&!!item)
     this.button('clearSet'+j,'清除',b+331,yy,61,35,()=>this.gear({op:'clear',i:j}),false,false,ok&&!!item)
    }
-  }else this.para('不影响存档，放心试招。',b,y+450,rw,16,pale,28)
+  }
   for(let [j,t] of h.builds.entries()){
    const usable=t.ids.every(has)
    this.button('suggest'+j,t.name,b+j*201,y+625,191,42,()=>{q.ids=t.ids.slice();q.view=q.ids[0];q.i=0},false,false,usable,

@@ -31,9 +31,9 @@ export function newsPanel(v){
   const Y=top+i*(row+k*10),on=q===n,event=q.kind==='活动'
   const hot=v.action('news'+i,q.title,x+k*34,Y,lw,row,()=>{v.newsAt=i})
   trim(g,x+k*34,Y,lw,row,on?gold:hot?ivory:'#4d4233',on?horiz(g,x+k*34,lw,'#5b422b','#2b211a'):'#0d0f1399',6,on?1.8:1.1)
-  trim(g,x+k*50,Y+k*18*r*r,k*62,k*30,event?'#e0604f':'#7d6a4b',event?'#6e1f1c':'#2a241c',4,1)
-  v.center(either(q.kind,event?'Event':'Update'),x+k*81,Y+k*(18*r*r+16),k*either(20,15),event?'#ffd9c9':antique,0,ui,600,k*58)
-  v.text(q.when||'',x+k*124,Y+k*(18*r*r+16),k*19,dim,'left',ui,500,0,lw-k*106)
+  trim(g,x+k*50,Y+k*18*r*r,k*either(62,84),k*30,event?'#e0604f':'#7d6a4b',event?'#6e1f1c':'#2a241c',4,1)
+  v.center(either(q.kind,event?'Event':'Update'),x+k*either(81,92),Y+k*(18*r*r+16),k*either(20,15),event?'#ffd9c9':antique,0,ui,600,k*either(58,78))
+  v.text(q.when||'',x+k*either(124,146),Y+k*(18*r*r+16),k*19,dim,'left',ui,500,0,lw-k*either(106,128))
   v.text(q.title,x+k*50,Y+k*(77*r+1-r),k*27,on?gold:ivory,'left',serif,600,1,lw-k*32)
  })
  let Y=top

@@ -2,7 +2,7 @@
  * top of each other, none running out of its button or its panel.
  * With --lang zh the same walk is made in Chinese. Either way no letter on a
  * page is smaller than an eye can read at arm's length.
- *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later] [--lang zh] */
+ *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later|pages-phone|pages-desk|later-phone|later-desk] [--lang zh] */
 import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -21,7 +21,7 @@ const profile=geared(13,14,2,3),mk=(rank,slot,set=-1)=>({...makeItem(rank,slot,8
 Object.assign(profile,{name:'Bell',gold:2600,bless:12,soul:3,stone:9})
 const probe=()=>{
  const P=CanvasRenderingContext2D.prototype,fill=P.fillText,measure=P.measureText
- window.words=[];window.TINY=[8.6,10.4]
+ window.words=[];window.TINY=[8.3,9.7]
  P.fillText=function(s,x,y,max){
   if(this.canvas.id&&this.globalAlpha>.3){
    const t=this.getTransform(),size=+(this.font.match(/([\d.]+)px/)||[])[1]||16,w=Math.min(measure.call(this,s).width,max??1e9),l=this.textAlign==='center'?x-w/2:this.textAlign==='right'?x-w:x
@@ -34,15 +34,17 @@ const probe=()=>{
 const setup=lang=>"window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.lang',JSON.stringify('"+lang+"'));localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"));("+probe+")()"
 const browser=await launch(),wrong=[]
 const checker=(page,name)=>{
- const check=async (label,chart=label==='map')=>{
+ const check=async (label,chart=label==='map',left=false)=>{
   await page.waitForTimeout(120)
-  const bad=await page.evaluate(async ([chart,zh])=>{
+  const bad=await page.evaluate(async ([chart,zh,left])=>{
    const v=qaGame.ui,draw=v.draw,shell=v.shell,out=[],G=devicePixelRatio*0+v.canvas.width/v.W
    // One frame, from the panel upwards: what it covers does not count.
    // Nor do the messages that pass over a page; they are read on the play screen.
    if(v.panel)v.notes=[]
-   await new Promise(done=>{v.shell=function(...a){words.length=0;return shell.apply(this,a)};v.draw=function(t){words.length=0;const r=draw.call(this,t);v.draw=draw;v.shell=shell;done();return r}})
-   const seen=words.filter(w=>w.on==='ui'&&w.s.trim()),han=s=>!zh&&/\p{Script=Han}/u.test(s)&&!/中文|远山|大家好|一起吗/.test(s)
+   // A paragraph with its last lines left out says something else.
+   const para=v.para,plain=s=>s.replace(/\s/g,'');v.para=function(str,...a){const from=words.length,r=para.call(this,str,...a),all=plain(zh?String(str):globalThis.TONGUE?.tr(String(str))??String(str)),got=plain(words.slice(from).map(w=>w.s).join(''));if(got.length<all.length&&got.length)out.push('cut short: '+all.slice(got.length-20));return r}
+   await new Promise(done=>{v.shell=function(...a){words.length=0;return shell.apply(this,a)};v.draw=function(t){words.length=0;const r=draw.call(this,t);v.draw=draw;v.shell=shell;v.para=para;done();return r}})
+   const seen=words.filter(w=>w.on==='ui'&&w.s.trim()&&(!left||w.x+w.w<(v.bounds.x+230)*G)),han=s=>!zh&&/\p{Script=Han}/u.test(s)&&!/中文|远山|大家好|一起吗/.test(s)
    for(const w of seen)if(han(w.s))out.push('中文: '+w.s)
    for(const w of seen)if(w.tight)out.push('squeezed: '+w.s)
    if(!chart&&v.panel){const least=v.app.pad?TINY[0]:TINY[1];for(const w of seen)if(w.css<least&&!w.painted)out.push('too small ('+w.css.toFixed(1)+'): '+w.s)}
@@ -60,7 +62,7 @@ const checker=(page,name)=>{
    const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n
    while(n=walk.nextNode())if(han(n.data)&&!n.parentElement.closest('script,style,template,noscript,[data-own]')&&n.parentElement.getClientRects().length)out.push('中文 in a dialog: '+n.data.trim())
    return [...new Set(out)]
-  },[chart,LANG==='zh'])
+  },[chart,LANG==='zh',left])
   // Whatever the dialogs hold stays inside them.
   for(const w of await page.evaluate(()=>{
    const box=document.getElementById('dialog');if(document.getElementById('veil').hidden||!box)return []
@@ -90,16 +92,33 @@ const one=async(name,width,height,phone=true)=>{
  for(const id of ['camp','sheet','bag','skills','map','party','arena','quests','today','codex','settings','merchant','shop','practice','ranks','bank','duel']){
   await open(id);if(await page.evaluate(()=>qaGame.ui.panel))await check(id)
  }
+ // The desktop's list of places, chapter by chapter; the painted map beside it
+ // writes its own names and is left out.
+ if(!phone){await open('map');for(let i=0;i<3;i++)if(await page.evaluate(i=>qaGame.ui.areas.some(a=>a.id==='chapter'+i),i)){await tap('chapter'+i);await check('chapter'+i,false,true)}}
+ // The boards with people on them: every kind of table.
+ await open('ranks');await page.evaluate(()=>{
+  const a=qaGame,names=['Bell','Wintermoon','Quill','Ash','Longnamedhero','Finch','Reed','Mo'],who=i=>({name:names[i%8],hero:[13,8,9,10,11,12,7,1][i%8],lv:40-i})
+  window.was=[a.online,a.send];a.online=true;a.send=()=>{}
+  const boards={},mine={},solo=[...Array(14)].map((_,i)=>({...who(i),rank:i+1,score:3200-i*37,v:40e9-i*1e9})),team=[...Array(14)].map((_,i)=>({rank:i+1,v:371+i*23,at:Date.now(),team:[...Array(5)].map((_,k)=>who(i+k))}))
+  for(const id of ['lv','score','atk','hp'])boards[id]=solo.map(r=>({...r,v:id==='lv'?r.v:4000-r.rank*31}))
+  boards.crit=solo.map(r=>({...r,v:.4-r.rank*.01}));for(let d=0;d<11;d++){boards['d'+d]=[2,3,5,6,8,10].includes(d)?team:team.map(r=>({...r,team:r.team.slice(0,1)}));boards['ai'+d]=team.slice(0,2)}
+  mine.lv={rank:1,v:40e9};mine.atk={rank:7,v:3700};mine.d2={rank:3,v:417};mine.ai3={rank:2,v:394}
+  a.ranks={at:Date.now(),next:Date.now()+9e5,every:18e5,got:Date.now(),boards,mine}
+ })
+ await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='rankGroup1'))
+ for(const [i,ids] of [['score'],['atk','crit'],['d0','d2']].entries()){await tap('rankGroup'+i);for(const id of ids){await tap('rank-'+id);await check('ranks-'+id)}}
+ await tap('rankWay'+(await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^rankWay\d$/.test(a.id)).length)-1));await check('ranks-ai')
+ await page.evaluate(()=>{[qaGame.online,qaGame.send]=was;qaGame.ranks=null;qaGame.ui.close()})
  // 见闻录, with nothing met and with everything met, both sheets of sentences.
  await open('ways');await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='words1'));await check('ways')
  await page.evaluate(()=>{const s=qaGame.ui.profile.seen;for(const k of ['moth','rescue','thief','voice','bells','star','peddler','friend'])s.push('way:'+k);for(let i=1;i<=24;i++)s.push('say:w'+i)})
- for(const i of [0,1]){await tap('words'+i);await check('words'+i)}
+ for(let i=0;i<4;i++){await tap('words'+i);await check('words'+i)}
  await open('codex')
  for(let i=0;i<7;i++){await tap('codex'+i);await check('codex'+i)}
  await tap('codex3');for(let i=0;i<4;i++){if(!await page.evaluate(id=>qaGame.ui.areas.some(a=>a.id===id),'boss'+i))await tap('bossNext');await tap('boss'+i);await check('boss'+i)}
+ await tap('codex5');for(let i=0;i<10;i++){await tap('rule'+i);await check('rule'+i)}
+ await open('merchant');await tap('equipmentShop');await check('stall');await tap('toCard');await check('card')
  if(phone){
-  await tap('codex5');for(let i=0;i<11;i++){await tap('rule'+i);await check('rule'+i)}
-  await open('merchant');await tap('equipmentShop');await check('stall');await tap('toCard');await check('card')
   await open('skills');for(let i=0;i<3;i++){await tap('skillTab'+i);await check('skills'+i)}
   await open('bag');for(let i=0;i<4;i++){await tap('armory'+i);await check('armory'+i)}await tap('forgeTab1');await check('wash')
  }
@@ -137,6 +156,8 @@ const later=async(name,width,height,phone=true)=>{
   const open=async(id,then)=>{await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);if(await page.evaluate(()=>qaGame.ui.panel))await check(then||id)}
   for(const z of [52,53]){await page.evaluate(z=>qaGame.world.returnHome(qaGame.actor,z),z);await playing(z);await page.waitForTimeout(900);await check('zone'+z);await open('map','map');await page.evaluate(()=>qaGame.ui.close())}
   for(const id of ['talents','night','bells','feud','quests','today','sheet','bag','skills','ranks','camp'])await open(id)
+  // Every place the map can describe.
+  if(!phone){await page.evaluate(()=>{qaGame.ui.close();qaGame.ui.open('map')});for(let i=0;i<3;i++){await tap('chapter'+i);for(const id of await page.evaluate(()=>qaGame.ui.areas.map(a=>a.id).filter(s=>/^region/.test(s)))){await tap(id);await check('map-'+id,true)}}}
   await page.evaluate(()=>{qaGame.actor.data.talent=[2,1,0,3]});await open('talents','talents-spent')
   await open('codex');await tap('codex'+await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^codex\d$/.test(a.id)).length-1));if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='annal7'))){await tap('annal7');await check('page8')}
   for(const k of ['S4','M5','S5','M6']){await page.evaluate(i=>{qaGame.ui.close();qaGame.ui.partyAt=i;qaGame.ui.open('party')},k);await page.waitForTimeout(200);await check('party-'+k)}
@@ -216,8 +237,8 @@ const online=async()=>{
  }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,'online-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
 }
 try{
- const at=process.argv.indexOf('--only'),only=at>0?process.argv[at+1]:'',run=k=>!only||only===k
- await Promise.all([run('online')&&online(),run('pages')&&one('phone',852,393),run('pages')&&one('desk',1336,790,false),run('later')&&later('later',852,393),run('later')&&later('later-desk',1366,768,false)])
+ const at=process.argv.indexOf('--only'),only=at>0?process.argv[at+1]:'',run=(k,at='')=>!only||only===k||only===k+'-'+at
+ await Promise.all([run('online')&&online(),run('pages','phone')&&one('phone',852,393),run('pages','desk')&&one('desk',1336,790,false),run('later','phone')&&later('later',852,393),run('later','desk')&&later('later-desk',1366,768,false)])
  const all=[...new Set(wrong)]
  if(list)console.log(all.join('\n')+'\n'+all.length+' to mend')
  else{assert.deepEqual(all,[]);console.log('PASS English: '+table().size+' phrases, every page without Chinese, overlaps or squeezed words')}

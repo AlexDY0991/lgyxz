@@ -1308,7 +1308,7 @@ export class Journey extends Encounters {
   if(z.trial)return ''
   if(z.dungeon){
    const floors=routes[z.region].length
-   return '副本「'+regions[z.region].name+'」  第 '+(z.index+1)+' / '+floors+' 层'
+   return regions[z.region].name+'  ·  第 '+(z.index+1)+' / '+floors+' 层'
   }
   const gs=p.data.trial?null:guideStep(p.data)
   if(gs)return '新手指引 '+(guide.indexOf(gs)+1)+' / '+guide.length+'  ·  熟悉操作、商人和强化'

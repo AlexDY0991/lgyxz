@@ -195,8 +195,9 @@ export function start(Base){
   const g=this.g;g.save();g.font=this.canvasFont(size,font,weight)
   const rows=String(str).split('\n').reduce((n,s)=>n+Math.max(1,Math.ceil(measure.call(g,s).width/width)),0);g.restore()
   const tall=Math.min(most,rows)*gap*1.12+2
+  const low=Math.max(.72,(this.least?.()||0)/size)
   let k=1,list=lines.call(this,str,width,size,font,weight)
-  while(list.length*gap*k>tall&&k>.72){k-=.07;list=lines.call(this,str,width,size*k,font,weight)}
+  while(list.length*gap*k>tall&&k>low){k=Math.max(low,k-.07);list=lines.call(this,str,width,size*k,font,weight)}
   if(list.length*k>most+.5)list=list.slice(0,Math.ceil(most/k))
   list.forEach((line,i)=>this.text(line,x,y+gap*k*i,size*k,c,'left',font,weight,0,width))
   return list.length*gap*k

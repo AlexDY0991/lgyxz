@@ -1,7 +1,4 @@
 import {lens} from './gear-view.js'
-/** Phone pages: the main menu, the handbook, the vendors and the spoils of a
- * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
- * is what stays readable on a six inch screen. */
 import {either,tr} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,clearKey,regroup,crewText,clamp} from '../core.js'
 import {runsText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,full} from '../loot.js'
@@ -16,6 +13,9 @@ import {picker} from './echo.js'
 import {TRIAL_LV,weekOf} from '../trial-calendar.js'
 import {poly,line,glowAt,shade,dot,lozenge} from '../ink.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,dim,pale,vert,horiz,coin,score,mark,trim,cutPath,emblem,timer} from './base.js'
+/** Phone pages: the main menu, the handbook, the vendors and the spoils of a
+ * dungeon. Everything is at least 21 units tall text on 58 unit targets, which
+ * is what stays readable on a six inch screen. */
 
 const ink='#0a0d1299'
 /** Amounts with their marks, laid out from the right edge. */
@@ -116,8 +116,15 @@ export function handbook(v){
   v.text('“可这已经是第三个黄昏了。”',b-10,Y+6,26,antique,'left',serif,600,1)
   v.button('readKeys','查看操作',b,y+632,(W-14)/2,76,()=>go(1));v.button('readRoad','前往主线',b+(W+14)/2,y+632,(W-14)/2,76,()=>go(2),true)
  }else if(t===1){
-  const half=(w-44)/2
-  ;[['移动与互动',[['左摇杆','移动，推到外圈奔跑'],['点地面','自动寻路过去'],['任务条','前往当前目标'],['互动','交谈、拾取、救援'],['头像','查看角色属性'],['队友头像','选为治疗目标']]],
+  const half=(w-44)/2,k=v.app.settings.control==='mouse'
+  if(!v.app.pad)[['移动',[[k?'左键':'W A S D',k?'移动，点敌人追击':'移动'],['Shift','奔跑'],['空格','闪避'],[k?'S  /  A':'X',k?'停步 / 锁定最近敌人':'停止追击'],['F','互动、拾取、救人'],['G','前往当前目标'],['Alt + 左键','给队友标记地点'],['滚轮','拉近拉远']]],
+   ['战斗与界面',[[k?'Q W E R':'Q E R T','技能'],['Ctrl + 技能','朝鼠标方向施放'],['Y','切换目标'],['1  /  2','血药 / 副本道具'],['C  /  B  /  K','角色 / 背包 / 招式'],['M  /  P  /  N','旅图 / 队伍 / 委托'],['L  /  Tab','排行榜 / 按住看队友'],['H  /  Esc','收起界面 / 菜单']]]]
+  .forEach(([name,rows],i)=>{
+   const X=a+i*(half+44)
+   title(v,name,X,y+122,half)
+   rows.forEach(([key,s],j)=>{const Y=y+178+j*48;v.text(key,X,Y,20,gold,'left',ui,600,0,150);v.text(s,X+160,Y,20,ivory,'left',ui,500,0,half-160)})
+  })
+  else [['移动与互动',[['左摇杆','移动，推到外圈奔跑'],['点地面','自动寻路过去'],['任务条','前往当前目标'],['互动','交谈、拾取、救援'],['头像','查看角色属性'],['队友头像','选为治疗目标']]],
    ['战斗',[['普攻','按住连续攻击'],['技能','点按自动选敌，拖动瞄准'],['取消','拖出圆环再松手'],['翻滚','沿朝向闪避，存两次'],['血药','回云冠港可以补给'],['点玩家','交易、组队、切磋']]]]
   .forEach(([name,rows],i)=>{
    const X=a+i*(half+44)
@@ -244,7 +251,7 @@ export function vendorPage(v){
  const p=v.profile,g=v.g,lv=level(p),{x,y,w}=v.shell('','',1240,724),a=x+34,W=w-68
  const at=v.showGearShop==='bless'?4:v.showGearShop==='card'?3:v.showGearShop?1+(v.shopTier||0):0
  v.text('红绫',x+36,y+41,29,ivory,'left',serif,600,3,96)
- tabs(v,['toMed','equipmentShop','tier1','toCard','toBless','toSell'],either(['血药','优秀装备','精良装备','改名卡','祝福','卖装备'],['Potion','Uncommon','Rare','Rename','Blessing','Sell']),at,x+140,y+4,either(720,820),i=>{if(i===5){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===4?'bless':i===3?'card':i>0;v.shopTier=i===2?1:0})
+ tabs(v,['toMed','equipmentShop','tier1','toCard','toBless','toSell'],either(['血药','优秀','精良','改名卡','祝福','卖装备'],['Potion','Uncommon','Rare','Rename','Blessing','Sell']),at,x+140,y+4,either(720,900),i=>{if(i===5){v.open('bag');v.armory.bulk=true;return}v.showGearShop=i===4?'bless':i===3?'card':i>0;v.shopTier=i===2?1:0})
  purse(v,coins(p),x+w-84,y+41)
  if(!at){
   const med=remedy(lv),missing=MAX_POTIONS-p.potions,b=a+430,R=W-430
@@ -295,7 +302,7 @@ export function vendorPage(v){
    trim(g,X,Y,cw,290,'#564831',vert(g,Y,290,'#292521','#14161c'),6)
    v.center(either('点图标看属性','Tap icons for stats'),X+cw/2,Y+51,25,gold,1,serif,600,cw-32)
    score(g,X+28,Y+92,cw-56)
-   for(const [j,s] of [either('装备等级 '+itemTier(lv),'Gear level '+itemTier(lv)),either('固定属性  2 条','2 base affixes'),either('随机附加 '+rank+' 条',rank+' bonus affixes')].entries())v.center(s,X+cw/2,Y+136+j*50,23,j===2?jade:pale,0,ui,500,cw-30)
+   for(const [j,s] of [either('装备等级 '+itemTier(lv),'Gear level '+itemTier(lv)),either('固定属性  2 条','2 base affixes'),either('随机附加 '+rank+' 条',rank+(rank>1?' bonus affixes':' bonus affix'))].entries())v.center(s,X+cw/2,Y+136+j*50,23,j===2?jade:pale,0,ui,500,cw-30)
    continue
   }
   const t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)},cur=worn(p,i)
@@ -304,7 +311,7 @@ export function vendorPage(v){
   v.artIcon(t,X+14,Y+16,96,rarity[rank])
   lens(v,'previewGear'+tier+i,t,X+14,Y+16,96,'shop')
   v.text(slotNames[i],X+126,Y+36,21,antique);if(up&&!shut)v.text(either('可提升','↑'),X+cw-14,Y+36,20,'#8fdc7c','right',ui,600)
-  v.para(gearName(t),X+126,Y+74,cw-136,25,rarity[rank],31,serif,2,600)
+  v.para(gearName(t),X+126,Y+74,cw-136,either(25,21),rarity[rank],31,serif,2,600)
   v.text(cur?either('身上   '+ranks[cur.rank]+' '+cur.lv+' 级','Equipped: '+tr(ranks[cur.rank])+' Lv '+cur.lv):either('身上   空','Equipped: none'),X+16,Y+146,21,cur?pale:dim,'left',ui,500,0,cw-30)
   v.text(gc+' 金',X+16,Y+184,23,p.gold>=gc?gold:danger,'left',ui,600,0,cw-30)
   v.button('buy'+tier+i,shut?'10 级开放':'购买',X+14,Y+212,cw-28,64,()=>v.gear({op:'buy',tier,i}),false,false,!shut&&p.gold>=gc)

@@ -1,7 +1,6 @@
 /** The 共鸣 stepper on a dungeon's page, drawn the same on phone and desktop. */
 import {serif} from './base.js'
 import {dungeons} from '../core.js'
-import {either} from '../tongue.js'
 import {level} from '../loot.js'
 import {WEEKLY,decreeFor,decreeNow} from '../decree.js'
 import {echoTop,echoStep,echoText,echoGain} from '../echo.js'
@@ -26,7 +25,8 @@ const lawLine=()=>{const {law}=decreeNow(Date.now());return '钟令「'+law.name
  * which follow the chosen one until the arrows are used. */
 export function picker(v,id,names,at,x,y,w,h,choose,enabled=true,per=5){
  const n=names.length,gap=8
- if(n>per)per=either(per,4)
+ // Names of five letters need the room of four.
+ if(n>per)per=4
  if(n<=per){const each=(w+gap)/n;names.forEach((name,i)=>v.button(id+i,name,x+i*each,y,each-gap,h,()=>choose(i),false,i===at,enabled));return}
  const size=per-1,last=Math.ceil(n/size)-1,mem=(v.leaf??={}),key=id+at
  if(mem[id]?.key!==key)mem[id]={key,page:Math.floor(Math.max(0,at)/size)}

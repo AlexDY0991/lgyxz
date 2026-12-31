@@ -134,7 +134,7 @@ try{
    }
    if(id==='merchant'){
     const before=await wallet()
-    if(mobile)await area('tier1')
+    await area('tier1')
     await shot('shop')
     await area('previewGear10');await panel('gearView')
     await shot('previewA');await area('style1')

@@ -27,7 +27,7 @@ export function skillPage(v){
  const a=x+34,b=x+747,wide=499+more,lv=level(p),st=stats(p),hub=v.frame.zone===8
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
- v.text(training?'离港后恢复原配置':'随等级自动提升',x+either(230,training?330:270),y+41,24,dim,'left',ui,600)
+ if(training)v.text('离港后恢复原配置',x+either(230,330),y+41,24,dim,'left',ui,600)
  if(training)signaturePair(v,h,b+wide-352,y+12,266,58)
  if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','招式与天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
  if(!training&&STYLES[p.hero])v.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+1280+more-(talentsOn(v)?600:330)-either(0,40),y+12,either(250,290),58,()=>v.open('styles'),true)
@@ -59,8 +59,9 @@ export function skillPage(v){
    if(q.view===s.id)v.rect(X-2,Y-2,step-4,row-5,horiz(v.g,X,step,'#9a714450','#805d361a'))
    v.artIcon(s.icon,X,Y+(tight?2:7),pic,inUse>=0?gold:dim,q.view===s.id)
    if(!ok){v.rect(X,Y+(tight?2:7),pic,pic,'#090b1399');mark(v.g,'lock',X+pic/2,Y+(tight?28:37),27,ivory)}
-   v.text(s.name,X+67,Y+(tight?15:24),21,ok?ivory:dim,'left',ui,500,0,step-73)
-   v.text(inUse>=0?'已装 '+(inUse+1):ok?(s.slot==='终极'?'终极':'可装配'):studyHint(p,s.id),X+67,Y+(tight?43:55),19,inUse>=0?jade:antique,'left',ui,500,0,step-73)
+   const names=english()&&tight?v.lines(s.name,step-64,19,ui,500).slice(0,2):[s.name],sub=names.length>1?'':inUse>=0?'已装 '+(inUse+1):ok?(s.slot==='终极'?'终极':''):studyHint(p,s.id)
+   names.forEach((n,k)=>v.text(n,X+(tight?57:67),Y+(names.length>1?17+k*22:sub?tight?15:24:tight?28:38),names.length>1?19:21,ok?ivory:dim,'left',ui,500,0,step-(tight?58:73)))
+   if(sub)v.text(sub,X+(tight?59:67),Y+(tight?43:55),19,inUse>=0?jade:antique,'left',ui,500,0,step-73)
   })
  }else if(tab===1){
   h.builds.forEach((build,i)=>{
@@ -97,7 +98,6 @@ export function skillPage(v){
   for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+454,n,13,i<now?null:'#5a4a36',i<now?'#f0c778':'#0b0d11',2,1)
   if(can&&lv<FORK_LV[own])v.text(FORK_LV[own]+' 级开放变体',b,y+500,21,dim)
   else if(can)v.para(fk?tr('变体')+' · '+tr(fk[0])+'  '+tr(fk[1]):'可选变体',b,y+496,wide-16,20,fk?jade:gold,26,ui,2)
-  else v.text('随等级自动提升',b,y+500,20,dim,'left',ui,400,0,wide-16)
  }else if(!passive){
   v.button('assign',!ok?studyHint(p,s.id):at===slot?'已装配':(at>=0?'交换至':'装配至')+'第 '+(slot+1)+' 格',b,y+525,wide-16,72,()=>{
    if(at>=0)book[at]=book[slot]
@@ -167,7 +167,7 @@ function seat(v,m,x,y,w,group,open){
  const state=m.away?'断线':m.dead?'倒下':ready?'已确认':m.same?'':'异地'
  if(state)v.text(state,x+w-10,y+19,19,bad?danger:jade,'right',ui,600,0,70,true)
  v.center(m.nick||m.name,x+w/2,y+120,23,sel?gold:ivory,0,ui,600,w-12)
- v.center(m.lv+' 级 · '+(heroes[m.hero-1]?.name||''),x+w/2,y+149,19,antique,0,ui,500,w-10)
+ v.center(m.lv+' 级',x+w/2,y+149,19,antique,0,ui,500,w-10)
  v.rect(x+10,y+168,w-20,8,'#1b1210');v.rect(x+10,y+168,(w-20)*Math.max(0,Math.min(1,m.hp/m.mhp)),8,horiz(g,x+10,w-20,'#a22d31','#f07555'))
 }
 /** The last cell calls for company in the world chat. */

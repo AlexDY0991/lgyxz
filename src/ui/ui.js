@@ -88,7 +88,7 @@ export class UI extends Panels {
   }
   if(which==='codex'){this.page=f?1:0;this.entry=0}
   if(which==='sheet')this.media.load('hero'+(this.peek||p).hero)
-  if(which==='map'){this.mapAt=f.zone;this.chart=null}
+  if(which==='map'){this.mapAt=f.zone;this.chart=null;this.mapChapter=undefined}
   if(which==='ranks')this.openRanks()
   if(which==='party'){
    this.aiPick=null;this.squad=this.squad||4;this.partyPick=0

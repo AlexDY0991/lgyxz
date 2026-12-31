@@ -24,12 +24,11 @@ function single(v,x,y,kit){
  v.image('map07',l,y+104,w,330,'cover',.5,.45)
  v.rect(l,y+104,w,330,vert(g,y+104,330,'#0a0c1100','#0a0c1140','#06070bf2'))
  trim(g,l,y+104,w,330,'#7d6540',null,5,1.3)
- v.text('黑日斗场',l+24,y+346,34,ivory,'left',serif,600,2)
- v.text('击败对手获胜',l+24,y+394,23,gold)
- ;[['属性平衡','双方固定 20 级，装备不生效'],['限时 2 分 30 秒','时间到，剩余生命多者获胜']].forEach(([t,d],i)=>{
-  const Y=y+472+i*54
+ v.text('黑日斗场',l+24,y+392,34,ivory,'left',serif,600,2)
+ ;['统一 20 级属性，装备和药水无效','限时 2 分 30 秒，时间到比剩余生命'].forEach((t,i)=>{
+  const Y=y+480+i*56
   lozenge(g,l+10,Y,6,gold,'#8d5b35')
-  v.text(t,l+30,Y,24,ivory,'left',ui,600,0,180);v.text(d,l+w,Y,20,pale,'right',ui,500,0,330)
+  v.text(t,l+30,Y,23,ivory,'left',ui,500,0,w-30)
  })
  const c=p.counts||{},all=c.arena||0,won=c.arenaWin||0
  score(g,l,y+622,w,antique)
@@ -54,7 +53,7 @@ const ROUND=['','第一局','第二局','第三局']
 export function arenaPage(v,kit){
  const {trioOn}=kit,f=v.frame
  if(trioOn&&v.arenaTab===undefined||f.trio)v.arenaTab=f.trio||trioOn?1:0
- const {x,y}=v.shell('竞技场',trioOn?'':'一对一',1180,690),at=trioOn?v.arenaTab:0
+ const {x,y}=v.shell('竞技场','',1180,690),at=trioOn?v.arenaTab:0
  if(trioOn)['一对一','三对三'].forEach((t,i)=>v.button('arenaTab'+i,t,x+208+i*182,y+11,172,58,()=>v.arenaTab=i,false,at===i))
  ;(at?triple:single)(v,x,y,kit)
 }
@@ -67,10 +66,10 @@ function triple(v,x,y,kit){
  trim(g,l,y+104,w,300,'#7d6540',null,5,1.3)
  v.text('断旗校场',l+24,y+318,34,ivory,'left',serif,600,2)
  v.text('打倒对方三人赢一局，先赢两局获胜',l+24,y+364,23,gold,'left',ui,400,0,w-48)
- ;[['倒下后观战','下一局满血复活'],['属性平衡','固定 20 级，装备和药水不生效'],['每局 '+LIMIT+' 秒','时间到，存活多的一队获胜'],['人不够也能开','等 '+WAIT+' 秒，机器人补位']].forEach(([t,d],i)=>{
-  const Y=y+436+i*47
+ ;['统一 20 级属性，装备和药水无效','每局 '+LIMIT+' 秒，时间到比存活人数'].forEach((t,i)=>{
+  const Y=y+448+i*56
   lozenge(g,l+10,Y,6,gold,'#8d5b35')
-  v.text(t,l+30,Y,23,ivory,'left',ui,600,0,172);v.text(d,l+w,Y,20,pale,'right',ui,500,0,326)
+  v.text(t,l+30,Y,23,ivory,'left',ui,500,0,w-30)
  })
  const c=p.counts||{},all=c.trio||0,won=c.trioWin||0
  score(g,l,y+622,w,antique)

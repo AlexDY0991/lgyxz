@@ -113,7 +113,7 @@ export class Atlas extends Base {
    poly(g,[142,0,169,-2.1,205,0,169,.91],'#d8b67ab3')
    g.restore()
   }
-  this.text(either('LEGENDS OF LONGGE','THE THIRTEENTH CHIME'),x+2,v,either(16.5,15),'#e0c697','center',latin,600,either(3.4,1.8),230,true)
+  this.text(either('LEGENDS OF LONGGE','THE THIRTEENTH CHIME'),x+2,v,either(16.5,15),'#e0c697','center',latin,600,either(2,1.8),260,true)
   if(this.app.mobile&&this.app.modal)return
   let p=y+Math.min(193,h*.227)
   const app=this.app

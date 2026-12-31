@@ -1,6 +1,5 @@
 /** 委托: today's three commissions with their chest, the open bounty, and the
  * beast tide when one is on. Same page on phones and desktops. */
-import {either} from '../tongue.js'
 import {clamp} from '../core.js'
 import {level,guideStep} from '../loot.js'
 import {DAILY,DAILY_FROM,dailyDone,dailyPay,dailyChest,bounties,bountyOf,bountyPay,goalText,payText} from '../quests.js'
@@ -11,13 +10,13 @@ import {questTabs} from './nightdoor.js'
 import {trim,vert,horiz,score,mark,ivory,antique,gold,jade,pale,dim,serif,ui,number,timer} from './base.js'
 
 const icons={site:'map',job:'scroll',elite:'skill',boss:'trophy',dungeon:'party',duel:'duel',forge:'anvil'}
-function bar(v,x,y,w,got,n,done,count=true){
+function bar(v,x,y,w,got,n,done){
  const g=v.g
- v.rect(x,y,w,8,'#1b1712');v.rect(x,y,w*clamp(got/n,0,1),8,done?'#6fbf97':horiz(g,x,w,'#a57a3e','#ffdf9c'))
- if(count)v.text(got+' / '+n,x+w+14,y+4,21,done?jade:gold,'left',number,600)
+ v.rect(x,y,w,8,'#3d3327');v.rect(x,y,w*clamp(got/n,0,1),8,done?'#6fbf97':horiz(g,x,w,'#a57a3e','#ffdf9c'))
+ v.text(got+' / '+n,x+w+14,y+4,21,done?jade:gold,'left',number,600)
 }
 export function questPage(v){
- const f=v.frame,a=v.app,p=v.profile,g=v.g,lv=level(p),{x,y}=v.shell('委托','每日零点更新',1240,724),l=x+34,w=664,r=l+w+30,rw=1240-68-w-30
+ const f=v.frame,a=v.app,p=v.profile,g=v.g,lv=level(p),{x,y}=v.shell('委托','',1240,724),l=x+34,w=664,r=l+w+30,rw=1240-68-w-30
  const d=p.daily,done=dailyDone(d)
  questTabs(v,x,y,0)
  v.heading('每日委托',l,y+118,w,d?done+' / '+DAILY:'')
@@ -26,22 +25,20 @@ export function questPage(v){
   v.para(p.trial?'试玩角色没有委托':lv<DAILY_FROM||guideStep(p)?'完成新手指引、升到 '+DAILY_FROM+' 级后开放':'加载中…',l+26,y+196,w-52,24,pale,36)
  }else{
   d.list.forEach((q,i)=>{
-   const Y=y+142+i*136,h=126,ok=q.got>=q.n,[name,hint]=goalText(q)
+   const Y=y+142+i*136,h=126,ok=q.got>=q.n,[name]=goalText(q)
    trim(g,l,Y,w,h,ok?'#3f6a55':'#5b4a34',vert(g,Y,h,ok?'#12211c':'#1f1c19','#0f1114'),6,1.3)
    glowAt(g,ok?'#4f9a77':'#8f6b42',l+52,Y+h/2,54,.22,44)
    mark(g,ok?'check':icons[q.k],l+52,Y+h/2,48,ok?jade:'#e1bd86',1.5)
-   v.text(name,l+104,Y+27,27,ok?'#b9d8c8':ivory,'left',serif,600,1,either(360,310))
-   v.text(q.got+' / '+q.n,l+w-182,Y+28,23,ok?jade:gold,'right',number,600)
-   v.text(hint,l+104,Y+58,21,pale,'left',ui,500,0,w-104-180)
-   v.text(payText(dailyPay(d.lv)).join('  ·  '),l+104,Y+86,20,antique,'left',ui,500,0,w-104-180)
-   bar(v,l+104,Y+107,w-104-182,q.got,q.n,ok,false)
+   v.text(name,l+104,Y+32,27,ok?'#b9d8c8':ivory,'left',serif,600,1,w-104-180)
+   bar(v,l+104,Y+62,w-104-262,q.got,q.n,ok)
+   v.text(payText(dailyPay(d.lv)).join('  ·  '),l+104,Y+97,21,antique,'left',ui,500,0,w-104-180)
    if(ok)v.text('已完成',l+w-84,Y+h/2,25,jade,'center',serif,600,2)
    else v.button('questGo'+i,'前往',l+w-158,Y+27,138,72,()=>a.follow('d'+i))
   })
   const Y=y+556,h=126
   trim(g,l,Y,w,h,d.all?'#3f6a55':'#a27a49',vert(g,Y,h,d.all?'#12211c':'#3a2a1d','#14110f'),6,1.6)
   glowAt(g,'#d28a45',l+52,Y+h/2,60,.3,50);mark(g,'bag',l+52,Y+h/2,50,d.all?jade:'#ffe1a1',1.5)
-  v.text('全部完成，额外获得宝箱',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-either(130,245))
+  v.text('全部完成',l+104,Y+30,27,d.all?'#b9d8c8':gold,'left',serif,600,1,w-245)
   const gift=payText(dailyChest(d.lv,gemsOn(v))).join('  ·  '),rows=v.lines(gift,w-104-30,20,ui,500).slice(0,2)
   rows.forEach((row,i)=>v.text(row,l+104,Y+(rows.length>1?70:82)+i*30,21,pale,'left',ui,500,0,w-104-24))
   for(let i=0;i<DAILY;i++){const X=l+w-112+i*34;g.beginPath();g.arc(X,Y+30,11,0,7);g.fillStyle=i<done?'#8fdcb4':'#2b2620';g.fill();g.strokeStyle='#a98753';g.lineWidth=1.4;g.stroke()}
@@ -53,20 +50,17 @@ export function questPage(v){
  glowAt(g,'#c98d4a',r+rw/2,top+20,rw*.6,.13,120)
  if(!b)v.para('悬赏已全部完成',r+28,top+60,rw-56,25,ivory,40,serif)
  else{
-  const open=lv>=b.lv&&!guideStep(p)&&!p.trial,[name,hint]=goalText(b.goal)
+  const open=lv>=b.lv&&!guideStep(p)&&!p.trial,[name]=goalText(b.goal)
   v.text(b.title,r+28,top+42,32,gold,'left',serif,700,2,rw-150)
   v.text(b.lv+' 级',r+rw-28,top+42,24,open?antique:'#d58a6c','right',number,600)
   score(g,r+24,top+72,rw-48,antique)
   const n=v.para(papers[b.id],r+28,top+104,rw-56,23,'#e2d6bf',34,ui,s?4:6)
   const Y=top+104+n+(s?0:16)
   v.text(name,r+28,Y+8,26,ivory,'left',serif,600,1,rw-56)
-  if(!s)v.text(hint,r+28,Y+40,21,pale,'left',ui,500,0,rw-56)
-  const Z=Y+(s?30:66)
+  const Z=Y+(s?30:48)
   bar(v,r+28,Z,rw-140,open?p.bounty:0,b.goal.n)
   const pay=payText(bountyPay(b))
-  if(s&&n>110)v.text(pay.join('  ·  '),r+28,Z+34,20,antique,'left',ui,500,0,rw-56)
-  else if(s)for(const [i,part] of [pay.slice(0,3),pay.slice(3)].entries())v.text(part.join('  ·  '),r+28,Z+30+i*28,20,antique,'left',ui,500,0,rw-56)
-  else for(const [i,part] of [pay.slice(0,3),pay.slice(3)].entries())v.text((i?'':'奖励  ')+part.join('  ·  '),r+28,Z+46+i*34,22,antique,'left',ui,500,0,rw-56)
+  v.para(pay.join('  ·  '),r+28,Z+(s?30:46),rw-56,s?20:22,antique,s?28:34,ui,s&&n>110?1:3)
   v.button('questBounty',open?'前往':b.lv+' 级开放',r+28,top+H-92,rw-56,72,()=>a.follow('b'),true,false,open)
  }
  if(s){

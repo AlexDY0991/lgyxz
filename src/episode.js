@@ -13,6 +13,7 @@ import {createProfile,required} from './loot.js'
 import {player,live,closest,expose} from './combat.js'
 import {unpackLivery} from './livery.js'
 import {blankMarks,dealMarks} from './marks.js'
+import {burnTick} from './markcraft.js'
 import {tales} from './tales/index.js'
 import {taleOf} from './tales/list.js'
 

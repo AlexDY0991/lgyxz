@@ -10,7 +10,7 @@ import {touch} from '../src/loot.js'
 const browser=await launch()
 try{
  const profile=geared(12,20,2,7)
- Object.assign(profile,{name:'小曹',stone:8,bless:2,soul:2,gold:9000})
+ Object.assign(profile,{name:'小曹',stone:8,bless:0,soul:2,gold:9000})
  for(const [i,up] of [7,5,9].entries()){const t=profile.bag.find(t=>t.uid===profile.equip[i]);t.up=up}
  touch(profile)
  const setup="window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.hero0',JSON.stringify("+JSON.stringify(profile)+"))"

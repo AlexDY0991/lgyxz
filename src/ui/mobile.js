@@ -91,7 +91,7 @@ export function mobileHUD(v,f){
   v.rect(l,121,370,72,horiz(g,l,370,'#151214e6','#151214a0','#15121410'))
   v.rect(l,121,4,72,gold)
   v.text(o.title,l+18,144,24,gold,'left',ui,600,0,300,true)
-  v.text([step,far>3?far+' 码':''].filter(Boolean).join('    '),l+18,175,20,'#d8cdb9','left',ui,500,0,300,true)
+  v.text([zones[f.zone].dungeon?(o.step||'').split('  ·  ').slice(0,2).join('  '):step,far>3?far+' 码':''].filter(Boolean).join('  '),l+18,175,20,'#d8cdb9','left',ui,500,0,300,true)
   mark(g,'right',l+336,157,26,gold,2.2)
   v.action('objective','前往目标',l,114,370,84,()=>a.track())
  }

@@ -48,7 +48,7 @@ try{
  // Today: from the quest page, each row leads somewhere.
  await tap('touch-camp');await tap('quests');await tap('tab-today');await see(()=>qaGame.ui.areas.filter(a=>a.id.startsWith('go-')).length>=6);await shot('4-today')
  await tap('go-arena');assert.equal(await page.evaluate(()=>qaGame.ui.panel),'arena');await page.evaluate(()=>qaGame.ui.back());await see(()=>qaGame.ui.panel==='today')
- await tap('go-fly');await see(()=>!qaGame.ui.panel||qaGame.ui.panel==='map');await until(()=>A.focus==='fly'||A.scene.goal(A).title==='飞行挑战','the flight is the goal');await page.evaluate(()=>qaGame.ui.close())
+ await tap('go-bounty');await see(()=>!qaGame.ui.panel||qaGame.ui.panel==='map');await until(()=>A.focus==='b','the bounty is the goal');await page.evaluate(()=>qaGame.ui.close())
  // Music off keeps the other sounds; power saving is remembered.
  await tap('touch-camp');await tap('pref');await see(()=>qaGame.bells.tracks?.track);await tap('setmusic0');await see(()=>!qaGame.bells.tracks.track&&qaGame.bells.active);await tap('setsaver1');await shot('5-settings')
  assert.deepEqual(await page.evaluate(()=>{const s=qaGame.settings;return [s.sound,s.music,s.saver,JSON.parse(localStorage.getItem('longge.chimes.v3.config')).saver]}),[true,false,true,true])

@@ -224,7 +224,11 @@ export class Base {
   g.drawImage(img,(a-aw)*fx,(b-bh)*fy,aw,bh,x,y,w,h)
  }
  rect(x,y,w,h,c){this.g.fillStyle=c;this.g.fillRect(x,y,w,h)}
+ /** On a page nothing is written smaller than this: a phone, and a browser
+  * window that is not tall, shrink every page. */
+ least(){return this.panel?this.app.pad?19:14:0}
  canvasFont(size,font=ui,weight=400){
+  size=Math.max(size,this.least())
   if(this.app.mobile){
    if(size<22){
     size=Math.min(22,Math.round(size*1.22))
@@ -259,7 +263,7 @@ export class Base {
    for(const c of [...s]){
     if(line&&g.measureText(line+c).width>width&&!/[%。，、！？；：）」』”’…]/.test(c)){
      // A number stays whole: it goes to the next line with its last digit.
-     const n=/[\d.]/.test(c)&&line.match(/^(.+?)([\d.]+)$/);if(n){out.push(n[1]);line=n[2]+c}else{out.push(line);line=c===' '?'':c}
+     const n=/[\d.]/.test(c)&&line.match(/^(.+?)([+-]?[\d.]+)$/);if(n){out.push(n[1]);line=n[2]+c}else{out.push(line);line=c===' '?'':c}
     }
     else line+=c
    }

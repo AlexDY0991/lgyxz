@@ -3,9 +3,8 @@ import {seatOf} from '../styles.js'
 import {english,own,either} from '../tongue.js'
 import {questDoor} from './nightdoor.js'
 import {arenaDoor} from './versus.js'
-import {rulesFor} from './jewelcase.js'
-import {toldPage,annalsTab} from './annals.js'
-import {campMenu,handbook,clothStall,fireworkCard,nameCard,vendorPage,spoilsPage} from './pocket.js'
+import {toldPage} from './annals.js'
+import {campMenu,handbook,clothStall,fireworkCard,vendorPage,spoilsPage} from './pocket.js'
 import {travelMap} from './chart.js'
 import {settingsPage,partyPage} from './handheld.js'
 import {Sheets} from './sheets.js'
@@ -14,14 +13,13 @@ import {walkMask} from './hud.js'
 import {aiEntry,aiChoices} from './raid-ai.js'
 import {echoOf,echoPick,echoLines,picker} from './echo.js'
 import {taleDoor,wayDoor,cardDoor,cardGate,trialPanel,beyondOn} from './nightdoor.js'
-import {skillHelp,spellButtons} from './atlas.js'
-import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,timer,gild,coin} from './base.js'
+import {spellButtons} from './atlas.js'
+import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,sides,trim,cutPath,score,timer,gild,coin} from './base.js'
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
-import {jobOf,heroes,skills,learned,masteryOpen,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
+import {jobOf,heroes,clamp,code,lerp,dst,dungeons,clearKey,regroup,dungeonIds,isRaid,sizeOf,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
 import {lootStrip} from './dungeon-loot.js'
 import {weekOf} from '../trial-calendar.js'
-import {armorOf,armored,itemTier,kindOf} from '../gear.js'
-import {runsText,haulText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,MAX_LEVEL,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,studyHint,studied,price,level,reach,required,gearName,rarity,findItem,worn,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,mainQuest,questLines} from '../loot.js'
+import {runsText,haulText,level,reach,required,gearName,rarity,findItem,ranks,slotNames,protectedBy,stats,legal,active,ownSkills} from '../loot.js'
 import {zones,nav,regions,routes,levels,bands,closed,explored,openDungeons} from '../world.js'
 
 /** Regions on the travel map: the ones that are open, or all in a preview. */
@@ -108,34 +106,31 @@ export class Panels extends RankBoard(Sheets) {
   if(this.app.pad)return travelMap(this,regionalList(this.app))
   const g=this.g,f=this.frame,p=this.profile,z=zones[f.zone],n=zones[this.mapAt]||z,r=regions[n.region]
   const ids=n.trial?[n.id]:routes[n.region],index=dungeons.findIndex(q=>q.id===n.region)
-  const {x,y,w,h}=this.shell('旅图',z.name+'    /    '+p.name+'  '+level(p)+' 级',1220,699)
+  const {x,y,w,h}=this.shell('旅图','',1220,699)
   const ax=x+32,bx=ax+207,cx=bx+690,mid=650
   this.divider(bx-18,y+103,558);this.divider(cx-20,y+103,558)
   const goal=f.objective
   const gateLv=n.minLevel??levels[n.region],open=reach(p)>=gateLv
-  const shown=regionalList(this.app),pitch=Math.min(55,(shown.length>8?536-3*50:552-3*42)/shown.length),gap=shown.length>8?50:42,tall=Math.min(50,pitch-1)
+  // A chapter at a time, as on the phone: 1–20, 21–30, 31–40.
+  const chapter=k=>Math.max(0,Math.ceil(levels[k]/10)-2),all=regionalList(this.app),last=Math.max(...all.map(chapter)),at=this.mapChapter??Math.min(last,n.trial?0:chapter(n.region))
+  if(last)for(let i=0;i<=last;i++)this.button('chapter'+i,(i?i*10+11:1)+'–'+(i*10+20),ax-6+i*61,y+101,57,36,()=>this.mapChapter=i,false,i===at)
+  const shown=all.filter(k=>chapter(k)===at),top=y+(last?152:104),pitch=Math.min(54,(546-(last?48:0))/shown.length),tall=pitch-4
   for(const [i,k] of shown.entries()){
-   const band='PSM'.indexOf(k[0]),offset=shown.filter((q,j)=>j<i&&q[0]===k[0]).length
-   const pivot=y+107+gap*band+pitch*(i-offset)
-   if(offset===0)this.heading(['公共区域','单人副本','多人副本'][band],ax,pivot,169,['1–'+PARTY_MAX+' 人','独行',crewText('M1')][band])
-   const l=pivot+31+pitch*offset,a=regions[k],lock=reach(p)<levels[k]
-   const on=this.action('region'+k,a.name,ax-5,l,180,tall+1,()=>{
-    this.mapAt=z.region===k?f.zone:routes[k][0]
+   const l=top+pitch*i,a=regions[k],need=levels[k],lock=reach(p)<need,home=z.region===k
+   const on=this.action('region'+k,a.name,ax-6,l,182,tall,()=>{
+    this.mapAt=home?f.zone:routes[k][0]
    })
    const chosen=n.region===k
-   if(chosen||on)this.rect(ax-7,l,179,tall,horiz(g,ax-3,172,chosen?'#9d6b384c':'#69553740','#60504109'))
-   if(chosen)this.rect(ax-6,l,2,tall,gold)
-   this.text(a.name,ax+10,l+tall/2-1,17.9,chosen?gold:lock?dim:ivory,'left',serif,600,1.1,112)
-   if(lock)mark(g,'lock',ax+126,l+tall/2-1,12,dim)
-   if(z.region===k)lozenge(g,ax+123,l+tall/2-1,4.7,jade)
-   this.text(levels[k],ax+161,l+tall/2-1,14.5,chosen?gold:dim,'right',number)
-   if(goal.zone!==f.zone&&zones[goal.zone]?.region===k)star(g,ax+122,l+tall/2,7,gold)
+   if(chosen||on)this.rect(ax-6,l,182,tall,horiz(g,ax-6,182,chosen?'#9d6b3866':'#69553740','#60504109'))
+   if(chosen)this.rect(ax-6,l,3,tall,gold)
+   this.text(a.name,ax+10,l+tall/2+1,17.5,chosen?gold:lock?dim:ivory,'left',serif,600,.6,either(104,122))
+   if(goal.zone!==f.zone&&zones[goal.zone]?.region===k)star(g,ax+124,l+tall/2,7,gold)
+   this.text(home?'这里':need+' 级',ax+172,l+tall/2+1,14.5,home?jade:lock?danger:dim,'right')
   }
-  this.text('◆ 所在地     数字为准入等级',ax,y+648,12.9,dim)
   this.tabRow(ids.map(i=>zones[i].name),n.index,bx,y+96,mid,j=>this.mapAt=ids[j],'route')
   this.regionPlate(n,bx,y+153,mid,mid/1.5)
   const here=n.id===f.zone
-  this.text(here?'金星  任务目标      红点  敌人      浅色  道路':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
+  this.text(here?'金星  任务目标      红点  敌人':n.subtitle,bx,y+625,14.4,pale,'left',ui,400,.13,468)
   this.button('locate','回到当前位置',bx+507,y+607,143,38,()=>this.mapAt=f.zone)
   this.text(n.name,cx,y+119,23,gold,'left',serif,600,1.6,240)
   if(n.trial){
@@ -151,7 +146,7 @@ export class Panels extends RankBoard(Sheets) {
    this.text('装备和材料落地 · 组队紫橙装掷骰',cx,y+406,13.85,jade)
    lootStrip(this,index,0,cx,y+429,248,29)
    this.text(runsText(p,weekOf(Date.now())),cx,y+483,13.4,pale,'left',ui,400,0,248)
-   if(n.party)this.text(soloRaid(n.region)?'正式挑战正常掉落，演练无奖励':this.app.online?'限参战队员分配，30 秒内选择':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
+   if(n.party)this.text(soloRaid(n.region)?'正式挑战正常掉落，演练无奖励':this.app.online?'':'本地演练不结算奖励',cx,y+516,13.5,this.app.online?dim:danger)
    else if(p.best[n.region])this.text('最快完成   '+timer(p.best[n.region]),cx,y+516,13.5,dim)
   }else{
    const ex=n.sites&&explored(n,p)
@@ -159,7 +154,7 @@ export class Panels extends RankBoard(Sheets) {
    const pts=n.points.filter(v=>['gate','service','task','practice'].includes(v.kind))
    let yy=y+370
    for(let b of pts.slice(0,5)){
-    this.text('◇  '+b.name,cx,yy,15.4,pale);yy+=27
+    this.text('◇  '+b.name,cx,yy,15.4,pale,'left',ui,400,0,248);yy+=27
    }
   }
   let dest=n.dungeon?ids[0]:n.id
@@ -206,7 +201,7 @@ export class Panels extends RankBoard(Sheets) {
  partyPanel(){
   if(this.app.pad)return partyPage(this,captions)
   const f=this.frame,p=this.profile,net=this.app.online,lead=f.party?.leader===f.id
-  const {x,y,w}=this.shell(net?'队伍与副本':'副本',net?'最多 '+PARTY_MAX+' 人':'正式挑战 · 团队演练',1110,688)
+  const {x,y,w}=this.shell(net?'队伍与副本':'副本','',1110,688)
   let a=x+35,b=x+597,l=477,group=f.prep
   this.heading(f.party?'我的队伍':net?'还没有队伍':'本地旅途',a,y+117,510,f.party?f.peers.filter(v=>!v.bot).length+' / '+PARTY_MAX:'')
   this.divider(b-29,y+103,557)
@@ -342,165 +337,18 @@ export class Panels extends RankBoard(Sheets) {
  }
  shop(){
   if(this.app.pad)return clothStall(this)
-  const p=this.profile,{x,y,w}=this.shell('帆布摊',either('云冠港的暮市',''),742,528)
+  const p=this.profile,{x,y,w}=this.shell('帆布摊','',742,528)
   this.currency(p,x+w-190,y+41,[])
   fireworkCard(this,x+38,y+108,w-76,270)
   this.heading('港湾烟花',x+38,y+407,w-76)
-  this.para('五束烟花在港口上空绽开，同一场景的伙伴都能看见。',x+38,y+462,441,15.3,pale,23)
+  this.para('五束烟花在港口上空绽开，同一场景的人都能看见。',x+38,y+462,441,15.3,pale,23)
   this.button('sparks','燃放  ·  75 金',x+w-213,y+442,173,42,()=>{this.close();this.gear({op:'firework'})},true,false,p.gold>=75)
  }
  merchant(){
-  if(this.app.pad)return vendorPage(this)
-  const p=this.profile,lv=level(p),{x,y,w}=this.shell('红绫',either('装备、血药与改名卡',''),1000,718)
-  this.currency(p,x+w-261,y+41)
-  this.button('toSell','卖装备换金币',x+405,y+520,148,48,()=>{this.open('bag');this.inv.multi=true;this.inv.picks=new Set()})
-  this.heading('优秀（绿）',x+38,y+113,w-76,'2 条固定词条 + 1 条随机')
-  this.heading('精良（蓝）',x+38,y+321,w-76,lv>=10?'2 条固定词条 + 2 条随机':'10 级后出售')
-  for(let tier=0;tier<2;tier++)for(let i=0;i<7;i++){
-   const xx=x+38+i*132,yy=y+(tier?359:151),rank=tier?2:1,t={rank,slot:i,lv:itemTier(lv),set:-1,alt:0,armor:armored(i)?armorOf(p.hero):null,kind:i?null:kindOf(p.hero)}
-   const gc=price(tier,lv),ok=(!tier||lv>=10)&&p.gold>=gc,cur=worn(p,i)
-   this.artIcon(t,xx,yy,48,rarity[rank])
-   lens(this,'previewGear'+tier+i,t,xx,yy,48,'shop')
-   if(english())this.para(gearName(t),xx+53,yy+6,77,12.5,ivory,15,ui,2,600);else this.text(gearName(t),xx+53,yy+16,14.5,ivory,'left',serif,600,0,77)
-   this.text(cur?'现穿 '+ranks[cur.rank]+' '+cur.lv+'级':'空位',xx+56,yy+40,12.4,!cur||cur.lv<t.lv||cur.rank<rank?jade:dim,'left',ui,400,0,70)
-   this.button('buy'+tier+i,gc+' 金',xx,yy+66,122,36,()=>this.gear({op:'buy',i,tier}),false,false,ok)
-  }
-  const med=remedy(lv),missing=MAX_POTIONS-p.potions
-  this.heading('血药补给',x+38,y+485,w-76,'随身携带   '+p.potions+' / '+MAX_POTIONS)
-  this.artIcon('potion',x+38,y+520,48,danger)
-  this.text(med.name+'  ·  '+remedyTier(lv)+' 级',x+100,y+532,17,ivory)
-  this.text('恢复 '+med.percent+'% 最大生命    冷却 '+POTION_CD+' 秒',x+100,y+558,14,antique)
-  this.button('stock','购买 1 瓶   '+med.gold+' 金',x+565,y+520,180,48,()=>this.gear({op:'stock'}),false,false,missing>0&&p.gold>=med.gold)
-  this.button('fill',missing?'补满   '+med.gold*missing+' 金':'已满',x+758,y+520,202,48,()=>this.gear({op:'stock',fill:true}),true,false,missing>0&&p.gold>=med.gold*missing)
-  this.heading('改名卡',x+38,y+604,430,'买下马上使用')
-  nameCard(this,x+38,y+638,96,58)
-  this.text('等级和成绩都不变',x+148,y+668,14.4,antique,'left',ui,400,0,138)
-  this.button('rename',p.trial?'不能改名':'改名  '+RENAME_GOLD+' 金',x+294,y+643,176,48,()=>this.app.askRename(RENAME_GOLD),true,false,!p.trial&&p.gold>=RENAME_GOLD)
-  const some=blessLeft(p),X=x+500
-  this.heading('祝福之石',X,y+604,w-538,'现有 '+p.bless+' 颗')
-  this.button('blessSell','卖 1 颗  '+BLESS_SELL+' 金',X,y+643,146,48,()=>this.gear({op:'blessSell',n:1}),false,false,p.bless>0)
-  this.button('blessTen','卖 10 颗',X+154,y+643,100,48,()=>this.gear({op:'blessSell',n:10}),false,false,p.bless>9)
-  this.button('blessBuy',some?'买 1 颗  '+BLESS_BUY+' 金':'今天卖完了',X+262,y+643,198,48,()=>this.gear({op:'blessBuy'}),true,false,some>0&&p.gold>=BLESS_BUY,{title:'红绫的祝福之石',detail:'每天只卖 '+BLESS_DAY+' 颗，明天补货。',note:'今天还剩 '+some+' 颗'})
+  vendorPage(this)
  }
  codex(){
-  if(this.app.pad)return handbook(this)
-  const {x,y,w}=this.shell('旅人手册','第十三响   /   云冠港编年记',1030,678),a=x+37,g=this.g
-  const p=this.profile,f=this.frame,t=this.page,k=this.app.settings.control==='mouse'
-  this.tabRow(['序章','操作','主线','首领','研修','战利品','旅程记录','八钟志'],t,a,y+96,w-74,i=>{this.page=i;this.entry=0},'codex')
-  if(t===7)annalsTab(this,a,y+158,w-74,486)
-  else if(t===0){
-   this.image('waycamp',a,y+160,431,455,'cover',.5,.5)
-   trim(g,a,y+160,431,455,faint);sides(g,a,y+160,431,455)
-   const b=a+475
-   this.text('钟敲了十三下',b,y+202,29,gold,'left',serif,600,3)
-   this.para('第十二下，海水向天上流。第十三下，整座云冠港离开了地面。每个人都听见钟楼里有人在喊自己的名字。',b,y+269,447,18.3,ivory,31,serif,4)
-   this.para('龙骁踩上城墙，向全城保证，天亮前一定把港口拉回来。陆弦看了看天，把没说完的半句话咽了回去。',b,y+392,442,18.3,ivory,31,serif,4)
-   this.text('“可这已经是第三个黄昏了。”',b-8,y+520,21,antique,'left',serif,600,1.26)
-   this.button('readKeys','查看操作',b,y+577,171,41,()=>this.page=1)
-   this.button('readRoad','前往主线',b+185,y+577,171,41,()=>this.page=2)
-  }else if(t===1){
-   const cols=this.app.pad?[
-    ['移动与交互',[['左摇杆','移动，推至外圈奔跑'],['地面','点按寻路'],['任务','追踪当前目标'],['互动','交谈、拾取或救援'],['头像','查看角色属性'],['队友头像','选中治疗目标']]],
-    ['战斗',[['普攻','按住连续攻击'],['切敌','切换目标，点敌人追击'],['技能','点按自动选敌，拖动瞄准'],['取消施法','拖出圆环后松开'],['翻滚','沿朝向闪避'],['血药','恢复生命，回云冠港补给'],['行装','更换装备、强化与洗炼']]]
-   ]:[
-    ['移动与交互',[
-     [k?'左键':'W A S D',k?'点地面移动，按住跟随鼠标；点敌人追击':'移动，也可点击地面寻路'],
-     ['Shift','奔跑，奔跑时停止普攻'],
-     ['左键 / Y','点敌人追击，Y 切换目标'],
-     ['F','拾取装备、互动、救援或复苏'],
-     [k?'S  /  A':'X',k?'停步 / 锁定最近敌人':'按 X 取消追击，停止寻路'],
-     ['滚轮','拉近或拉远镜头'],
-     ['G','前往当前目标或打开对应地图'],
-     ['Alt + 左键','在场上标记地点，提醒队友']]],
-    ['战斗与手册',[
-     [k?'Q W E R':'Q E R T','四格招式，指向目标施放'],
-     ['Ctrl + 技能','向鼠标方向精准施放'],
-     ['空格','翻滚两次，每 6 秒恢复一次'],
-     ['1  /  2','血药 / 副本道具'],
-     ['B  /  K','装备与强化 / 研修及重组招式'],
-     ['M  /  P','旅图与传送 / 组队与演练'],
-     ['J  /  L  /  Tab','手册 / 排行榜 / 按住看同伴'],
-     ['H  /  Esc','收起界面 / 返回或游戏菜单']]]
-   ]
-   cols.forEach(([label,rows],col)=>{
-    const xx=a+col*495
-    this.heading(label,xx,y+176,452)
-    rows.forEach(([tag,text],j)=>{
-     const yy=y+224+j*44
-     this.text(tag,xx,yy,15.7,gold,'left',ui,500,.5,133)
-     this.text(text,xx+144,yy,15.2,pale,'left',ui,400,0,309)
-    })
-   })
-   this.divider(a+472,y+161,383)
-   this.para('青色读条可打断。精准闪避后，下一次普攻会反击。',a,y+590,696,15.1,pale,24)
-   this.button('tune','游戏设置',x+w-228,y+575,188,43,()=>this.open('settings'),true)
-  }else if(t===2){
-   this.heading('找齐钟片',a,y+176,w-73,p?'已取得 '+mainQuest.filter((_,i)=>p.quest&(1<<i)).length+' / 7':'冒险档 1–'+MAX_LEVEL+' 级')
-   const goals=['钟鸣原野','原野三铃','棘冠兽穴','坠星海崖','倒影书库','坠星海崖','云冠港']
-   const text=questLines
-   for(let [j,q] of mainQuest.entries()){
-    const yy=y+224+j*48,done=p?.quest&(1<<j)
-    if(done)mark(g,'check',a+11,yy,19,jade,2.23)
-    else this.text(code(j+1),a+11,yy,13.4,antique,'center',number)
-    this.text(goals[j],a+40,yy,17.6,done?jade:ivory,'left',serif,600,.7,143)
-    this.text(text[j],a+193,yy,15.6,done?dim:pale,'left',ui,400,0,452)
-    this.text(q[3]+' 经验   /   '+q[4]+' 金',x+w-40,yy,14.4,antique,'right',ui)
-   }
-   score(g,a,y+550,w-74)
-   this.text(f?.objective?f.objective.title+'    /    '+f.objective.hint:'仓库由同账号角色共用',a,y+598,15.8,gold,'left',ui,400,.25,703)
-   if(f)this.button('trace','追踪目标',x+w-219,y+575,179,46,()=>{this.close();this.app.track()},true)
-  }else if(t===3){
-   const open=openDungeons(this.app.scout)
-   picker(this,'boss',open.map(i=>dungeons[i].name),this.entry,a,y+155,w-74,34,i=>this.entry=i,true,7)
-   let i=open[this.entry]??0,r=dungeons[i],z=routes[r.id].at(-1)
-   this.image('map'+code(z),a,y+214,399,277)
-   trim(g,a,y+214,399,277,faint)
-   this.text(r.boss,a,y+528,23.5,gold,'left',serif,600,1.8)
-   this.text(r.theme,a,y+567,15.5,pale)
-   this.text((isRaid(i)?crewText(r.id):'1 人')+'   ·   '+levels[r.id]+' 级   ·   尾王必掉史诗或传说装备',a,y+603,15,antique,'left',ui,400,0,405)
-   let b=a+436
-   for(let [n,[label,text]] of r.nodes.entries()){
-    const yy=y+231+n*107
-    this.text(code(n+1)+'    '+label,b,yy,18.3,ivory,'left',serif,600,1.06)
-    this.para(text,b,yy+33,507,15.3,pale,22,ui,3)
-   }
-  }else if(t===4){
-   for(let [j,s] of learned.entries()){
-    const xx=a+490*(j%2),yy=y+161+114*(j>>1),got=p&&studied(p,s.id)
-    this.artIcon(s.icon,xx,yy,56,got?gold:faint)
-    this.text(s.name,xx+72,yy+11,17.7,got?jade:ivory,'left',serif,600,.9)
-    this.text(s.tag+'   /   '+studyHint(p,s.id),xx+72,yy+38,13.6,antique)
-    this.para(s.detail,xx,yy+72,453,14.5,pale,21,ui,2)
-    this.action('read'+j,s.name,xx,yy,450,104,()=>{if(p){this.open('skills');this.sheet.view=s.id}},{...skillHelp(s),note:studyHint(p,s.id)})
-   }
-   this.text('职业研修在 8、15 级解锁，部分职业 20 级另有终极技'+(masteryOpen?'，25 级领悟专属技':'')+'。演武场可试用全部招式。',a,y+629,14,dim)
-  }else if(t===5){
-   const answers=rulesFor(this),per=8,more=answers.length>per,from=more&&this.entry?per:0
-   if(more)this.button('ruleMore',from?'上一页':'下一页',a,y+619,120,34,()=>this.entry=from?0:1)
-   for(const [j,[k,s]] of answers.slice(from,from+per).entries()){
-    const xx=a+j%2*486,yy=y+172+(j>>1)*115
-    this.text(k,xx,yy,17.6,gold,'left',serif,600,1.24)
-    this.para(s,xx,yy+25,458,13.8,pale,19.5,ui,4)
-   }
-   this.text('本地演练不产生掉落，不计入保底。',x+w-40,y+637,14.5,dim,'right')
-  }else{
-   const records=p?.journal||[]
-   if(!records.length){
-    emblem(g,x+w/2,y+321,1.26,.85)
-    this.center('在路上听见的第一声钟鸣，将被记在这里。',x+w/2,y+424,18.3,antique,1.5)
-   }
-   for(let [j,m] of records.slice(7*this.entry,7*this.entry+7).entries()){
-    const yy=y+156+60*j
-    this.artIcon(m.icon,a,yy,46)
-    this.text(m.title,a+65,yy+23,17.5,gold,'left',serif,600,.73,298)
-    this.text(m.line,a+379,yy+23,15,pale,'left',ui,400,0,563)
-   }
-   if(records.length){
-    this.button('last','上一页',a,y+598,111,37,()=>this.entry--,false,false,this.entry>0)
-    this.text('第 '+(this.entry+1)+' 页   /   共 '+Math.ceil(records.length/7)+' 页',a+132,y+617,14,dim)
-    this.button('more','下一页',a+284,y+598,111,37,()=>this.entry++,false,false,(this.entry+1)*7<records.length)
-   }
-  }
+  handbook(this)
  }
  settings(){
   if(this.app.pad)return settingsPage(this)
@@ -533,7 +381,7 @@ export class Panels extends RankBoard(Sheets) {
   if(this.app.pad)return campMenu(this)
   const net=this.app.online,p=this.profile,f=this.frame
   const night=beyondOn(this)&&level(p)>=31,extra=(Math.ceil((10+(net?3:0)+(night?1:0))/2)-4)*61
-  const {x,y,w,h}=this.shell('守夜营地',net?'联机世界   ·   战斗继续进行':'已暂停   /   本地冒险',682,626+extra)
+  const {x,y,w,h}=this.shell('守夜营地',net?'':'已暂停',682,626+extra)
   const a=x+40,b=a+311,g=this.g
   this.image('waycamp',a,y+102,w-80,161)
   this.rect(a,y+102,w-80,161,horiz(g,a,w-80,'#080a0cdb','#0b0d1062','#0d0a093d'))
