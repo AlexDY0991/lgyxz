@@ -4,6 +4,7 @@ import {surgePill} from './nightdoor.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
 import {castArt,markBar,beatCard,told} from './markdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
+import {banner} from './people.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
 import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox,timer,gild,coin} from './base.js'
 import {ICE,GOLD,path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
@@ -161,9 +162,10 @@ export class HUD extends Atlas {
    this.meter(this.W/2,this.H*.697,242,px((t-start)/(end-start)),jade,text)
   }
   if(this.app.settings.hints&&this.app.playTime<18&&!f.boss&&!this.app.episode){
-   const str=this.app.settings.control==='mouse'?'左键移动和攻击   ·   Q W E R 施法   ·   空格闪避   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   空格闪避   ·   F 互动'+(this.app.online?'   ·   Enter 聊天   ·   O 好友':'')
+// Only what no icon on the screen already shows.
+   const str=this.app.settings.control==='mouse'?'左键移动和攻击   ·   F 互动':'WASD 移动   ·   左键攻击   ·   Shift 奔跑   ·   F 互动'
    g.save();g.globalAlpha=px((18-this.app.playTime)*.5)
-   this.text(str,this.W/2+30,b-12,13.54,'#d7c9ad','center',ui,400,.16,400,true)
+   this.text(str,this.W/2+30,b-12,14.5,'#d7c9ad','center',ui,400,.16,430,true)
    g.restore()
   }
  }
@@ -317,16 +319,7 @@ export class HUD extends Atlas {
    if(id==='friends'&&this.app.friendAlerts)dot(g,tx+12,y-10,4.5,'#fb8158')
    this.text(tag,tx,y+23,12.4,on?gold:'#d1c5ac','center',latin,500,0,32,true)
   }
-  for(const [j,a] of (f.asks||[]).slice(0,2).entries()){
-   const yy=h-(f.prep?160:122)-j*40
-   this.button('tradeYes'+a.from,a.name+' 请求交易  ·  接受  '+a.left+'s',w-320,yy,212,32,()=>this.app.send({op:'trade',act:'accept',id:a.from}),true)
-   this.button('tradeNo'+a.from,'拒绝',w-102,yy,64,32,()=>this.app.send({op:'trade',act:'decline',id:a.from}))
-  }
-  for(const [j,d] of (f.duelAsks||[]).slice(0,2).entries()){
-   const yy=h-(f.prep?160:122)-(j+Math.min(2,f.asks?.length||0))*40,send=act=>()=>this.app.send({op:'duel',act,id:d.from})
-   this.button('duelYes'+d.from,d.name+(d.kind==='arena'?' 邀你进竞技场':' 想和你切磋')+'  ·  应战  '+d.left+'s',w-320,yy,212,32,send('accept'),true)
-   this.button('duelNo'+d.from,'拒绝',w-102,yy,64,32,send('decline'))
-  }
+  banner(this,f,h-(f.prep?190:152))
   if(f.prep){
    const y=h-122,c=f.prep
    const text=zones[c.id].place+'  ·  '+c.ready.length+' 人就绪   '+c.left+'s     P'

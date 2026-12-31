@@ -156,7 +156,7 @@ export class Social extends Door {
    else if(e.key==='Escape'){e.preventDefault();this.closeChat()}
   })
   if(!this.mobile)line.addEventListener('blur',()=>{if(this.typing)setTimeout(()=>{if(this.typing&&document.activeElement!==line)this.closeChat()},0)})
-  setInterval(()=>this.fadeChat(),1000)
+  setInterval(()=>this.fadeChat(),250)
   document.addEventListener('visibilitychange',()=>this.readThread())
  }
  /** Heroes on this map who are neither me nor in my party. */
@@ -263,7 +263,7 @@ export class Social extends Door {
  }
  fadeChat(){
   const log=$('chatlog');if(!log)return
-  log.hidden=!this.online||this.ui?.screen!=='play'
+  log.hidden=!this.online||this.ui?.screen!=='play'||!!this.ui?.panel&&!this.typing
   const now=Date.now()
   for(const d of log.children)d.style.opacity=Math.max(0,Math.min(1,(HOLD-(now-Number(d.dataset.at)))/2000))
   if(this.engine)this.engine.detail.bubbles=this.bubbles

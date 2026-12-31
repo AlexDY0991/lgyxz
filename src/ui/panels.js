@@ -230,7 +230,7 @@ export class Panels extends RankBoard(Sheets) {
      const id=this.partyPick
      this.button('kick','移出',a+254,yy,76,41,()=>{this.partyPick=0;this.app.send({op:'party',act:'kick',id})})
      this.button('lead','转让队长',a+338,yy,100,41,()=>{this.partyPick=0;this.app.send({op:'party',act:'lead',id})})
-    }else this.button('leaveParty','离开队伍',a+254,yy,110,41,()=>this.app.send({op:'party',act:'leave'}))
+    }else this.button('leaveParty','离开队伍',a+254,yy,110,41,()=>this.ask('离开队伍','确定退出当前队伍？',()=>{this.back();this.app.send({op:'party',act:'leave'})}))
    }
    this.text(this.app.latency?this.app.latency+' ms':'测速中',a+506,yy+21,13.5,this.app.latency>300?danger:this.app.latency>150?gold:jade,'right',number)
   }
@@ -255,8 +255,8 @@ export class Panels extends RankBoard(Sheets) {
     this.heading('演练人数',b,y+440,l,'含你自己')
     this.tabRow(Array.from({length:crewMax(region)-1},(_,j)=>j+2+' 人'),this.squad-2,b,y+479,l,j=>this.squad=j+2,'teamN',39)
     if(ok&&aiEntry(this,region,zid,echo,b,y+597,l,47))return
-    if(!required)this.button('solo',ok?'正式单刷':need+' 级开启',b,y+597,228,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
-    this.button('drill',ok?'进入演练':need+' 级开启',required?b:b+240,y+597,required?l:l-240,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1,echo}),true,false,ok)
+    if(!required&&ok)this.button('solo','正式单刷',b,y+597,228,47,()=>this.propose({op:'travel',zone:zid,echo}),true)
+    this.button('drill',ok?'进入演练':need+' 级开启',required||!ok?b:b+240,y+597,required||!ok?l:l-240,47,()=>this.propose({op:'travel',zone:zid,training:true,bots:this.squad-1,echo}),true,false,ok)
    }else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
    return
   }
@@ -278,8 +278,8 @@ export class Panels extends RankBoard(Sheets) {
   if(ok&&aiEntry(this,region,zid,echo,b,y+597,l,47))return
   if(f.party&&crew>=(required?3:2)){
    const half=required?l:(l-10)/2
-   if(!required)this.button('solo',ok?'单人进入':need+' 级开启',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo',echo}),false,false,ok)
-   this.button('call',!ok?need+' 级开启':lead?'召集队伍':'由队长召集',required?b:b+half+10,y+597,half,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,lead&&ok)
+   if(!required&&ok)this.button('solo','单人进入',b,y+597,half,47,()=>this.propose({op:'travel',zone:zid,training:'solo',echo}))
+   this.button('call',!ok?need+' 级开启':lead?'召集队伍':'由队长召集',required||!ok?b:b+half+10,y+597,ok?half:l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,lead&&ok)
   }else if(required)this.button('call','先组队（至少 3 人）',b,y+597,l,47,()=>{},true,false,false)
   else this.button('solo',ok?'进入副本':need+' 级开启',b,y+597,l,47,()=>this.propose({op:'travel',zone:zid,echo}),true,false,ok)
  }

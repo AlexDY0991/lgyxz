@@ -71,11 +71,13 @@ export function requests(v,f){
 export function banner(v,f,y){
  const list=requests(v,f),r=list[0]
  if(!r)return
- const g=v.g,w=620,h=84,x=v.W/2-w/2
+ // On a phone in the middle, on a desktop above the menu on the right.
+ const g=v.g,pad=v.app.pad,w=pad?620:470,h=pad?84:56,x=pad?v.W/2-w/2:v.W-w-26,z=pad?25:17,no=pad?112:78,yes=pad?126:88,m=pad?10:8
  g.save();g.shadowColor='#000b';g.shadowBlur=18;trim(g,x,y,w,h,'#a98753','#12161cf2',6,1.5);g.restore()
  v.rect(x+3,y+3,5,h-6,vert(g,y,h,'#ffe2a0','#a56f35'))
- v.text(r.text,x+26,y+h/2,25,ivory,'left',ui,600,0,300)
- if(list.length>1)v.text('还有 '+(list.length-1)+' 条',x+26,y+h-13,17,pale)
- v.button(r.key+'No','拒绝',x+w-258,y+10,112,h-20,r.no)
- v.button(r.key+'Yes',r.key==='trade'?'接受':r.key==='duel'?'应战':'同意',x+w-138,y+10,126,h-20,r.yes,true)
+ const two=list.length>1&&!pad
+ v.text(r.text,x+(pad?26:20),y+h/2-(two?9:0),z,ivory,'left',ui,600,0,w-no-yes-(pad?82:56))
+ if(list.length>1)v.text('还有 '+(list.length-1)+' 条',x+(pad?26:20),y+h-(pad?13:14),pad?17:14,pale)
+ v.button(r.key+'No','拒绝',x+w-yes-no-(pad?20:16),y+m,no,h-2*m,r.no)
+ v.button(r.key+'Yes',r.key==='duel'?'应战':r.key==='apply'?'同意':'接受',x+w-yes-(pad?12:8),y+m,yes,h-2*m,r.yes,true)
 }

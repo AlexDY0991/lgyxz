@@ -2,7 +2,7 @@
  * top of each other, none running out of its button or its panel.
  * With --lang zh the same walk is made in Chinese. Either way no letter on a
  * page is smaller than an eye can read at arm's length.
- *   node qa/english.mjs [--shots dir] [--list] [--only online|pages|later|pages-phone|pages-desk|later-phone|later-desk] [--lang zh] */
+ *   node qa/english.mjs [--shots dir] [--list] [--only online|online-desk|pages|later|pages-phone|pages-desk|later-phone|later-desk] [--lang zh] */
 import {strict as assert} from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -174,25 +174,30 @@ const later=async(name,width,height,phone=true)=>{
  }catch(e){if(dir)await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:path.join(dir,name+'-stopped.jpg'),type:'jpeg'}).catch(()=>{});throw e}finally{await host.close()}
 }
 /** With others: whoever arrives with an English device is greeted in English. */
-const online=async()=>{
+const online=async(desk=false)=>{
  const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
  try{
-  const name='online',ctx=await browser.newContext({viewport:{width:852,height:393},deviceScaleFactor:dir?2:1,isMobile:true,hasTouch:true,locale:'en-US'})
+  const name=desk?'online-desk':'online',ctx=await browser.newContext(desk?{viewport:{width:1366,height:768},locale:'en-US'}:{viewport:{width:852,height:393},deviceScaleFactor:dir?2:1,isMobile:true,hasTouch:true,locale:'en-US'})
   await ctx.addInitScript('('+probe+')()')
   const page=await ctx.newPage(),errors=[],check=checker(page,name);page.setDefaultTimeout(12000)
+  if(desk)page.tap=page.click // the same walk with a mouse
   page.on('pageerror',e=>errors.push(e.stack))
   const register=async(account,key)=>assert.ok((await (await fetch(host.url+'/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'register',name:account,pass:'secret1',key})})).json()).ok)
   const guest=async(hero,role,account)=>{const g=new Guest(host.url,hero,role);if(account)await register(account,g.key);return g.join()}
   const [b,c,d]=[await guest(2,'远山','远山号'),await guest(4,'Willow','willow9'),await guest(7,'Stranger')]
   const has=id=>page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),id,{timeout:9000}).catch(()=>{throw Error(name+': no button '+id)})
-  const tap=async id=>{await has(id);const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await page.touchscreen.tap(x,y);await page.waitForTimeout(140)}
+  const tap=async id=>{await has(id);const [x,y]=await page.evaluate(id=>{const v=qaGame.ui,a=v.areas.find(a=>a.id===id);return [(a.x+a.w/2)*v.scale,(a.y+a.h/2)*v.scale]},id);await (desk?page.mouse.click(x,y):page.touchscreen.tap(x,y));await page.waitForTimeout(140)}
   const shut=()=>page.waitForSelector('#veil',{state:'hidden'})
   await page.goto(host.url+'/?qa');await has('venture')
   assert.equal(await page.evaluate(()=>document.documentElement.lang),'en')
-  await tap('venture');await check('register');await page.tap('#acct-login');await check('login');await page.tap('#acct-reset');await check('recover');await page.tap('#acct-login');await page.tap('#acct-new')
-  await page.tap('#acct-rules');await page.waitForSelector('.paper .sheet');await check('rules');await page.tap('#cancel-modal');await page.waitForSelector('#acct-pass')
-  await page.fill('#acct-name','ab');await page.fill('#acct-pass','1');await page.tap('#accept');await check('register-wrong')
-  await page.fill('#acct-name','bell13');await page.fill('#acct-pass','secret1');await page.tap('#accept');await shut()
+  if(desk){
+   await tap('venture');await check('register');await page.fill('#acct-name','bell13');await page.fill('#acct-pass','secret1');await page.click('#acct-new');await shut()
+  }else{
+   await tap('venture');await check('register');await page.tap('#acct-login');await check('login');await page.tap('#acct-reset');await check('recover');await page.tap('#acct-login');await page.tap('#acct-new')
+   await page.tap('#acct-rules');await page.waitForSelector('.paper .sheet');await check('rules');await page.tap('#cancel-modal');await page.waitForSelector('#acct-pass')
+   await page.fill('#acct-name','ab');await page.fill('#acct-pass','1');await page.tap('#accept');await check('register-wrong')
+   await page.fill('#acct-name','bell13');await page.fill('#acct-pass','secret1');await page.tap('#accept');await shut()
+  }
   await check('welcome');await tap('pick13');await tap('enter');await check('name')
   await page.evaluate(()=>{qaGame.shown=true});await page.fill('#hero-name','Bell');await page.tap('#accept');await shut()
   await page.waitForFunction(()=>qaGame.ui.inGame&&qaGame.engine.zone,null,{timeout:30000}) // software drawing is slow to load the first map
@@ -203,7 +208,7 @@ const online=async()=>{
   c.send({op:'chat',text:'大家好'});await page.waitForFunction(()=>qaGame.chatLog.some(m=>m.from==='Willow'));await check('port')
   // What people write is left alone.
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('#chatlog [data-own]')].some(e=>e.textContent==='大家好')))
-  await tap('touch-chat');await check('chat');await page.evaluate(()=>qaGame.closeChat());await page.waitForTimeout(200)
+  await (desk?page.evaluate(()=>qaGame.openChat()):tap('touch-chat'));await check('chat');await page.evaluate(()=>qaGame.closeChat());await page.waitForTimeout(200)
   await card(b);await check('card',true);await tap('whoCare');await page.waitForSelector('.care');await check('report');await page.tap('#accept');await check('report-wrong');await page.tap('#close-modal');await shut()
   await card(b);await tap('whoAdd');await until(()=>b.got.some(m=>m.type==='friendRequest'),'friend request');b.send({op:'friendAccept',name:'bell13'})
   c.send({op:'friendAdd',name:'Bell'});await page.waitForFunction(()=>qaGame.friendData?.friends.length===1&&qaGame.friendData.incoming.length===1)
@@ -211,11 +216,12 @@ const online=async()=>{
   await page.tap('#around');await check('nearby');await page.tap('#requests');await check('requests');await page.tap('#my-friends')
   await page.tap('[data-op=whisper]');await page.waitForSelector('#dm-who');b.send({op:'whisper',name:'bell13',text:'一起吗'});await page.waitForFunction(()=>document.querySelectorAll('#dm-log>div').length===1);await check('whisper')
   await page.tap('#close-modal');await shut()
-  await tap('touch-party');await check('party-empty');d.party('invite',{id:me.id});await page.evaluate(()=>qaGame.ui.close());await has('inviteYes');await check('banner');await tap('inviteYes')
-  await page.waitForFunction(()=>qaGame.frame.party&&qaGame.frame.peers.length===2);await tap('touch-party');await check('party-two')
+  await (desk?page.evaluate(()=>qaGame.ui.open('party')):tap('touch-party'));await check('party-empty');await page.waitForFunction(()=>document.getElementById('chatlog').hidden,null,{timeout:3000}).catch(()=>{throw Error('chat over a panel')});d.party('invite',{id:me.id});await page.evaluate(()=>qaGame.ui.close());await has('inviteYes');await check('banner');await tap('inviteYes')
+  await page.waitForFunction(()=>qaGame.frame.party&&qaGame.frame.peers.length===2);await (desk?page.evaluate(()=>qaGame.ui.open('party')):tap('touch-party'));await check('party-two')
   await tap('leaveParty');await has('yes');await check('confirm');await tap('yes');await page.waitForFunction(()=>!qaGame.frame.party);await page.evaluate(()=>qaGame.ui.close())
   b.send({op:'trade',act:'ask',id:me.id});await page.waitForTimeout(500);await check('trade-ask')
-  await page.evaluate(id=>qaGame.send({op:'trade',act:'accept',id}),b.id);await page.waitForFunction(()=>qaGame.ui.panel==='trade').catch(()=>{});await check('trade');await page.evaluate(()=>qaGame.ui.back())
+  await page.evaluate(id=>qaGame.send({op:'trade',act:'accept',id}),b.id);await page.waitForFunction(()=>qaGame.ui.panel==='trade').catch(()=>{});await check('trade')
+  await tap('tmMats');await check('trade-mats');await tap('tradeCancel')
   for(const id of ['arena','ranks','quests']){await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);await check('online-'+id)}
   await page.evaluate(()=>{qaGame.ui.close();return qaGame.showNews()});// Every notice that is on today: a dated one leaves the board by itself.
   const board=Math.min(5,current(JSON.parse(fs.readFileSync('public/news.json','utf8')).items).length);assert.ok(board>0);await has('news'+(board-1));assert.equal(await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^news\d$/.test(a.id)).length),board)
@@ -238,7 +244,7 @@ const online=async()=>{
 }
 try{
  const at=process.argv.indexOf('--only'),only=at>0?process.argv[at+1]:'',run=(k,at='')=>!only||only===k||only===k+'-'+at
- await Promise.all([run('online')&&online(),run('pages','phone')&&one('phone',852,393),run('pages','desk')&&one('desk',1336,790,false),run('later','phone')&&later('later',852,393),run('later','desk')&&later('later-desk',1366,768,false)])
+ await Promise.all([run('online')&&online(),run('online-desk')&&online(true),run('pages','phone')&&one('phone',852,393),run('pages','desk')&&one('desk',1336,790,false),run('later','phone')&&later('later',852,393),run('later','desk')&&later('later-desk',1366,768,false)])
  const all=[...new Set(wrong)]
  if(list)console.log(all.join('\n')+'\n'+all.length+' to mend')
  else{assert.deepEqual(all,[]);console.log('PASS English: '+table().size+' phrases, every page without Chinese, overlaps or squeezed words')}

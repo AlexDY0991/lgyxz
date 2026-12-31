@@ -464,53 +464,11 @@ export class Sheets extends HUD {
    this.text(String(v),cx+338,yy,17,use?jade:ivory,'right',number,500,0,180)
   }
  }
- /** Trading with one player: my backpack, my offer, their offer. */
+ /** Trading with one player: the same page on a phone and on a desktop. */
  tradePanel(){
-  const f=this.frame,tr=f.trade,p=this.profile,g=this.g
+  const tr=this.frame.trade
   if(!tr){this.close();return}
-  if(this.app.pad)return tradePage(this,tr)
-  const {x,y,w}=this.shell('交易','交易对象   '+tr.other.name,1120,690)
-  const ax=x+33,bx=x+430,cx=x+790,keys=spellButtons(this.app.settings.control),send=c=>this.app.send({op:'trade',...c})
-  this.divider(bx-30,y+103,560);this.divider(cx-30,y+103,560)
-  this.currency(p,x+w-265,y+40)
-  const offered=new Set(tr.mine.items.map(t=>t.uid))
-  const pack=p.bag.filter(t=>t.page===0&&!t.bind&&!p.equip.includes(t.uid)&&!t.lock)
-  this.heading('背包',ax,y+117,348,'穿戴、上锁、绑定或预设中不可交易')
-  for(let i=0;i<36;i++){
-   const xx=ax+(i%6)*58,yy=y+152+(i/6|0)*59,t=pack[i]
-   if(!t){trim(g,xx+.5,yy+.5,52,52,'#36302a','#0e1013',3);continue}
-   const on=this.action('tp'+t.uid,gearName(t),xx,yy,53,53,()=>send({act:'put',uid:t.uid}),iTip(p,t,keys))
-   g.save();if(offered.has(t.uid))g.globalAlpha=.35
-   this.artIcon(t,xx,yy,53,rarity[t.rank],on);this.text(t.lv+'',xx+49,yy+47,11,ivory,'right',number,600);g.restore()
-  }
-  this.text('双方确认后完成交易',ax,y+531,13.4,dim)
-  const side=(o,X,title,mine)=>{
-   this.heading(title,X,y+117,300,o.ok?'已确认':o.lock?'已锁定':'未锁定')
-   for(let i=0;i<8;i++){
-    const xx=X+(i%4)*74,yy=y+152+(i>>2)*74,t=o.items[i]
-    if(!t){trim(g,xx+.5,yy+.5,64,64,o.lock?'#6d5a40':'#36302a','#0e1013',3);continue}
-    const on=this.action((mine?'tm':'tt')+i,gearName(t),xx,yy,64,64,mine?()=>send({act:'put',uid:t.uid}):null,iTip(p,t,keys,!mine),mine)
-    this.artIcon(t,xx,yy,64,rarity[t.rank],on);this.text(t.lv+'',xx+59,yy+58,11.5,ivory,'right',number,600)
-   }
-   mark(g,'coin',X+9,y+330,19,gold);this.text('金币  '+coin(o.gold),X+26,y+330,21,gold,'left',number,600,.2,200)
-   MATS.filter(k=>o.mats?.[k]).forEach((k,i)=>{this.artIcon(materials[k].icon,X+i*46,y+346,26);this.text(o.mats[k],X+i*46+27,y+362,12,ivory,'left',number,600)})
-   if(o.lock)this.text(o.ok?'✓ 已确认交易':'✓ 已锁定，等待确认',X,y+388,15,o.ok?jade:gold,'left',ui,500)
-  }
-  side(tr.mine,bx,'我给出',true);side(tr.theirs,cx,tr.other.name+' 给出',false)
-  // Gold steps for my side.
-  const put=tr.mine.gold
-  for(const [j,[label,v]] of [['-100',put-100],['+100',put+100],['+1000',put+1000],['全部',p.gold],['清零',0]].entries())
-   this.button('tg'+j,label,bx+j*55,y+400,50,32,()=>send({act:'gold',amount:v}),false,false,v>=0&&v<=p.gold&&v!==put)
-  this.button('tgAsk','输入…',bx+275,y+400,58,32,()=>this.app.askAmount('交易金币','双方锁定前可修改',p.gold,n=>send({act:'gold',amount:n}),put||''),false,false,p.gold>0)
-  MATS.forEach((k,i)=>{
-   const X=bx+i*47,n=tr.mine.mats?.[k]||0,on=this.action('tk'+k,materials[k].name,X,y+442,42,42,()=>n?send({act:'mat',k,n:0}):this.app.askAmount('放入 '+materials[k].name,'背包里有 '+(p[k]||0)+' 个',p[k]||0,n=>send({act:'mat',k,n}),'',{label:'数量',quick:[1,5,10].filter(n=>n<p[k]).concat(p[k]||0),none:'没有这种材料'}),{title:materials[k].name,line:'背包里有 '+(p[k]||0)+' 个',note:n?'点击取回':'点击放入'})
-   this.artIcon(materials[k].icon,X,y+442,42,n?gold:undefined,on);this.text(p[k]||0,X+39,y+477,11.5,ivory,'right',number,600)
-  })
-  const both=tr.mine.lock&&tr.theirs.lock
-  this.para('双方锁定后再确认交易。任何一方改动，都要重新锁定。',bx,y+502,325,14,pale,22,ui,4)
-  this.button('tradeLock',tr.mine.lock?'已锁定':'锁定',bx,y+560,160,44,()=>send({act:'lock'}),!tr.mine.lock,false,!tr.mine.lock)
-  this.button('tradeOk',tr.mine.ok?'等待对方确认':'确认交易',bx+172,y+560,200,44,()=>send({act:'confirm'}),both&&!tr.mine.ok,false,both&&!tr.mine.ok)
-  this.button('tradeCancel','取消交易',bx+384,y+560,150,44,()=>send({act:'cancel'}))
+  tradePage(this,tr)
  }
  skillBook(){
   if(this.app.pad)return skillPage(this)

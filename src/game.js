@@ -195,7 +195,7 @@ export class Game {
    if(party.members.length>=PARTY_MAX)return say(p,'队伍已满 '+PARTY_MAX+' 人')
    q.invites=(q.invites||[]).filter(v=>v.party!==party.id&&now-v.at<60)
    q.invites.push({party:party.id,from:p.alias||p.name,at:now})
-   say(q,(p.alias||p.name)+' 邀请你加入队伍 · 按 P 查看')
+   say(q,(p.alias||p.name)+' 邀请你加入队伍')
    return say(p,'已邀请 '+(q.alias||q.name))
   }
   case 'accept':{

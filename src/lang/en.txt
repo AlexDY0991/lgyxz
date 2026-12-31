@@ -1860,7 +1860,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 只有队长可以邀请	Only the leader can invite
 队伍已满 {} 人	The party is full ({})
 {} 邀请你加入队伍	{} invites you to a party
-按 P 查看	Press P to respond
 已邀请 {}	Invited {}
 邀请已过期	The invitation has expired
 队伍已满	The party is full
@@ -1962,7 +1961,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 这张地图出了问题，已送你回云冠港	This map ran into a problem. You were returned to Cloudcrown Harbor
 再按一次放箭	Press again to release
 在队伍中邀请好友	Invite friends on the Party page
-在队伍中查看	See the Party page
 在队伍中创建队伍	Create a party on the Party page
 在队伍中确认	Confirm on the Party page
 
@@ -6526,9 +6524,9 @@ App Store 暂时没有回应，请稍后再试。	The App Store didn't respond. 
 已确认	Confirmed
 已锁定	Locked
 选择中	Choosing
-放材料	Add Materials
-取回金币	Take Gold Back
-放金币	Offer Gold
+放材料	Materials
+取回金币	Remove Gold
+放金币	Add Gold
 交易金币	Gold to Trade
 交易	Trade
 放入物品	Add items
@@ -6536,13 +6534,12 @@ App Store 暂时没有回应，请稍后再试。	The App Store didn't respond. 
 核对并确认	Check and confirm
 我的背包	My Inventory
 点两下放入或取回	Double-tap to add or remove
-点一下放进去，再点一下取回	Tap to add, tap again to remove
+双击放入或取回	Double-click to add or remove
 放入 {}	Offered {}
 背包里有 {} 个	You have {}
 数量	Amount
 没有这种材料	You have none of this
 放入	Add
-点一件装备查看词条。	Tap an item to see its affixes.
 穿戴中、上锁、绑定和预设里的装备不能交易。	Gear that is equipped, locked, bound or in a loadout can't be traded.
 等待对方确认	Waiting for them to confirm
 请核对双方的物品和金币，确认后立即交换。	Check the items and gold on both sides. The trade completes as soon as both confirm.
@@ -6819,15 +6816,10 @@ AI 榜	AI Leaderboard
 药剂	Potion
 本场道具	Dungeon Item
 左键移动和攻击	Left-click to move and attack
-Q W E R 施法	Q W E R skills
-空格闪避	Space to dodge
 F 互动	F to interact
 WASD 移动	WASD to move
 左键攻击	Left-click to attack
 Shift 奔跑	Shift to run
-F 互动{}	F to interact{}
-Enter 聊天	Enter to chat
-O 好友	O for friends
 展开地图	Open Map
 演练	Practice
 伤害提高 25%	+25% Damage
@@ -6841,9 +6833,6 @@ O 好友	O for friends
 手册	Handbook
 选项	Options
 好友与私信	Friends and Messages
-{} 请求交易	{} wants to trade
-应战	Accept
-邀你进竞技场	Arena invitation
 {} 人就绪	{} ready
 等待同伴重连	Waiting for an ally to reconnect
 副本已暂停，预留席位 60 秒	Paused. Your spot is held for 60 seconds
@@ -7198,7 +7187,8 @@ AI 随行	AI-assisted
 {} 想和你交易	{} wants to trade
 {} 邀请你组队	{} invites you to a party
 还有 {} 条	{} more
-同意	Agree
+应战	Accept
+同意	Accept
 
 # src/ui/pocket.js
 队伍副本	Dungeons
@@ -7362,21 +7352,6 @@ AI 队友	AI Allies
 主属性	Primary Stat
 攻击力 +{}	+{} Attack
 护甲 +{}	+{} Armor
-力量 +{}	+{} Strength
-智力 +{}	+{} Intellect
-致命 +{}	+{} Crit Chance
-致命伤害 +{}	+{} Crit Damage
-生命 +{}	+{} Life
-闪避 +{}	+{} Dodge
-急速 +{}	+{} Cooldown Reduction
-移速 +{}	+{} Movement Speed
-治疗加成 +{}	+{} Healing
-韧性 +{}	+{} Tenacity
-吸血 +{}	+{} Life Leech
-生命回复 +{}	+{} Life Regen
-首领克制 +{}	+{} Boss Damage
-破韧 +{}	+{} Stagger
-翻滚恢复 +{}	+{} Dodge Recovery
 法术强度 +{}	+{} Spell Power
 魔抗 +{}	+{} Magic Resist
 装备 +{}{}	Gear +{}{}
@@ -7447,21 +7422,6 @@ AI 队友	AI Allies
 {}2 件 {}	{}2 pieces: {}
 {}4 件 特效	{}4 pieces: effect
 前往行装	To Gear
-交易对象	Trading with
-穿戴、上锁、绑定或预设中不可交易	Equipped, locked, bound or loadout gear can't be traded
-双方确认后完成交易	The trade completes when both sides confirm
-未锁定	Not locked
-✓ 已确认交易	✓ Confirmed
-✓ 已锁定，等待确认	✓ Locked, not confirmed
-我给出	You Give
-{} 给出	{} Gives
-清零	Clear
-输入…	Enter…
-双方锁定前可修改	You can change it until both sides lock
-点击取回	Tap to remove
-点击放入	Tap to add
-双方锁定后再确认交易。任何一方改动，都要重新锁定。	Both sides lock, then confirm. Any change unlocks both.
-取消交易	Cancel Trade
 招式与天赋{}	Moves & Talents{}
 {}的招式	{}'s Skills
 前三格保留至少一招本职技能	Keep at least one class skill in the first three slots
@@ -9067,3 +9027,18 @@ AI / 镜像	AI / Mirrors
 随时可开，机器人补位	Always open. Bots fill in
 云冠港 · 凌空	Cloudcrown Harbor · Lingkong
 休息经验已用完	No Rested XP left
+力量 +{}	+{} Strength
+智力 +{}	+{} Intellect
+致命 +{}	+{} Crit Chance
+致命伤害 +{}	+{} Crit Damage
+生命 +{}	+{} Life
+闪避 +{}	+{} Dodge
+急速 +{}	+{} Cooldown Reduction
+移速 +{}	+{} Movement Speed
+治疗加成 +{}	+{} Healing
+韧性 +{}	+{} Tenacity
+吸血 +{}	+{} Life Leech
+生命回复 +{}	+{} Life Regen
+首领克制 +{}	+{} Boss Damage
+破韧 +{}	+{} Stagger
+翻滚恢复 +{}	+{} Dodge Recovery
