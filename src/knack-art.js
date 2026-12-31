@@ -3,7 +3,7 @@
  * `floor` passes lie under the actors. Bodies here are painted solid with a dark
  * edge, light goes on top, so they read as drawn things and not as glare. */
 import {S} from './core.js'
-import {tau,PI,sin,cos,px,out,wrap,glowAt as light,shade as col,line,arc,star,poly,dot} from './ink.js'
+import {tau,PI,sin,cos,px,out,wrap,glowAt as light,shade as col,line,arc,star,poly,dot,lozenge} from './ink.js'
 export const knackLife={freeze:.5,H01K:1.05,H01G:.62,H07K:.36,H07F:1,H08K:.62,H08S:.42,H09K:.85,H10K:1.5,H11K:1.15,H12K:.95,H13K:.8}
 const solid=(g,fn)=>{g.save();g.globalCompositeOperation='source-over';fn();g.restore()}
 const at=(g,x,y,a,k,fn)=>{g.save();g.translate(x,y);if(a)g.rotate(a);if(k!==1)g.scale(k,k);fn();g.restore()}
@@ -184,25 +184,6 @@ function blaze(g,e,t,k,P,R,floor,low){
  light(g,P[1],0,-16,48,.85*px(1-t/.32))
  for(let i=0;i<(low?10:30);i++){const u=px((t-(i%6)*.02)/(.5+(i%5)*.09));if(u<=0||u>=1)continue;const a=i*2.4,d=R*1.3*((i*.618)%1)*out(u);dot(g,cos(a)*d,sin(a)*d*S-u*(30+i%7*6),1.5*(1-u)+.3,i%3?'#ff9a3c':'#fff0b8')}
 }
-/** 破晓: the first line of light over a hill. */
-function daybreak(g,e,t,k,P,x,y,floor,low){
- const L=Math.hypot(x,y)||1,a=Math.atan2(y,x),q=out(px(t/.12)),f=px((1-k)/.7),w=px(t/.06)*(1-.75*px((t-.1)/.6))
- g.save();if(!floor)g.translate(0,-13);g.rotate(a)
- if(floor){
-  g.scale(1,S);light(g,P[0],L*.5*q,0,L*.56*q,.75*f,26)
-  line(g,[0,0,L*q,0],col(P[1],.55*f),13*w+1);line(g,[0,0,L*q,0],col('#ffffff',.6*f),3*w+.3)
-  for(let i=1;i<12;i++){const X=i/12*L;if(X<L*q)line(g,[X,-(5+i%3*6)*f,X+7,0,X,(5+i%3*6)*f],col(P[1],.5*f),.9)}
-  g.restore();return
- }
- poly(g,[0,-1,L*.1*q,-8*w,L*.86*q,-6*w,L*q,0,L*.86*q,6*w,L*.1*q,8*w,0,1],col(P[0],.8))
- poly(g,[0,0,L*.12*q,-4.6*w,L*.9*q,-3.2*w,L*q,0,L*.9*q,3.2*w,L*.12*q,4.6*w],col(P[1],.95))
- poly(g,[0,0,L*.16*q,-2*w,L*.92*q,-1.3*w,L*q,0,L*.92*q,1.3*w,L*.16*q,2*w],'#ffffff')
- for(let i=0;i<(low?6:14);i++){const X=wrap(i*.618+t*1.8,1)*L*q;star(g,X,sin(i*5)*9*f,(1.2+i%3)*f,col(P[2],f),i+t*5)}
- // The sun itself, half up, with its rays, where the bow is.
- g.rotate(-a);light(g,P[1],0,0,30,f)
- for(let i=0;i<9;i++){const b=a+PI+(i-4)*.36,l=(15+(i%2?5:12))*out(px(t/.2));poly(g,[cos(b-.05)*8,sin(b-.05)*8,cos(b)*l*1.35,sin(b)*l*1.35,cos(b+.05)*8,sin(b+.05)*8],col(P[1],.85*f))}
- g.restore()
-}
 /** Notes chasing somebody down: thrown high, falling on the beat. */
 function chaser(g,e,t,k,P,x,y,floor){
  if(floor)return
@@ -271,7 +252,6 @@ export function knackArt(g,e,P,t,k,x,y,floor,low){
  case 'H07F':return staff(g,e,t,k,P,R,floor,low,P[1],3)
  case 'H08K':return shards(g,e,t,k,P,R,floor,low,false)
  case 'H08S':return shards(g,e,t,k,P,R,floor,low,true)
- case 'H09K':return daybreak(g,e,t,k,P,x,y,floor,low)
  case 'H10K':return staff(g,e,t,k,P,R,floor,low,NOTES[e.song||0],e.song||0)
  case 'H11K':return bloomArt(g,e,t,k,P,R,floor,low)
  case 'H12K':return blaze(g,e,t,k,P,R,floor,low)
@@ -283,6 +263,20 @@ export function knackArt(g,e,P,t,k,x,y,floor,low){
 /** Frost on a foe: spikes round its feet, one for each layer. */
 export function rimed(g,u,P,t){
  const [n,need,solidly]=u.rime,R=(u.radius||8)+2,m=need>3?8:3
+ // Two groups of five. Show the sockets even if a second mage is
+ // simultaneously stacking three/eight layers of frost on this foe.
+ const cold=need===10?n:u.cold
+ if(cold){
+  const y=R*S+5
+  solid(g,()=>{
+   line(g,[-21,y,21,y],'#352b59',2)
+   for(let i=0;i<10;i++){
+    const x=(i-4.5)*4.1+(i<5?-1.35:1.35)
+    lozenge(g,x,y,2.24,i<cold?'#caeeff':'#8276ac',i<cold?'#758cff':'#211935')
+   }
+  })
+  if(need===10)return
+ }
  solid(g,()=>{
   for(let i=0;i<n;i++){const a=i/m*tau+.7+(u.id||0);spike(g,cos(a)*R,sin(a)*R*S+1,(solidly?17:m>3?6+n*.7:7+n*1.6)*(1-.12*(i%2)),solidly?3:1.9,cos(a)*2.4,P,solidly?.95:.85)}
  })

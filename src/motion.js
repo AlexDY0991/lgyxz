@@ -105,7 +105,9 @@ export function motion(b,id,h0){
   let left=1
   const add=(k,t,blend)=>{const w=clamp(blend)*left;layer(k,t,w);left-=w}
   if(dying)add('death',dead,smooth(dead*9))
-  if(reduced||dying||id!==12)blade=null
+  const form=!reduced&&!dying&&blade?.form?blade:null
+  if(form?.brace&&shield)add('guard',.94,form.brace)
+  if(reduced||dying||id!==12||blade?.form)blade=null
   const big=!blade&&action==='R'&&!dying&&!reduced
   const open=big?smooth(p*3.3)*smooth((1-p)*2.7):0
   if(big&&shield)add('guard',open,open*(id===1?.62:.94))
@@ -202,6 +204,13 @@ export function motion(b,id,h0){
    b.chest.rotation.x+=blade.bend
    b.neck.rotation.x-=blade.bend*.56
    b.armR.rotation.z+=blade.guard
+  }
+  if(form){
+   b.chest.rotation.x+=form.bend
+   b.chest.rotation.y+=form.turn
+   b.neck.rotation.y-=form.turn*.58
+   b.armR.rotation.z+=form.arm
+   b.armL.rotation.z-=form.arm
   }
   if(!dying)floor()
   else base.position.y=Math.max(.28,base.position.y)

@@ -1,5 +1,6 @@
 /** Phone comparison, one recording per branch, four 1.25 s takes.
- * node qa/peiran-reel.mjs out     QUICK=1 for only the selected frames. */
+ * node qa/peiran-reel.mjs out     QUICK=1 for only the selected frames.
+ * HERO=1, 8 or 9 for the next group. REEL=1 records highlights plus stills. */
 import {launch,execGame} from './browser.mjs'
 import {sequence,FPS} from './peiran-sequence.mjs'
 import {startHost} from '../server.mjs'
@@ -13,13 +14,14 @@ try{
   "window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'high',sound:false,music:false}))")
  page.setDefaultTimeout(120000)
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading)
- const sets=[]
+ const hero=Number(process.env.HERO||12),sets=[]
+ const lengths={1:[16,52,16,115],9:[17,45,15,29],8:[18,29,20,84]}[hero]
  for(let style of [0,1])for(let i=0;i<4;i++){
   const fork=Number(process.env.FORK??(style?[2,2,1,1]:[2,1,2,1])[i])
-  sets.push(sequence(style,i,fork))
+  sets.push(sequence(style,i,hero===12?fork:0,{hero,count:lengths?.[i]}))
  }
- const meta=await page.evaluate(async({sets,fps})=>{
-  const a=qaGame,e=a.engine,v=e.detail,focus={x:439,y:301}
+ const meta=await page.evaluate(async({sets,fps,initialHero})=>{
+  const a=qaGame,e=a.engine,v=e.detail,focus={x:initialHero===9?477:initialHero===8?452:439,y:301}
   a.drawing=false;e.shake=false;e.targetWidth=a.settings.zoom
   const c=document.createElement('canvas'),g=c.getContext('2d')
   c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio
@@ -49,16 +51,18 @@ try{
    return c.toDataURL('image/jpeg',.965).split(',')[1]
   }
   return [e.targetWidth,e.actors.get(initial.me.id)?.painted,e.scale,c.width]
- },{sets,fps:FPS})
+ },{sets,fps:FPS,initialHero:hero})
  console.log(meta);assert(meta[1])
  for(const [idx,set] of sets.entries()){
-  const dir=folder+'/'+Math.floor(idx/4),i=idx%4
+  const i=idx%4,dir=folder+'/'+Math.floor(idx/4)+(lengths?'/'+i:'')
   if(process.env.TAKES&&!process.env.TAKES.includes(String(idx)))continue
   fs.mkdirSync(dir,{recursive:true})
+  const sample={1:[[6],[11],[5],[10,106]],9:[[5],[13],[5],[10]],8:[[8],[12,21],[8],[10,30,50]]}[hero]
+  const reel={1:[0,52,0,0],9:[17,0,0,0],8:[0,0,0,36]}[hero]
   for(let n=0;n<set.length;n++){
-   const skip=quick&&![0,...[[7,9],[4,8],[5,7],[10,14]][i]].includes(n)
+   const skip=(quick||process.env.REEL&&n>=reel?.[i])&&![0,...(sample||[[7,9],[4,8],[5,7],[10,14]])[i]].includes(n)
    const data=await page.evaluate(a=>take(...a),[idx,n,skip])
-   if(!skip)fs.writeFileSync(dir+'/'+String(i*25+n).padStart(3,'0')+'.jpg',Buffer.from(data,'base64'))
+   if(!skip)fs.writeFileSync(dir+'/'+String(lengths?n:i*25+n).padStart(3,'0')+'.jpg',Buffer.from(data,'base64'))
   }
   console.log(idx,set.flatMap((f,n)=>f.events.filter(q=>q.type==='hit').map(()=>n)))
  }

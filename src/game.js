@@ -94,7 +94,10 @@ const packUnit=(u,t)=>{
  if(u.state?.chorus>t)v.chorus=true
  if(u.state?.song>t||u.data?.tasks.includes('whale')&&u.speed>42)v.trail=true
  if(u.rime?.until>t)v.rime=[u.rime.n,u.rime.need,u.rime.solid>t?1:0]
- else if(u.cold?.until>t)v.rime=[u.cold.n,u.cold.need,0]
+ if(u.cold?.until>t){
+  if(v.rime)v.cold=u.cold.n
+  else v.rime=[u.cold.n,u.cold.need,0]
+ }
  if(u.invuln>t)v.invuln=true
  if(pose){v.pose=pose;v.phase=brief(clamp((t-u.animAt)/(u.animEnd-u.animAt),0,1))}
  if(u.cast)v.cast={text:u.cast.name,start:u.cast.from,end:u.cast.end,blue:u.cast.blue}

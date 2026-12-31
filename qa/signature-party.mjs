@@ -5,7 +5,7 @@ import {launch,execGame} from './browser.mjs'
 import {pathToFileURL} from 'node:url'
 import fs from 'node:fs'
 const mobile=!process.argv.includes('--desktop'),out=process.argv[2]
-const seven=!!process.env.SEVEN,blade=seven&&!!process.env.PEIRAN
+const seven=!!process.env.SEVEN,blade=seven&&!!process.env.PEIRAN,trio=seven&&!blade&&!!process.env.TRIO
 const browser=await launch()
 try{
  const {page,errors}=await execGame(browser,pathToFileURL(process.env.BUILD||'build/龙哥英雄传-直接游玩.html').href+'?qa#demo=H01R',mobile?852:1280,mobile?392:720,
@@ -14,7 +14,7 @@ try{
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading)
  await page.evaluate(()=>{qaGame.drawing=false;qaGame.engine.shake=false})
  for(const quality of ['high','low']){
-  const res=await page.evaluate(async ({quality,seven,blade})=>{
+  const res=await page.evaluate(async ({quality,seven,blade,trio})=>{
    const a=qaGame,e=a.engine,v=e.detail,f=a.demo.advance(0)
    const x=440,y=320,focus={x,y},low=quality==='low'
    e.resize(innerWidth,innerHeight,1,quality)
@@ -23,7 +23,7 @@ try{
    f.t=1;f.events=[];f.points=[]
    const positions=[[-58,6],[-29,25],[0,0],[58,6],[28,25]]
    if(seven)positions.push([-37,-9],[33,-6])
-   f.units=(seven?[4,7,blade?12:1,8,3,2,6]:[10,7,1,11,13]).map((h,i)=>({...f.me,model:h,kind:h,id:300+i,pose:'Q',phase:.27,x:x+positions[i][0],y:y+positions[i][1],glow:0}))
+   f.units=(seven?[4,7,blade?12:1,8,trio?9:3,2,6]:[10,7,1,11,13]).map((h,i)=>({...f.me,model:h,kind:h,id:300+i,pose:'Q',phase:.27,x:x+positions[i][0],y:y+positions[i][1],glow:0}))
    f.me=f.units[2];f.me.lock=490;if(seven)f.peers=f.units.slice()
    f.fields=['heal','guard'].map((support,i)=>({type:'sanctuary',support,c:'#ff9fc0',start:0,end:4,r:i?61.25:52.5,x:x+(i?63:-63),y}))
    const mark={x:x+4,y:y-(seven?29:45),source:490,shape:'cone',a:0,angle:.6,cue:'cone',r:90,c:'#78d4fa',start:0,end:1.5}
@@ -36,6 +36,15 @@ try{
    const spells=v.spells;spells.clear()
    for(const u of f.units.slice(0,-1)){
     const target=u.kind===11||u.kind===8?f.me:u.kind===13?foe:u
+    if(trio&&[1,8,9].includes(u.kind)){
+     const cue={type:'cast',x:u.x,y:u.y,source:u.id,hero:u.kind,to:foe,a:Math.PI,way:low?1:0}
+     spells.add({...cue,key:'H0'+u.kind+'R'})
+     if(u.kind===8){
+      if(low)spells.add({...cue,type:'beam',key:'H08R'})
+      spells.add({...cue,type:'burst',key:'H08R',x:foe.x,y:foe.y,r:low?31.5:70})
+     }
+     continue
+    }
     if(blade&&u===f.me){
      const cue={source:u.id,hero:12,key:'H12R',way:1,x:u.x,y:u.y,a:Math.PI}
      spells.add({...cue,type:'cast',to:foe})
@@ -84,14 +93,14 @@ try{
    if(rings)throw Error('solo group call')
    g.stroke=stroke
    return {metrics,live,splits,risk,crowded,count,clear:!v.risk,gl:e.gpu.getContext().getError(),jpg}
-  },{quality,seven,blade})
+  },{quality,seven,blade,trio})
   const {jpg,metrics,...state}=res
   console.log(mobile?'mobile':'desktop',quality,state,metrics)
   if(seven)assert.ok(metrics.strokes>0&&metrics.strokes<80,"too many overlapping spell strokes")
-  assert.deepEqual(state,{live:2,splits:0,risk:true,crowded:true,count:blade?9:seven?7:5,clear:true,gl:0})
+  assert.deepEqual(state,{live:2,splits:0,risk:true,crowded:true,count:trio?(quality==='low'?9:8):blade?9:seven?7:5,clear:true,gl:0})
   if(out&&!out.startsWith('--')){
    fs.mkdirSync(out,{recursive:true})
-   fs.writeFileSync(out+'/'+(blade?'blade':seven?'seven':mobile?'party':'desktop')+(quality==='low'?'-low':'')+'.jpg',Buffer.from(jpg,'base64'))
+   fs.writeFileSync(out+'/'+(trio?'trio':blade?'blade':seven?'seven':mobile?'party':'desktop')+(quality==='low'?'-low':'')+'.jpg',Buffer.from(jpg,'base64'))
   }
  }
  assert.deepEqual(errors,[])

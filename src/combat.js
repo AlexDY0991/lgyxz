@@ -111,8 +111,8 @@ export class Combat {
     if(i===4&&!s&&fork===2&&p.hp<p.mhp*.5)props.blood=true
    }
   }else if(props.source&&/^H\d\d[QWER]$/.test(props.key)){
-   const p=this.players.find(q=>q.id===props.source),fork=p&&way(p)>=0?p.fork?.['QWER'.indexOf(props.key[3])]:0
-   if(p&&way(p)===1||fork)props={...way(p)===1?{way:1}:{},...fork?{fork}:{},...props}
+   const p=this.players.find(q=>q.id===props.source),s=way(p),fork=s>=0?p.fork?.['QWER'.indexOf(props.key[3])]:0
+   if(s===1||fork||s===0&&[1,8,9].includes(p.hero))props={way:s,...fork?{fork}:{},...props}
   }
   this.fxQueue.push({type,x:pos.x,y:pos.y,...props})
  }
@@ -803,7 +803,8 @@ export class Combat {
   animate(p,ult?'R':isDamaging&&key!=='H12X'?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
    ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
-  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
+  const lockId=key==='H08W'&&way(p)===1&&target?.id
+  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,...lockId?{lockId}:{},to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   if(p.marks)markCast(this,p,key,ult,isDamaging,ctx)
   const hit=(v,amount)=>{
    const result=this.hit(p,v,amount,ctx)

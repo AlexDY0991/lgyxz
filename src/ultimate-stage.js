@@ -28,7 +28,7 @@ export function performanceCast(view,frame){
   const a=t*4+id*.67
   const spill=low||frame.boss?null:{x:me.x+14*cos(a),y:me.y+11*sin(a),
    radius:51,rank:2,power:alpha*(.16+.19*sin(PI*px(t/.81))),c:tones[id][2]}
-  return {spill,blade:id===12&&e.way!=null,x,y,cx,cy,dx:X-x,dy:Y-y,t,id,scale,low,angle:PI/2-(e.a||0),alpha:alpha*(frame.boss?.58:1)}
+  return {spill,blade:[1,8,9,12].includes(id)&&e.way!=null,x,y,cx,cy,dx:X-x,dy:Y-y,t,id,scale,low,angle:PI/2-(e.a||0),alpha:alpha*(frame.boss?.58:1)}
  }
 }
 // Floor pass, before damage markers. The actors cut into these silhouettes.
