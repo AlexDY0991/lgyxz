@@ -34,7 +34,11 @@ preset([76,77],'bone',[0xf6ecd6,0x8fb4cc,0x4a4350,2.4,0x9be8ff,1.75],[.62,.86,.9
  [.84,.95,1.08],[1.04,1.03,1],{surface:'stone',air:'cave'})
 preset([78,79],'underice',[0xe2f2ff,0x9ec4ea,0x55607a,2.35,0xffd19a,1.6],[.6,.85,1,.34],
  [.8,.95,1.14],[1,1.04,1.09],{surface:'stone',air:'cave'})
-preset([80,81,82],'crypt',[0xffdcae,0x93a4c6,0x463e46,2.35,0xaecbff,1.75],[.62,.66,.82,.26],
+// The first cellar is painted at full depth already: `grade` keeps its cold
+// daylight and lamp light as they are instead of opening the shadows.
+preset([80],'crypt',[0xf4ead8,0x93a4c6,0x463e46,2.3,0xaecbff,1.75],[.62,.66,.82,.12],
+ [.94,.97,1.05],[1.02,1.01,.99],{surface:'stone',air:'cave',grade:[.9,.012,1.06,.3]})
+preset([81,82],'crypt',[0xffdcae,0x93a4c6,0x463e46,2.35,0xaecbff,1.75],[.62,.66,.82,.26],
  [.84,.91,1.1],[1.1,1.03,.93],{surface:'stone',air:'cave'})
 preset([83,84,85],'buried',[0xffdcaa,0xa7a8b8,0x6e4a33,2.42,0xffd79a,1.6],[.92,.72,.48,.28],
  [.9,.91,1],[1.1,1.03,.88],{surface:'sand',air:'cave'})

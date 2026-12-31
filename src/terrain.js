@@ -28,7 +28,7 @@ import { Yuletide,winterGLSL,GRADE,LAMPS } from './yuletide.js'
 import { Covers,coverShader,maskCanvas } from './covers.js'
 import { stature } from './toon.js'
 const gilt=new T.Color()
-const TAU=Math.PI*2
+const TAU=Math.PI*2,GRADED=[.78,.045,1.2,1]
 const texLoader=new T.TextureLoader()
 const loadT=n=>texLoader.loadAsync(link(n))
 // Stream only the required map. Optional high-resolution tiles arrive
@@ -299,7 +299,7 @@ export class Theatre{
   const ground=this.ground=new T.Mesh(new T.PlaneGeometry(105,105),new T.ShadowMaterial({opacity:.51,color:0x070810,depthWrite:false}))
   ground.rotation.x=-Math.PI/2;ground.position.set(450/U,.002,300/(S*U));ground.receiveShadow=true;this.scene.add(ground)
   const u=this.u={}
-  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,air:new T.Vector4(.78,.045,1.2,1),stir:new T.Vector3(),vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),lamp:Array.from({length:8},()=>new T.Vector3()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
+  for(const [k,d] of Object.entries({image:null,image1:null,image2:null,image3:null,snow:null,yule:0,overview:null,tiles:new T.Vector4(0,0,1,1),have:new T.Vector4(1,0,0,0),size:new T.Vector2(MW,MH),dynamics:null,box:new T.Vector4(),t:0,dim:1,air:new T.Vector4(...GRADED),stir:new T.Vector3(),vivid:1.04,wind:1,heat:0,lowTint:new T.Vector3(),highTint:new T.Vector3(),effect:0,scenery:0,haze:new T.Vector4(),radius:32,sheen:0,dusk:new T.Vector3(1,1,1),light:Array.from({length:8},()=>new T.Vector4()),lamp:Array.from({length:8},()=>new T.Vector3()),flash:new T.Vector2(),pulse:0,accent:new T.Color()}))u[k]={value:d}
   const surfaceMaterial=new T.ShaderMaterial({uniforms:u,vertexShader:'varying vec2 screen;void main(){screen=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.99999,1.);}',fragmentShader:paint,depthWrite:false,depthTest:false})
   const back=this.back=new T.Mesh(new T.PlaneGeometry(2,2),surfaceMaterial)
   back.renderOrder=-500;back.frustumCulled=false;back.visible=false;this.scene.add(back)
@@ -366,7 +366,7 @@ export class Theatre{
   this.look(focus)
   this.u.wind.value=z.mood==='sun'?1:z.mood==='sea'?.65:.12;this.u.heat.value=hot(z)?1:0
   const region=this.region=themeFor(z)
-  u.lowTint.value.fromArray(region.shade);u.highTint.value.fromArray(region.glint)
+  u.lowTint.value.fromArray(region.shade);u.highTint.value.fromArray(region.glint);u.air.value.fromArray(region.grade||GRADED)
   u.effect.value=region.effect||0
   const [key,sky,earth,intensity,rim,power]=region.light||clearColors[z.mood]||clearColors.sun
   this.daylight=intensity;this.edge=power
