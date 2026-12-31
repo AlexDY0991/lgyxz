@@ -1,3 +1,4 @@
+import {wreckBodies,wreckMotion,brine} from './wreck.js'
 import {islandKit} from './isle-craft.js'
 import {study,perform} from './bounty.js'
 import {attention} from './foe-life.js'
@@ -1208,7 +1209,7 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
+const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
@@ -1371,7 +1372,7 @@ export function makeActor(kind,livery=0,island=0){
  if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(.75);a.painted=false;return a}
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
- const f=isHuman?makeHuman:BEASTS[type]||(quad?makeWolf:aerial?makeRay:swim?makeSwimmer:makeFoe)
+ const f=isHuman?makeHuman:wreckBodies[type]||BEASTS[type]||(quad?makeWolf:aerial?makeRay:swim?makeSwimmer:makeFoe)
  const painted=bodyFor(kind)||null,king=isHuman?null:kings[type],baseKey=painted?type+':painted':type
  const profiled=[1,2,3,7,9,11].includes(look)
  const blade=isHuman&&weapon?(profiled?(weapon>=32?3+weapon%2:1+weapon%4):1+weapon%2):0
@@ -1401,8 +1402,8 @@ export function makeActor(kind,livery=0,island=0){
   if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.2:1);lit(shader,light);cel(shader)}
   else{
    const artisan=['host','stag','whale','watch'].includes(type)
-   bodyMat.customProgramCacheKey=()=>artisan?type:(kit?'island-':'')+(coat?'coated-beast':'beast')
-   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);if(kit)tidemark(shader,kit);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
+   bodyMat.customProgramCacheKey=()=>artisan?type:wreckBodies[type]?'brine':(kit?'island-':'')+(coat?'coated-beast':'beast')
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);if(wreckBodies[type])brine(shader);if(kit)tidemark(shader,kit);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
   }
  }
  const props=new T.SkinnedMesh(geo,bodyMat)
@@ -1461,6 +1462,7 @@ export function makeActor(kind,livery=0,island=0){
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light);cel(shader)}}
  const clips=isHuman?motion(all,look,h0):null
  const life=isHuman?null:attention(type)
+ const wet=wreckBodies[type]?wreckMotion(type):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
@@ -1617,6 +1619,7 @@ export function makeActor(kind,livery=0,island=0){
   }
   space.scale.setScalar(size*altScale)
   const clip=unit?.study&&!dying&&study(unit)
+  if(wet)wet(all,unit,action,phase,sec,gait,move,loss,flinch,reduced,marks,lastYaw)
   if(clip)perform(all,clip,reduced)
   if(life)return life(all,unit,sec,dt,lastYaw,bearing,move,reduced||!!clip||(!dying&&!!action),loss)
  }

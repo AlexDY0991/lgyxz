@@ -100,7 +100,7 @@ const tide={
    if(low){for(const b of g.points)if(b.id.startsWith('sunk'))b.took=new Set();g.warned=false;g.announce('退潮了 · 露出了近路和木箱','','learn')}
    else if(g.players.length&&g.t>9){
     g.announce('涨潮了 · 水里有东西跟着上来了')
-    const p=pick(g,here(g));if(p)comes(g,step(p,g.rng()*6.28,150),['drowned','shell','drowned'],p,'tide')
+    const p=pick(g,here(g));if(p)comes(g,step(p,g.rng()*6.28,150),['sailor','shell','sailor'],p,'tide')
    }
   }
   if(low&&left<12&&!g.warned){g.warned=true;g.announce('潮水快回来了 · 还有 12 秒')}

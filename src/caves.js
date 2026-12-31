@@ -69,7 +69,7 @@ cave(73,{title:'星矿深井 · 三层',under:40,mood:'sea',band:[27,28],floor:3
  points:[...posts(73),hoard(73),told(73,'meal','没动过的饭盒','饭盒还是满的，摆了两双筷子。\n\n盒盖里刻着：“等你上来一起吃。”')]})
 
 /* 沉船底舱, 21-24: the tide. Low water shows a way across and what sank. */
-const hold=[['shell','drowned'],['skiff','shell','skiff'],['drowned','echoes','drowned'],['shell','shell','lantern'],['drowned','skiff'],['echoes','drowned','echoes']]
+const hold=[['shell','sailor'],['skiff','shell','skiff'],['sailor','echoes','sailor'],['shell','shell','lantern'],['sailor','skiff'],['echoes','sailor','echoes']]
 const fords=id=>[1,2].flatMap(n=>{const a=at(id,'ford'+n+'a'),b=at(id,'ford'+n+'b'),way=(s,p,q)=>({...thing('ford'+n+s,'露出来的船板',...p),to:[k(q[0]),k(q[1])]});return [way('a',a,b),way('b',b,a)]})
 const crates=id=>[1,2,3].map(n=>thing('sunk'+n,'露出来的木箱',...at(id,'sunk'+n)))
 cave(74,{title:'沉船底舱 · 一层',under:40,mood:'sea',band:[21,22],floor:1,dark:[.94,.94,.96],lantern:.1,
@@ -80,7 +80,7 @@ cave(74,{title:'沉船底舱 · 一层',under:40,mood:'sea',band:[21,22],floor:1
 cave(75,{title:'沉船底舱 · 二层',under:40,mood:'sea',band:[23,24],floor:2,dark:[.88,.89,.93],lantern:.14,
  subtitle:'最底下的一层舱。水声很近，像贴着耳朵。',
  upName:'回一层',menu:hold,
- king:{room:'C',name:'压舱的人',hp:5.2,skill:'ballast',rest:900,enemies:['anchor','drowned','drowned']},
+ king:{room:'C',name:'压舱的人',hp:5.2,skill:'ballast',rest:900,enemies:['anchor','sailor','sailor']},
  points:[...fords(75),...crates(75),
   hoard(75),told(75,'boots','船长的靴子','一双靴子整整齐齐摆在舱门口，鞋尖朝外。\n\n船沉的时候，他没打算跑，只是不想把地板踩脏。')]})
 

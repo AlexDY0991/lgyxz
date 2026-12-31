@@ -1144,6 +1144,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 星矿工	Star Miner
 晶脊狼	Crystalspine Wolf
 溺钟人	Drowned Bellman
+泡胀的水手	Bloated Sailor
 昨日之影	Yesterday's Shadow
 引灯蛾	Lamplure Moth
 云鳐	Cloud Ray
