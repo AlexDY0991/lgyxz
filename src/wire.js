@@ -49,6 +49,7 @@ export class Wire extends Controls {
     if(this.modal)this.say(m.text);else this.ui.notice(m.text)
     if(!this.inWorld&&this.ui.screen==='loading')this.showRoster(this.roster||[])
    }else if(m.type==='welcome'){
+    this.engine?.stones?.reset()
     accepted=true;clearTimeout(timer)
     sentAt=null;nextPing=0;this.latency=0;this.pings=[]
     if(m.tag)import('./shop.js').then(s=>s.welcome(this,m.tag)).catch(()=>{})

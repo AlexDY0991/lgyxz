@@ -1,3 +1,4 @@
+import {layout} from '../touch.js'
 import {span} from '../tongue.js'
 import {gearName,ranks,rarity} from '../loot.js'
 import {fitsText,typeOf,powerText,POWERS,matter,affixLines,wearError,gearScore} from '../gear.js'
@@ -24,7 +25,11 @@ export function beacon(rank,age,motion,danger,material){
 }
 export function ground(view,f){
  const engine=view.app.engine,g=view.g
- if(!engine||!f.drops?.length||view.panel)return
+ if(!engine||view.panel)return
+ const stones=engine.stones
+ const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
+ if(view.app.settings.motion)stones?.flights(g,pos,!!f.threats?.length,view.app.pad)
+ if(!f.drops?.length)return
  // The boss falls first; what it leaves behind jumps out after.
  const held=view.beat?.beat==='fell'?(performance.now()-view.beat.at-1500)/1000:99
  if(held<=0)return
@@ -32,13 +37,21 @@ export function ground(view,f){
  // Phones draw at about half size: bigger plates, further apart.
  const big=view.app.pad,row=big?38:26,tall=big?35:23
  const occupied=[]
+ // Mirror mobileHUD's fallback pickup button even before a drop settles.
+ // A nearby interactable must not shift a label under a finger mid-tap.
+ if(big){
+  const {right,buttons,stick}=layout(view)
+  const h=view.H-view.safeBottom
+  for(const [x,y,r] of [...buttons,[stick.x,stick.y,125]])
+   occupied.push({x:x-r-5,y:y-r-5,w:2*r+10,h:2*r+10})
+  occupied.push({x:right-469,y:h-312,w:154,h:76})
+ }
  const reserved=f.rolls?.length||f.lootResult
  const panelTop=Math.max(248,view.H-333)
  if(big&&reserved){
   const x=view.W-view.safeR-460
   for(let y=f.rolls?.length&&f.lootResult?134:235;y<379;y+=row)occupied.push({x,y,w:460})
  }
- const pos=(x,y)=>engine.screen(x,y).map(n=>n/view.scale)
  // Reserve the feet and the selection point even before a strike starts.
  // Otherwise the same loot button can move under a finger on warning frames.
  const feet=f.me&&!f.me.dead&&pos(f.me.x,f.me.y)
@@ -47,60 +60,72 @@ export function ground(view,f){
   for(let j=-2;j<=1;j++)occupied.push({x:x-48,y:y+j*row,w:96})
  }
  for(const d of f.drops){
-  const t=d.item,mat=t.material&&matter(t),c=rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3&&!mat
+  const stone=stones?.live.get(d.id),gem=stone?.gem
+  const t=d.item,mat=t.material&&matter(t),c=gem?.tone||rarity[t.rank],near=f.interact===d.id,rare=t.rank>=3&&!mat
   const [x,y]=pos(d.x,d.y)
   if(x<-20||x>view.W+20||y<0||y>view.H+50)continue
   const age=Math.max(0,Math.min(f.t-d.start,held)),k=motion?clamp(age/.46,0,1):1
   const [ox,oy]=pos(d.origin.x,d.origin.y)
   const u=ox+(x-ox)*k,v=oy+(y-oy)*k-68*Math.sin(k*Math.PI)
-  const {height,flash,alpha}=beacon(t.rank,age,motion,danger,mat)
-  g.save();g.globalAlpha*=alpha
-  g.globalCompositeOperation='lighter'
-  glowAt(g,c,u,v,26+flash*14,.65,9)
-  if(k===1){
-   const light=['#dfddce','#65ef83','#55b7ff','#bd65ff','#ff9a23'][t.rank]
-   const beam=vert(g,y-height,height,shade(light,0),shade(light,.44),shade(light,.9))
-   const flare=rare?6+flash*8:4
-   g.beginPath();g.moveTo(x-flare,y-height);g.lineTo(x+flare,y-height);g.lineTo(x+2,y);g.lineTo(x-2,y);g.closePath()
-   g.fillStyle=beam;g.fill()
-   glowAt(g,light,x,y-height*.34,rare?24:13,.8,height*.75)
-   view.rect(x-1,y-height,2,height,vert(g,y-height,height,'#ffffff00','#ffffffe3'))
-   if(rare&&!danger){
-    const top=y-height*.78
-    lozenge(g,x,top,t.rank===4?7:5,'#fffbe9',light)
-    if(flash>0){
-     const w=(t.rank===4?47:30)*flash
-     glowAt(g,light,x,top,w,.87,6)
-     star(g,x,top,14*flash,'#fffbe9')
-     if(view.app.settings.quality!=='low')for(const s of [-1,1]){
-      line(g,[x+s*4,top+11,x+s*13,top,x+s*4,top-11],shade(light,flash),1.6)
-      star(g,x+s*w,top,3*flash,light)
+  const dock=feet&&Math.abs(x-feet[0])<82&&Math.abs(y-feet[1])<68
+  if(stone){
+   if(!stones.draw(g,stone,x,y,ox,oy,motion,danger,view.app.settings.quality==='low',dock,big))continue
+  }else{
+   const {height,flash,alpha}=beacon(t.rank,age,motion,danger,mat)
+   g.save();g.globalAlpha*=alpha
+   g.globalCompositeOperation='lighter'
+   glowAt(g,c,u,v,26+flash*14,.65,9)
+   if(k===1){
+    const light=['#dfddce','#65ef83','#55b7ff','#bd65ff','#ff9a23'][t.rank]
+    const beam=vert(g,y-height,height,shade(light,0),shade(light,.44),shade(light,.9))
+    const flare=rare?6+flash*8:4
+    g.beginPath();g.moveTo(x-flare,y-height);g.lineTo(x+flare,y-height);g.lineTo(x+2,y);g.lineTo(x-2,y);g.closePath()
+    g.fillStyle=beam;g.fill()
+    glowAt(g,light,x,y-height*.34,rare?24:13,.8,height*.75)
+    view.rect(x-1,y-height,2,height,vert(g,y-height,height,'#ffffff00','#ffffffe3'))
+    if(rare&&!danger){
+     const top=y-height*.78
+     lozenge(g,x,top,t.rank===4?7:5,'#fffbe9',light)
+     if(flash>0){
+      const w=(t.rank===4?47:30)*flash
+      glowAt(g,light,x,top,w,.87,6)
+      star(g,x,top,14*flash,'#fffbe9')
+      if(view.app.settings.quality!=='low')for(const s of [-1,1]){
+       line(g,[x+s*4,top+11,x+s*13,top,x+s*4,top-11],shade(light,flash),1.6)
+       star(g,x+s*w,top,3*flash,light)
+      }
      }
     }
    }
+   g.restore()
+   if(!dock||k<1)view.artIcon(mat?.icon||t,u-15,v-27,30,c,near)
+   if(k<1)continue
   }
-  g.restore()
-  const dock=feet&&Math.abs(x-feet[0])<82&&Math.abs(y-feet[1])<68
-  if(!dock||k<1)view.artIcon(mat?.icon||t,u-15,v-27,30,c,near)
-  if(k<1)continue
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
   const label=prefix+(mat?mat.name+' ×'+t.count:gearName(t)),w=big?48+span(label)*21:42+span(label)*13
   const right=!big&&reserved&&y>panelTop-140?view.W-349:view.W-5
   const left=clamp(x-w/2,5,right-w)
   let top=y+5
-  for(let j=0;j<18;j++){
-   top=j<9?y+5+row*j:y-30-row*(j-8)
-   if(top>8&&top<view.H-96&&!occupied.some(r=>r.x<left+w&&r.x+r.w>left&&Math.abs(r.y-top)<row-1))break
+  for(let j=0;j<24;j++){
+   top=j<9?y+5+row*j:y-(gem?big?85:58:30)-row*(j-8)
+   if(top>8&&top<view.H-96&&!occupied.some(r=>r.x<left+w&&r.x+r.w>left&&(r.h?top+tall>r.y&&top<r.y+r.h:Math.abs(r.y-top)<row-1)))break
   }
   occupied.push({x:left,y:top,w})
   const pick=()=>view.app.send({op:'use',id:d.id})
   const note=d.rolling?'队伍正在分配这件装备':'点击前往拾取或靠近按 F  ·  剩余 '+d.left+' 秒'
   const hover=view.action(d.id,label,left,top,w,tall,pick,tip(view,t,note),!d.rolling)
   const ix=dock?left+2:x-15,iy=dock?top+(tall-30)/2:y-27
-  if(!d.rolling)view.action('icon'+d.id,label,ix,iy,30,30,pick)
-  if(top>y+6||x>left+w)line(g,[x,y+1,clamp(x,left+5,left+w-5),top],shade(c,.5),1)
-  trim(g,left,top,w,tall,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':'#0b0b12dc',4)
+  if(gem&&!dock){
+   const r=big?34:24
+   view.action('icon'+d.id,label,x-r,y-r*2.5,r*2,r*2.5,pick)
+  }else if(!d.rolling)view.action('icon'+d.id,label,ix,iy,30,30,pick)
+  if(gem&&top<y-30&&!dock)line(g,[x,y-(big?79:56),clamp(x,left+5,left+w-5),top+tall],shade(c,.68),1.5)
+  else if(top>y+6||x>left+w)line(g,[x,y+1,clamp(x,left+5,left+w-5),top],shade(c,.5),1)
+  const fill=gem?vert(g,top,tall,gem.ink,'#100d18f7'):'#0b0b12dc'
+  trim(g,left,top,w,tall,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':fill,gem?8:4,gem?1.6:1)
+  if(gem)line(g,[left+w*.24,top,left+w*.76,top],gem.rim,2)
   if(dock)view.artIcon(mat?.icon||t,ix,iy,30,c,near)
+  else if(gem)star(g,left+(big?17:12),top+tall/2,big?10:6,c,gem.soul?Math.PI/4:0)
   else lozenge(g,left+(big?15:11),top+tall/2,big?5:3.3,c)
   view.center(label,left+w/2+(dock?15:big?7:4),top+tall/2+.5,big?22:13.2,hover?ivory:c,.4,ui,600,w-(dock?40:24))
  }

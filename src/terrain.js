@@ -1,3 +1,4 @@
+import {StoneDrops} from './stone-drop.js'
 export {rangedCue} from './ranged-audio.js'
 export {gloom} from './gloom.js'
 import {bindPhase,contactSound,finishView} from './strike-response.js'
@@ -280,6 +281,7 @@ export class Theatre{
   const driver=this.gpu=new T.WebGLRenderer({canvas:surface,antialias:true,alpha:false,powerPreference:'high-performance',preserveDrawingBuffer:false})
   driver.shadowMap.enabled=true;driver.shadowMap.type=T.PCFShadowMap;driver.autoClear=true
   this.detail=new Details(effects)
+  this.stones=new StoneDrops()
   this.cam=new T.OrthographicCamera(-14,14,8,-8,.01,420)
   this.scene=new T.Scene()
   this.fixtures=new Fixtures(this.scene)
