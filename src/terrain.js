@@ -12,6 +12,7 @@ import {performanceCast} from './ultimate-stage.js'
  */
 // 流派 in words with its page, and the face behind a big skill, come with the 3D view.
 export {styleText,stylePage} from './styletalk.js'
+export {forkLine} from './forktalk.js'
 export {cutIn} from './ui/cutin.js'
 export {wayHud} from './ui/wayhud.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'

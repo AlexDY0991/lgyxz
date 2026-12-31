@@ -1,7 +1,7 @@
 // 今日活动 lists what can be done today and leads there; maxing out a skill.
 import assert from 'node:assert/strict'
 import {Game} from '../src/game.js'
-import {createProfile,gearAction,pointsLeft,guide,SKILL_CAP} from '../src/loot.js'
+import {createProfile,gearAction,guide} from '../src/loot.js'
 import {fieldBosses} from '../src/quests.js'
 import {todayRows} from '../src/ui/today.js'
 import {MAX_LEVEL} from '../src/loot.js'
@@ -25,7 +25,6 @@ w.send(p,{op:'quest',id:'fly'});w.returnHome(p,8);w.tick();assert.equal(w.snapsh
 // Done for today sinks to the end.
 for(let i=0;i<60;i++)w.tick()
 assert.ok(d.daily);d.daily.list.forEach(q=>{q.got=q.n});rows=todayRows(page());assert.equal(rows.at(-1).id,'daily');assert.ok(rows.at(-1).done)
-// All points on one skill, never past its limit.
-d.pts=[0,0,0,0];const left=pointsLeft(d);assert.ok(left>0,'points '+left);gearAction(d,{op:'skillUp',i:0,all:true});assert.equal(d.pts[0],Math.min(left,SKILL_CAP[0]));assert.equal(pointsLeft(d),left-d.pts[0])
-if(pointsLeft(d)>0){gearAction(d,{op:'skillUp',i:1});assert.equal(d.pts[1],1)}
-console.log('PASS today: rows, ways there, done last, max out a skill')
+// Skills grow with the level: an old page asking for points gets an answer, nothing else.
+{const v=d.v;assert.match(gearAction(d,{op:'skillUp',i:0,all:true}),/自动/);assert.equal(d.v,v)}
+console.log('PASS today: rows, ways there, done last')

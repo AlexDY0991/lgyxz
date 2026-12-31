@@ -2,10 +2,10 @@
  * talents, raising a piece to the next level, and the blessings. */
 import {strict as assert} from 'node:assert'
 import {SETS,POWERS,setsFor,pickPower,makeItem,sumGear,wearError,gain,GAIN} from '../src/gear.js'
-import {createProfile,gearAction,stats,required,level,settle,SKILL_CAP} from '../src/loot.js'
+import {createProfile,gearAction,stats,required,level,settle} from '../src/loot.js'
 import {readProfile} from '../src/saves.js'
 import {seedRng,playable,dungeons,heroes,U} from '../src/core.js'
-import {TALENTS,PATHS,noTalents,talentPoints,talentLeft,talentBar,talentsOk,applyTalents,TALENT_LV} from '../src/talents.js'
+import {noTalents} from '../src/talents.js'
 import {BOONS,boonKeys,offer,plain,applyBoons} from '../src/boons.js'
 import {Game} from '../src/game.js'
 import {setHero} from '../src/combat.js'
@@ -43,26 +43,13 @@ assert.equal(late.length,7);assert.deepEqual(late.map(k=>POWERS[k].slot).sort(),
 for(let n=0;n<600;n++)assert.ok(!late.includes(pickPower(n%7,1+n%10,rng,30)))
 {const got=new Set();for(let n=0;n<900;n++)got.add(pickPower(n%7,1+n%10,rng,31));for(const k of late)assert.ok(got.has(k),k+' never comes up')}
 
-// ---- Talents.
-assert.equal(TALENTS.length,15);assert.equal(talentPoints(30),0);assert.equal(talentPoints(31),1);assert.equal(talentPoints(60),30)
+// ---- Talents: one of three at each of four levels (qa/forks.mjs has the rest).
 {
- const p=at(33)
- assert.equal(talentBar(p.talent,0,30),TALENT_LV+' 级开放天赋')
- assert.match(gearAction(p,{op:'talent',i:1}),/先点上一个/)
- assert.match(gearAction(p,{op:'talent',i:0}),/锋芒/);assert.match(gearAction(p,{op:'talent',i:1}),/破绽/);assert.match(gearAction(p,{op:'talent',i:0}),/2 \/ 2/)
- assert.match(gearAction(p,{op:'talent',i:5}),/没有剩余/);assert.equal(talentLeft(33,p.talent),0)
- const s=stats(p);assert.equal(s.tal.deal,.03);assert.equal(s.tal.gap,.04)
- for(const bad of [-1,15,1.5,'x',null])assert.ok(gearAction(p,{op:'talent',i:bad})!==undefined||true)
- // Saved and read back; a list that does not add up comes back empty.
- assert.deepEqual(readProfile(JSON.parse(JSON.stringify(p))).talent,p.talent)
- assert.deepEqual(readProfile(JSON.parse(JSON.stringify({...p,talent:p.talent.map(()=>2)}))).talent,noTalents())
- assert.ok(!talentsOk([0,2,...Array(13).fill(0)],60),'the second needs the first')
- p.gold=0;assert.match(gearAction(p,{op:'talentReset'}),/需要/);p.gold=1e5;assert.match(gearAction(p,{op:'talentReset'}),/返还/)
- assert.deepEqual(p.talent,noTalents());assert.match(gearAction(p,{op:'talentReset'}),/还没有/)
+ const p=at(33);assert.match(gearAction(p,{op:'talent',i:3,n:1}),/35 级/);assert.match(gearAction(p,{op:'talent',i:2,n:3}),/合鸣/);assert.equal(stats(p).tal.chime,.06)
+ assert.deepEqual(readProfile(JSON.parse(JSON.stringify(p))).talent,[0,0,3,0])
  const old=JSON.parse(JSON.stringify(p));delete old.talent;delete old.echo;delete old.tower;delete old.vigil
  const read=readProfile(JSON.parse(JSON.stringify(old)));assert.deepEqual(read.talent,noTalents());assert.deepEqual(read.echo,{})
 }
-for(const p of PATHS)for(const t of p.list)assert.ok(!t.text(1).includes('{')&&t.text(1)!==t.text(2))
 
 // ---- Raising a piece is gone: what is worn from a lower tier is outgrown by enhancing the new one.
 {
@@ -121,11 +108,5 @@ const which=n=>SETS.findIndex(s=>s.name===n)
  ;({p,s}=fight(1,d=>give(d,'GC04')));e=foe(s,p);for(let i=0;i<5;i++)blow(s,p,e);let hp=e.hp;blow(s,p,e);const six=hp-e.hp;hp=e.hp;blow(s,p,e);assert.ok(six>(hp-e.hp)*1.8)
  ;({p,s}=fight(1,d=>give(d,'GC07')));e=foe(s,p);for(const k of p.book.slice(0,3))p.cool[k]=s.t+9
  s.hit(p,e,1,{key:p.book[3],seen:new Set(),ult:true,boost:1});assert.equal(p.cool[p.book[0]],s.t+7)
-}
-{ // Talents in a fight: 锋芒, 不倒, 同气.
- const {p,s}=fight(1),e=foe(s,p),a=blow(s,p,e)
- p.data.talent[0]=2;setHero(p);assert.ok(Math.abs(blow(s,p,e)/a-1.03)<.01)
- p.data.talent[5]=p.data.talent[6]=p.data.talent[7]=p.data.talent[8]=1;p.data.talent[9]=2;setHero(p,true);p.invuln=0
- s.hurt(p,null,2,{must:true});assert.ok(!p.dead&&p.hp===1&&p.shield>0,'不倒');p.shield=0;s.hurt(p,null,2,{must:true});assert.ok(p.dead,'only once')
 }
 console.log('growth ok')

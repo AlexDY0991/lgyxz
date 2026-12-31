@@ -2,7 +2,7 @@ import {keepsOf} from './tales/list.js'
 import {readGather} from './gather.js'
 import {readPrints} from './livery.js'
 import {skyOk} from './sky.js'
-import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,slowXp,touch,MAX_UP,MAX_LEVEL,tallies,level,SKILL_CAP} from './loot.js'
+import {MAX_POTIONS,cap,legal,createProfile,slotNames,migrateXp,slowXp,touch,MAX_UP,MAX_LEVEL,tallies,level} from './loot.js'
 import {soloRaid,successor,heroes,dungeons,dungeonIds,learned,skills,clamp,sizeOf,nameRE,cleanHeroName} from './core.js'
 import {ARMOR,TIERS,MATS,reforge,armored,fitLegacy,wearError,STATS,SETS,KINDS,POWERS,migrateGear,migrateBankItems} from './gear.js'
 import {holesOk} from './gems.js'
@@ -11,6 +11,7 @@ import {readDaily,readBounty,siteOf} from './quests.js'
 import {weekOk,climbOk} from './decree.js'
 import {talentsOk} from './talents.js'
 import {STYLES,STYLE_LV} from './styles.js'
+import {readForks} from './forks.js'
 const root='longge.chimes.v3.'
 export const defaults=()=>({quality:'high',motion:true,map:true,hints:true,numbers:true,ring:false,names:true,zoom:352,control:'wasd',sound:true,music:true,saver:false,haptic:true})
 const valid=(x,min=0,max=1e9)=>Number.isSafeInteger(x)&&x>=min&&x<=max
@@ -65,11 +66,9 @@ export function readProfile(data){
  }
  // Saves from before gems keep the empty settings of a new character.
  if(data.gems!==undefined){check(vector(data.gems,30,1e6)&&holesOk(data.inlay));p.gems=data.gems.slice();p.inlay=data.inlay.slice()}
- // Skill points from older saves, or any that do not add up, are refunded.
- if(all(data.pts,4,(v,i)=>valid(v,0,SKILL_CAP[i]))&&data.pts.reduce((a,b)=>a+b,0)<=level(p)-1)p.pts=data.pts.slice()
- else p.pts=[0,0,0,0]
- // Talents that do not add up are handed back as free points.
- if(talentsOk(data.talent,level(p)))p.talent=data.talent.slice()
+ // Skill points are gone: levels do that now. Old talents are chosen anew.
+ if(talentsOk(data.talent))p.talent=data.talent.slice()
+ p.forks=readForks(data.forks)
  for(const id of dungeonIds)if(valid(data.echo?.[id],1,10))p.echo[id]=data.echo[id]
  if(valid(data.evil,0,5400))p.evil=data.evil
  for(const k of ['tower','vigil'])if(all(data[k],4,v=>valid(v)))p[k]=data[k].slice()

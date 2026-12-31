@@ -395,7 +395,7 @@ export class Game {
     const data=createProfile(shot.hero,false,'镜像 · '+heroes[shot.hero-1].name)
     data.xp=required(shot.lv);data.books[shot.hero-1]=shot.book
     const ally=player(this.alloc(),data,true)
-    ally.mirror=shot.stat;ally.mirrorStyle=shot.style?1:0;setHero(ally,true)
+    ally.mirror=shot.stat;ally.mirrorStyle=shot.style?1:0;ally.mirrorFork=shot.fork;setHero(ally,true)
     return ally
    }))
   }
@@ -473,7 +473,6 @@ export class Game {
    if(name.toLowerCase()!==String(p.data.name).toLowerCase()&&this.names.taken?.(name))return g.note(p,'「'+name+'」已经被使用了')
    const bad=this.names.unfit?.(name);if(bad)return g.note(p,bad)
   }
-  if(c.op==='skillReset'&&g.z.id!==8){g.note(p,'回云冠港的记忆馆才能重置技能点');return}
   if(['deposit','withdraw','bankGold','depositMany','withdrawMany','bankDismantle','bankSell','bankLock','bankSort'].includes(c.op)){
    if(!g.z.service?.bank&&g.z.id!==8)return g.note(p,'仓库在云冠港')
    const r=bankAction(p.data,p.bank,c);if(r)g.note(p,r);return
@@ -495,7 +494,7 @@ export class Game {
    const up=piece.up||0,ok=up>had.was
    p.mail.push({kind:'forge',uid:piece.uid,was:had.was,up,ok,stone:p.data.soul<had.soul?'soul':'bless',text:result})
    if(ok&&up>6)g.fx('rise',p,{r:18+up*2,who:p.id,c:['#8fd8ff','#b48cff','#ffc65c'][up-7],silent:true})
-  }else if(result)g.note(p,result)
+  }else if(result&&!(before!==p.data.v&&(c.op==='fork'||c.op==='talent')))g.note(p,result) // the card lights up by itself
   if(before!==p.data.v){
    if(['book','load','hero'].includes(c.op))p.loan=null
    setHero(p)
@@ -505,7 +504,7 @@ export class Game {
     g.pending=g.pending.filter(q=>q.owner!==p)
     g.fx('rise',p,{r:31,who:p.id,c:heroes[p.hero-1].color})
    }
-   if(c.op==='style'||c.op==='load'){Object.assign(p.state,{quick:null,poise:0,fury:0,solo:0,storm:0});p.stack=0;p.buffer=null}
+   if(c.op==='style'||c.op==='load'||c.op==='fork'){Object.assign(p.state,{quick:null,poise:0,again:0,fury:0,solo:0,storm:0});p.stack=0;p.buffer=null}
    if(c.op==='style')g.fx('rise',p,{r:26,who:p.id,c:heroes[p.hero-1].color,silent:true})
    if(c.op==='firework'){
     for(let j=0;j<5;j++)g.after(.36*j,()=>g.fx('firework',step(p,j*2.4,10+j*11),{r:22+j*5,c:['#ffe493','#73f3dd','#fd9385','#c0c1ff','#ffe2a2'][j],flash:.21}))
@@ -608,7 +607,7 @@ export class Game {
   if(q?.mirror)return this.tell(p,'镜像只借用战斗属性，无法查看装备')
   if(!q?.data)return this.tell(p,'找不到这位玩家，对方可能已下线')
   const d=q.data,bag=d.equip.map(u=>d.bag.find(t=>t.uid===u)).filter(Boolean)
-  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,...d.card?{card:1}:{},up:d.up.slice(),inlay:d.inlay.slice(),pts:(d.pts||[0,0,0,0]).slice(),
+  p.mail.push({kind:'peek',data:{id:q.id,name:q.alias||d.name||q.name,hero:d.hero,xp:d.xp,...d.card?{card:1}:{},up:d.up.slice(),inlay:d.inlay.slice(),
    bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:!!q.bot}})
  }
  /** A story (episode.js) played to its end, on the player's own machine: kept

@@ -22,7 +22,7 @@ try{
   const backup=join(dirname(file),'backups','campaign-'+new Date().toISOString().replaceAll(':','-')+'-level.sqlite')
   db.prepare('VACUUM INTO ?').run(backup)
   console.log('已备份至 '+backup)
-  raw.xp=required(lv);raw.curve=2;touch(raw)
+  raw.xp=required(lv);raw.curve=3;touch(raw)
   db.exec('BEGIN IMMEDIATE')
   try{
    const result=db.prepare('UPDATE hero SET profile=?,updated=? WHERE owner=? AND slot=? AND name=? AND profile=?')

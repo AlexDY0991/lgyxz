@@ -1,49 +1,39 @@
-/** 天赋: from level 31 one point a level, thirty by level 60. Three paths of
- * five; each takes two points and opens once the one above has its first.
- * Pure data, shared by server and client. */
-export const TALENT_LV=31,TALENT_MAX=2
-const line=(name,text,a,b)=>({name,text:n=>text.replace('{0}',n===2?b:a),pair:text.replace('{0}',a+' / '+b)})
-export const PATHS=[
- {name:'破晓',line:'打得更狠',c:'#ffb46a',list:[
-  line('锋芒','造成的伤害提高 {0}。','1.5%','3%'),
-  line('破绽','对破韧中的敌人，伤害提高 {0}。','4%','8%'),
-  line('鹰眼','暴击率提高 {0}。','1.5%','3%'),
-  line('穷追','对生命低于 30% 的敌人，伤害提高 {0}。','5%','10%'),
-  line('破晓','终极技能的冷却缩短 {0}。','6%','12%')]},
- {name:'守夜',line:'站得更久',c:'#8fc7ff',list:[
-  line('厚土','最大生命提高 {0}。','2%','4%'),
-  line('磐心','受到的伤害降低 {0}。','1.5%','3%'),
-  line('轻身','翻滚次数恢复加快 {0}。','6%','12%'),
-  line('温酒','血药的效果提高 {0}。','10%','20%'),
-  line('不倒','受到致命伤害时留住 1 点生命，并获得 {0} 生命的护盾。两分钟一次。','20%','40%')]},
- {name:'同行',line:'一起走得更远',c:'#9be3b4',list:[
-  line('并肩','身边有同伴时，伤害提高 {0}。','1.5%','3%'),
-  line('扶持','治疗和护盾提高 {0}。','3%','6%'),
-  line('快手','救起倒下的同伴，用时缩短 {0}。','20%','40%'),
-  line('同气','有同伴倒下时，8 秒内受到的伤害降低 {0}。','15%','30%'),
-  line('合鸣','你打破敌人韧性后，全队 6 秒内伤害提高 {0}。','3%','6%')]}
+/** 天赋: at 15, 20, 30 and 35 one of three, the same for every hero and every
+ * way. Free to change whenever nobody is fighting. Pure data. */
+export const TALENT_LV=[15,20,30,35]
+export const TIERS=[
+ {name:'保命',list:[
+  {name:'不倒',text:'挡下致命一击，并获得 30% 生命的护盾。两分钟一次。',gives:{stand:.3}},
+  {name:'温酒',text:'每次喝血药，多回复 40%。',gives:{wine:.4}},
+  {name:'回气',text:'生命低于 35% 时，获得 20% 护盾。45 秒一次。',gives:{second:.2}}]},
+ {name:'赶路',list:[
+  {name:'快步',text:'不在战斗中时，移动快 12%。',gives:{swift:.12}},
+  {name:'轻身',text:'翻滚恢复快 25%。',gives:{roll:.25}},
+  {name:'闪身',text:'每次翻滚后，2 秒内移动快 25%。',gives:{slip:.25}}]},
+ {name:'组队',list:[
+  {name:'快手',text:'救队友的时间缩短一半。',gives:{quick:.5}},
+  {name:'同气',text:'有队友倒下时，8 秒内自己少受 30% 伤害。',gives:{breath:.3}},
+  {name:'合鸣',text:'打破敌人的韧性后，全队 6 秒内伤害提高 6%。',gives:{chime:.06}}]},
+ {name:'打首领',list:[
+  {name:'先手',text:'敌人生命高于 70% 时，对它多打 10%。',gives:{lead:.1}},
+  {name:'破绽',text:'敌人破韧时，对它多打 10%。',gives:{gap:.1}},
+  {name:'穷追',text:'敌人生命低于 30% 时，对它多打 10%。',gives:{hunt:.1}}]}
 ]
-export const TALENTS=PATHS.flatMap((p,i)=>p.list.map((t,j)=>({...t,path:i,row:j})))
-export const noTalents=()=>Array(TALENTS.length).fill(0)
-export const talentPoints=lv=>Math.max(0,lv-TALENT_LV+1)
-export const talentUsed=list=>(list||[]).reduce((a,b)=>a+b,0)
-export const talentLeft=(lv,list)=>talentPoints(lv)-talentUsed(list)
-export const talentReset=lv=>50*lv
-/** Whether the next point may go here; otherwise why not. */
-export function talentBar(list,i,lv){
- if(lv<TALENT_LV)return TALENT_LV+' 级开放天赋'
- if(!TALENTS[i])return '没有这个天赋'
- if(list[i]>=TALENT_MAX)return '这个天赋已经点满'
- if(i%5&&!list[i-1])return '先点上一个：'+TALENTS[i-1].name
- return talentLeft(lv,list)>0?'':'没有剩余的天赋点，升级可得'
+export const noTalents=()=>[0,0,0,0]
+/** A list from before was fifteen long: it is handed back, to choose anew. */
+export const talentsOk=list=>Array.isArray(list)&&list.length===4&&list.every(n=>[0,1,2,3].includes(n))
+export const talentsWait=(list,lv)=>TALENT_LV.filter((need,i)=>lv>=need&&!list?.[i]).length
+export function setTalent(p,i,n,lv){
+ if(!Number.isInteger(n)||!TIERS[i]?.list[n-1])return false
+ if(lv<TALENT_LV[i])return TALENT_LV[i]+' 级开放这层天赋'
+ if(p.talent[i]===n)return false
+ p.talent[i]=n;return true
 }
-/** A saved list that adds up; anything else is handed back as free points. */
-export const talentsOk=(list,lv)=>Array.isArray(list)&&list.length===TALENTS.length&&list.every((n,i)=>Number.isInteger(n)&&n>=0&&n<=TALENT_MAX&&(!n||!(i%5)||list[i-1]>0))&&talentUsed(list)<=talentPoints(lv)
-/** Adds the points to the numbers of stats(); what only matters in a fight goes to s.tal. */
-export function applyTalents(s,list){
- if(!list||!talentUsed(list))return s
- const [edge,gap,eye,hunt,dawn,earth,stone,light,wine,stand,side,prop,quick,breath,chime]=list
- s.crit=Math.min(.6,s.crit+.015*eye);s.hp=Math.round(s.hp*(1+.02*earth));s.heal+=.03*prop;s.roll=Math.min(.52,s.roll+.06*light)
- s.tal={deal:.015*edge,gap:.04*gap,hunt:.05*hunt,ult:.06*dawn,ward:.015*stone,wine:.1*wine,stand:.2*stand,side:.015*side,quick:.2*quick,breath:.15*breath,chime:.03*chime}
+/** What matters in a fight goes to s.tal. */
+export function applyTalents(s,list,lv){
+ const tal={}
+ TALENT_LV.forEach((need,i)=>{if(lv>=need)Object.assign(tal,TIERS[i].list[(list?.[i]||0)-1]?.gives)})
+ if(tal.roll)s.roll=Math.min(.6,s.roll+tal.roll)
+ if(Object.keys(tal).length)s.tal=tal
  return s
 }

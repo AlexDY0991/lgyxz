@@ -45,7 +45,7 @@ export const STAT_HELP={
  boss:'对精英、小首领和首领造成的伤害提高。',
  brk:'削减敌人韧性的速度提高，更快打出破韧。',
  roll:'翻滚次数恢复得更快。上限 40%。',
- sk:'对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过技能点上限。'
+ sk:'对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过等级上限。'
 }
 const MAIN='main'
 // Fixed main attributes match the recipient, or the set if it has one.

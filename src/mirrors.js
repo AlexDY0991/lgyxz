@@ -3,6 +3,7 @@
 import {randomUUID} from 'node:crypto'
 import {active,stats,level} from './loot.js'
 import {styleOfSave} from './styles.js'
+import {forksAt} from './forks.js'
 
 export class Mirrors{
  constructor(db,accounts){
@@ -33,7 +34,7 @@ export class Mirrors{
   if(level(p)<20)return '角色达到 20 级后可开放镜像。'
   // Gear effect keys, derived ranks and talent effects, never item instances.
   const {base,add,skill,sets,pts,...stat}=stats(p)
-  this.put.run(a,b,m.owner,m.slot,randomUUID(),p.hero,stat.lv,JSON.stringify({stat,book:active(p),style:styleOfSave(p)}))
+  this.put.run(a,b,m.owner,m.slot,randomUUID(),p.hero,stat.lv,JSON.stringify({stat,book:active(p),style:styleOfSave(p),fork:forksAt(p,stat.lv)}))
   return '已向这位好友开放当前战斗快照。'
  }
  resolve(b,ids,team){

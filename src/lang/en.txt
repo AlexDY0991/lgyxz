@@ -1879,7 +1879,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 改名卡在云冠港的红绫那里买	Rename Cards are sold by Scarlet in Cloudcrown Harbor
 交易时不能改名	You cannot rename during a trade
 「{}」已经被使用了	The name “{}” is taken
-回云冠港的记忆馆才能重置技能点	Skill points are reset at the Memory Hall in Cloudcrown Harbor
 仓库在云冠港	The storage is in Cloudcrown Harbor
 改名没有成功，金币已退回	The name was not changed. Your gold was returned
 体验角色不能交易	Trial characters cannot trade
@@ -1971,7 +1970,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 对精英、小首领和首领造成的伤害提高。	Raises damage to elites, minibosses and bosses.
 削减敌人韧性的速度提高，更快打出破韧。	Wears down enemy poise faster, so they Break sooner.
 翻滚次数恢复得更快。上限 40%。	Rolls recover faster. Up to 40%.
-对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过技能点上限。	That skill gains 1 level: damage, healing and shields +8%, cooldown −2%. It can go past the skill point cap.
 潮钟	Tidebell
 力量 +8%	Strength +8%
 格挡或护盾吸收伤害后，下一次普攻回复自身 4% 生命。	After you block or a shield absorbs damage, your next basic attack restores 4% of your health.
@@ -2525,7 +2523,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 解锁「{}」	Unlocked “{}”
 按 K 装配	Press K to equip it
 升至 {} 级	You reached level {}
-获得技能点，按 K 分配	Skill point gained. Press K to spend it
 名字旁边多了一枚印记	There is a new mark beside your name
 新手指引 {}	First Steps {}
 {} 经验	{} XP
@@ -2875,7 +2872,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 走到演武甲胄旁试一招，或在旅图中前往钟鸣原野。	Try a skill at the training armor, or go to the Chiming Fields from the Map.
 有装备放在待取区，在行装中查看。	Some gear is on the Tray. See your Bag.
 在招式书中装配	Equip it in the Skill Book
-获得技能点，在招式书中分配	You gained skill points. Spend them in the Skill Book
 打开旅图，前往云冠港	Open the map and travel to Cloudcrown Harbor
 走到金色标记的路口，互动 通过	Go to the golden mark and tap Use to pass
 打开旅图，前往{}	Open the Map and go to {}
@@ -3024,16 +3020,10 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 卖给红绫 祝福之石 ×{}	Sold Scarlet {} Blessing Stone[s]
 红绫今天的祝福卖完了，明天再来	Scarlet has sold out of Blessings for today. Come back tomorrow
 买到 祝福之石 ×1	Bought 1 Blessing Stone
-没有剩余技能点，升级可得	No skill points left. Level up for more
 终极技能最高 5 级	The ultimate goes up to level 5
 普通技能最高 10 级	Basic skills go up to level 10
 技能升到 {} 级	Skill raised to level {}
-还没有分配技能点	No skill points spent yet
 重置需要 {} 金	A reset costs {} gold
-技能点已全部返还	All skill points returned
-天赋「{}」{}	Talent “{}” {}
-还没有点过天赋	No talent points spent yet
-天赋点已全部返还	All talent points returned
 需要 1 颗洗炼石，精英掉得多	Needs 1 Reforge Stone. Elites drop the most
 洗炼完成	Reforged
 获得传说特效	Gained a legendary effect
@@ -3557,11 +3547,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 有同伴倒下时，8 秒内受到的伤害降低 {}。	When a companion falls, you take {} less damage for 8 s.
 合鸣	In Harmony
 你打破敌人韧性后，全队 6 秒内伤害提高 {}。	After you Break a foe, your party deals {} more damage for 6 s.
-{} 级开放天赋	Talents open at level {}
-没有这个天赋	There is no such talent
-这个天赋已经点满	This talent is already full
 先点上一个：{}	First learn the one above: {}
-没有剩余的天赋点，升级可得	No talent points left. You get them by leveling up
 
 # src/tales/bells.js
 哎。在这儿。你在哪儿？	Yes. I'm here. Where are you?
@@ -5921,15 +5907,12 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 
 # src/ui/beyond.js
 天赋	Talents
-可用天赋点	Talent points
 已点 {}	Spent {}
 满	Full
 现在	Now
 点上之后	After this point
 再点一次	Add a point
 已点满	Full
-重置天赋	Reset talents
-消耗 {} 金币，返还全部天赋点。	Costs {} gold and returns every talent point.
 攻击开关	Attack Mode
 关着：不会误伤别人，被打了也能还手。打开：招式会打到附近的玩家。队友永远打不到。	Off: you hit nobody by accident and can still hit back. On: your skills hit players nearby. Your party is never hit.
 橙名	Orange name
@@ -6076,7 +6059,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-, shown on the Par
 坠星群岛、霜钟雪岭、沉日沙海	Fallen Star Isles, Frostbell Ridge, Sunken Sun Desert
 七座新副本	Seven new dungeons
 失钟镇、雪下驿站、沙漏集市，和四座团队副本	Lostbell Town, the Snowbound Inn, the Hourglass Bazaar and four raids
-第五招 25 级解锁，天赋 31 级开放	Fifth skill at level 25, talents from level 31
 正在打开 App Store…	Opening the App Store…
 正在查询…	Checking…
 这笔购买在等待批准，批准后会自动生效。	Waiting for approval. It starts by itself once approved.
@@ -6391,7 +6373,6 @@ H 隐藏界面	H: hide
 专属技 + 回刻	Signature + Rewind
 招式书	Skill Book
 离港后恢复原配置	Your own setup returns when you leave
-可用技能点	Skill points
 本局招式	Run skills
 演武场试用	Try at the Training Grounds
 招式选择	Choose Skills
@@ -6418,7 +6399,6 @@ H 隐藏界面	H: hide
 装备 +{}	Gear +{}
 每升一级，伤害、治疗、护盾 +{}%，冷却 −{}%。	Each level: damage, healing and shields +{}%, cooldown −{}%.
 升级	Level up
-没有技能点	No skill points
 全部点上	Use all
 升满	Max out
 已装配	Equipped
@@ -6428,8 +6408,6 @@ H 隐藏界面	H: hide
 换至第 {} 格	Move to slot {}
 恢复本职	Class skill
 结束试招	End trial
-重置技能点	Reset skill points
-消耗 {} 金币，返还已分配的技能点。	Spend {} gold to get your skill points back.
 开始试招	Try skills
 确认装配	Confirm Skills
 需保留本职招式	Keep one skill of your class
@@ -7243,7 +7221,6 @@ AI 队友	AI Allies
 得到 {}，拆解后无法恢复	You get {}. Salvaging cannot be undone
 随机传说，不出套装	Random Legendary, no set pieces
 返回行装	Back to Gear
-未分配技能点	Unspent skill points
 {}2 件 {}	{}2 pieces {}
 {}4 件 特效	{}4 pieces, effect
 未激活套装	No set active
@@ -7269,7 +7246,6 @@ AI 队友	AI Allies
 可点 {}	{} to spend
 {}的招式	Skills of {}
 前三格保留至少一招本职技能	Keep at least one class skill in the first three slots
-技能点 剩余 {}	Skill points left {}
 每级伤害 +{}%	Damage +{}% per level
 冷却 −{}%	Cooldown −{}%
 升级 {} 栏技能	Level up the {} skill
@@ -7282,7 +7258,6 @@ AI 队友	AI Allies
 职业研修	Extra skills
 随等级解锁	Unlocked by level
 试用全部	Try All
-返还全部技能点，可以重新分配。	Returns every skill point so you can spend them again.
 只能在云冠港的记忆馆重置	Only at the Memory Hall in Cloudcrown Harbor
 带去试招	Take It for a Trial
 只有{}会	Only {}
@@ -9171,3 +9146,91 @@ AI / 镜像	AI / Mirrors
 +1 到 +6 必成	+1 to +6, sure
 +7 到 +9	+7 to +9
 点一下宝石拿起来，再点装备，就强化了。	Tap a stone to pick it up, then tap a piece of gear.
+
+# 改法与天赋
+回气	Second Wind
+{} 级开放这处改法	This choice opens at level {}
+余火	Embers
+两刀会点燃敌人，4 秒内再烧掉 60%。	Both cuts set foes alight for another 60% over 4 seconds.
+饮血	Bloodthirst
+每一刀打中，回复 2% 生命。	Each cut that lands restores 2% health.
+不停	Relentless
+从三圈变成五圈，每圈少打两成。	Five spins instead of three. Each deals a fifth less.
+卷风	Whirlpull
+先把 5 码内的小怪拉到身边，再开始转。	Drags common foes within 5 m to you, then spins.
+连冲	Double Dash
+3 秒内可以再冲一次。	Dash again within 3 seconds.
+火影	Fire Shade
+冲刺后 1 秒不受伤，下一刀直接是第三刀。	No damage taken for 1 second after the dash. Your next cut counts as the third.
+入定	Steady Hand
+连砍时少受 40% 伤害，最后一刀再多打 120%。	Take 40% less damage while cutting. The last cut deals 120% more.
+斩尽	No Remainder
+这一招打死敌人，返还一半冷却。	A kill with this skill returns half its cooldown.
+无间	No Gap
+普攻最快能快 36%，原来是 24%。	Your attacks speed up to 36% faster, up from 24%.
+背水	Last Ground
+生命低于一半时，伤害提高 10%，第三刀回血翻倍。	Below half health, deal 10% more damage and every third cut heals twice as much.
+崩山	Landslide
+对精英和首领多削韧 8。	Breaks 8 more toughness on elites and bosses.
+裂地	Split Ground
+刀劲向前飞出 9 码，路上的敌人都受到 130% 伤害。	The blow runs on for 9 m and deals 130% to every foe in its way.
+借力	Borrowed Force
+打中精英或首领后，4 秒内的下一招伤害提高 35%。	After hitting an elite or boss, your next skill within 4 seconds deals 35% more.
+震开	Shockback
+把小怪震开 3 码，并眩晕 1 秒。	Throws common foes back 3 m and stuns them for 1 second.
+沉肩	Low Shoulder
+冲刺后的下一招，伤害提高 60%，原来是 35%。	The skill after your dash deals 60% more, up from 35%.
+铁身	Iron Body
+冲刺后 3 秒，少受 40% 伤害。	Take 40% less damage for 3 seconds after the dash.
+压城	Siege Weight
+劈中的敌人 8 秒内受到的伤害提高 8%，全队都算。	Foes you strike take 8% more damage from the whole party for 8 seconds.
+这一刀打死敌人，返还一半冷却。	A kill with this blow returns half its cooldown.
+破军	Army Breaker
+打破韧性后，断岳立刻可以再用。15 秒一次。	Breaking a foe makes Cliffsplitter ready at once. Every 15 seconds at most.
+千钧	Dead Weight
+第三刀震伤 3 码内所有敌人 60%。	Every third cut deals 60% to all foes within 3 m.
+升至 {} 级{}	Level {} reached{}
+变强的招式：{}	Stronger now: {}
+「{}」可以选改法了	You can choose a change for {}
+按 K 打开	Press K to open
+在招式书中打开	Open it in the Skill Book
+可以选终结了	You can choose your Capstone
+可以选一个「{}」天赋了	A talent is ready to choose: {}
+改法已换好	Your choice is set
+天赋「{}」已生效	Talent active: {}
+招式会随等级自动变强，刷新页面后可以选改法	Skills now grow with your level. Refresh the page to choose their changes.
+保命	Survival
+挡下致命一击，并获得 30% 生命的护盾。两分钟一次。	Survive a killing blow with a 30% shield. Once every 2 minutes.
+每次喝血药，多回复 40%。	Health potions restore 40% more.
+生命低于 35% 时，获得 20% 护盾。45 秒一次。	Below 35% health, gain a 20% shield. Once every 45 seconds.
+赶路	Travel
+快步	Quick Step
+不在战斗中时，移动快 12%。	Move 12% faster out of combat.
+翻滚恢复快 25%。	Dodges come back 25% faster.
+闪身	Slip Away
+每次翻滚后，2 秒内移动快 25%。	Move 25% faster for 2 seconds after a dodge.
+救队友的时间缩短一半。	Reviving an ally takes half the time.
+有队友倒下时，8 秒内自己少受 30% 伤害。	When an ally falls, take 30% less damage for 8 seconds.
+打破敌人的韧性后，全队 6 秒内伤害提高 6%。	Break a foe and the party deals 6% more for 6 seconds.
+打首领	Bosses
+先手	First Blood
+敌人生命高于 70% 时，对它多打 10%。	Deal 10% more to foes above 70% health.
+敌人破韧时，对它多打 10%。	Deal 10% more to broken foes.
+敌人生命低于 30% 时，对它多打 10%。	Deal 10% more to foes below 30% health.
+{} 级开放这层天赋	This tier opens at level {}
+改法与天赋	Changes & Talents
+招式改法	Skill Changes
+每层三选一	Pick one per tier
+终结	Capstone
+请选一个	Choose one
+随等级自动变强	Skills grow with your level
+{} 级开放改法	Choice at level {}
+改法	Change
+这一招可以选改法了	You can choose a change for this skill
+升级后自动变强，伤害、治疗、护盾都会提高。	Gets stronger as you level: damage, healing and shields.
+改法与天赋{}	Changes & Talents{}
+第五招 25 级解锁，改法和天赋陆续开放	Fifth skill at level 25, more changes and talents on the way
+对应技能 +1 级：伤害、治疗、护盾 +8%，冷却 −2%，可以超过等级上限。	That skill gains 1 level: damage, healing and shields +8%, cooldown −2%. It may go past the usual cap.
+每层选一个，两条流派共用。	Pick one per tier. Both styles share these.
+竖着看，每招两种改法选一个。换流派，会换成另一套改法。	Each column is one skill: pick one of its two changes. The other style has its own set.
+点一下就生效，不收金币，不在战斗中随时能换	Tap to choose. Free to change any time out of combat

@@ -4,7 +4,7 @@ import {lens} from './gear-view.js'
  * is what stays readable on a six inch screen. */
 import {either,tr} from '../tongue.js'
 import {heroes,skills,learned,masteryOpen,code,dungeons,clearKey,regroup,crewText,clamp} from '../core.js'
-import {runsText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,pointsLeft,full} from '../loot.js'
+import {runsText,BLESS_SELL,BLESS_BUY,BLESS_DAY,blessLeft,remedyTier,level,required,studied,studyHint,gearName,rarity,worn,price,ranks,slotNames,remedy,MAX_POTIONS,POTION_CD,RENAME_GOLD,mainQuest,questLines,full} from '../loot.js'
 import {itemTier,armored,armorOf,kindOf,materials} from '../gear.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
 import {tabs,title,upgrades,openArmory,pouch} from './armory.js'
@@ -44,8 +44,8 @@ export function rail(v,id,labels,at,x,y,w,h,cb,gap=8){
 /** What waits for attention, looked up a couple of times a second. */
 export function reminders(v){
  const f=v.frame,p=v.profile
- if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,skill:p&&!p.trial?Math.max(0,pointsLeft(p)):0,talent:p&&!p.trial?talentsWait(v,p):0,gems:p&&!p.trial&&gemsOn(v)?gemsWait(p):0,help:fresh(p)}
- return {gems:v.remind.gems,help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.skill+v.remind.talent,talents:v.remind.talent,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
+ if(!v.remind||v.time-v.remind.at>.6||v.time<v.remind.at)v.remind={at:v.time,bag:p&&!p.trial?upgrades(p).length:0,talent:p&&!p.trial?talentsWait(v,p):0,gems:p&&!p.trial&&gemsOn(v)?gemsWait(p):0,help:fresh(p)}
+ return {gems:v.remind.gems,help:v.remind.help,camp:v.remind.help,bag:v.remind.bag,skills:v.remind.talent,talents:v.remind.talent,friends:v.app.friendAlerts||0,party:f?(f.invites?.length||0)+(f.applies?.length||0)+(f.prep?1:0):0}
 }
 export function badge(v,x,y,n){
  if(!n)return

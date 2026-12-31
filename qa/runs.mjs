@@ -1,6 +1,6 @@
 /** Deterministic keyboard/click equivalent soak tests, no stat or damage overrides. */
 import { Game,frameDt } from '../src/game.js'
-import { createProfile,level,guideStep,better,MAX_UP,upCost,pointsLeft,SKILL_CAP,required,guide,addItem } from '../src/loot.js'
+import { createProfile,level,guideStep,better,MAX_UP,upCost,required,guide,addItem } from '../src/loot.js'
 import { mainStat } from '../src/gear.js'
 import { LEVEL_CAP,soloRaid,playable,seedRng,dst,dir,U,step,heroes } from '../src/core.js'
 import { live,expose,closest,at,inside } from '../src/combat.js'
@@ -13,7 +13,7 @@ import { strict as assert } from 'node:assert'
 
 const report=process.argv.includes('--log')
 /** A character at level lv in seven pieces of the given quality (0-4) and
- * enhancement, with skill points spent: what a real player brings. */
+ * enhancement: what a real player brings. */
 export function geared(hero,lv,rank,up=0,seed=1){
  const d=createProfile(hero,false,'试炼'+hero),rng=seedRng(seed+hero*7)
  d.xp=required(lv);d.quest=127;d.styles?.fill(argOf('--style',0));d.tasks=guide.map(s=>s.id);d.gold=2000
@@ -24,8 +24,6 @@ export function geared(hero,lv,rank,up=0,seed=1){
   d.equip[s]=t.uid;if(up)t.up=Math.min(MAX_UP,up)
  }
  d.up=Array(7).fill(Math.min(MAX_UP,up))
- let n=lv-1;d.pts=[0,0,0,0]
- while(n>0){const i=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]))[0];if(i===undefined)break;d.pts[i]++;n--}
  return d
 }
 const argOf=(k,v)=>{const i=process.argv.indexOf(k);return i>0?Number(process.argv[i+1]):v}
@@ -109,8 +107,6 @@ export function play(hero,area,count=1,training=false,gear=kit,ai=0,scenario={})
   if(!p.bot&&normal&&!d.trial&&g.t-p.lastHit>3&&Math.floor(time*2)%20===0){
    const t=d.bag.find(t=>t.page<2&&better(d,t))
    if(t)go(p,{op:'gear',action:{op:'equip',uid:t.uid}})
-   // Points go to the ultimate first, then evenly across the rest.
-   if(pointsLeft(d)>0){const order=[3,0,1,2].filter(i=>d.pts[i]<SKILL_CAP[i]).sort((a,b)=>(a===3?-9:d.pts[a])-(b===3?-9:d.pts[b]));if(order.length)go(p,{op:'gear',action:{op:'skillUp',i:order[0]}})}
    const k=d.up.indexOf(Math.min(...d.up)),c=upCost(d.up[k]+1)
    if(!guideStep(d)&&d.up[k]<MAX_UP&&d.bless>=c[0]&&d.soul>=c[1])go(p,{op:'gear',action:{op:'upgrade',i:k}})
   }

@@ -88,7 +88,7 @@ for(const h of playable){
 {
  const blow=bare=>{
   const [w,a,b]=world(1,2)
-  if(bare){a.data.equip=Array(7).fill(0);a.data.pts=[0,0,0,0]}
+  if(bare){a.data.equip=Array(7).fill(0)}
   place(a,400,360);place(b,418,360);ask(w,a,b);run(w,3.1);b.stat.dodge=0;a.stat.crit=0
   assert.equal(a.stat.power,stats(a.data).power);const hp=b.hp
   w.send(a,{op:'cast',i:0,x:b.x,y:b.y,manual:true});run(w,.3,()=>{a.attackAt=1e9});return hp-b.hp

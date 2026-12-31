@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {spawnSync} from 'node:child_process'
 import {Records} from '../src/records.js'
 import {Accounts} from '../src/accounts.js'
-import {createProfile,level,required,pointsLeft,MAX_LEVEL} from '../src/loot.js'
+import {createProfile,level,required,stats,MAX_LEVEL} from '../src/loot.js'
 
 const dir=mkdtempSync(join(tmpdir(),'longge-level-'))
 const file=join(dir,'campaign.sqlite'),backups=join(dir,'backups')
@@ -16,7 +16,7 @@ try{
  new Accounts(rec.db)
  for(const user of ['甲号','乙号'])rec.db.prepare("INSERT INTO account VALUES(?,?,?,x'',x'',x'',x'',0,0)").run(user,user,user)
  const hero=createProfile(1,false,'骑士')
- hero.xp=required(8);hero.gold=321;hero.pts[0]=2
+ hero.xp=required(8);hero.gold=321
  rec.create('甲号',1,hero)
  rec.create('甲号',0,createProfile(1,false,'另一个'))
  rec.create('乙号',1,createProfile(1,false,'旁人'))
@@ -38,7 +38,7 @@ try{
  const after=new Records(file)
  assert.deepEqual(after.db.prepare("SELECT * FROM hero WHERE name!='骑士' ORDER BY name").all(),untouched)
  const p=after.loadHero('甲号',1)
- assert.equal(level(p),20);assert.equal(pointsLeft(p),17)
+ assert.equal(level(p),20);assert.equal(stats(p).pts.reduce((a,b)=>a+b),19)
  const actual=JSON.parse(after.db.prepare("SELECT profile FROM hero WHERE name='骑士'").get().profile)
  assert.deepEqual(actual,{...hero,v:hero.v+1,xp:required(20)})
  after.close()

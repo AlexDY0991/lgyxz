@@ -133,7 +133,7 @@ const later=async(name,width,height,phone=true)=>{
   const open=async(id,then)=>{await page.evaluate(id=>{qaGame.ui.close();qaGame.ui.open(id)},id);await page.waitForTimeout(250);if(await page.evaluate(()=>qaGame.ui.panel))await check(then||id)}
   for(const z of [52,53]){await page.evaluate(z=>qaGame.world.returnHome(qaGame.actor,z),z);await playing(z);await page.waitForTimeout(900);await check('zone'+z);await open('map','map');await page.evaluate(()=>qaGame.ui.close())}
   for(const id of ['talents','night','bells','feud','quests','today','sheet','bag','skills','ranks','camp'])await open(id)
-  await page.evaluate(()=>{qaGame.actor.data.talent=qaGame.actor.data.talent.map((n,i)=>i<3?2:0)});await open('talents','talents-spent')
+  await page.evaluate(()=>{qaGame.actor.data.talent=[2,1,0,3]});await open('talents','talents-spent')
   await open('codex');await tap('codex'+await page.evaluate(()=>qaGame.ui.areas.filter(a=>/^codex\d$/.test(a.id)).length-1));if(await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='annal7'))){await tap('annal7');await check('page8')}
   for(const k of ['S4','M5','S5','M6']){await page.evaluate(i=>{qaGame.ui.close();qaGame.ui.partyAt=i;qaGame.ui.open('party')},k);await page.waitForTimeout(200);await check('party-'+k)}
   for(const k of ['S4','M5','S5','M6'])for(const z of routes[k]){

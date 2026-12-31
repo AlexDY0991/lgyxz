@@ -8,6 +8,7 @@ const get=door(()=>import('./markpage.js')),live=door(()=>import('../terrain.js'
  * of fighting (styletalk.js). */
 export function castArt(v,f){if(v.cuts?.length)live()?.cutIn?.(v,f)}
 export const told=(p,s)=>p&&live()?.styleText?.(p.hero,styleOfSave(p),s.id)||s.detail
+export const forkTold=(p,s,lv)=>live()?.forkLine?.(p,s.id,lv)
 /** 流派: which way to fight. */
 export const styleDoor=v=>later(v,'styles','流派',1240,724,()=>import('../terrain.js'))?.stylePage(v)
 export function markBar(v,f){

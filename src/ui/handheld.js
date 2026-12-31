@@ -1,9 +1,10 @@
 import {english,own,either,tr} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
-import {level,reach,pointsLeft,stats,studied,studyHint,ownSkills,legal,resetCost,SKILL_CAP,SKILL_STEP,SKILL_CD,gearIcon,rarity} from '../loot.js'
+import {level,reach,stats,studied,studyHint,ownSkills,legal,SKILL_CAP,gearIcon,rarity} from '../loot.js'
 import {ownLv,styleName,styleOfSave,STYLES} from '../styles.js'
-import {told} from './markdoor.js'
+import {told,forkTold} from './markdoor.js'
+import {forked,FORK_LV} from '../forks.js'
 import {lootStrip} from './dungeon-loot.js'
 import {tabs,room} from './armory.js'
 import {routes,levels,zones,openDungeons} from '../world.js'
@@ -23,12 +24,12 @@ export function signaturePair(v,h,x,y,w,height){
 export function skillPage(v){
  const q=v.sheet,p=v.profile,h=heroes[p.hero-1],training=q.trial,book=q.ids
  const more=room(v),{x,y}=v.shell(training?'演武场':'招式书','',1280+more,748)
- const a=x+34,b=x+747,wide=499+more,left=pointsLeft(p),st=stats(p),hub=v.frame.zone===8
+ const a=x+34,b=x+747,wide=499+more,lv=level(p),st=stats(p),hub=v.frame.zone===8
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
  const tab=q.tab||0
- v.text(training?'离港后恢复原配置':'可用技能点  '+left,x+either(230,training?330:270),y+41,24,left?gold:dim,'left',ui,600)
+ v.text(training?'离港后恢复原配置':'随等级自动变强',x+either(230,training?330:270),y+41,24,dim,'left',ui,600)
  if(training)signaturePair(v,h,b+wide-352,y+12,266,58)
- if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
+ if(!training&&talentsOn(v)){const X=x+1280+more-330;v.button('toTalents','改法与天赋',X,y+12,200,58,()=>v.open('talents'),true);badge(v,X+192,y+18,talentsWait(v,p))}
  if(!training&&STYLES[p.hero])v.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+1280+more-(talentsOn(v)?600:330),y+12,250,58,()=>v.open('styles'),true)
  v.divider(b-28,y+104,610)
  const select=(s,j)=>{q.view=s.id;if(j<4)q.i=j}
@@ -91,14 +92,12 @@ export function skillPage(v){
  if(s.id===h.mastery?.id)v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,1)
  const swap=!training&&at>=0&&at!==slot&&at!==3
  if(at>=0&&!training){
-  const cap=SKILL_CAP[at]+1
-  const lv=p.pts[at]+1,n=(wide-16-(cap-1)*7)/cap
-  v.text('等级  '+lv+' / '+cap+(st.skill[at]?'     装备 +'+st.skill[at]:''),b,y+436,24,gold,'left',ui,600)
-  for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+462,n,13,i<lv?null:'#5a4a36',i<lv?'#f0c778':'#0b0d11',2,1)
-  v.para('每升一级，伤害、治疗、护盾 +'+Math.round(SKILL_STEP*100)+'%，冷却 −'+Math.round(SKILL_CD*100)+'%。',b,y+494,wide-16,20,pale,24,ui,2)
-  const many=left>1&&cap-lv>1,from=b+(swap?256:0),len=wide-16-(swap?256:0),one=many?Math.round(len*.6):len
-  v.button('up'+at,lv>=cap?'已满级':left>0?'升级':'没有技能点',from,y+530,one,67,()=>v.gear({op:'skillUp',i:at}),false,false,left>0&&lv<cap)
-  if(many)v.button('max'+at,cap-lv>left?'全部点上':'升满',from+one+8,y+530,len-one-8,67,()=>v.gear({op:'skillUp',i:at,all:true}))
+  const cap=SKILL_CAP[at]+1,now=st.pts[at]+1,n=(wide-16-(cap-1)*7)/cap,own='QWER'.indexOf(s.id[3]),can=forked(p.hero)&&/^H\d\d[QWER]$/.test(s.id),fk=can&&forkTold(p,s,lv)
+  v.text('等级  '+now+' / '+cap+(st.skill[at]?'     装备 +'+st.skill[at]:''),b,y+430,24,gold,'left',ui,600)
+  for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+454,n,13,i<now?null:'#5a4a36',i<now?'#f0c778':'#0b0d11',2,1)
+  if(can&&lv<FORK_LV[own])v.text(FORK_LV[own]+' 级开放改法',b,y+500,21,dim)
+  else if(can)v.para(fk?tr('改法')+' · '+tr(fk[0])+'  '+tr(fk[1]):'这一招可以选改法了',b,y+496,wide-16,20,fk?jade:gold,26,ui,2)
+  else v.text('升级后自动变强，伤害、治疗、护盾都会提高。',b,y+500,20,dim,'left',ui,400,0,wide-16)
  }else if(!passive){
   v.button('assign',!ok?studyHint(p,s.id):at===slot?'已装配':(at>=0?'交换至':'装配至')+'第 '+(slot+1)+' 格',b,y+525,wide-16,72,()=>{
    if(at>=0)book[at]=book[slot]
@@ -111,7 +110,6 @@ export function skillPage(v){
  v.button('initial','恢复本职',a,y+639,200,72,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
  if(training||v.frame.me.loan)v.button('endLoan','结束试招',a+215,y+639,206,72,()=>{v.gear({op:'endLoan'});v.close()})
  else if(hub)v.button('borrow','演武场',a+215,y+639,206,72,()=>v.open('practice'))
- if(!training)v.button('resetPts','重置技能点',a+436,y+639,222,72,()=>v.ask('重置技能点','消耗 '+resetCost(p)+' 金币，返还已分配的技能点。',()=>{v.back();v.gear({op:'skillReset'})}),false,false,hub&&p.pts.some(Boolean)&&p.gold>=resetCost(p))
  v.button('bind',q.locked?'本局招式':valid?training?'开始试招':'确认装配':'需保留本职招式',b,y+639,wide-16,72,()=>{
   v.gear({op:training?'loan':'book',ids:book.slice()})
   if(training)v.close()

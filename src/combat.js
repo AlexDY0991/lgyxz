@@ -12,8 +12,9 @@ import { bondsFor,applyBonds } from './bonds.js'
 import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
-import { styleCast,styleEdge,styleLand,styleHurt,styleFell,styleSwing,bloom,bite,moths,answer,haste,heft,thirdCut } from './stylecast.js'
+import { styleCast,styleEdge,styleLand,styleHurt,styleFell,styleSwing,styleBreak,bloom,bite,moths,answer,haste,heft,thirdCut } from './stylecast.js'
 import { way,styleOfSave,OWN_LV } from './styles.js'
+import { forksAt } from './forks.js'
 import { applyMarks,markBasic,markSkill,markCast,markRoll,markHurt,markKill,markEdge,markHaste,markTick } from './markcraft.js'
 
 /** 晨星箭 draws this long, in seconds. */
@@ -65,6 +66,7 @@ export function setHero(p,refill=false){
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
  p.style=p.even?0:p.mirror?p.mirrorStyle||0:styleOfSave(p.data)
+ p.fork=p.even?null:p.mirror?p.mirrorFork||null:forksAt(p.data,p.stat.lv)
  p.look=p.bot?0:appearance(p.data)
  p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data))]
 }
@@ -97,7 +99,13 @@ export class Combat {
  }
  id(){return this.world.alloc()}
  fx(type,pos,props={}){
-  if(this.fxQueue.length<350)this.fxQueue.push({type,x:pos.x,y:pos.y,...props})
+  if(this.fxQueue.length>=350)return
+  // A skill's picture may follow the way of fighting and the choice made.
+  if(props.source&&/^H\d\d[QWER]$/.test(props.key)){
+   const p=this.players.find(q=>q.id===props.source),fork=p&&way(p)>=0?p.fork?.['QWER'.indexOf(props.key[3])]:0
+   if(p&&way(p)===1||fork)props={...way(p)===1?{way:1}:{},...fork?{fork}:{},...props}
+  }
+  this.fxQueue.push({type,x:pos.x,y:pos.y,...props})
  }
  note(p,text,icon='',mode='info',materials=0){
   if(p.bot)return
@@ -257,7 +265,7 @@ export class Combat {
   this.cancel(e);e.dash=null;e.lift=0;e.speed=0;e.pose=''
   this.fx('break',e,{who:e.id,fracture:true,c:sky,r:46,flash:.53,shake:1.5});this.fx('number',e,{who:e.id,text:'破韧',c:sky,style:'word'})
   if(p?.stat){
-   this.relic(p)
+   this.relic(p);styleBreak(this,p)
    if(has(p,'SD03')){e.loose=this.t+6;this.fx('ward',e,{c:'#e8b566',r:e.radius+16})}
    if(p.stat.tal?.chime)for(const q of this.friends(p))if(live(q)&&q.state)q.state.chime={until:this.t+6,n:p.stat.tal.chime}
   }
@@ -279,8 +287,9 @@ export class Combat {
   if(v.loose>t)n*=1.1
   if(weak&&has(p,'GC01'))n*=1.12
   if(k){
-   n*=(1+k.deal)*(broken?1+k.gap:1)*(weak?1+k.hunt:1)
-   if(k.side&&this.friends(p).some(q=>q!==p&&live(q)&&inside(q,p,10*U)))n*=1+k.side
+   if(broken)n*=1+(k.gap||0)
+   if(weak)n*=1+(k.hunt||0)
+   if(v.hp>v.mhp*.7)n*=1+(k.lead||0)
   }
   if(b)n*=(1+b.edge)*(b.rime&&v.slowUntil>t?1+b.rime:1)
   n*=styleEdge(this,p,v,broken)
@@ -469,7 +478,7 @@ export class Combat {
   let damage=props.must?p.mhp*ratio:(blow??ratio*foeHit(L))*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
   if(!props.must){
-   damage*=this.cover(p)*(1-(p.stat?.tal?.ward||0))*(1-(p.stat?.bless?.plate||0))
+   damage*=this.cover(p)*(1-(p.stat?.bless?.plate||0))
    if(p.state.breath?.until>time)damage*=1-p.state.breath.n
    if(!blow)damage*=this.menace||1
    if(this.law)damage*=lawTake(this,p,e)
@@ -527,6 +536,8 @@ export class Combat {
    this.guard(p,p,p.mhp*.16,4);cd(p,'GB02',time,40)
   }
   if(!p.dead&&p.hp<p.mhp*.5&&has(p,'SD02')&&ready(p,'SD02',time)){cd(p,'SD02',time,10);this.guard(p,p,p.mhp*.1,5,'#ffb67a');p.state.warm=time+10}
+  // 回气: a shield when it gets dangerous.
+  if(!p.dead&&p.hp<p.mhp*.35&&p.stat?.tal?.second&&!p.duel&&ready(p,'second',time)){cd(p,'second',time,45);this.guard(p,p,p.mhp*p.stat.tal.second,6,mint);this.fx('number',p,{text:'回气',c:mint,style:'word',who:p.id})}
   if(p.marks&&!props.dot&&!p.dead)markHurt(this,p,e)
   if(!props.dot&&!p.dead&&!(p.shield>0)&&has(p,'SA02')&&ready(p,'SA02',time)){cd(p,'SA02',time,10);this.guard(p,p,p.mhp*.08,5,'#d9b27a')}
   return whole
@@ -666,7 +677,7 @@ export class Combat {
   }
   p.strike=null
   if(p.roll===2)p.rollAt=this.t+6*(1-(p.stat?.roll||0))
-  p.roll--;p.lastDash=this.t;p.invuln=this.t+.351;p.busy=this.t+.19;p.hold=null
+  p.roll--;p.lastDash=this.t;if(p.stat?.tal?.slip&&!p.duel)p.state.slip=this.t+2;p.invuln=this.t+.351;p.busy=this.t+.19;p.hold=null
   if(p.data&&!p.bot)tally(p.data,'rolls')
   p.lock=0;const q=p.input,left={x:p.x,y:p.y,a:p.a}
   let a=q.mx||q.my?Math.atan2(q.mx,q.my):aim?dir(p,aim):p.a
@@ -764,7 +775,7 @@ export class Combat {
    p.echo=p.echo.filter(e=>e.end>t&&!eligible.includes(e))
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
-  let duration=data.cd*(this.law==='hurry'?.8:1)*(1-stat.haste)*(1-SKILL_CD*rank)*(1-(stat.cool||0))*(ult?1-(stat.tal?.ult||0):1)
+  let duration=data.cd*(this.law==='hurry'?.8:1)*(1-stat.haste)*(1-SKILL_CD*rank)*(1-(stat.cool||0))
   if(p.state.stepped&&!ult){p.state.stepped=false;duration=Math.max(.5,duration-1.2);cd(p,'GC05',t,6)}
   // Skills that need somebody: a foe to mark, or a friend to go to.
   const foe=['H02X','H03X','H13X'].includes(key)?cursorTarget&&inside(cursorTarget,p,10*U)?cursorTarget:this.target(p,aim,10*U):null
@@ -1353,7 +1364,7 @@ export class Combat {
   this.flushSkill(p)
   if(p.dash||p.hold)return
   const aura=this.friends(p).some(g=>g.hero===10&&g!==p&&live(g)&&inside(p,g,8*U))?.1:0
-  const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0)+aura)*(p.state.charge?.6:1)
+  const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0,p.state.slip>t?p.stat.tal?.slip||0:0)+aura+(!p.duel&&t>=p.engaged?p.stat.tal?.swift||0:0))*(p.state.charge?.6:1)
   p.boost=pace // sent to the hero's own client, which walks ahead of us
   const speed=(q.run?84:61)*(1+p.stat.pace)*pace*(p.slow>t?.58:1)
   const manual=q.mx||q.my

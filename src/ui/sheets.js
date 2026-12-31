@@ -12,9 +12,9 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons,LEVEL_CAP} from '../core.js'
 import {ownLv,styleName,styleOfSave,STYLES,wayText} from '../styles.js'
-import {told} from './markdoor.js'
+import {told,forkTold} from './markdoor.js'
 import {typeOf,powerText,materials,MATS,gain,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,rerollGold,CRAFT_FROM,CRAFT_ORE,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
-import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,pointsLeft,SKILL_CAP,SKILL_STEP,SKILL_CD,resetCost,full} from '../loot.js'
+import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,SKILL_CAP,full} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
@@ -425,8 +425,7 @@ export class Sheets extends HUD {
    this.text(names[j],xx,y+584,14,dim,'left',number,600)
    this.text('Lv '+n+(st.skill[j]?' +'+st.skill[j]:''),xx+17,y+584,st.skill[j]?13.4:15,n>1||st.skill[j]?jade:pale,'left',number,500,0,58)
   }
-  if(!peek)this.text('未分配技能点  '+pointsLeft(p),ax,y+620,13.4,pointsLeft(p)>0?gold:faint)
-  else if(!peek.bot&&!peek.away&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))
+  if(peek&&!peek.bot&&!peek.away&&this.app.online)this.button('askTrade','请求交易',ax,y+612,150,40,()=>this.app.send({op:'trade',act:'ask',id:peek.id}))
   // Worn gear.
   this.heading('已装备',bx,y+117,330,'')
   this.text('装备评分  '+scoreOf(slots(p),p.inlay),bx+330,y+117,15.5,gold,'right',number,600,.3)
@@ -520,10 +519,10 @@ export class Sheets extends HUD {
   const a=x+37,b=x+715,rw=393
   if(training)signaturePair(this,h,x+w-298,y+17,190,45)
   this.divider(b-26,y+101,567)
-  const left=pointsLeft(p),st=stats(p)
-  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','天赋'+(n?'  ·  可点 '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
+  const lv=level(p),st=stats(p)
+  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','改法与天赋'+(n?'  ·  '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
   if(!training&&STYLES[p.hero])this.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+w-(talentsOn(this)?510:300),y+24,190,40,()=>this.open('styles'),true)
-  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'技能点 剩余 '+left+'   ·   每级伤害 +'+Math.round(SKILL_STEP*100)+'%  冷却 −'+Math.round(SKILL_CD*100)+'%')
+  this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'随等级自动变强')
   const entries=book.map(k=>skills[k]).concat([h.passiveSkill]),gap=124,early=s=>!training&&level(p)<ownLv(s.id)?ownLv(s.id)+' 级学会':''
   for(let [j,s] of entries.entries()){
    const l=a+j*gap+(j>3?21:0),ay=y+149,active=q.i===j
@@ -533,10 +532,8 @@ export class Sheets extends HUD {
    this.keyTag(l+47,ay+64,j>3?36:23,j>3?'被动':keys[j],active)
    this.center(s.name,l+47,ay+97,15.4,active?gold:pale,.2,serif,600,gap-6)
    if(j<4&&!training){
-    const lv=p.pts[j]+1,max=SKILL_CAP[j]+1,bonus=st.skill[j]
-    this.center(early(s)||'Lv '+lv+' / '+max+(bonus?'  +'+bonus:''),l+40,ay+121,13,lv>1||bonus?jade:dim,0,number,500)
-    if(left>0&&p.pts[j]<SKILL_CAP[j])this.button('up'+j,'+',l+78,ay+108,26,25,()=>this.gear({op:'skillUp',i:j}),false,false,true,
-     {title:'升级 '+keys[j]+' 栏技能',detail:'这一栏的技能 +1 级：伤害、治疗、护盾 +'+Math.round(SKILL_STEP*100)+'%，冷却 −'+Math.round(SKILL_CD*100)+'%。换技能时等级留在栏位上。',note:'剩余 '+left+' 点'})
+    const now=st.pts[j]+1,max=SKILL_CAP[j]+1,bonus=st.skill[j]
+    this.center(early(s)||'Lv '+now+' / '+max+(bonus?'  +'+bonus:''),l+40,ay+121,13,now>1||bonus?jade:dim,0,number,500)
    }
   }
   this.divider(a+494,y+151,108)
@@ -571,22 +568,19 @@ export class Sheets extends HUD {
   this.button('initial','恢复本职',a,y+625,132,42,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
   if(training||me.loan)this.button('endLoan','结束试招',a+141,y+625,123,42,()=>{this.gear({op:'endLoan'});this.close()})
   else if(this.frame.zone===8)this.button('borrow','试用全部',a+141,y+625,123,42,()=>this.open('practice'))
-  if(!training){
-   const cost=resetCost(p),hub=this.frame.zone===8
-   this.button('resetPts','重置技能点',a+273,y+625,123,42,()=>this.gear({op:'skillReset'}),false,false,hub&&p.pts.some(Boolean)&&p.gold>=cost,
-    {title:'重置技能点',detail:'返还全部技能点，可以重新分配。',note:(hub?'':'只能在云冠港的记忆馆重置  ·  ')+cost+' 金'})
-  }
   this.button('bind',q.locked?'本局招式':valid?training?'带去试招':'确认装配':'需保留本职招式',a+405,y+625,211,42,()=>{
    this.gear({op:training?'loan':'book',ids:q.ids.slice()})
    if(training)this.close()
   },true,false,valid&&!q.locked)
   const s=skills[q.view]||entries[0]
+  const fork=!training&&forkTold(p,s,lv)
   this.artIcon(s.icon,b,y+103,66,gold)
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3,rw-84)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
   this.para(told(p,s),b,y+204,rw,16.4,pale,25,ui,5)
   this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+(early(s)||wayText(p,h)),b,y+351,16.4,gold,'left',serif,600,1)
-  this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
+  if(fork)this.para(tr('改法')+' · '+tr(fork[0])+'  '+tr(fork[1]),b,y+376,rw,14.2,jade,20,ui,2)
+  else this.text(s.tag?'职业研修按等级开放，演武场可以试用全部招式。':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')
    for(let j=0;j<2;j++){

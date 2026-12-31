@@ -7,9 +7,11 @@ import {seedRng,heroes,U,dst,step} from '../src/core.js'
 import {STYLES} from '../src/styles.js'
 import {geared} from './runs.mjs'
 
-export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3}={}){
+export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3,fork=null,talent=null,hurt=.7,elite=false}={}){
  const w=new Game({rng:seedRng(seed),online:true,marks:false,swarm:false}),d=geared(hero,lv,rank,up,hero)
  d.styles[hero-1]=style
+ if(fork)d.forks={[hero+'.'+style]:fork}
+ if(talent)d.talent=talent
  const p=w.join(d);w.card(p,w.now()+1e9);w.begin([p],20,false)
  const g=p.scene;for(const m of g.mobs)m.gone=true
  w.tick();p.x=356;p.y=452
@@ -17,14 +19,14 @@ export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3}={}){
  const foes=Array.from({length:n},(_,i)=>{
   const o=big?step(p,Math.PI/2,away):melee?step(p,Math.PI/2+(i-(n-1)/2)*.8,30):step(step(p,Math.PI/2,away),i*2*Math.PI/n,24)
   const v=g.spawn('moss',o,'none')
-  return Object.assign(v,{hp:1e9,mhp:1e9,stun:1e9,aggro:p.id,speed:0,elite:false,affix:null,lv,boss:big,home:{x:o.x,y:o.y},...big?{tough:100,mtough:100}:{}})
+  return Object.assign(v,{hp:1e9,mhp:1e9,stun:1e9,aggro:p.id,speed:0,elite,affix:null,lv,boss:big,home:{x:o.x,y:o.y},...big?{tough:100,mtough:100}:{}})
  })
  const places=foes.map(v=>({x:v.x,y:v.y}))
  let taken=0,healed=0,broken=0,dealt=0,first=0
  const hit=g.hit;g.hit=function(o,v,...rest){const n=hit.call(this,o,v,...rest);if(n&&v.foe){dealt+=n;if(v===foes[0])first+=n}return n}
  const heal=g.heal;g.heal=function(o,q,k,quiet){if(o)healed+=k*(1+(o.stat?.heal||0));return heal.call(this,o,q,k,quiet)}
  for(let i=0;i<sec*30;i++){
-  p.hp=p.mhp*.7;p.invuln=0
+  p.hp=p.mhp*hurt;p.invuln=0
   foes.forEach((v,j)=>{Object.assign(v,places[j],{dash:null,stun:1e9,hp:1e9});if(big&&v.stagger>0&&v.stagger<=g.t){v.stagger=0;v.tough=100}})
   if(big&&foes[0].stagger>g.t)broken++
   if(!p.dash&&!(p.busy>g.t)&&!p.hold){

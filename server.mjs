@@ -522,7 +522,7 @@ export async function startHost(opts={}){
   if(!d)d=db.loadNamed(name)
   if(!d)return send(m.ws,{type:'social',text:'找不到这个角色。'})
   const bag=d.equip.map(u=>d.bag.find(t=>t.uid===u)).filter(Boolean)
-  m.p.mail.push({kind:'peek',data:{id:0,name:d.name,hero:d.hero,xp:d.xp,up:d.up.slice(),pts:(d.pts||[0,0,0,0]).slice(),
+  m.p.mail.push({kind:'peek',data:{id:0,name:d.name,hero:d.hero,xp:d.xp,up:d.up.slice(),
    bag:JSON.parse(JSON.stringify(bag)),equip:d.equip.slice(),bot:false,away:true}})
  }
  const hall={chat:[],people:new Set(),frame:0}

@@ -72,7 +72,7 @@ const setup=async(hero,name,reg=true)=>{
 const actor=g=>host.world.people.get(g.id)
 function promote(g){
  const p=actor(g)
- p.data.xp=cap;p.data.pts=[4,5,5,5];touch(p.data);setHero(p,true)
+ p.data.xp=cap;p.data.talent=[1,1,1,1];touch(p.data);setHero(p,true)
  host.world.returnHome(p)
 }
 const friend=(g,k)=>g.got.filter(m=>m.type==='friends').at(-1)?.friends.find(f=>f.name===k.name)
@@ -115,13 +115,13 @@ try{
  await travel(a,[heal],1);assert(!actor(a).scene.run)
  await travel(a,[tank],0);assert(!actor(a).scene.run)
  // Mixed team. Revocation keeps this run alive, never a retry.
- actor(b).data.pts=[0,0,0,0];setHero(actor(b),true);touch(actor(b).data)
+ actor(b).data.talent=[2,2,2,2];setHero(actor(b),true);touch(actor(b).data)
  const saved=structuredClone(actor(b).data)
  await travel(a,[tank])
  const s=actor(a).scene,mirror=s.players.find(q=>q.mirror)
  assert.equal(mirror.hero,11);assert.equal(mirror.mirror.hp,hp)
  assert.deepEqual(mirror.book,actor(b).book)
- assert.notDeepEqual(mirror.stat.rank,actor(b).stat.rank)
+ assert.notDeepEqual(mirror.stat.tal,actor(b).stat.tal)
  host.world.inspect(actor(a),mirror.id)
  assert(!actor(a).mail.some(m=>m.kind==='peek'))
  assert.deepEqual(s.players.map(q=>q.hero),[2,11,10])
@@ -160,7 +160,7 @@ try{
  await host.close()
  const db=new Records(file)
  const raw=db.db.prepare('SELECT body FROM mirror WHERE id=?').get(fresh)
- assert.deepEqual(Object.keys(JSON.parse(raw.body)).sort(),['book','stat','style'])
+ assert.deepEqual(Object.keys(JSON.parse(raw.body)).sort(),['book','fork','stat','style'])
  const source=db.loadHero(digest(keyB),0)
  db.close()
  host=await start()

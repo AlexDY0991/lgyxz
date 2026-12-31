@@ -4,6 +4,8 @@
  */
 import {DEPTHS_OPEN,FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
 import {OWN_LV,STYLE_LV,STYLES} from './styles.js'
+import {FORK_LV,forked} from './forks.js'
+import {TALENT_LV,TIERS} from './talents.js'
 import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
 import {taleOf,chapterNow,wickHere,told,asks} from './tales/list.js'
 import {NPCS} from './npcs.js'
@@ -12,7 +14,7 @@ import {zones,regions,routes,bands,packLevels,levels,layers,closed,barred,explor
 import {deepPlays} from './depths.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
 import {Encounters,affixes} from './encounters.js'
-import {give,haulText,runsLeft,receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
+import {skillRanks,give,haulText,runsLeft,receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
 import {DROPS,WILD_SET,wildPlace,ORES,itemTier,setsFor,rollRank,makeItem,finder} from './gear.js'
 import {weekOf} from './trial-calendar.js'
 import {givePrint} from './livery.js'
@@ -173,7 +175,10 @@ export class Journey extends Encounters {
    }
    heroes[p.hero-1].skills.forEach((s,i)=>{if(before<OWN_LV[i]&&p.stat.lv>=OWN_LV[i])this.note(p,'学会「'+s.name+'」',s.icon,'learn')})
    if(before<STYLE_LV&&p.stat.lv>=STYLE_LV&&STYLES[p.hero])this.note(p,'学会第二条流派「'+STYLES[p.hero][1].name+'」 · 在招式书里切换','g15','learn')
-   this.note(p,'升至 '+p.stat.lv+' 级 · 获得技能点，按 K 分配',null,'level')
+   const was=skillRanks(before),up=heroes[p.hero-1].skills.filter((s,i)=>p.stat.pts[i]>was[i]&&p.stat.lv>=OWN_LV[i]).map(s=>'「'+s.name+'」')
+   this.note(p,'升至 '+p.stat.lv+' 级'+(up.length?' · 变强的招式：'+up.join(''):''),null,'level')
+   FORK_LV.forEach((n,i)=>{if(forked(p.hero)&&before<n&&p.stat.lv>=n)this.note(p,i<4?'「'+heroes[p.hero-1].skills[i].name+'」可以选改法了 · 按 K 打开':'可以选终结了 · 按 K 打开','g15','learn')})
+   TALENT_LV.forEach((n,i)=>{if(before<n&&p.stat.lv>=n)this.note(p,'可以选一个「'+TIERS[i].name+'」天赋了 · 按 K 打开','g15','learn')})
    const top=CROWNS.findLast(([n])=>before<n&&p.stat.lv>=n)
    if(top&&!p.bot&&!p.data.trial){this.world.herald?.(crownText(p.data.name||p.name,top[0]),p);this.note(p,'名字旁边多了一枚印记','g15','learn')}
   }

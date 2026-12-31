@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import {makeActor} from '../src/models.js'
 import {beasts} from '../src/encounters.js'
+import {wreckRole} from '../src/wreck.js'
 import {Playbill} from '../src/playbill.js'
 import {updated} from './foe-coverage.mjs'
 
@@ -61,7 +62,9 @@ const outfits={
  hanger:'brush chimes reedHat writ',mourner:'brush pages tide writ',buyer:'chimes fork scroll veil'
 }
 const keys=Object.keys(outfits)
-assert.deepEqual(field.filter(k=>beasts[k][1].split('.')[0]==='scribe').sort(),keys.slice().sort())
+// The sailor of the wreck is tagged a scribe but has a body of its own there.
+assert.equal(wreckRole(74,{foe:true,model:beasts.sailor[1]}),'soaked')
+assert.deepEqual(field.filter(k=>k!=='sailor'&&beasts[k][1].split('.')[0]==='scribe').sort(),keys.slice().sort())
 assert.equal(new Set(Object.values(outfits)).size,keys.length)
 const items=[...new Set(Object.values(outfits).join(' ').split(' '))].sort()
 const ids=new Map(keys.map(k=>[k,p.scene.spawn(k,{x:p.x+15,y:p.y},'demo').id]))

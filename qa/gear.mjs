@@ -2,7 +2,7 @@
  * salvage, dungeon rewards and the stats combat reads. */
 import {strict as assert} from 'node:assert'
 import {SET_SLOT,makeItem,setsFor,wearError,itemTier,STATS,SETS,sumGear,DROPS,rerollGold,rollRank,migrateGear,mitigation,foeHit,STR_ARM,INT_RES} from '../src/gear.js'
-import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,price,sellGold,salvage,settle,stats,runsLeft,better,required,pointsLeft} from '../src/loot.js'
+import {MAX_UP,upCost,createProfile,addItem,gearAction,bankAction,price,sellGold,salvage,settle,stats,runsLeft,better,required} from '../src/loot.js'
 import {readProfile,readBank} from '../src/saves.js'
 import {seedRng,playable,dungeons} from '../src/core.js'
 import {Game} from '../src/game.js'
@@ -192,19 +192,13 @@ assert.deepEqual(readProfile(JSON.parse(JSON.stringify(m))).bag,m.bag)
  assert.match(gearAction(back,{op:'dye',i:1}),/已取消/);assert.deepEqual([back.gold,back.dye],[1500,0])
 }
 
-// Skill points: one per level, caps of 10 and 5, reset refunds all.
+// Levels make the skills stronger by themselves; points of old saves are dropped.
 const sk=createProfile(2,false,'技能')
-assert.equal(pointsLeft(sk),0);assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('没有剩余'))
-sk.xp=required(12);sk.gold=5000
-assert.equal(pointsLeft(sk),11)
-for(let n=0;n<11;n++)gearAction(sk,{op:'skillUp',i:n<9?0:3})
-assert.deepEqual(sk.pts,[9,0,0,2]);assert.equal(pointsLeft(sk),0)
-assert.equal(stats(sk).rank[0],9);assert.equal(stats(sk).rank[3],2)
-sk.xp=required(20)
-assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('最高'))
-gearAction(sk,{op:'skillReset'});assert.deepEqual(sk.pts,[0,0,0,0]);assert.equal(sk.gold,5000-600)
+assert.deepEqual(stats(sk).rank,[0,0,0,0]);sk.xp=required(12);sk.gold=5000
+assert.equal(stats(sk).pts.reduce((a,b)=>a+b),11);assert.deepEqual(stats(sk).pts,[4,3,3,1])
+assert.ok(gearAction(sk,{op:'skillUp',i:0}).includes('自动'));gearAction(sk,{op:'skillReset'});assert.equal(sk.gold,5000)
 const bad=JSON.parse(JSON.stringify(sk));bad.pts=[9,9,9,4]
-assert.deepEqual(readProfile(bad).pts,[0,0,0,0])
+assert.ok(!('pts' in readProfile(bad)));assert.deepEqual(stats(readProfile(bad)).pts,[4,3,3,1])
 // Salvage by chosen qualities, many at once, locks, sort, bank in bulk.
 {
  const q=createProfile(1,false,'批量'),r2=seedRng(11),made=[]

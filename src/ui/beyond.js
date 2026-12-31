@@ -1,6 +1,11 @@
 /** Time Rift, talents, 守夜战 and 回响之塔 with what they draw
  * over the world, and the twenty-four small bells. A part of its own. */
-import {PATHS,TALENTS,TALENT_LV,TALENT_MAX,talentBar,talentLeft,talentPoints,talentReset,talentUsed} from '../talents.js'
+import {TIERS,TALENT_LV,talentsWait} from '../talents.js'
+import {FORK_LV,forked,forksOf,forksWait} from '../forks.js'
+import {forkPairs} from '../forktalk.js'
+import {styleName,styleOfSave} from '../styles.js'
+import {heroes} from '../core.js'
+import {badge} from './pocket.js'
 import {VIGIL,TOWER,WAVES,FULL,TRIAL_LV,trialMax,towerOf,vigilOf} from '../trial-calendar.js'
 import {blessing,RIFT,ROOMS,riftPay} from '../boons.js'
 export {todayPage} from './today.js'
@@ -10,44 +15,41 @@ import {level,reach,haulText} from '../loot.js'
 import {cardGate} from './nightdoor.js'
 import {ORANGE,RED,PK_LV,CALM} from '../pk.js'
 import {zones} from '../world.js'
-import {either} from '../tongue.js'
+import {either,tr} from '../tongue.js'
 import {clamp,dst} from '../core.js'
 import {arc,dot,line,lozenge,glowAt,shade} from '../ink.js'
 import {trim,vert,horiz,score,mark,coin,timer,ivory,antique,gold,jade,danger,pale,dim,serif,ui,number} from './base.js'
 
-// ---- 天赋 ------------------------------------------------------------------
+// ---- 改法与天赋 ------------------------------------------------------------
+/** Columns of cards; a tap chooses, a tap on another changes it. */
 export function talentPage(v){
- const {x,y}=v.shell('天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),list=p.talent,left=Math.max(0,talentLeft(lv,list)),a=x+34,cw=268
- v.talentAt??=0
- v.text('可用天赋点  '+left+'   ·   已点 '+talentUsed(list)+' / '+talentPoints(lv),x+190,y+41,24,left?gold:dim,'left',ui,600)
- PATHS.forEach((path,i)=>{
-  const X=a+i*(cw+14)
-  v.rect(X,y+96,cw,54,horiz(g,X,cw,shade(path.c,.05),shade(path.c,.32),shade(path.c,.05)))
-  v.text(path.name,X+16,y+124,either(29,24),path.c,'left',serif,600,either(2,0),either(90,128))
-  v.text(path.line,X+cw-14,y+124,either(21,18),pale,'right',ui,400,0,either(150,106))
-  path.list.forEach((t,j)=>{
-   const k=i*5+j,Y=y+164+j*108,n=list[k],open=!j||list[k-1]>0,sel=v.talentAt===k
-   if(j)line(g,[X+48,Y-14,X+48,Y],open?path.c:'#4b4132',3)
-   const on=v.action('talent'+k,t.name,X,Y,cw,94,()=>{v.talentAt=k})
-   trim(g,X,Y,cw,94,sel||on?gold:n?path.c:'#4d4233',vert(g,Y,94,n?shade(path.c,.24):'#1c1d20','#111317'),6,sel?2.4:1.3)
-   g.save();if(!open)g.globalAlpha*=.45
-   lozenge(g,X+48,Y+47,25,n?path.c:'#6a5a42',n?shade(path.c,.38):'#15161a')
-   v.center(n===TALENT_MAX?'满':String(n),X+48,Y+48,24,n?'#fff3dc':dim,0,number,700)
-   v.text(t.name,X+88,Y+33,26,n?ivory:open?antique:dim,'left',serif,600)
-   for(let q=0;q<TALENT_MAX;q++)trim(g,X+90+q*46,Y+59,38,11,q<n?null:'#5a4a36',q<n?path.c:'#0b0d11',2,1)
+ const {x,y}=v.shell('改法与天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),h=heroes[p.hero-1],style=styleOfSave(p),pairs=forked(p.hero)&&forkPairs(p.hero,style)
+ const tab=v.forkTab=pairs?v.forkTab||0:1,a=x+34,wide=1172
+ const wait=[forksWait(p,lv),talentsWait(p.talent,lv)]
+ ;['招式改法','天赋'].forEach((s,i)=>{if(i||pairs){v.button('forkTab'+i,s,x+either(270,330)+i*196,y+12,184,58,()=>{v.forkTab=i;v.refresh()},tab===i);badge(v,x+either(270,330)+i*196+176,y+18,wait[i])}})
+ v.text(tab?'每层三选一':either('流派 · ','Style · ')+tr(styleName(p.hero,style)),x+1130,y+41,22,antique,'right',ui,500,0,360)
+ const cols=tab?TIERS.map((t,i)=>({name:t.name,lv:TALENT_LV[i],at:p.talent[i],list:t.list.map(o=>[o.name,o.text]),pick:n=>v.gear({op:'talent',i,n})})):
+  pairs.map((list,i)=>({name:i<4?h.skills[i].name:'终结',icon:i<4?h.skills[i].icon:h.passiveSkill.icon,lv:FORK_LV[i],at:forksOf(p)[i],list,pick:n=>v.gear({op:'fork',i,n})}))
+ const gap=12,cw=(wide-gap*(cols.length-1))/cols.length,head=106,rows=cols[0].list.length,top=y+92+head,ch=(530-head-gap*(rows-1))/rows,size=tab?either(19,17):either(21,18),step=tab?either(25,22):either(30,24),low=tab?either(66,62):either(82,74)
+ cols.forEach((c,i)=>{
+  const X=a+i*(cw+gap),shut=lv<c.lv
+  v.rect(X,y+92,cw,head-10,horiz(g,X,cw,shade(h.color,.10),shade(h.color,.26),shade(h.color,.06)))
+  if(c.icon)v.artIcon(c.icon,X+12,y+104,72,shut?dim:gold)
+  const tx=X+(c.icon?96:20)
+  v.text(c.name,tx,y+124,either(26,22),shut?dim:ivory,'left',serif,600,1,cw-(c.icon?104:36))
+  v.text(shut?c.lv+' 级开放':c.at?'已选':'请选一个',tx,y+160,20,shut?dim:c.at?jade:gold,'left',ui,500,0,cw-(c.icon?104:36))
+  c.list.forEach(([name,text],j)=>{
+   const Y=top+j*(ch+gap),sel=c.at===j+1,on=v.action('fork'+i+'-'+j,name,X,Y,cw,ch,()=>shut?v.notice(c.lv+' 级开放'):sel||c.pick(j+1))
+   trim(g,X,Y,cw,ch,sel?gold:on?antique:'#4d4233',vert(g,Y,ch,sel?shade(h.color,.30):'#1c1d20','#111317'),7,sel?2.6:1.3)
+   g.save();if(shut)g.globalAlpha*=.55
+   v.text(name,X+20,Y+(tab?30:36),either(tab?26:28,tab?21:23),sel?gold:ivory,'left',serif,600,2,cw-70)
+   if(sel)mark(g,'check',X+cw-30,Y+(tab?30:36),26,jade)
+   v.para(either(text,tr(text)),X+20,Y+low,cw-(tab?28:36),size,pale,step,ui,Math.floor((ch-low)/step+.8)) // One size on every card, in English too.
    g.restore()
-   if(!open)mark(g,'lock',X+cw-32,Y+47,26,dim)
   })
  })
- const k=v.talentAt,t=TALENTS[k],n=list[k],b=a+3*(cw+14)+10,w=x+1240-34-b,why=talentBar(list,k,lv),c=PATHS[t.path].c
- v.rect(b,y+96,w,480,vert(g,y+96,480,shade(c,.12),'#0a0c1000'));v.rect(b,y+96,w,3,c)
- v.text(t.name,b+22,y+140,34,c,'left',serif,600,2);v.text(n+' / '+TALENT_MAX,b+w-20,y+141,26,ivory,'right',number,600)
- let Y=y+196
- v.text(n?'现在':'点上之后',b+22,Y,21,dim);Y+=34+v.para(t.text(n||1),b+22,Y+34,w-44,24,ivory,35,ui,5)
- if(n===1){Y+=22;v.text('再点一次',b+22,Y,21,dim);v.para(t.text(2),b+22,Y+34,w-44,24,jade,35,ui,5)}
- v.button('talentUp',n>=TALENT_MAX?'已点满':either('点亮','Learn'),b,y+494,w,82,()=>v.gear({op:'talent',i:k}),true,false,!why)
- if(why&&n<TALENT_MAX)v.para(why,b+4,y+606,w-8,21,antique,28,ui,2)
- v.button('talentReset','重置天赋',b,y+636,w,62,()=>v.ask('重置天赋','消耗 '+talentReset(lv)+' 金币，返还全部天赋点。',()=>{v.back();v.gear({op:'talentReset'})}),false,false,talentUsed(list)>0&&p.gold>=talentReset(lv))
+ v.center(tab?'每层选一个，两条流派共用。':'竖着看，每招两种改法选一个。换流派，会换成另一套改法。',x+620,y+655,21,antique,0,ui,500)
+ v.center('点一下就生效，不收金币，不在战斗中随时能换',x+620,y+687,18,dim,0,ui,400)
 }
 
 // ---- 野外 PK ---------------------------------------------------------------

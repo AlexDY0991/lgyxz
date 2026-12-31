@@ -4,6 +4,9 @@
 import {U,dst,dir,step,angleDist} from './core.js'
 import {live,inside,unitsIn,closest,ray,at} from './combat.js'
 import {way} from './styles.js'
+/** 改法 (forks.js): the choice made for skill i, 4 being the 终结; 0 for none. */
+const fork=(p,i)=>way(p)<0?0:p.fork?.[i]||0
+const half=(g,p,key)=>{if(p.cool[key]>g.t)p.cool[key]=g.t+(p.cool[key]-g.t)/2}
 const FIRE='#ff9b5e',MOON='#ffe4a2',DAWN='#ffd98a',ICE='#a8e6ff',MINT='#8ef6c9',ROSE='#ff9aa8',CORAL='#ff9fc0'
 const FROST=3,DEEP=8,COLD=10
 /** One number for each way, to hold it level with the others: it scales all
@@ -26,7 +29,7 @@ export function styleEdge(g,p,v,broken){
   if(p.hero===1&&p.state.fury>t)n*=1.2
   if(p.hero===12&&broken)n*=1.2
   if(p.hero===8&&v.cold?.until>t)n*=1+.03*v.cold.n
- }
+ }else if(p.hero===12&&!s&&p.hp<p.mhp*.5&&fork(p,4)===2)n*=1.1
  return n
 }
 /** How long until the next plain blow, as a share of the usual wait. */
@@ -45,8 +48,12 @@ export function styleSwing(g,p,v,{heavy,third}){
  const s=way(p);if(s<0)return
  const t=g.t
  if(p.hero===12){
-  if(!s)p.state.quick={n:Math.min(6,(p.state.quick?.until>t?p.state.quick.n:0)+1),until:t+3}
-  else if(third)g.stagger(p,v,6)
+  if(!s)p.state.quick={n:Math.min(fork(p,4)===1?9:6,(p.state.quick?.until>t?p.state.quick.n:0)+1),until:t+3}
+  else if(third){
+   const wide=fork(p,4)===2;g.stagger(p,v,6)
+   if(wide){g.fx('burst',v,{c:FIRE,r:3*U,flash:.2,shake:.4,source:p.id,key:'H12P',fork:2});for(const u of unitsIn(g.foes(p),v,3*U))g.hit(p,u,.75,null,'proc')}
+  }
+  if(!s&&third&&fork(p,4)===2&&p.hp<p.mhp*.5)g.heal(p,p,p.mhp*.04)
  }else if(p.hero===1&&s&&heavy)g.splash(p,v,3*U,.4,FIRE,u=>u!==v)
  else if(p.hero===9&&s)volley(g,p,v,2,.5)
  else if(p.hero===7&&s&&p.state.solo>t)volley(g,p,v,1,.45,true,'H07K')
@@ -71,11 +78,11 @@ export function styleCast(g,p,key,k){
  const {ring,fan,sweep,rush,hit,later,a,here,spot,t,stat,ctx}=k
  // 借势 (重刀): the skill after a dash carries the weight of it.
  if(p.hero===12&&s){
-  if(key!=='H12E'&&p.state.poise>t){p.state.poise=0;ctx.boost*=1.35}
+  if(key!=='H12E'&&p.state.poise>t){p.state.poise=0;ctx.boost*=p.state.heft||1.35}
   if(key==='H12X')ctx.boost*=1.3
  }
  const act=moves[key]?.[s]
- return act?(act({g,p,ring,fan,sweep,rush,hit,later,a,here,spot,t,stat,ctx,k}),true):false
+ return act?(act({g,p,ring,fan,sweep,rush,hit,later,a,here,spot,t,stat,ctx,k,f:fork(p,'QWER'.indexOf(key[3]))}),true):false
 }
 const petal=(g,p)=>{if(p.stack<5&&++p.stack===5)word(g,p,'誓约已满',ROSE)}
 /** `n` cuts at one foe, one after the other. */
@@ -116,38 +123,77 @@ const moves={
   for(let i=1;i<=5;i++)later(i,()=>{art(g,p,p,'H11K',{r:4*U,flash:.14,shake:.2});for(const v of unitsIn(g.foes(p),p,4*U)){taunt(g,p,v,1.5);hit(v,.8)}})
  }],
  // 裴燃 · 快刀 / 重刀
- H12Q:[({g,p,k,hit,a})=>flurry(g,p,k,2,.16,i=>{
-   g.fx('slash',p,{c:FIRE,r:3.6*U,angle:1.18,a,flash:.2,source:p.id,key:'H12Q',shake:.18,flip:!!i})
-   for(const v of unitsIn(g.foes(p),p,3.6*U))if(dst(p,v)<17||angleDist(a,dir(p,v))<1.18)hit(v,.95)
-  }),({g,p,k,later,hit,a,t})=>{
-   const one=mark(g,p,k,4.2*U);p.busy=t+.34
+ H12Q:[({g,p,k,hit,a,f})=>{
+   const lit=new Set()
+   flurry(g,p,k,2,.16,i=>{
+    g.fx('slash',p,{c:FIRE,r:3.6*U,angle:1.18,a,flash:.2,source:p.id,key:'H12Q',shake:.18,flip:!!i})
+    let n=0
+    for(const v of unitsIn(g.foes(p),p,3.6*U))if(dst(p,v)<17||angleDist(a,dir(p,v))<1.18){hit(v,.95);lit.add(v);n++}
+    if(f===2&&n)g.heal(p,p,p.mhp*.02)
+   })
+   // 余火: what the two cuts touched goes on burning.
+   if(f===1)for(let i=1;i<=4;i++)k.later(.25+i,()=>{for(const v of lit)if(live(v)&&inside(v,p,14*U)){g.fx('hit',v,{c:FIRE,r:9,who:v.id,source:p.id,key:'H12Q',fork:1});g.hit(p,v,.13*(k.ctx.boost||1),null,'burn')}})
+  },({g,p,k,later,hit,a,f})=>{
+   const one=mark(g,p,k,4.2*U);p.busy=g.t+.34
    later(.3,()=>{
+    const struck=new Set(),from=at(p)
     g.fx('slash',p,{c:FIRE,r:4.2*U,angle:.6,a,flash:.32,source:p.id,key:'H12Q',shake:.7,heavy:true})
-    for(const v of unitsIn(g.foes(p),p,4.2*U))if(v===one||angleDist(a,dir(p,v))<.5)hit(v,v===one?3:1.2)
+    for(const v of unitsIn(g.foes(p),p,4.2*U))if(v===one||angleDist(a,dir(p,v))<.5){
+     if(f===1&&(v.boss||v.elite||v.chief))g.stagger(p,v,8)
+     hit(v,v===one?3:1.2);struck.add(v)
+    }
+    // 裂地: the edge runs on along the ground.
+    if(f===2){
+     const to=step(from,a,9*U);g.fx('wave',from,{to,c:FIRE,r:12,flash:.2,shake:.4,source:p.id,key:'H12Q',fork:2})
+     for(const v of g.foes(p))if(live(v)&&!struck.has(v)&&ray(v,from,to,v.radius)<13)hit(v,1.6)
+    }
    })
   }],
- H12W:[({g,p,k,ring})=>flurry(g,p,k,3,.22,()=>{
-   const near=unitsIn(g.foes(p),p,3*U).length
-   ring(p,3*U,.7,FIRE,v=>g.slowMob(v,.35,2));if(near)g.heal(p,p,p.mhp*.015)
-  }),({g,p,k,ring})=>{
-   const one=mark(g,p,k,3.2*U);ring(p,3.2*U,v=>v===one?2.6:1.2,FIRE,v=>{g.stagger(p,v,12);g.slowMob(v,.35,2)})
+ H12W:[({g,p,k,ring,f})=>{
+   if(f===2)for(const v of unitsIn(g.foes(p),p,5*U))if(common(v)&&!v.dash&&dst(p,v)>24&&g.grid.clear(p,v))g.impel(v,step(p,dir(p,v),20),5*U,.2,.06)
+   flurry(g,p,k,f===1?5:3,.22,()=>{
+    const near=unitsIn(g.foes(p),p,3*U).length
+    ring(p,3*U,f===1?.56:.7,FIRE,v=>g.slowMob(v,.35,2));if(near)g.heal(p,p,p.mhp*.015)
+   })
+  },({g,p,k,ring,f})=>{
+   const one=mark(g,p,k,3.2*U);let big=false
+   ring(p,3.2*U,v=>v===one?2.6:1.2,FIRE,v=>{
+    g.stagger(p,v,12);g.slowMob(v,.35,2);big||=!!(v.boss||v.elite||v.chief)
+    if(f===2&&common(v)){g.daze(v,1);g.cancel(v);g.impel(v,step(v,dir(p,v),3*U),3*U,.22,.12)}
+   })
+   if(f===1&&big){p.state.poise=g.t+4;p.state.heft=1.35;word(g,p,'借势',FIRE)}
   }],
- H12E:[({g,p,rush,t})=>{rush(4.5*U,1.2,FIRE);p.state.quick={n:6,until:t+3.5};p.attackAt=Math.min(p.attackAt,t+.26)},
-  ({g,p,rush,t})=>{rush(4.5*U,1.5,FIRE,v=>g.stagger(p,v,6));p.state.poise=t+4;word(g,p,'借势',FIRE)}],
- H12R:[({g,p,k,hit,t})=>{
+ H12E:[({g,p,rush,t,f})=>{
+   rush(4.5*U,1.2,FIRE);p.state.quick={n:Math.max(6,p.state.quick?.until>t?p.state.quick.n:0),until:t+3.5};p.attackAt=Math.min(p.attackAt,t+.26)
+   // 连冲: the first dash leaves the door open for a second.
+   if(f===1){if(p.state.again>t)p.state.again=0;else{p.state.again=t+3;p.state.dashCool=p.cool.H12E;p.cool.H12E=t+.35;g.after(3,()=>{if(p.state.again){p.state.again=0;p.cool.H12E=Math.max(p.cool.H12E||0,p.state.dashCool)}},p)}}
+   if(f===2){p.invuln=Math.max(p.invuln,t+1);p.stack=2}
+  },({g,p,rush,t,f})=>{
+   rush(4.5*U,1.5,FIRE,v=>g.stagger(p,v,6));p.state.poise=t+4;p.state.heft=f===1?1.6:1.35;word(g,p,'借势',FIRE)
+   if(f===2){p.state.shell=t+3;g.fx('ward',p,{c:FIRE,who:p.id,r:20,fork:2})}
+  }],
+ H12R:[({g,p,k,hit,t,f})=>{
    const one=mark(g,p,k,5*U);p.busy=t+.7;if(!one)return
+   if(f===1)p.state.shell=t+.9
+   let paid=false
    flurry(g,p,k,6,.12,i=>{
     if(!live(one)||!inside(one,p,7*U))return
     p.a=dir(p,one);g.fx('slash',p,{c:FIRE,r:Math.min(5*U,dst(p,one)+16),angle:.9,a:p.a,flash:.3,source:p.id,key:'H12R',shake:.4,flip:i%2===1,heavy:i===5})
-    hit(one,(i===5?1.6:.7)*(one.hp<one.mhp*.35?1.35:1))
+    hit(one,(i===5?f===1?2.65:1.6:.7)*(one.hp<one.mhp*.35?1.35:1))
+    if(f===2&&!live(one)&&!paid){paid=true;half(g,p,'H12R');word(g,p,'斩尽',FIRE)}
    })
-  },({g,p,k,hit,later,a,t})=>{
+  },({g,p,k,hit,later,a,t,f})=>{
    const one=mark(g,p,k,5*U);p.busy=t+.6
    later(.5,()=>{
     if(live(one))p.a=dir(p,one)
     art(g,p,step(p,p.a,3*U),'H12K',{r:3*U,flash:.5,shake:1.4})
     g.fx('slash',p,{c:FIRE,r:5*U,angle:.8,a:p.a,flash:.5,source:p.id,key:'H12R',shake:1,heavy:true})
-    for(const v of unitsIn(g.foes(p),p,5*U))if(v===one||angleDist(p.a,dir(p,v))<.8)hit(v,v===one?6.4*(v.stagger>g.t||v.hp<v.mhp*.35?1.35:1):1.6)
+    let fell=false
+    for(const v of unitsIn(g.foes(p),p,5*U))if(v===one||angleDist(p.a,dir(p,v))<.8){
+     hit(v,v===one?6.4*(v.stagger>g.t||v.hp<v.mhp*.35?1.35:1):1.6)
+     if(!live(v))fell=true;else if(f===1)v.brittle=g.t+8
+    }
+    if(f===2&&fell){half(g,p,'H12R');word(g,p,'开天',FIRE)}
    })
   }],
  // 黎晓 · 穿云 / 散雨
@@ -362,4 +408,9 @@ export function answer(g,p,e){
  for(const v of unitsIn(g.foes(p),p,2.8*U)){g.stagger(p,v,14,true);g.hit(p,v,s?2:1.15,null,'proc',true)}
  if(p.cool.H01W>g.t)p.cool.H01W-=3
  return true
+}
+/** 破军 (重刀): the big blow is ready again the moment a foe's guard breaks. */
+export function styleBreak(g,p){
+ if(!is(p,12,1)||fork(p,4)!==1||p.cool.breakIn>g.t||!(p.cool.H12R>g.t))return
+ p.cool.breakIn=g.t+15;p.cool.H12R=g.t;word(g,p,'破军',FIRE)
 }
