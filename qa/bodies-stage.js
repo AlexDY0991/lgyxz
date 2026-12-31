@@ -27,7 +27,8 @@ globalThis.check=async()=>{
   const bones=Object.fromEntries(mesh.skeleton.bones.map(b=>[b.name,b])),fist={},m=new T.Matrix4(),q=new T.Vector3()
   for(const s of r.grips||''){
    const held=bones['held'+s];if(!held)continue
-   for(const [name,action,speed,phase] of [['idle','',0,0],['run','',85,0],['shot','shot',0,.24]]){
+   for(const [name,action,speed,phase] of [['idle','',0,0],['run','',85,0],['shot','shot',0,0]]){ // the arrow leaves at phase 0, and the hand with it
+    
     for(let i=0;i<30;i++)actor.pose(0,speed,2+i*.03,.03,action,phase,false)
     actor.space.updateMatrixWorld(true);m.copy(held.matrixWorld).invert()
     const round=new Set(),off=bones.upperString?.02:0

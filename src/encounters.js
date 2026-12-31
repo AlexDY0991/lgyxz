@@ -156,7 +156,7 @@ export class Encounters extends Combat {
    const chief=!i&&g.chief?g.chief.hp*(this.z.party?TUNE.raidChief/TUNE.raidTrash:1):1
    const e=this.spawn(g.enemies[i],spot,g.id,chief)
    // A floor's lieutenant: a named, much tougher elite that guards the way on.
-   if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70})
+   if(!i&&g.chief)Object.assign(e,{name:g.chief.name,chief:true,elite:true,scale:e.scale*1.3,radius:14,mtough:70,tough:70},g.chief.body&&{model:g.chief.body,scale:g.held?1.24:1.12})
    if(!i)this.rollChampion(g,e)
    if(!i&&e.affix!=='hoard')e.nest=brood(this,g)
    // Out in the open a chief is a field boss with a signature skill.

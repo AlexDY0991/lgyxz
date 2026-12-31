@@ -7,6 +7,7 @@
  * nearest bones. Held props (shield, halberd) stay procedural, on hand bones. */
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { kings } from './kings.js'
 
 const S=Math.sin,C=Math.cos
 export const linkModel=n=>globalThis.CHIME_FILES?.['model:'+n]||'public/models/'+n+'.glb'
@@ -77,7 +78,7 @@ const asked=new Map()
 /** Fetches one hero's body the first time that hero is seen. Until it arrives,
  * and whenever it cannot, the hero is drawn with the simple model. */
 export function askBody(type,preview=false){
- const r=rigs[type]
+ const r=rigs[type]||kings[type]
  if(!r||typeof document==='undefined'||(!preview&&!r.live&&!wantBodies()))return null
  if(!asked.has(type))asked.set(type,fetchBody(type,r).catch(e=>{
   console.warn('body',r.file,e)
@@ -235,7 +236,11 @@ export function skin(geometry,bones,r,k){
    put((back>.5?'skirtB':'skirtF')+(f==='R'?'L':'R'),w*(1-near))
   }else if(part===5){
    const a=ramp(y,r.neck-.06,r.neck+.03);put('neck',a);put('chest',1-a)
-  }else if(part===4||part===6)limb(1,part===6)
+  }else if(part===4||part===6){
+   // A wide sleeve hangs from the forearm by its own weight.
+   const [a,b]=u<r.elbow[0]?[r.shoulder,r.elbow]:[r.elbow,r.wrist],w=part===6&&id['sleeve'+s]?.95*ramp(a[1]+(b[1]-a[1])*Math.min(1.3,(u-a[0])/(b[0]-a[0]))-y,.03,.13):0
+   put('sleeve'+s,w);limb(1-w,part===6)
+  }
   // Plates ride between the chest and the arm in one piece, never bending.
   else if(part===7){put('chest',.55);put('arm'+s,.45)}
   else if(part===8){

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把八位首发英雄的新模型分好部位，写成游戏用的 GLB。
+"""把八位首发英雄和七位首领的新模型分好部位，写成游戏用的 GLB。
 
   python3 -I tools/heroes.py 目录 [英雄…]      目录里放 drake.npz 等（减面、重烘贴图之后的）
   python3 -I tools/heroes.py 目录 --out public/models
@@ -27,6 +27,17 @@ J = {
  'camellia': dict(file='camellia', sh=(.11,.92), el=(.185,.775), wr=(.25,.64), fi=(.297,.545), neck=.965, waist=.745, hip=(.08,.59), leg=(.045,.055,.075), hair=(.7,.13), pit=.8),
  'blaze':    dict(file='blaze', sh=(.11,.88), el=(.18,.725), wr=(.25,.575), fi=(.28,.49), neck=.93, waist=.67, hip=(.08,.55), leg=(.045,.05,.075), hair=(.93,.11), pit=.77),
  'luna':     dict(file='luna', sh=(.1,.85), el=(.195,.745), wr=(.285,.645), fi=(.35,.568), neck=.925, waist=.7, hip=(.075,.5), leg=(.055,.085,.085), hair=(.76,.14), pit=.79),
+}
+
+# 七位首领（建模图在 art/refs/hunyuan）。hem 裙摆底边 pit 腋下 plate 肩上那一层的（最低处，离中线多远） head 头和帽子的半宽 gap 袖子和身子贴着的，两者的分界（腋下处，y=.5 处离中线多远）
+KINGS = {
+ 'keeper':   dict(sh=(.12,.82), el=(.2,.71), wr=(.285,.605), fi=(.32,.525), neck=.9, waist=.69, hip=(.09,.55), hem=.13, leg=.056, top=.3, pit=.745, plate=(.775,.1), head=.12),
+ 'curator':  dict(sh=(.11,.845), el=(.19,.72), wr=(.275,.6), fi=(.335,.51), neck=.9, waist=.69, hip=(.07,.57), hem=.1, leg=.045, top=.3, pit=.74, plate=(.745,.1), head=.12),
+ 'delver':   dict(sh=(.15,.87), el=(.25,.715), wr=(.315,.6), fi=(.355,.51), neck=.93, waist=.63, hip=(.09,.5), hem=.34, leg=.09, top=.5, pit=.75, plate=(9,0), head=.15, gap=(.17,.24)),
+ 'listener': dict(sh=(.14,.87), el=(.22,.74), wr=(.3,.63), fi=(.36,.53), neck=.965, waist=.68, hip=(.085,.54), hem=.095, leg=.055, top=.12, pit=.75, plate=(.81,.12), head=.2, gap=(.145,.2)),
+ 'headless': dict(sh=(.155,.92), el=(.24,.77), wr=(.31,.66), fi=(.355,.55), neck=1.05, waist=.74, hip=(.1,.58), hem=.1, leg=.06, top=.3, pit=.82, plate=(.9,.14), head=.09),
+ 'taxer':    dict(sh=(.17,.83), el=(.25,.7), wr=(.315,.62), fi=(.355,.52), neck=.93, waist=.56, hip=(.11,.5), hem=.06, leg=.055, top=.07, pit=.68, plate=(.78,.13), head=.1, gap=(.185,.245)),
+ 'pourer':   dict(sh=(.11,.845), el=(.195,.72), wr=(.265,.63), fi=(.33,.545), neck=.93, waist=.72, hip=(.07,.57), hem=.045, leg=.05, top=.05, pit=.76, plate=(.82,.08), head=.145),
 }
 
 def seg(P, A, B):
@@ -99,9 +110,59 @@ def cut(name, V, I, U, img):
     part[(part == 4) & ~skin & (along < far * .5) & (along > -.09)] = 6
     return part
 
+def unlined(V, I, low, high):
+    """长袍里看不见的腿和衬里去掉：不然迈步时会从袍子里戳出来。返回留下的三角面。"""
+    T = V[I]; c = T.mean(1); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+    band = (T[:, :, 1].max(1) > low) & (T[:, :, 1].min(1) < high) & (np.abs(c[:, 0]) < .2); B = T[band]
+    e1, e2 = B[:, 1] - B[:, 0], B[:, 2] - B[:, 0]; gone = np.zeros(len(I), bool)
+    for t in np.where((T[:, :, 1].min(1) > low) & (T[:, :, 1].max(1) < high) & (np.abs(c[:, 0]) < .2))[0]:
+        hits = 0
+        # 几个朝外的方向全被挡住，才算看不见
+        for k in ((0, 0), (.5, 0), (-.5, 0), (0, .5), (0, -.5)):
+            d = n[t] + np.array([k[0] * n[t][2], k[1], -k[0] * n[t][0]]); d /= np.linalg.norm(d); o = c[t] + n[t] * .0015
+            p = np.cross(d, e2); det = (e1 * p).sum(1); ok = np.abs(det) > 1e-12; inv = np.where(ok, 1 / np.where(ok, det, 1), 0); s = o - B[:, 0]
+            u = (s * p).sum(1) * inv; qv = np.cross(s, e1); v = (qv @ d) * inv; far = (e2 * qv).sum(1) * inv
+            hits += bool((ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0) & (far < .4)).any())
+        gone[t] = hits == 5
+    return I[~gone]
+
+def reign(name, V, I):
+    """首领的部位。手臂只在腋下以上和身子相连，所以从指尖往上漫到腋下就是整条袖子。"""
+    j = KINGS[name]; x, y, z = V.T; u = np.abs(x)
+    _, rep = np.unique(np.round(V * 1e4).astype(np.int64), axis=0, return_inverse=True); rep = rep.ravel(); m = rep.max() + 1
+    edge = np.concatenate([rep[I[:, [0, 1]]], rep[I[:, [1, 2]]], rep[I[:, [2, 0]]]])
+    def flood(seed, ok):
+        got = np.zeros(m, bool); got[rep[seed]] = True; fine = np.zeros(m, bool); fine[rep[ok]] = True; got &= fine; e = edge[fine[edge].all(1)]
+        while True:
+            more = got.copy(); more[e[got[e[:, 0]], 1]] = True; more[e[got[e[:, 1]], 0]] = True
+            if (more == got).all(): return got[rep]
+            got = more
+    part = np.zeros(len(V), int); part[y < j['waist']] = 3
+    P2 = np.c_[u, y]; up, _ = seg(P2, j['sh'], j['el']); low, _ = seg(P2, j['el'], j['wr'])
+    d = np.array(j['fi']) - np.array(j['wr']); far = np.linalg.norm(d); d /= far; q = P2 - j['wr']; along = q @ d; off = np.abs(q @ np.array([-d[1], d[0]]))
+    arm = np.zeros(len(V), bool); g0, g1 = j.get('gap', (.07, .07)); gap = g0 + (g1 - g0) * np.clip((j['pit'] - y) / (j['pit'] - .5), 0, 1.4)
+    for s in (-1, 1):
+        side = (x * s > gap) & (z > -.13)
+        # 腋下以上：离上臂骨头近的也算手臂，肩膀才弯得顺
+        arm |= flood(side & (along > far * .6) & (off < .05), side & ((y < j['pit']) | ((up < .06) & (u > j['sh'][0]) & (y < j['sh'][1]))))
+    arm |= (u > j['sh'][0] + .08) & (y > j['waist'] + .06)
+    part[arm] = 6; part[arm & (along > -.01) & (off < .055)] = 4; part[arm & (np.minimum(up, low) < .045) & (along < 0)] = 4
+    foot = y < j['hem']; part[foot & ~arm] = 1
+    for s in (-1, 1):
+        ring = (y > j['hem'] - .04) & foot & (x * s > .02); cx, cz = np.median(x[ring]) * s, np.median(z[ring])
+        k = np.clip((y - j['hem']) / (j['hip'][1] - j['hem']), 0, 1); mid = cx + (j['hip'][0] - cx) * k
+        part[flood(foot & (x * s > .02), (x * s > .004) & (foot | ((np.hypot(x * s - mid, z - cz) < j['leg']) & (y < j['top'])))) & ~arm] = 1
+    lo, wide = j['plate']; part[(y > lo) & (u > wide) & (y < j['neck'] + .04) & (part != 4)] = 7
+    part[(y > j['neck'] + .005) & (u < np.where(y > j['neck'] + .075, j['head'], min(j['head'], .085)))] = 5
+    if name == 'listener': part[y > 1.0] = 5
+    if name == 'pourer': part[(y > .95) | ((y > .9) & (u < .07))] = 5
+    return part
+
 kinds = ['躯干', '腿', '后发', '裙摆', '手臂', '头前发', '袖口', '肩甲', '披风']
-for name in a.who or J:
-    q = dict(np.load(f'{a.dir}/{name}.npz')); part = cut(name, q['v'], q['i'], q['uv'], q['img']); q['part'] = part.astype(np.float32)
+for name in a.who or [*J, *KINGS]:
+    q = dict(np.load(f'{a.dir}/{name}.npz'))
+    if name == 'pourer': q['i'] = unlined(q['v'], q['i'].astype(int), .06, .6).astype(q['i'].dtype)
+    part = reign(name, q['v'], q['i']) if name in KINGS else cut(name, q['v'], q['i'], q['uv'], q['img']); q['part'] = part.astype(np.float32)
     np.savez(f'{a.dir}/{name}.npz', **q); note = {k: int((part == i).sum()) for i, k in enumerate(kinds) if (part == i).any()}
     if not a.out: print(name, len(q['i']), '面', note); continue
     out = bytearray(); views = []; accs = []
@@ -131,6 +192,6 @@ for name in a.who or J:
            'samplers': [{'magFilter': 9729, 'minFilter': 9987}], 'images': images, 'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': 0}}}],
            'extensionsUsed': ['EXT_texture_webp', 'KHR_mesh_quantization'], 'extensionsRequired': ['EXT_texture_webp', 'KHR_mesh_quantization'], 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(out)}]}
     text = json.dumps(new, separators=(',', ':')).encode(); text += b' ' * (-len(text) % 4)
-    with open(f'{a.out}/{J[name]["file"]}.glb', 'wb') as w:
+    with open(f'{a.out}/{name if name in KINGS else J[name]["file"]}.glb', 'wb') as w:
         w.write(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(out)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(out), b'BIN\0') + out)
     print(name, len(q['i']), '面', len(q['v']), '点', (28 + len(text) + len(out)) // 1024, 'KB', note)

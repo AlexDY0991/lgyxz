@@ -114,6 +114,40 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   }else if(type==='sands'){
    b.glass.rotation.z=.12*late+Math.PI*(windup+swing)
   }
+ }else if(type==='delver'||type==='listener'||type==='taxer'){
+  // One long tool over the shoulder, and something heavy that lags behind.
+  b.chest.rotation.y*=1-.6*aim
+  b.armR.rotation.x+=1.02*windup;b.armR.rotation.z+=.6*windup+.1*swing;b.foreR.rotation.x+=.47*windup
+  b.stave.rotation.set(.12,0,-.3)
+  staff(b,windup,Math.max(0,swing),type==='delver'?2.2:1.9)
+  if(type==='delver'){
+   // The arm that is ore does not bend much.
+   b.foreL.rotation.x*=.45;b.armL.rotation.x+=1.6*windup+1.1*swing;b.neck.rotation.x+=.1+.03*slow
+  }else if(type==='listener'){
+   b.armL.rotation.x+=-.45+1.3*windup+1*swing;b.foreL.rotation.x-=.35;b.neck.rotation.z+=.2*(1-aim);b.neck.rotation.y+=.2*(1-aim)
+   b.bell.rotation.set(-b.armL.rotation.x-b.foreL.rotation.x-b.handL.rotation.x+.1*late+.5*swing,0,.09*slow-.3*turn)
+  }else{
+   b.neck.rotation.x-=.06;b.armL.rotation.x+=1.7*windup+1.2*swing
+   b.pan.rotation.set(.12*late-.6*swing,0,.14*slow-.3*turn);b.steelyard.rotation.set(-.1*late+.7*swing,0,.1*late)
+  }
+ }else if(type==='headless'){
+  // Two palms and nothing else: apart on the breath, together on the blow.
+  b.chest.rotation.y*=1-.9*aim
+  for(const side of ['L','R']){
+   const s=side==='L'?-1:1,arm=b['arm'+side].rotation
+   arm.x+=1.15*windup+.15*swing;arm.y-=s*(.35*windup-.1*swing);arm.z+=s*(1.05*windup-.5*Math.max(0,swing));b['fore'+side].rotation.x-=.25*aim
+  }
+ }else if(type==='pourer'){
+  // He never stops: one glass tips while the other fills, then they meet.
+  const tip=Math.sin(sec*.55)*(1-aim)
+  b.hips.rotation.y*=.4;b.chest.rotation.y*=1-.8*aim
+  // Small steps: the robe reaches the floor.
+  for(const n of ['thighL','thighR','calfL','calfR'])b[n].rotation.x*=.5
+  for(const side of ['L','R']){
+   const s=side==='L'?-1:1,arm=b['arm'+side].rotation
+   arm.x+=-.3-.2*s*tip+1.25*windup+.45*swing;arm.y-=s*.12;arm.z+=s*(.12+.5*windup-.45*Math.max(0,swing));b['fore'+side].rotation.x-=.35
+   b['bulb'+side].rotation.set(-arm.x-b['fore'+side].rotation.x-b['hand'+side].rotation.x+.9*Math.max(0,-s*tip)+1.3*windup*(s<0?1:.2),0,s*.15)
+  }
  }else if(type==='watch'||type==='keeper'||type==='judge'){
   for(const side of ['L','R']){
    const s=side==='L'?-1:1
@@ -267,6 +301,8 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   b.mane.rotation.set(-.1*move-.05*late,.1*Math.sin(sec*1.7)-.3*turn,.05*slow)
  }else if(type==='curator'){
   b.chest.rotation.y*=1-.8*aim
+  // The free hand points the way; it never covers the face.
+  b.armL.rotation.x+=1.15*windup+.3*swing
   for(const side of ['L','R']){
    const s=side==='L'?-1:1,volume=b['volume'+side]
    volume.rotation.set(-.37-.17*windup+.11*late,-s*.51,s*(.31+.08*slow+.14*swing))
@@ -275,7 +311,7 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
    b['stole'+side].rotation.set(-.15*move-.031*late-.264*swing,0,s*(.061*slow+.21*windup))
   }
   const open=1+.03*slow+.16*windup-.1*Math.max(0,swing)
-  b.fan.scale.set(open,open,1);b.fan.rotation.set(-.1*move-.16*windup+.2*swing+.5*loss,0,.03*late)
+  b.fan.scale.set(open*(b.sleeveL?.86:1),open*(b.sleeveL?.86:1),1);b.fan.rotation.set(-.1*move-.16*windup+.2*swing+.5*loss,0,.03*late)
  }
 }
 

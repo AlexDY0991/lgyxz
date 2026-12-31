@@ -23,6 +23,7 @@ import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { makeShard } from './shard.js'
 import { askBody } from './bodies.js'
+import { hallOf } from './kings.js'
 import { Details } from './weather.js'
 import { Fixtures,prepareTownsfolk } from './props.js'
 import { wintry } from './season.js'
@@ -343,6 +344,7 @@ export class Theatre{
    }
   }else if(report)this.early=null
   const code0=++this.revision||1;this.revision=code0
+  askBody(hallOf[z.id])
   const art=code(z.art||z.id),[w,h]=sizeOf(z),big=w>MW||h>MH
   let base=0,map=0
   const tell=report||quiet,update=()=>tell?.(base+map)

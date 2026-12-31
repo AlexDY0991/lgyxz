@@ -35,7 +35,7 @@ function packsOf(id,keep,menu,king,extra){
   })
  })
  for(const [x,y] of extra||[])out.push({id:'x'+n,x:k(x),y:k(y),enemies:menu[n++%menu.length]})
- if(king)out.push({id:'king'+id,x:k(king.x),y:k(king.y),enemies:king.enemies,held:king.held,chief:{name:king.name,hp:king.hp,skill:king.skill,rest:king.rest}})
+ if(king)out.push({id:'king'+id,x:k(king.x),y:k(king.y),enemies:king.enemies,held:king.held,chief:{name:king.name,hp:king.hp,skill:king.skill,rest:king.rest,body:king.body}})
  return out
 }
 export const caves={}
@@ -65,7 +65,7 @@ cave(72,{title:'星矿深井 · 二层',under:40,mood:'sea',band:[25,27],floor:2
 cave(73,{title:'星矿深井 · 三层',under:40,mood:'sea',band:[27,28],floor:3,dark:[.66,.69,.78],lantern:.34,
  subtitle:'矿挖到这里就停了。那块大晶石，没人敢动第一镐。',
  upName:'回二层',menu:pit,
- king:{room:'D',name:'没升井的人',hp:5.4,skill:'echo',rest:900,enemies:['dial','miner','miner']},
+ king:{room:'D',name:'没升井的人',body:'delver',hp:5.4,skill:'echo',rest:900,enemies:['dial','miner','miner']},
  points:[...posts(73),hoard(73),told(73,'meal','没动过的饭盒','饭盒还是满的，摆了两双筷子。\n\n盒盖里刻着：“等你上来一起吃。”')]})
 
 /* 沉船底舱, 21-24: the tide. Low water shows a way across and what sank. */
@@ -93,7 +93,7 @@ cave(76,{title:'鲸骨墓 · 一层',under:40,mood:'sea',band:[27,28],floor:1,da
 cave(77,{title:'鲸骨墓 · 二层',under:40,mood:'sea',band:[29,30],floor:2,dark:[.9,.92,.96],lantern:.12,
  subtitle:'鲸头下面挂着一口裂钟。歌声就是从这里传出去的。',
  upName:'回一层',menu:bones,
- king:{room:'D',name:'听歌的守墓人',hp:5.6,skill:'toll',rest:900,enemies:['verger','echoes','echoes']},
+ king:{room:'D',name:'听歌的守墓人',body:'listener',hp:5.6,skill:'toll',rest:900,enemies:['verger','echoes','echoes']},
  points:[hoard(77),told(77,'cracked','裂开的大钟','钟裂了一道口子，里面塞满了叠好的纸船。\n\n每只船上写着一个名字，字都是孩子写的。')]})
 
 /* 冰下暗河, 31-34: the ice will not hold a long fight in one place. */
@@ -125,7 +125,7 @@ cave(81,{title:'修院地窖 · 二层',under:52,mood:'ice',band:[34,35],floor:2
 cave(82,{title:'修院地窖 · 三层',under:52,mood:'ice',band:[35,36],floor:3,dark:[.88,.89,.95],lantern:.12,
  subtitle:'石像坐在最里面。它没有头，却好像一直在看你。',
  upName:'回二层',menu:cells,
- king:{room:'D',name:'没有头的石像',hp:6,skill:'past',rest:900,enemies:['burier','mourner','mourner']},
+ king:{room:'D',name:'没有头的石像',body:'headless',hp:6,skill:'past',rest:900,enemies:['burier','mourner','mourner']},
  points:[...statues(82),hoard(82),told(82,'neck','平平的脖颈','石像没有头，脖颈断得很平。\n\n底座上刻着：“它睁过一次眼，大家就把它的头请走了。”')]})
 
 /* 埋城地下, 36-38: each day another door stands open. */
@@ -142,7 +142,7 @@ cave(84,{title:'埋城地下 · 二层',under:53,mood:'fire',band:[37,37],floor:
 cave(85,{title:'埋城地下 · 三层',under:53,mood:'fire',band:[37,38],floor:3,dark:[.95,.93,.92],lantern:.08,
  subtitle:'城主的院子。大门朝外，锁却在里面。',
  upName:'回二层',menu:town,
- king:{room:'D',name:'还在收税的城主',hp:6,skill:'sand',rest:900,enemies:['hourguard','sander','sander']},
+ king:{room:'D',name:'还在收税的城主',body:'taxer',hp:6,skill:'sand',rest:900,enemies:['hourguard','sander','sander']},
  points:[...doors(85),hoard(85),told(85,'tax','收税的木箱','箱子上了三把锁，里面全是沙。\n\n账上写着：“城主说，沙也算钱，一粒都不许少。”')]})
 
 /* 沙漏地宫, 38-40: the way to the bottom opens every three hours. */
@@ -154,7 +154,7 @@ cave(86,{title:'沙漏地宫 · 一层',under:53,mood:'fire',band:[38,39],floor:
 cave(87,{title:'沙漏地宫 · 二层',under:53,mood:'fire',band:[39,40],floor:2,hours:true,dark:[.92,.9,.92],lantern:.12,
  subtitle:'这里的沙往上流，也往下流。站久了，就不知道来了多久。',
  upName:'回一层',menu:glass,
- king:{room:'B',name:'倒沙的人',hp:9,skill:'sand',held:true,enemies:['hourguard','sander','sander','sandray']},
+ king:{room:'B',name:'倒沙的人',body:'pourer',hp:9,skill:'sand',held:true,enemies:['hourguard','sander','sander','sandray']},
  points:[hoard(87),told(87,'leak','漏沙的裂缝','玻璃裂了一道缝，沙从缝里往外漏，漏掉的比剩下的还多。\n\n有人拿手帕堵过。手帕也快成沙了。')]})
 
 /** Where they hang together with the open air. */

@@ -1,5 +1,6 @@
 import {fittings} from './isle-craft.js'
 import {WINTER} from './drifters.js'
+import {KINGS} from './regalia.js'
 /** The first foes. Each silhouette has to read at normal gameplay distance.
  *
  *   moss     苔团      a damp walking stone with a fern
@@ -938,4 +939,4 @@ function judge(_look,_painted,_blade,kit){
  return freezeParts(kit?fittings(b.root,kit):b.root)
 }
 
-export const BEASTS={...WINTER,watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}
+export const BEASTS={...WINTER,...KINGS,watch,keeper,judge,moss,hound,soldier,mirror,scribe,acolyte,stag:stagKing,curator,...FAR}
