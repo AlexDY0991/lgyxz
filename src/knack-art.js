@@ -3,6 +3,7 @@
  * `floor` passes lie under the actors. Bodies here are painted solid with a dark
  * edge, light goes on top, so they read as drawn things and not as glare. */
 import {S} from './core.js'
+import {spirits,wash} from './apparitions.js'
 import {tau,PI,sin,cos,px,out,wrap,glowAt as light,shade as col,line,arc,star,poly,dot,lozenge} from './ink.js'
 export const knackLife={freeze:.5,H01K:1.05,H01G:.62,H07K:.36,H07F:1,H08K:.62,H08S:.42,H09K:.85,H10K:1.5,H11K:1.15,H12K:.95,H13K:.8}
 const solid=(g,fn)=>{g.save();g.globalCompositeOperation='source-over';fn();g.restore()}
@@ -55,33 +56,12 @@ function spike(g,x,y,h,w,lean,P,o=1){
  poly(g,[x+w*.15,y+.6,x+lean-w*.1,y-h,x+w,y],col(P[1],.92*o))
  line(g,[x+w*.15,y+.4,x+lean-w*.1,y-h],col('#ffffff',.9*o),.35)
 }
-/** The head of the dragon, facing right, about 26 units long. */
-function dragonHead(g,t){
- const gold='#ffb233',dark='#7a1f0a',pale='#ffe7a0'
- for(const [i,s] of [[0,-1],[1,.35]]){
-  // Whiskers and mane stream back along the neck.
-  for(let j=0;j<4;j++){const y=-4+j*2.6,w=sin(t*16+j*1.7+i)*2;poly(g,[-2,y,-9-j%2*3,y-2+w*s,-19-j*2,y-3+w*1.6,-8,y+2.2],col(i?'#ff7a1e':'#c8330c',.95))}
- }
- const shape=(k,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(-6-k,-3);g.bezierCurveTo(-4,-8-k,3,-7.4-k,6,-5-k);g.lineTo(13.5+k,-3.9-k);g.quadraticCurveTo(17+k,-2.6,15+k,.2+k*.5);g.lineTo(6.5,1.1);g.lineTo(13+k*.6,4+k*.4);g.quadraticCurveTo(12,6.6+k,7,6+k);g.lineTo(-1,6+k);g.quadraticCurveTo(-7-k,4.4,-6-k,-3);g.fill()}
- shape(1.1,dark);shape(0,gold)
- poly(g,[-4,-1,4,-2.2,13.4,-1.6,6,.4,-3,3],col('#ff7d1a',.9));poly(g,[1,3.4,10,4.4,7,5.6,-1,5.4],pale)
- for(const k of [[1.2,dark],[0,pale]]){g.fillStyle=k[1];for(const [x,y] of [[0,-5.2],[-3.4,-3.6]]){g.beginPath();g.moveTo(x+1.6+k[0],y+k[0]*.6);g.quadraticCurveTo(x-6,y-5-k[0],x-15-k[0],y-4.4);g.quadraticCurveTo(x-7,y-1.6,x-2.4,y+1.6+k[0]*.4);g.fill()}}
- for(const x of [8.4,11,13.4])poly(g,[x-.8,-.6,x+.8,-.6,x,1.9],'#fffdf0')
- poly(g,[9,2.7,10.5,3.2,9.4,.9],'#fffdf0')
- poly(g,[3.4,-4.6,7.8,-3.6,4,-2.6],'#3b0c06');poly(g,[4.4,-4,6.9,-3.5,4.7,-3],'#fffbd0');light(g,'#ffef9a',5.4,-3.6,4,.9)
-}
-/** 龙啸: it goes the whole length of the line and through everything on it. */
+// The finisher is a radial nova. Keep the dragon airborne so the floor
+// doesn't suggest that foes ten yards away took a second line attack.
 function dragonRun(g,e,t,k,P,x,y,floor,low){
  const L=Math.hypot(x,y)||1,a=Math.atan2(y,x),flip=cos(a)<0?-1:1,q=out(px((t-.02)/.62))*1.16,fadeOut=px((1.05-t)/.34)
- g.save();if(!floor)g.translate(0,-15);g.rotate(a);g.scale(1,flip)
- if(floor){
-  // The ground glows where it has passed.
-  const X=Math.min(1,q)*L;g.globalAlpha*=fadeOut
-  g.scale(1,S);light(g,P[0],X*.5,0,X*.56,.6,19)
-  line(g,[0,0,X,0],col(P[0],.5),9);line(g,[4,0,X,0],col(P[1],.75),3.4);line(g,[8,0,X,0],col('#fff6d0',.8),1)
-  for(let i=0;i<(low?5:10);i++){const u=(i+.5)/10*L;if(u<X)for(const s of [-1,1])line(g,[u,0,u-9,s*(8+i%3*4)],col(P[1],.5),.8)}
-  g.restore();return
- }
+ if(floor)return
+ g.save();g.translate(0,-15);g.rotate(a);g.scale(1,flip)
  const N=low?16:28,body=.74,pts=[]
  for(let i=0;i<=N;i++){
   const f=q-i/N*body;if(f<0)break
@@ -92,14 +72,14 @@ function dragonRun(g,e,t,k,P,x,y,floor,low){
  solid(g,()=>{
   if(pts.length>2){
    const edge=(k,s)=>pts.map(([X,Y,w])=>[X,Y+s*(w+k)]),flat=(k,lo=-1,hi=1)=>edge(k,lo).concat(edge(k,hi).reverse()).flat()
-   poly(g,flat(1.3),'#7a1f0a')
+   poly(g,flat(.65),'#ffcb6a')
    // Spines along the back, then the body, the belly, the scales.
    for(let i=1;i<pts.length-1;i+=1){const [X,Y,w]=pts[i];poly(g,[X+3.4,Y-w+.6,X-5.5,Y-w-5.2*(1-i/N),X-2.6,Y-w+.6],i%2?'#ff5a14':'#ffd45a')}
-   poly(g,flat(0),'#ffa52a')
-   poly(g,pts.map(([X,Y,w])=>[X,Y+w*.25]).concat(pts.map(([X,Y,w])=>[X,Y+w]).reverse()).flat(),'#ffe9ad')
-   if(!low)for(let i=2;i<pts.length;i++){const [X,Y,w]=pts[i];if(w>1.6){g.save();g.translate(X,Y-w*.35);g.scale(1,.9);arc(g,w*.5,'#c8480f',.8,-1.2,1.2);g.restore()}}
+   poly(g,flat(0),wash(g,0,-10,0,11,'#ffb133','#81270d','#ce5512','#ffb84b'))
+   poly(g,pts.map(([X,Y,w])=>[X,Y+w*.25]).concat(pts.map(([X,Y,w])=>[X,Y+w]).reverse()).flat(),'#f8b956')
+   if(!low)for(let i=2;i<pts.length;i++){const [X,Y,w]=pts[i];if(w>1.6){g.save();g.translate(X,Y-w*.35);g.scale(1,.9);arc(g,w*.5,'#ffc168',.52,-1.2,1.2);g.restore()}}
   }
-  if(pts.length){const [X,Y]=pts[0],[X2,Y2]=pts[Math.min(2,pts.length-1)];at(g,X+3,Y,Math.atan2(Y-Y2,X-X2||1)*.6,1.28,()=>dragonHead(g,t))}
+  if(pts.length){const [X,Y]=pts[0],[X2,Y2]=pts[Math.min(2,pts.length-1)];at(g,X+3,Y,Math.atan2(Y-Y2,X-X2||1)*.6,.29,()=>spirits[1](g,t))}
  })
  if(pts.length){const [X,Y]=pts[0];light(g,'#ffe08a',X+14,Y,24,.6)}
  // Sparks shed from the tail.
