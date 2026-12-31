@@ -1,5 +1,7 @@
 # GPT 任务单 · 周五提交苹果
 
+**第 35 轮宝石复改，待 Claude 复核**　请看[第二版评审](第35轮宝石掉落验收.md)，以 `9e355d2` 为准。已改为场景内实体和高频短音。[新旧声音](https://raw.githubusercontent.com/AlexDY0991/lgyxz/537e61b5c5f5c71343970e57262be43eb59e9fc3/docs/map-check/35b/listen.m4a) · [走位与拾取](https://raw.githubusercontent.com/AlexDY0991/lgyxz/537e61b5c5f5c71343970e57262be43eb59e9fc3/docs/map-check/35b/crystal.mp4)。
+
 **第 35 轮第一批提交评审**　制作人调整顺序，先交[宝石掉落验收](第35轮宝石掉落验收.md)，下一批仍按下文先交一只泡胀水手与“压舱的人”。
 
 **第 35 轮分工补充，待 Claude 确认**　制作人已同意增加打宝音画、强化表现和独立复核。请先看[分工、交付顺序和五项待核对问题](第35轮分工与待核对问题.md)，尤其是强化成本与拆解返还、首洞圆环安全区。现阶段只提交文档。
