@@ -1,5 +1,6 @@
 <!doctype html><body style="margin:0;background:#000"><script type="importmap">{"imports":{"three":"./three.module.js"}}</script><script type="module">
 import * as T from 'three'
+import {ground,pitAt,rimAt,spanAt} from './plan.js'
 const q=new URLSearchParams(location.search),P=(await import('./'+q.get('p')+'.js')).default
 let seed=7;const R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*R()
 const W=2700,H=1800,sinE=.676,cosE=Math.sqrt(1-sinE*sinE),th=P.theta*Math.PI/180,c=Math.cos(th),s=Math.sin(th)
@@ -11,8 +12,16 @@ function stones(size,row,min,max,base,vary,joint){const k=document.createElement
   const v=rr(-vary,vary);g.fillStyle=`rgb(${base.map(b=>Math.round(b+v+rr(-5,5))).join()})`;g.fillRect(x*f+.8,y*f+.8,w*f-1.6,h*f-1.6);x+=w}y+=h}
  const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.size=size;return t}
 const tFloor=stones(300,13.6,11,25,[138,128,114],20,'#4b443c'),tWall=stones(240,8.5,9,20,[118,112,104],17,'#3d3934'),tTop=stones(240,16,14,26,[104,100,95],12,'#4a4641'),tSnow=stones(300,13.6,11,25,[196,202,210],14,'#a3abb5')
+// planks: long boards along u, butted here and there
+function planks(size,row,base,vary,joint,turn){const k=document.createElement('canvas');k.width=k.height=1024;const g=k.getContext('2d'),f=1024/size;g.fillStyle=joint;g.fillRect(0,0,1024,1024)
+ for(let y=0;y<size-.1;){const h=Math.min(size-y,row*rr(.8,1.25));let x=-rr(0,90);while(x<size){const w=rr(60,150),v=rr(-vary,vary);g.fillStyle=`rgb(${base.map(b=>Math.round(b+v)).join()})`;const a=[x*f+1,y*f+1,w*f-2,h*f-2];turn?g.fillRect(a[1],a[0],a[3],a[2]):g.fillRect(...a);x+=w}y+=h}
+ const t=new T.CanvasTexture(k);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.size=size;return t}
+const Z=P.theme||{}
+if(Z.wood){Object.assign(tFloor,planks(240,9,[128,98,68],16,'#3a2a1c'),{size:240});Object.assign(tWall,planks(240,10,[104,78,54],14,'#2c2016'),{size:240});Object.assign(tTop,planks(240,10,[122,94,66],10,'#3a2a1c'),{size:240})}
+if(Z.stone){const [a,b,c,j]=Z.stone;Object.assign(tFloor,stones(300,...(Z.flag||[13.6,11,25]),a,Z.vary||16,j),{size:300});Object.assign(tWall,stones(240,8.5,9,20,b,14,j),{size:240});Object.assign(tTop,stones(240,16,14,26,c,10,j),{size:240})}
 const lam=(o)=>new T.MeshStandardMaterial({roughness:.95,...o})
-const M={floor:lam({map:tFloor}),wall:lam({map:tWall}),top:lam({map:tTop}),snowf:lam({map:tSnow}),wood:lam({color:0x5e4029}),dark:lam({color:0x3a2a1c}),stone:lam({color:0x8d877c}),pale:lam({color:0xa59e90}),snow:lam({color:0xdfe6ee}),rock:lam({color:0x46444a}),water:new T.MeshStandardMaterial({color:0x1c3a3c,roughness:.15}),iron:lam({color:0x25262a}),flame:new T.MeshBasicMaterial({color:0xffc873}),book:lam({color:0x6b4a35}),cloth:lam({color:0x5a3a30})}
+const M={floor:lam({map:tFloor}),wall:lam({map:tWall}),top:lam({map:tTop}),snowf:lam({map:tSnow}),wood:lam({color:0x5e4029}),dark:lam({color:0x3a2a1c}),stone:lam({color:0x8d877c}),pale:lam({color:0xa59e90}),snow:lam({color:0xdfe6ee}),rock:lam({color:0x46444a}),water:new T.MeshStandardMaterial({color:0x1c3a3c,roughness:.15}),iron:lam({color:0x25262a}),flame:new T.MeshBasicMaterial({color:0xffc873}),book:lam({color:0x6b4a35}),cloth:lam({color:0x5a3a30}),bone:lam({color:0xd8cfb8}),brass:lam({color:0x9a7438,metalness:.35,roughness:.5}),sand:lam({color:0xc9a574}),ice:lam({color:0xbfd6e2,roughness:.4}),earth:lam({color:0x6f6355}),crys:lam({color:0x8d86b8,roughness:.3}),glass:lam({color:0xb9c6c4,roughness:.2}),tile:lam({color:0x4f7d7c}),plaster:lam({color:0xb79468}),rope:lam({color:0x8f7a55}),...Object.fromEntries(Object.entries(Z.mat||{}).map(([k,c])=>[k,lam({color:c})]))}
+if(Z.rock)M.rock.color.set(Z.rock);if(Z.water)M.water.color.set(Z.water)
 let sink=root
 // a box with texture in map units on every face
 function box(u0,v0,u1,v1,y0,y1,side,top=side){const g=new T.BoxGeometry(u1-u0,y1-y0,v1-v0),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv
@@ -20,25 +29,40 @@ function box(u0,v0,u1,v1,y0,y1,side,top=side){const g=new T.BoxGeometry(u1-u0,y1
  for(let i=0;i<p.count;i++){const X=p.getX(i)+m,Y=p.getY(i)+y,Z=p.getZ(i)+z;const t=Math.abs(n.getY(i))>.5?[X,Z,top.map?.size||300]:Math.abs(n.getX(i))>.5?[Z,Y,side.map?.size||300]:[X,Y,side.map?.size||300];uv.setXY(i,t[0]/t[2],t[1]/t[2])}
  const o=new T.Mesh(g,[side,side,top,top,side,side]);o.position.set(m,y,z);o.castShadow=o.receiveShadow=true;sink.add(o);return o}
 function put(geo,mat,u,y,v,ry=0,rx=0,rz=0){const o=new T.Mesh(geo,mat);o.position.set(u,y,v);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;sink.add(o);return o}
-const lv=k=>P.rooms[k][4],inside=(u,v,m=0)=>Object.values(P.rooms).some(r=>u>r[0]-m&&u<r[2]+m&&v>r[1]-m&&v<r[3]+m)||P.doors.some(d=>u>d[0]-m&&u<d[2]+m&&v>d[1]-m&&v<d[3]+m)
+P.rooms||={};P.doors||=[]
+const lv=k=>P.rooms[k]?P.rooms[k][4]:P.blobs[k][4],inside=(u,v,m=0)=>Object.values(P.rooms).some(r=>u>r[0]-m&&u<r[2]+m&&v>r[1]-m&&v<r[3]+m)||P.doors.some(d=>u>d[0]-m&&u<d[2]+m&&v>d[1]-m&&v<d[3]+m)
 // floors
-for(const r of Object.values(P.rooms))box(r[0]-6,r[1]-6,r[2]+6,r[3]+6,-160,r[4],M.wall,r[5]==='snow'?M.snowf:M.floor)
+for(const r of Object.values(P.rooms))box(r[0]-6,r[1]-6,r[2]+6,r[3]+6,-160,r[4],M.wall,r[5]==='snow'?M.snowf:r[5]?M[r[5]]:M.floor)
 for(const d of P.doors){const a=lv(d[4]),b=lv(d[5]),n=Math.max(1,Math.round(Math.abs(a-b)/6)),u=d[6]==='u',L=u?d[2]-d[0]:d[3]-d[1]
  // steps spill into the lower room a little
  for(let i=0;i<n;i++){const f=i/n,g=(i+1)/n,y=n===1?Math.max(a,b):a+(b-a)*((i+.5)/n);const ext=0
   if(u)box(d[0]+L*f-ext,d[1],d[0]+L*g+ext,d[3],-160,y,M.wall,M.floor);else box(d[0],d[1]+L*f,d[2],d[1]+L*g,-160,y,M.wall,M.floor)}}
 // walls: a grid of 20 u; solid cells within 60 of a floor are masonry, further is rock
-const G=20,N=100,solid=(i,j)=>{const u=(i+.5)*G,v=(j+.5)*G;return !inside(u,v)}
+const G=P.grid||20,N=Math.round(2000/G),K=P.thick||60,solid=(i,j)=>{const u=(i+.5)*G,v=(j+.5)*G;return !inside(u,v)}
 const near=(u,v,d)=>inside(u,v,d)
 const lift=(u,v)=>{let m=0;for(const r of Object.values(P.rooms))if(u>r[0]-70&&u<r[2]+70&&v>r[1]-70&&v<r[3]+70)m=Math.max(m,r[4]);return m}
 const hs=new Map(),noise=(i,j)=>{const a=Math.sin(i*12.9898+j*78.233)*43758.5453;return a-Math.floor(a)}
-for(let j=-N;j<N;j++)for(let i=-N;i<N;i++){const u=(i+.5)*G,v=(j+.5)*G;if(!solid(i,j)||!near(u,v,60))continue
+for(let j=-N;j<N;j++)for(let i=-N;i<N;i++){const u=(i+.5)*G,v=(j+.5)*G;if(!solid(i,j)||!near(u,v,K))continue
  let h=lift(u,v)+P.wall;const n=noise(Math.floor(i/5),Math.floor(j/5));if(n>.8)h-=14+40*(n-.8);const m=noise(Math.floor(i/9)+31,Math.floor(j/9)+7);if(m>.86)h-=26+18*noise(i,j);hs.set(i+','+j,Math.round(h/4)*4)}
 {// merge into runs along u
  const done=new Set();for(let j=-N;j<N;j++)for(let i=-N;i<N;i++){const k=i+','+j;if(!hs.has(k)||done.has(k))continue;const h=hs.get(k);let a=i;while(hs.get(a+1+','+j)===h&&!done.has(a+1+','+j))a++;let b=j;for(;;){let ok=true;for(let x=i;x<=a;x++)if(hs.get(x+','+(b+1))!==h||done.has(x+','+(b+1))){ok=false;break}if(!ok)break;b++}
   for(let y=j;y<=b;y++)for(let x=i;x<=a;x++)done.add(x+','+y);box(i*G,j*G,(a+1)*G,(b+1)*G,-160,h,M.wall,M.top)}}
 // natural rock beyond
-{const g=new T.PlaneGeometry(4200,4200,420,420);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i),v=p.getZ(i);let y=-300;if(!near(u,v,48)){const far=near(u,v,110)?0:1;y=40+far*30+rr(-2,3)+30*Math.sin(u*.013+v*.007)+24*Math.sin(v*.017-u*.005)}p.setY(i,y)}g.computeVertexNormals();const o=new T.Mesh(g,M.rock);o.castShadow=o.receiveShadow=true;root.add(o)}
+if(Z.out!=='none'&&!P.blobs){const g=new T.PlaneGeometry(4200,4200,420,420);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i),v=p.getZ(i);let y=-300;if(!near(u,v,K-12)){const far=near(u,v,K+50)?0:1;y=(P.out??40)+far*30+rr(-2,3)*(Z.smooth?.2:1)+30*Math.sin(u*.013+v*.007)+24*Math.sin(v*.017-u*.005)}p.setY(i,y)}g.computeVertexNormals();const o=new T.Mesh(g,M.rock);o.castShadow=o.receiveShadow=true;root.add(o)}
+// a natural cave: one height field, floors worn flat, rock rising behind them and low before them
+if(P.blobs){const A=P.step||5,nu=Math.ceil(2800/A),nv=Math.ceil(3200/A),g=new T.PlaneGeometry(nu*A,nv*A,nu,nv);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=new Float32Array(p.count*3),W1=nu+1
+ const F=new T.Color(Z.floor||0x7d7062),R0=new T.Color(Z.rock||0x46444a),R1=new T.Color(Z.rock2||Z.rock||0x5a565a),B=new T.Color(Z.bed||0x23262b),c1=new T.Color(),H=P.wall||150
+ const vh=(i,j)=>{const a=Math.sin(i*127.1+j*311.7)*43758.5453;return a-Math.floor(a)},vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,p=f*f*(3-2*f),q=g*g*(3-2*g);return (vh(i,j)*(1-p)+vh(i+1,j)*p)*(1-q)+(vh(i,j+1)*(1-p)+vh(i+1,j+1)*p)*q}
+ const n2=(u,v)=>{const x=u*.8+v*.6,y=v*.8-u*.6;return (vn(x/170,y/120)*1+vn(x/71+9,y/53)*.6+vn(x/29,y/24+5)*.3+vn(x/12,y/11)*.13)-1.0}
+ for(let i=0;i<=nu;i++){let last=-1e9,ly=0
+  for(let j=0;j<=nv;j++){const k=j*W1+i,u=p.getX(k),v=p.getZ(k),[d,y0]=ground(P,u,v);let y
+   if(d<0){y=y0+rr(-.6,.6)*(Z.even?.3:1)+Math.max(0,8+d)*.35;last=v;ly=y0;c1.copy(F).multiplyScalar(.93+.09*n2(u*1.7,v*1.7)+rr(-.035,.035))}
+   else{const sp=spanAt(P,u,v);if(sp!=null){last=v;ly=sp}const [q,pl]=pitAt(P,u,v),up=Math.min(1,d/34);y=y0+4+(H*(.55+.45*Math.min(1,d/150)))*up**.7+n2(u,v)*(Z.rough??46)*up+rr(-3,3)
+    if(q<0){const s=Math.min(1,-q/16)*Math.min(1,d/12);y=y0*(1-s)+pl*s+rr(-2,2);c1.copy(R0).lerp(B,Math.min(1,-q/40))}
+    else{const e=v-last;y=Math.min(y,ly+(P.lip??12)+e*(P.slope??.62)+rr(-2,2));if(q<30)y=Math.min(y,y0+6+q*.8);c1.copy(R0).lerp(R1,.5+.5*n2(v*.6,u*.6)).multiplyScalar(.94+rr(0,.1))}}
+   p.setY(k,y);c1.toArray(col,k*3)}}
+ g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();const o=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}));o.castShadow=o.receiveShadow=true;root.add(o)
+ if(P.water!=null){const w=new T.Mesh(new T.PlaneGeometry(3000,3000),M.water);w.rotation.x=-Math.PI/2;w.position.y=P.water;w.receiveShadow=true;root.add(w)}}
 // props
 const cyl=(r,h,n=12,t=r)=>new T.CylinderGeometry(t,r,h,n)
 const pillar=(u,v,y,h=P.wall+18)=>{box(u-13,v-13,u+13,v+13,y,y+9,M.stone);box(u-8,v-8,u+8,v+8,y+9,y+h,M.wood,M.dark)}
@@ -68,11 +92,39 @@ const stub=(u,v,y,h)=>{box(u-15,v-15,u+15,v+15,y,y+8,M.stone);put(cyl(10,h,14),M
 const buttress=(u,v,y,al)=>{const [a,b]=al==='u'?[13,9]:[9,13];box(u-a-3,v-b-3,u+a+3,v+b+3,y,y+12,M.stone);box(u-a,v-b,u+a,v+b,y,y+P.wall+8,M.wall,M.top);box(u-a-4,v-b-4,u+a+4,v+b+4,y+P.wall+8,y+P.wall+15,M.stone)}
 const rail=(u0,v0,u1,v1,y)=>{const L=Math.hypot(u1-u0,v1-v0),n=Math.round(L/26),r=-Math.atan2(v1-v0,u1-u0);for(let i=0;i<=n;i++)put(new T.BoxGeometry(5,26,5),M.wood,u0+(u1-u0)*i/n,y+13,v0+(v1-v0)*i/n);for(const h of[13,24])put(new T.BoxGeometry(L,4,4),M.wood,(u0+u1)/2,y+h,(v0+v1)/2,r)}
 const plank=(u,v,y,l,w,r)=>put(new T.BoxGeometry(l,2,w),M.wood,u,y+1,v,r)
+// more props, for the mine, the wreck, the bones, the ice, the city and the clock
+const tube=(pts,r,mat,n=24,cl=false)=>put(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)),cl),n,r,7,cl),mat,0,0,0)
+const frame=(u,v,y,al='u',w=46,h=64)=>{for(const s of[-1,1])put(new T.BoxGeometry(8,h,8),M.wood,al==='u'?u+s*w:u,y+h/2,al==='u'?v:v+s*w,0,0,al==='u'?s*.06:0);put(new T.BoxGeometry(al==='u'?w*2+24:9,9,al==='u'?9:w*2+24),M.wood,u,y+h+3,v)}
+const tracks=(...pts)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[2]+2,p[1]))),L=c.getLength(),n=Math.round(L/15);for(let i=0;i<=n;i++){const q=c.getPointAt(i/n),t=c.getTangentAt(i/n),a=Math.atan2(-t.z,t.x);put(new T.BoxGeometry(5,2,30),M.dark,q.x,q.y-.6,q.z,a)}
+ for(const s of[-9,9]){const r=[];for(let i=0;i<=n;i++){const q=c.getPointAt(i/n),t=c.getTangentAt(i/n);r.push([q.x-t.z*s,q.y+2,q.z+t.x*s])}tube(r,1.5,M.iron,n)}}
+const cart=(u,v,y,ry=0,full=1)=>{const o=new T.Group();o.position.set(u,y,v);o.rotation.y=ry;sink.add(o);const s=sink;sink=o;box(-19,-12,19,12,8,27,M.iron,full?M.rock:M.dark);for(const a of[-11,11])for(const b of[-11,11])put(cyl(5,3,10),M.dark,a,5,b,0,Math.PI/2);if(full)for(let i=0;i<9;i++)put(new T.DodecahedronGeometry(rr(4,7)),M.stone,rr(-12,12),28,rr(-7,7));sink=s}
+const crystal=(u,v,y,r,n=7,mat=M.crys)=>{for(let i=0;i<n;i++){const a=rr(0,6.28),d=i?rr(.2,.75)*r:0,h=r*(i?rr(.6,1.35):1.9),w=h*rr(.13,.2);const o=put(new T.CylinderGeometry(w*.75,w,h,6),mat,u+Math.cos(a)*d,y+h*.42,v+Math.sin(a)*d,rr(0,3),i?Math.sin(a)*.42:0,i?-Math.cos(a)*.42:0);const t=new T.Mesh(new T.ConeGeometry(w*.75,w*1.5,6),mat);t.position.y=h/2+w*.75;t.castShadow=true;o.add(t)}rubble(u,v,y,8,r*.9)}
+const shaft=(u,v,y,r)=>{put(cyl(r,3,30),new T.MeshBasicMaterial({color:0x07080b}),u,y+.6,v);for(let i=0;i<22;i++){const a=i/22*6.283;put(new T.BoxGeometry(r*.27,8,9),M.stone,u+Math.cos(a)*(r+4),y+3,v+Math.sin(a)*(r+4),-a+Math.PI/2)}}
+const winch=(u,v,y,r=34)=>{shaft(u,v,y,r);for(const s of[-1,1]){for(const q of[-1,1])put(new T.BoxGeometry(7,92,7),M.wood,u+s*(r+8),y+44,v+q*13,0,-q*.24);put(new T.BoxGeometry(8,8,34),M.wood,u+s*(r+8),y+26,v)}put(new T.BoxGeometry(r*2+34,8,8),M.wood,u,y+90,v);put(cyl(9,r*1.5,14),M.rope,u,y+70,v,0,0,Math.PI/2);put(cyl(1.6,70,6),M.rope,u,y+35,v)}
+const bridge=(u0,v0,u1,v1,w,y0,y1=y0)=>{const L=Math.hypot(u1-u0,v1-v0),a=-Math.atan2(v1-v0,u1-u0),n=Math.round(L/9),nx=-(v1-v0)/L,nz=(u1-u0)/L;for(let i=0;i<=n;i++){if(R()<.03)continue;const t=i/n,sag=-Math.sin(t*Math.PI)*5;put(new T.BoxGeometry(7.6,3,w*2*rr(.95,1.04)),M.wood,u0+(u1-u0)*t,y0+(y1-y0)*t+sag,v0+(v1-v0)*t,a+rr(-.03,.03))}
+ for(const s of[-1,1]){const pts=[];for(let i=0;i<=Math.ceil(L/52);i++){const t=i/Math.ceil(L/52),X=u0+(u1-u0)*t+nx*w*s,V=v0+(v1-v0)*t+nz*w*s,Y=y0+(y1-y0)*t;put(new T.BoxGeometry(5,30,5),M.wood,X,Y+10,V);pts.push([X,Y+23,V])}tube(pts,1.6,M.rope,pts.length*4);put(new T.BoxGeometry(L,7,6),M.dark,(u0+u1)/2+nx*w*s*.7,(y0+y1)/2-7,(v0+v1)/2+nz*w*s*.7,a)}
+ for(let i=1;i<L/110;i++){const t=i/(L/110);for(const s of[-1,1])put(new T.BoxGeometry(8,150,8),M.dark,u0+(u1-u0)*t+nx*w*s*.8,y0-84,v0+(v1-v0)*t+nz*w*s*.8)}}
+const boat=(u,v,y,ry=0,l=74)=>{const o=new T.Group();o.position.set(u,y,v);o.rotation.y=ry;sink.add(o);const s=sink;sink=o;for(const q of[-1,1]){tube([[-l/2,14,0],[-l*.25,9,q*l*.15],[l*.1,8,q*l*.18],[l/2,16,0]],2.4,M.wood);for(let k=0;k<3;k++)tube([[-l/2+k*3,11-k*3,0],[-l*.25,6-k*3,q*l*(.14-.02*k)],[l*.1,5-k*3,q*l*(.17-.02*k)],[l/2-k*4,12-k*3.4,0]],2.6,M.wood)}put(new T.BoxGeometry(l*.7,2,l*.2),M.dark,0,1,0);for(const x of[-l*.2,l*.08])put(new T.BoxGeometry(6,2,l*.32),M.wood,x,9,0);sink=s}
+const rib=(u,v,y,H,lean=0,ry=0,side=1,t=1)=>{const o=new T.Group();o.position.set(u,y,v);o.rotation.y=ry;sink.add(o);const s=sink;sink=o;const m=[];for(let i=0;i<=9;i++){const a=i/9;m.push([side*(-Math.sin(a*2.2)*H*.34),a*H*(1-.12*a),lean*a*H])}for(let i=0;i<9;i++){const A=new T.Vector3(...m[i]),B=new T.Vector3(...m[i+1]),L=A.distanceTo(B),r=H*.045*t*(1.1-.7*i/9),c=new T.Mesh(new T.CylinderGeometry(r*.92,r,L*1.08,9),M.bone);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),B.clone().sub(A).normalize());c.castShadow=c.receiveShadow=true;o.add(c)}sink=s}
+const spine=(pts,r)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(p[0],p[2],p[1]))),n=Math.round(c.getLength()/(r*1.5));for(let i=0;i<=n;i++){const q=c.getPointAt(i/n),t=c.getTangentAt(i/n),a=Math.atan2(-t.z,t.x);put(cyl(r*.72,r*1.05,10),M.bone,q.x,q.y+r*.4,q.z,a,0,Math.PI/2);put(new T.BoxGeometry(r*.35,r*1.5,r*.5),M.bone,q.x,q.y+r*1.3,q.z,a,0,.35);put(new T.BoxGeometry(r*.4,r*.4,r*3.1),M.bone,q.x,q.y+r*.4,q.z,a)}}
+const bell=(u,v,y,r,tilt=0)=>{const pts=[[.98,0],[.9,.08],[.74,.3],[.62,.72],[.56,1.1],[.42,1.32],[.12,1.42],[0,1.42]].map(q=>new T.Vector2(q[0]*r,q[1]*r));const o=put(new T.LatheGeometry(pts,28),M.brass,u,y,v,0,tilt,tilt*.6);o.material=M.brass.clone();o.material.side=T.DoubleSide;put(new T.TorusGeometry(r*.16,r*.05,8,14),M.iron,u,y+r*1.55,v)}
+const disc=(u,v,y,a,b,mat,h=2)=>{const o=put(cyl(1,h,40),mat,u,y+h/2,v);o.scale.set(a,1,b);return o}
+const heap=(u,v,y,r,h=.3,mat=M.sand)=>{const o=put(new T.SphereGeometry(r,26,12),mat,u,y-r*h*.18,v,rr(0,3));o.scale.set(rr(.85,1.35),h,rr(.75,1.15))}
+const hourglass=(u,v,y,h,full=.5)=>{const r=h*.27;for(const q of[0,h])put(cyl(r*1.25,h*.06,20),M.brass,u,y+q,v);for(let i=0;i<4;i++){const a=i*Math.PI/2+.78;put(cyl(h*.022,h,8),M.brass,u+Math.cos(a)*r*1.12,y+h/2,v+Math.sin(a)*r*1.12)}
+ const p=[[.05,0],[.9,.04],[1,.2],[.8,.36],[.14,.49],[.14,.51],[.8,.64],[1,.8],[.9,.96],[.05,1]].map(q=>new T.Vector2(q[0]*r,q[1]*h));const g=put(new T.LatheGeometry(p,26),M.glass,u,y,v);g.material=new T.MeshStandardMaterial({color:0xaebcbc,transparent:true,opacity:.38,roughness:.15,side:T.DoubleSide});put(new T.ConeGeometry(r*.78,h*.3*full+4,20),M.sand,u,y+h*.05+h*.15*full,v);put(new T.ConeGeometry(r*.72,h*.34*(1-full)+3,20),M.sand,u,y+h*.68,v,0,Math.PI);put(cyl(1.4,h*.4,6),M.sand,u,y+h*.3,v)}
+const gear=(u,v,y,r,flat=1,ry=0)=>{const o=new T.Group();o.position.set(u,y,v);o.rotation.set(flat?Math.PI/2:0,flat?0:ry,0);sink.add(o);const s=sink;sink=o;put(new T.TorusGeometry(r*.84,r*.1,8,36),M.brass,0,0,0);const n=Math.round(r/3.4);for(let i=0;i<n;i++){const a=i/n*6.283;put(new T.BoxGeometry(r*.13,r*.12,r*.17),M.brass,Math.cos(a)*r*.98,Math.sin(a)*r*.98,0,0,0,a)}for(let i=0;i<5;i++){const a=i/5*3.1416;put(new T.BoxGeometry(r*1.66,r*.09,r*.09),M.brass,0,0,0,0,0,a)}put(cyl(r*.2,r*.3,16),M.brass,0,0,0,0,Math.PI/2);sink=s}
+const portal=(u,v,y,w=40,h=70,mat=M.stone)=>{for(const s of[-1,1])box(u+s*w-9,v-10,u+s*w+9,v+14,y,y+h,mat,mat);box(u-w-13,v-10,u+w+13,v+14,y+h,y+h+14,mat,mat);box(u-w+8,v-16,u+w-8,v-6,y,y+h,M.dark,M.dark);for(let i=0;i<4;i++)box(u-w+9,v-6+i*7,u+w-9,v+1+i*7,y,y+16-i*4.6,mat,mat)}
+const sinkhole=(u,v,y,a=40,b=30)=>{box(u-a-7,v-b-7,u+a+7,v+b+7,y-3,y+3,M.stone);box(u-a,v-b,u+a,v+b,y-3,y+3.4,new T.MeshBasicMaterial({color:0x08090c}));for(let i=0;i<5;i++)box(u-a+i*a*.34,v-b+2,u-a+(i+1)*a*.34,v+b-2,y-2,y+3.8,M.stone,lam({color:new T.Color(0x8d877c).multiplyScalar(.8-.15*i)}));rail(u-a,v-b-3,u+a,v-b-3,y);rail(u+a+4,v-b,u+a+4,v+b,y)}
+const doorset=(u,v,y,w=26,h=56,mat=M.wall)=>{for(const s of[-1,1])box(u+s*(w+7)-7,v-8,u+s*(w+7)+7,v+12,y,y+h+6,mat,M.top);box(u-w-16,v-8,u+w+16,v+12,y+h,y+h+14,mat,M.top);box(u-w,v-4,u+w,v+4,y,y+h,M.wood,M.wood);for(const q of[.25,.72])box(u-w,v+3.6,u+w,v+5,y+h*q-2,y+h*q+2,M.iron);box(u-w-18,v+4,u+w+18,v+24,y,y+4,mat,M.floor)}
+const chest=(u,v,y)=>{box(u-13,v-8,u+13,v+8,y,y+12,M.wood,M.wood);put(cyl(8,26,12),M.wood,u,y+12,v,0,0,Math.PI/2);for(const s of[-9,9])box(u+s-1.5,v-8.5,u+s+1.5,v+8.5,y,y+20.5,M.iron)}
+const coil=(u,v,y,r=11)=>{for(let i=0;i<3;i++)put(new T.TorusGeometry(r-i*1.2,2,6,20),M.rope,u,y+2+i*3.4,v,0,Math.PI/2)}
+const anchor=(u,v,y,s=1,ry=0)=>{const o=new T.Group();o.position.set(u,y+4,v);o.rotation.y=ry;o.scale.setScalar(s);sink.add(o);const q=sink;sink=o;put(new T.BoxGeometry(78,6,6),M.iron,0,0,0);put(new T.BoxGeometry(6,5,40),M.wood,30,1,0);put(new T.TorusGeometry(26,4,8,18,Math.PI),M.iron,-14,0,0,0,Math.PI/2,Math.PI/2);put(new T.TorusGeometry(7,2,6,14),M.iron,44,0,0,0,Math.PI/2);sink=q}
+const post=(u,v,y)=>{put(new T.BoxGeometry(5,54,5),M.wood,u,y+27,v);put(new T.BoxGeometry(18,4,4),M.wood,u+7,y+51,v);put(cyl(4.5,10,8),M.iron,u+13,y+42,v);rubble(u,v,y,4,8)}
 const small=(f,k=.74)=>(u,v,y,...a)=>{const g=new T.Group(),n=lamps.length;g.position.set(u,y,v);g.scale.setScalar(k);sink=g;f(0,0,0,...a);sink=root;root.add(g);for(let i=n;i<lamps.length;i++){const l=lamps[i];lamps[i]=[u+l[0]*k,y+37+(l[1]-37)*k,v+l[2]*k]}}
 const sack=(u,v,y)=>{const o=put(new T.SphereGeometry(9,10,8),M.pale,u,y+6,v,rr(0,3));o.scale.set(1,.75,.8)}
 const bucket=(u,v,y)=>put(cyl(6,11,12,7.5),M.wood,u,y+5.5,v)
 const clutter=(u0,v0,u1,v1,y,n)=>{for(let i=0;i<n;i++){const u=rr(u0,u1),v=rr(v0,v1),k=R();k<.3?small(crate)(u,v,y,rr(12,22)):k<.5?small(jar)(u,v,y,rr(6,10)):k<.68?small(sack)(u,v,y):k<.8?small(bucket)(u,v,y):k<.9?small(barrel)(u,v,y):rubble(u,v,y,6,14)}}
-P.build({clutter,put,box,pillar,col,barrel:small(barrel,.74),crate:small(crate,.74),tomb:small(tomb,.8),statue:small(statue,.92),shelf:small(shelf,.86),table:small(table,.72),candle:small(candle,.78),lantern:small(lantern,.74),rubble,beam,grate,snow,vat:small(vat,.74),crag,cloth,ladder:small(ladder,.86),jar:small(jar,.74),stub:small(stub,.8),buttress,rail,plank,rr,R,M,T,cyl,lv,P,root,lamps})
+P.build({block(){},clutter,put,box,pillar,col,barrel:small(barrel,.74),crate:small(crate,.74),tomb:small(tomb,.8),statue:small(statue,.92),shelf:small(shelf,.86),table:small(table,.72),candle:small(candle,.78),lantern:small(lantern,.74),rubble,beam,grate,snow,vat:small(vat,.74),crag,cloth,ladder:small(ladder,.86),jar:small(jar,.74),stub:small(stub,.8),buttress,rail,plank,rr,R,M,T,cyl,lv,P,root,lamps,tube,frame,tracks,cart,crystal,shaft,winch,bridge,boat,rib,spine,bell,disc,heap,hourglass,gear,portal,sinkhole,doorset,chest,coil,anchor,post,sack,bucket,rim:(k,a,f=1)=>rimAt(P,k,a,f)})
 const cam=new T.OrthographicCamera(-W/2,W/2,H/2,-H/2,1,9000);cam.position.set(0,sinE*4000,cosE*4000);cam.lookAt(0,0,0)
 scene.add(new T.HemisphereLight(0xaab8d8,0x4a3d33,1.15))
 const sun=new T.DirectionalLight(0xfff0d8,1.9);sun.position.set(900,2100,-900);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-2000,right:2000,top:2000,bottom:-2000,near:10,far:6000});sun.shadow.mapSize.set(8192,8192);sun.shadow.bias=-.0006;sun.shadow.normalBias=1.5;scene.add(sun)
