@@ -165,10 +165,10 @@ try{
  await page.evaluate(()=>{document.body.style.removeProperty('--vh');document.body.classList.remove('key-open')})
  await page.tap('#close-modal')
  await desk.press('c')
- await desk.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='look1'))
- const item=await desk.page.evaluate(()=>{const r=qaGame.ui.areas.find(a=>a.id==='look1');return [r.x+40,r.y+26]})
+ await desk.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='worn1'))
+ const item=await desk.page.evaluate(()=>{const r=qaGame.ui.areas.find(a=>a.id==='worn1');return [r.x+40,r.y+26]})
  await desk.click(...item);await desk.page.mouse.move(5,5)
- await desk.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='returnStats'))
+ await desk.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='showStats'))
  await desk.test('pc-detail')
  await desk.ctx.close()
  // Rapidly skip portraits before they decode. Keep at most four large UI
