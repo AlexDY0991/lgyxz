@@ -18,7 +18,7 @@ sb shabi sabi caonima* cnm cnmb wcnm nmsl nmb rnm tmd mlgb jiba saobi* nima_de
 nigger* nigga* faggot* fag fags retard retards retarded tranny trannies kike kikes chink chinks gook gooks spic spics wetback* japs nazi nazis heil_hitler kys kill_yourself cocaine heroin viagra
 `
 /** Names that would pass for the people who run the game. */
-const POSED=/官方|客服|管理员|运营团队|工作人员|系统消息|系统公告|龙哥传说|legendsoflongge|gamemaster|customerservice/
+const POSED=/官方|客服|管理员|运营团队|工作人员|系统消息|系统公告|龙哥传说|legendsoflongge|第十三声|thirteenthchime|gamemaster|customerservice/
 const POSTS=/^(系统|运营|公告|已注销|gm\d*|admin\d*|administrator|official|moderator|support|system)$/
 
 // Look-alikes: traditional forms and letters of other alphabets.

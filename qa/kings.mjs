@@ -1,4 +1,4 @@
-// 七位首领和沉船底舱两种怪的新身体：洞穴里站出来的是谁、模型没到时谁顶着、权重和拉扯、脚底、手里的东西、轻重。
+// 七位首领和每座洞穴自己的怪的新身体：洞穴里站出来的是谁、模型没到时谁顶着、权重和拉扯、脚底、手里的东西、轻重。
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {readFileSync,statSync} from 'node:fs'
@@ -65,13 +65,18 @@ try{
   assert.ok(r.painted,r.type+' 没有穿上新身体')
   assert.ok(r.triangles<17500&&statSync('public/models/'+kings[r.type].file+'.glb').size<800e3,r.type+' 太重')
   assert.ok(r.weight<1e-4,r.type+' 权重');assert.ok(r.stretch<.4,r.type+' 拉丝：'+r.where)
+  // 不是人形的：骨头和动作在 creatures.js，至少有胯、胸、脖子。
+  if(kings[r.type].wild){for(const n of ['hips','chest','neck'])assert.ok(names.includes(n),r.type+' 缺 '+n);continue}
   for(const [k,y] of Object.entries(r.soles))assert.ok(y>-.06&&y<.09,r.type+' '+k+' 脚底在 '+y)
   for(const n of ['sleeveL','sleeveR','footL','skirtFL'])assert.ok(names.includes(n),r.type+' 缺 '+n)
   if(r.type==='soaked')assert.ok(names.includes('pool'),'领口里没有水')
   else if(r.type==='tally')assert.ok(names.includes('crate'),'背上没有箱子')
   else if(r.type==='lamplighter')assert.ok(names.includes('oil'),'手里没有灯')
   else if(r.type==='ballast')assert.ok(['keel','tether','chain6','anchor'].every(n=>names.includes(n)),'没有锚')
-  else if(!['headless','pourer'].includes(r.type))assert.ok(names.includes('stave'),r.type+' 手里是空的')
+  else if(['prior','drownling'].includes(r.type))assert.ok(names.includes('oil'),r.type+' 手里没有灯')
+  else if(r.type==='mender')assert.ok(names.includes('crate'),'背上没有沙斗')
+  else if(r.type==='puppet')assert.ok(names.includes('bell')&&names.includes('oil'),'没有断掉的线')
+  else if(!['headless','pourer','scholar','hourman','backward'].includes(r.type))assert.ok(names.includes('stave'),r.type+' 手里是空的')
  }
- assert.deepEqual(errors,[]);console.log('PASS seven painted bosses and the wreck hold')
+ assert.deepEqual(errors,[]);console.log('PASS seven painted bosses and every cave\'s own bodies')
 }finally{await browser.close()}

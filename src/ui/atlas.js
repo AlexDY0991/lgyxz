@@ -104,7 +104,7 @@ export class Atlas extends Base {
   const w=this.W,h=this.H,x=Math.max(312,(w-Math.min(w,h*2.17))/2+.205*Math.min(w,h*2.17)),y=h*.333
   const g=this.g,settings=this.app.settings
   emblem(g,x,y-104,.881,.91)
-  this.paintedTitle(either('龙哥传说','Legends of Longge'),x,y,clamp(w*.064,80,99)*either(1,.49))
+  this.paintedTitle(either('第十三声','The Thirteenth Chime'),x,y,clamp(w*.064,80,99)*either(1,.49))
   const v=y+76
   for(let d of [-1,1]){
    g.save();g.translate(x,v);g.scale(d,1)
@@ -113,7 +113,7 @@ export class Atlas extends Base {
    poly(g,[142,0,169,-2.1,205,0,169,.91],'#d8b67ab3')
    g.restore()
   }
-  this.text(either('LEGENDS OF LONGGE','THE THIRTEENTH CHIME'),x+2,v,either(16.5,15),'#e0c697','center',latin,600,either(2,1.8),260,true)
+  this.text(either('THE THIRTEENTH CHIME','THE LONGEST DUSK'),x+2,v,15,'#e0c697','center',latin,600,either(1.2,1.8),238,true)
   if(this.app.mobile&&this.app.modal)return
   let p=y+Math.min(193,h*.227)
   const app=this.app
@@ -300,8 +300,8 @@ export class Atlas extends Base {
   this.image(this.media.items[art]?.naturalWidth?art:'land15',0,0,w,h)
   this.rect(0,0,w,h,vert(g,0,h,'#05080d96','#08090d65','#07090ef9'))
   const x=w*.5,y=h*.71
-  this.center(z?.place||'Legends of Longge',x,y-54,16,gold,5)
-  this.center(z?.name||'龙哥传说',x,y,42,ivory,7)
+  this.center(z?.place||'The Thirteenth Chime',x,y-54,16,gold,5)
+  this.center(z?.name||'第十三声',x,y,42,ivory,7)
   this.center(this.loadNote||z?.subtitle||'钟声从海底传来。',x,y+57,this.loadNote?22:18,this.loadNote?ivory:antique,1.5)
   const pct=clamp(this.loadPercent||0,0,100),length=Math.min(570,w*.53)
   const left=x-length/2,top=Math.min(y+114,h-68),end=left+length*pct/100

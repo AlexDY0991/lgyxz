@@ -13,6 +13,7 @@ import {forgedSurface,heirloom,tidemark} from './surface.js'
 import {cel} from './toon.js'
 import {edgeOf} from './radiance.js'
 import {BEASTS} from './beasts.js'
+import {wild,creature,skinNear,stir} from './creatures.js'
 import {kings,standIn,carried} from './kings.js'
 /**
  * The Thirteenth Chime • original characters
@@ -21,7 +22,7 @@ import {kings,standIn,carried} from './kings.js'
  */
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { bodyFor, joints, skin } from './bodies.js'
+import { bodyFor, joints, skin, smooth } from './bodies.js'
 import {manner,shape} from './core.js'
 const v=(...a)=>new T.Vector3(...a), col=c=>new T.Color(c), PI=Math.PI, half=PI/2
 const z=[0,0,0], whiteGold=0xf4d79a, gilt=0x916636, darkgold=0x76512d, black=0x17151b, steel=0x565765, silver=0xadb0ac, raw=0x2f2021
@@ -1209,7 +1210,8 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,tally:1.12,suit:1.12,lamplighter:1.12,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
+const people=['carver','icecutter','drownling','prior','scholar','nightwatch','mender','hourman','puppet','backward'],bigger=new Set(['tally','suit','lamplighter',...people])
+const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,tally:1.12,suit:1.12,lamplighter:1.12,...Object.fromEntries(people.map(k=>[k,1.12])),jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
@@ -1371,23 +1373,23 @@ export function makeActor(kind,livery=0,island=0){
  if(typeof kind!=='number'||!validLivery(livery))livery=0
  const [weapon,outfit]=unpackLivery(livery)
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
- if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(['tally','suit','lamplighter'].includes(type)?1.15:.75);a.painted=false;return a}
+ if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(bigger.has(type)?1.15:.75);a.painted=false;return a}
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:wreckBodies[type]||BEASTS[type]||(quad?makeWolf:aerial?makeRay:swim?makeSwimmer:makeFoe)
- const painted=bodyFor(kind)||null,king=isHuman?null:kings[type],baseKey=painted?type+':painted':type
+ const painted=bodyFor(kind)||null,king=isHuman||wild[type]?null:kings[type],craft=isHuman?null:wild[type],baseKey=painted?type+':painted':type
  const profiled=[1,2,3,7,9,11].includes(look)
  const blade=isHuman&&weapon?(profiled?(weapon>=32?3+weapon%2:1+weapon%4):1+weapon%2):0
  const kit=isHuman?'':islandKit(type,kind,island)
  const key=kit?'island:'+kit:blade?baseKey+':blade'+blade:baseKey
  if(!prototypes.has(key)){
-  const made=king&&painted?crowned(type,painted):f(look,painted,blade,kit)
+  const made=craft?creature(type,painted):king&&painted?crowned(type,painted):f(look,painted,blade,kit)
   // Weapon meshes and armour materials share one bound body.
   if(painted&&painted.boundBody)made.body=painted.boundBody
   else if(painted){
    // Skin the painted body once, against the fitted skeleton in its bind pose.
    const bones=[];made.template.updateMatrixWorld(true);made.template.traverse(b=>bones.push(b))
-   made.body=painted.geometry.clone();skin(made.body,bones,painted.rig,painted.k)
+   made.body=painted.geometry.clone();craft?skinNear(made.body,type,bones,painted.k,smooth):skin(made.body,bones,painted.rig,painted.k)
    painted.boundBody=made.body
   }
   prototypes.set(key,made)
@@ -1474,8 +1476,8 @@ export function makeActor(kind,livery=0,island=0){
   if(lastYaw===null)lastYaw=yaw
   let spin=shortest(yaw-lastYaw)
   lastYaw+=spin*(1-Math.exp(-dt*23));turn=damp(turn,Math.sin(spin),f)
-  space.rotation.y=lastYaw
-  gait+=dt*(9.4+Math.min(1.4,speed/58)*3.3)*move
+  space.rotation.y=lastYaw+(type==='backward'?PI:0)
+  gait+=dt*(9.4+Math.min(1.4,speed/58)*3.3)*move*(type==='backward'?-1:1)
   if(clips){clips.step(speed,dt,size*altScale*(unit?.scale||1));move=clips.move}
   const breathing=Math.sin(sec*(rates[look]||2.36)),stride=clips?clips.sway:Math.sin(gait)*move
   const punch=phase>0?Math.sin(PI*phase):0
@@ -1492,6 +1494,8 @@ export function makeActor(kind,livery=0,island=0){
   // as a hit; the symmetric bell used by skills reads as a wave.
   const combo=action==='attack2'?2:action==='attack3'?3:action==='attack'?1:0
   const crack=phase<=0||phase>=1?0:phase<.3?-.42*Math.sin(half*phase/.3):phase<.44?-.42+1.52*Math.sin(half*(phase-.3)/.14):1.1-1.1*Math.pow((phase-.44)/.56,.8)
+  // What walks backwards has already struck when it draws its arm.
+  if(beat&&type==='backward')beat.reverse()
   let swing=beat?beat[1]:combo?(clips?strike(phase,combo===3):crack):['Q','E','R','shot','slam'].includes(action)?punch:0
   const defending=action==='W'||action==='guard'
   braced=damp(braced,defending?1:0,1-Math.exp(-dt*21))
@@ -1506,7 +1510,8 @@ export function makeActor(kind,livery=0,island=0){
   ch.rotation.set(.105+breathing*.015+.068*move-.17*windup+.19*swing+.2*dash+(combo===3?.34*swing:0),.25*stride+.81*windup-(combo===2?-.78:.96)*swing+.34*block,-.049*stride-.048*turn)
   if(combo===3)hips.position.y-=.07*Math.max(0,swing)
   if(clips)ch.rotation.y+=.04*breathing*(1-move)
-  if(swim){
+  if(craft)stir(all,type,{sec,gait,move,turn,windup,swing,loss,unit,dt,action,phase,yaw:lastYaw})
+  else if(swim){
    const flight=type==='whale'?sec*1.65+move*.28:sec*3.85+move*1.91
    hips.position.y+=Math.sin(flight)*.077
    hips.rotation.y=.073*Math.cos(flight)
@@ -1580,7 +1585,7 @@ export function makeActor(kind,livery=0,island=0){
     }
    }
   }
-  if(!isHuman)habit(all,type,{sec,gait,move,turn,windup,swing,loss,unit,dt,action,phase})
+  if(!isHuman&&!craft)habit(all,type,{sec,gait,move,turn,windup,swing,loss,unit,dt,action,phase})
   // What a painted hand holds sits in the fist measured on it.
   if(king&&painted&&all.stave)all.stave.position.fromArray(all.handR.userData.palm)
   if(king&&painted&&all.tether)all.tether.position.fromArray(all.handR.userData.palm)
@@ -1596,7 +1601,7 @@ export function makeActor(kind,livery=0,island=0){
    ch.rotation.z+=.15*broken+flinch*.22
    if(hd)hd.rotation.x+=.25*broken-.12*flinch
    if(blow&&!reduced&&!dying&&!unit.stagger)respond(all,blow,lastYaw,unit)
-   if(!quad&&!swim&&type!=='crab'){
+   if(!quad&&!swim&&!craft&&type!=='crab'){
     for(const side of ['L','R']){
      const thigh=all['thigh'+side],calf=all['calf'+side]
      const load=plant*.18+broken*.29

@@ -5,6 +5,7 @@ const smooth=x=>sat(x)**2*(3-2*sat(x))
 const surfaces={
  soldier:'metal',warden:'metal',watch:'metal',keeper:'metal',judge:'metal',dial:'metal',headless:'stone',delver:'stone',anchor:'metal',tally:'wood',suit:'metal',
  crab:'stone',jar:'stone',moss:'stone',stag:'wood',elk:'wood',thorn:'wood',
+ beetle:'stone',hermit:'stone',scorpion:'stone',scholar:'stone',waterjar:'stone',hourman:'metal',puppet:'wood',ropesnake:'wood',camel:'wood',icepin:'glass',jelly:'glass',snowman:'glass',underice:'glass',otter:'glass',
  mirror:'glass',shard:'glass',wisp:'glass',ray:'glass',scribe:'wood',wyrm:'stone'
 }
 export function substance(model){

@@ -1,4 +1,4 @@
-/** What 龙哥传说 adds to the flying game: thumb controls for phones, the way
+/** What 第十三声 adds to the flying game: thumb controls for phones, the way
  * back, and results that go to the character and the boards instead of this
  * browser. The page around it leaves `CHIME_SKY` on its window (see
  * src/ui/airfield.js); opened alone, the game keeps its own records. */
@@ -44,7 +44,7 @@ const tick = () => {
 requestAnimationFrame(tick);
 if (!host) return;
 
-// ───────── 与龙哥传说相连 ─────────
+// ───────── 与第十三声相连 ─────────
 document.documentElement.classList.add('guest'); const out = $('bOut'), root = document.documentElement.style; out.hidden = false;
 const leave = () => host.leave(); out.addEventListener('click', leave);
 addEventListener('keydown', e => { if (e.code === 'Escape' && S.mode === 'intro' && !B.contains('levels') && !S.busy) { e.stopImmediatePropagation(); leave(); } }, true);
@@ -69,7 +69,7 @@ window.SKY_PAD = {
     else line.textContent = (d.fresh ? '本关排名第 ' : '最好成绩仍排第 ') + d.rank + ' 名';
     sent = null;
   },
-  /** Something in 龙哥传说 wants the player: stop the clock and say so. */
+  /** Something in 第十三声 wants the player: stop the clock and say so. */
   tell(text) { if (S.mode === 'play') dev.pause(true); bar.hidden = false; bar.firstElementChild.textContent = text; },
   hush() { bar.hidden = true; },
   close() { S.hold = true; calm(); try { G.Audio.ctx && G.Audio.ctx.close(); } catch (e) {} try { dev.R.dispose(); dev.R.forceContextLoss(); } catch (e) {} }

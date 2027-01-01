@@ -30,7 +30,7 @@ try{
    g.fillStyle=color;g.font='600 '+z+'px "Noto Serif CJK SC",serif';g.fillText(s,x,y)
   }
   label('八人命中笔触',36,58,37)
-  label('龙哥传说   30',685,54,23,'#d3b079')
+  label('第十三声   30',685,54,23,'#d3b079')
   const steps=[.16,.38,.62]
   for(const [i,s] of ['起势','展开','收尾'].entries())label(s,246+240*i,118,25,'#a5bdcf')
   let y=227

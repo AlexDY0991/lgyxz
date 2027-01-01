@@ -101,8 +101,8 @@ async function fetchBody(type,r){
  const material=mesh.material
  // Without an environment map fully metallic armour renders near black.
  const tune=globalThis.BODY_TUNE||{metal:r.metal??.85,tint:r.tint||.78}
- material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint)
- bodies.set(type,{geometry,material,rig:r,k,palms:clench(geometry,r,k)})
+ material.metalness=Math.min(material.metalness,tune.metal);material.color.multiplyScalar(tune.tint);if(r.dye){const [a,b,c]=r.dye,q=material.color;q.setRGB(q.r*a,q.g*b,q.b*c)}
+ bodies.set(type,{geometry,material,rig:r,k,palms:r.wild?{}:clench(geometry,r,k)})
 }
 
 /** Bone placement for makeHuman, in game units, from a rig. */
@@ -117,7 +117,7 @@ export function joints(r,k){
 }
 
 /** Averages weights over mesh neighbours a few times, keeping four per vertex. */
-function smooth(geometry,idx,wt,nb){
+export function smooth(geometry,idx,wt,nb){
  const n=geometry.attributes.position.count,ix=geometry.index?.array
  if(!ix)return
  // Vertices split at UV seams share a position: treat them as one. Plain

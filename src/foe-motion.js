@@ -71,6 +71,72 @@ function dressScribe(b,model){
  for(const key of pieces)b[key].scale.setScalar(active.includes(key)?1:.0001)
 }
 
+/** Hangs straight down from a hand, whatever the arm above it is doing. */
+const plumb=(b,n,side,swing=0,tilt=0)=>b[n].rotation.set(-b['arm'+side].rotation.x-b['fore'+side].rotation.x-b['hand'+side].rotation.x-b.chest.rotation.x-b.hips.rotation.x+swing,0,tilt)
+/** up: 0 to 1 while it winds up, back to 0 as it comes down; down: the blow. */
+const strokes=(s,quick=.15,hold=.45)=>({up:s.action==='wind'?s.ease(s.phase/.85):s.action==='slam'?1-s.ease(s.phase/quick):0,down:s.action==='slam'?s.ease(s.phase/quick)*(1-s.ease((s.phase-hold)/(1-hold))):0})
+/** The people of the seven caves: one stroke each, and how they stand. */
+const CELLAR={
+ // Over both shoulders for the slips, then flung open.
+ carver(b,s){
+  const {up,down}=strokes(s);b.chest.rotation.y*=1-s.aim;b.chest.rotation.x+=.1-.16*up+.3*down;b.neck.rotation.x+=.14*(1-s.aim);b.neck.rotation.y+=.1*s.slow
+  for(const k of ['L','R']){const e=k==='L'?-1:1;b['arm'+k].rotation.set(-.3-2.2*up-1.05*down,-e*.5*up,e*(.16+.1*up+1.05*down));b['fore'+k].rotation.set(-.65-1.35*up+.45*down,0,0)}
+  b.crate.rotation.set(.04*s.late-.1*up+.25*down,0,.04*s.slow-.08*s.turn);b.crate.scale.set(1+.1*up,1+.06*up,1);b.stave.rotation.set(.5-.9*up,0,.3)
+ },
+ // Both fists on the iron, straight up and straight down.
+ icecutter(b,s){
+  const {up,down}=strokes(s,.13,.5);b.chest.rotation.y*=1-s.aim;b.chest.rotation.x+=.06-.2*up+.55*down;b.hips.position.y+=.05*up-.13*down
+  b.armR.rotation.set(-.75-1.5*up-.3*down,0,.1-.12*(up+down));b.foreR.rotation.set(-.75+.1*up+.25*down,0,-.1*(up+down))
+  b.armL.rotation.set(b.armL.rotation.x*(1-up-down)-2.1*up-1.15*down,.1*(up+down),.2-.1*(up+down));b.foreL.rotation.set(-.3-.5*up-.15*down,0,.35*(up+down))
+  plumb(b,'stave','R',.06*s.late*(1-s.aim)-.05*s.move,.05*s.slow*(1-s.aim))
+ },
+ // The lamp goes round on its ring.
+ drownling(b,s){
+  const {up,down}=strokes(s,.3,.55);b.chest.rotation.y=b.chest.rotation.y*(1-s.aim)+.6*up-.75*down;b.chest.rotation.x+=.14;b.neck.rotation.z+=.2*(1-s.aim)+.06*s.late;b.neck.rotation.x+=.2
+  b.armR.rotation.set(-.5-.75*up-.95*down,0,.3+.6*up-.2*down);b.foreR.rotation.set(-.35,0,0);b.armL.rotation.x-=.1;b.armL.rotation.z-=.08
+  plumb(b,'oil','R',.14*s.late*s.alive-.12*s.move-.3*up+.8*down,.1*s.slow-.2*s.turn+.4*up-.5*down)
+ },
+ // The lamp under his sleeve, then all at once in your face.
+ prior(b,s){
+  const {up,down}=strokes(s,.1,.6);b.chest.rotation.y*=1-s.aim;b.chest.rotation.x+=.08+.1*up-.08*down;b.neck.rotation.x+=.1-.1*down
+  b.armR.rotation.set(-.7-.15*up-.95*down,-.55*up,.12-.2*up+.06*down);b.foreR.rotation.set(-.55-1*up+.45*down,0,0)
+  b.armL.rotation.set(-.15-1*up-.2*down,.6*up,-.14-.35*down);b.foreL.rotation.set(-.3-1*up,0,0)
+  for(const n of ['thighL','thighR'])b[n].rotation.x*=.65
+  plumb(b,'oil','R',.1*s.late*s.alive-.1*s.move+.35*down,.07*s.slow-.2*s.turn);plumb(b,'bell','L',.16*s.late-.2*s.move+.3*down,.12*s.slow-.3*s.turn)
+ },
+ // He has hardly any joints left: what moves, moves whole.
+ scholar(b,s){
+  const {up,down}=strokes(s,.17,.5);b.chest.rotation.y*=1-.7*s.aim;b.chest.rotation.x+=-.06-.14*up+.42*down;b.chest.rotation.z+=.05*Math.sin(s.gait)*s.move
+  for(const n of ['thighL','thighR','calfL','calfR'])b[n].rotation.x*=.45
+  b.armR.rotation.set(-.12-2.3*up-.65*down,0,.14+.1*up);b.foreR.rotation.set(-.12-.2*up,0,0);b.armL.rotation.set(-.75,.5,-.05);b.foreL.rotation.set(-1.25,0,0);b.neck.rotation.x=.22-.1*up
+ },
+ // Once on the gong; then he looks who is still here.
+ nightwatch(b,s){
+  const {up,down}=strokes(s,.1,.4);b.chest.rotation.y=b.chest.rotation.y*(1-s.aim)-.3*up+.25*down;b.chest.rotation.x+=.1;b.neck.rotation.y+=.35*Math.sin(s.sec*.7)*(1-s.aim)
+  b.armL.rotation.set(-1.05-.3*s.aim,.2*s.aim,-.18);b.foreL.rotation.set(-.45,0,0)
+  b.armR.rotation.set(-.35-.5*up-1.05*down,0,.25+1.1*up-.2*down);b.foreR.rotation.set(-.45-.7*up+.05*down,0,-.5*down);b.stave.rotation.set(1.5+.35*up-.25*down,0,-.2)
+  plumb(b,'bell','L',.07*s.late*s.alive-.08*s.move+.5*down*Math.cos(s.phase*26),.08*s.slow-.2*s.turn)
+ },
+ // He bows, and what he has carried all day runs out over his head.
+ mender(b,s){
+  const {up,down}=strokes(s,.16,.6);b.chest.rotation.y*=1-s.aim;b.chest.rotation.x+=.14-.26*up+1.02*down;b.hips.position.y-=.05*up+.1*down;b.neck.rotation.x+=-.1-.55*down
+  for(const k of ['L','R']){const e=k==='L'?-1:1;b['arm'+k].rotation.set(-.55-.9*up-.1*down,0,e*(.12+.35*up+.25*down));b['fore'+k].rotation.set(-1.15-.6*up+.7*down,0,0)}
+  b.crate.rotation.set(.03*s.late-.03*s.move-.12*up+.34*down,0,.03*s.slow-.06*s.turn);b.crate.position.y=(b.crate.userData.home?.[1]??(b.crate.userData.home=b.crate.position.toArray())[1])+.03*Math.abs(Math.sin(s.gait))*s.move
+ },
+ // Bronze that goes by the quarter: still, then there at once.
+ hourman(b,s){
+  const {up,down}=strokes(s,.1,.5),tick=Math.floor(s.sec*1.6),snap=Math.min(1,(s.sec*1.6-tick)*7),turn=(tick%2?1:-1)*(snap*2-1)
+  b.chest.rotation.y=b.chest.rotation.y*(1-s.aim)*.4+.16*turn*(1-s.aim)+.5*up-.55*down;b.chest.rotation.x=.02+.16*down;b.neck.rotation.set(0,-.3*turn*(1-s.aim),0)
+  const step=Math.round(up*4)/4;b.armR.rotation.set(-1.5*step-1.5*down,0,.16+1.35*step-.9*down);b.foreR.rotation.set(-.1,0,0);b.armL.rotation.set(-.3*Math.round(Math.sin(s.gait)*2)/2*s.move+.5*down,0,-.16);b.foreL.rotation.set(-.25,0,0)
+ },
+ // Somebody else has always moved him. The strings are cut; he goes on.
+ puppet(b,s){
+  const {up,down}=strokes(s,.14,.45),jerk=Math.sin(s.sec*3.1)*Math.sin(s.sec*7.3)*s.alive;b.chest.rotation.y=b.chest.rotation.y*(1-s.aim)+.5*up-.5*down;b.hips.position.y+=.06*Math.abs(Math.sin(s.gait))*s.move+.12*up;b.hips.rotation.z+=.07*jerk
+  b.neck.rotation.set(.24-.3*up+.2*down,.15*jerk,.34+.16*jerk-.5*up)
+  for(const k of ['L','R']){const e=k==='L'?-1:1,q=Math.sin(s.gait*.5+(e<0?2:0))*s.move;b['arm'+k].rotation.set(-.35-.5*q-1.15*up*(e>0?1.5:.7)+.1*down,0,e*(.5+.25*q+.9*up-.3*down));b['fore'+k].rotation.set(-1.3+.35*jerk*e+.25*up+1.1*down,0,0);b['hand'+k].rotation.x+=.7*up-.3}
+ },
+ backward(b,s){b.neck.rotation.y+=.5*(1-s.aim)*Math.sin(s.sec*.9);b.armL.rotation.z-=.1;b.armR.rotation.z+=.1}
+}
 /** How each kind carries itself between blows: what hops, what floats, and
  * what trails half a beat behind the rest. Runs before the strike poses. */
 export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0,action='',phase=0}){
@@ -134,7 +200,8 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0,act
   b.armR.rotation.set(-.55-1.75*up-.55*down,0,.14+.1*up-.1*down);b.foreR.rotation.set(-.45+.25*up+.35*down,0,0)
   b.armL.rotation.x+=.25*up-.5*down
   b.oil.rotation.set(-b.armR.rotation.x-b.foreR.rotation.x-b.handR.rotation.x-b.chest.rotation.x+.12*late*alive-.1*move,0,.08*slow-.2*turn)
- }else if(type==='delver'||type==='suit'||type==='listener'||type==='taxer'){
+ }else if(CELLAR[type])CELLAR[type](b,{sec,gait,move,turn,windup,swing,loss,aim,alive,slow,late,action,phase,ease:t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}})
+ else if(type==='delver'||type==='suit'||type==='listener'||type==='taxer'){
   // One long tool over the shoulder, and something heavy that lags behind.
   b.chest.rotation.y*=1-.6*aim
   b.armR.rotation.x+=1.02*windup;b.armR.rotation.z+=.6*windup+.1*swing;b.foreR.rotation.x+=.47*windup

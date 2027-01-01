@@ -1,4 +1,4 @@
-龙哥传说 iOS 工程包：安装、测试、上传 TestFlight
+第十三声 iOS 工程包：安装、测试、上传 TestFlight
 
 需要准备
 - 一台 Mac，Xcode 26 或更新版本（苹果从 2026 年 4 月 28 日起只收新版 Xcode 打的包）。
@@ -25,10 +25,10 @@
 二、在 App Store Connect 建 App（只做一次）
 
 1. 打开 appstoreconnect.apple.com → App → 左上角加号 → 新建 App。
-2. 平台选 iOS；名称填 Legends of Longge；主要语言选英语（美国）；
+2. 平台选 iOS；名称填 The Thirteenth Chime；主要语言选英语（美国）；
    套装 ID 选 com.pipimj.longge；SKU 填 longge。
    列表里没有这个套装 ID，就先做完第一部分的第 2 步，再刷新页面。
-3. 建好后，在版本页右上角的语言里加上“简体中文”，名称填 龙哥传说。
+3. 建好后，在版本页右上角的语言里加上“简体中文”，名称填 第十三声。
 4. 名称、副标题、关键词、描述、年龄分级、隐私问卷的答案都在“商店资料”页面里，照着复制。
    截图用 art/store/shots 里的 en 和 zh 两个文件夹，放到 6.9 英寸 iPhone 一栏。
 
@@ -38,8 +38,8 @@
 1. App Store Connect → 你的 App → 左侧“订阅” → 新建订阅群组，名称填 Monthly Pass。
 2. 进群组 → 新建订阅：参考名称填 月卡；产品 ID 填 com.pipimj.longge.monthly（一个字母都不能差，建完不能改）。
 3. 订阅时限选 1 个月；价格选美国 4.99 美元，其他地区用苹果自动换算的。
-4. 本地化加两种：简体中文 名称“月卡”，说明“开放 21 级以后的主线、地图和副本”；
-   英文 名称 Monthly Pass，说明 Story, maps and dungeons past level 20。订阅群组也要填本地化名称。
+4. 本地化加两种：简体中文 名称“月卡”，说明“开放 21 级以后的剧情、地图和副本”；
+   英文 名称 Monthly Pass，说明 Opens story, maps and dungeons past level 20。订阅群组也要填本地化名称。
 5. 审核信息里上传一张月卡页面的截图，保存，状态变成“准备提交”。
 6. 左侧“App 信息” → App Store 服务器通知：生产环境和沙盒的网址都填
    https://game.pipimj.com/apple 版本选第 2 版。退款和续订靠它通知游戏服务器。

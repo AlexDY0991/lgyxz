@@ -15,7 +15,10 @@ export const updated=new Set([
  'wisp','crab','elk','moth','ray',
  'mirror','scribe','curator',
  'acolyte','wyrm','warden',
- 'watch','keeper','judge','whale','stag','host','mute','buyer','sands','bare','jar','tally','suit','lamplighter'
+ 'watch','keeper','judge','whale','stag','host','mute','buyer','sands','bare','jar','tally','suit','lamplighter',
+ // 每座洞穴自己的怪，和只在夜里、只来一次的。
+ 'beetle','ashmoth','ropesnake','jelly','hermit','blindfish','lampfish','carver','otter','drownling','icepin','icecutter','candle','copyhand','scholar','prior',
+ 'puppet','waterjar','sandcat','nightwatch','backward','scorpion','hourman','mender','ember','snowman','camel','golden','underice'
 ])
 const model=k=>beasts[k][1].split('.')[0]
 const covered=k=>updated.has(model(k))

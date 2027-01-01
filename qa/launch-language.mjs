@@ -18,7 +18,7 @@ assert.equal(frame('loading','ok',true,'old'),'invalid')
 for(const m of ['游戏启动失败','Version sync failed.','The game could not be opened.'])assert.equal(frame(undefined,m),'invalid')
 assert.equal(frame(undefined,'Loading'),'wait')
 const pbx=fs.readFileSync('ios/Longge.xcodeproj/project.pbxproj','utf8')
-for(const [loc,name] of [['en','Legends of Longge'],['zh-Hans','龙哥传说'],['zh-Hant','龍哥傳說']]){
+for(const [loc,name] of [['en','13th Chime'],['zh-Hans','第十三声'],['zh-Hant','第十三聲']]){
  const file=loc+'.lproj/InfoPlist.strings'
  assert(pbx.includes(file))
  assert.equal(fs.readFileSync('ios/'+file,'utf8').trim(),'"CFBundleDisplayName" = "'+name+'";')

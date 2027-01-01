@@ -4,6 +4,7 @@
   hy3d.py query 名字
   hy3d.py paint 名字 图.jpg                             给形状上色，texture-3.6-flash 15 点
   hy3d.py query 名字-paint
+flash 的形状额度用完以后：hy3d.py low 名字 图的公开网址   用低面数型号出形状，10 点，再照样上色
 每次实际扣的点数记在 art/refs/hunyuan/credits.tsv。"""
 import sys,json,base64,urllib.request,urllib.error,time,os
 D=os.environ.get('HY3D_DIR','build/hy3d')+'/';BOOK=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../art/refs/hunyuan/credits.tsv');H='https://tokenhub.tencentmaas.com/v1/api/3d/'
@@ -17,6 +18,10 @@ if op=='submit':
     for a in sys.argv[4:]:
         k,v=a.split('=');b[k]=json.loads(v) if v[:1] in '0123456789tf[{' and v not in('2k','4k') else v
     r=post('submit',b);print({k:v for k,v in b.items() if k!='image_base64'},r)
+    if r.get('id'):json.dump({'id':r['id'],'model':b['model']},open(D+name+'.json','w'))
+elif op=='low':
+    # 低面数的型号，单独一份额度。只收公开网址，面已经很少，只有形状，接着上色。
+    b={'model':'hy-3d-polygen-image-3.0','image_url':sys.argv[3]};r=post('submit',b);print(b['model'],r)
     if r.get('id'):json.dump({'id':r['id'],'model':b['model']},open(D+name+'.json','w'))
 elif op=='paint':
     # 形状的下载地址 24 小时内有效，直接交给上色的型号。
@@ -35,7 +40,8 @@ else:
     print(name,json.dumps({k:v for k,v in r.items() if k!='data'},ensure_ascii=False)[:700])
     if r.get('status')=='completed':
         for d in r.get('data') or []:
-            if d.get('type')=='glb' or '.glb' in str(d.get('url')):j['glb']=d.get('url')
+            u=d.get('url') or d.get('glb_url')
+            if d.get('type')=='glb' or '.glb' in str(u):j['glb']=u
         json.dump(j,open(D+name+'.json','w'))
         row='\t'.join([j['id'],name,j['model'],str(r.get('result_credit_consumed'))])
         if row.split('\t')[0] not in(open(BOOK).read() if os.path.exists(BOOK) else ''):open(BOOK,'a').write(row+'\n')

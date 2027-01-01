@@ -21,7 +21,7 @@ export const hourTurn=now=>Math.floor(now/HOURS.every)
 /** Seconds a lamp burns, then rests; before it draws somebody; how far a
  * lantern and a lamp reach (what stands outside is not even sent). */
 export const LAMP={burn:75,rest:45,lure:4,own:205,reach:235}
-const mob=['hollow','shard','spark','lantern']
+const mob=['hollow','beetle','ashmoth']
 const lit=(g,b)=>b.until>g.t
 export const mine={
  use(g,p,b){
@@ -101,7 +101,7 @@ const tide={
    if(low){for(const b of g.points)if(b.id.startsWith('sunk'))b.took=new Set();g.warned=false;g.announce('退潮了 · 露出了近路和木箱','','learn')}
    else if(g.players.length&&g.t>9){
     g.announce('涨潮了 · 水里有东西跟着上来了')
-    const p=pick(g,here(g));if(p)comes(g,step(p,g.rng()*6.28,150),['sailor','shell','sailor'],p,'tide')
+    const p=pick(g,here(g));if(p)comes(g,step(p,g.rng()*6.28,150),['sailor','ropesnake','sailor'],p,'tide')
    }
   }
   if(low&&left<12&&!g.warned){g.warned=true;g.announce('潮水快回来了 · 还有 12 秒')}
@@ -175,7 +175,7 @@ const crypt={
   b.cold=g.t+STATUE.rest
   g.after(.9,()=>{
    g.fx('nova',b,{c:'#c9d2e4',r:46,flash:.3,shake:1});g.announce('石像醒了')
-   comes(g,b,['burier','mourner','mourner'],p,b.id,'醒来的石像')
+   comes(g,b,['prior','scholar','scholar'],p,b.id,'醒来的石像')
    const e=g.mobs.find(v=>live(v)&&v.group===b.id&&v.elite);if(e)e.gift=2
   })
  },
@@ -199,12 +199,12 @@ const city={
   g.channel(p,'推开门',1.3,()=>{
    if(g.vault)return
    g.vault={at:at(b),until:g.t+150,wave:1};g.announce('密室开了 · 有人守在里面')
-   comes(g,b,['hourguard','sander','buyer','sander'],p,'vault','守密室的人')
+   comes(g,b,['nightwatch','puppet','waterjar','puppet'],p,'vault','守密室的人')
   })
  },
  tick(g){
   const v=g.vault;if(!v||g.groupAlive('vault'))return g.t>v?.until&&clearVault(g)
-  if(v.wave<2){v.wave=2;const p=near(g,v.at,here(g));if(p)comes(g,v.at,['dunelk','hawker','hawker'],p,'vault','库房里的影子');return}
+  if(v.wave<2){v.wave=2;const p=near(g,v.at,here(g));if(p)comes(g,v.at,['nightwatch','sandcat','sandcat'],p,'vault','库房里的影子');return}
   for(const p of here(g))if(!p.bot&&dst(p,v.at)<300&&!looked(g,p)){(p.data.vaults??={})[g.z.id]=dayOf(g.world.now());g.windfall(p,v.at,'vault')}
   g.vault=null
  },
