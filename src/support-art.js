@@ -342,6 +342,9 @@ function music(g,e,v,p,floor,low,t,k){
   if(s){
    // A resonating line of vertical strings, interrupted by the bodies.
    const count=low?15:38
+   if(e.pulse===3){
+    g.save();g.scale(1,S);arc(g,w*.64,shade(gold,1-k),1.3);g.restore()
+   }
    for(let j=0;j<count;j++){
     const a=j*tau/count+(e.silent?.17:0),x=w*cos(a),y=w*S*sin(a)
     const h=(6+27*sin(t*13+a*5)**4)*sin(PI*k)
@@ -475,6 +478,8 @@ export function supportLife(e){
   if(e.key==='H07W'||e.key==='H07R'||e.key==='H10R')return 1.55
   if(e.key==='H13E'||e.key==='H11W')return 1.55
  }
+ // Fast thorns pulse every half second. Let each hedge clear before the next.
+ if(e.key==='H11K'&&e.type==='knack'&&e.way===1)return .44
  if(e.key==='H11E'&&e.type==='burst')return e.way?.4:.69
  if(e.key==='H07Q'&&e.type==='bolt')return e.way?.24:.47
  if(e.key==='H07R'&&e.type==='nova')return e.way?.59:.95

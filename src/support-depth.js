@@ -328,6 +328,14 @@ function ocean(ctx,e,z){
  const t=e.age,k=t/e.life,to=pos(e.to),start=pos(e)
  if(e.type==='wave'){
   const f=unit(add(to,start,-1)),u=ease(k*1.45),o=mix(start,to,u)
+  if(e.returning){
+   // Two smaller streams fold back along the actual reverse sweep.
+   for(const s of [-1,1]){
+    const path=v=>lift(add(mix(start,o,v),cross(f,up),s*z*(6+14*sin(PI*v))),4+14*z*sin(PI*v))
+    stroke(ctx.light,path,18,.91*z,e.way?0x409aff:mint,white,.8)
+    glint(ctx.light,path(.84),4*z,gold)
+   }
+  }
   if(e.way)breaker(ctx,o,f,z,t)
   else shell(ctx,lift(o,2),t,z)
   for(let i=-1;i<=1;i++){
@@ -362,3 +370,21 @@ export function supportDepth(ctx,e,frame,actor){
  return true
 }
 export {front,rise,stroke,glint,petal,moth,lantern,note,friends,bridge,shell}
+
+// Companion count comes from live units, not the six spell projectiles.
+// Highlight the extra pet with a pair of golden motes, never draw a fake pet.
+export function fourthMoth(ctx,frame){
+ const p=frame.me
+ if(p?.model!==13||!frame.units)return
+ let count=0,last
+ for(const q of frame.units)if(q.pet&&q.model==='moon'&&q.owner===p.id&&!q.dead&&!q.gone){
+  count++
+  if(!last||q.id>last.id)last=q
+ }
+ if(count!==4)return
+ const t=frame.t||0
+ for(const s of [-1,1]){
+  const o=lift(add(pos(last),dir(t*3),s*8),12+s*2*sin(t*6))
+  glint(ctx.light,o,2.4,gold)
+ }
+}

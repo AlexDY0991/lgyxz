@@ -1,5 +1,6 @@
 // Authored in world units. The combat event supplies the endpoints, radius
 // and contact time. No replay of a hit from a local particle timer.
+import {secondRush} from './fork-cues.js'
 import {launchPoint} from './combat-strokes.js'
 import {S,U} from './core.js'
 import {PI,tau,sin,cos,px,out,shade,line,arc,poly,star,dot,glowAt,lozenge} from './ink.js'
@@ -316,6 +317,16 @@ export function styleArt(g,e,v,floor,low){
   if(['H01W','H01R','H08E','H08R','H09R'].includes(e.key))g.translate(u.x-e.x,u.y-e.y)
  }
  const risk=v.frame.threats?.length||v.risk
+ if(!floor&&!risk&&!v.reduced&&e.to&&secondRush(e,v.frame)){
+  const x=e.to.x-e.x,y=e.to.y-e.y,c=e.key==='H01E'?ember:jade
+  const u=out(px(e.age/.26))
+  g.save();g.translate(x*u,y*u-10);g.rotate(Math.atan2(y,x))
+  for(const j of [0,1]){
+   const d=7-j*10
+   line(g,[d-7,-10,d,0,d-7,10],shade(c,px(1-e.age/.37)),2.35)
+  }
+  g.restore()
+ }
  if(risk)g.globalAlpha*=floor?.26:.48
  // In a crowded warning, compact allied damage accents as well as casts.
  // Keep the actual contact and endpoints. The warning owns the ground.

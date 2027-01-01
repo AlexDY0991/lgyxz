@@ -1,3 +1,4 @@
+import {bindCue} from './fork-cues.js'
 import {supportArt,supportLife} from './support-art.js'
 import {styleArt,styleLife} from './style-art.js'
 import {bladeArt,bladeLife,bindBlade} from './peiran.js'
@@ -30,6 +31,7 @@ const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#f
  fan:['#5a2fd8','#b58cff','#f4e8ff'],arc:['#1d6fd6','#7fe4ff','#f0ffff'],heal:jade,slash:['#a31c10','#ff5a34','#ffe1c0']}
 export const hues=h=>gamut[manner(h)]||sun
 function family(e){
+ if(e.key==='H10P'&&e.type==='beam'&&e.mend)return jade
  if(e.mob)return beasts[e.mob]||beasts.slash
  return other[e.key]||gamut[manner(heroOf(e.key)||e.basic||e.hero)]||(e.c?[e.c,e.c,white]:sun)
 }
@@ -1269,7 +1271,7 @@ export class SpellLayer{
    fx.splice(Math.max(0,at),1)
   }
   const mark={...e,p:family(e),age:0,life,salt:(++this.serial*37)%511}
-  bindBlade(mark,fx)
+  bindBlade(mark,fx);bindCue(mark,fx)
   fx.push(mark)
   return true
  }

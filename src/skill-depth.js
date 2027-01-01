@@ -6,7 +6,7 @@ import {arrowProgress} from './battle-light.js'
 
 import {tau,up,right,sat,ease,add,unit,cross,mix,dir,pos,joint} from './skill-shapes.js'
 import {finale} from './finale.js'
-import {supportDepth} from './support-depth.js'
+import {supportDepth,fourthMoth} from './support-depth.js'
 
 const {sin,cos,PI}=Math
 const white=0xfff5cc,gold=0xffb637,bronze=0x8b421b,red=0xff4116,ice=0x9eefff
@@ -199,6 +199,12 @@ function frost(ctx,e,actor){
   }
   return
  }
+ if(e.pulse===2){
+  for(let i=0;i<6;i++){
+   const v=dir(i*tau/6+.4),p=add(o,v,e.r*(1-u*.73))
+   l.point(add(p,up,33*fade),p,2.1*fade,0x2974ca,ice)
+  }
+ }
  if(e.way){
   const r=e.r*(.96-.42*u)
   for(const s of [-1,1]){
@@ -242,7 +248,9 @@ function cut({body:b,light:l},e,actor){
   const row=[-1.38,-.75,-.16,0,.12,.48,.54].map(x=>edge(u,r+x*w))
   if(prev){
    l.quad(prev[0],row[0],row[1],prev[1],0x4c0909,red,fade*.44)
-   b.quad(prev[1],row[1],row[2],prev[2],h?0x451b1a:0xa81026,h?gold:red)
+   // Dense cutting edge, transparent falloff on the back of a heavy blade.
+   if(h)l.quad(prev[1],row[1],row[2],prev[2],0x752416,gold,.61*fade)
+   else b.quad(prev[1],row[1],row[2],prev[2],0xa81026,red)
    b.quad(prev[2],row[2],row[3],prev[3],gold,white)
    l.quad(prev[3],row[3],row[4],prev[4],white,red,fade)
    l.quad(prev[5],row[5],row[6],prev[6],red,gold,fade*.78)
@@ -326,6 +334,7 @@ export class SkillDepth{
    if(body.overflow||light.overflow){body.n=n;light.n=m}
    else e.depth=true
   }
+  if(!skip&&light.n+24<=light.xyz.count)fourthMoth(this,frame)
   body.end();light.end()
  }
 }
