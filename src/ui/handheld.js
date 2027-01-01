@@ -1,9 +1,9 @@
 import {english,own,either,tr} from '../tongue.js'
 import {canBuzz} from '../impact.js'
 import {heroes,skills,learned,mastery,code,dungeons,dungeonIds,isRaid,PARTY_MAX,crewMax,crewText,needsParty,soloRaid} from '../core.js'
-import {level,reach,stats,studied,studyHint,ownSkills,legal,SKILL_CAP,gearIcon,rarity} from '../loot.js'
+import {level,reach,stats,studied,studyHint,ownSkills,armed,inHand,legal,SKILL_CAP,gearIcon,rarity} from '../loot.js'
 import {ownLv,styleName,styleOfSave,STYLES} from '../styles.js'
-import {told,forkTold} from './markdoor.js'
+import {forkTold} from './markdoor.js'
 import {forked,FORK_LV} from '../forks.js'
 import {lootStrip} from './dungeon-loot.js'
 import {tabs,room} from './armory.js'
@@ -22,7 +22,7 @@ export function signaturePair(v,h,x,y,w,height){
  })
 }
 export function skillPage(v){
- const q=v.sheet,p=v.profile,h=heroes[p.hero-1],training=q.trial,book=q.ids
+ const q=v.sheet,p=v.profile,h=armed(p),training=q.trial,book=q.ids
  const more=room(v),{x,y}=v.shell(training?'演武场':'招式书','',1280+more,748)
  const a=x+34,b=x+747,wide=499+more,lv=level(p),st=stats(p),hub=v.frame.zone===8
  const known=id=>training||h.skills.some(s=>s.id===id)||studied(p,id)
@@ -68,18 +68,18 @@ export function skillPage(v){
    const Y=y+369+i*125
    v.text(build.name,a,Y+18,26,gold,'left',serif,600)
    v.text(build.idea,a,Y+65,21,pale,'left',ui,500,0,481)
-   const ok=build.ids.every(known)
-   v.button('suggest'+i,ok?'载入':'未解锁',a+502,Y+9,159,72,()=>{q.ids=[...build.ids];q.view=q.ids[0];q.i=q.tab=0},false,false,ok)
+   const ok=inHand(p,build.ids).every(known)
+   v.button('suggest'+i,ok?'载入':'未解锁',a+502,Y+9,159,72,()=>{q.ids=inHand(p,build.ids);q.view=q.ids[0];q.i=q.tab=0},false,false,ok)
   })
  }else{
   for(const [i,label] of ['独行','队伍'].entries()){
    const Y=y+380+i*117,set=p.sets[p.hero-1][i],ok=level(p)>=20
    v.text(label,a,Y+33,24,gold)
-   if(set)set.ids.forEach((id,k)=>v.artIcon(skills[id].icon,a+68+k*55,Y+6,53))
+   if(set)inHand(p,set.ids,set.style).forEach((id,k)=>v.artIcon(skills[id].icon,a+68+k*55,Y+6,53))
    else v.text(ok?'尚未保存':'20 级解锁',a+82,Y+33,21,dim)
    const save=()=>{v.gear({op:'preset',i})}
    v.button('saveSet'+i,set?'覆盖':'保存',a+306,Y,111,67,()=>set?v.ask('覆盖预设','将当前已生效的装备和招式保存到「'+label+'」。',()=>{v.back();save()}):save(),false,false,ok)
-   v.button('loadSet'+i,'使用',a+427,Y,111,67,()=>{v.gear({op:'load',i});q.ids=[...set.ids];q.view=q.ids[0];q.i=0},true,false,ok&&!!set)
+   v.button('loadSet'+i,'使用',a+427,Y,111,67,()=>{v.gear({op:'load',i});q.ids=inHand(p,set.ids,set.style);q.view=q.ids[0];q.i=0},true,false,ok&&!!set)
    v.button('clearSet'+i,'清除',a+548,Y,111,67,()=>v.ask('清除预设','清除「'+label+'」的装备和招式配置？',()=>{v.back();v.gear({op:'clear',i})}),false,false,ok&&!!set)
   }
  }
@@ -88,12 +88,12 @@ export function skillPage(v){
  v.artIcon(s.icon,b,y+106,92,gold)
  v.text(s.name,b+113,y+133,30,gold,'left',serif,600,0,wide-128)
  v.text(passive?'英雄被动':(ult?'终极技能':'普通技能')+'     冷却 '+s.cd+' 秒'+(early(s)?'     '+early(s):''),b+113,y+178,22,jade)
- const deep=v.para(told(p,s),b,y+246,wide-16,24,ivory,37,ui,5)
- if(s.id==='T01')v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,2)
- if(s.id===h.mastery?.id)v.para(s.why,b,y+248+deep,wide-16,21,antique,28,ui,1)
+ const deep=v.para(s.detail,b,y+246,wide-16,24,ivory,37,ui,5)
+ if(s.id==='T01')v.para(s.why||'',b,y+248+deep,wide-16,21,antique,28,ui,2)
+ if(s.id===h.mastery?.id)v.para(s.why||'',b,y+248+deep,wide-16,21,antique,28,ui,1)
  const swap=!training&&at>=0&&at!==slot&&at!==3
  if(at>=0&&!training){
-  const cap=SKILL_CAP[at]+1,now=st.pts[at]+1,n=(wide-16-(cap-1)*7)/cap,own='QWER'.indexOf(s.id[3]),can=forked(p.hero)&&/^H\d\d[QWER]$/.test(s.id),fk=can&&forkTold(p,s,lv)
+  const cap=SKILL_CAP[at]+1,now=st.pts[at]+1,n=(wide-16-(cap-1)*7)/cap,own='QWER'.indexOf(s.id[3]),can=forked(p.hero)&&/^[HK]\d\d[QWER]$/.test(s.id),fk=can&&forkTold(p,s,lv)
   v.text('等级  '+now+' / '+cap+(st.skill[at]?'     装备 +'+st.skill[at]:''),b,y+430,24,gold,'left',ui,600)
   for(let i=0;i<cap;i++)trim(v.g,b+i*(n+7),y+454,n,13,i<now?null:'#5a4a36',i<now?'#f0c778':'#0b0d11',2,1)
   if(can&&lv<FORK_LV[own])v.text(FORK_LV[own]+' 级开放变体',b,y+500,21,dim)
@@ -107,7 +107,7 @@ export function skillPage(v){
  if(swap)v.button('swap','换至第 '+(slot+1)+' 格',b,y+530,244,67,()=>{book[at]=book[slot];book[slot]=s.id;q.i=slot})
  const valid=legal(p,p.hero,book,training)
  score(v.g,a,y+616,1207+more)
- v.button('initial','恢复本职',a,y+639,200,72,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
+ v.button('initial','恢复本职',a,y+639,200,72,()=>{q.ids=inHand(p,ownSkills(p.hero));q.i=0;q.view=q.ids[0]})
  if(training||v.frame.me.loan)v.button('endLoan','结束试招',a+215,y+639,206,72,()=>{v.gear({op:'endLoan'});v.close()})
  else if(hub)v.button('borrow','演武场',a+215,y+639,206,72,()=>v.open('practice'))
  v.button('bind',q.locked?'本局招式':valid?training?'开始试招':'确认装配':'需保留本职招式',b,y+639,wide-16,72,()=>{

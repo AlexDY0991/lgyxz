@@ -12,13 +12,14 @@ import { bondsFor,applyBonds } from './bonds.js'
 import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
-import { styleCast,styleEdge,styleLand,styleHurt,styleFell,styleSwing,styleBreak,styleTake,styleHeal,novaWorth,novaTouch,refrain,retort,shade,reachOut,dawnShot,bloom,bite,moths,answer,haste,heft,thirdCut } from './stylecast.js'
-import { way,styleOfSave,OWN_LV } from './styles.js'
+import { NEED,MATE,MEND,CALM,kitCast,kitEdge,kitLand,kitSwing,kitTake,kitHurt,kitTick,refuse,critWorth,critChance,chiefWorth,quick,drink,paceOf,plainOf,ownBeat,steadfast,runner,moths,bite,biting,prey } from './kits.js'
+import { way,styleOfSave,OWN_LV,STYLES } from './styles.js'
 import { forksAt } from './forks.js'
 import { applyMarks,markBasic,markSkill,markCast,markRoll,markHurt,markKill,markEdge,markHaste,markTick } from './markcraft.js'
 
-/** 晨星箭 draws this long, in seconds. */
-export const CHARGE=1.5
+/** A common foe can be held this long in a row, in seconds, then not for a
+ * while; an elite half as long each time, a chief not at all. */
+const HELD=3,FREE=3
 /** Cells a chasing foe may search for a way round on a large map (about a
  * 450-unit square); a target further round than that is given up on. */
 const CHASE_CELLS=24000
@@ -65,10 +66,10 @@ export function setHero(p,refill=false){
  if(!p.even){applyBoons(p.stat,p.boons);applyMarks(p.stat,p.marks)}
  p.name=p.data.name||heroes[p.hero-1].name;p.radius=6;p.mhp=p.stat.hp
  p.hp=refill?p.mhp:Math.min(p.mhp,Math.round(old*p.mhp))
- p.style=p.even?0:p.mirror?p.mirrorStyle||0:styleOfSave(p.data)
+ p.style=p.even||p.duel?0:p.mirror?p.mirrorStyle||0:styleOfSave(p.data)
  p.fork=p.even?null:p.mirror?p.mirrorFork||null:forksAt(p.data,p.stat.lv)
  p.look=p.bot?0:appearance(p.data)
- p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data))]
+ p.book=[...(p.even?levelBook(p.hero):p.loan||active(p.data,p.style))]
 }
 export function player(id,profile,bot=false){
  let p={id,bot,data:profile,player:true,x:0,y:0,a:2.4,speed:0,hp:1,mhp:1,mail:[],seen:0,disconnected:false,input:{},cool:{},state:{},motion:0,roll:2}
@@ -100,36 +101,17 @@ export class Combat {
  id(){return this.world.alloc()}
  fx(type,pos,props={}){
   if(this.fxQueue.length>=350)return
-  // A skill's picture may follow the way of fighting and the choice made.
-  if(props.source&&(props.basic===12||/^H12[QWERP]$/.test(props.key))){
-   // Emit zero explicitly for quick blades. Old duels omit the way entirely.
-   const p=this.players.find(q=>q.id===props.source),s=way(p)
-   if(s>=0){
-    const i=props.basic?4:'QWERP'.indexOf(props.key[3]),fork=p.fork?.[i]
-    props={way:s,...fork?{fork}:{},...props}
-    if(i===2&&fork===1&&!s&&p.state.again>this.t)props.again=true
-    if(i===4&&!s&&fork===2&&p.hp<p.mhp*.5)props.blood=true
-   }
-  }else if(props.source&&/^H\d\d[QWER]$/.test(props.key)){
-   const p=this.players.find(q=>q.id===props.source),s=way(p),fork=s>=0?p.fork?.['QWER'.indexOf(props.key[3])]:0
-   if(s>=0){
-    props={way:s,...fork?{fork}:{},...props}
-    // Describe who actually receives the group effect at each pulse.
-    // The moonlight hits the ground, but healing is centred on its caster.
-    if(type==='cast'&&!s&&['H07W','H07R','H10R'].includes(props.key)||
-     s&&props.key==='H13R'&&(type==='nova'||type==='burst')){
-     props.links=unitsIn(this.friends(p),p,10*U).map(q=>q.id)
-    }
-    if(s&&type==='cast'&&(props.key==='H11W'||props.key==='H10W')){
-     props.ally=p.id;props.to=at(p)
-    }
-   }
-  }else if(props.source&&(props.key==='H11K'||props.key==='H13P'||type==='hit'&&!props.key&&props.heavy&&!props.hero)){
-   const p=this.players.find(q=>q.id===props.source),s=way(p)
-   if(s>=0&&props.key)props={...props,way:s}
-   // The retaliation in styleHurt emits an unkeyed heavy contact. Normal
-   // hero hits always include the hero, even when they have no skill key.
-   else if(s===1&&p.hero===11)props={...props,thorn:true}
+  // The second kit borrows the pictures of the first until its own are drawn:
+  // `way` tells them apart, `kit` is the skill's own number.
+  if(props.key&&/^K\d\d/.test(props.key))props={...props,way:1,kit:props.key,...props.key.startsWith('K08')?{}:{key:'H'+props.key.slice(1)}}
+  else if(props.source&&(props.basic===12||/^H\d\d[QWERP]$/.test(props.key))){
+   const s=way(this.players.find(q=>q.id===props.source))
+   if(s>=0)props={way:s,...props}
+  }
+  // Who actually receives a song.
+  if(type==='cast'&&['H07W','H07R','H10R'].includes(props.key)&&!props.links){
+   const p=this.players.find(q=>q.id===props.source)
+   if(p)props.links=unitsIn(this.friends(p),p,12*U).map(q=>q.id)
   }
   this.fxQueue.push({type,x:pos.x,y:pos.y,...props})
  }
@@ -202,29 +184,22 @@ export class Combat {
   let w=p.ward;p.ward=null;p.shield=0
   const owner=w.owner
   this.fx('shatter',p,{c:w.c,r:29})
-  if(w.frost&&live(p)&&p.scene===this)this.frostNova(p)
   if(w.mirror&&live(owner)&&owner.scene===this)this.splash(owner,p,3*U,1.2,moon)
   if(has(p,'GA06')&&ready(p,'GA06',this.t)&&live(p)){
    cd(p,'GA06',this.t,6);this.splash(p,p,3*U,.8,sky)
   }
  }
- /** 温雪: an ice shield bursting slows and hurts everything close by. */
- frostNova(p){
-  cd(p,'pass',this.t,10)
-  this.fx('nova',p,{c:sky,r:3*U,flash:.3,shake:.4,source:p.id,key:'H08P'})
-  for(const v of unitsIn(this.foes(p),p,3*U)){this.slowMob(v,.5,2);novaTouch(this,p,v);this.hit(p,v,novaWorth(p))}
- }
  /** Lending a hand: striking a foe, or mending and shielding somebody else.
   * What a dungeon pays asks for it (journey.js). Kept in world time, which
   * runs on from floor to floor. */
  lend(p){if(p.player)p.hand=this.world.time}
- guard(owner,p,n,seconds,c=moon,mirror=false,frost=false){
+ guard(owner,p,n,seconds,c=moon,mirror=false){
   if(!live(p)||this.parted(owner,p))return
   if(owner.state?.warm>this.t){n*=1.6;owner.state.warm=0}
   const amount=n*(1+(owner.stat?.heal||0))*this.temper(p)
   if(p.ward&&p.shield>amount&&p.ward.end>this.t+.6)return
   if(p.ward)this.endWard(p)
-  p.ward={owner,end:this.t+seconds,c,mirror,frost};p.shield=amount
+  p.ward={owner,end:this.t+seconds,c,mirror};p.shield=amount
   if(owner!==p)this.lend(owner)
   this.fx('ward',p,{c,r:20,who:p.id});this.vigil(owner,p)
  }
@@ -238,7 +213,6 @@ export class Combat {
   if(!live(p)||this.parted(owner,p))return 0
   const weak=p.hp<p.mhp*.6
   if(!quiet&&owner?.state?.warm>this.t){n*=1.6;owner.state.warm=0}
-  if(owner?.player&&!owner.duel)n*=styleHeal(this,owner,p)
   const total=n*(1+(owner?.stat?.heal||0))*this.temper(p),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount;if(owner?.sum)owner.sum.healed+=amount
   if(owner&&owner!==p&&amount>=1)this.lend(owner)
@@ -280,19 +254,32 @@ export class Combat {
  /** Hold a foe in place. A rival is held briefly, then cannot be held again
   * for a while, so one hero can never lock another down. */
  daze(v,seconds){
-  if(!v.player){v.stun=this.t+seconds;return}
-  if(v.steady>this.t){this.fx('number',v,{text:'抵抗',c:sky,style:'word',who:v.id});return}
+  const t=this.t
+  if(!v.player){
+   if(v.boss||v.freeUntil>t)return false
+   if(v.elite||v.chief)seconds*=.5
+   if(t>(v.heldEnd||0)+1)v.heldSum=0
+   const from=Math.max(t,v.stun||0),end=Math.min(t+seconds,from+HELD-(v.heldSum||0))
+   if(end<=from)return v.stun>t
+   v.heldSum=(v.heldSum||0)+end-from;v.stun=v.heldEnd=end
+   if(v.heldSum>HELD-.05)v.freeUntil=end+FREE
+   return true
+  }
+  if(v.steady>t){this.fx('number',v,{text:'抵抗',c:sky,style:'word',who:v.id});return false}
   v.stun=Math.max(v.stun||0,this.t+Math.min(seconds,TUNE.pvpStun)*(1-(v.stat.ten||0)))
   v.steady=v.stun+TUNE.pvpSteady;v.hold=null;v.input={...v.input,mx:0,my:0}
   this.fx('number',v,{text:'眩晕',style:'word',c:'#ffd27a',who:v.id})
+  return true
  }
+ /** A gesture, for blows that come later than the button. */
+ pose(p,name,sec){animate(p,name,this.t,sec)}
  fracture(p,e,time=5){
   if(!live(e)||e.stagger>this.t||e.dummy)return
   e.tough=0;e.breakCount=(e.breakCount||0)+1;e.stagger=this.t+time
   this.cancel(e);e.dash=null;e.lift=0;e.speed=0;e.pose=''
   this.fx('break',e,{who:e.id,fracture:true,c:sky,r:46,flash:.53,shake:1.5});this.fx('number',e,{who:e.id,text:'破韧',c:sky,style:'word'})
   if(p?.stat){
-   this.relic(p);styleBreak(this,p)
+   this.relic(p)
    if(has(p,'SD03')){e.loose=this.t+6;this.fx('ward',e,{c:'#e8b566',r:e.radius+16})}
    if(p.stat.tal?.chime)for(const q of this.friends(p))if(live(q)&&q.state)q.state.chime={until:this.t+6,n:p.stat.tal.chime}
   }
@@ -319,7 +306,7 @@ export class Combat {
    if(v.hp>v.mhp*.7)n*=1+(k.lead||0)
   }
   if(b)n*=(1+b.edge)*(b.rime&&v.slowUntil>t?1+b.rime:1)
-  n*=styleEdge(this,p,v,broken)
+  n*=kitEdge(this,p,v)
   return p.marks?n*markEdge(this,p,v):n
  }
  relic(p){
@@ -353,30 +340,30 @@ export class Combat {
   this.fx('burst',where,{r,c,flash:.21})
   for(let v of unitsIn(this.foes(p),where,r))if(!filter||filter(v))this.hit(p,v,ratio)
  }
- hit(p,v,ratio,ctx=null,kind='proc',heavy=false){
+ /** kind: 'proc' what gear sets off, 'soft' lasting ground, thorns and moths
+  * (can crit, sets nothing off), 'burn' (its owner has rolled for it). */
+ hit(p,v,ratio,ctx=null,kind='proc',heavy=false,sure=false){
   if(!live(v)||!v.player&&v.invuln>this.t||p.scene!==this||!live(p)||ratio<=0)return
   if(v.player&&!this.rivals(p,v))return
   const first=ctx&&!ctx.seen.has(v.id),direct=!!ctx||kind==='basic'
   const broken=v.stagger>this.t
-  const frozen=p.hero===8&&v.frozen>this.t
-  const marked=p.hero===9&&v.sunBy===p.id&&v.sunMark>this.t
-  const seep=kind==='burn'
+  const seep=kind==='burn',quiet=seep||kind==='soft'
   // Tag the impact before a skill or proc can independently roll a crit.
   const basic=kind==='basic'||kind==='crit'||kind==='followup',swing=!ctx&&(kind==='basic'||kind==='crit')
   // Every hit can crit; basic attacks roll their own and arrive as 'crit'.
-  if(kind!=='basic'&&kind!=='crit'&&!seep&&p.stat.cdmg&&this.rng()<p.stat.crit){kind='crit';ratio*=p.stat.cdmg}
+  if(kind!=='basic'&&kind!=='crit'&&!seep&&p.stat.cdmg&&(sure||this.rng()<critChance(this,p,v))){kind='crit';ratio*=critWorth(this,p,v,sure)}
   // 陨火: the first damaging skill soon after a roll hits harder throughout.
   if(ctx&&p.state.ember>this.t&&has(p,'SC01')){p.state.ember=0;ctx.boost=(ctx.boost||1)*1.4}
   // 回声: the same for a roll that let a blow pass.
   if(ctx&&p.state.dodged>this.t){p.state.dodged=0;ctx.boost=(ctx.boost||1)*1.25}
   if(ctx?.boost)ratio*=ctx.boost
-  if(p.stat.boss&&(v.elite||v.boss||v.chief))ratio*=1+p.stat.boss
+  if(p.stat.boss&&(v.elite||v.boss||v.chief))ratio*=1+chiefWorth(this,p,v)
   // Foes above your level shrug off much of the blow: 11% less per level.
   const gap=p.player&&v.lv&&p.stat.lv?v.lv-p.stat.lv:0
   const reach=gap>0?Math.max(TUNE.gapFloor,1-TUNE.gapOut*gap):1
-  let amount=ratio*p.stat.power*reach*(this.law?lawDeal(this,p):1)*this.edge(p,v,broken)*(p.state.chorus>this.t?1.1:1)*(broken?1.25:1)*(frozen?1.25:1)*(marked?1.1:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)*oiled(p)
+  let amount=ratio*p.stat.power*reach*(this.law?lawDeal(this,p):1)*this.edge(p,v,broken)*(broken?1.25:1)*(v.shell>this.t?.48:1)*(p.state.blaze>this.t?1.1:1)*(p.state.zenith>this.t?1.15:1)*(p.state.vigil>this.t?1.08:1)*(v.opening>this.t?1.12:1)*oiled(p)
   // 赤霄 and 霜月: a crit or an ultimate opens a window of extra damage.
-  if(kind==='crit'&&has(p,'SA01'))p.state.blaze=this.t+4
+  if(kind==='crit'&&!quiet&&has(p,'SA01'))p.state.blaze=this.t+4
   // 碎影 fall to any skill, and to the second plain blow at the latest.
   if(v.shard)amount=Math.max(amount,v.mhp*(kind==='basic'||seep?.5:1))
   if(v.player){
@@ -387,7 +374,7 @@ export class Combat {
    p.lastHit=this.t;p.engaged=this.t+4.5
   }else{v.hp-=amount;if(this.law==='chain'&&!seep&&!v.dummy)this.sharePain(p,v,amount)}
   v.flash=this.t+.095;v.lastHit=this.t
-  if(p.stat.leech&&p.player&&!v.dummy)this.heal(null,p,amount*p.stat.leech,true)
+  if(p.stat.leech&&p.player&&!v.dummy)this.heal(null,p,amount*p.stat.leech*drink(this,p),true)
   if(!v.dummy&&!v.player){
    p.lastHit=this.t;p.engaged=this.t+4.5
    if(!v.aggro)v.aggro=p.id
@@ -416,8 +403,8 @@ export class Combat {
    }
    if(m.record)m.total+=amount
   }
-  if(ctx||swing)styleLand(this,p,v,ctx,swing)
-  if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;if(!v.dead){this.kill(v,p);styleFell(this,p,v)}}
+  if(ctx||swing)kitLand(this,p,v,kind==='crit')
+  if(v.hp<=0&&!v.dummy&&!v.player){v.hp=0;if(!v.dead)this.kill(v,p)}
   if(first&&p.marks)markSkill(this,p,v,ctx)
   if(!direct)return amount
   const t=this.t
@@ -436,7 +423,6 @@ export class Combat {
    if(!ctx.bonusUsed&&ctx.bonus){
     ctx.bonusUsed=true;this.splash(p,v,32,ctx.bonus,playerColor(p))
     if(p.hero===2)p.stack=0
-    if(p.hero===7){p.stack=Math.max(0,p.stack-1);this.heal(p,p,p.mhp*.03)}
    }
    if(p.hero===4&&ready(p,'pass',this.t)){
     const patient=unitsIn(this.friends(p),p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
@@ -493,9 +479,7 @@ export class Combat {
    if(live(e)){this.stagger(p,e,25,true);this.hit(p,e,1.4)}
    return
   }
-  if(p.state.sheath>time&&!props.dot&&!props.must){p.draw(true,e);return}
   const block=p.state.block>time&&e&&angleDist(dir(p,e),p.state.guardAngle)<1.78
-  if(block&&!props.dot&&!props.must&&answer(this,p,e))return
   // Physical blows can be dodged outright.
   if(props.physical&&!props.must&&p.stat?.dodge&&this.rng()<p.stat.dodge){
    this.fx('number',p,{text:'闪避',style:'word',c:sky,who:p.id});return
@@ -505,7 +489,7 @@ export class Combat {
   let damage=props.must?p.mhp*ratio:(blow??ratio*foeHit(L))*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
   if(!props.must){
-   damage*=this.cover(p)*(p.state?styleTake(this,p):1)*(1-(p.stat?.bless?.plate||0))
+   damage*=this.cover(p)*(p.state?kitTake(this,p,e):1)*(1-(p.stat?.bless?.plate||0))
    if(p.state.breath?.until>time)damage*=1-p.state.breath.n
    if(!blow)damage*=this.menace||1
    if(this.law)damage*=lawTake(this,p,e)
@@ -513,22 +497,21 @@ export class Combat {
   if(!props.must&&!props.dot&&!blow)damage*=!this.z.dungeon?TUNE.hitField:this.z.party?(e?.boss?TUNE.hitRaid:TUNE.hitRaidTrash):TUNE.hitSolo
   // Foes above your level hit harder, those below you softer.
   if(e?.lv&&p.stat?.lv){const d=e.lv-p.stat.lv;damage*=clamp(1+(d>0?TUNE.gapIn:.07)*d,.6,2.2)}
-  // 替你挡: a heavy blow on a guarded friend lands on 顾山茶 instead, halved.
+  // 替你挡: half of every blow on a guarded friend lands on 顾山茶 instead,
+  // and she feels less of it. She never takes the last of it for somebody.
   const vow=p.state.vow
-  if(vow?.end>time&&!props.dot&&!props.must&&damage>=p.mhp*.08){
-   p.state.vow=null
+  if(vow?.end>time&&!props.must&&!props.shared){
    const g=this.players.find(q=>q.id===vow.id)
-   if(g===p)damage*=.5
-   else if(live(g)&&g.scene===this){
-    this.fx('beam',p,{to:at(g),c:rose,key:'H11X',source:g.id});this.fx('number',p,{text:'替你挡',style:'word',c:rose,who:p.id})
-    this.hurt(g,e,ratio*.5,{...props,...blow?{blow:blow*.5}:{}});return
-   }
+   if(g!==p&&live(g)&&g.scene===this&&g.hp>g.mhp*.08){
+    damage*=.5
+    const part=Math.min(damage*.7/g.mhp,g.hp/g.mhp-.02)
+    if(part>0)this.hurt(g,e,part,{must:true,shared:true,dot:true})
+   }else if(g!==p)p.state.vow=null
   }
   if(!props.must&&!props.dot&&damage>p.mhp*.2&&has(p,'GC03')&&ready(p,'GC03',time)){cd(p,'GC03',time,18);damage*=.5;this.fx('number',p,{text:'余温',c:'#ffb67a',style:'word',who:p.id})}
   const whole=damage
-  if(!props.dot&&!props.must&&p.player)styleHurt(this,p,e)
-  if((block||p.shield>0)&&!props.must){
-   if(p.hero===1&&ready(p,'pass',time)){p.state.retort=true;cd(p,'pass',time,6)}
+  if(!props.dot&&!props.must&&p.player)kitHurt(this,p,e)
+  if((block||p.shield>0)&&(!props.must||props.shared)){
    if(has(p,'GA02')&&ready(p,'GA02',time)){p.state.roots=true;cd(p,'GA02',time,6)}
    if(p.shield>0){
     const take=Math.min(damage,p.shield)
@@ -543,14 +526,13 @@ export class Combat {
    if(p.insulated)p.insulated=false
    else p.slow=Math.max(p.slow,time+props.slow*ten)
   }
-  if(props.stun&&!p.dead){
+  if(props.stun&&!p.dead&&!(props.stun<1&&steadfast(p))){
    p.stun=Math.max(p.stun,time+props.stun*ten);p.hold=null
    this.fx('number',p,{text:'眩晕',style:'word',c:'#ffd27a',who:p.id})
   }
   if(damage<.1)return blow?whole:undefined
-  if(p.hero===11&&p.duel&&!props.dot&&p.stack<5&&++p.stack===5)this.fx('number',p,{text:'誓约已满',c:rose,style:'word',who:p.id})
   p.hp=Math.max(0,p.hp-damage);p.flash=this.t+.15
-  if(!blow){
+  if(!blow&&!(props.shared&&damage<p.mhp*.004)){
    this.fx('number',p,{text:'−'+Math.round(damage),who:p.id,c:'#fc9179',style:'hurt'})
    this.fx('hit',p,{r:12,c:wine,who:p.id,shake:ratio>.2?.85:0})
   }
@@ -570,23 +552,18 @@ export class Combat {
   return whole
  }
 
- /** 顾山茶 shields the people near her: 10% less damage within 6 yards, and
-  * 30% less inside her 不落花城. */
+ /** What friends take off a blow: 花城 spares whoever stands within 6 yards
+  * of her, 立门 whoever stands behind it. */
  cover(p){
-  let k=1,wall=1,slow=1
+  let k=1,wall=1
   for(const g of this.friends(p)){
    if(!live(g))continue
    const w=g.state.wall
-   if(w?.end>this.t&&inside(p,w,6*U)&&(dst(p,w)<14||angleDist(dir(w,p),w.a)>1.45))wall=.55
-   if(this.playing(g,p,2))slow=.88
-   if(g.hero!==11||way(g)===1)continue
-   if(g!==p&&inside(p,g,6*U))k=Math.min(k,shade(g))
-   if(g.state.bastion>this.t&&inside(p,g.state.bastionAt,3.5*U))k=Math.min(k,k*.7)
+   if(w?.end>this.t&&inside(p,w,7*U)&&(dst(p,w)<20||angleDist(dir(w,p),w.a)>1.45))wall=Math.min(wall,w.cut)
+   if(g.hero===11&&!way(g)&&inside(p,g,6*U))k=.9
   }
-  return k*wall*slow
+  return k*wall
  }
- /** 换个调: is this tune (1 fast, 2 slow) of g's reaching p? */
- playing(g,p,tune){return g.state.tune===tune&&(g===p||way(g)!==1)&&live(g)&&g.book.includes('H07X')&&inside(p,g,10*U)}
  /** 羁绊: party mates standing on this map wake their shared bonds. */
  checkBonds(){
   if(this.z.arena)return
@@ -612,26 +589,22 @@ export class Combat {
   if(p.attackAt>this.t||p.busy>this.t||!live(v)||this.bars(p,'hit'))return
   p.a=dir(p,v)
   const ranged=p.stat.reach>=6,c=playerColor(p)
-  let crit=this.rng()<p.stat.crit
+  let crit=this.rng()<critChance(this,p,v)
   const {keen,counterUntil,temper}=p.state
   if(keen){crit=true;p.state.keen=false;p.state.temper=0}
-  const dawnUp=p.state.dawn>this.t,bash=p.hero===11&&p.stack>=5
   const stack=p.stack,combo=p.combo,comboAt=p.comboAt
-  if(bash)p.stack=0
   // Melee chains three swings; the third is a heavier finisher with a longer
   // recovery. Ranged fires a steady stream. Both stay near the old 0.7/s.
-  const swing=ranged?0:p.comboAt>this.t-1.3?p.combo%3+1:1
-  const heavy=swing===3
+  const swing=ranged?0:p.comboAt>this.t-1.3/Math.min(1,paceOf(this,p))?p.combo%3+1:1
+  const heavy=swing===3,pace=paceOf(this,p)
   p.combo=swing;p.comboAt=this.t
-  animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,ranged?.42:heavy?.5:.38)
-  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)*(dawnUp?.72:1)*haste(this,p)*(this.friends(p).some(g=>this.playing(g,p,1))?.87:1)*(p.marks?markHaste(this,p):1)
+  animate(p,ranged?'shot':heavy?'attack3':swing===2?'attack2':'attack',this.t,(ranged?.42:heavy?.5:.38)/Math.max(1,pace))
+  p.attackAt=this.t+(ranged?.78:heavy?.8:.62)/pace*(p.marks?markHaste(this,p):1)
   p.target=v.id
   const span=dst(p,v)
   // Only an uncommitted melee swing can be abandoned. A launched bolt,
   // or a cut already on screen, retains its direction and one hit.
-  const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,temper,bash,stack,combo,comboAt}
-  // 黎晓: the farther the shot, the harder it lands (up to 40% at 8 yards).
-  const far=p.hero===9&&way(p)!==1?1+reachOut(p)*clamp((span-3*U)/(5*U),0,1):1
+  const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,temper,stack,combo,comboAt}
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
   else this.after(heavy?.12:.06,()=>{
    if(cut.cancelled)return
@@ -640,40 +613,16 @@ export class Combat {
   },p)
   this.after(ranged?span/475+.05:heavy?.2:.13,()=>{
    if(cut?.cancelled||!live(v)||v.scene!==this)return
-   const third=p.hero===12&&p.stack===2
-   const damage=(bash?1.5:ranged?.56:heavy?.66:.42)*heft(p)+(third?thirdCut(p):0)
+   const damage=plainOf(this,p,ranged?.56:heavy?.66:.42,heavy)
    const counter=counterUntil>this.t&&counterUntil===p.state.counterUntil&&v.foe&&!v.player&&!v.dummy&&!p.duel
-   const landed=this.hit(p,v,damage*(counter?1.2:1)*(keen&&temper?1+temper:1)*far*(crit?p.stat.cdmg||1.5:1),null,crit?'crit':'basic',heavy||bash||third)
+   const ratio=damage*(counter?1.2:1)*(keen&&temper?1+temper:1)*(crit?critWorth(this,p,v):1)
+   const landed=this.hit(p,v,ratio,null,crit?'crit':'basic',heavy)
    if(landed&&counter){
     delete p.state.counterUntil
     this.fx('number',v,{text:'反击',beat:'counter',style:'word',c:GOLD,who:v.id,source:p.id,personal:true})
    }
    if(landed&&p.marks)markBasic(this,p,v)
-   if(landed&&p.hero===12){
-    p.stack=(p.stack+1)%3
-    if(third){
-     this.fx('slash',p,{r:54,a:p.a,angle:1.35,c:fire,heavy:true,silent:true,key:'H12P',source:p.id})
-     if(way(p)!==1)this.heal(p,p,p.mhp*.04)
-    }
-   }
-   if(landed)styleSwing(this,p,v,{heavy,third,crit})
-   if(bash&&way(p)>=0)bloom(this,p,v)
-   else if(bash){
-    this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,silent:true,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
-    for(const u of unitsIn(this.foes(p),p,3*U))if(!u.boss){u.taunt=p.id;u.tauntEnd=this.t+2}
-    this.heal(p,p,p.mhp*.06)
-   }
-   if(p.hero===9&&live(v)&&(v.boss||v.elite||v.chief)){this.stagger(p,v,4);v.sunBy=p.id;v.sunMark=this.t+3}
-   if(dawnUp&&way(p)===0&&live(v))this.hit(p,v,dawnShot(p),null,'followup')
-   else if(dawnUp){
-    const seen=new Set([v.id])
-    for(let i=0;i<(way(p)===1?4:2);i++){
-     const u=closest(this.foes(p),v,5*U,u=>!seen.has(u.id))
-     if(!u)break
-     seen.add(u.id);this.fx('bolt',v,{to:at(u),c:dawn,duration:.12,source:p.id,basic:9});this.hit(p,u,dawnShot(p),null,'followup')
-    }
-   }
-   if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,retort(p),fire);if(way(p)!==1)this.heal(p,p,p.mhp*.05)}
+   if(landed)kitSwing(this,p,v,{heavy,crit,ratio:damage})
    if(p.state.roots){p.state.roots=false;this.heal(p,p,p.mhp*.04)}
    if(p.hero===2&&span>=6*U&&p.stack<3){
     p.stack++
@@ -700,7 +649,6 @@ export class Combat {
    // Return a finisher that never left the weapon. The attack timer stays.
    p.combo=cut.combo;p.comboAt=cut.comboAt
    if(cut.keen){p.state.keen=true;p.state.temper=cut.temper}
-   if(cut.bash)p.stack=Math.max(p.stack,cut.stack)
   }
   p.strike=null
   if(p.roll===2)p.rollAt=this.t+6*(1-(p.stat?.roll||0))
@@ -758,16 +706,16 @@ export class Combat {
  /** Skill-specific behavior. All durations are seconds, positions are projected. */
  cast(p,index,aim){this.actor=p;try{this.perform(p,index,aim)}finally{this.actor=null}}
  perform(p,index,aim){
-  if(p.state.charge){if(p.book[index]==='H09X')this.loose(p,aim);return}
+  if(p.state.charge){if(p.book[index]===p.state.charge.key)this.loose(p,aim);return}
   if(!live(p)||p.busy>this.t||p.stun>this.t||p.dash||!Number.isInteger(index)||index<0||index>3)return
   if(p.duel&&p.duel.phase!=='fight')return
   const key=p.book[index],data=skills[key]
   if(!data||!ready(p,key,this.t)||this.bars(p,'cast'))return
   // Own skills come one by one: OWN_LV. The practice hall lends them all.
-  const place=heroes[p.hero-1].skills.findIndex(s=>s.id===key)
+  const place='QWER'.indexOf(/^[HK]\d\d[QWER]$/.test(key)?key[3]:'-')
   if(place>0&&!p.loan&&!p.duel&&!p.bot&&p.stat.lv<OWN_LV[place])return this.note(p,OWN_LV[place]+' 级学会「'+data.name+'」',data.icon)
   if(key==='T01'){
-   const own=heroes[p.hero-1].mastery?.id
+   const own=p.book.find(k=>k.endsWith('X'))
    const rift=this.z.id===RIFT&&(p.boons?.surge||p.boons?.shelter)
    if((this.z.id!==8&&!rift)||!p.loan||p.duel||!own||!p.book.includes(own))return
    if(!(p.state.rewindUntil>this.t&&p.cool[own]>this.t))return this.note(p,'先施放专属技，3 秒内回刻')
@@ -780,8 +728,15 @@ export class Combat {
    this.fx('number',p,{text:'回刻',c:GOLD,style:'word',who:p.id})
    return
   }
-  const isDamaging=!['H02W','H02E','H04E','H05E','H06E','H07W','H08E','H09E','H09R','H10W','H11W','H13E','B02','H04X','H07X','H10X','H11X'].includes(key)
+  const isDamaging=!CALM.has(key)&&!['H02W','H02E','H04E','H05E','H06E','B02','H04X'].includes(key)
   const here=at(p),target=this.target(p,aim,9*U),cursorTarget=closest(this.foes(p),aim,27)
+  // Skills that need somebody: a foe to mark, or a friend to go to.
+  const need=NEED[key]||(key==='H02X'||key==='H03X'?10:0)
+  const foe=need?cursorTarget&&inside(cursorTarget,p,need*U)?cursorTarget:this.target(p,aim,need*U):null
+  const pal=MATE[key]||(key==='H04X'?10:0),mate=pal?this.comrade(p,aim,pal*U):null
+  const no=need&&!foe?'附近没有敌人':refuse(this,p,key,foe,mate)
+  if(no){cd(p,key,this.t,.6);this.note(p,no,data.icon);return}
+  const mend=MEND[key]?closest(this.friends(p),aim,25,v=>inside(v,p,MEND[key]*U))||unitsIn(this.friends(p),p,MEND[key]*U).sort((a,b)=>(a.hp+(a.shield||0))/a.mhp-(b.hp+(b.shield||0))/b.mhp)[0]||p:null
   const aimAt=cursorTarget||(!aim.manual&&target)||aim
   const a=dir(p,aimAt),spot=shift(p,aimAt,8*U)
   const tint=key==='B04'?fire:key==='B03'?sky:key==='B02'?lilac:playerColor(p)
@@ -796,36 +751,30 @@ export class Combat {
    if(!ult)p.lastSkill=key
    if(p.hero===2&&p.stack>=3)ctx.bonus=1
    if(p.hero===3&&p.state.final){ctx.bonus=1;p.state.final=false}
-   if(p.hero===7&&p.stack>0)ctx.bonus=.9
    const eligible=p.echo.filter(e=>e.end>t&&(!e.normal||!ult))
    echo=eligible.sort((a,b)=>b.power-a.power)[0]
    p.echo=p.echo.filter(e=>e.end>t&&!eligible.includes(e))
    if(eligible.some(e=>e.key==='GB03'))cd(p,'GB03',t,8)
   }
-  let duration=data.cd*(this.law==='hurry'?.8:1)*(1-stat.haste)*(1-SKILL_CD*rank)*(1-(stat.cool||0))
+  let duration=data.cd*(this.law==='hurry'?.8:1)*(1-(ownBeat(p,key)?0:quick(this,p)))*(1-SKILL_CD*rank)*(1-(stat.cool||0))
   if(p.state.stepped&&!ult){p.state.stepped=false;duration=Math.max(.5,duration-1.2);cd(p,'GC05',t,6)}
-  // Skills that need somebody: a foe to mark, or a friend to go to.
-  const foe=['H02X','H03X','H13X'].includes(key)?cursorTarget&&inside(cursorTarget,p,10*U)?cursorTarget:this.target(p,aim,10*U):null
-  if(!foe&&['H02X','H03X','H13X'].includes(key)){cd(p,key,t,.6);this.note(p,'附近没有敌人',data.icon);return}
-  const pal={H04X:10,H10X:9,H11X:10}[key],mate=pal?this.comrade(p,aim,pal*U):null
   // 沙时: after four skills the next one may cost no time at all.
   if(has(p,'SD04')){
    if(p.state.sand>=4&&!ult){p.state.sand=0;if(this.rng()<.5){duration=.5;this.fx('number',p,{text:'沙时',c:'#f0cf8a',style:'word',who:p.id})}}
    else p.state.sand=(p.state.sand||0)+1
   }
   cd(p,key,t,duration)
-  if(p.loan&&key===heroes[p.hero-1].mastery?.id&&key!=='H09X'&&p.book.includes('T01'))p.state.rewindUntil=t+3
+  if(p.loan&&/^[HK]\d\dX$/.test(key)&&p.book.includes('T01'))p.state.rewindUntil=t+3
   p.hold=null;p.a=a;p.busy=t+(ult?.30:.175)
   if(ult){if(has(p,'SB01'))p.state.zenith=t+8;this.play?.great?.(this,p)}
   if(isDamaging&&target)p.target=target.id
-  animate(p,ult?'R':isDamaging&&key!=='H12X'?'Q':'guard',t,ult?.7:.45)
+  animate(p,ult?'R':isDamaging?'Q':'guard',t,ult?.7:.45)
   const spotFx=key==='H02R'?shift(p,aimAt,10*U):key==='H06Q'&&target?at(target):
-   ['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?at(this.ally(p,aim)):spot
-  const lockId=key==='H08W'&&way(p)===1&&target?.id
-  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,...lockId?{lockId}:{},to:key==='H08X'?step(here,a,9*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:['H04W','H04E','H05W','H05E','H10W','H11W','H13E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
+   mend?at(mend):['H04W','H04E','H05W','H05E'].includes(key)?at(this.ally(p,aim)):spot
+  this.fx('cast',p,{who:p.id,source:p.id,c:tint,key,hero:p.hero,a,to:key==='H08X'?step(here,a,7*U):foe||mate?at(foe||mate):spotFx,ally:foe||pal?(foe||mate||p).id:mend?mend.id:['H04W','H04E','H05W','H05E'].includes(key)?this.ally(p,aim).id:undefined,flash:ult?.4:.16,r:ult?24:13})
   if(p.marks)markCast(this,p,key,ult,isDamaging,ctx)
-  const hit=(v,amount)=>{
-   const result=this.hit(p,v,amount,ctx)
+  const hit=(v,amount,sure=false)=>{
+   const result=this.hit(p,v,amount,ctx,'proc',false,sure)
    if(result&&echo){
     const place=at(v)
     this.after(.245,()=>{
@@ -868,19 +817,8 @@ export class Combat {
    this.impel(p,end,len,.25,.07)
    sweep(here,end,17,v=>{hit(v,d);if(fn)fn(v)},fx,'rush')
   }
-  if(styleCast(this,p,key,{ring,fan,sweep,rush,hit,later,a,here,spot,target,aim,stat,t,ctx}))return
+  if(kitCast(this,p,key,{ring,fan,sweep,rush,hit,later,a,here,spot,target:cursorTarget||!aim.manual&&target||null,foe,mate,mend,manual:!!aim.manual,aim,t,ctx,boost,duration}))return
   switch(key){
-  case 'H01Q':
-   later(.07,()=>fan(3.45*U,1.34,1.45,fire,v=>this.slowMob(v,.3,2)));break
-  case 'H01W':
-   p.state.block=t+2;p.state.guardAngle=a;this.fx('ward',p,{c:moon,who:p.id,r:23})
-   later(2,()=>ring(p,3*U,1.20,moon));break
-  case 'H01E':
-   rush(6*U,1,fire,v=>{if(v.boss)this.stagger(p,v,20);else {v.taunt=p.id;v.tauntEnd=t+2}});break
-  case 'H01R':
-   for(let q of unitsIn(this.friends(p),p,10*U))this.guard(p,q,q.mhp*.20,5,moon)
-   p.state.wings=t+5;this.fx('wings',p,{c:moon,who:p.id,flash:.53,r:60})
-   later(5,()=>ring(p,4.5*U,3,moon));break
   case 'H02Q':{
    let struck=new Set()
    for(const angle of [a,a-.128,a+.128]){
@@ -1005,170 +943,6 @@ export class Combat {
    }else this.impel(p,step(p,a+Math.PI,3*U),3*U,.26)
    this.guard(p,p,p.mhp*.12,3,lilac);break
   }
-  case 'H07Q':{
-   let from=here,to=target,seen=new Set()
-   if(!to){this.fx('bolt',p,{to:spot,c:moon,key,source:p.id});break}
-   for(let i=0;i<3;i++){
-    if(!to)break
-    const src=from,dest=to
-    later(.16*i,()=>{this.fx('bolt',src,{to:at(dest),c:moon,duration:.16,key,source:p.id});hit(dest,i===0?1.35:.7)})
-    seen.add(dest);from=at(dest)
-    to=closest(this.foes(p),dest,5*U,v=>!seen.has(v))
-    if(!to&&i<2){
-     later(.20*(i+1),()=>{this.fx('burst',dest,{c:moon,r:18});hit(dest,.60)})
-     break
-    }
-   }
-   break
-  }
-  case 'H07W':
-   for(let q of unitsIn(this.friends(p),p,10*U)){q.state.song=t+3;this.fx('ward',q,{r:16,c:moon,who:q.id})}
-   this.field('wind',p,21,3,this.z.id===5?lilac:moon,{to:step(p,a+Math.PI,3.5*U)});break
-  case 'H07E':
-   fan(5*U,.98,1.1,moon,v=>this.stagger(p,v,30,true));break
-  case 'H07R':
-   ring(p,6*U,2.7,moon)
-   for(const q of unitsIn(this.friends(p),p,10*U))q.state.chorus=t+6
-   break
-  case 'H08Q':
-   this.fx('bolt',here,{to:spot,c:sky,r:6,duration:.2,key,source:p.id})
-   later(.2,()=>ring(spot,3*U,1.5,sky,v=>this.slowMob(v,.45,2)));break
-  case 'H08W':
-   this.field('frost',spot,3.2*U,.9,sky)
-   later(.9,()=>ring(spot,3.2*U,1.2,sky,v=>{
-    if(v.boss)this.stagger(p,v,25)
-    else{this.daze(v,1.5);v.frozen=this.t+1.5;this.cancel(v);this.fx('number',v,{text:'冻结',c:sky,style:'word'})}
-   }));break
-  case 'H08E':
-   if(p.ward)this.endWard(p)
-   this.guard(p,p,p.mhp*.18,6,sky,false,true);p.state.wind=t+2;break
-  case 'H08R':{
-   const id=t,end=t+4
-   p.state.storm=id;p.state.shell=end
-   p.hold={text:'永冬风暴',from:t,until:end,fn:()=>{p.state.shell=0}}
-   this.field('frost',spot,4*U,4,sky)
-   for(let i=0;i<8;i++)later(.3+i*.5,()=>{
-    if(p.state.storm!==id||!(p.hold?.until>this.t-.05)){p.state.shell=Math.min(p.state.shell||0,this.t);return}
-    this.fx('burst',spot,{c:sky,r:4*U,flash:.12,shake:.18,source:p.id,key})
-    for(const v of unitsIn(this.foes(p),spot,4*U)){this.slowMob(v,.5,1);hit(v,.35)}
-   })
-   break
-  }
-  case 'H09Q':{
-   const to=step(p,a,11*U)
-   sweep(here,to,10,v=>{hit(v,1.6);this.slowMob(v,.3,1.5)},dawn,'bolt')
-   break
-  }
-  case 'H09W':
-   this.field('aim',spot,3.5*U,.5,dawn)
-   later(.5,()=>ring(spot,3.5*U,1.1,dawn,v=>{
-    if(v.boss)this.stagger(p,v,20,true)
-    else{this.daze(v,1.2);this.cancel(v);this.fx('number',v,{text:'静默',c:dawn,style:'word'})}
-   }));break
-  case 'H09E':{
-   const to=step(p,a+Math.PI,4*U)
-   this.impel(p,to,4*U,.29,.38);p.a=a;animate(p,'dodge',t,.36)
-   p.state.wind=t+2.5;p.state.keen=true
-   this.fx('rush',here,{to,c:dawn,r:16,key,source:p.id});break
-  }
-  case 'H09R':
-   p.state.dawn=t+6
-   this.fx('nova',p,{c:dawn,r:5*U,flash:.45,shake:.4,source:p.id,key});this.fx('ward',p,{c:dawn,who:p.id,r:24})
-   break
-  case 'H10Q':{
-   const to=step(p,a,9*U)
-   sweep(here,to,12,v=>hit(v,1.5),coral,'wave')
-   for(const q of this.friends(p))if(live(q)&&ray(q,here,to,q.radius||0)<16)this.heal(p,q,stat.power*.5)
-   break
-  }
-  case 'H10W':{
-   const q=this.ally(p,aim)
-   this.guard(p,q,stat.power*1.5,4,coral);q.state.song=t+3;break
-  }
-  case 'H10E':
-   this.field('sanctuary',spot,3*U,4,coral,{support:'heal'})
-   for(let i=0;i<4;i++)later(.15+i,()=>{
-    for(const v of unitsIn(this.foes(p),spot,3*U)){this.slowMob(v,.3,1.1);hit(v,.4)}
-    for(const q of unitsIn(this.friends(p),spot,3*U))this.heal(p,q,stat.power*.35)
-   })
-   break
-  case 'H10R':
-   ring(p,6*U,1.5,coral)
-   for(const q of unitsIn(this.friends(p),p,10*U)){
-    this.heal(p,q,stat.power*1.6);q.state.chorus=t+6
-    for(const k of q.book.slice(0,3))if(q.cool[k]>t)q.cool[k]=Math.max(t,q.cool[k]-4)
-   }
-   break
-  case 'H11Q':
-   rush(4*U,1.2,rose,v=>{if(v.boss)this.stagger(p,v,15);else{this.daze(v,.8);this.cancel(v)}});break
-  case 'H11W':{
-   const q=this.ally(p,aim)
-   this.guard(p,p,p.mhp*.15,4,rose)
-   if(q!==p)this.guard(p,q,p.mhp*.15,4,rose)
-   for(const v of unitsIn(this.foes(p),p,4*U))if(!v.boss){v.taunt=p.id;v.tauntEnd=t+2}
-   break
-  }
-  case 'H11E':
-   ring(p,3*U,1.1,rose,v=>this.slowMob(v,.4,2));p.state.shell=t+2;break
-  case 'H11R':{
-   const o=at(p)
-   p.state.bastion=t+5;p.state.bastionAt=o
-   this.field('sanctuary',o,3.5*U,5,rose,{support:'guard'})
-   ring(o,3.5*U,1.8,rose,v=>{if(!v.boss){v.taunt=p.id;v.tauntEnd=t+2}})
-   later(5,()=>ring(o,3.5*U,1.5,rose))
-   break
-  }
-  case 'H12Q':
-   fan(3.6*U,1.18,1.5,fire);break
-  case 'H12W':{
-   const spin=()=>ring(p,3*U,.85,fire,v=>this.slowMob(v,.35,2))
-   spin();later(.38,spin);break
-  }
-  case 'H12E':
-   rush(4.5*U,1.1,fire);break
-  case 'H12R':
-   fan(5*U,.95,v=>v.hp<v.mhp*.35?5:3.5,fire);break
-  case 'H13Q':
-   this.fx('bolt',p,{to:spot,c:mint,duration:.2,key,source:p.id})
-   later(.2,()=>ring(spot,2*U,1.1,mint,v=>{
-    v.butterflyMarks??=new Map()
-    v.butterflyMarks.set(p.id,this.t+5)
-   }));break
-  case 'H13W':
-   this.fx('burst',spot,{r:3*U,c:lilac,key,source:p.id})
-   for(const v of unitsIn(this.foes(p),spot,3*U)){
-    if(v.boss||v.elite||v.chief){this.stagger(p,v,20);continue}
-    this.cancel(v);v.dash=null;v.lift=0;this.daze(v,2.5)
-    this.fx('number',v,{text:'迷惑',c:lilac,style:'word',who:v.id})
-    const foe=closest(this.foes(p),v,4*U,u=>u!==v&&!u.boss&&!u.chief&&this.grid.clear(v,u))
-    if(!foe)continue
-    v.a=dir(v,foe)
-    later(.35,()=>{
-     if(!live(v)||!live(foe)||!inside(foe,v,4*U))return
-     this.fx('bolt',v,{to:at(foe),c:lilac,duration:.14,key,source:p.id})
-     hit(foe,.65)
-    })
-   }
-   break
-  case 'H13E':
-   for(const q of new Set([p,this.ally(p,aim)])){
-    this.heal(p,q,stat.power*.9);this.guard(p,q,stat.power*.8,4,mint)
-   }
-   break
-  case 'H13R':
-   ring(spot,4*U,.9,mint)
-   for(let i=1;i<=4;i++)later(i,()=>{
-    this.fx('burst',spot,{c:mint,r:4*U,key,source:p.id})
-    for(const v of unitsIn(this.foes(p),spot,4*U))hit(v,.9)
-   })
-   break
-  case 'H01X':
-   p.state.wall={x:here.x,y:here.y,a,end:t+3}
-   for(const v of unitsIn(this.foes(p),p,5*U))if(angleDist(a,dir(p,v))<1.5){
-    hit(v,1.2)
-    if(!v.boss&&!v.player){v.taunt=p.id;v.tauntEnd=t+3}
-   }
-   break
   case 'H02X':
    this.fx('beam',p,{to:at(foe),c:moon,key,source:p.id})
    foe.opening=t+6;hit(foe,1)
@@ -1193,57 +967,6 @@ export class Combat {
     mate.invuln=Math.max(mate.invuln||0,t+.4)
    }
    this.heal(p,mate||p,stat.power*1.9);break
-  case 'H07X':
-   p.state.tune=p.state.tune===1?2:1
-   this.fx('number',p,{text:p.state.tune===1?'快板':'慢板',c:moon,style:'word',who:p.id})
-   if(p.state.tune===1)ring(p,4*U,1.1,moon)
-   else for(const q of unitsIn(this.friends(p),p,10*U))this.guard(p,q,stat.power*.7,4,moon)
-   break
-  case 'H08X':{
-   const to=step(here,a,9*U)
-   sweep(here,to,16,v=>hit(v,.9),sky)
-   this.field('frost',here,16,5,sky,{to,bridge:true});break
-  }
-  case 'H09X':
-   // The wait for the next arrow starts when this one leaves the string.
-   p.cool[key]=t;p.state.charge={from:t};p.busy=t+.1
-   p.shoot=(k,face)=>{
-    if(p.loan&&p.book.includes('T01'))p.state.rewindUntil=this.t+3
-    cd(p,key,this.t,duration);p.a=face;animate(p,'shot',this.t,.42)
-    if(k>=1)this.fx('burst',p,{c:dawn,r:26,flash:.3,shake:.5,source:p.id,key})
-    const met=new Set(),wide=way(p)===1
-    for(const d of wide?[0,-.16,.16]:[0])sweep(at(p),step(p,face+d,12*U),10+4*k,v=>{if(met.has(v))return;met.add(v);if(k>=1)this.stagger(p,v,30,true);hit(v,(1.2+2.2*k)*(way(p)===0?1.15:1))},dawn,'bolt')
-   };break
-  case 'H10X':
-   for(const q of mate?[p,mate]:[p])this.heal(p,q,stat.power*(mate?.9:1.4))
-   if(mate)p.state.duet={id:mate.id,end:t+8}
-   break
-  case 'H11X':{
-   const q=mate||p
-   if(mate&&dst(p,mate)>30){
-    const to=step(mate,dir(mate,p),17)
-    this.fx('rush',here,{to,c:rose,r:15,key,source:p.id});this.impel(p,to,11*U,.28,.12)
-   }
-   q.state.vow={id:p.id,end:t+5};this.fx('ward',q,{c:rose,who:q.id,r:22});break
-  }
-  case 'H12X':
-   p.state.sheath=t+.9;p.busy=t+.35
-   p.draw=(met,e)=>{
-    p.state.sheath=0
-    if(met){p.cool[key]-=4;this.fx('break',p,{c:fire,flash:.3,r:24});this.fx('number',p,{text:'收刀',c:fire,style:'word',who:p.id})}
-    const face=live(e)?dir(p,e):p.a
-    p.a=face;p.busy=this.t+.2;animate(p,'Q',this.t,.45)
-    fan(4.2*U,1.3,met?3:1.4,fire,null,face)
-   }
-   later(.9,()=>{if(p.state.sheath===t+.9)p.draw(false)});break
-  case 'H13X':
-   for(let i=0;i<6;i++)later(.4+i,()=>{
-    if(!live(foe))return
-    foe.butterflyMarks??=new Map();foe.butterflyMarks.set(p.id,this.t+1.5)
-    hit(foe,.5)
-    const q=unitsIn(this.friends(p),foe,9*U).concat(p).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
-    if(q){this.fx('bolt',foe,{to:at(q),c:mint,duration:.3,silent:true,key:'H13P',source:p.id});this.heal(p,q,stat.power*.3)}
-   });break
   case 'F01':
    p.state.shell=t+2;this.fx('ward',p,{who:p.id,c:sky,r:20});later(2,()=>ring(p,3*U,1,sky));break
   case 'F02':
@@ -1269,13 +992,15 @@ export class Combat {
   }
  }
 
- /** Let 晨星箭 fly: early by pressing again (aim), or by itself when full. */
+ /** Let a drawn blow go: early by pressing again (aim), or by itself when full. */
  loose(p,aim=null){
-  const k=clamp((this.t-p.state.charge.from)/CHARGE,0,1)
-  if(aim&&k<.12)return // the same tap arriving twice
+  const c=p.state.charge,k=clamp((this.t-c.from)/c.full,0,1)
+  if(aim&&this.t-c.from<.17&&k<1)return // the same tap arriving twice
   const front=step(p,p.a,60),v=aim&&closest(this.foes(p),aim,27)||!aim?.manual&&this.target(p,aim||front,12*U)
-  p.state.charge=null;p.busy=this.t+.2
-  p.shoot(k,dir(p,v||aim||front))
+  p.state.charge=null;p.busy=this.t+.2;p.a=dir(p,v||aim||front)
+  if(p.loan&&p.book.includes('T01')&&c.key.endsWith('X'))p.state.rewindUntil=this.t+3
+  cd(p,c.key,this.t,c.wait);animate(p,c.ult?'R':'Q',this.t,.45)
+  this.actor=p;try{c.fire(k,p.a)}finally{this.actor=null}
  }
  pet(p,family,position){
   const companion=family!=='double',q={id:this.id(),pet:true,family,owner:p,model:companion?family:p.model,name:family==='moon'?'月蛾':companion?'影狼':'替身',
@@ -1313,13 +1038,13 @@ export class Combat {
   if(!live(p)||p.hero!==(q.family==='moon'?13:6)||p.scene!==this){this.removePet(q);return}
   if(q.dash){this.slide(q,dt);return}
   if(q.family==='double')return
-  // The first goes where its owner strikes, the other two to whoever is near.
-  const target=!q.free&&this.foes(p).find(v=>live(v)&&v.id===p.target&&inside(v,p,10*U))||closest(this.foes(p),q,p.duel?12*U:6*U,v=>p.duel||v.aggro&&inside(v,p,9*U))
+  // A moth goes where its owner strikes, and before that to whom he marked.
+  const moon=q.family==='moon',target=moon&&prey(this,p)||(moon||!q.free)&&this.foes(p).find(v=>live(v)&&v.id===p.target&&inside(v,p,moon?13*U:10*U))||closest(this.foes(p),q,p.duel?12*U:6*U,v=>p.duel||v.aggro&&inside(v,p,9*U))
   if(target){
-   this.chase(q,target,94,dt,target.radius+13)
+   this.chase(q,target,moon?150:94,dt,target.radius+13)
    if(inside(target,q,22)&&q.attackAt<=this.t){
-    q.a=dir(q,target);animate(q,'attack',this.t,.44);q.attackAt=this.t+1.5
-    if(q.family==='moon'){
+    q.a=dir(q,target);animate(q,'attack',this.t,.44);q.attackAt=this.t+(moon?biting(p):1.5)
+    if(moon){
      this.fx('bolt',q,{to:at(target),c:mint,duration:.15,silent:true,key:'H13P',source:p.id})
      bite(this,p,target)
      return
@@ -1356,21 +1081,15 @@ export class Combat {
   const t=this.t
   if(p.ward?.end<=t)this.endWard(p)
   if(p.state.charge){
-   if(p.stun>t){p.state.charge=null;cd(p,'H09X',t,4)}
-   else if(t-p.state.charge.from>=CHARGE)this.loose(p)
+   if(p.stun>t){const c=p.state.charge;p.state.charge=null;cd(p,c.key,t,c.ult?c.wait*.5:4)}
+   else if(t-p.state.charge.from>=p.state.charge.full)this.loose(p)
    else p.busy=Math.max(p.busy,t+.06)
   }
   if(p.roll<2&&p.rollAt<=t){p.roll++;p.rollAt=t+6*(1-(p.stat?.roll||0))}
   if(p.marks)markTick(this,p,dt)
   if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
-  if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
-  if(p.hero===10&&p.engaged>t&&ready(p,'pass',t)){
-   const hurt=unitsIn(this.friends(p),p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)
-   const v=way(p)===1&&(this.target(p,step(p,p.a,60),8*U)||closest(this.foes(p),p,8*U,v=>v.aggro))
-   if(hurt.length||v)cd(p,'pass',t,5)
-   refrain(this,p,v,hurt)
-  }
-  const companion=p.hero===6?'wolf':p.hero===13?'moon':null
+  kitTick(this,p,dt)
+  const companion=p.hero===6?'wolf':p.hero===13&&moths(p)?'moon':null
   if(companion&&p.companionAt<=t){
    const own=this.pets.filter(v=>v.owner===p&&v.family===companion&&live(v)),most=companion==='moon'?moths(p):1
    if(own.length<most)this.pet(p,companion,step(p,p.a-1.4+own.length*1.4,22)).free=own.length>0
@@ -1390,8 +1109,7 @@ export class Combat {
   if(p.dash){this.slide(p,dt);if(!p.dash)this.flushSkill(p);return}
   this.flushSkill(p)
   if(p.dash||p.hold)return
-  const aura=this.friends(p).some(g=>g.hero===10&&g!==p&&live(g)&&inside(p,g,8*U))?.1:0
-  const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0,p.state.slip>t?p.stat.tal?.slip||0:0)+aura+(!p.duel&&t>=p.engaged?p.stat.tal?.swift||0:0))*(p.state.charge?.6:1)
+  const q=p.input, pace=(1+Math.max(p.state.song>t?.25:0,p.state.wind>t?.20:0,p.state.slip>t?p.stat.tal?.slip||0:0)+(!p.duel&&t>=p.engaged?p.stat.tal?.swift||0:0))*(p.state.charge?.6:1)
   p.boost=pace // sent to the hero's own client, which walks ahead of us
   const speed=(q.run?84:61)*(1+p.stat.pace)*pace*(p.slow>t?.58:1)
   const manual=q.mx||q.my
@@ -1414,7 +1132,7 @@ export class Combat {
    if(moved<.01)p.route=null
   }else if(v&&p.lock&&!p.bot){
    const melee=p.stat.reach<6&&!p.duel
-   const reach=(p.stat.reach+(p.state.dawn>t?3:0))*U+v.radius
+   const reach=p.stat.reach*U+v.radius
    const blocked=melee&&!this.grid.clear(p,v)
    // Stay a stride inside reach while the target is moving. Never stop
    // at a wall simply because the target on the other side is close.
@@ -1436,7 +1154,6 @@ export class Combat {
   if(p.stat.bless?.toll&&!(p.tollAt>t)&&this.foes(p).some(v=>live(v)&&inside(v,p,3.2*U))){p.tollAt=t+5;this.splash(p,p,3.2*U,p.stat.bless.toll,GOLD)}
   if(moved){
    p.moveSum+=moved
-   if(p.hero===7&&p.moveSum>=8*U){p.stack=Math.min(2,p.stack+1);p.moveSum-=8*U}
    if(has(p,'GB04')&&ready(p,'GB04',t)){
     p.boots=(p.boots||0)+moved
     if(p.boots>=6*U){p.state.stride=true;p.boots=0;cd(p,'GB04',t,4)}
@@ -1444,12 +1161,12 @@ export class Combat {
   }
   if(p.state.block>t)p.a=p.state.guardAngle
   if(p.attackAt<=t&&p.busy<=t&&!p.dash&&!p.hold&&!p.buffer){
-   const range=(p.stat.reach+(p.state.dawn>t?3:0))*U
+   const range=p.stat.reach*U
    const clear=u=>p.bot||p.duel||p.stat.reach>=6||this.grid.clear(p,u)
    const prefer=id=>id&&this.foes(p).find(e=>e.id===id&&live(e)&&inside(e,p,range)&&clear(e))
    const aim=q.attack&&q.aim?closest(this.foes(p),q.aim,36,u=>inside(u,p,range)&&clear(u)):null
    const opponent=p.pin?prefer(p.pin):aim||prefer(p.lock)||prefer(p.target)||closest(this.foes(p),p,range,u=>(q.attack||p.bot||u.aggro&&!u.dummy)&&clear(u))
-   if(opponent&&(p.lock||q.attack||p.engaged>t||p.bot||opponent.aggro&&moved<.1)&&!q.run)this.basic(p,opponent)
+   if(opponent&&(p.lock||q.attack||p.engaged>t||p.bot||opponent.aggro&&moved<.1)&&(!q.run||runner(p)))this.basic(p,opponent)
   }
  }
  tickFields(dt){

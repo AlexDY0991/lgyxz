@@ -95,13 +95,14 @@ for(const h of playable){
  const [,m]=d.sides[0],[f,,o]=d.sides[1],g=a.scene,aid=new Set();for(const p of [...d.sides[0].slice(2),o])place(p,p.side?690:160,330)
  const ids=l=>l.map(p=>p.id).join();assert.equal(ids(g.friends(a)),ids(d.sides[0]));assert.ok(d.sides[1].every(p=>g.foes(a).includes(p)))
  f.hp=100;f.shield=0;g.heal(a,f,300);g.guard(a,f,300,5);assert.ok(f.hp===100&&!f.shield,'a foe takes no help')
- for(const k of ['heal','guard']){const was=g[k];g[k]=function(o,p,...r){if(o===a&&p===m)aid.add(k);return was.call(this,o,p,...r)}}
+ let wrong=0 // a foe may mend itself by its own habit; what counts is who did it
+ for(const k of ['heal','guard']){const was=g[k];g[k]=function(o,p,...r){if(o===a&&p===m)aid.add(k);if(o===a&&d.sides[1].includes(p))wrong++;return was.call(this,o,p,...r)}}
  for(let i=0;i<4;i++)for(const to of [m,f]){
   for(const p of d.sides.flat())Object.assign(p,{hp:p.mhp*.5,shield:0,ward:null,state:{},cool:{},stun:0,slow:0,input:{},thinkAt:1e9,attackAt:1e9,eyeAt:1e9,lock:0,engaged:0})
   const step=()=>{for(const p of d.sides.flat()){p.thinkAt=p.attackAt=1e9;if(p.bot)p.stun=1e9}}
   place(a,400,300);place(m,425,300);place(f,440,312);a.busy=0;a.hold=null;a.dash=null
   w.send(a,{op:'cast',i,x:to.x,y:to.y,manual:true})
-  run(w,1.5,()=>{step();assert.ok(m.hp>=m.mhp*.5-1,'hero '+h+' hurts a friend');assert.ok(f.hp<=f.mhp*.5+1&&!f.shield,'hero '+h+' helps a foe')})
+  run(w,1.5,()=>{step();assert.ok(m.hp>=m.mhp*.5-1,'hero '+h+' hurts a friend')});assert.ok(!wrong,'hero '+h+' helps a foe')
  }
  if(heroes[h-1].job==='治疗')assert.ok(aid.size,heroes[h-1].name+' helps the one next to them')
  helped+=aid.size>0

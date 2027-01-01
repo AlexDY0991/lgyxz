@@ -103,6 +103,8 @@ export function readProfile(data){
  check(all(sets,heroes.length,(a,i)=>all(a,2,t=>t===null||t&&gear(t.equip)&&legal(p,i+1,t.ids)&&[undefined,0,1].includes(t.style))))
  p.sets=sets
  if(Array.isArray(data.styles))p.styles=heroes.map((_,i)=>data.styles[i]===1&&STYLES[i+1]&&level(p)>=STYLE_LV?1:0)
+ // What each kit wore when it was put down. A piece that is gone is simply not there.
+ p.suits=[0,1].map(i=>{const a=data.suits?.[i];return Array.isArray(a)&&a.length===7&&a.every(n=>Number.isSafeInteger(n)&&n>=0)?a.slice():null})
  // Retired classes were both cloth casters. Keep inventory and slot upgrades,
  // remap their skill slots and preserve unlocked electives in both presets.
  const old=p.hero,next=successor(old)

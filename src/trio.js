@@ -10,7 +10,7 @@ export const SIZE=3,WINS=2,LIMIT=90,REST=3.4,OVER=25,WAIT=20,FIELD=31
 /** What each side should have, and who can be it. */
 const JOBS=['坦克','输出','治疗'],jobOf=h=>h.job==='增益'?'治疗':h.job
 // Friendly skills that go to whoever stands under them; the rest guard oneself.
-const given=new Set(['H04E','H10W','H11W','H13E','H04W'])
+const given=new Set(['H04E','H10W','H11W','H04W'])
 const spots=[[236,300],[624,300]],row={坦克:[56,0],输出:[0,-62],治疗:[-34,58]}
 
 export default function trio(duels,kit){

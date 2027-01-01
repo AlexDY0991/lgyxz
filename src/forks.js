@@ -1,11 +1,13 @@
 /** 改法: at 12, 18, 24 and 28 each of the four skills opens one choice of two,
  * and at 40 the way itself does (终结). Every way of every hero keeps its own
- * five choices. What a choice does is in stylecast.js, its words in
+ * five choices. What a choice does is in kits.js, its words in
  * forktalk.js, which is not part of the first screen. No text here. */
 import {STYLES,styleOfSave} from './styles.js'
 export const FORK_LV=[12,18,24,28,40]
-/** Heroes whose choices are ready to be made. */
-export const FORKED=[1,7,8,9,10,11,12,13]
+/** Heroes whose choices are ready to be made. None for now: the sixteen kits
+ * are new, and their choices come back once the kits themselves feel right
+ * (docs/招式变体总表.md). */
+export const FORKED=[]
 const slot=(hero,style)=>hero+'.'+(style?1:0)
 const none=()=>[0,0,0,0,0]
 export const forked=hero=>FORKED.includes(hero)&&!!STYLES[hero]

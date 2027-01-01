@@ -9,16 +9,26 @@ import {zones} from './world.js'
 const basic=['Space','Digit1','Digit2']
 const inputSet=new Set(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'])
 const wantsKeyboard=new Set(['Tab','Space','Escape','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'])
+// How a held key is aimed: ['fan',reach,radius,half angle], ['line',length,half
+// width] or ['spot',reach,radius], in yards. Skills not listed need no aim.
 const shapes={
- H01Q:['fan',3.45,3.45,1.34],H01E:['line',6,.8],H02Q:['fan',10,10,.14],H02R:['spot',10,3.25],
- H03Q:['fan',3.12,3.12,1.38],H03E:['line',5,.8],H03R:['spot',8,3.25],H04Q:['spot',8,3],
- H04W:['spot',8,3],H04E:['spot',8,3],H04R:['line',10,1.4],H05Q:['line',9,.6],H05E:['spot',8,1],
- H05R:['spot',8,4],H06Q:['spot',8,1.1],H06R:['spot',8,4],H07Q:['line',9,.66],H07E:['fan',5,5,.98],
- H08Q:['spot',8,3],H08W:['spot',8,3.2],H08R:['spot',8,4],
- H09Q:['line',11,.6],H09W:['spot',8,3.5],H10Q:['line',9,.75],H10E:['spot',8,3],H11Q:['line',4,1],
- H12Q:['fan',3.6,3.6,1.18],H12E:['line',4.5,1],H12R:['fan',5,5,.95],
- H13Q:['spot',8,2],H13W:['spot',8,3],H13R:['spot',8,4],
- H01X:['fan',5,5,1.5],H02X:['spot',10,1],H03X:['spot',8,1],H08X:['line',9,.9],H09X:['line',12,.7],H12X:['fan',4.2,4.2,1.3],H13X:['spot',9,1],
+ H02Q:['fan',10,10,.14],H02R:['spot',10,3.25],H02X:['spot',10,1],
+ H03Q:['fan',3.12,3.12,1.38],H03E:['line',5,.8],H03R:['spot',8,3.25],H03X:['spot',8,1],
+ H04Q:['spot',8,3],H04W:['spot',8,3],H04E:['spot',8,3],H04R:['line',10,1.4],
+ H05Q:['line',9,.6],H05E:['spot',8,1],H05R:['spot',8,4],H06Q:['spot',8,1.1],H06R:['spot',8,4],
+ H01Q:['fan',3.45,3.45,1.34],H01W:['fan',3.2,3.2,1.78],H01E:['spot',12,1],H01R:['fan',5,5,1.45],
+ K01Q:['spot',9,1],K01W:['fan',3.3,3.3,1.15],K01E:['spot',6,3],K01R:['spot',8,3.6],K01X:['line',10,1],
+ H11Q:['fan',3.8,3.8,1.1],H11W:['spot',10,1],H11E:['spot',12,1],H11X:['spot',12,1],K11X:['spot',8,3],
+ H12Q:['fan',3.5,3.5,1],H12E:['line',6,1],H12R:['spot',6,1],H12X:['fan',4,4,1.1],
+ K12Q:['fan',3.8,3.8,1.25],K12W:['fan',3.7,3.7,1.3],K12E:['fan',3.8,3.8,1.3],K12R:['fan',4.2,4.2,1.25],K12X:['line',9,1.1],
+ H09Q:['line',11,.65],H09W:['spot',10,1],H09E:['line',4.5,.8],H09R:['spot',12,1],H09X:['line',12,.8],
+ K09Q:['spot',8,1.7],K09E:['line',4.5,1.4],K09X:['spot',8,3.6],
+ H08Q:['spot',8,3],H08W:['spot',8,3.3],H08R:['spot',8,4.2],H08X:['line',7,1],
+ K08Q:['spot',10,1],K08W:['spot',10,3],K08E:['line',5.5,1],K08X:['spot',8,2.7],
+ H13Q:['spot',10,1],H13W:['spot',8,3.2],H13X:['spot',10,1],K13Q:['spot',10,1],K13E:['spot',10,1],K13X:['spot',12,1],
+ H07Q:['spot',9,1],K07Q:['spot',9,1],K07W:['spot',10,1],K07E:['line',4.5,.8],K07R:['spot',10,1],K07X:['spot',8,3],
+ H10Q:['spot',9,1],H10W:['spot',10,1],H10E:['spot',8,3.4],H10X:['spot',10,1],
+ K10Q:['line',7.5,1.7],K10W:['spot',9,1],K10E:['spot',8,4.2],K10R:['spot',8,4.2],K10X:['spot',8,3.6],
  F02:['line',4,1],F03:['spot',8,3],F04:['fan',6,6,.96],B01:['spot',5,3],B03:['line',10,1.4],B04:['spot',8,4]
 }
 export class Controls extends Social {

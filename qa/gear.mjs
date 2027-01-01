@@ -225,3 +225,19 @@ assert.ok(!('pts' in readProfile(bad)));assert.deepEqual(stats(readProfile(bad))
  q.gold=777;bankAction(q,bank,{op:'bankGold',amount:345});assert.equal(bank.gold,345);assert.equal(q.gold,432)
 }
 console.log('Gear: qualities, slot affixes, sets, drops, reroll, salvage, bulk actions, rewards, old-save migration and skill points PASS')
+{ // 十六流派: what a piece is for, and two sets of clothes.
+ const {suits,worth}=await import('../src/gear.js'),{waiting,suitOf,kept}=await import('../src/loot.js')
+ const piece=(...fx)=>({rank:3,slot:5,lv:20,set:-1,required:1,fx:[['str',6],...fx],ex:[]})
+ assert.equal(suits(12,piece(['crit',3],['haste',2.5])),0);assert.equal(suits(12,piece(['cdmg',10],['brk',8])),1);assert.equal(suits(12,piece(['hp',70],['dodge',2.5])),-1)
+ assert.equal(suits(11,piece(['leech',1.2],['arm',25])),1);assert.equal(suits(11,piece(['heal',5],['hp',70])),0);assert.equal(suits(2,piece(['crit',3])),-1,'one kit only')
+ assert.ok(worth(12,piece(['cdmg',10],['brk',8]),0,1)>worth(12,piece(['cdmg',10],['brk',8]),0,0)*1.3)
+ const p=createProfile(12,false,'两套');p.xp=required(20);for(const t of p.bag)Object.assign(t,{lock:false})
+ const first=p.equip.slice(),amulet=addItem(p,3,5,-1,()=>.5,20);amulet.fx=[['str',14],['cdmg',20],['brk',16]];amulet.ex=[]
+ assert.ok(waiting(p,1).includes(amulet))
+ assert.match(gearAction(p,{op:'style',i:1}),/已换成/);assert.deepEqual(p.equip,first,'nothing remembered yet, nothing moved')
+ gearAction(p,{op:'equip',uid:amulet.uid});gearAction(p,{op:'style',i:0,gear:true});assert.deepEqual(p.equip,first,'back in the first kit’s clothes')
+ assert.ok(kept(p,amulet));const n=p.bag.length;gearAction(p,{op:'sell',uids:[amulet.uid]});assert.equal(p.bag.length,n,'not sold by the handful');assert.equal(suitOf(p,1)[5],amulet)
+ gearAction(p,{op:'style',i:1});assert.deepEqual(p.equip,first,'skills alone');gearAction(p,{op:'style',i:0,gear:true})
+ const {readProfile}=await import('../src/saves.js'),q=readProfile(structuredClone(p));assert.deepEqual(q.suits,p.suits);const old=structuredClone(p);delete old.suits;assert.deepEqual(readProfile(old).suits,[null,null])
+}
+console.log('PASS gear: what suits which kit, two sets of clothes, and nothing of them lost in bulk')

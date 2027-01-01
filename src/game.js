@@ -7,8 +7,8 @@ import { Drops } from './drops.js'
 import './lands.js'
 import { Journey } from './journey.js'
 import {hourLeft,hourWait} from './depths.js'
-import { finish,guide,level,reach,toll,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD } from './loot.js'
-import {CHARGE, at,setHero,live,player,closest,inside,rest } from './combat.js'
+import { finish,guide,level,reach,toll,required,createProfile,touch,gearAction,imprintError,legal,active,bankAction,aura,RENAME_GOLD,inHand } from './loot.js'
+import {at,setHero,live,player,closest,inside,rest } from './combat.js'
 import {pickMark,marksView} from './markcraft.js'
 import { zones,regions,routes,levels,layers,bands,closed,barred,needOf } from './world.js'
 import {GEMS_OPEN} from './gems.js'
@@ -84,15 +84,16 @@ const packUnit=(u,t)=>{
  if(u.flash>t)v.flash=brief(Math.min(.25,u.flash-t))
  if(u.slowUntil>t)v.slow=true
  if(u.burn?.until>t)v.burn=u.burn.n
+ else if(u.emberUntil>t)v.burn=3
  if(u.frostbound>t&&u.stun>t)v.ice=true
  if(u.shield){v.shield=Math.round(u.shield);v.ward=u.ward?.c}
- if(u.state?.block>t||u.state?.parry>t||u.shell>t||u.state?.shell>t||u.state?.sheath>t)v.block=true
- if(u.state?.charge)v.charge=brief(clamp((t-u.state.charge.from)/CHARGE,0,1))
+ if(u.state?.block>t||u.state?.parry>t||u.state?.parry12>t||u.state?.brace>t||u.shell>t||u.state?.shell>t)v.block=true
+ if(u.state?.charge)v.charge=brief(clamp((t-u.state.charge.from)/u.state.charge.full,0,1))
  if(u.state?.vow?.end>t)v.vow=true
- if(u.state?.tune&&u.book?.includes('H07X'))v.tune=u.state.tune
  if(u.state?.wings>t)v.wings=true
- if(u.state?.chorus>t)v.chorus=true
- if(u.state?.song>t||u.data?.tasks.includes('whale')&&u.speed>42)v.trail=true
+ if(u.state?.finale?.until>t)v.chorus=true
+ if(u.state?.song>t||u.state?.journey?.until>t||u.data?.tasks.includes('whale')&&u.speed>42)v.trail=true
+ if(u.hoar?.until>t)v.rime=[Math.round(u.hoar.n*10)/10,u.hoar.need,u.iced>t?1:0]
  if(u.rime?.until>t)v.rime=[u.rime.n,u.rime.need,u.rime.solid>t?1:0]
  if(u.cold?.until>t){
   if(v.rime)v.cold=u.cold.n
@@ -434,7 +435,7 @@ export class Game {
   if(c.op==='loan'||c.op==='endLoan'){
    if(g.z.id!==8||p.duel||p.bot||p.state.charge)return
    if(c.op==='loan'&&!legal(p.data,p.hero,c.ids,true))return
-   p.loan=c.op==='loan'?c.ids.slice():null
+   p.loan=c.op==='loan'?inHand(p.data,c.ids):null
    p.book=[...(p.loan||active(p.data))]
    delete p.state.rewindUntil
    return g.note(p,p.loan?'试招中，离港后恢复原配置':'已结束试招')
@@ -508,7 +509,7 @@ export class Game {
     g.pending=g.pending.filter(q=>q.owner!==p)
     g.fx('rise',p,{r:31,who:p.id,c:heroes[p.hero-1].color})
    }
-   if(c.op==='style'||c.op==='load'||c.op==='fork'){Object.assign(p.state,{quick:null,poise:0,again:0,fury:0,solo:0,storm:0});p.stack=0;p.buffer=null}
+   if(c.op==='style'||c.op==='load'||c.op==='fork'){p.state={};p.stack=0;g.fields=g.fields.filter(f=>!(f.by===p.id&&f.what));p.buffer=null}
    if(c.op==='style')g.fx('rise',p,{r:26,who:p.id,c:heroes[p.hero-1].color,silent:true})
    if(c.op==='firework'){
     for(let j=0;j<5;j++)g.after(.36*j,()=>g.fx('firework',step(p,j*2.4,10+j*11),{r:22+j*5,c:['#ffe493','#73f3dd','#fd9385','#c0c1ff','#ffe2a2'][j],flash:.21}))
@@ -798,8 +799,8 @@ export class Game {
   this.feud.paint(p,roster)
   Object.assign(me,{book:p.book,stat:p.stat,cd:p.cool,potion:g.potionCount(p),extra:p.extra,stack:p.stack,roll:p.roll,rollAt:p.rollAt,dash:p.dash?1:0,
    lock:p.lock||p.pin,target:p.target,boost:brief(p.boost||1),insulated:p.insulated,fix:p.fix|0,loan:!!p.loan&&g.z.id===8,used:p.usedRevive,fell:fallView(g,p),
-   status:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
-   hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:'再按一次放箭',start:p.state.charge.from,end:p.state.charge.from+CHARGE}:null})
+   status:p.state.charge?{...p.state,charge:undefined}:p.state,echo:p.echo.filter(e=>e.end>t).map(e=>e.end-t),fighting:g.bossActive||t-p.lastHit<3,
+   hold:p.hold?{text:p.hold.text,start:p.hold.from,end:p.hold.until}:p.state.charge?{text:p.state.charge.text,start:p.state.charge.from,end:p.state.charge.from+p.state.charge.full}:null})
   const party=this.partyOf(p)
   const peers=this.mates(p).concat(g.players.filter(q=>q.bot&&(!q.guide||q.guide===p.id))).map(q=>({
    id:q.id,name:q.name,nick:q.alias||'',hero:q.hero,style:q.style,bot:q.bot,zone:q.scene?.z.id,same:q.scene===g,lv:q.stat.lv,dead:q.dead,

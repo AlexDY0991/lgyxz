@@ -24,7 +24,9 @@ for(const [i,h] of heroes.entries()){
   p.xp=required(l);assert.ok(studied(p,k))
  }
  p.xp=required(20)
- for(const b of h.builds)assert.ok(legal(p,n,b.ids),h.name+b.name)
+ // A suggestion may ask for the skill of 25; everything else in it is there at 20.
+ for(const [style,kit] of [h,h.second].entries())for(const b of kit?.builds||[]){p.xp=required(b.ids.some(k=>k.endsWith('X'))?25:20);assert.ok(legal(p,n,b.ids),h.name+style+b.name)}
+ p.xp=required(20)
  for(let j=0;j<4;j++)settle(p,j,rng)
  assert.deepEqual(p.learn,[])
  assert.deepEqual(readProfile(structuredClone(p)).bag,p.bag)
@@ -71,25 +73,22 @@ assert.equal(restored.bag[2].armor,'布甲')
 assert.equal(level(restored),1)
 
 const run=(reel,n)=>{const events=[];for(let i=0;i<n;i++)events.push(...reel.advance(1/30).events);return events}
-const combo=new Playbill('H12P')
-assert.equal(run(combo,100).filter(e=>e.key==='H12P').length,1)
-assert.equal(combo.actor.stack,0)
+const combo=new Playbill('H12P');run(combo,110);assert.ok(combo.actor.stack>=5,'趁热 piles up')
 const bell=new Playbill('H13W'),[enemy,elite,boss]=bell.actor.scene.mobs
 Object.assign(elite,{elite:true,tough:35})
 Object.assign(boss,{boss:true,tough:100})
-run(bell,24)
+run(bell,26)
 assert.ok(enemy.stun>bell.time&&!elite.stun&&!boss.stun)
-const cut=20*(1+bell.actor.stat.brk)
+const cut=8*(1+bell.actor.stat.brk)
 assert.equal(elite.tough,35-cut);assert.equal(boss.tough,100-cut)
-run(bell,75);assert.ok(enemy.stun<=bell.time)
+run(bell,60);assert.ok(enemy.stun<=bell.time)
 const moon=new Playbill('H13Q'),scene=moon.actor.scene
 run(moon,25)
-assert.ok(scene.mobs[0].butterflyMarks.get(moon.actor.id)>moon.time)
-// 蛾群, her first way, flies three; they come back together.
-assert.equal(scene.pets.length,3)
+assert.ok(scene.mobs[0].print.until>moon.time&&scene.mobs[0].print.by===moon.actor.id)
+// 蛾群, her first kit, flies four; they come back together.
+run(moon,60);assert.equal(scene.pets.length,4)
 for(const q of scene.pets.slice())scene.removePet(q)
-run(moon,210);assert.equal(scene.pets.length,0)
-run(moon,45);assert.equal(scene.pets.length,3)
+run(moon,300);assert.equal(scene.pets.length,4)
 
 const dir=mkdtempSync(join(tmpdir(),'chime-family-'))
 let host

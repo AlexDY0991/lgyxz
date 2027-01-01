@@ -1,13 +1,13 @@
 import {passed} from './tales/list.js'
 import {lookSlots,pattern,collected} from './livery.js'
-import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,FREE_LEVEL,MASTERY_LV,nameRE,cleanHeroName} from './core.js'
-import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,mainStat,MAX_UP,SAFE_UP,GAIN,upCost,salvage,sellGold,rerollGold,materials,MATS,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold,DROPS,rollRank,SET_SLOT,setsFor,finder} from './gear.js'
+import {heroes,learned,clamp,dungeons,isRaid,clearKey,LEVEL_CAP,FREE_LEVEL,MASTERY_LV,nameRE,cleanHeroName,kitOf} from './core.js'
+import {wearError,fitLegacy,itemTier,SLOTS,QUALITY,QCOLOR,itemName,itemIcon,makeItem,rerollExtras,awaits,sumGear,worth,suits,mainStat,MAX_UP,SAFE_UP,GAIN,upCost,salvage,sellGold,rerollGold,materials,MATS,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold,DROPS,rollRank,SET_SLOT,setsFor,finder} from './gear.js'
 import {gemAction,noGems,bareInlay} from './gems.js'
 import {echoPay} from './echo.js'
 import {TUNE} from './tune.js'
 import {applyTalents,noTalents,setTalent,TIERS} from './talents.js'
 import {setFork} from './forks.js'
-import {STYLES,STYLE_LV,OWN_LV,styleName,styleOfSave} from './styles.js'
+import {STYLES,STYLE_LV,OWN_LV,styleName,styleOfSave,placeOf,handOf} from './styles.js'
 /**
  * Account progression and settlement. No browser objects, no networking.
  * This module is also run by the room host. Transactions operate on the
@@ -83,7 +83,12 @@ export const ranks=QUALITY
 export const rarity=QCOLOR
 export const slotNames=SLOTS
 export const ownSkills=n=>heroes[n-1].skills.map(s=>s.id)
-export const active=p=>p.books[p.hero-1]
+/** The hero as he fights now: name and looks, with the skills of the kit in use. */
+export const armed=(p,style=styleOfSave(p))=>{const h=heroes[p.hero-1];return {...h,...kitOf(h,style)}}
+/** The same skills, by place, in the kit in use. */
+export const inHand=(p,ids,style=styleOfSave(p))=>ids.map(k=>handOf(placeOf(k),style))
+/** What is in hand: the places of the book, as skills of the kit in use. */
+export const active=(p,style=styleOfSave(p))=>p.books[p.hero-1].map(k=>handOf(k,style))
 export const findItem=(p,uid)=>p.bag.find(t=>t.uid===uid)
 export const worn=(p,s)=>findItem(p,p.equip[s])
 export const gearName=itemName
@@ -112,7 +117,13 @@ const shopDay=now=>Math.floor((now+8*3600e3)/864e5)
 export const blessLeft=(p,now=Date.now())=>BLESS_DAY-(p.shop?.[0]===shopDay(now)?p.shop[1]:0)
 /** Whether t would be an improvement over what is worn in its slot, once it is
  * raised as far. */
-export const better=(p,t)=>!wearError(p.hero,level(p),t)&&!p.equip.includes(t.uid)&&worth(p.hero,t,Math.max(t.up||0,p.up[t.slot]))>worth(p.hero,worn(p,t.slot))+.5
+/** How much more a piece is worth than what this kit wears in its place, once it is raised as far. */
+export const gainOf=(p,t,style=styleOfSave(p),than=worn(p,t.slot))=>worth(p.hero,t,Math.max(t.up||0,than?.up||0),style)-worth(p.hero,than,than?.up||0,style)
+/** 「更适合某派」, when a piece is plainly made for one of the two. */
+export const suitText=(p,t)=>{const i=suits(p.hero,t);return i<0?'':'更适合「'+styleName(p.hero,i)+'」'}
+/** What trying the other kit would give: the pieces that would serve it better than what it has. */
+export const waiting=(p,style)=>{const own=suitOf(p,style),best={};for(const t of p.bag)if(t.page===0&&!wearError(p.hero,level(p),t)&&!p.equip.includes(t.uid)&&gainOf(p,t,style,best[t.slot]||own?.[t.slot]||worn(p,t.slot))>.5)best[t.slot]=t;return Object.values(best)}
+export const better=(p,t)=>!wearError(p.hero,level(p),t)&&!p.equip.includes(t.uid)&&gainOf(p,t)>.5
 /** Every level from 2 makes one skill stronger, by itself: each seventh time
  * the ultimate, otherwise the three others in turn. All full at 32. */
 export const SKILL_CAP=[9,9,9,4],SKILL_STEP=.08,SKILL_CD=.02
@@ -132,7 +143,7 @@ export function createProfile(hero=1,trial=false,name='',trialLevel=MAX_LEVEL){
  const p={version:4,gearV:2,forgeV:1,v:1,hero,trial,name,
   xp:trial?required(trialLevel):0,gold:trial?2400:0,bless:trial?60:0,soul:trial?20:0,stone:trial?20:0,ore1:trial?CRAFT_ORE:0,ore2:trial?CRAFT_ORE:0,ore3:trial?CRAFT_ORE:0,scrap:0,potions:MAX_POTIONS,learn:trial?learned.map(s=>s.id):[],fix:[0,0,0,0],quest:trial?127:0,tasks:[],wins:dungeons.map(()=>0),lastWhale:0,
   curve:3,counts:{},up:Array(7).fill(0),serial:0,bag:[],equip:Array(7).fill(0),evil:0,
-  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),styles:heroes.map(()=>0),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},picks:[],flags:{},duration:0,talent:noTalents(),forks:{},echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
+  books:heroes.map((h,i)=>ownSkills(i+1)),sets:heroes.map(()=>[null,null]),suits:[null,null],styles:heroes.map(()=>0),dye:0,dyes:[0],daily:null,bounty:0,chests:[],seen:[],journal:[],pos:{zone:1,x:1700,y:2190,m:1},best:{},picks:[],flags:{},duration:0,talent:noTalents(),forks:{},echo:{},tower:null,vigil:null,gems:noGems(),inlay:bareInlay()}
  for(let j=0;j<7;j++){
   const t=addItem(p,trial?3:0,j,-1,()=>j%4/4+.02,trial?trialLevel:1)
   // Practice heroes wear gear that suits them.
@@ -187,7 +198,7 @@ export function finish(p,k){
  p.tasks.push(k);touch(p);return true
 }
 // Existing saves retain all previously learned abilities.
-export const studyLevel=(hero,id)=>id===heroes[hero-1]?.mastery?.id?MASTERY_LV:[8,15,20][heroes[hero-1]?.electives.indexOf(id)]
+export const studyLevel=(hero,id)=>placeOf(id)===heroes[hero-1]?.mastery?.id?MASTERY_LV:[8,15,20][heroes[hero-1]?.electives.indexOf(id)]
 export function studied(p,id,hero=p.hero){
  const n=studyLevel(hero,id)
  return p.learn.includes(id)||(n!==undefined&&level(p)>=n)
@@ -242,7 +253,7 @@ export function bankAction(p,bank,c){
   break
  }
  case 'depositMany':{
-  const picked=pickMany(p.bag,c.uids),ok=picked.filter(t=>!protectedBy(p,t)&&!t.bind)
+  const picked=pickMany(p.bag,c.uids),ok=picked.filter(t=>!kept(p,t)&&!t.bind)
   const moved=ok.slice(0,Math.max(0,BANK-bank.items.length))
   if(!moved.length)return !ok.length?(picked.length?'选中的装备已上锁、绑定或正在使用':undefined):'仓库已满'
   p.bag=p.bag.filter(a=>!moved.includes(a))
@@ -284,6 +295,7 @@ export function bankAction(p,bank,c){
 }
 export function legal(p,n,ids,training=false){
  if(!Array.isArray(ids)||ids.length!==4||new Set(ids).size!==4)return false
+ ids=ids.map(placeOf)
  const home=ownSkills(n),own=heroes[n-1].mastery?.id
  if(!ids.slice(0,3).some(k=>k===own||home.slice(0,3).includes(k)))return false
  return ids.every((k,j)=>{
@@ -301,6 +313,11 @@ export const pickMany=(list,uids)=>{
  return list.filter(t=>want.has(t.uid))
 }
 export const gearOrder=(a,b)=>a.slot-b.slot||b.rank-a.rank||(b.set>=0)-(a.set>=0)||b.lv-a.lv||a.uid-b.uid
+/** What the other kit wore when it was last put down. Left out of everything
+ * done in bulk; one by one it may still be sold or given. */
+export const kept=(p,t)=>protectedBy(p,t)||(p.suits?.some(a=>a?.includes(t.uid))?'另一派在用':'')
+/** The remembered pieces of a kit that are still here and can be worn. */
+export const suitOf=(p,style)=>p.suits?.[style]?.map((id,slot)=>{const t=id&&findItem(p,id);return t&&t.slot===slot&&t.page===0&&!wearError(p.hero,level(p),t)?t:null})||null
 export function protectedBy(p,t){
  if(t.lock)return '装备已上锁'
  if(p.equip.includes(t.uid))return '请先卸下'
@@ -337,14 +354,19 @@ export function gearAction(p,c,rng=Math.random,now=Date.now()){
  switch(c.op){
  case 'book':
   if(!legal(p,p.hero,c.ids))return '请选已解锁招式，保留本职普通技，终极技放末格'
-  p.books[p.hero-1]=c.ids.slice();result='已装配新招式';break
- case 'style':
+  p.books[p.hero-1]=c.ids.map(placeOf);result='已装配新招式';break
+ case 'style':{
   if(!STYLES[p.hero]||![0,1].includes(i)||styleOfSave(p)===i)return
   if(i&&level(p)<STYLE_LV)return STYLE_LV+' 级学会第二条流派'
-  p.styles[p.hero-1]=i;result='已换成「'+styleName(p.hero,i)+'」';break
+  ;(p.suits??=[null,null])[styleOfSave(p)]=[...p.equip]
+  p.styles[p.hero-1]=i
+  const own=c.gear===true&&suitOf(p,i)
+  if(own)p.equip=p.equip.map((id,s)=>own[s]?.uid||id)
+  result='已换成「'+styleName(p.hero,i)+'」'+(own?' · 装备也换好了':'');break
+ }
  case 'preset':
   if(![0,1].includes(i)||level(p)<20)return '20 级后开放双预设'
-  p.sets[p.hero-1][i]={ids:[...active(p)],equip:[...p.equip],style:styleOfSave(p)};result='已记下这套招式和装备';break
+  p.sets[p.hero-1][i]={ids:[...p.books[p.hero-1]],equip:[...p.equip],style:styleOfSave(p)};result='已记下这套招式和装备';break
  case 'clear':
   if(![0,1].includes(i))return
   p.sets[p.hero-1][i]=null;result='预设已清空';break
@@ -385,19 +407,19 @@ export function gearAction(p,c,rng=Math.random,now=Date.now()){
   // Everything unlocked and unused in the backpack of the chosen qualities
   // (white and green when none are named).
   const want=Array.isArray(c.ranks)?c.ranks.filter(r=>Number.isInteger(r)&&r>=0&&r<=4):[0,1]
-  const junk=p.bag.filter(t=>t.page===0&&want.includes(t.rank)&&!protectedBy(p,t))
+  const junk=p.bag.filter(t=>t.page===0&&want.includes(t.rank)&&!kept(p,t))
   if(!junk.length)return '背包里没有可拆的'+want.map(r=>ranks[r]).join('、')+'装备'
   p.bag=p.bag.filter(t=>!junk.includes(t))
   result='拆解 '+junk.length+' 件 · '+strip(p,junk);break
  }
  case 'dismantleMany':{
-  const picked=pickMany(p.bag,c.uids),junk=picked.filter(t=>!protectedBy(p,t))
+  const picked=pickMany(p.bag,c.uids),junk=picked.filter(t=>!kept(p,t))
   if(!junk.length)return picked.length?'选中的装备已上锁或正在使用':undefined
   p.bag=p.bag.filter(t=>!junk.includes(t))
   result='拆解 '+junk.length+' 件 · '+strip(p,junk)+(picked.length>junk.length?' · '+(picked.length-junk.length)+' 件上锁或使用中未拆':'');break
  }
  case 'sell':{
-  const picked=pickMany(p.bag,c.uids),sold=picked.filter(t=>!protectedBy(p,t))
+  const picked=pickMany(p.bag,c.uids),sold=picked.filter(t=>!kept(p,t))
   if(!sold.length)return picked.length?'选中的装备已上锁或正在使用':undefined
   const gold=sold.reduce((n,t)=>n+sellGold(t),0)
   p.gold+=gold;p.bag=p.bag.filter(t=>!sold.includes(t))

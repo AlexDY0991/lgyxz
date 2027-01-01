@@ -3,6 +3,7 @@
  *   node tools/roster.mjs 14     one hero
  * `must` stops a release (qa/roster.mjs); `later` is polish with a stand-in.
  * The steps are in docs/新角色流程.md. */
+import {staged} from '../src/reels.js'
 import {existsSync,readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import {heroes,learned,playable,billing,waits,manner,skills} from '../src/core.js'
@@ -15,9 +16,12 @@ import {prologue} from '../src/films/prologue.js'
 
 const file=p=>existsSync(new URL('../'+p,import.meta.url))
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
-const combat=source('src/combat.js'),models=source('src/models.js')
+const combat=source('src/combat.js'),kits=source('src/kits.js'),models=source('src/models.js')
 /** Bodies, moves and sounds made by hand; anybody after them borrows one. */
 const DRAWN=(models.match(/^const palettes=\[null,([\s\S]*?)\]\]/m)[1].match(/\n \[/g)||[]).length
+
+/** A kit keeps its skills as Q W E R X of its own block; older friends have a case each. */
+const made=id=>combat.includes("case '"+id+"'")||kits.includes('\nK.'+id.slice(0,3)+'={')&&new RegExp('^ '+id[3]+'\\(g,p',"m").test(kits.split('\nK.'+id.slice(0,3)+'={')[1].split('\nK.')[0])
 
 export function lacks(id){
  const must=[],later=[],h=heroes[id-1],need=(ok,what,list=must)=>{if(!ok)list.push(what)}
@@ -30,8 +34,8 @@ export function lacks(id){
  need(h.hp>0&&h.reach>0,'生命和攻击距离')
  need(h.skills?.length===4&&h.skills.every(s=>s.id.startsWith(no)&&s.name&&s.detail&&s.cd>0)&&h.passiveSkill?.id===no+'P','4 个技能和 1 个被动')
  for(const s of [...h.skills||[],h.passiveSkill].filter(Boolean))need(file('public/'+s.icon+'.webp'),'技能图标 '+s.name)
- for(const s of h.skills||[])need(combat.includes("case '"+s.id+"'"),'技能效果 '+s.id+' '+s.name+'（src/combat.js）')
- need(h.mastery?.id===no+'X'&&h.mastery.name&&h.mastery.detail&&h.mastery.cd>0&&file('public/'+h.mastery.icon+'.webp')&&combat.includes("case '"+no+"X'"),'25 级专属技能（资料里的 mastery、图标、src/combat.js 的效果）')
+ for(const s of h.skills||[])need(made(s.id),'技能效果 '+s.id+' '+s.name+'（src/kits.js 或 src/combat.js）')
+ need(h.mastery?.id===no+'X'&&h.mastery.name&&h.mastery.detail&&h.mastery.cd>0&&file('public/'+h.mastery.icon+'.webp')&&made(no+'X'),'25 级专属技能（资料里的 mastery、图标、规则里的效果）')
  need(h.electives?.length>=2&&h.electives.every(k=>learned.some(s=>s.id===k)),'2–3 个可学的通用招式（electives）')
  need(h.builds?.length&&h.builds.every(b=>b.ids.every(k=>skills[k])),'推荐配招')
  for(const [k,name] of [['hero','立绘'],['face','头像'],['deephero','立绘层次图']])need(file('public/'+k+id+'.webp'),name+' public/'+k+id+'.webp')
@@ -44,7 +48,7 @@ export function lacks(id){
  need(EDGE[id],'论剑平衡数值（src/arena.js 的 EDGE，跑 node qa/pvp.mjs 调）')
  need(BONDS.some(b=>b.heroes.includes(id)),'和某位朋友的羁绊（src/bonds.js）',later)
  need(seen[id],'失钟镇里「最想停住的一刻」（src/moments.js）')
- need(source('src/playbill.js').includes(no+'X'),'专属技能的演武编排（src/playbill.js）')
+ need(staged(no+'X'),'专属技能的演武编排（src/playbill.js）')
  need(billing.includes(id),'选人名单')
  need(waits(id)||prologue.shots.at(-1).panels.some(p=>p.art==='hero'+id),'序章最后一屏的全员合影（src/films/prologue.js）')
  return {must,later}

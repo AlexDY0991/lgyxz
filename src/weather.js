@@ -635,7 +635,10 @@ export class Details {
     g.beginPath();g.moveTo(X-k*.24,Y);g.lineTo(X+d-k*.05,Y-k);g.lineTo(X+k*.24,Y);g.closePath();g.fillStyle=shade(i%2?'#c9f3ff':'#7fd4ff',.82);g.fill();g.strokeStyle='#1d3c66c0';g.lineWidth=Math.max(1,.28*s);g.stroke()}
   }
   if(u.chorus)glowAt(g,GOLD,x,y-4*s,11*s,.21)
-  if(u.charge!==undefined){ // 晨星箭 follows the actual draw direction and release
+  if(u.charge!==undefined&&u.model!==9){ // a blade drawn back, a last chord held: light gathers before them
+   const f=px(u.charge),c=u.model===12?FIRE:GOLD,X=x+sin(u.a)*13*s,Y=y-(7+5*f)*s+cos(u.a)*8*s
+   glowAt(g,c,X,Y,(7+15*f)*s,.25+.45*f);if(f>.25)star(g,X,Y,(2+5*f)*s,shade('#fff3d2',.5+.5*f),h*1.4)
+  }else if(u.charge!==undefined){ // 晨星箭 follows the actual draw direction and release
    const f=px(u.charge),a=Math.atan2(S*cos(u.a),sin(u.a))
    g.save();g.translate(x,y-3*s);g.scale(s,s);g.rotate(a)
    if(u.id!==this.me?.id)g.globalAlpha*=this.risk?.24:.55

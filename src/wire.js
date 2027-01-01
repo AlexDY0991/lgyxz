@@ -8,7 +8,7 @@ const BUFFER=.1,DEEPEST=.4
 // Pauses before the second, third and fourth try to get in.
 const KNOCKS=[900,2500,5000]
 // Skills that carry the caster somewhere (combat.js impel/rush): treated like a roll.
-const movers=new Set(['H01E','H02E','H03E','H03R','H06E','H11Q','H12E','H03X','H11X','F02','B01'])
+const movers=new Set(['H01E','K01E','K01R','H02E','H03E','H03R','H06E','H11E','H12E','H12R','H03X','H09E','K09E','H08X','K08E','K07E','F02','B01'])
 const ramp=(a,b,t)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*t
 export class Wire extends Controls {
  /** Open the world connection: log in, receive the account's characters,

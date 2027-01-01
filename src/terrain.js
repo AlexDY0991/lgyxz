@@ -15,7 +15,7 @@ import {performanceCast} from './ultimate-stage.js'
  * Simulation coordinates are projected onto the floor in projected map units.
  */
 // 流派 in words with its page, and the face behind a big skill, come with the 3D view.
-export {styleText,stylePage} from './styletalk.js'
+export {stylePage,TALK} from './styletalk.js'
 export {forkLine} from './forktalk.js'
 export {cutIn} from './ui/cutin.js'
 export {wayHud} from './ui/wayhud.js'

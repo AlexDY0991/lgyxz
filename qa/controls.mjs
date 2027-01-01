@@ -1,5 +1,5 @@
 /** Real player commands with deterministic room ticks. */
-import {heft} from '../src/stylecast.js'
+import {plainOf} from '../src/kits.js'
 import assert from 'node:assert/strict'
 import {Game} from '../src/game.js'
 import {seedRng,frameDt,step,dst,U,playable} from '../src/core.js'
@@ -87,7 +87,7 @@ function dodge(t,mode='mob'){
 for(const mode of ['player','rift','dot','must'])assert(!dodge(.1,mode).p.state.counterUntil)
 assert(!dodge(.18).p.state.counterUntil)
 {
- const {g,m,p,tick}=dodge(.1)
+ const {g,m,p,tick}=dodge(.1);p.state.vowed=false;p.cool.pass=1e9 // 说到做到 is measured in kits.mjs
  const until=p.state.counterUntil
  assert.equal(until,1.6)
  g.hurt(p,m,.12);assert.equal(p.state.counterUntil,until)
@@ -96,8 +96,8 @@ assert(!dodge(.18).p.state.counterUntil)
  const ratios=[],hit=g.hit.bind(g)
  p.stat.crit=0
  g.hit=(a,b,n,...rest)=>{ratios.push(n);return hit(a,b,n,...rest)}
- g.basic(p,m);tick(5);assert.equal(ratios[0],.42*heft(p)*1.2);assert(!p.state.counterUntil)
- tick(16);g.basic(p,m);tick(5);assert.equal(ratios[1],.42*heft(p))
+ g.basic(p,m);tick(5);assert.equal(ratios[0],plainOf(g,p,.42,false)*1.2);assert(!p.state.counterUntil)
+ tick(16);g.basic(p,m);tick(5);assert.equal(ratios[1],plainOf(g,p,.42,false))
 }
 // A missile already in flight cannot take a later bonus. A fresh bolt
 // must land before the window closes, and missing cannot spend it.

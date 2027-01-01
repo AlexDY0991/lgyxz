@@ -64,10 +64,10 @@ const run=(w,sec)=>{for(let i=0;i<sec*30;i++){w.tick();w.flush()}}
  assert(w.scene(1)!==bad);w.returnHome(a,1);run(w,1);assert.equal(faults.length,30)
 }
 {// The client is told the pace the server walks at, and only that.
- const w=new Game({online:true}),p=join(w,8,'甲'),pace=()=>w.snapshot(p).me.boost
+ const w=new Game({online:true}),p=join(w,7,'甲'),pace=()=>w.snapshot(p).me.boost
  run(w,.1);assert.equal(pace(),1)
  p.data.tasks.push('whale');p.speed=60;run(w,.1);assert.equal(pace(),1)
- w.send(p,{op:'cast',i:2,x:p.x,y:p.y});run(w,.5);assert.equal(pace(),1.2)
+ p.state.wind=p.scene.t+3;run(w,.5);assert.equal(pace(),1.2)
  run(w,3);assert.equal(pace(),1)
 }
 {// Asking again and again for one far place still gets there.

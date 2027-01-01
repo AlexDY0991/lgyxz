@@ -6,7 +6,7 @@ import {spellButtons} from './atlas.js'
 export function drawDemo(view,d){
  if(d.clean)return
  const g=view.g,W=view.W,H=view.H,S=d.info
- const jump=v=>view.app.rehearse(v),other=i=>view.app.rehearse(decks[i][Math.min(decks[i].length-1,d.index)])
+ const jump=v=>view.app.rehearse(v),other=i=>view.app.rehearse(((l,k)=>{const m=l.filter(q=>q[0]===(k[0]==='K'?'K':'H'));return (m.length?m:l)[Math.min((m.length||l.length)-1,d.index)]})(decks[i],d.key))
  const event=code=>view.app.demoKey(code)
  view.rect(0,0,W,136,vert(g,0,136,'#060809fa','#080b10ba','#0b0d1000'))
  view.rect(0,H-211,W,211,vert(g,H-211,211,'#06080900','#090b0edc','#06090bfd'))

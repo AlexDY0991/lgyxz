@@ -234,8 +234,8 @@ export class Duels{
  }
 }
 /** How far each skill reaches (yards), or what it is for. */
-const habits={H01Q:[3.2],H01W:'guard',H01E:[6],H01R:[4],H02Q:[9],H02W:[8],H02E:[3],H02R:[10],H03Q:[3],H03W:'guard',H03E:[5],H03R:[8],
- H04Q:[9],H04W:'mend',H04E:'guard',H04R:[9],H07Q:[9],H07W:'guard',H07E:[4.6],H07R:[5.6],H08Q:[9],H08W:[9],H08E:'guard',H08R:[8],
- H09Q:[10],H09W:[9],H09E:[4],H09R:[9],H10Q:[8],H10W:'guard',H10E:[8],H10R:[5.6],H11Q:[4],H11W:'guard',H11E:[2.8],H11R:[3.3],
- H12Q:[3.4],H12W:[2.8],H12E:[4.5],H12R:[4.7],H13Q:[9],H13W:[9],H13E:'mend',H13R:[9]}
+const habits={H01Q:[3.2],H01W:'guard',H01E:[6],H01R:[4],H01X:[4.6],H02Q:[9],H02W:[8],H02E:[3],H02R:[10],H03Q:[3],H03W:'guard',H03E:[5],H03R:[8],
+ H04Q:[9],H04W:'mend',H04E:'guard',H04R:[9],H07Q:[9],H07W:[9],H07E:[4.6],H07R:[5.6],H08Q:[9],H08W:[9],H08E:'guard',H08R:[8],
+ H09Q:[10],H09W:[9],H09E:[4],H09R:[10],H10Q:[8],H10W:'guard',H10E:'mend',H10R:'mend',H11Q:[3.6],H11W:'guard',H11E:[2.8],H11R:[4.5],
+ H12Q:[3.3],H12W:[2.9],H12E:[6],H12R:[5.5],H13Q:[9.5],H13W:[8],H13E:'guard',H13R:[7]}
 const habit=(p,key)=>habits[key]||habits[key.replace(/^H\d\d/,'H'+String(manner(p.hero)).padStart(2,'0'))]||[8]

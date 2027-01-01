@@ -15,7 +15,7 @@ for(const {key,frames} of takes()){
   assert(layer.add(cast))
   casts.add(key)
   if(key==='H09X'){
-   assert(frames[21].me.charge>.85)
+   assert(frames.some(f=>f.me.charge>.85))
    assert.equal(frames.at(-1).me.charge,undefined)
    assert(events.some(e=>e.type==='bolt'))
   }

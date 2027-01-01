@@ -26,7 +26,7 @@ const sun=['#f95112','#ffb440','#fff5bd'], frost=['#2583f3','#73dcff','#efffff']
 const other={F01:frost,F02:jade,F03:luna,F04:night,B01:jade,B02:night,B03:sea,B04:blood}
 const gamut=[null,sun,frost,jade,sea,luna,night,lyre,frost,dawn,coral,rose,blood,['#9260ef','#7cf7da','#efffff']]
 // Hero skills are keyed H01Q…H13R: the two digits pick the hero.
-const heroOf=k=>typeof k==='string'&&/^H\d\d/.test(k)?Number(k.slice(1,3)):0
+const heroOf=k=>typeof k==='string'&&/^[HK]\d\d/.test(k)?Number(k.slice(1,3)):0
 // Monster strikes: each kind of attack reads differently at a glance.
 const beasts={leap:['#7a2c12','#ff7a3c','#ffe0b8'],line:['#b45a08','#ffc247','#fff6c8'],rush:['#8a2f10','#ff8a3a','#ffe6c2'],
  fan:['#5a2fd8','#b58cff','#f4e8ff'],arc:['#1d6fd6','#7fe4ff','#f0ffff'],heal:jade,slash:['#a31c10','#ff5a34','#ffe1c0']}
@@ -34,6 +34,7 @@ export const hues=h=>gamut[manner(h)]||sun
 function family(e){
  if(e.key==='H10P'&&e.type==='beam'&&e.mend)return jade
  if(e.mob)return beasts[e.mob]||beasts.slash
+ if(typeof e.key==='string'&&e.key.startsWith('K08'))return sun
  return other[e.key]||gamut[manner(heroOf(e.key)||e.basic||e.hero)]||(e.c?[e.c,e.c,white]:sun)
 }
 const lengths={
@@ -42,7 +43,7 @@ const lengths={
  H05Q:.62,H05W:.94,H05E:1.2,H05R:5,H06Q:.5,H06W:3,H06E:.93,H06R:6,
  H07Q:.56,H07W:3,H07E:.89,H07R:2.7,H08Q:.5,H08W:.9,H08E:1.2,H08R:4,H09Q:.5,H09W:.6,H09E:.47,H09R:6,
  H10Q:.56,H10W:.94,H10E:4,H10R:2.7,H11Q:.6,H11W:1.2,H11E:.64,H11R:5,
- H12Q:.6,H12W:.85,H12E:.5,H12R:2.3,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,H01X:3,H02X:6,H03X:.4,H04X:.7,H07X:1.4,H08X:5,H09X:.5,H10X:8,H11X:1.1,H12X:.9,H13X:6,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
+ H12Q:.6,H12W:.85,H12E:.5,H12R:2.3,H13Q:.65,H13W:2.5,H13E:1,H13R:4.5,H01X:3,H02X:6,H03X:.4,H04X:.7,H07X:1.4,H08X:5,H09X:.5,H10X:8,H11X:1.1,H12X:.9,H13X:6,K08Q:.5,K08W:.9,K08E:.6,K08R:5,K08X:1,F01:2,F02:1,F03:4,F04:.85,B01:.37,B02:1.52,B03:.66,B04:1.54
 }
 const lifespan=e=>{
  if(e.mob)return e.mob==='arc'?.78:e.mob==='rush'?.7:.56

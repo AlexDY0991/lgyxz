@@ -353,7 +353,7 @@ export function ultimate(g,e,t,k,P,floor,low,kit,x=0,y=0){
  case 'H09R':dawnfield(g,t,k,P,3.4*U,floor,low,kit);return true
  case 'H11R':garden(g,t,k,P,3.5*U,floor,low,kit);return true
  case 'H12R':sunder(g,e,t,k,P,floor,low,kit);return true
- case 'H01X':bulwark(g,e,t,k,P,floor,low,kit);return true
+ case 'H01X':if(e.kit==='K01X')return true;bulwark(g,e,t,k,P,floor,low,kit);return true
  case 'H02X':openShot(g,t,k,P,floor);return true
  case 'H08X':icebridge(g,t,k,P,x,y,floor,low,kit);return true
  case 'H10X':duet(g,t,k,P,x,y,floor,low,kit);return true

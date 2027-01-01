@@ -350,13 +350,10 @@
 闪避成功	Dodged
 漂亮收场	Nice finish
 闪避	Dodge
-替你挡	Blocked
 余温	Afterglow
-誓约已满	Oath Ready
 不倒	Unfallen
 回气	Second Wind
 羁绊	Bond
-盾击	Shield Bash
 手感已满	Hot Hand
 竞技场不能喝药	No potions in the Arena
 演练补给已用尽	Out of practice supplies
@@ -367,14 +364,7 @@
 回刻	Rewind
 附近没有敌人	No enemies nearby
 沙时	Sandhour
-冻结	Frozen
-永冬风暴	Endless Winter
-静默	Silenced
-迷惑	Charmed
 空位	Empty Slot
-快板	Allegro
-慢板	Adagio
-收刀	Sheathed
 月蛾	Moon Moth
 影狼	Shadow Wolf
 替身	Decoy
@@ -1142,18 +1132,45 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 无名更夫	Nameless Watchman
 潮壳蟹	Tideshell Crab
 陨火虫	Meteor Beetle
+没人穿的空矿服	Empty Mining Suit
+掌灯人	The Lamplighter
 星矿工	Star Miner
 晶脊狼	Crystalspine Wolf
 溺钟人	Drowned Bellman
 泡胀的水手	Bloated Sailor
 点货的	The Tally Man
-没人穿的空矿服	Empty Mining Suit
-掌灯人	The Lamplighter
 昨日之影	Yesterday's Shadow
 引灯蛾	Lamplure Moth
 云鳐	Cloud Ray
 晶壳巨蟹	Crystal Colossus Crab
 铜晷守卫	Bronze Sundial Guard
+缆绳蛇	Hawser Snake
+灯笼水母	Lantern Jelly
+晶甲虫	Crystal Beetle
+吃灯油的灰蛾	Lamp-Oil Moth
+骨缝里的盲鱼	Blind Bonefish
+抱骨头的寄居蟹	Bone-Hugger Crab
+送葬的灯鱼	Funeral Lampfish
+刻名人	Name Carver
+冰水獭	Ice Otter
+提着冰灯的溺水人	Drowned Lantern-Bearer
+冰针虫	Ice Needle
+凿冰人	Ice Cutter
+没吹灭的烛人	Unsnuffed Candle
+抄经的手	The Copying Hand
+石化的读书人	Stone Scholar
+查夜的师父	Night Prior
+没散场的戏偶	Last-Act Puppet
+卖水的陶罐	Water-Seller's Jar
+沙猫	Sand Cat
+收摊的更夫	Closing Watchman
+倒着走的影子	Backward Shadow
+沙漏蝎	Hourglass Scorpion
+量时辰的铜人	Bronze Timekeeper
+补沙人	Sand Mender
+掉下来没灭的星	Fallen Ember
+替人守夜的雪人	Snowman on Watch
+点灯的骆驼骨架	Lamp-Lit Camel Bones
 第八守钟人	The Eighth Keeper
 空时钟罩	Bell of Empty Hours
 逆流幼龙	Backstream Drakeling
@@ -1202,11 +1219,16 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 针雨	Needle Rain
 蓄势冲撞	Charging Up
 碎晶扇浪	Crystal Fan
+砸箱	Crate Slam
+按灯	Lamp Press
+凿冰	Ice Split
+倒沙	Sand Spill
+插骨片	Bone Slips
+开灯查夜	Lights Out
+收摊锣	Closing Gong
 坠星	Fallen Star
 飞扑	Pounce
 劈击	Cleave
-砸箱	Crate Slam
-按灯	Lamp Press
 后撤	Retreat
 追击	Follow-up
 贯穿	Pierce
@@ -1223,6 +1245,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 沙暴	Sandstorm
 钟鸣震地	Bell Quake
 钟索	Bell Chain
+顶破冰面	Ice Breach
+吸一口气	Deep Breath
 抡锚链	Anchor Swing
 压舱石	Dead Ballast
 更夫：“别告诉他们。他们以为，明天会来。”	Watchman: “Don't tell them. They think tomorrow will come.”
@@ -1544,17 +1568,15 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 挡下伤害后的反击，伤害翻倍	Your counter after blocking deals double damage
 不动	Unmoved
 生命低于 50% 时，减伤 20%	Below 50% Life, take 20% reduced damage
-对精英和首领削韧 +8	+8 Stagger damage to Elites and bosses
 碎甲	Sunder
-旁边敌人受到的伤害 70% → 130%	Damage to nearby enemies 70% → 130%
-3 秒内可再冲一次，伤害减半	Can be cast again within 3s for half damage
+对精英和首领削韧 +8	+8 Stagger damage to Elites and bosses
 旁边的敌人也受到全额伤害	Nearby enemies take full damage too
 快反	Riposte
 举盾反击成功后，下一招伤害 +35%	After a timed block counters, your next skill deals +35% damage
 稳守	Steadfast
 举盾时间 1 → 2 秒	Guard lasts 1s → 2s
 连冲	Double Dash
-3 秒内可再冲一次	Can be cast again within 3s
+3 秒内可再冲一次，伤害减半	Can be cast again within 3s for half damage
 冲散	Scatter
 撞到的小怪眩晕 1 秒	Stuns normal enemies hit for 1s
 狂龙	Wild Dragon
@@ -1609,6 +1631,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 三圈变五圈，每圈伤害 -20%	Five spins instead of three, each dealing 20% less damage
 卷风	Whirlpull
 先把 5 码内的小怪拉到身边	Pulls in normal enemies within 5m first
+3 秒内可再冲一次	Can be cast again within 3s
 火影	Fire Shade
 冲刺后无敌 1 秒，下次普攻直接打出第三刀	Invulnerable for 1s after the dash. Your next basic attack counts as the third cut
 入定	Steady Hand
@@ -1636,6 +1659,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 把敌人打到破韧时，断岳立即可用，15 秒一次	Staggering an enemy resets Cliffsplitter. 15s cooldown
 千钧	Dead Weight
 第三刀对 3 码内敌人造成 60% 伤害	Third cuts deal 60% damage to enemies within 3m
+破甲	Armor break
 第一个敌人是精英或首领时，削韧 +8	+8 Stagger damage if the first enemy hit is an Elite or boss
 穿透	Run Through
 后面的敌人也受到全额伤害	Enemies behind the first take full damage too
@@ -1687,12 +1711,14 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 范围 4 → 5 码	Radius 4m → 5m
 急雪	Driving Snow
 每次伤害 35% → 45%	Damage per hit 35% → 45%
+碎冰	Shatter
 冰碎开的伤害 115% → 150%	Shatter damage 115% → 150%
 快凝	Quick Freeze
 打精英和首领，8 → 6 下就碎开	Elites and bosses shatter after 6 hits instead of 8
 透骨	Bone Chill
 命中目标多叠两层寒	Applies two more stacks of cold to the target
 溅冰	Ice Splash
+旁边敌人受到的伤害 70% → 130%	Damage to nearby enemies 70% → 130%
 长锁	Long Lock
 目标多受伤害的时间 6 → 9 秒	The target takes increased damage for 6s → 9s
 双锁	Double Lock
@@ -1750,6 +1776,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 音符再多弹一次	The note bounces one more time
 安抚	Soothe
 最虚弱的队友回复 40% 法强的生命	The weakest ally restores Life for 40% of Spell Power
+急板	Presto
 全队普攻加快 10% → 18%	Party Attack Speed bonus 10% → 18%
 长调	Long Tune
 移动加快的时间 3 → 6 秒	Movement Speed bonus lasts 3s → 6s
@@ -1759,7 +1786,9 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 10 码内队友获得 50% 法强的护盾	Shields allies within 10m for 50% of Spell Power
 绕梁	Echoing Hall
 全队增伤 8 → 12 秒	Party damage bonus lasts 8s → 12s
+回响	Echo
 自己前三招的冷却缩短 3 秒	Your first three skills come back 3s sooner
+和声	Harmony
 队友的伤害加成 6% → 9%	Ally damage bonus 6% → 9%
 安歌	Gentle Song
 10 码内的队友减伤 6%	Allies within 10m take 6% reduced damage
@@ -1780,6 +1809,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 自己增伤 8 → 12 秒	Your damage bonus lasts 8s → 12s
 强音	Fortissimo
 音符追加的伤害 75% → 115%	Bonus damage from notes 75% → 115%
+独行	Solo
 10 码内没有队友时，伤害 +8%	+8% damage with no allies within 10m
 柔波	Soft Wave
 治疗 65% → 90% 法强	Healing 65% → 90% of Spell Power
@@ -1801,7 +1831,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 护歌	Warding Song
 受她治疗的队友减伤 8%，持续 4 秒	Allies she heals take 8% reduced damage for 4s
 重浪折返，再造成 50% 伤害	The wave returns for 50% damage
-推浪	Breaker
+推浪	Pushing Wave
 把命中的小怪推开 3 码	Pushes normal enemies hit back 3m
 急泡	Bursting Bubble
 炸开伤害 170% → 260%	Burst damage 170% → 260%
@@ -1817,6 +1847,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 自己增伤 6 → 10 秒	Your damage bonus lasts 6s → 10s
 伴潮	Chorus Tide
 每 5 秒的浪花，伤害 100% → 170%	Damage of the 5-second wave 100% → 170%
+潮生	Rising Tide
 浪花打中敌人时，自己回复 4% 生命	Restore 4% Life when the 5-second wave hits
 
 # src/frontier.js
@@ -2085,6 +2116,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 下一次大家一起停	Next time, everyone stop
 他放下了手	He lowers his hand
 把他带到圈外打	Lure him out of the circle
+静默	Silenced
 换到另一边	Move to the other half
 半边场地要被雪盖住	Snow is about to cover half the arena
 站到亮着的另一半，再换回来	Stand on the lit half, then switch
@@ -2218,7 +2250,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 离开了地图，交易取消	Someone left the map. Trade canceled
 交易超时，已取消	The trade timed out
 这张地图出了问题，已送你回云冠港	This map ran into a problem. You were returned to Cloudcrown Harbor
-再按一次放箭	Press again to release
 在队伍中邀请好友	Invite friends on the Party page
 在队伍中创建队伍	Create a party on the Party page
 在队伍中确认	Confirm on the Party page
@@ -2508,7 +2539,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 星陨	Starfall
 生铁	Pig Iron
 旅人	Traveler
-潮生	Rising Tide
 霜语	Frostwhisper
 月蚀	Moon Eclipse
 裂空	Skyrend
@@ -3217,6 +3247,30 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 刷怪、开遗箱，或在旅图中去别处	Fight, open chests, or travel from the Map
 到海崖中央的大钟旁互动	Tap Use at the great bell in the center of the cliffs
 
+# src/kits.js
+冻结	Frozen
+都到我身后	Get Behind Me
+盾回来了	Shield's back
+盾击	Shield Bash
+替你挡	I'll Take That
+敞怀	Come On, Then
+再按一次劈下	Press again to strike
+再按一次断岳	Press again to split the cliff
+钉住	Pinned
+下一支更重	Next arrow hits harder
+再按一次放箭	Press again to release
+永冬风暴	Endless Winter
+蛾印	Moth Mark
+迷惑	Charmed
+休止	Rest
+再按一次收尾	Press again to end the song
+全队伤害 +{}%	Party damage +{}%
+换个调	Change of Tune
+水牢	Water Cell
+它身上还没有火	It isn't burning yet
+先攒几个音	Gather some notes first
+附近没有队友	No ally nearby
+
 # src/lands.js
 走进长夜	Enter the Long Night
 长夜	Long Night
@@ -3246,6 +3300,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 冰辉已点亮	Frostglow Ignited
 全身 +9 换成金焰	All slots at +9 turn it into Goldflame
 金焰已点亮	Goldflame Ignited
+更适合「{}」	Best for {}
 施放 3 次技能	Use a skill 3 times
 使用任意主动技能	Any active skill counts
 翻滚一次	Dodge once
@@ -3282,6 +3337,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 {} 件	{} item[s]
 已上锁	Locked
 仓库已整理	Stash sorted
+另一派在用	Worn by your other style
 装备已上锁	This gear is locked
 请先卸下	Unequip it first
 预设正在使用	Used in a loadout
@@ -3290,7 +3346,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 请选已解锁招式，保留本职普通技，终极技放末格	Use unlocked skills only, keep one basic skill of your class, and put your ultimate in the last slot
 已装配新招式	Skills updated
 {} 级学会第二条流派	Second style unlocks at level {}
-已换成「{}」	Style changed: {}
+已换成「{}」{}	Switched to {}{}
+装备也换好了	gear changed too
 20 级后开放双预设	Loadouts unlock at level 20
 已记下这套招式和装备	Loadout saved
 预设已清空	Loadout cleared
@@ -3434,9 +3491,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 大招之后落下 6 支光箭，每支 {}%	Your ultimate is followed by 6 light arrows for {}% damage each
 远望	Far Sight
 对 5 码以外的敌人，伤害提高 {}%	Deal {}% increased damage to enemies more than 5 m away
-和声	Harmony
 每第 4 次普攻荡开音波，造成 {}% 范围伤害	Every 4th basic attack releases a sound wave for {}% area damage
-回响	Echo
 技能命中后再响一次，造成 {}% 伤害	Skill hits echo for {}% damage
 换气	Breath
 翻滚时，所有技能冷却减少 {} 秒	Dodging reduces all skill cooldowns by {} seconds
@@ -3470,7 +3525,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 燃烧的敌人倒下时，火蔓延到附近 3 个敌人	When a Burning enemy dies, the fire spreads to 3 nearby enemies
 熔心	Molten Core
 灼烧叠满 5 层立刻爆炸，造成 150% 范围伤害	At 5 stacks, Burn detonates for 150% area damage
-碎冰	Shatter
 被冻住的敌人，受到的伤害提高 40%	Frozen enemies take 40% increased damage
 齐奏	In Unison
 每次射出光箭，都多射 2 支	Each volley fires 2 additional light arrows
@@ -3479,7 +3533,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 有护盾时，每秒回复 1.5% 生命	While shielded, restore 1.5% Life per second
 夜行	Night Flight
 每次翻滚都放出 2 只月蛾	Every dodge sends out 2 moon moths
-急板	Presto
 技能命中后，该技能的冷却减少 1 秒	When a skill hits, its own cooldown is reduced by 1 second
 
 # src/mirrors.js
@@ -3814,12 +3867,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 # src/stagecraft.js
 守着这一层的人来了	This floor's guardian has appeared
 
-# src/stylecast.js
-借势	Momentum
-寒锁	Frostlock
-落英	Petalfall
-龙反	Dragon Counter
-
 # src/styles.js
 守阵	Bulwark
 坦克	Tank
@@ -3839,99 +3886,177 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 浪歌	Song of Waves
 
 # src/styletalk.js
-当坦克，护住全队	Tank for the whole party
+纯坦克	Pure Tank
+站在最前面，替全队把伤害吃下来。	Stand in front and take the hits for everyone.
+看准大招举盾，挡完反震；谁残血就冲过去站到他前面。	Raise the shield for the big hit, then shock them back. When an ally is low, charge over and stand in front.
+全游戏最硬	Toughest of all
+拉住一群怪	Holds a whole pack
+给自己和队友套盾	Shields self and allies
+伤害低	Low damage
+几乎没有控制	Almost no control
+反震、盾击按护甲加伤害；护甲本身也减伤	Shield blows scale with Armor, and Armor cuts damage too
+护盾、回血都按生命比例算	Shields and healing are a share of Life
+半坦半输出	Half Tank, Half Damage
+没有专职坦克时顶上去，同时打出像样的伤害。	Steps up when there's no tank, and still hits hard.
+把盾扔出去，进入“离手”状态空手猛攻；快撑不住就扑回去捡盾。	Throw the shield and attack bare-handed. When it gets rough, leap back and pick it up.
+单体群体都不差	Good on one or many
+打得越狠回血越多	The harder you hit, the more you heal
+削韧不错	Solid Stagger
+盾离手时更脆	Softer without the shield
+没有嘲讽和护队友	Can't taunt or protect allies
+每 1% 吸血，伤害再 +1.5%	Each 1% Life Leech also adds 1.5% damage
+暴击比别人更疼	Crits hit harder than others'
+团队增益	Party Support
+自己打得少，但让每个队友都变强。	Modest damage, but makes every ally stronger.
+旅歌别断，终章等队友爆发时再收。	Keep Travel Song going. End the Finale when allies are ready to burst.
+全队伤害约 +24%	About +24% party damage
+一圈打断 + 削韧	Interrupts and Staggers all around
+补一点血	A little healing
+自己伤害很低	Very low own damage
+两个人时不划算	Weak with only two players
+一半直接变成全队的致命	Half of it is shared with the party
+分给全队，旅歌也更勤	Shared with the party, and Travel Song comes sooner
+爆发连招	Burst Combo
+攒几个音，一口气全弹出去，再滑开。	Gather notes, release them all at once, then slide away.
+拨弦攒音，四个音以上再回弦；滑音躲招顺便多一个音。	Pluck for notes, and Recall at four or more. Slide to dodge and gain one more.
+8 秒爆发第二	Second-best 8s burst
+走着打不掉伤害	Full damage on the move
+最灵活	Most agile
+攒音时平平	Quiet while gathering notes
+断了要重来	Start over if interrupted
+四音以上全是必暴	Four notes or more always crit
+每 1% 闪避，伤害 +1.5%	Each 1% Dodge adds 1.5% damage
+法师群攻 + 控制	Area Mage, Control
+怪一多就找她：冻住、打碎，再冻下一批。	The more, the better: freeze, shatter, and freeze the next.
+把怪聚在一起放冰，让霜自己攒起来，冻住就碎。	Gather them, lay down ice, and let the frost build until they shatter.
+全游戏群体伤害第一	Best area damage of all
+控制最强	Strongest control
+护盾保命	A shield to stay alive
+单体很弱	Weak on a single target
+大招要站着引导	Ultimate must be channeled standing still
+每 1%，结霜快 2%	Each 1% builds frost 2% faster
+每 1%，结霜也快 2%	Each 1% also builds frost 2% faster
+法师单体：持续燃烧 → 爆发	Single-Target Mage: Burn, then Burst
+盯住一个硬目标，先点着慢慢烧，再一次全化开。	Pick one tough target, let it burn, then release it all.
+不断飞火叠燃烧，攒够了按“化开”。早按伤害小，晚按怕它死了。	Keep stacking burns with Flying Fire, then press Thaw. Too early is weak; too late and it's dead.
+单体第一档	Top-tier single target
+8 秒爆发最高	Best 8s burst
+躲招时燃烧照样烧	Burns keep going while you dodge
+很脆，没有护盾也没有控制	Fragile: no shield, no control
+换目标、一直走动都亏	Loses out when switching or always moving
+化开必暴，这条全吃满	Thaw always crits, so this counts in full
+燃烧能暴击，也让化开放得更多	Burns can crit, and Thaw releases more
+远程单体狙击	Long-Range Sniper
+队里打首领最疼的人，离得越远越稳。	Hits bosses hardest. The farther away, the safer.
+找好位置站定，钉住要害，别浪费后跳后的那一箭。	Find a spot, stand still, pin the target, and never waste the arrow after a Featherstep.
+对首领伤害第一	Best boss damage
+远处安全	Safe at range
+能打断	Can interrupt
+被追着跑就少两成	Loses a fifth when chased
+群体最弱的输出	Weakest area damage dealer
+效果随致命率放大	Grows with your Crit Chance
+暴击更疼，还放大首领克制	More crits, and it boosts Boss Damage
+移动群攻	Area on the Move
+一边跑一边清场，走位难的地方她最舒服。	Clears while running. At home wherever footing is hard.
+不停地走，沿路插桩，插满三根再一次收网。	Keep moving, plant stakes as you go, and haul in the net at three.
+跑动完全不掉伤害	No damage lost on the move
+清场快	Clears fast
+不容易被打到	Hard to hit
+单体一般	Average on one target
+没有爆发	No burst
+每 1% 移速，伤害 +1.5%	Each 1% Movement Speed adds 1.5% damage
+普攻也变快，每 1% 快 1.5%	Attacks also speed up, 1.5% per 1%
+群体治疗	Group healing
+五个人一起掉血也能稳稳拉回来。	Brings everyone back, even when all five are hurt.
+站在队伍中间，潮水自己会涨；泉放在大家要站的地方。	Stand among your party and the tide rises by itself. Put the spring where they'll stand.
+全队治疗第一	Best party healing
+越多人越强	Stronger with more allies
+不怕持续掉血	Steady against constant damage
+救一个快死的人不如引灯	Slower than Guiding Light to save one
+伤害很低	Very low damage
+原本只回自己，这里分给全队	Normally heals only you; here it's shared
+所有回血和护盾	All healing and shields
+位移控制 + 群攻	Displacement and Area
+把怪推到墙上、拉成一堆，让它们没法好好打。	Shove them into walls and drag them together so they can't fight.
+先拉后推，推向墙角或别的怪，撞得越狠越疼。	Pull, then push into a corner or another monster. The harder the crash, the better.
+能挪动整片怪	Moves whole packs
+群体伤害高	High area damage
+单体偏低	Lower on one target
+首领推不动，只能削韧	Bosses don't budge, only Stagger
+撞击伤害每 1% 加 4%	Each 1% adds 4% crash damage
+撞击伤害再随致命涨	Crash damage also grows with it
+护队坦克	Guardian Tank
+自己不是最硬的，但她在，全队都更难死。	Not the toughest, but with her around everyone is harder to kill.
+挨打攒花瓣，盯着队友血条分盾、跳过去挡。	Gather petals by taking hits. Watch your allies, share shields, and leap in to cover them.
+给全队护盾最多	Most shields for the party
+带一点团队治疗	Some party healing
+适合没有治疗的小队	Good for parties without a healer
+自己比守阵脆	Softer than Bulwark
+所有护盾和回血按她的生命算	All her shields and healing use her Life
+护盾和回血一起变多	More shields and more healing
+反伤群攻坦克	Thorns Tank
+一次拉一大群，让它们打着打着自己倒下。	Pull a crowd and let them beat themselves down.
+把怪缠过来，敞开怀让它们打，越多越好。	Root them, draw them in, open your arms. The more, the better.
+怪越多越强	Stronger the more there are
+群体伤害接近专职群攻	Area damage close to a specialist
+靠反伤回血	Heals through thorns
+怪少时很弱	Weak against few
+护不了队友	Can't protect allies
+反伤按护甲涨	Thorns grow with Armor
+反伤也回血，挨打就是回血	Thorns leech too: being hit heals
+近战持续单体	Sustained Melee
+贴住一个目标一直砍，越打越快，还能自己回血。	Stay on one target. The longer you cut, the faster you get, and you heal as you go.
+别断刀。刀热了就别离开，躲招用掠火穿过去。	Never stop. Once the blade is hot, stay close, and dodge through with Skimming Fire.
+单体稳定	Steady single target
+暴击回血，能独自扛一会儿	Crits heal; can hold out alone
 好上手	Easy
-格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复 5% 生命。6 秒一次。敌人打到的一瞬间举盾，不受伤，还会反击。	After you block an attack or a shield absorbs damage, your next basic attack deals 80% increased area damage and restores 5% Life (6-second cooldown). Raise your shield just as a blow lands to negate it and strike back.
-盾击前方，造成 170% 伤害，减速 30%，持续 2 秒。	Bash enemies ahead for 170% damage and Slow them by 30% for 2 seconds.
-举盾 2 秒，正面少受 65% 伤害，并让附近的小怪都来打自己。放下时震伤周围 150%。	Raise your shield for 2 seconds, taking 65% reduced damage from the front and Taunting nearby monsters. Lowering it deals 150% damage around you.
-队里有别的坦克时，当输出	Damage, when someone else tanks
-要练举盾的时机	Time your shield
-不再吸引敌人。挡下伤害后，下一次普攻多打 140% 范围伤害。每第 3 次普攻，连带砍伤旁边的敌人。	You no longer draw enemies. After you block or absorb damage, your next basic attack deals 140% increased area damage. Every 3rd basic attack also cleaves enemies beside the target.
-一盾砸在面前的敌人身上，造成 230% 伤害，旁边的敌人受到 125%。	Smash one enemy for 230% damage. Enemies beside it take 125%.
-举盾 1 秒，正面少受 65% 伤害，放下时震伤周围 195%。敌人打到的一瞬间举盾，不受伤，并反击 175%。	Raise your shield for 1 second, taking 65% reduced damage from the front, then deal 195% damage around you. Raise it just as a blow lands to negate it and strike back for 175%.
-向前冲 6 米，造成 195% 伤害，对首领削韧 20。	Charge 6 m for 195% damage. Deals 20 Stagger damage to bosses.
-展开龙翼，6 秒内自己的伤害提高 20%。5 秒后收翼，放出一条龙，造成 395% 伤害。	Spread your wings and deal 20% increased damage for 6 seconds. After 5 seconds they fold, releasing a dragon for 395% damage.
-塔盾砸向面前 5 米，造成 265% 伤害，削韧 15。	Slam your shield 5 m ahead for 265% damage and 15 Stagger damage.
-打副本，让全队少受伤	Dungeons: reduces damage taken by your party
-6 码内的队友少受 10% 伤害。招式打中敌人或自己挨打，都会积一瓣花。满 5 瓣，下一次普攻砸开周围敌人，并给自己和队友回血。	Allies within 6 m take 10% reduced damage. Landing skills or taking hits grants a petal. At 5 petals, your next basic attack knocks back enemies around you and heals you and your allies.
-一个人拉一大群怪来刷	Solo farming: pull big groups
-谁打她，谁受 30% 反伤，旁边的敌人也会被刺到，有护盾时反伤更重。满 5 瓣，下一次普攻伤到 4 码内所有敌人，并回复 6% 生命。	Reflects 30% of damage taken to the attacker and pricks enemies beside them. More damage while shielded. At 5 petals, your next basic attack hits everyone within 4 m and restores 6% Life.
-举盾冲撞 4 码，造成 105% 伤害并眩晕，再把 6 码内的小怪拉到身边。	Charge 4 m for 105% damage and Stun, then pull monsters within 6 m to you.
-自己获得 20% 生命的护盾，持续 5 秒，并让 8 码内的敌人都来打自己。	Gain a shield equal to 20% of your maximum Life for 5 seconds and Taunt enemies within 8 m.
-挥盾转两圈，每圈对 3.6 码内的敌人造成 90% 伤害并减速。2 秒内少受 40% 伤害。	Spin twice, each dealing 90% damage within 3.6 m and Slowing. Take 40% reduced damage for 2 seconds.
-立刻造成 125% 伤害并嘲讽，之后 5 秒花刺不断弹出，每秒 70%。这段时间少受 40% 伤害。	Deal 125% damage and Taunt, then thorns burst out for 70% damage per second for 5 seconds. Take 40% reduced damage during this time.
-一个人打首领，边打边回血	Solo bossing with self-healing
-普攻越砍越快，最多快 24%，停手就慢下来。每第 3 刀多打 100%，并回复 4% 生命。	Consecutive basic attacks grant up to 24% Attack Speed. Every 3rd cut deals 100% increased damage and restores 4% Life.
-连砍两刀，每刀对前方敌人造成 110% 伤害。	Two quick cuts ahead for 110% damage each.
-连转三圈，每圈对周围造成 80% 伤害并减速，打中就回血。	Spin three times, each dealing 80% damage around you and Slowing. Each spin that hits heals you.
-向前突进 4.5 码，造成 140% 伤害。落地后普攻立刻达到最快。	Dash 4.5 m for 140% damage. Your basic attacks reach full speed when you land.
-盯住一个敌人连砍六刀，一共约 590% 伤害。它的生命低于 35% 时，再多三成。	Cut one enemy six times for about 590% total damage. Deals a third more to targets below 35% Life.
-有队友时，趁首领破韧一刀爆发	Party play: one huge hit when a boss is Staggered
-要等时机	Wait for your moment
-出刀慢，每刀更重。每第 3 刀多打 135%，并削韧 6。打破韧的敌人，伤害提高 20%。	Slower, heavier cuts. Every 3rd cut deals 135% increased damage and 6 Stagger damage. Deal 20% increased damage to Staggered enemies.
-蓄力 0.3 秒，重劈一个敌人，造成 240% 伤害，旁边的敌人受到 95%。	Wind up for 0.3 seconds and cleave one enemy for 240% damage. Enemies beside it take 95%.
-抡刀一圈，主要目标受到 210% 伤害，其他敌人 95%，都削韧 12。	Swing full circle for 210% damage to the main target and 95% to the rest. Deals 12 Stagger damage to all.
-向前突进 4.5 码，造成 120% 伤害。4 秒内的下一招，伤害提高 35%。	Dash 4.5 m for 120% damage. Your next skill within 4 seconds deals 35% increased damage.
-蓄力半秒，一刀劈下，造成 510% 伤害。目标破韧，或生命低于 35%，再多三成。	Wind up for 0.5 seconds, then deliver a single cut for 510% damage. Deals a third more to targets that are Staggered or below 35% Life.
-收刀 0.9 秒，挡下一次攻击并立刻反斩，约 315% 伤害，冷却缩短 4 秒。没等到攻击也会斩出 145%。	Sheathe your blade for 0.9 seconds. Negate one attack and counter for about 315% damage, reducing the cooldown by 4 seconds. If nothing hits you, cut for 145% instead.
-站远处打首领	Bossing from range
-站得越远越疼	Keep your distance for more damage
-普攻更重，离得越远越疼，8 码处多 40%。打中首领或精英，削韧 4，并让它多受她 10% 伤害。	Heavier basic attacks that deal more damage from farther away, up to 40% at 8 m. Hits on bosses and Elites deal 4 Stagger damage and make them take 10% increased damage from her.
-射出一支重箭，第一个敌人受到 250% 伤害，后面的敌人 120%，都会减速。	Fire one heavy arrow for 250% damage to the first enemy and 120% to those behind, Slowing all of them.
-6 秒内射程增加 3 码，出手快 40%，每支箭再多打 60%。	For 6 seconds, gain 3 m range and 40% Attack Speed, and every arrow deals an additional 60% damage.
-蓄力 1.5 秒，再按一次可以提前放箭。贯穿 12 米，造成 140% 到 390% 伤害。蓄满时打断并削韧 30。	Draw for up to 1.5 seconds, or press again to release early. Pierces 12 m for 140% to 390% damage. A full draw interrupts and deals 30 Stagger damage.
-刷小怪，一次射一片	Clearing packs
-每次普攻，另外两支箭射向旁边的敌人，各 50% 伤害。	Each basic attack fires two more arrows at nearby enemies for 50% damage each.
-向前散开射出五支箭，每个敌人受到 135% 伤害，被多支射中还会再加。	Fire five arrows in a fan for 135% damage per enemy. Extra arrows on the same target deal bonus damage.
-落下光阵，造成 110% 伤害并眩晕小怪，接着下三轮箭雨，每轮 45%。	A ring of light deals 110% damage and Stuns monsters, then three volleys fall for 45% each.
-6 秒内射程增加 3 码，出手快 40%，每支箭弹向附近 4 个敌人，各 55%。	For 6 seconds, gain 3 m range and 40% Attack Speed, and every arrow bounces to 4 nearby enemies for 55% damage each.
-蓄力 1.5 秒，再按一次可以提前放箭。三支箭散开，造成 120% 到 340% 伤害。蓄满时打断并削韧 30。	Draw for up to 1.5 seconds, or press again to release early. Three arrows spread for 120% to 340% damage. A full draw interrupts and deals 30 Stagger damage.
-刷小怪，成片冻碎	Freeze and shatter whole packs
-小怪挨 3 下就冻住，再打一下碎开，伤到旁边的敌人 115%。精英和首领要 8 下。脱离受击 4 秒后，凝成冰盾。	Three hits Freeze a monster, and one more shatters it for 115% damage around it. Elites and bosses take 8 hits. An ice shield forms after 4 seconds without being hit.
-打首领，冻住一个往死里打	Bossing: lock one target down and Stagger it
-盯住一个目标	Stay on one target
-每打中一次，目标多一层寒，她对它的伤害多 3%。满 10 层炸开，造成 185% 伤害并削韧 15。脱离受击 4 秒后，凝成冰盾。	Each hit applies a stack of cold, making the target take 3% increased damage from her. At 10 stacks, it bursts for 185% damage and 15 Stagger damage. An ice shield forms after 4 seconds without being hit.
-一支冰枪刺向一个敌人，造成 230% 伤害，旁边的敌人受到 65%。	An ice lance hits one enemy for 230% damage. Enemies beside it take 65%.
-锁住一个敌人，造成 185% 伤害。小怪和精英冻住 2.5 秒，首领削韧 35。6 秒内全队打它多 8%。	Lock down one enemy for 185% damage. Monsters and Elites are Frozen for 2.5 seconds. Bosses take 35 Stagger damage. The whole party deals 8% increased damage to it for 6 seconds.
-对一个敌人连续施放 4 秒寒流，一共 700% 伤害。施放时不能移动，少受 40% 伤害。	Channel frost on one enemy for 4 seconds, dealing 700% total damage. You can't move and take 40% reduced damage.
-刷小怪，月蛾自己会打	Pack clearing. Moths fight for you
-三只月蛾跟着她。一只打她的目标，两只打附近的敌人，每 1.5 秒各 22% 伤害。	Three moths follow her. One attacks her target and two attack nearby enemies, each for 22% damage every 1.5 seconds.
-种下蝶印，造成 110% 伤害，再放 6 只飞蛾扑上去，每只 20%。5 秒内月蛾对它们的伤害翻倍。	Apply a mark for 110% damage and send out 6 moths for 20% each. Her moths deal double damage to marked enemies for 5 seconds.
-队里缺治疗时，当治疗	Healing, when the party has no healer
-留意队友的血	Watch your allies' Life
-月蛾每 1.5 秒咬一口，造成 35% 伤害，并为附近最虚弱的队友回复 20% 法强的生命。	Her moth attacks every 1.5 seconds for 35% damage and heals the weakest nearby ally for 20% Spell Power.
-种下蝶印，造成 110% 伤害，并为最虚弱的两名队友各回复 45% 法强的生命。	Apply a mark for 110% damage and heal the two weakest allies for 45% Spell Power each.
-为自己和选中的队友各回复 95% 法强的生命，再加 90% 法强的护盾，持续 4 秒。	Heal yourself and a chosen ally for 95% Spell Power, and shield you both for 90% Spell Power for 4 seconds.
-召来蝶群，5 次各造成 50% 伤害，每次为 10 码内的队友回复 60% 法强的生命。	Call a swarm that strikes 5 times for 50% damage. Each strike heals allies within 10 m for 60% Spell Power.
-有队友时，让大家更强	Party play: empowers everyone
-10 码内的队友伤害提高 6%。走动会拾到音符，最多 2 枚，伤害招式用掉 1 枚，多打 90%。	Allies within 10 m deal 6% increased damage. Walking builds notes, up to 2. Damage skills spend one to deal 90% increased damage.
-音符弹向敌人，首击 145%，再弹两次，各 75%。	A note strikes for 145% damage and bounces twice for 75% each.
-全队移动快 25%，持续 3 秒；普攻快 10%，持续 5 秒。	The party gains 25% Movement Speed for 3 seconds and 10% Attack Speed for 5 seconds.
-音浪爆发，造成 290% 伤害。附近全队伤害提高 10%，持续 8 秒。	A burst of sound deals 290% damage. Nearby allies deal 10% increased damage for 8 seconds.
-一个人练级、打怪	Solo leveling and farming
-加成都留给自己，换成更高的伤害。走动会拾到音符，最多 2 枚，伤害招式用掉 1 枚，多打 75%。	Your songs only empower you, and you hit harder. Walking builds notes, up to 2. Damage skills spend one to deal 75% increased damage.
-音符连弹五次，首击 125%，之后每次 65%。只有一个敌人时，全打在它身上。	A note strikes five times: 125% damage first, then 65% each. All five hit if there's only one enemy.
-自己移动快 25%，持续 4 秒。7 秒内每次普攻多飞出两枚音符，各 40%。	Gain 25% Movement Speed for 4 seconds. For 7 seconds, each basic attack also fires two notes for 40% damage each.
-一声短促的音爆，造成 175% 伤害，打断并削韧 30。	A short blast for 175% damage that interrupts and deals 30 Stagger damage.
-连响两道音浪，先 250%，再 170%。自己伤害提高 10%，持续 8 秒。	Two waves of sound deal 250%, then 170% damage. You deal 10% increased damage for 8 seconds.
-换一支曲子，只对自己有效。快板普攻快 15%，并震伤 4 米内敌人 170%；慢板少受 12% 伤害，并获得护盾。	Switch your song, affecting only yourself. Fast: gain 15% Attack Speed and deal 170% damage within 4 m. Slow: take 12% reduced damage and gain a shield.
-当治疗，全队靠她	Dedicated party healer
-8 码内的队友移动快 10%。战斗中每 5 秒，为最虚弱的队友回复 60% 法强的生命。	Allies within 8 m gain 10% Movement Speed. In combat, heal the weakest ally for 60% Spell Power every 5 seconds.
-唱出一道音浪，敌人受到 150% 伤害，经过的队友回复 65% 法强的生命。	Send out a wave of song for 150% damage that heals allies it passes for 65% Spell Power.
-唤出珊瑚泉 4 秒，每秒为范围内队友回复 45% 法强的生命，对敌人造成 40% 伤害并减速。	Raise a coral spring for 4 seconds. Each second, it heals allies inside for 45% Spell Power, deals 40% damage to enemies and Slows them.
-一个人打，或队里已有治疗	Solo, or when someone else heals
-8 码内的队友移动快 10%。战斗中每 5 秒，打中最近的敌人 100%，并为最虚弱的队友回复少量生命。	Allies within 8 m gain 10% Movement Speed. In combat, every 5 seconds you strike the nearest enemy for 100% damage and slightly heal the weakest ally.
-唱出一道重浪，敌人受到 235% 伤害，经过的队友回复少量生命。	Send out a heavy wave for 235% damage. Slightly heals allies it passes.
-给自己套上水泡。1 秒后水泡炸开，对周围造成 170% 伤害。	Wrap yourself in a bubble. After 1 second, it bursts for 170% damage around you.
-唤出珊瑚泉 4 秒，每秒对敌人造成 85% 伤害并减速，队友回复少量生命。	Raise a coral spring for 4 seconds. Each second, it deals 85% damage, Slows enemies and slightly heals allies.
-唱响安可，造成 380% 伤害，全队回复 60% 法强的生命。前三招冷却缩短 4 秒，自己伤害提高 10%。	An encore deals 380% damage and heals the party for 60% Spell Power. Your first three skills recover 4 seconds sooner, and you deal 10% increased damage.
+离开目标层数就掉	Loses stacks away from the target
+没有削韧和控制	No Stagger, no control
+多攒层、多回血、暴击更疼	More stacks, more healing, harder crits
+普攻也跟着变快，每 1% 快 2%	Attacks also speed up, 2% per 1%
+近战爆发 + 破韧	Melee Burst and Stagger
+首领韧性条就靠他砸；蓄满一刀劈开半条血。	The one who breaks a boss's Stagger bar. One full swing takes half a life.
+按一下开始蓄，再按一下出刀；蓄满自动出手。看准破绽再蓄。	Press to draw, press again to strike; a full draw strikes by itself. Wait for an opening.
+全游戏削韧最高	Best Stagger of all
+刀刀顺劈，群体也强	Every swing cleaves; strong on groups too
+蓄力时少受伤害	Takes less damage while drawing
+目标乱跑就砍空	Misses targets that run about
+出手慢，会被打断节奏	Slow, and easily thrown off rhythm
+蓄满必暴，这条全吃满	Full swings always crit, so this counts in full
+削韧更快，伤害也每 1% 加 0.5%	Faster Stagger, and each 1% adds 0.5% damage
+召唤 + 削弱	Summoner, Weakener
+人可以一直躲，蛾子一直咬；被咬的目标打人更轻。	You keep dodging, the moths keep biting, and what they bite hits softer.
+给目标打上蛾印，然后专心走位。	Mark a target, then focus on footwork.
+让首领伤害 -8%	Boss deals 8% less damage
+能打断、能护身	Can interrupt and shield herself
+换目标时蛾子要重新飞过去	Moths must fly over when you switch
+群体只算中等	Only average on groups
+技能等级	Skill Levels
+装备上每 1 级技能等级，多一只蛾，最多多 4 只	Each skill level on gear adds a moth, up to 4 more
+蛾子咬得更快	Moths bite faster
+单点急救治疗	Emergency Healer
+盯住快死的那个人，把他拉回来。	Watch for the one about to fall, and bring them back.
+把灯放在坦克旁边，铃留给残血的人。	Keep the lamp by the tank and the bell for whoever is low.
+救一个人最快	Fastest to save one
+小队和双人最稳	Best for small parties and pairs
+治疗不用站桩	Heals on the move
+全队一起掉血时吃力	Struggles when everyone is hurt
+灯更勤，铃更快	The lamp glows more often, the bell rings sooner
 流派	Styles
 这位朋友还没有流派。	This friend hasn't unlocked a style yet.
-同样四个键，两种打法。不在战斗中，随时能换。	Same four buttons, two ways to fight. Switch any time out of combat.
+不在战斗中随时能换，不花钱	Switch any time out of combat, for free
+身上 {} 件更适合这一派	{} worn piece[s] suit this style
+背包里有 {} 件换上更好	{} better in your bag
 {} 级学会	Unlocks at Lv {}
 正在使用	In Use
+怎么打	How to Play
+擅长	Strengths
+吃亏	Weaknesses
+装备先看	Gear to Look For
 被动	Passive
 冷却 {} 秒	{}s cooldown
+换派，连同它那套装备	Switch, with its gear
+只换招式	Skills Only
 换成「{}」	Switch to {}
 招式与等级	Skills & Levels
 
@@ -5058,6 +5183,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 昨天卖多少钱	The Price of Yesterday
 “里头有人哭的，贵。有人笑的，更贵。”	“If somebody's crying in it, it's more. If they're laughing, a lot more.”
 “夜班最没意思，走一夜，屁事没有。”	“Dullest job there is. Walk all night, nothing happens.”
+无人认领	Unclaimed
+“一口没丢！全擦亮了！这算什么贼？”	"Not one missing! All polished! What kind of thief is that?"
 第十五章	Chapter Fifteen
 “第十三盏。我找了好久呢。”	“Number thirteen. It took me ages to find.”
 先看完{}	Finish {} first
@@ -6036,6 +6163,76 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 （楼下，阿鲤举着灯，朝这边挥手。更夫抬起手，也挥了挥。）	(Down in the street, Li holds up his lantern and waves. The watchman lifts his hand, and waves back.)
 明天要是来了，他们还在吗？	If tomorrow comes, will they still be here?
 
+# src/tales/unclaimed.js
+几百口小钟，往我这儿一放，你们倒是痛快。	Hundreds of little bells. You drop them on me and off you go. Lovely.
+它们夜里说梦话！三天了，我一眼没合！	They talk in their sleep! Three nights! I haven't shut an eye!
+说什么了？	What do they say?
+这口哎哟哎哟。这口一直吐。这口，笑了一晚上。	This one goes ow, ow. This one keeps throwing up. And this one laughed all night.
+这三口我送。	I'll take those three.
+送！少一口，是一口。	Take them! Every one gone is one gone.
+哎哟哎哟的那口	The One That Goes Ow
+谁喊哎哟？……大点声，我左耳聋。	Who's saying ow? ...Speak up, I'm deaf on the left.
+（钟里有人挨了一巴掌。很响。）	(Inside the bell, somebody gets slapped. Hard.)
+……我师父。	...That's my old master.
+他就打过我那一回。我把手伸炉子里去了。	Only time he ever hit me. I'd put my hand in the forge.
+疼不疼？	Did it hurt?
+不记得了。光记得他的手，抖得比我厉害。	Can't remember. I just remember his hand was shaking worse than mine.
+一直吐的那口	The One That's Seasick
+谁晕船？我船上没人晕船。	Who's seasick? Nobody gets seasick on my ship.
+（钟里的人吐得更厉害了。）	(Whoever's in the bell throws up even harder.)
+……小点声！船员还没睡呢。	...Keep it down! The crew's still awake.
+头一回出海？	Your first time out?
+吐了三天。第四天早上一抬头，一条鲸，从帆上头过去。	Three days of that. Fourth morning I look up, and there's a whale going over the sails.
+就为那一眼。三十年了。	All for that one look. Thirty years now.
+笑了一晚上的那口	The One That Laughed All Night
+离主人越近，它响得越急	It rings faster the closer you get
+听着钟，找它的主人	Follow the bell to its owner
+它认得路	It Knows the Way
+抢钟的影子	Bell Snatchers
+它们想把钟要回去	They want that bell back
+收昨天的影子	Yesterday Collector
+嘘！别让我媳妇听见！	Shh! Don't let my wife hear!
+成亲那天的事，我一点都想不起来。她一问，我就说我值班。	Our wedding day. I can't remember a thing about it. Every time she asks, I say I'm on duty.
+（钟里好多人在笑。雨下得很大。）	(A lot of people laughing in there. It's pouring rain.)
+……下雨。那天下雨！	...Rain. It was raining!
+大半夜的，你跟谁嚷呢？	Who are you shouting at, this time of night?
+咱们成亲那天，下雨。	The day we got married. It rained.
+（周嫂愣住了。）	(Mrs. Tanner goes very still.)
+……你鞋还穿反了。	...You had your shoes on the wrong feet.
+昨晚进贼了。	We had a thief last night.
+丢什么了？	What did he take?
+一口没丢！全擦亮了！还从小到大给我排好了！	Nothing! He polished the lot! And lined them up by size!
+……这算什么贼？	...What kind of thief is that?
+今晚我陪您等。	I'll wait up with you tonight.
+躲到墙根底下	Hide by the wall
+灯一灭，他就来	He comes when the lamps go out
+（他拿起一口钟，贴着耳朵听。）	(He picks up a bell and holds it to his ear.)
+（听完，他说了一个名字。太轻了，没听清。）	(When it's done, he says a name. Too quiet to catch.)
+（他把钟擦干净，放回原处，拿起下一口。）	(He wipes the bell clean, puts it back, and picks up the next.)
+（最后一口是空的。里头什么都没有。）	(The last one is empty. There's nothing in it at all.)
+（这一口，他听得最久。）	(He listens to that one the longest.)
+他还没发现你	He hasn't seen you
+“您找谁？”	"Who are you looking for?"
+不出声	Stay quiet
+轻轻敲一下钟	Tap the bell
+……不是这个。	...Not this one.
+（不知道他是不是在跟你说话。）	(You can't tell if he's talking to you.)
+（他一下子转过来。等那一声响完，他又低下头。）	(He spins around. When the sound dies away, he lowers his head again.)
+……也不是这个。	...Not this one either.
+守住这些钟	Protect the Bells
+别让影子碰到	Don't let the shadows touch them
+我的仓库！按口赔！	My warehouse! You'll pay by the bell!
+剩下的钟	Bells Left
+跟着湿脚印走	Follow the wet footprints
+（湿脚印一直走到栈桥尽头，就没有了。）	(The wet footprints go to the end of the pier, and stop.)
+（外面是海。）	(After that, it's just sea.)
+这贼，擦得比我干净。	Cleans better than I do, that thief.
+那口空的呢？	What about the empty one?
+没法记账。里头没东西，写谁的？	Can't enter it. There's nothing in there. Whose do I say it is?
+（他写下“无人认领”。想了想，划掉了。）	(He writes "Unclaimed". Thinks about it. Crosses it out.)
+（他改成：有人来找过。）	(He writes: Somebody came looking.)
+他要找的那一天，没有人卖过。	The day he's looking for, nobody ever sold.
+
 # src/tales/whale.js
 金色的脚印，走到水边就没有了	The golden footprints end at the water
 脚印没了。	That's the end of the footprints.
@@ -6308,6 +6505,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 角色与仓库	Characters and Stash
 每个账号可建 5 个角色，职业不能更换。仓库同账号共用。	Up to 5 characters per account. Class can't be changed. All your characters share one stash.
 每套 4 件，集齐 2 件、4 件各有效果。力量职业：潮钟、赤霄（输出），山岳（守护）。智力职业：暮星、霜月（输出），春汐（治疗）。20 级起，每个角色每周两次完整副本奖励，每次两件套装选一件，选中后绑定。野外也有小概率掉落，可交易。	Sets have 4 pieces, with bonuses at 2 and 4. Strength: Tidebell and Crimson Sky (damage), Mountain (defense). Intellect: Duskstar and Frostmoon (damage), Springtide (healing). From level 20, each character gets two full dungeon rewards a week: pick one of two set pieces, bound to you. Pieces also drop rarely in the wilds, and those can be traded.
+削韧与破韧	Stagger
+精英和首领有韧性，写着“削韧”的招式会削掉它。韧性打空就是破韧：5 秒内不能行动，受到的伤害提高 25%。首领血条下方能看到韧性。	Elites and bosses have a Stagger bar. Skills with Stagger damage wear it down. Once empty, the enemy is Staggered: it cannot act for 5 seconds and takes 25% increased damage. A boss shows the bar under its Life.
 传说特效	Legendary Effects
 相同特效不叠加。旧传说装备没有特效时，洗炼一次即可获得。	Duplicate Legendary effects don't stack. If an older Legendary has none, reforge it once to add one.
 武器类型	Weapon Types
@@ -6325,8 +6524,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 钟鸣原野约每 15 分钟一次，共三波，4 分钟内击退，参与者都有奖励。	Strikes the Chiming Fields about every 15 minutes. Defeat three waves within 4 minutes and everyone who fought is rewarded.
 宝石镶嵌	Gem Sockets
 20 级开放。每个部位三个孔，换装备后宝石保留，取下免费。同一部位不能镶两颗同种宝石。三颗同级同种可合成高一级。	Unlocks at level 20. Each slot has three sockets. Gems stay in the slot when you change gear, and can be removed for free. A slot can't hold two gems of the same type. Combine three gems of the same type and level into one of the next level.
-削韧与破韧	Stagger
-精英和首领有韧性，写着“削韧”的招式会削掉它。韧性打空就是破韧：5 秒内不能行动，受到的伤害提高 25%。首领血条下方能看到韧性。	Elites and bosses have a Stagger bar. Skills with Stagger damage wear it down. Once empty, the enemy is Staggered: it cannot act for 5 seconds and takes 25% increased damage. A boss shows the bar under its Life.
 
 # src/ui/anvil.js
 先把它放进背包	Move it to your inventory first
@@ -6485,7 +6682,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 选择职业	Choose a Class
 创建后职业不能更换	Your class can't be changed later
 与	with
-独行	Solo
 同行旅人{}	Travel ally{}
 更多角色	More Characters
 更多	More
@@ -6500,8 +6696,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 终结	Capstone
 请选一个	Choose one
 每类选一个	Pick one per category
-每招选一种	Pick one per move
 免费，不在战斗中随时能换	free to change out of combat
+每招选一种	Pick one per move
 削韧：打空敌人的韧性，它会倒下 5 秒	Stagger damage: empty the bar to down an enemy for 5s
 攻击开关	Attack Mode
 打开后，招式会伤到附近玩家（队友除外）。关闭时仍可还手。	While on, your skills damage nearby players outside your party. While off, you can still fight back.
@@ -7062,6 +7258,8 @@ AI 榜	AI Leaderboard
 合唱	Chorus
 旅歌	Travel Song
 回壳	Shell
+快板	Allegro
+慢板	Adagio
 重演就绪	Replay Ready
 角色状态	Character Status
 生命 {}	Life {}
@@ -7619,7 +7817,6 @@ AI 队友	AI Allies
 魔抗 +{}	+{} Magic Resist
 装备 +{}{}	Gear +{}{}
 {}/秒	{}/s
-技能等级	Skill Levels
 装备上的技能等级词条，按技能栏顺序	Skill levels from gear, in skill bar order
 用于购买、洗炼和打造	Used for shopping, reforging and crafting
 {} 级{}{}	Level {}{}{}
@@ -8232,31 +8429,40 @@ AI 队友	AI Allies
 重装战士	Heavy Guardian
 承伤	Tanking
 说到做到	A Promise Kept
-用格挡或护盾挡下伤害后，下一次普攻多打 80% 范围伤害，并回复自身 5% 生命。冷却 6 秒。	After you block an attack or a shield absorbs damage, your next basic attack deals 80% increased area damage and restores 5% Life (6-second cooldown).
+每 6 秒一次：挨打后，下一记盾击多打 60% + 护甲的一半，并回 7% 生命。	Once every 6s: after you are hit, your next attack deals an extra 60% + half your Armor, and you restore 7% Life.
 先吃准重击再反震，护盾换回血。	Take the heavy blow, then answer it. Shields keep you healthy.
 把冲锋路线上最危险的一击拦在队友身前。	Stop the deadliest blow before it reaches your party.
 都往我后面站，这波算我的！	Everybody behind me. This one's on me!
 拍岸	Shorebreaker
-盾击前方扇区，造成 145% 伤害，减速 30% 持续 2 秒。	Bash enemies in front of you for 145% damage and Slow them by 30% for 2 seconds.
-范围减速，改为立刻打出的扇形。	An instant cone that Slows.
-这波算我的	This One's on Me
-格挡正面伤害 65%，持续 2 秒。结束时向周围反震 120%。	Block 65% of frontal damage for 2 seconds, then strike back around you for 120% damage.
-面向来袭方向举盾，结束反震。	Raise the shield toward the attack. It strikes back at the end.
-开路	Clear the Way
-向前冲 6 米，造成 100% 伤害，嘲讽小怪 2 秒，对首领削韧 20。	Charge 6 m for 100% damage, Taunting monsters for 2 seconds. Deals 20 Stagger damage to bosses.
-沿路嘲讽，首领改扣韧性。	Taunts everything in your path. Staggers bosses instead.
-龙翼壁垒	Dragonwing
-展开龙翼 5 秒，附近友方获得相当于自身生命上限 20% 的盾。收翼震荡 300%。	Spread dragon wings for 5 seconds. Nearby allies gain a shield equal to 20% of your maximum Life. When the wings fold, deal 300% damage.
-群体盾，收翼追加一圈伤害。	Shields the party, then ends with a burst.
-都到我身后	Get Behind Me
-立起塔盾 3 秒，盾后 6 米内的所有人少受 45% 伤害，同时震伤面前 5 米内的敌人 120%，并嘲讽小怪。	Plant a tower shield for 3 seconds. Allies within 6 m behind it take 45% reduced damage. Enemies within 5 m in front take 120% damage and are Taunted.
-盾立在地上不跟人走，站到盾后才算数。	The shield stays where you plant it. Stand behind it.
+扇形盾拍 110%，减速，被打中的怪都转头打你。	Shield sweep: 110%. Slows, and everything hit turns on you.
+列盾	Raise Shield
+举盾 2.5 秒，正面伤害少受 65%；放下时反震 30% + 护甲的一半 + 生命的 5%。	Raise the shield for 2.5s: 65% less damage from the front. Lowering it strikes back for 30% + half your Armor + 5% Life.
+援阵	To Your Side
+冲到一名队友身边，两人各得 15% 生命的护盾，落点 70%。	Charge to an ally. Both gain a shield of 15% Life; 70% where you land.
+立门	Stand the Gate
+立起一扇门，砸地 200%，削韧 20；门后所有人 8 秒少受 40%。	Raise a gate: 200%, Stagger 20. Everyone behind it takes 40% less damage for 8s.
+周围怪物强制打你 4 秒，期间自己少受 30%，并打 120%。	Nearby monsters must attack you for 4s while you take 30% less damage; 120%.
 普攻回血，改由成功格挡启动。	Successful blocks make your basic attacks heal.
-反震守线	Hold the Line
-靠盾和普攻续航，脚下放灯打持久战。	Win long fights with shields, basic attacks and a lantern at your feet.
-先手护队	Lead the Charge
-先冲到钟侧，举盾后侧移，扭转回潮补伤害。	Charge to the side of the bell, dodge aside behind your shield, and use the Returning Tide for extra damage.
-6 秒	6 seconds
+守线	Hold the Line
+举盾吃大招，援阵补位，立门收场。	Raise the shield for big hits, charge to whoever needs you, and finish with the gate.
+护住后排	Guard the Back
+怪冲向队友时，用「都到我身后」拉回来。	When monsters go for your allies, call them back with Get Behind Me.
+离手	Empty-Handed
+盾在手：少受 15%。盾离手：多受 10%，普攻 +25% 并能打两个，吸血 1.5 倍。暴击伤害常驻 +40%。	Shield in hand: 15% less damage taken. Shield away: 10% more taken, attacks +25% and hit two, Life Leech ×1.5. Crit Damage always +40%.
+掷盾	Shield Throw
+把盾砸出去 140%，削韧 5，盾落地 8 秒。	Hurl the shield: 140%, Stagger 5. It lies there for 8s.
+龙爪	Dragon Claws
+连抓三下，每下 45%；盾离手时每下 65%。	Three swipes of 45%, or 65% each while the shield is away.
+扑盾	Shield Leap
+扑到盾边捡起，震开周围 110%，得 8% 生命护盾，立刻刷新龙爪。	Leap to the shield and take it up: 110% around, a shield of 8% Life, and Dragon Claws is ready again.
+龙落	Dragonfall
+跃起砸地 320%，削韧 25，之后 8 秒伤害 +15%。	Leap and slam: 320%, Stagger 25. Then +15% damage for 8s.
+震关	Gatebreaker
+把盾一路踢出去，直线 190%，削韧 12。	Kick the shield down a line: 190%, Stagger 12.
+空手猛攻	Bare-Handed
+掷盾后马上龙爪，再扑盾接一轮龙爪。	Throw the shield, claw at once, then leap to it and claw again.
+踢盾破门	Kick It In
+用震关代替扑盾，首领韧性掉得更快。	Gatebreaker instead of Shield Leap: bosses Stagger sooner.
 陆弦	Archer
 逐潮射手	Tidechaser Marksman
 远程	Ranged
@@ -8312,10 +8518,10 @@ AI 队友	AI Allies
 棘角跃提供盾，落地连台，残像只复制伤害。	Thornleap for a shield and land into the combo. The mirror only copies damage.
 连断两次	Double Interrupt
 架势接近身招，尖啸打远处读条，帮队友保命。	Stance up close, Shard Scream at range. Keep your party alive.
+6 秒	6 seconds
 沈汐	Marina
 潮汐祭司	Tide Priest
 单体急救	Single-target rescue
-群体治疗	Group healing
 涓流	Trickle
 伤害技能命中敌人时，治疗身边 8 码内生命比例最低的一名受伤友方，回复 65% 法强的生命。每 3 秒触发一次。	When a damage skill hits, heal the most wounded ally within 8 m for 65% Spell Power (3-second cooldown).
 星砂清怪触发涓流，受伤后用回春潮自疗。	Clear with Star Sand and heal yourself with Spring Tide.
@@ -8397,193 +8603,253 @@ AI 队友	AI Allies
 复制扑击只多一段伤害，换位躲线后等待黑日。	Copying Pounce adds one hit. Trade Places to dodge the lines and wait for Black Sun.
 1.5 秒	1.5 seconds
 吟游诗人	Bard
-采风	Song Hunt
-移动累计 8 米拾得一枚风景音符，最多 2 枚。每次伤害技能消耗 1 枚，追加 90% 并自疗 3% 生命。	Every 8 m you walk grants 1 note, up to 2. Each damage skill spends 1 to deal 90% increased damage and restore 3% Life.
+把自己致命的一半（最多 15%）、急速的六成分给全队。	Shares half your Crit Chance (up to 15%) and 60% of your Cooldown Reduction with the party.
 边走边弹。只剩一只怪时，余音会折回原目标。	Play as you walk. Against a single enemy, the echo returns to it.
 用休止符打断读条，破韧后再开合奏。	Interrupt casts with Rest, and play the finale after a Stagger.
 风景不错。走吧。	Nice view. Let's go.
 跳音	Staccato
-首击 135%，随后在敌人间弹跳两次，各 70%。没有新目标时余音折回一次，造成 60%。	Deal 135% damage, then bounce twice for 70%. With no other target, the echo returns once for 60%.
-目标间弹跳，单体时仍有回音。	Bounces between enemies, or echoes on a single target.
-队伍移速提高 25% 持续 3 秒。在牧野多留一道风痕，在海崖多留星轨，效果等价。	The party gains 25% Movement Speed for 3 seconds and leaves a trail behind it.
-群体加速，尾迹随旅行地点变化。	Speeds everyone up. The trail changes with the terrain.
+音符在两个怪之间弹，80% 再 50%，顺便给两名队友各回 50%。	A note bounces between two enemies for 80%, then 50%, and heals two allies for 50% each.
+5 秒全队急速 +10%，再加上你自己的急速。	For 5s the party gains 10% Cooldown Reduction plus your own.
 休止符	Rest
-向前发出短促音爆，造成 110% 伤害，打断并削韧 30。	A short burst of sound for 110% damage. Interrupts and deals 30 Stagger damage.
-声波阻断施法，打掉首领韧性。	Interrupts casts and Staggers bosses.
+一圈打断 110%，削韧 20。	Interrupts all around: 110%, Stagger 20.
 巡游终章	Grand Finale
-音浪爆发造成 270% 伤害，附近全队伤害提高 10%，持续 6 秒。同类增伤只取最高。	A burst of sound deals 270% damage. Nearby party members deal 10% increased damage for 6 seconds. Only the strongest effect of this kind applies.
-终章音浪，硬控制改成全队增伤。	A finale that empowers everyone.
-换个调	Change of Tune
-换一支曲子，一直演奏。快板让 10 米内队友普攻加快 15%，切换时震伤 4 米内敌人 110%；慢板让他们少受 12% 伤害，切换时各给 70% 护盾。	Switch between two continuous songs. Allegro: allies within 10 m gain 15% Attack Speed, and switching deals 110% damage within 4 m. Adagio: allies take 12% reduced damage, and switching grants each a 70% shield.
-平时快板，看到红圈再换慢板。	Allegro most of the time. Adagio when you see red circles.
+最多弹 3 秒，每拍 50%；再按一次收尾，收得越晚，全队伤害加成越高（10%→20%），持续 8 秒。	Play for up to 3s, 50% per beat. Press again to finish: the later, the more party damage (10%→20%) for 8s.
+6 秒全队少受 12%，用来替掉旅歌，适合难打的首领。	The party takes 12% less damage for 6s. Replaces Travel Song for hard bosses.
 走动蓄力，转化为伤害和回复。	Walking builds up damage and healing.
-巡游回声	Traveling Echo
-跑动拾音，回壳挡住近身攻势，靠跳音折返补伤害。	Gather notes on the run, block close attacks with the Shell, and add damage with the bounces.
-节拍支援	On the Beat
-保留加速和打断，打出破韧后合奏，队友集中爆发。	Bring speed and interrupts. Burst together after a Stagger.
-8 米	8 m
+巡游伴奏	Accompaniment
+旅歌别断，终章留给全队爆发的时候。	Keep Travel Song going and save the Finale for the party's burst.
+稳住全场	Steady Tempo
+用「换个调」代替旅歌，专打难打的首领。	Change of Tune instead of Travel Song, for hard bosses.
+余响	Resonance
+最多攒 5 个音。必暴的音，超过 150% 的致命伤害再多算六成。拨弦按拍子走，不受急速影响。	Holds up to 5 notes. On sure crits, Crit Damage above 150% counts 60% more. Pluck keeps its own beat, whatever your Cooldown Reduction.
+拨弦	Pluck
+120%，攒一个音。	120%, and gathers a note.
+回弦	Recall
+把音全收回来：一个音 70%，每多一个 +45%；四个以上必暴，再加终响 120%，每个音削韧 3。	Calls every note back: 70% for one, +45% for each more. Four or more always crit and add a last chord of 120%. Stagger 3 per note.
+滑音	Slide
+滑开，躲过一招，攒一个音。	Slide away, dodge a blow, and gather a note.
+一人千声	A Thousand Voices
+必暴 320%，直接攒满 5 个音，刷新回弦。	A sure crit of 320%. Fills all 5 notes and readies Recall.
+断弦	Snapped String
+把音炸在一处，每个音 80%，旁边 60%。	Bursts your notes in one place: 80% per note, 60% to those beside.
+满弦连招	Full Strings
+攒到四个音再回弦，大招后马上再回一次。	Recall at four notes, and again right after your ultimate.
+一把炸开	All at Once
+用断弦代替滑音，攒满就炸，打一群更快。	Snapped String instead of Slide: fill up and burst a whole group.
 霜语法师	Frostwhisper Mage
 控制	Control
 范围	Area
-冰心护佑	Heart of Ice
-脱离受击 4 秒后凝成寒冰护盾，抵挡最大生命 12% 的伤害。护盾碎裂时冲击周围，造成 110% 伤害并减速 50%，持续 2 秒。冲击后 10 秒才会重新凝盾。	After 4 seconds without being hit, gain an ice shield that absorbs damage equal to 12% of your maximum Life. When it shatters, deal 110% damage around you and Slow by 50% for 2 seconds. Returns after 10 seconds.
+霜裂	Frostcrack
+每次打中加一层霜。普通怪约 4 层冻住并碎开，打 80%，溅到旁边；首领冻不住，约 8 层碎一次，打 120%，削韧 6。	Every hit adds frost. About 4 layers freeze and shatter a monster for 80%, splashing nearby. Bosses don't freeze, but crack at about 8 for 120%, Stagger 6.
 Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears and Slows. The shattering shield keeps enemies off you.
 冻结和暴风雪负责控场，让队友安心输出。	Control the field with Freeze and Blizzard.
 别动，冻住就不疼了。	Hold still. Once you're frozen, it stops hurting.
 霜晶迸裂	Ice Burst
-在指定位置引爆冰晶，3 码内造成 150% 伤害并减速 45%，持续 2 秒。	Detonate ice at a location for 150% damage within 3 m, Slowing by 45% for 2 seconds.
-主力清怪，几乎每次都能减速。	Your main clearing skill. Always Slows.
+一地冰刺 130%。	A field of ice spikes: 130%.
 寒狱封锁	Frozen Prison
-在指定位置留下寒霜，0.9 秒后冻结 3.2 码内的敌人 1.5 秒并造成 120% 伤害（首领改为削韧）。温雪对冻结中的敌人多造成 25% 伤害。	Place frost at a location. After 0.9 seconds it Freezes enemies within 3.2 m for 1.5 seconds and deals 120% damage (Stagger damage to bosses). Winter deals 25% increased damage to Frozen enemies.
-预判落点的控制，冻住后接 Q 和大招。	Lead the target, Freeze it, then follow with Q and your ultimate.
-冰镜护身	Ice Mirror
-立刻凝成 18% 最大生命的寒冰护盾，2 秒内移速提高 30%。这层护盾碎裂时同样触发冰霜冲击。	Gain an ice shield equal to 18% of your maximum Life and 30% Movement Speed for 2 seconds. It also bursts when it shatters.
-被追时的保命和反打。	An escape that strikes back.
-在指定位置降下 4 秒暴风雪，4 码内每 0.5 秒造成 35% 伤害并减速 50%。引导时不能移动，受到的伤害降低 40%；移动或闪避会提前结束。	Channel a blizzard for 4 seconds, dealing 35% damage every 0.5 seconds within 4 m and Slowing by 50%. You take 40% reduced damage while channeling. Moving or dodging ends it.
-站桩引导的大范围伤害，配合冻结打满。	Massive area damage while you stand still. Best after a Freeze.
+圈住一群怪 110%，冻住 2 秒，削韧 8。	Traps a group: 110%, frozen for 2s, Stagger 8.
+冰镜	Ice Mirror
+15% 生命的护盾，3 秒后碎开 110%。	A shield of 15% Life that bursts after 3s for 110%.
+引导 4 秒，八波雪各 60%，里面的怪走不快。	Channel for 4s: eight waves of snow, 60% each. Enemies inside are slowed.
 冰桥	Ice Bridge
-向前铺一条 9 米长的冰路，造成 90% 伤害，持续 5 秒。队友走在上面移速 +20%，敌人减速。	Lay a 9 m path of ice for 5 seconds that deals 90% damage. Allies on it move 20% faster, enemies are Slowed.
-能追也能撤，铺在撤退的方向一样好用。	Good for a chase, and just as good for a retreat.
+往前铺一条冰，打 90%，自己顺着滑过去，怪过不来。	Lay ice ahead for 90% and slide along it. Monsters can't cross.
 不挨打时自带护盾，被近身时自动炸开减速。	Shields you while you avoid hits, and bursts when enemies get close.
 冰封控场	Deep Freeze
-冻结接暴风雪，护盾负责近身。	Freeze, then Blizzard. The shield handles anything that gets close.
-打断特化	Caster Breaker
-用研修的打断替换护身，专门处理首领读条。	Swap Ice Mirror for an extra interrupt against boss casts.
-10 秒	10 seconds
+先圈住，再铺冰刺，冻住的一起碎。	Trap them, lay the spikes, and let them shatter together.
+踏冰走位	Walk on Ice
+用冰桥代替冰镜，常被追着跑时更安全。	Ice Bridge instead of Ice Mirror, for when you're always chased.
+火招会留下燃烧，6 秒烧完，新的叠在旧的上面。燃烧可以暴击。走动中放的飞火，燃烧少三成半。常驻多受 5%。	Fire skills leave a 6s burn; new burns add to old, and burns can crit. Flying Fire cast while moving burns 35% less. You take 5% more damage.
+飞火	Flying Fire
+追着目标飞 90%，再留下 100% 的燃烧。	Seeks its target for 90% and leaves a 100% burn.
+把剩下的燃烧一次放出来，必定暴击，致命率越高放得越多；旁边的怪吃三成，削韧 10。	Releases the rest of the burn at once. Always crits, and grows with Crit Chance. 30% to those beside, Stagger 10.
+烬步	Emberstep
+从火里穿过去 50%，给目标加 80% 燃烧。	Pass through the flames for 50% and add an 80% burn.
+8 秒内飞火只要 1 秒冷却，燃烧会烧到旁边两个。	For 8s Flying Fire cools down in 1s and burns spread to two nearby enemies.
+0.8 秒后砸下一团火 180%，再留 100% 燃烧，削韧 8。	After 0.8s a ball of fire lands for 180%, leaves a 100% burn, Stagger 8.
+慢火化开	Slow Burn
+飞火叠够再化开，燎原期间一直放飞火。	Stack Flying Fire, then Thaw. During Wild Blaze, keep it flying.
+再添一把火	More Fuel
+用落星代替烬步，目标不乱跑时更疼。	Falling Stars instead of Emberstep: stronger on targets that stay put.
 破晓弓手	Daybreak Markswoman
-破甲	Armor break
-晨光破魔	Morning Light
-普攻离目标越远伤害越高，8 码处多 40%。普攻命中首领或精英时额外削韧 4 点，并让其 3 秒内受到黎晓的伤害提高 10%。	Basic attacks deal more damage from farther away, up to 40% at 8 m. Against bosses and Elites, they also deal 4 Stagger damage and make the target take 10% increased damage from Dawn for 3 seconds.
+瞄准	Take Aim
+站定不动伤害 +25%，走动时只有 +5%。暴击伤害 +40%。致命率越高，首领克制效果越大，最多翻倍。	+25% damage standing still, +5% moving. +40% Crit Damage. Crit Chance magnifies Boss Damage, up to double.
 先用 W 封住冲过来的怪，退到射程边缘再普攻。	Stop chargers with W, then shoot from the edge of your range.
 站最远的位置持续输出，R 开着时清怪也很快。	Shoot from as far as you can. With R up, you clear fast too.
 光到了，箭就到了。	When the light arrives, so does the arrow.
-贯日之矢	Sunpiercer
-射出一支贯穿光矢，11 码直线上每个敌人受到 160% 伤害并减速 30%，持续 1.5 秒。	Fire an arrow of light that pierces 11 m for 160% damage and Slows by 30% for 1.5 seconds.
-直线穿透，排成一列的怪一箭带走。	One arrow for a whole line of enemies.
-静默光阵	Silent Circle
-在指定位置落下光阵，0.5 秒后 3.5 码内造成 110% 伤害，普通敌人眩晕 1.2 秒；首领改为削韧 20 点并打断可打断的读条。	After 0.5 seconds, light falls on a location for 110% damage within 3.5 m and Stuns monsters for 1.2 seconds. Bosses are interrupted and take 20 Stagger damage.
-远程打断，预判首领读条。	A ranged interrupt. Anticipate the cast.
+贯日	Sunpiercer
+穿透一箭 190%，后面的怪 90%。	A piercing arrow: 190%, and 90% to those behind.
+钉星	Star Nail
+钉住目标 180%，打断，削韧 12；5 秒内你对它的致命 +15%。	Pins the target: 180%, interrupts, Stagger 12. Your Crit Chance against it is +15% for 5s.
 轻羽步	Featherstep
-向后轻跃 4 码，2.5 秒内移速提高 20%，下一次普攻必定暴击。	Leap back 4 m and gain 20% Movement Speed for 2.5 seconds. Your next basic attack always crits.
-拉开距离顺手补一发暴击。	Gain distance and a guaranteed crit.
-曙光领域	Field of Dawn
-展开 6 秒曙光领域：普攻射程增加 3 码、攻速提高 40%，每次普攻额外弹射附近 2 个敌人，各造成 55% 伤害。	For 6 seconds, your basic attacks gain 3 m range and 40% Attack Speed, and bounce to 2 more enemies for 55% damage each.
-持续输出的爆发窗口，射程更远更安全。	Your best window to attack: safer, farther, faster.
+向后跳开，5 秒内下一支贯日 +60%。	Leap back. Your next Sunpiercer within 5s deals +60%.
+望日	Gaze at the Sun
+站定连射六箭，从 100% 一路涨到 200%；走动只剩七成半。	Stand and loose six arrows, rising from 100% to 200%. Only three quarters while moving.
 晨星箭	Morning Star Arrow
-蓄力 1.5 秒，再按一次可提前放箭。贯穿 12 米，造成 120% 至 340% 伤害。蓄满时打断并削韧 30。	Draw for up to 1.5 seconds, or press again to release early. Pierces 12 m for 120% to 340% damage. A full draw interrupts and deals 30 Stagger damage.
-蓄力时能慢走，也能翻滚。被眩晕会断。	You can walk slowly and dodge while drawing. A Stun ends it.
+蓄 1.4 秒，一线贯穿 350%。	Draw for 1.4s, then pierce a whole line for 350%.
 站得越远越疼，专门啃硬目标。	The farther away, the harder it hits.
-破晓连射	Daybreak Volley
-减速后站在外圈，R 开启时疯狂普攻。	Slow them, stay at range, and shoot as fast as you can with R.
-穿甲猎首	Armor Hunter
-多一个打断，专门处理首领读条和破韧。	An extra interrupt for boss casts and Staggers.
+站桩狙击	Hold and Shoot
+钉住要害，后跳接贯日，再站定放望日。	Pin the target, leap back into Sunpiercer, then stand for Gaze at the Sun.
+一箭成排	Down the Line
+用晨星箭代替钉星，怪站成一排时更狠。	Morning Star Arrow instead of Star Nail: best when they stand in a row.
+候鸟	Migrant
+走动时照常射箭。普攻 85%，另分两支小箭各 40%（只有一个目标时合成一支 16%）。常驻少受 10%。	Shoots as well on the move. Attacks deal 85% plus two small arrows of 40% (one of 16% if there's a single target). Takes 10% less damage.
+插桩	Stake
+射一支留在地上的箭 75%，最多留三支。	An arrow that stays in the ground: 75%. Up to three remain.
+收网	Haul In
+所有箭一起拉起 80%，每支桩再加 40%，并短暂定住。	Pull up every arrow: 80%, +40% per stake, and a brief hold.
+燕回	Swallow's Return
+连滑两段，每段沿路 50%。	Two glides, 50% along each.
+满天星	Skyful of Stars
+6 秒箭雨跟着你走，共十二波，每波 50%。	A rain of arrows follows you for 6s: twelve waves of 50%.
+候鸟阵	Flock Formation
+从桩上起飞的箭群 140%，每支桩加 50%。	Arrows take wing from your stakes: 140%, +50% per stake.
+边跑边插	Run and Plant
+插满三根再收网，燕回用来赶路和躲招。	Haul in at three stakes. Use Swallow's Return to travel and dodge.
+群鸟齐飞	Whole Flock
+用候鸟阵代替燕回，少一次躲招，多一轮箭。	Flock Formation instead of Swallow's Return: one dodge less, one volley more.
 海歌者	Sea Singer
-浪花伴唱	Singing Waves
-8 码内的队友移速提高 10%。战斗中每 5 秒唱出一段浪花，为附近生命比例最低的队友回复 50% 法强的生命。	Allies within 8 m gain 10% Movement Speed. In combat, a wave heals the most wounded ally for 50% Spell Power every 5 seconds.
+潮息	Tidebreath
+每 3 秒一次，10 码内每人回 5% + 你自己“生命回复”的 3 倍。	Every 3s everyone within 10m is healed for 5% plus 3× your own Life Regen.
 Q 打怪的同时给自己回血，E 放脚下边打边站。	Q attacks and heals you. Stand in your own E.
 W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快转好。	W for the front line, E under the group, R for shorter cooldowns.
 来，跟着我的节拍！	Come on, follow my beat!
 人鱼之歌	Mermaid's Song
-唱出一道 9 码音浪，沿途敌人受到 150% 伤害，经过的队友回复 50% 法强的生命。	Send out a 9 m wave of sound that deals 150% damage to enemies and heals allies it passes for 50% Spell Power.
-输出与治疗一条线，站位越整齐越赚。	Damage and healing in one line.
+三个怪 110%，三名队友各回 45%。	110% to three enemies and 45% healing to three allies.
 浪涌泡泡	Bubble
-为指定队友（没有则为自己）套上水泡，吸收 150% 法强的伤害，3 秒内移速提高 25%。	Shield yourself or an ally with a bubble that absorbs 150% Spell Power and grants 25% Movement Speed for 3 seconds.
-给被集火的人套盾，顺便帮他跑开。	Shields an ally under attack and helps them escape.
-珊瑚回响	Coral Echo
-在指定位置唤出 3 码珊瑚泉，持续 4 秒，每秒为范围内队友回复 35% 法强生命，对敌人造成 40% 伤害并减速 30%。	Raise a 3 m coral spring for 4 seconds. Each second, it heals allies for 35% Spell Power, deals 40% damage to enemies and Slows them by 30%.
-铺一片持续治疗区，顺带减速。	A lasting healing area that also Slows.
+给一人 120% 的护盾。	A shield of 120% for one ally.
+珊瑚泉	Coral Spring
+地上 6 秒一口泉，四名队友每秒回 20%，怪每秒 22%。	A spring for 6s: heals four allies for 20% a second, and burns enemies for 22%.
 深海安可	Deep Encore
-唱响安可：对 6 码内敌人造成 150% 伤害；10 码内所有队友立刻回复 160% 法强的生命，前三个技能冷却缩短 4 秒，6 秒内伤害提高 10%。	Deal 150% damage within 6 m. Heal all allies within 10 m for 160% Spell Power, reduce the cooldowns of their first three skills by 4 seconds, and grant 10% increased damage for 6 seconds.
-团战关键时刻全队回血，并让大家技能更快转好。	Heals the party at the key moment and gets skills back sooner.
-与 9 米内的一名队友连线 8 秒，先给两人各回复 90%。连线期间一人受到治疗，另一人也回复一半。	Link with an ally within 9 m for 8 seconds and heal you both for 90%. While linked, half of any healing on one also heals the other.
-自己满血时，溢出的治疗照样传给对方。	Even healing you don't need reaches your ally.
+全队立刻回 140%，之后 5 秒每秒再回 15%。	Heals the party for 140% at once, then 15% a second for 5s.
+8 秒把两人连起来，治一个，另一个也得一半。	Links two for 8s: heal one, and the other receives half.
 不用操作也在奶，跟着她跑得更快。	Heals even when idle. Stay close to run faster.
 海歌治疗	Sea Song Healing
-泡泡、泉水和安可全带，纯粹的奶妈。	Bubble, spring and encore: a pure healer.
-灯下合唱	Chorus by Lamplight
-用引路星灯换珊瑚泉，更集中的爆发治疗。	Star Lantern instead of the spring for stronger burst healing.
-5 秒	5 seconds
+泉放在大家要站的地方，泡泡留给要挨打的人。	Put the spring where they'll stand, and save Bubble for whoever gets hit next.
+两人同唱	Duet
+用合唱代替泡泡，治坦克时另一人也跟着回。	Chorus instead of Bubble: heal the tank and another recovers too.
+撞岸	Ashore
+被推去撞墙、撞怪的，再受 72% 撞击伤害并晕一下；首领推不动，改成削韧 8。	Enemies pushed into walls or each other take 72% more and are briefly stunned. Bosses don't move; they take Stagger 8.
+一面浪 135% 往前推；刚用过暗流时 +40%。	A wave pushes forward for 135%, +40% right after Undertow.
+困住 1.5 秒后炸开 170%，旁边 100%。	Traps for 1.5s, then bursts: 170%, and 100% beside.
+暗流	Undertow
+把怪拉成一堆 120%。	Drags enemies together: 120%.
+鲸落	Whalefall
+鲸从上面砸下 300%，浪再推一次 160%。	A whale comes down for 300%, and its wave pushes for 160%.
+潮眼	Eye of the Tide
+漩涡吸住 5 秒，每秒 60%。	A whirlpool holds enemies for 5s, 60% a second.
+先拉后推	Pull, Then Push
+暗流聚怪，马上推浪，撞到墙最疼。	Gather with Undertow, push at once. Walls hurt most.
+漩涡收怪	Whirlpool
+用潮眼代替水牢，怪被吸住，推浪更好放。	Eye of the Tide instead of Water Cell: held enemies are easier to push.
 誓约守卫	Oath Guardian
 守护	Guarding
 嘲讽	Taunt
-山茶誓约	Camellia Oath
-6 码内的其他队友受到的伤害降低 10%。顾山茶每次受到伤害积 1 层誓约（最多 5 层），满层后下一次普攻变为盾击：造成 150% 伤害，嘲讽 3 码内敌人 2 秒，并回复 6% 最大生命。	Other allies within 6 m take 10% reduced damage. Each hit Camellia takes grants 1 Oath, up to 5. At 5, her next basic attack becomes a bash: 150% damage, a 2-second Taunt within 3 m, and 6% maximum Life restored.
+留瓣	Kept Petals
+6 码内所有人少受 10%。每挨两下攒一瓣，满 5 瓣自动盾击 150%，附近队友各回她生命的 4%，自己回 5%。	Allies within 6m take 10% less damage. Two hits taken make a petal. At 5 she strikes for 150%, healing nearby allies 4% of her Life, herself 5%.
 Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, sweep with E, and heal with the fully charged bash.
 站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front. Shield others with W, raise the city with R.
 有我在，谁也别想碰你们。	Nobody touches you while I'm here.
 花盾猛击	Flower Charge
-举盾向前冲撞 4 码，路径上的敌人受到 120% 伤害并眩晕 0.8 秒；首领改为削韧 15 点。	Charge 4 m for 120% damage and Stun for 0.8 seconds. Bosses take 15 Stagger damage instead.
-开团进场，顺手打断小怪。	Starts the fight and interrupts monsters.
+扇形 120%，把怪推开，打断小怪。	120% ahead. Pushes enemies away and interrupts normal ones.
 守护之誓	Guardian Oath
-为自己和指定队友各套上 15% 顾山茶最大生命的护盾，持续 4 秒，并嘲讽 4 码内的敌人 2 秒。	Shield yourself and an ally for 15% of Camellia's maximum Life for 4 seconds, and Taunt enemies within 4 m for 2 seconds.
-护住脆皮，同时把怪拉回自己身上。	Protects fragile allies and pulls monsters back to you.
-山茶旋舞	Camellia Whirl
-挥盾旋扫 3 码，造成 110% 伤害并减速 40%，持续 2 秒；之后 2 秒自身受到伤害降低 40%。	Sweep within 3 m for 110% damage and Slow by 40% for 2 seconds. Then take 40% reduced damage for 2 seconds.
-近身清怪的同时减伤。	Clears close enemies and protects you.
+给一名队友 14% 她的生命的护盾，自己得一半。	Shields an ally for 14% of her Life, and herself for half of that.
+飞花	Petal Leap
+跳到队友身边 100%，两人 3 秒少受 20%。	Leap to an ally: 100%. Both take 20% less damage for 3s.
 不落花城	Unfallen City
-在身边竖起花盾领域，3.5 码内造成 180% 伤害并嘲讽 2 秒；5 秒内领域中的队友受到伤害降低 30%，结束时再造成 150% 伤害。	Raise a field of flower shields: 180% damage within 3.5 m and a 2-second Taunt. For 5 seconds, allies inside take 30% reduced damage. Ends with another 150% damage.
-团战中撑起一片安全区。	A safe zone in the middle of a fight.
-冲到 10 米内的队友身边。5 秒内对方受到的下一次重击减半，由自己承受。没有队友时，减半自己的下一次重击。	Rush to an ally within 10 m. The next heavy blow on them within 5 seconds is halved, and you take the rest. With no ally nearby, your own next heavy blow is halved.
-超过最大生命 8% 的伤害才算重击。	Only hits above 8% of maximum Life count as heavy.
+全队护盾 18% 她的生命，6 秒内每秒再回 1.5%；周围 150%。	Shields the party for 18% of her Life, then heals 1.5% a second for 6s; 150% around her.
+5 秒内，一名队友受到的伤害有一半转到她身上，转来的部分少受 30%。	For 5s half the damage an ally takes goes to her instead, reduced by 30%.
 站在队友身边就是一面墙，越挨打越能反击。	A wall for the party. The more she takes, the harder she hits back.
 花城守护	Guardian of the Flower City
-冲锋、护盾、减伤全带，纯粹的前排。	Charge, shield, protect: a pure frontliner.
-回壳硬抗	Hard Shell
-用回壳换旋舞，更硬但少了范围伤害。	Shell instead of Whirl: tougher, with less area damage.
-5 层	5 stacks
+誓言给最残的人，飞花跳过去一起减伤。	Oath for whoever is lowest, then Petal Leap to share the cover.
+替人挨打	Take the Blow
+用「替你挡」代替飞花，专心保护一名队友。	I'll Take That instead of Petal Leap: look after one ally.
+还刺	Thorns Returned
+常驻少受 25%。每次挨打，反伤 17% + 护甲的 19%，并溅到旁边四个怪（两成）。反伤也能吸血。	Takes 25% less damage. Each hit taken returns 17% + 19% of your Armor, and a fifth of that to four nearby. Thorns can leech.
+把周围的怪拉到身边 90%，并让它们打你，削韧 6。	Pulls enemies to you: 90%, Stagger 6. They turn on you.
+4 秒内多受 15%，但反伤变成 2.2 倍、吸血 1.5 倍。	For 4s you take 15% more, but thorns are ×2.2 and Life Leech ×1.5.
+荆棘篱	Bramble Hedge
+脚下长 5 秒荆棘，每秒 36%。	Brambles grow around you for 5s, 36% a second.
+满庭棘	Courtyard of Thorns
+6 秒每秒 50%，最后一起收刺 180%。	50% a second for 6s, then every thorn closes for 180%.
+拔根	Uproot
+指定地点突刺 220%。	Roots burst from a chosen spot: 220%.
+拉住一大群	The Whole Pack
+缠根聚怪，敞怀挨打，脚下再长一圈荆棘。	Rootbind to gather, open your arms, and grow brambles underfoot.
+远处补刺	Long Thorns
+用拔根代替荆棘篱，怪站得远也打得到。	Uproot instead of Bramble Hedge: reaches those who stay away.
 赤锋战士	Redblade Warrior
-三叠劲	Three in a Row
-每第 3 次普攻命中追加 85% 伤害，并回复自身 4% 最大生命。	Every 3rd basic attack deals 85% increased damage and restores 4% of your maximum Life.
+趁热	While It's Hot
+每次普攻加一层，暴击多加一层，最多 8 层，每层普攻快 4%。3 秒不打就冷。暴击伤害 +50%，暴击回 1.2% 生命。	Each attack adds a stack, a crit one more, up to 8. Each makes attacks 4% faster. Cools after 3s. +50% Crit Damage; crits restore 1.2% Life.
 穿插普攻，第三刀能帮你站稳前线。	Weave in basic attacks. The third one keeps you alive.
 掠火切进怪群，回风斩清场，靠三叠劲续战。	Dash in with Skimming Fire and clear with Whirlwind.
 从侧面切入，留断岳收割残血目标。	Come in from the side and save Cliffsplitter for low-Life targets.
 看准了，第三刀。	Watch closely. Third cut.
 赤弧斩	Red Arc
-挥刀扫过前方 3.6 码，造成 150% 伤害。	Sweep 3.6 m in front of you for 150% damage.
-把敌人聚在身前再出刀。	Group them up first, then swing.
+连砍两刀，每刀 75%。	Two cuts of 75%.
 回风斩	Whirlwind
-旋身连斩两次，每次对周围 3 码造成 85% 伤害，减速 35%，持续 2 秒。	Spin twice for 85% damage each within 3 m, Slowing by 35% for 2 seconds.
-贴身压制，第二刀跟随自己移动。	Stay close. The second cut moves with you.
+边走边转三圈，每圈 50%，打中就回 1.2% 生命。	Three spins on the move, 50% each. Every one that lands restores 1.2% Life.
 掠火	Skimming Fire
-向前突进 4.5 码，对沿途敌人造成 110% 伤害。	Dash 4.5 m, dealing 110% damage to everyone in your path.
-穿过前排或突围。	Slip past the front line, or break out.
-断岳	Cliffsplitter
-向前方 5 码劈出重刀，造成 350% 伤害。生命低于 35% 的目标额外受到 150% 伤害。	Deliver a heavy cut 5 m forward for 350% damage. Targets below 35% Life take an additional 150%.
-等目标残血再出手。	Wait until the target is low.
-收刀蓄势 0.9 秒。其间挡下一次攻击并立刻反斩，造成 300% 伤害，冷却缩短 4 秒。没等到攻击也会斩出 140%。	Sheathe your blade for 0.9 seconds. Negate one attack and cut back instantly for 300% damage, reducing the cooldown by 4 seconds. If nothing hits you, cut for 140% instead.
-看准抬手再按，挡得住首领的普通攻击。	Press it as they strike. It even stops a boss's normal attacks.
+穿过目标 80%，1.6 秒内可以再穿一次；刀直接烧到满层。	Pass through for 80%, and once more within 1.6s. The blade is at full heat at once.
+一线千刃	A Thousand Edges
+锁住一人连斩七刀各 75%，收尾 200%。	Locks on for seven cuts of 75% and a finish of 200%.
+收刀	Sheathed
+一记收刀 200%，立刻刷新赤弧斩。	One sheathing cut of 200%. Red Arc is ready again.
 赤锋追击	Red Pursuit
-掠火进场，回风斩减速，穿插普攻，断岳收尾。	Skimming Fire in, Whirlwind to Slow, basic attacks between, Cliffsplitter to finish.
-背水反击	Back to the Water
-用回壳换突进，顶住爆发后靠普攻回血。	Shell instead of the dash. Survive the burst, then heal with basic attacks.
-3 刀	3 cuts
+掠火进场直接满层，赤弧斩和普攻别断。	Skimming Fire fills your stacks. Keep Red Arc and attacks going.
+收刀再斩	Sheathe and Cut
+用收刀代替回风斩，赤弧斩一轮放两次。	Sheathed instead of Whirlwind: Red Arc twice each round.
+锤印	Hammer Mark
+普攻慢三成、重三成，第三刀再加 40%。蓄满的一刀必定暴击，蓄力中不会被小招打断，常驻少受 8%。	Attacks are 30% slower and 30% harder, the third +40%. Full draws always crit, and light blows can't stop a draw. Takes 8% less damage.
+劈炉	Furnace Splitter
+蓄 1 秒劈下 250%，旁边 140%，削韧 8。	Draw for 1s, then strike: 250%, 140% beside, Stagger 8.
+架刀	Crossguard
+横刀硬扛 1 秒少受 60%，随后反砍 150%，削韧 5。	Brace for 1s, taking 60% less, then cut back for 150%, Stagger 5.
+拖刀	Dragging Blade
+拖着刀往前走，地上三下各 25%，最后撩起 180%。	Walk on with the blade dragging: three strikes of 25%, then an upward cut of 180%.
+开炉	Open the Furnace
+6 秒内每刀都算蓄满：连劈四刀各 260%，旁边 130%，每刀削韧 8。	For 6s every swing counts as full: four strikes of 260%, 130% beside, Stagger 8 each.
+断岳	Cliffsplitter
+蓄 1.4 秒，一条直线 340%，削韧 18。	Draw for 1.4s, then cut a straight line: 340%, Stagger 18.
+看准再蓄	Pick the Moment
+首领收招时蓄劈炉，大招来时用架刀硬扛。	Draw Furnace Splitter when a boss recovers; brace with Crossguard when it strikes.
+两刀都蓄	Two Full Draws
+用断岳代替拖刀，站得住就更疼，削韧更多。	Cliffsplitter instead of Dragging Blade: harder and more Stagger if you can stand.
 月蛾铃师	Moonmoth Ringer
-月蛾相随	Moon Moth
-月蛾跟随并攻击你的目标，每 1.5 秒造成 45% 伤害。月蛾阵亡后 8 秒重生。	A moon moth follows you and attacks your target every 1.5 seconds for 45% damage. It returns 8 seconds after dying.
+常伴	Always Near
+身边一直有 4 只月蛾，每只 1.5 秒咬一口 25%。常驻少受 7%。	Four moon moths stay with you, each biting for 25% every 1.5s. Takes 7% less damage.
 先挂蝶印，月蛾会帮你持续追击。	Mark them first, and the moth stays on them.
 蝶印点名，惑心铃挑起内斗，蝶护保命。	Mark with the Moth, Charm with the Bell, survive with the Guard.
 惑心铃打断小怪，蝶护救助队友，与龙骁同队激活父女同心。	Interrupt with the Bell, save with Moth Guard. Bonds with Drake.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
-蝶印	Moth Mark
-对指定地点 2 码内造成 110% 伤害并种下蝶印，接下来 5 秒自己的月蛾对其造成双倍伤害。	Deal 110% damage within 2 m of a location and apply a moth mark. Your moth deals double damage to marked targets for 5 seconds.
-给月蛾锁定的目标挂印。	Marks a target for your moth.
+打上印记 80%，8 秒内蛾子集中咬它并 +50% 伤害，它的伤害 -8%。	Marks a target for 80%. For 8s the moths go for it with +50% damage, and it deals 8% less.
 惑心铃	Charm Bell
-迷惑指定地点 3 码内的普通怪物 2.5 秒，使其停手并向附近同类反击一次。精英和首领改为削韧 20 点。	Charm monsters within 3 m of a location for 2.5 seconds. They stop and strike a neighbor once. Elites and bosses take 20 Stagger damage.
-打断怪物施法，单个敌人也会停手。	Interrupts casts. Works on single enemies too.
-蝶护	Moth Guard
-为自己和选中的一名队友各恢复 90% 法强的生命，并获得 80% 法强的护盾，持续 4 秒。	Heal yourself and a chosen ally for 90% Spell Power and shield both for 80% for 4 seconds.
-护住前排，自己也能脱险。	Protects the front line and gets you out of trouble.
-月下蝶潮	Moon Swarm
-召来蝶群，立即及之后每秒对指定地点 4 码内造成 90% 伤害，共 5 次。	A swarm deals 90% damage within 4 m of a location, then again every second, for 5 hits in total.
-等前排聚怪后再展开蝶阵。	Wait until the front line has grouped them up.
-引路蝶	Guide Moths
-放出蝶群缠住一名敌人 6 秒，每秒造成 50% 伤害，并为附近生命最低的队友回复 30%。	Moths cling to an enemy for 6 seconds, dealing 50% damage per second and healing the weakest nearby ally for 30%.
-蝶群会给目标带上蝶印，月蛾一起追咬。	Also applies the moth mark, so your moon moth joins in.
-月蛾引灯	Moonlit Lure
-蝶印标记，惑心铃留人，再放月下蝶潮。	Mark with Moth, hold with Bell, then Swarm.
-星灯济世	Healing Lantern
-以星灯替换蝶护，预判队友的位置做群体治疗。	Star Lantern for Moth Guard: heals a group.
-常驻	Always on
+一片 110%，打断，迷住小怪 1.5 秒，削韧 8。	110% in an area. Interrupts, charms normal monsters for 1.5s, Stagger 8.
+收翅	Folded Wings
+蛾子合成 14% 生命的护盾，3 秒后炸开 140%。	The moths become a shield of 14% Life, then burst after 3s for 140%.
+月下蛾潮	Moonlit Tide
+再来 8 只蛾，持续 8 秒，周围每秒 50%。	Eight more moths for 8s, and 50% a second around you.
+逐月	Chasing the Moon
+放出一只大蛾追 10 秒，每秒 50%。	A great moth gives chase for 10s, 50% a second.
+盯着一个咬	One at a Time
+先上蛾印，然后专心躲招，蛾子自己会咬。	Mark it, then just dodge. The moths do the biting.
+大蛾追猎	The Great Moth
+用逐月代替收翅，更疼，但少一层护盾。	Chasing the Moon instead of Folded Wings: more damage, no shield.
+一盏灯	A Single Lamp
+灯每 2 秒给附近血最少的人回 40%，急速越高亮得越勤。	Every 2s the lamp heals whoever nearby is lowest for 40%. Cooldown Reduction makes it glow more often.
+递灯	Pass the Lamp
+给一人回 100%，同时照伤两个怪 115%。	Heals one ally for 100% while its light burns two enemies for 115%.
+回魂铃	Soulcall Bell
+给两人各回 100%，血量低于 35% 的翻倍；周围 80%。	Heals two for 100% each, double below 35% Life; 80% around you.
+灯罩	Lampshade
+给一人 150% 的护盾。	A shield of 150% for one ally.
+万家灯	Ten Thousand Lamps
+先给一人回 160%，8 秒内全队每秒回 20%；周围 150%。	Heals one for 160%, then the party for 20% a second for 8s; 150% around you.
+引路灯	Wayfinding Lamp
+第二盏灯跟着一名队友走 10 秒，每秒给他和你回 30%。	A second lamp follows an ally for 10s, healing them and you for 30% a second.
+守着急救	First Aid
+铃留给血量低于 35% 的人，回得翻倍。	Save the bell for those below 35%: it heals double.
+两盏灯	Two Lamps
+用引路灯代替灯罩，第二盏灯跟着坦克走。	Wayfinding Lamp instead of Lampshade: a second lamp follows the tank.
 2 秒内减伤 40%，结束反震 100%。	Take 40% reduced damage for 2 seconds, then strike back for 100% damage.
 脆皮补防御	Protection for fragile classes
 开启减伤后反击，改为结束时结算一次。	Damage reduction first, then a counter.
@@ -9305,107 +9571,3 @@ AI / 镜像	AI / Mirrors
 首领克制 +{}	+{} Boss Damage
 破韧 +{}	+{} Stagger
 翻滚恢复 +{}	+{} Dodge Recovery
-缆绳蛇	Hawser Snake
-灯笼水母	Lantern Jelly
-晶甲虫	Crystal Beetle
-吃灯油的灰蛾	Lamp-Oil Moth
-骨缝里的盲鱼	Blind Bonefish
-抱骨头的寄居蟹	Bone-Hugger Crab
-送葬的灯鱼	Funeral Lampfish
-刻名人	Name Carver
-冰水獭	Ice Otter
-提着冰灯的溺水人	Drowned Lantern-Bearer
-冰针虫	Ice Needle
-凿冰人	Ice Cutter
-没吹灭的烛人	Unsnuffed Candle
-抄经的手	The Copying Hand
-石化的读书人	Stone Scholar
-查夜的师父	Night Prior
-没散场的戏偶	Last-Act Puppet
-卖水的陶罐	Water-Seller's Jar
-沙猫	Sand Cat
-收摊的更夫	Closing Watchman
-倒着走的影子	Backward Shadow
-沙漏蝎	Hourglass Scorpion
-量时辰的铜人	Bronze Timekeeper
-补沙人	Sand Mender
-掉下来没灭的星	Fallen Ember
-替人守夜的雪人	Snowman on Watch
-点灯的骆驼骨架	Lamp-Lit Camel Bones
-凿冰	Ice Split
-倒沙	Sand Spill
-插骨片	Bone Slips
-开灯查夜	Lights Out
-收摊锣	Closing Gong
-顶破冰面	Ice Breach
-吸一口气	Deep Breath
-无人认领	Unclaimed
-“一口没丢！全擦亮了！这算什么贼？”	"Not one missing! All polished! What kind of thief is that?"
-几百口小钟，往我这儿一放，你们倒是痛快。	Hundreds of little bells. You drop them on me and off you go. Lovely.
-它们夜里说梦话！三天了，我一眼没合！	They talk in their sleep! Three nights! I haven't shut an eye!
-说什么了？	What do they say?
-这口哎哟哎哟。这口一直吐。这口，笑了一晚上。	This one goes ow, ow. This one keeps throwing up. And this one laughed all night.
-这三口我送。	I'll take those three.
-送！少一口，是一口。	Take them! Every one gone is one gone.
-哎哟哎哟的那口	The One That Goes Ow
-谁喊哎哟？……大点声，我左耳聋。	Who's saying ow? ...Speak up, I'm deaf on the left.
-（钟里有人挨了一巴掌。很响。）	(Inside the bell, somebody gets slapped. Hard.)
-……我师父。	...That's my old master.
-他就打过我那一回。我把手伸炉子里去了。	Only time he ever hit me. I'd put my hand in the forge.
-疼不疼？	Did it hurt?
-不记得了。光记得他的手，抖得比我厉害。	Can't remember. I just remember his hand was shaking worse than mine.
-一直吐的那口	The One That's Seasick
-谁晕船？我船上没人晕船。	Who's seasick? Nobody gets seasick on my ship.
-（钟里的人吐得更厉害了。）	(Whoever's in the bell throws up even harder.)
-……小点声！船员还没睡呢。	...Keep it down! The crew's still awake.
-头一回出海？	Your first time out?
-吐了三天。第四天早上一抬头，一条鲸，从帆上头过去。	Three days of that. Fourth morning I look up, and there's a whale going over the sails.
-就为那一眼。三十年了。	All for that one look. Thirty years now.
-笑了一晚上的那口	The One That Laughed All Night
-离主人越近，它响得越急	It rings faster the closer you get
-听着钟，找它的主人	Follow the bell to its owner
-它认得路	It Knows the Way
-抢钟的影子	Bell Snatchers
-它们想把钟要回去	They want that bell back
-收昨天的影子	Yesterday Collector
-嘘！别让我媳妇听见！	Shh! Don't let my wife hear!
-成亲那天的事，我一点都想不起来。她一问，我就说我值班。	Our wedding day. I can't remember a thing about it. Every time she asks, I say I'm on duty.
-（钟里好多人在笑。雨下得很大。）	(A lot of people laughing in there. It's pouring rain.)
-……下雨。那天下雨！	...Rain. It was raining!
-大半夜的，你跟谁嚷呢？	Who are you shouting at, this time of night?
-咱们成亲那天，下雨。	The day we got married. It rained.
-（周嫂愣住了。）	(Mrs. Tanner goes very still.)
-……你鞋还穿反了。	...You had your shoes on the wrong feet.
-昨晚进贼了。	We had a thief last night.
-丢什么了？	What did he take?
-一口没丢！全擦亮了！还从小到大给我排好了！	Nothing! He polished the lot! And lined them up by size!
-……这算什么贼？	...What kind of thief is that?
-今晚我陪您等。	I'll wait up with you tonight.
-躲到墙根底下	Hide by the wall
-灯一灭，他就来	He comes when the lamps go out
-（他拿起一口钟，贴着耳朵听。）	(He picks up a bell and holds it to his ear.)
-（听完，他说了一个名字。太轻了，没听清。）	(When it's done, he says a name. Too quiet to catch.)
-（他把钟擦干净，放回原处，拿起下一口。）	(He wipes the bell clean, puts it back, and picks up the next.)
-（最后一口是空的。里头什么都没有。）	(The last one is empty. There's nothing in it at all.)
-（这一口，他听得最久。）	(He listens to that one the longest.)
-他还没发现你	He hasn't seen you
-“您找谁？”	"Who are you looking for?"
-不出声	Stay quiet
-轻轻敲一下钟	Tap the bell
-……不是这个。	...Not this one.
-（不知道他是不是在跟你说话。）	(You can't tell if he's talking to you.)
-（他一下子转过来。等那一声响完，他又低下头。）	(He spins around. When the sound dies away, he lowers his head again.)
-……也不是这个。	...Not this one either.
-守住这些钟	Protect the Bells
-别让影子碰到	Don't let the shadows touch them
-我的仓库！按口赔！	My warehouse! You'll pay by the bell!
-剩下的钟	Bells Left
-跟着湿脚印走	Follow the wet footprints
-（湿脚印一直走到栈桥尽头，就没有了。）	(The wet footprints go to the end of the pier, and stop.)
-（外面是海。）	(After that, it's just sea.)
-这贼，擦得比我干净。	Cleans better than I do, that thief.
-那口空的呢？	What about the empty one?
-没法记账。里头没东西，写谁的？	Can't enter it. There's nothing in there. Whose do I say it is?
-（他写下“无人认领”。想了想，划掉了。）	(He writes "Unclaimed". Thinks about it. Crosses it out.)
-（他改成：有人来找过。）	(He writes: Somebody came looking.)
-他要找的那一天，没有人卖过。	The day he's looking for, nobody ever sold.

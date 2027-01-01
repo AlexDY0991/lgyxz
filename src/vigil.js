@@ -10,7 +10,7 @@ import {climbed} from './decree.js'
 import {offer,plain,paths,blessing,RIFT,ROOMS,riftPay} from './boons.js'
 import {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf} from './trial-calendar.js'
 export {VIGIL,TOWER,WAVES,FULL,towerOf,vigilOf,weekOf,trialMax,TRIAL_LV} from './trial-calendar.js'
-import {give,haulText,grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
+import {inHand,give,haulText,grant,killXp,level,receiveItem,record,touch,gearName} from './loot.js'
 import {makeItem} from './gear.js'
 
 export {RIFT,ROOMS,riftPay}
@@ -77,7 +77,7 @@ function take(g,p,i){
  const k=p.offer[i],b=blessing(k)
  if(g.z.id===RIFT&&(k==='surge'||k==='shelter')){
   const h=heroes[p.hero-1]
-  p.loan=[h.skills[0].id,h.mastery.id,'T01',h.skills[3].id]
+  p.loan=inHand(p.data,[h.skills[0].id,h.mastery.id,'T01',h.skills[3].id],p.style)
  }
  p.boons[k]=(p.boons[k]||0)+1;p.offer=null;setHero(p)
  g.fx('rise',p,{who:p.id,r:26,c:GOLD,flash:.2});if(!p.bot)g.note(p,'祝福「'+b.name+'」 · '+b.text,'','info')

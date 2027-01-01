@@ -36,6 +36,9 @@ try{
  await open('skills');await shot('2-book');await tap('toStyles',900);await has('style1');await tap('style1');await shot('3-young');assert.ok(!await page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='styleGo')))
  const grow=async lv=>{me.data.xp=required(lv);touch(me.data);await page.waitForFunction(xp=>qaGame.ui.profile.xp===xp,me.data.xp)}
  await grow(26);await tap('style1');await shot('4-ready');await tap('styleGo',600);await seen(()=>me.style===1);await shot('5-taken')
+ // Its own clothes: something of the second kit worn, then both kits changed with their gear.
+ const {addItem,gearAction}=await import('../src/loot.js'),t=addItem(me.data,2,5,-1,()=>.5,20);t.required=1;t.fx=[['str',14],['cdmg',20],['brk',16]];t.ex=[];gearAction(me.data,{op:'equip',uid:t.uid});touch(me.data);assert.equal(me.data.equip[5],t.uid)
+ await page.waitForTimeout(500);await tap('style0');await tap('styleSuit',600);await seen(()=>me.style===0&&me.data.equip[5]!==t.uid);await tap('style1');await shot('5-suit');await tap('styleSuit',600);await seen(()=>me.style===1&&me.data.equip[5]===t.uid)
  await tap('toBook',600);await shot('6-book');await open('sheet');await shot('7-sheet')
  if(phone){await open('camp');await shot('8-menu')}
  if(all)for(const n of [1,11,9,8,13,7,10]){

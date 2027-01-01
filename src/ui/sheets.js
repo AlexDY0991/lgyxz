@@ -12,16 +12,16 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons,LEVEL_CAP} from '../core.js'
 import {ownLv,styleName,styleOfSave,STYLES,wayText} from '../styles.js'
-import {told,forkTold} from './markdoor.js'
+import {forkTold} from './markdoor.js'
 import {typeOf,powerText,materials,MATS,gain,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,rerollGold,CRAFT_FROM,CRAFT_ORE,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
-import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,stats,legal,active,ownSkills,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,SKILL_CAP,full} from '../loot.js'
+import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,kept,suitText,stats,legal,active,armed,inHand as dealt,ownSkills,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,SKILL_CAP,full} from '../loot.js'
 import {zones,nav,regions,routes,levels} from '../world.js'
 
 const iTip=(p,t,keys,mine=true)=>{
  if(!t)return null
  const up=t.up||0,{fixed,extra}=affixLines(t,up,keys,p.hero)
  return {icon:t,title:gearName(t)+(up?' +'+up:''),line:ranks[t.rank]+' · '+typeOf(t)+' · '+t.lv+' 级 · 评分 '+gearScore(t)+(t.bind?'  ·  绑定自用':'')+(t.lock?'  ·  已上锁':''),
-  detail:[...fixed,...extra.map(l=>'◇ '+l),...powerText(t)?[powerText(t)]:[]].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'推荐装备':undefined}
+  detail:[...fixed,...extra.map(l=>'◇ '+l),...powerText(t)?[powerText(t)]:[]].join('\n'),note:t.set>=0?'套装「'+SETS[t.set].name+'」':mine&&better(p,t)?'推荐装备':mine&&suitText(p,t)||undefined}
 }
 const pct=n=>Math.round(n*1000)/10+'%'
 /** The stats panel: name, value, help key and where it comes from. */
@@ -158,7 +158,7 @@ export class Sheets extends HUD {
   const lockOp=inBank?'bankLock':'lockMany'
   this.button('bulkLock','上锁',cx,y+552,78,36,()=>send({op:lockOp,uids,lock:true}),false,false,n>0&&(!inBank||hub))
   this.button('bulkUnlock','解锁',cx+86,y+552,78,36,()=>send({op:lockOp,uids,lock:false}),false,false,n>0&&(!inBank||hub))
-  const ok=list.filter(t=>inBank?!t.lock:!protectedBy(p,t)),pay=ok.reduce((s,t)=>s+sellGold(t),0),sure=q.bulk===ok.length&&ok.length>0,sale=q.bulk==='sell'+ok.length&&ok.length>0
+  const ok=list.filter(t=>inBank?!t.lock:!kept(p,t)),pay=ok.reduce((s,t)=>s+sellGold(t),0),sure=q.bulk===ok.length&&ok.length>0,sale=q.bulk==='sell'+ok.length&&ok.length>0
   this.button('bulkBreak',(sure?'确认拆解 ':'拆解 ')+ok.length+' 件',cx+172,y+552,168,36,()=>{
    if(!sure){q.bulk=ok.length;return}
    send({op:inBank?'bankDismantle':'dismantleMany',uids:ok.map(t=>t.uid)})
@@ -304,7 +304,7 @@ export class Sheets extends HUD {
    this.button('goldOut','取出…',bx+234,y+610,100,36,()=>this.app.askAmount('从仓库取出','',bank?.gold||0,n=>this.gear({op:'bankGold',amount:-n})),false,false,hub&&(bank?.gold||0)>0)
   }else{
    // Choose qualities, then break every matching unlocked, unused piece.
-   const junk=p.bag.filter(t=>t.page===0&&q.salv.includes(t.rank)&&!protectedBy(p,t)),dustAll=haulText(salvageAll(junk))
+   const junk=p.bag.filter(t=>t.page===0&&q.salv.includes(t.rank)&&!kept(p,t)),dustAll=haulText(salvageAll(junk))
    this.heading('按品质拆解',bx,y+579,336,'排除锁定、穿戴及预设装备')
    ranks.forEach((r,j)=>{
     const xx=bx+j*40,on=q.salv.includes(j),hot=this.action('salv'+j,r,xx,y+605,36,32,()=>{q.salv=on?q.salv.filter(v=>v!==j):[...q.salv,j].sort();q.sure=0},{title:'白绿蓝紫橙'[j]+'色 · '+r+'装备',detail:on?'已选中，再点取消':'点选加入一键拆解'})
@@ -472,7 +472,7 @@ export class Sheets extends HUD {
  }
  skillBook(){
   if(this.app.pad)return skillPage(this)
-  const p=this.profile,g=this.g,h=heroes[p.hero-1],me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)
+  const p=this.profile,g=this.g,h=armed(p),me=this.frame.me,q=this.sheet,keys=spellButtons(this.app.settings.control)
   const training=q.trial,book=q.ids,has=k=>training||h.skills.some(s=>s.id===k)||studied(p,k)
   const {x,y,w}=this.shell(training?'演武场':'招式书',training?'离港后恢复原配置':'',1144,701)
   const a=x+37,b=x+715,rw=393
@@ -524,7 +524,7 @@ export class Sheets extends HUD {
   this.heading('职业研修',a,y+428,617,'')
   learned.filter(s=>training||h.electives.includes(s.id)||studied(p,s.id)).forEach((s,j)=>tile(s,j,a+(j%4)*158,y+468+(j>>2)*75,2))
   const valid=legal(p,p.hero,book,training),current=active(p)
-  this.button('initial','恢复本职',a,y+625,132,42,()=>{q.ids=ownSkills(p.hero);q.i=0;q.view=q.ids[0]})
+  this.button('initial','恢复本职',a,y+625,132,42,()=>{q.ids=dealt(p,ownSkills(p.hero));q.i=0;q.view=q.ids[0]})
   if(training||me.loan)this.button('endLoan','结束试招',a+141,y+625,123,42,()=>{this.gear({op:'endLoan'});this.close()})
   else if(this.frame.zone===8)this.button('borrow','试用全部',a+141,y+625,123,42,()=>this.open('practice'))
   this.button('bind',q.locked?'本局招式':valid?training?'带去试招':'确认装配':'需保留本职招式',a+405,y+625,211,42,()=>{
@@ -536,26 +536,26 @@ export class Sheets extends HUD {
   this.artIcon(s.icon,b,y+103,66,gold)
   this.text(s.name,b+84,y+119,23.2,ivory,'left',serif,600,1.3,rw-84)
   this.text(s.slot==='被动'?'英雄被动   ·   不可替换':((s.id===h.skills[3].id||s.slot==='终极')?'终极技能':'普通技能')+'    /    '+s.cd+' 秒冷却',b+84,y+154,14.4,jade)
-  this.para(told(p,s),b,y+204,rw,16.4,pale,25,ui,5)
+  this.para(s.detail,b,y+204,rw,16.4,pale,25,ui,5)
   this.text(s.id==='T01'?(q.locked?'本局招式':'演武场试用'):s.tag?studyHint(p,s.id)+'  ·  '+s.tag:s.id===h.mastery?.id?'专属   /   '+studyHint(p,s.id):'本职   /   '+(early(s)||wayText(p,h)),b,y+351,16.4,gold,'left',serif,600,1)
   if(fork)this.para(tr('变体')+' · '+tr(fork[0])+'  '+tr(fork[1]),b,y+376,rw,14.2,jade,20,ui,2)
-  else this.text(s.tag?'':s.why,b,y+380,14.2,dim,'left',ui,400,0,rw)
+  else this.text(s.tag?'':s.why||'',b,y+380,14.2,dim,'left',ui,400,0,rw)
   if(!training){
    this.heading('装备与招式预设',b,y+431,rw,level(p)<20?'20 级解锁':'保存已生效的配置')
    for(let j=0;j<2;j++){
     const yy=y+468+j*71,item=p.sets[p.hero-1][j],ok=level(p)>=20
     this.text(j?'队伍':'独行',b,yy+20,15.7,antique,'left',serif,600)
     if(!item)this.text('未保存',b+53,yy+20,13.5,dim)
-    else for(let i=0;i<4;i++)this.artIcon(skills[item.ids[i]].icon,b+47+i*32,yy+5,32)
+    else for(let i=0;i<4;i++)this.artIcon(skills[dealt(p,item.ids,item.style)[i]].icon,b+47+i*32,yy+5,32)
     this.button('saveSet'+j,item?'覆盖':'保存',b+191,yy,61,35,()=>this.gear({op:'preset',i:j}),false,false,ok)
-    this.button('loadSet'+j,'使用',b+261,yy,61,35,()=>{this.gear({op:'load',i:j});q.ids=[...item.ids];q.view=q.ids[0];q.i=0},false,false,ok&&!!item)
+    this.button('loadSet'+j,'使用',b+261,yy,61,35,()=>{this.gear({op:'load',i:j});q.ids=dealt(p,item.ids,item.style);q.view=q.ids[0];q.i=0},false,false,ok&&!!item)
     this.button('clearSet'+j,'清除',b+331,yy,61,35,()=>this.gear({op:'clear',i:j}),false,false,ok&&!!item)
    }
   }
   for(let [j,t] of h.builds.entries()){
-   const usable=t.ids.every(has)
-   this.button('suggest'+j,t.name,b+j*201,y+625,191,42,()=>{q.ids=t.ids.slice();q.view=q.ids[0];q.i=0},false,false,usable,
-    {title:'推荐 · '+t.name,line:t.ids.map(k=>skills[k].name).join(' / '),detail:t.idea,note:usable?'确认后生效':'尚缺 '+t.ids.filter(k=>!has(k)).map(k=>skills[k].name).join('、')})
+   const ids=dealt(p,t.ids),usable=ids.every(has)
+   this.button('suggest'+j,t.name,b+j*201,y+625,191,42,()=>{q.ids=ids.slice();q.view=q.ids[0];q.i=0},false,false,usable,
+    {title:'推荐 · '+t.name,line:ids.map(k=>skills[k].name).join(' / '),detail:t.idea,note:usable?'确认后生效':'尚缺 '+ids.filter(k=>!has(k)).map(k=>skills[k].name).join('、')})
   }
  }
 }

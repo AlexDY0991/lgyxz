@@ -66,7 +66,9 @@ export const billing=[...new Set([1,9,8,...debut,...Object.keys(JOINS).map(Numbe
 export const rewind={id:'T01',name:'回刻',slot:'普通',icon:'rewind',cd:30,
  detail:'施放专属技后 3 秒内，重置该招的冷却。由你再次出手，不影响大招、血量或位置。',
  why:'演武场和时间裂隙可试用，先用第二格专属技，再按第三格。'}
-export const skills=Object.fromEntries(heroes.flatMap(h=>[h.passiveSkill,...h.skills,...h.mastery?[h.mastery]:[]]).concat(learned,rewind).map(s=>[s.id,s]))
+/** The kit a hero fights with: the second has its own words for everything. */
+export const kitOf=(h,style)=>style&&h.second||h
+export const skills=Object.fromEntries(heroes.flatMap(h=>[h,...h.second?[h.second]:[]].flatMap(k=>[k.passiveSkill,...k.skills,...k.mastery?[k.mastery]:[]])).concat(learned,rewind).map(s=>[s.id,s]))
 export const link=n=>globalThis.CHIME_FILES?.[n]||'public/'+n+'.webp'
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)), lerp=(x,y,t)=>x+(y-x)*t
 export const TWO=Math.PI*2, S=.676, U=17.5, MW=900, MH=600

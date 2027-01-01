@@ -392,12 +392,44 @@ export const mitigation=(r,L)=>r/(r+20+15*clamp(L||1,1,LEVEL_MAX))
  * under the old percentage rule. */
 export const foeHit=L=>1.25*(950*(.6+.02*clamp(L,1,LEVEL_MAX))+250*grade(Math.min(L,LEVEL_CAP)))
 
-/** Rough worth of an item for this hero, used to flag upgrades. */
+/** What an ordinary line of each stat is worth to each of the sixteen kits,
+ * beside 10 for the main attribute of a hero who hits: read off the sums the
+ * kits were weighed with (docs/十六流派定稿.md), with a floor for staying alive.
+ * Order: main crit cdmg haste boss brk hp arm res dodge heal leech regen speed ten roll, skill level. */
+const ORDER=['main','crit','cdmg','haste','boss','brk','hp','arm','res','dodge','heal','leech','regen','speed','ten','roll','sk']
+const KIT={
+ '1.0':[5,3,3,4,2,3,10,11,8,6,3,6,5,2,6,2,7],'1.1':[8,8,5,3,4,4,6,6,5,4,1,12,2,2,4,2,7],
+ '11.0':[3,2,1,7,1,2,11,6,6,5,9.5,3,4,2,5,2,7],'11.1':[6,5,4,4,2,3,6,11,5,2,1,11,2,2,4,2,7],
+ '12.0':[10,10,6.5,9,8,3,4,3,3,4,0,4,2,3,3,2,8],'12.1':[10,4,11,6,6,11,4,3,3,3,0,3,2,2,3,2,8],
+ '9.0':[10,10,7,6,12,4,3,2,2.5,3,0,2,1,2,3,2,8],'9.1':[10,7,6,10,4,3,3,2.5,2.5,3,0,2,1,11,2,2,8],
+ '8.0':[10,7,6,10,4,11,3,2.5,2.5,3,1,2,1,2,3,2,8],'8.1':[10,9,10,5.5,8,3,3,2,2.5,3,0,2,1,2,3,2,8],
+ '13.0':[10,7,6,9,7,3,3,2.5,2.5,3,1,2,1,2,3,2,13],'13.1':[9,1.5,1,10,1,1,4,3,3,4,12,1,3,3,3,2,8],
+ '7.0':[8,11,2,9,3,4,4,3,3,4,3,1,2,2,3,2,7],'7.1':[10,6,10,3,8,2,3,2,2.5,11,0,2,1,3,3,3,8],
+ '10.0':[8,1.5,1,8,1,1,4,3,3,4,12,1,13,2,3,2,8],'10.1':[10,9,6,9,3,10,3,2.5,2.5,3,1,2,1,2,3,2,8]}
+const lineFor=(hero,style,k)=>{const row=KIT[hero+'.'+(style?1:0)];return row&&row[ORDER.indexOf(k.startsWith('sk')?'sk':k===mainStat(hero)?'main':k)]}
+/** Which of this hero's two kits a piece is made for: 0, 1, or -1 when it
+ * serves both alike. What is asked is how its lines compare with the run of
+ * lines each kit could have had. */
+export function suits(hero,t){
+ if(!t||!KIT[hero+'.0']||wearKind(hero,t))return -1
+ const lines=[...t.fx,...t.ex].filter(([k])=>k!==mainStat(hero)&&STATS[k]&&k!=='str'&&k!=='int');if(!lines.length)return -1
+ const [a,b]=[0,1].map(s=>{const row=KIT[hero+'.'+s],mid=row.slice(1).reduce((x,y)=>x+y)/(row.length-1);return lines.reduce((n,[k,v])=>n+lineFor(hero,s,k)/mid*(k.startsWith('sk')?v:v/STATS[k][1]/lineGrade(k,t.lv)),0)})
+ return a>b*1.18?0:b>a*1.18?1:-1
+}
+/** Another class's piece, whatever its level. */
+const wearKind=(hero,t)=>!!wearError(hero,LEVEL_MAX,t)
+/** Rough worth of an item for this hero in this kit, used to flag upgrades. */
 const WEIGHT={crit:2.5,cdmg:.8,hp:.12,arm:.25,res:.2,dodge:2,haste:2,speed:1,heal:.4,ten:.8,leech:4,regen:.8,boss:1.5,brk:.6,roll:.8,str:0,int:0}
-export function worth(hero,t,up=t?.up||0){
+export function worth(hero,t,up=t?.up||0,style=0){
  if(!t)return 0
  const main=mainStat(hero),m=gain(up)
  let n=0
+ if(KIT[hero+'.0']){
+  for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?lineFor(hero,style,k)*v:(k===main||k!=='str'&&k!=='int'?lineFor(hero,style,k)/STATS[k][1]:0)*v*m
+  if(t.set>=0&&SETS[t.set].stat===main)n+=10
+  if(t.power)n+=!POWERS[t.power].heroes||POWERS[t.power].heroes.includes(hero)?10:2
+  return n
+ }
  const side=k=>k==='str'?STR_ARM*WEIGHT.arm:INT_RES*WEIGHT.res
  for(const [k,v] of [...t.fx,...t.ex])n+=k.startsWith('sk')?8:(k===main?1.6+side(k):k==='str'||k==='int'?side(k):WEIGHT[k]??0)*v*m
  if(t.set>=0&&SETS[t.set].stat===main)n+=10

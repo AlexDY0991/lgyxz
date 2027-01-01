@@ -1,13 +1,10 @@
 import {later} from './later.js'
-import {styleOfSave} from '../styles.js'
 /** Door to the 钟印 screen (markpage.js, a part of its own: see build.mjs). */
 const door=open=>{let part;return()=>{if(!part){part={};open().then(m=>{part=m},()=>{part=null})}return part}}
 const get=door(()=>import('./markpage.js')),live=door(()=>import('../terrain.js'))
 /** Marks a hero carries, and the three cards while there is something to choose;
- * the face behind a big skill (cutin.js); what a skill says in this hero's way
- * of fighting (styletalk.js). */
+ * the face behind a big skill (cutin.js). */
 export function castArt(v,f){if(v.cuts?.length)live()?.cutIn?.(v,f)}
-export const told=(p,s)=>p&&live()?.styleText?.(p.hero,styleOfSave(p),s.id)||s.detail
 export const forkTold=(p,s,lv)=>live()?.forkLine?.(p,s.id,lv)
 /** 流派: which way to fight. */
 export const styleDoor=v=>later(v,'styles','流派',1240,724,()=>import('../terrain.js'))?.stylePage(v)

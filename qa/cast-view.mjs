@@ -36,7 +36,7 @@ for(const patch of [{source:999},{type:'hit'},{key:'H01Q'},{key:'H01X'},{ally:pa
  const events=pair.events.map(e=>e.type==='cast'?{...e,...patch}:e)
  assert.equal(castView({},pair,events,0),null)
 }
-const dash=take('H11X')
+const dash=take('H01E')
 assert(dash.me.dash)
 assert.equal(castView({},dash,dash.events,0),null)
 const far=take('H04X')

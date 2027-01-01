@@ -2,8 +2,8 @@
  * Event scripts and objective selection. Each public region lives once in
  * a world. Each dungeon expedition owns its current floor and checkpoints.
  */
-import {DEPTHS_OPEN,FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
-import {OWN_LV,STYLE_LV,STYLES} from './styles.js'
+import {kitOf,DEPTHS_OPEN,FREE_LEVEL,soloRaid,dungeons,heroes,skills,code,clamp,dir,dst,step,U,S,WAKE} from './core.js'
+import {OWN_LV,STYLE_LV,STYLES,handOf} from './styles.js'
 import {FORK_LV,forked} from './forks.js'
 import {TALENT_LV} from './talents.js'
 import {annals,tale,learnPage,granny,wick,wickHome} from './annals.js'
@@ -13,6 +13,7 @@ import {winter,wintry} from './season.js'
 import {zones,regions,routes,bands,packLevels,levels,layers,closed,barred,explored} from './world.js'
 import {deepPlays} from './depths.js'
 import {live,at,closest,inside,unitsIn,expose,rest,setHero} from './combat.js'
+import {MEND,MATE,timely} from './kits.js'
 import {Encounters,affixes} from './encounters.js'
 import {skillRanks,give,haulText,runsLeft,receiveItem,MAX_POTIONS,level,touch,stats,settle,grant,studyLevel,finish,record,milestone,gearName,gearIcon,gearLine,active,questLines,MAX_LEVEL,killXp,brisk,purse,reach,full,toll,tally,guide,guideStep,price,BELL_XP} from './loot.js'
 import {DROPS,WILD_SET,wildPlace,ORES,itemTier,setsFor,rollRank,makeItem,finder} from './gear.js'
@@ -171,11 +172,11 @@ export class Journey extends Encounters {
    setHero(p,true);this.fx('rise',p,{who:p.id,r:27,c:GOLD,flash:.6})
    for(const id of [...heroes[p.hero-1].electives,...heroes[p.hero-1].mastery?[heroes[p.hero-1].mastery.id]:[]]){
     const n=studyLevel(p.hero,id)
-    if(before<n&&p.stat.lv>=n&&!p.data.learn.includes(id))this.note(p,'解锁「'+skills[id].name+'」 · 按 K 装配',skills[id].icon,'learn')
+    if(before<n&&p.stat.lv>=n&&!p.data.learn.includes(id))this.note(p,'解锁「'+skills[handOf(id,p.style)].name+'」 · 按 K 装配',skills[handOf(id,p.style)].icon,'learn')
    }
-   heroes[p.hero-1].skills.forEach((s,i)=>{if(before<OWN_LV[i]&&p.stat.lv>=OWN_LV[i])this.note(p,'学会「'+s.name+'」',s.icon,'learn')})
+   kitOf(heroes[p.hero-1],p.style).skills.forEach((s,i)=>{if(before<OWN_LV[i]&&p.stat.lv>=OWN_LV[i])this.note(p,'学会「'+s.name+'」',s.icon,'learn')})
    if(before<STYLE_LV&&p.stat.lv>=STYLE_LV&&STYLES[p.hero])this.note(p,'学会第二条流派「'+STYLES[p.hero][1].name+'」 · 在招式书里切换','g15','learn')
-   const was=skillRanks(before),up=heroes[p.hero-1].skills.filter((s,i)=>p.stat.pts[i]>was[i]&&p.stat.lv>=OWN_LV[i]).map(s=>'「'+s.name+'」')
+   const was=skillRanks(before),up=kitOf(heroes[p.hero-1],p.style).skills.filter((s,i)=>p.stat.pts[i]>was[i]&&p.stat.lv>=OWN_LV[i]).map(s=>'「'+s.name+'」')
    this.note(p,'升至 '+p.stat.lv+' 级'+(up.length?' · 变强的招式：'+up.join(''):''),null,'level')
    FORK_LV.forEach((n,i)=>{if(forked(p.hero)&&before<n&&p.stat.lv>=n)this.note(p,i<4?'「'+heroes[p.hero-1].skills[i].name+'」可选变体 · 按 K 打开':'可选终结 · 按 K 打开','g15','learn')})
    TALENT_LV.forEach(n=>{if(before<n&&p.stat.lv>=n)this.note(p,'有新天赋可选 · 按 K 打开','g15','learn')})
@@ -1568,10 +1569,10 @@ export class Journey extends Encounters {
   }
   if(p.hp/p.mhp<.54)this.potion(p)
   if(target&&!special&&dst(p,target)<p.stat.reach*U+24){
-   const next=[3,0,1,2].find(j=>(j!==3||target.boss||target.elite)&&!(p.cool[p.book[j]]>this.t))
+   const next=p.state.charge?undefined:[3,0,1,2].find(j=>(j!==3||target.boss||target.elite)&&!(p.cool[p.book[j]]>this.t)&&timely(this,p,p.book[j],target))
    if(next!==undefined){
     let aim=target
-    if(p.hero===4&&(next===1||next===2)||p.hero===10&&(next===1||next===2)||p.hero===11&&next===1||p.hero===13&&next===2)aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
+    if(p.hero===4&&(next===1||next===2)||MEND[p.book[next]]||MATE[p.book[next]])aim=this.players.filter(live).sort((u,v)=>u.hp/u.mhp-v.hp/v.mhp)[0]||p
     this.cast(p,next,at(aim))
    }
   }

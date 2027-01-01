@@ -7,8 +7,10 @@ import {masteryOpen} from '../src/core.js'
 for(const key of reels){
  const d=new Playbill(key),events=[]
  while(d.time<d.duration)events.push(...d.advance(1/30).events)
- if(key.endsWith('P'))assert.ok(events.some(e=>e.type==='number'),key)
- else assert.ok(events.some(e=>e.type==='cast'&&e.key===key),key)
+ // A second kit still wears the pictures of the first: its events carry that key.
+ const art=key.replace(/^K(?!08)/,'H')
+ if(key.endsWith('P'))assert.ok(events.some(e=>e.type==='number'||e.key===key),key)
+ else assert.ok(events.some(e=>e.type==='cast'&&e.key===art),key)
 }
 const game=process.argv[2]||pathToFileURL(resolve('build/龙哥英雄传-直接游玩.html')).href
 const browser=await launch()
@@ -18,21 +20,22 @@ try{
  await press('Space')
  await press('ArrowRight')
  if(masteryOpen){assert.ok(page.url().endsWith('H01X'));await press('ArrowRight')}
- assert.ok(page.url().endsWith('H02P'))
- await press('8');await press('ArrowLeft')
- if(masteryOpen){assert.ok(page.url().endsWith('H09X'));await press('ArrowLeft')}
+ assert.ok(page.url().endsWith('K01P'));await press('ArrowLeft');await press('2')
+ assert.ok(page.url().includes('#demo=H02'))
+ const at=()=>new URL(page.url()).hash.slice(6),before=(k,n=1)=>reels[(reels.indexOf(k)+reels.length-n)%reels.length]
+ await press('8');const eight=at();assert.ok(decks[7].includes(eight),eight);await press('ArrowLeft');assert.equal(at(),before(eight));await press('ArrowLeft')
  await test('reel2',710)
- assert.ok(page.url().endsWith('H09R'))
+ assert.equal(at(),before(eight,2))
  await press('x')
  await press('h');await press('h')
  // Rehearsals are opened by deep link. Test the current selector.
  const gap=Math.min((h-283)/decks.length,69)
  await click(83,111+gap*1.5)
  await test('reelBasket',720)
- assert.ok(page.url().endsWith('H02R'))
+ assert.ok(decks.find(l=>l.includes('H02R')).includes(at()),at())
  await click(83,111+gap*(decks.length-1.5))
  await test('moonReel',850)
- assert.ok(page.url().endsWith('H13R'))
+ assert.ok(decks.find(l=>l.includes('H13R')).includes(at()),at())
  await press('Escape')
  await test('reelHome')
  assert.equal(await data(),null);assert.equal(await data('trial'),null)

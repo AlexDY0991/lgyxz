@@ -2,7 +2,7 @@ import {LAWS} from '../decree.js'
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './nightdoor.js'
 import {trialPanel,trialBar,feudPill,talePill} from './nightdoor.js'
-import {castArt,markBar,beatCard,told} from './markdoor.js'
+import {castArt,markBar,beatCard} from './markdoor.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {banner} from './people.js'
 import {Atlas,skillHelp,spellButtons} from './atlas.js'
@@ -126,7 +126,7 @@ export class HUD extends Atlas {
   for(let i=0;i<list.length;i++){
    const x=x0+i*52+(i>=4?15:0),y=y0
    const s=list[i],extra=i>=4,title=s.name
-   const on=this.action('cast'+i,title,x-1,y-2,k+3,k+15,()=>this.app.skill(i),!extra?{...skillHelp(s),detail:told(p,s)}:{title:s.name,icon:s.icon,line:i===4?'两次充能':i===5?'药剂':'本场道具',detail:s.detail})
+   const on=this.action('cast'+i,title,x-1,y-2,k+3,k+15,()=>this.app.skill(i),!extra?{...skillHelp(s),detail:s.detail}:{title:s.name,icon:s.icon,line:i===4?'两次充能':i===5?'药剂':'本场道具',detail:s.detail})
    const remain=Math.max(0,(i===4?me.rollAt:me.cd[i===5?'potion':s.id])||0)
    const remainTime=Math.max(0,remain-t)
    const off=i===4?me.roll===0:i===5?me.potion===0||remainTime>0:i>5?false:remainTime>0

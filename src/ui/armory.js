@@ -1,11 +1,11 @@
-import {wayText} from '../styles.js'
+import {wayText,styleOfSave} from '../styles.js'
 import {lens} from './gear-view.js'
 import {lookSlots,appearance} from '../livery.js'
 import {edges} from '../radiance.js'
 import {either} from '../tongue.js'
 import {heroes,clamp,LEVEL_CAP} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,MATS,gain,affixLines,gearScore,scoreOf,rerollGold,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold} from '../gear.js'
-import {aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,full} from '../loot.js'
+import {aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,kept,suitText,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,full} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {held,use,over,stone,inHand,play,stepOf,grab,strike} from './anvil.js'
 import {gemsOn} from './jewelcase.js'
@@ -144,7 +144,7 @@ function itemInfo(v,p,t,x,y,bank=false,inspect=false){
  if(!inspect)lens(v,'inspectGear',t,x,y+20,102,bank?'bank':'bag')
  v.text(gearName(t),x+125,y+48,32,color,'left',serif,600,1,270)
  v.text('评分 '+points,x+552,y+48,23,gold,'right',number,600)
- v.text([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':bank?'仓库':t.page===2?'待领取':'换装预览'].join('  ·  '),x+126,y+99,22,antique,'left',ui,500,0,426)
+ v.text([ranks[t.rank],typeOf(t),t.lv+' 级',wear?'已装备':bank?'仓库':t.page===2?'待领取':'换装预览',suitText(p,t)].filter(Boolean).join('  ·  '),x+126,y+99,22,antique,'left',ui,500,0,426)
  const delta=cur&&!wear&&!bank?points-gearScore(cur):null
  title(v,slotNames[s]+(up?'  +'+up:''),x,y+166,552,delta!==null?'评分变化   '+(delta>0?'+':'')+delta:t.bind?'绑定自用':t.lock?'已上锁':'')
  const {fixed,extra}=affixLines(t,up,keys,p.hero)
@@ -168,8 +168,8 @@ function itemInfo(v,p,t,x,y,bank=false,inspect=false){
 
 /** The best piece in the bag for every slot it would improve as it is now. */
 export function upgrades(p){
- const best={}
- for(const t of p.bag)if(t.page===0&&better(p,t)&&worth(p.hero,t)>worth(p.hero,best[t.slot]||worn(p,t.slot))+.5)best[t.slot]=t
+ const best={},st=styleOfSave(p)
+ for(const t of p.bag)if(t.page===0&&better(p,t)&&worth(p.hero,t,undefined,st)>worth(p.hero,best[t.slot]||worn(p,t.slot),undefined,st)+.5)best[t.slot]=t
  return Object.values(best)
 }
 /** What putting t on does to the character's own numbers. */
@@ -234,7 +234,7 @@ export function pager(v,q,x,y,list,per){
 
 function bulkActions(v,p,list,x,y,bank,hub,pending,per){
  const q=v.armory,chosen=list.filter(t=>q.picks.has(t.uid)),n=chosen.length
- const safe=t=>bank?!t.lock:!protectedBy(p,t),junk=chosen.filter(safe)
+ const safe=t=>bank?!t.lock:!kept(p,t),junk=chosen.filter(safe)
  const send=action=>{v.gear(action);q.picks.clear()}
  const got=haulText(salvageAll(junk)),pay=junk.reduce((a,t)=>a+sellGold(t),0)
  title(v,'批量管理',x,y+48,553,'已选  '+n+' 件')

@@ -80,7 +80,7 @@ assert.equal(trialMax(TOWER),2);assert.equal(trialMax(VIGIL),5)
  const b=s.point('gongNight');s.trial.charge=3;s.play.use(s,p,b);assert.match(p.mail.at(-1).text,/再击败 11 只/)
  s.trial.charge=14;p.x=b.x;p.y=b.y+4;assert.ok(g.snapshot(p).points.find(q=>q.id==='gongNight').marked)
  const hp=e.hp;g.send(p,{op:'use',id:'gongNight'});run(g,1.2);assert.ok(e.hp<hp||e.dead);assert.equal(s.trial.charge<14,true);assert.ok(e.dead||e.stun>s.t)
- for(let n=1;n<=WAVES;n++){
+ for(let n=s.trial.n+(s.trial.phase==='fight'?0:1);n<=WAVES;n++){ // the hero may have finished the first by himself
   assert.ok(until(g,()=>s.trial.n===n&&s.trial.phase==='fight',14),'wave '+n)
   assert.ok(until(g,()=>s.trial.phase!=='fight',60,()=>{p.invuln=1e9;s.trial.bell=100;clear(s)}),'wave '+n+' ends')
   assert.equal(s.trial.phase,n%2?'rest':'pick');choose(g,s)
