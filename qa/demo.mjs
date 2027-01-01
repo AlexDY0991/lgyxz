@@ -39,11 +39,11 @@ try{
  await press('Escape')
  await test('reelHome')
  assert.equal(await data(),null);assert.equal(await data('trial'),null)
- // In, pick the first hero, name them; then the prologue, which Escape puts away.
+ // In, pick the first hero, name them; then the prologue, which its skip button puts away.
  await press('Enter');await press('Enter')
  await page.locator('#hero-name').fill('演武归来');await press('Enter')
- for(let i=0;i<30&&!await page.evaluate(()=>!!qaGame.ui?.inGame&&!qaGame.loading);i++){await page.waitForTimeout(1500);await press('Escape')}
- await page.waitForFunction(()=>qaGame.ui.inGame,null,{timeout:60000})
+ await page.waitForFunction(()=>!!qaGame.episode&&!qaGame.loading,null,{timeout:60000}).then(()=>page.evaluate(()=>qaGame.finishStory()))
+ await page.waitForFunction(()=>qaGame.ui.inGame&&!qaGame.episode&&!qaGame.loading,null,{timeout:60000})
  await test('afterReel',1300)
  assert.equal((await data()).hero,1)
  assert.deepEqual(errors,[])

@@ -83,6 +83,7 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   const url=process.argv[2]||pathToFileURL(resolve('build/龙哥英雄传-直接游玩.html')).href
   const target=new URL(url);target.searchParams.set('qa','1')
   const {ctx,page,click,test,press,wait,errors,requests,w,h,data}=await execGame(browser,target.href)
+  const tap=async id=>{const [x,y]=await (await page.waitForFunction(id=>{const u=qaGame.ui,a=u.areas.find(a=>a.id===id);return a&&[(a.x+a.w/2)*u.scale,(a.y+a.h/2)*u.scale]},id)).jsonValue();await page.mouse.click(x,y)}
   await test('boot')
   await press('Enter')
   await test('choose-real')
@@ -91,13 +92,13 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   await test('name-dialog')
   await press('Enter')
   await page.waitForFunction(()=>!!localStorage.getItem('longge.chimes.v3.hero0'),{},{timeout:5000})
-  await page.waitForFunction(()=>qaGame.demo?.phase==='cast'&&!qaGame.loading,null,{timeout:60000})
-  await press('Escape')
-  await page.waitForFunction(()=>qaGame.ui.inGame,null,{timeout:60000})
+  // The prologue comes first; its skip button puts it away.
+  await page.waitForFunction(()=>!!qaGame.episode&&!qaGame.loading,null,{timeout:60000}).then(()=>page.evaluate(()=>qaGame.finishStory()))
+  await page.waitForFunction(()=>qaGame.ui.inGame&&!qaGame.episode&&!qaGame.loading,null,{timeout:60000})
   await test('first',2300)
   // Back to the character list and in again.
   await press('Escape');await test('camp-first')
-  await click(w/2+154,h/2+2)
+  await tap('switch')
   await test('roster-back',500)
   await press('Enter');await test('',2000)
   const before=await data()
@@ -111,7 +112,7 @@ if(process.argv[1]?.endsWith('/browser.mjs')){
   await press('b');await test('realbag');await press('Escape')
   await press('c');await test('realsheet');await press('Escape')
   await press('Escape');await test('realcamp')
-  await click(w/2+154,h/2+185)
+  await tap('home')
   await test('realhome',800)
   let after=await data()
   console.log('After',after.xp,after.pos)

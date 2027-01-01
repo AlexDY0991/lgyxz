@@ -8429,7 +8429,7 @@ AI 队友	AI Allies
 说到做到	A Promise Kept
 每 6 秒一次：挨打后，下一记盾击多打 60% + 护甲的一半，并回 7% 生命。	Once every 6s: after you are hit, your next attack deals an extra 60% + half your Armor, and you restore 7% Life.
 站在最前面，替全队扛伤害，谁残血就过去护着。	Stand in front, take the hits, and go to whoever is low.
-把盾扔出去空手猛攻，快撑不住再扑回去捡。	Throw the shield and fight bare-handed. Leap back for it when it gets rough.
+把盾扔出去空手猛攻，快撑不住再扑回去捡。	Throw the shield, fight bare-handed, leap back for it.
 都往我后面站，这波算我的！	Everybody behind me. This one's on me!
 拍岸	Shorebreaker
 扇形盾拍 110%，减速，被打中的怪都转头打你。	Shield sweep: 110%. Slows, and everything hit turns on you.
@@ -8810,12 +8810,12 @@ AI 队友	AI Allies
 急救	First Aid
 常伴	Always Near
 身边一直有 4 只月蛾，每只 1.5 秒咬一口 25%。常驻少受 7%。	Four moon moths stay with you, each biting for 25% every 1.5s. Takes 7% less damage.
-人一直躲，蛾子一直咬，被咬的怪打人更轻。	You keep dodging, the moths keep biting, and what they bite hits softer.
+人一直躲，蛾子一直咬，被咬的怪打人更轻。	You dodge, the moths bite. What they bite hits softer.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
 打上印记 80%，8 秒内蛾子集中咬它并 +50% 伤害，它的伤害 -8%。	Marks a target for 80%. For 8s the moths go for it with +50% damage, and it deals 8% less.
 惑心铃	Charm Bell
 一片 110%，打断，迷住小怪 1.5 秒，削韧 8。	110% in an area. Interrupts, charms normal monsters for 1.5s, Stagger 8.
-收翅	Folded Wings
+收翅	Furl
 蛾子合成 14% 生命的护盾，3 秒后炸开 140%。	The moths become a shield of 14% Life, then burst after 3s for 140%.
 月下蛾潮	Moonlit Tide
 再来 8 只蛾，持续 8 秒，周围每秒 50%。	Eight more moths for 8s, and 50% a second around you.
@@ -8824,7 +8824,7 @@ AI 队友	AI Allies
 盯着一个咬	One at a Time
 先上蛾印，然后专心躲招，蛾子自己会咬。	Mark it, then just dodge. The moths do the biting.
 大蛾追猎	The Great Moth
-用逐月代替收翅，更疼，但少一层护盾。	Chasing the Moon instead of Folded Wings: more damage, no shield.
+用逐月代替收翅，更疼，但少一层护盾。	Trade Furl for Chasing the Moon: no shield.
 一盏灯	A Single Lamp
 灯每 2 秒给附近血最少的人回 40%，急速越高亮得越勤。	Every 2s the lamp heals whoever nearby is lowest for 40%. Cooldown Reduction makes it glow more often.
 递灯	Pass the Lamp
