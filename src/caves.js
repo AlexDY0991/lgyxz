@@ -69,7 +69,7 @@ cave(73,{title:'星矿深井 · 三层',under:40,mood:'sea',band:[27,28],floor:3
  points:[...posts(73),hoard(73),told(73,'meal','没动过的饭盒','饭盒还是满的，摆了两双筷子。\n\n盒盖里刻着：“等你上来一起吃。”')]})
 
 /* 沉船底舱, 21-24: the tide. Low water shows a way across and what sank. */
-const hold=[['shell','sailor'],['skiff','shell','skiff'],['sailor','echoes','sailor'],['shell','shell','lantern'],['sailor','skiff'],['echoes','sailor','echoes']]
+const hold=[['shell','sailor'],['skiff','shell','skiff'],['sailor','echoes','sailor'],['tally','sailor'],['shell','shell','lantern'],['sailor','skiff'],['echoes','sailor','echoes']]
 const fords=id=>[1,2].flatMap(n=>{const a=at(id,'ford'+n+'a'),b=at(id,'ford'+n+'b'),way=(s,p,q)=>({...thing('ford'+n+s,'露出来的船板',...p),to:[k(q[0]),k(q[1])]});return [way('a',a,b),way('b',b,a)]})
 const crates=id=>[1,2,3].map(n=>thing('sunk'+n,'露出来的木箱',...at(id,'sunk'+n)))
 cave(74,{title:'沉船底舱 · 一层',under:40,mood:'sea',band:[21,22],floor:1,dark:[.94,.94,.96],lantern:.1,

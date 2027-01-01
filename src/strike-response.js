@@ -3,7 +3,7 @@
 const sat=x=>Math.max(0,Math.min(1,x))
 const smooth=x=>sat(x)**2*(3-2*sat(x))
 const surfaces={
- soldier:'metal',warden:'metal',watch:'metal',keeper:'metal',judge:'metal',dial:'metal',headless:'stone',delver:'stone',anchor:'metal',
+ soldier:'metal',warden:'metal',watch:'metal',keeper:'metal',judge:'metal',dial:'metal',headless:'stone',delver:'stone',anchor:'metal',tally:'wood',
  crab:'stone',jar:'stone',moss:'stone',stag:'wood',elk:'wood',thorn:'wood',
  mirror:'glass',shard:'glass',wisp:'glass',ray:'glass',scribe:'wood',wyrm:'stone'
 }

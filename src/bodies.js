@@ -221,13 +221,16 @@ export function skin(geometry,bones,r,k){
    const e=ramp(elbow(u,y),-.03,.03),h=cuff?0:ramp(wrist(u,y),-.018,.018)
    put('arm'+s,w*(1-e));put('fore'+s,w*e*(1-h));put('hand'+s,w*e*h)
   }
-  if(part===1){
+  if(r.crate&&part===7)put('crate',1)
+  else if(part===1){
    const a=ramp(y,r.ankle-.02,r.ankle+.03),b=ramp(y,r.knee-.045,r.knee+.045),c=ramp(y,r.hip[1]-.05,r.hip[1]+.05)
    const e=Math.max(c,r.cape?1-ramp(u,.01,.05):0)
    put('foot'+s,1-a);put('calf'+s,a*(1-b));put('thigh'+s,b*(1-e));put('hips',b*e)
   }else if(part===2){
    const a=ramp(y,r.neck-.05,r.neck+.02),b=ramp(y,r.waist-.02,r.neck-.08)
    put('neck',a);put('hair',(1-a)*b);put('hairEnd',(1-a)*(1-b))
+  }else if(part===3&&r.keel){
+   const a=ramp(y,...r.keel);put('keel',1-a);put('hips',a)
   }else if(part===3){
    const a=ramp(y,r.hips-.03,r.waist),side=ramp(x,-(r.split||.03),r.split||.03),back=ramp(-z,...r.seam||[-.02,.045])
    put('hips',a)

@@ -32,7 +32,7 @@ export const beasts={
  // 坠星群岛, levels 21-30.
  shell:['潮壳蟹','crab',.86,3.5,'rush'],spark:['陨火虫','wisp',1.12,2,'line'],
  miner:['星矿工','soldier.mine',1.06,3.7,'slash'],shard:['晶脊狼','hound',1.02,2.6,'leap'],
- drowned:['溺钟人','scribe.wreck',1.12,3,'fan'],sailor:['泡胀的水手','scribe.wreck',1.12,3,'fan'],echoes:['昨日之影','soldier.echo',1.08,3.6,'slash'],
+ drowned:['溺钟人','scribe.wreck',1.12,3,'fan'],sailor:['泡胀的水手','scribe.wreck',1.12,3,'fan'],tally:['点货的','tally',1.16,10,'crate',true],echoes:['昨日之影','soldier.echo',1.08,3.6,'slash'],
  lantern:['引灯蛾','moth',1.34,2.3,'heal'],skiff:['云鳐','ray',.72,3.3,'arc'],
  crystal:['晶壳巨蟹','crab',1.5,9.5,'rush',true],dial:['铜晷守卫','warden.brass',.66,11,'rush',true],
  keeper:['第八守钟人','keeper',1.12,0,'boss'],jar:['空时钟罩','jar',1,1,'slash'],
@@ -405,6 +405,9 @@ export class Encounters extends Combat {
    },2.1)
   }else if(e.style==='fan'){
    this.strikeWind(e,1.16,'碎晶扇浪',s%2===0,[fan(e,target,73,.87)],h=>this.harmful(e,h,harm*1.32),1.7)
+  }else if(e.style==='crate'){
+   // Close in beside him the crate goes over your head.
+   this.strikeWind(e,1.4,'砸箱',false,[ring(e,62,19)],h=>this.harmful(e,h,harm*1.35,{physical:true,stun:.5}),2.2)
   }else if(e.style==='arc'){
    this.strikeWind(e,1.45,'坠星',true,[disk(target,30,{cue:'arc'})],h=>this.harmful(e,h,harm*1.35,{slow:1}),2.25)
   }else if(e.style==='leap'){

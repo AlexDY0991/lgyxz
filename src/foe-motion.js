@@ -73,7 +73,7 @@ function dressScribe(b,model){
 
 /** How each kind carries itself between blows: what hops, what floats, and
  * what trails half a beat behind the rest. Runs before the strike poses. */
-export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
+export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0,action='',phase=0}){
  // The generic torso swing sweeps across the target. Keep charges and
  // flying casts facing down the warning lane through release.
  const aim=Math.min(1,Math.max(0,windup+swing))
@@ -114,6 +114,16 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0}){
   }else if(type==='sands'){
    b.glass.rotation.z=.12*late+Math.PI*(windup+swing)
   }
+ }else if(type==='tally'&&b.crate){
+  // Over his head, down in front of him, and slowly back where it was.
+  const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+  const up=action==='wind'?ease(phase/.9):action==='slam'?1-ease((phase-.5)/.5):0
+  const down=action==='slam'?ease(phase/.16)*(1-ease((phase-.42)/.45)):0
+  const [x,y,z]=b.crate.userData.home||[0,0,0],lag=.05*late*alive-.06*move*Math.abs(Math.sin(gait))
+  b.crate.rotation.set(lag+1.5*up+1.35*down,0,.03*slow*alive-.08*turn)
+  b.crate.position.set(x,y+.16*up-.62*down,z+.05*up+.34*down)
+  b.chest.rotation.y*=1-aim;b.chest.rotation.x+=.1-.22*up+.55*down
+  for(const s of ['L','R']){const k=s==='L'?-1:1;b['arm'+s].rotation.set(-.2-2.35*up+1.1*down,0,k*(.24-.1*up));b['fore'+s].rotation.set(-.25-.5*up+.35*down,0,0)}
  }else if(type==='delver'||type==='listener'||type==='taxer'){
   // One long tool over the shoulder, and something heavy that lags behind.
   b.chest.rotation.y*=1-.6*aim

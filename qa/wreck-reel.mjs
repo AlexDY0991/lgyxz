@@ -16,7 +16,7 @@ function cast(zone){
  const p=w.join(d,'龙骁')
  w.travel(p,zone)
  const g=p.scene,chief=zone===75
- const foe=g.mobs.find(q=>chief?q.sig==='ballast':q.kind==='sailor')
+ const foe=g.mobs.find(q=>chief?q.sig==='ballast':q.kind===(process.env.FOE||'sailor'))
  const {x,y}=foe
  Object.assign(p,{x:x-(chief?64:42),y:y+(chief?23:13)})
  p.a=dir(p,foe);foe.a=-.49
@@ -98,11 +98,14 @@ try{
    }
    take('lamp')
    await Promise.all([...e.tiles.values()].map(q=>q.promise))
+   // The painted body comes down the wire after the first look at it.
+   for(let i=0;i<60&&!e.actors.get(enemy.id).painted;i++){await new Promise(go=>setTimeout(go,250));e.clock+=3;take('lamp')}
+   if(!e.actors.get(enemy.id).painted)throw Error('no painted body')
    const actor=e.actors.get(enemy.id)
    return [e.zone.id,actor.mesh.geometry.index.count/3,!!e.actors.get(hero.id).painted,a.settings.zoom]
   },{...pack,fps})
   console.log(meta)
-  assert(meta[1]>4000&&meta[1]<(zone===74?8000:16000)&&meta[2])
+  assert(meta[1]>4000&&meta[1]<(zone===74&&!process.env.FOE?8000:16000)&&meta[2])
   const capture=async(kind,t,path)=>{
    const data=await page.evaluate(([k,t,m])=>take(k,t,m),[kind,t,movie])
    fs.writeFileSync(folder+'/'+path+'.jpg',Buffer.from(data,'base64'))
@@ -114,6 +117,8 @@ try{
    }
   }else{
    for(const kind of quick?['lamp']:['lamp','dark','phone'])await capture(kind,0,zone+'-'+kind)
+   // FOE=tally, HITS=1: his wind-up and his blow, without the server's warning.
+   if(zone===74&&process.env.HITS)for(const t of [1.2,1.5,1.62,1.8])await capture('walk',t,'walk-'+t)
    if(zone===75&&!quick)for(const [kind,t] of [['ring',1.44],['ring',2.02],['line',1.25],['line',1.58]])await capture(kind,t,kind+'-'+t)
   }
  }

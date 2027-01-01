@@ -37,6 +37,9 @@ KINGS = {
  'listener': dict(sh=(.14,.87), el=(.22,.74), wr=(.3,.63), fi=(.36,.53), neck=.965, waist=.68, hip=(.085,.54), hem=.095, leg=.055, top=.12, pit=.75, plate=(.81,.12), head=.2, gap=(.145,.2)),
  'headless': dict(sh=(.155,.92), el=(.24,.77), wr=(.31,.66), fi=(.355,.55), neck=1.05, waist=.74, hip=(.1,.58), hem=.1, leg=.06, top=.3, pit=.82, plate=(.9,.14), head=.09),
  'taxer':    dict(sh=(.17,.83), el=(.25,.7), wr=(.315,.62), fi=(.355,.52), neck=.93, waist=.56, hip=(.11,.5), hem=.06, leg=.055, top=.07, pit=.68, plate=(.78,.13), head=.1, gap=(.185,.245)),
+ 'soaked':   dict(sh=(.15,.92), el=(.24,.79), wr=(.325,.645), fi=(.375,.505), neck=.985, waist=.7, hip=(.085,.56), hem=.48, leg=.13, top=.5, pit=.815, plate=(9,0), head=.12, gap=(.155,.21)),
+ 'tally':    dict(sh=(.135,.745), el=(.21,.615), wr=(.275,.5), fi=(.315,.375), neck=.735, waist=.5, hip=(.085,.42), hem=.24, leg=.09, top=.3, pit=.62, plate=(9,0), head=.11, gap=(.14,.2)),
+ 'ballast':  dict(sh=(.165,.8), el=(.235,.665), wr=(.29,.54), fi=(.33,.41), neck=.885, waist=.61, hip=(.1,.5), hem=-1, leg=0, top=-1, pit=.69, plate=(9,0), head=.1, gap=(.15,.2)),
  'pourer':   dict(sh=(.11,.845), el=(.195,.72), wr=(.265,.63), fi=(.33,.545), neck=.93, waist=.72, hip=(.07,.57), hem=.045, leg=.05, top=.05, pit=.76, plate=(.82,.08), head=.145),
 }
 
@@ -146,15 +149,18 @@ def reign(name, V, I):
         # 腋下以上：离上臂骨头近的也算手臂，肩膀才弯得顺
         arm |= flood(side & (along > far * .6) & (off < .05), side & ((y < j['pit']) | ((up < .06) & (u > j['sh'][0]) & (y < j['sh'][1]))))
     arm |= (u > j['sh'][0] + .08) & (y > j['waist'] + .06)
+    if name == 'tally': arm |= (u > .17 + (.55 - y) * .2) & (y > .41) & (y < .6) & (z > -.1)      # 垂到腰下的袖角
     part[arm] = 6; part[arm & (along > -.01) & (off < .055)] = 4; part[arm & (np.minimum(up, low) < .045) & (along < 0)] = 4
+    if name in ('soaked', 'ballast'): part[arm] = 4      # 短袖、光膀子，没有垂下来的大袖
     foot = y < j['hem']; part[foot & ~arm] = 1
-    for s in (-1, 1):
+    for s in (-1, 1) if foot.any() else ():
         ring = (y > j['hem'] - .04) & foot & (x * s > .02); cx, cz = np.median(x[ring]) * s, np.median(z[ring])
         k = np.clip((y - j['hem']) / (j['hip'][1] - j['hem']), 0, 1); mid = cx + (j['hip'][0] - cx) * k
         part[flood(foot & (x * s > .02), (x * s > .004) & (foot | ((np.hypot(x * s - mid, z - cz) < j['leg']) & (y < j['top'])))) & ~arm] = 1
     lo, wide = j['plate']; part[(y > lo) & (u > wide) & (y < j['neck'] + .04) & (part != 4)] = 7
     part[(y > j['neck'] + .005) & (u < np.where(y > j['neck'] + .075, j['head'], min(j['head'], .085)))] = 5
     if name == 'listener': part[y > 1.0] = 5
+    if name == 'tally': part[(y > .5) & (z < -.075 - .115 * (y - .53))] = 7      # 背后的木箱，自己一根骨头
     if name == 'pourer': part[(y > .95) | ((y > .9) & (u < .07))] = 5
     return part
 
@@ -163,6 +169,7 @@ for name in a.who or [*J, *KINGS]:
     q = dict(np.load(f'{a.dir}/{name}.npz'))
     if name == 'pourer': q['i'] = unlined(q['v'], q['i'].astype(int), .06, .6).astype(q['i'].dtype)
     part = reign(name, q['v'], q['i']) if name in KINGS else cut(name, q['v'], q['i'], q['uv'], q['img']); q['part'] = part.astype(np.float32)
+    if name == 'tally': box = (part == 7)[q['i']]; c = q['v'][q['i']].mean(1); q['i'] = q['i'][box.all(1) | (~box.any(1) & ~((c[:, 1] > .74) & (c[:, 2] < -.05)))]      # 箱子要举起来，和后背粘着的面、翘在肩后的绳头去掉
     np.savez(f'{a.dir}/{name}.npz', **q); note = {k: int((part == i).sum()) for i, k in enumerate(kinds) if (part == i).any()}
     if not a.out: print(name, len(q['i']), '面', note); continue
     out = bytearray(); views = []; accs = []

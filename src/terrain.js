@@ -28,7 +28,7 @@ import { makeActor,setFabric,current } from './models.js'
 import { hasSprite,makeSprite } from './sprites.js'
 import { makeShard } from './shard.js'
 import { askBody } from './bodies.js'
-import { hallOf } from './kings.js'
+import { hallOf, holdOf } from './kings.js'
 import { Details } from './weather.js'
 import { Fixtures,prepareTownsfolk } from './props.js'
 import { wintry } from './season.js'
@@ -350,7 +350,7 @@ export class Theatre{
    }
   }else if(report)this.early=null
   const code0=++this.revision||1;this.revision=code0
-  askBody(hallOf[z.id])
+  askBody(hallOf[z.id]);holdOf[z.id]?.forEach(t=>askBody(t))
   const art=code(z.art||z.id),[w,h]=sizeOf(z),big=w>MW||h>MH
   let base=0,map=0
   const tell=report||quiet,update=()=>tell?.(base+map)
@@ -469,9 +469,10 @@ export class Theatre{
   let a=this.understudy
   if(a?.type===e.model&&current(a)&&!e.livery){this.understudy=null;return a}
   const shade=typeof e.model==='string'&&e.model.startsWith('shard')
-  if(!shade)askBody(e.model)
   const island=e.foe&&!e.dummy&&(zone>=40&&zone<=51||zone>=71&&zone<=87) ? (e.geode?2:1) : 0
-  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(wreckRole(zone,e)||e.model,e.livery,island);a.type=e.model;a.group=new T.Group()
+  const role=wreckRole(zone,e)
+  if(!shade)askBody(role||e.model)
+  a=shade?makeShard(e.model):hasSprite(e.model)?makeSprite(e.model):makeActor(role||e.model,e.livery,island);a.type=e.model;a.role=role;a.group=new T.Group()
   a.contact=new T.Mesh(this.plane,this.contacts);a.contact.rotation.x=-Math.PI/2
   const extent=a.size*1.28
   a.extent=extent

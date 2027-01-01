@@ -55,5 +55,7 @@ function pourer(){
  }
  return b
 }
+/** His crate is part of the painted body; this is only what it hangs by. */
+function tally(){const b=walker();ring(bone(b.chest,'crate'),0x4a4038,[0,-.02,.05],.045,.012);return b}
 const cut=f=>()=>freezeParts(f().root)
-export const KINGS={delver:cut(delver),listener:cut(listener),headless:cut(headless),taxer:cut(taxer),pourer:cut(pourer)}
+export const KINGS={delver:cut(delver),listener:cut(listener),headless:cut(headless),taxer:cut(taxer),pourer:cut(pourer),tally:cut(tally)}

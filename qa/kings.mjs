@@ -1,9 +1,10 @@
-// 七位首领的新身体：洞穴里站出来的是谁、模型没到时谁顶着、权重和拉扯、脚底、手里的东西、轻重。
+// 七位首领和沉船底舱两种怪的新身体：洞穴里站出来的是谁、模型没到时谁顶着、权重和拉扯、脚底、手里的东西、轻重。
 import assert from 'node:assert/strict'
 import {build} from 'esbuild'
 import {readFileSync,statSync} from 'node:fs'
 import {launch} from './browser.mjs'
-import {kings,standIn,hallOf} from '../src/kings.js'
+import {kings,standIn,hallOf,holdOf} from '../src/kings.js'
+import {wreckRole} from '../src/wreck.js'
 import {makeActor,current} from '../src/models.js'
 import {zones} from '../src/world.js'
 import {caves} from '../src/caves.js'
@@ -18,6 +19,11 @@ const bill=new Playbill('H01R')
 for(const id of [73,77,82,85,87]){
  const g=bill.world.scene(id),pack=g.z.packs.find(p=>p.id==='king'+id);g.mobs=[];g.spawnPack(pack)
  const e=g.mobs[0];assert.equal(e.model,hallOf[id]);assert.equal(e.name,pack.chief.name);assert.equal(e.kind,pack.enemies[0]);assert.ok(e.chief&&e.radius===14&&g.mobs.slice(1).every(m=>!kings[m.model]))
+}
+// 沉船底舱：模型键和动作没变，身体按地图换上；别的海上溺钟人不换。
+for(const [id,types] of Object.entries(holdOf)){
+ const seen=new Set(bill.world.scene(+id).mobs.map(e=>wreckRole(+id,{foe:true,model:e.model,chief:e.chief,elite:e.elite})||e.model).filter(t=>kings[t]))
+ assert.deepEqual([...seen].sort(),[...types].sort(),'底舱 '+id)
 }
 for(const type of Object.keys(kings)){
  const a=makeActor(type);assert.equal(a.painted,false);a.type=type;assert.ok(current(a),type+' 顶着的时候不该反复换')
@@ -41,7 +47,7 @@ globalThis.check=async()=>{
   for(const [name,act,ph,speed] of [['idle','',0,0],['walk','',0,40],['wind','wind',.8,0],['slam','slam',.15,0]]){
    for(let i=0;i<24;i++)a.pose(0,speed,2+i*.04,.04,act,ph,false,{id:1,foe:true,chief:true,model:type,hp:100,mhp:100},0,[])
    a.space.updateMatrixWorld(true);const pts=Array.from({length:w.count},(_,i)=>m.getVertexPosition(i,new T.Vector3()))
-   soles[name]=Math.min(...pts.filter((_,i)=>tag.getX(i)===1).map(v=>v.y))
+   soles[name]=Math.min(...pts.filter((_,i)=>tag.getX(i)===(type==='ballast'?3:1)).map(v=>v.y))
    for(let i=0;i<e.length;i++){const u=e[i],v=e[i%3===2?i-2:i+1],d=pts[u].distanceTo(pts[v])-p.fromBufferAttribute(at,u).distanceTo(q.fromBufferAttribute(at,v));if(d>stretch){stretch=d;where=name+' '+tag.getX(u)+'-'+tag.getX(v)+' '+p.toArray().map(x=>x.toFixed(2))}}
   }
   const names=m.skeleton.bones.map(b=>b.name)
@@ -60,7 +66,10 @@ try{
   assert.ok(r.weight<1e-4,r.type+' 权重');assert.ok(r.stretch<.4,r.type+' 拉丝：'+r.where)
   for(const [k,y] of Object.entries(r.soles))assert.ok(y>-.06&&y<.09,r.type+' '+k+' 脚底在 '+y)
   for(const n of ['sleeveL','sleeveR','footL','skirtFL'])assert.ok(names.includes(n),r.type+' 缺 '+n)
-  if(!['headless','pourer'].includes(r.type))assert.ok(names.includes('stave'),r.type+' 手里是空的')
+  if(r.type==='soaked')assert.ok(names.includes('pool'),'领口里没有水')
+  else if(r.type==='tally')assert.ok(names.includes('crate'),'背上没有箱子')
+  else if(r.type==='ballast')assert.ok(['keel','tether','chain6','anchor'].every(n=>names.includes(n)),'没有锚')
+  else if(!['headless','pourer'].includes(r.type))assert.ok(names.includes('stave'),r.type+' 手里是空的')
  }
- assert.deepEqual(errors,[]);console.log('PASS seven painted bosses')
+ assert.deepEqual(errors,[]);console.log('PASS seven painted bosses and the wreck hold')
 }finally{await browser.close()}

@@ -15,7 +15,7 @@ export const updated=new Set([
  'wisp','crab','elk','moth','ray',
  'mirror','scribe','curator',
  'acolyte','wyrm','warden',
- 'watch','keeper','judge','whale','stag','host','mute','buyer','sands','bare','jar'
+ 'watch','keeper','judge','whale','stag','host','mute','buyer','sands','bare','jar','tally'
 ])
 const model=k=>beasts[k][1].split('.')[0]
 const covered=k=>updated.has(model(k))

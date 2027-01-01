@@ -13,6 +13,7 @@ import {heroes} from '../src/core.js'
 import {launch} from './browser.mjs'
 import {Guest,until} from './rooms.mjs'
 import {geared} from './runs.mjs'
+import {TALENT_LV} from '../src/talents.js'
 const [out='build/store',lang='en',wanted='dragon']=process.argv.slice(2),en=lang==='en'
 fs.mkdirSync(out,{recursive:true})
 const NAMES=en?{1:'Rowan',7:'Kestrel',8:'Isolde',9:'Aurelia',10:'Lyric',11:'Rosalind',12:'Ember',13:'Pip'}:{1:'长风',7:'听松',8:'霜降',9:'晨露',10:'弦歌',11:'赤棠',12:'燎原',13:'小满月'}
@@ -23,11 +24,13 @@ const SCENES={
  watchman:{team:[7,1,10],room:43,lv:22,boss:true,cast:[3,0,2]},
  field:{team:[12,1,9,8],zone:1,lv:12,tide:9,cast:[3,2,1]},
  isles:{team:[13,9,1],zone:40,lv:24,tide:8,cast:[3,2,1]},
- port:{team:[1,8,9,12],zone:8,lv:20,stand:[[274,422],[294,398],[226,388],[222,417]],calm:true},
+ hold:{team:[12,9,8,10],zone:75,lv:25,chief:true,cast:[3,1,0]},
+ port:{team:[1,8,9,12],zone:8,whole:true,lv:20,stand:[[274,422],[294,398],[226,388],[222,417]],calm:true},
  map:{team:[1],zone:1,lv:18,calm:true,open:'map'},
  bag:{team:[9],zone:8,lv:20,calm:true,open:'bag'},
  book:{team:[8],zone:8,lv:20,calm:true,open:'skills'},
  hero:{team:[1],zone:8,lv:20,calm:true,open:'sheet'},
+ talents:{team:[12],zone:8,lv:40,calm:true,open:'talents',forks:{'12.0':[1,2,1,1,1]}},
  choose:{pick:[9,8]}
 }
 import {WHOLE} from '../src/tales/list.js'
@@ -41,7 +44,7 @@ for(const key of wanted.split(',')){
   const own=createSecret(),join=await (await fetch(host.url+'/account',{method:'POST',headers:{'content-type':'application/json',origin:host.url},body:JSON.stringify({op:'register',name:'storefront',pass:'pass123456',key:own})})).json()
   if(!join.ok)throw Error(join.error)
   const keys=team.map((_,i)=>i?createSecret():own)
-  if(s.team){const db=new Records(file);team.forEach((h,i)=>{const p=geared(h,s.lv,4,8,h);p.name=NAMES[h];p.tasks=[...new Set([...(p.tasks||[]),...TALES.slice(0,TALES.indexOf('tale.'+(s.lv>20?'town':'lamp')))])];p.look&&delete p.look;db.create(digest(keys[i]),0,p)})
+  if(s.team){const db=new Records(file);team.forEach((h,i)=>{const p=geared(h,s.lv,4,8,h);p.name=NAMES[h];p.tasks=[...new Set([...(p.tasks||[]),...TALES.slice(0,s.whole?999:TALES.indexOf('tale.'+(s.lv>20?'town':'lamp')))])];p.look&&delete p.look;if(s.forks)p.forks=s.forks;p.talent=[1,2,1,2].map((n,i)=>s.lv>=TALENT_LV[i]?n:0);if(s.lv>20)p.card=Date.now()+30*864e5;p.bounty=0;p.daily={...p.daily,list:[]};db.create(digest(keys[i]),0,p)})
    db.close()}
   // The others are in the world before the camera is, so nobody's arrival fills the chat.
   for(let i=1;i<team.length;i++){const g=await new Guest(host.url,team[i],NAMES[team[i]],keys[i]).join();if(g.error)throw Error(g.error);guests.push(g)}
@@ -60,15 +63,16 @@ for(const key of wanted.split(',')){
   }
   await tap('venture');await page.tap('#acct-login');await page.fill('#acct-name','storefront');await page.fill('#acct-pass','pass123456');await page.tap('#accept');await page.waitForSelector('#veil',{state:'hidden'})
   // Signed in, the hero list opens by itself, sometimes under the notices.
-  await page.waitForFunction(()=>qaGame.ui.screen==='roster')
+  await page.waitForFunction(()=>['roster','choose'].includes(qaGame.ui.screen)) // nobody yet: straight to choosing
   if(s.pick){
-   await tap('create');for(const h of s.pick){if(h>1)await tap('pick'+h);await page.waitForFunction(h=>qaGame.assets.get('hero'+h)?.naturalWidth>0,h);await page.waitForTimeout(5200);await shot('-'+h)}
+   if(await page.evaluate(()=>qaGame.ui.screen)==='roster')await tap('create');for(const h of s.pick){if(h>1)await tap('pick'+h);await page.waitForFunction(h=>qaGame.assets.get('hero'+h)?.naturalWidth>0,h);await page.waitForTimeout(5200);await shot('-'+h)}
    continue
   }
   await page.evaluate(()=>{qaGame.shown=true});await page.waitForTimeout(1500);await page.evaluate(()=>{if(qaGame.ui.panel)qaGame.ui.close()});await tap('row0').catch(async e=>{await shot('-stuck');throw Error(await page.evaluate(()=>[qaGame.ui.screen,qaGame.ui.panel,qaGame.ui.rosterList?.length,qaGame.ui.areas.map(a=>a.id)].join()))})
   await page.waitForFunction(()=>qaGame.ui.screen==='play'&&!qaGame.loading)
   const w=host.world,all=[...w.people.values()],lead=all.find(p=>p.hero===team[0]);if(!lead)throw Error('no lead')
-  w.distribution.place=()=>{};if(s.lv>19)for(const p of all)p.data.card=Date.now()+30*864e5
+  w.distribution.place=()=>{};w.card=()=>{}; // no pass was bought in this shop: nobody may be sent home for it
+  if(s.lv>19)for(const p of all)p.data.card=Date.now()+30*864e5
   if(guests.length&&!s.crowd){w.partyOp(lead,{act:'create'});const party=w.partyOf(lead);for(const p of all)if(p!==lead){party.members.push(p.id);p.party=party.id;p.invites=[]}}
   let g
   if(s.room){
@@ -82,6 +86,7 @@ for(const key of wanted.split(',')){
    let spot=s.at||g.z.spawn
    if(!s.calm){const list=g.mobs.filter(m=>!m.dead&&!m.boss&&Math.abs((m.lv||1)-s.lv)<4),near=m=>list.filter(q=>Math.hypot(q.x-m.x,q.y-m.y)<90).length,m=list.sort((a,b)=>near(b)-near(a))[0];if(m){spot=[m.x-30,m.y+20];console.log(key,'foes',near(m),m.name,m.x|0,m.y|0)}}
    all.forEach((p,i)=>{p.scene.leave(p);const [x,y]=s.stand?.[i]||[spot[0]+(i%4-1.5)*26,spot[1]+Math.floor(i/4)*24+(i%2)*12];g.enter(p,{x,y})})}
+  const chief=s.chief&&g.mobs.find(m=>m.chief);if(s.chief){if(!chief)throw Error('no chief');all.forEach((p,i)=>{const q=g.grid.nearest(chief.x-70+i*30,chief.y+52-(i%2)*18);p.x=q.x;p.y=q.y;p.route=null})}
   // A beast tide (Scene.tickSurge) brings a pack like this one; here it need not be waited for.
   const tide=()=>{const c=lead;g.mobs.filter(m=>!m.dead&&!m.boss&&Math.abs((m.lv||1)-s.lv)<5).sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)).slice(0,s.tide).forEach((m,i)=>{const a=i*2.4;if(Math.hypot(m.x-c.x,m.y-c.y)>110){m.x=c.x+(48+i*4)*Math.cos(a);m.y=c.y+(34+i*3)*Math.sin(a);m.home&&(m.home={x:m.x,y:m.y})}m.hp=Math.max(m.hp,m.mhp*.5)})}
   await page.waitForFunction(z=>qaGame.frame?.zone===z&&!qaGame.loading,g.z.id).catch(async()=>{throw Error('camera is at '+await page.evaluate(()=>[qaGame.ui.screen,qaGame.frame?.zone,qaGame.loading])+' for '+g.z.id+' lead '+lead.scene.z.id)})
@@ -92,8 +97,8 @@ for(const key of wanted.split(',')){
    for(const [i,p] of all.entries()){
     if(p.dead){p.dead=false}p.hp=Math.max(p.hp,p.mhp*(.55+.08*i))
     if(p.dealt)w.send(p,{op:'mark',i:1})
-    const foes=g.mobs.filter(v=>!v.dead).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),v=g.bossActive?g.boss:foes[0];if(!v)continue
-    if(g.boss&&v===g.boss)v.hp=Math.max(v.hp,v.mhp*.42)
+    const foes=g.mobs.filter(v=>!v.dead).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)),v=chief&&!chief.dead?chief:g.bossActive?g.boss:foes[0];if(!v)continue
+    if(v===chief||g.boss&&v===g.boss)v.hp=Math.max(v.hp,v.mhp*.42)
     w.send(p,{op:'go',id:v.id,x:v.x,y:v.y})
     if(k%7===i){const slot=i?Math.floor(k/7+i)%4:s.cast[Math.floor(k/7)%s.cast.length];w.send(p,{op:'cast',i:slot,x:v.x,y:v.y})}
    }},240)

@@ -68,9 +68,9 @@ function soaked(){
  // A hollow raised collar; dark water tilts independently of the oilskin.
  latheShell(head,tar,[[-.142,.19],[-.04,.203],[.069,.218],[.068,.169],[-.083,.158]],'leather',16,.034)
  cord(head,[0,.07,0],.203,.20,.019,0x84725a)
- oval(head,0x091e26,[0,.028,0],[.181,.04,.177],Z,'metal',12)
  const pool=bone(head,'pool',0,.058,0)
- for(let i=0;i<3;i++)loop(pool,i?0x285654:glint,[.026*i,.006,0],.046+i*.025,.006,[half,0,0],[1,.73,1],i?'metal':'glow')
+ oval(pool,0x091e26,[0,-.03,0],[.181,.04,.177],Z,'metal',12)
+ for(let i=0;i<3;i++)loop(pool,i?0x285654:0x3d5a58,[.026*i,.006,0],.046+i*.025,.006,[half,0,0],[1,.73,1],'metal')
  barnacles(h,-.196,.283,.259,.04)
  // Broken planks on one shoulder, bound with cord.
  for(let j=0;j<3;j++){
@@ -85,12 +85,14 @@ function soaked(){
 }
 
 function mooring(b){
+ // Old sea iron: brown and dull, like the chain painted on the floor beside it.
+ const iron=0x45403b,edge=0x6f6860,brass=0x6b5138,rust=0x633d2a
  // The shank, stock, palms and flukes stay on the last articulated link.
  const anchor=bone(b,'anchor',0,-.128,0)
  loop(anchor,brass,Z,.079,.018)
  link(anchor,iron,[0,.018,0],[0,-.786,0],.061,.085,'metal',7)
  link(anchor,edge,[0,-.17,.052],[0,-.71,.068],.012,.022)
- link(anchor,0x67412d,[-.31,-.207,0],[.31,-.207,0],.048,.048,'leather')
+ link(anchor,0x4b382a,[-.31,-.207,0],[.31,-.207,0],.048,.048,'leather')
  for(const s of sides){
   link(anchor,brass,[s*.22,-.207,0],[s*.282,-.207,0],.054,.055)
   const blade=[[0,-.807],[.133,-.792],[.313,-.668],[.389,-.729],[.438,-.425],[.208,-.549],[.287,-.588],[.12,-.69],[0,-.708]]
@@ -183,7 +185,7 @@ function ballast(){
  let joint=chain
  for(let j=0;j<7;j++){
   joint=bone(joint,'chain'+j,0,j?-.115:0,0)
-  loop(joint,j%2?0x696762:iron,[0,-.046,0],.063,.017,[0,j%2?1.24:0,0],[.8,1.42,1])
+  loop(joint,j%2?0x696762:0x45403b,[0,-.046,0],.063,.017,[0,j%2?1.24:0,0],[.8,1.42,1])
  }
  mooring(joint)
  return freezeParts(root)
@@ -201,14 +203,17 @@ export function wreckSwing(u,marks,previous){
  return u.pose==='slam'&&previous?.source===u.id?previous:null
 }
 const ramp=(t,a,b)=>{const v=Math.min(1,Math.max(0,(t-a)/(b-a)));return v*v*(3-2*v)}
-export function wreckMotion(type){
+/** `worn`: the painted body (kings.js) is on and its joints sit elsewhere. The
+ * sailor's feet are then already on the floor; only the fall is added. */
+export function wreckMotion(type,worn=null){
  const grip=new Quaternion(),aim=new Euler()
  let mark=null
  return (b,u,action,phase,sec,gait,move,loss,flinch,reduced,marks,yaw)=>{
   const heavy=type==='ballast',breath=sin(sec*1.75),drop=ramp(loss,.02,.96)
   if(!heavy){
    const step=sin(gait*.73)*move
-   b.hips.position.y=.61+.013*breath-Math.abs(step)*.043-drop*.53
+   if(worn)b.hips.position.y*=1-.87*drop
+   else b.hips.position.y=.61+.013*breath-Math.abs(step)*.043-drop*.53
    b.hips.rotation.x=.07+.09*move+.53*drop
    b.chest.rotation.y-=.14*step
    b.neck.rotation.set(.14+.042*breath,.13*step,-.09*step)
@@ -235,7 +240,8 @@ export function wreckMotion(type){
   const stagger=u?.stagger?1:0
   b.keel.rotation.y=.057*w
   b.keel.position.y=.018*Math.abs(w)
-  b.hips.position.y=.87+.018*breath+.025*w+.14*lift-.185*smash-.19*stagger-.4*drop
+  // Stone does not stretch: the painted trunk mostly leans out of its seat.
+  b.hips.position.y=(worn?worn.rig.hips*worn.k:.87)+(worn?.3:1)*(.018*breath+.025*w+.14*lift-.185*smash-.19*stagger-.4*drop)
   b.hips.rotation.set(.076+.42*smash+.17*stagger+.74*drop,.1*w-.45*sweep,.037*w+.07*sweep)
   b.chest.rotation.x=.16+.026*breath-.25*lift+.35*smash-.17*flinch+.31*stagger
   b.chest.rotation.y=-.72*sweep+(spin?1.21*impact:0)+.095*w

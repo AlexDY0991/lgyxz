@@ -98,4 +98,20 @@ for(const shape of ['line','ring']){
  while(g.t<shot.end+.51)w.tick(1/30)
  show();assert.equal(v.lastAnchor,null)
 }
+// 点货的: one on each floor. His crate goes over a head close beside him and
+// catches the ring further out; whoever stands off beyond it is safe.
+for(const zone of [74,75]){
+ w.travel(p,zone);const q=p.scene.mobs.filter(u=>u.kind==='tally');assert.equal(q.length,1)
+ assert(q[0].elite&&!q[0].affix&&q[0].model==='tally')
+}
+const c=p.scene.mobs.find(u=>u.kind==='tally'),hits=away=>{
+ const at=p.scene.grid.nearest(c.x-away,c.y);p.x=at.x;p.y=at.y;p.route=null
+ Object.assign(c,{aggro:p.id,cast:null,attackAt:0,stagger:0,tauntEnd:0});p.scene.threats.length=0
+ p.scene.strikeWind(c,1.4,'砸箱',false,[{shape:'ring',x:c.x,y:c.y,r:62,inner:19}],()=>{})
+ return expose(p,p.scene.threats.find(h=>h.source===c.id&&h.shape==='ring'))
+}
+assert(!hits(10));assert(hits(40));assert(!hits(84))
+p.scene.cancel(c);p.x=c.x-25;p.y=c.y;p.scene.threats.length=0;Object.assign(c,{aggro:p.id,attackAt:0,step:0})
+for(let i=0;i<150&&!p.scene.threats.some(h=>h.source===c.id&&h.shape==='ring');i++)w.tick(1/30)
+assert(p.scene.threats.some(h=>h.source===c.id&&h.shape==='ring'&&h.inner===19),'他没有砸箱子')
 console.log('PASS hold identities, two skinned rigs, clearance, cancelled cast, accelerated live line and ring, release and cleanup')

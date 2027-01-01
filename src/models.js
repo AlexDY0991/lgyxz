@@ -1209,7 +1209,7 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
+const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,tally:1.12,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
@@ -1352,15 +1352,17 @@ function drape(b,sec,move,stride,turn,loss){
  b.hairEnd.rotation.set((.12*move+.03*Math.sin(sec*2.1-.9))*alive,0,(-.09*turn-.05*stride)*alive)
 }
 /** False once a painted body has arrived for an actor still wearing the old one. */
-export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.type)
+export const current=a=>a.painted===undefined||a.painted===!!bodyFor(a.role||a.type)
 const sole=v(),turned=new T.Quaternion(),hung=(body,s)=>{const j=joints(body.rig,body.k);return new T.Quaternion().setFromEuler(new T.Euler(0,0,(s==='L'?-1:1)*(j.armTurn+j.foreTurn)))}
 /** A boss in its painted body, carrying only what was made to be carried. */
 function crowned(type,body){
  let base;const b=n=>base.getObjectByName(n)
- try{loose=true;base=BEASTS[type](type).template}finally{loose=false}
+ try{loose=true;base=(wreckBodies[type]||BEASTS[type])(type).template}finally{loose=false}
  // The mask breaks along the painted one, which is smaller than the old.
  const wound=base.getObjectByName('wound'),[y,z]=body.rig.mask||[]
  if(wound&&y){const at=bone(wound.parent,'mask',0,y*body.k,z*body.k);at.scale.setScalar(.37);at.add(wound);wound.position.set(0,0,0)}
+ if(body.rig.crate){const [y,z]=body.rig.crate,c=b('crate');c.position.set(0,(y-body.rig.chest)*body.k,z*body.k);c.userData.home=c.position.toArray()}
+ if(body.rig.pool){const [y,z,s]=body.rig.pool,p=b('pool');p.position.set(0,(y-body.rig.neck)*body.k,z*body.k);p.scale.setScalar(s)}
  for(const s of ['L','R'])bone(b('fore'+s),'sleeve'+s,0,-.6*joints(body.rig,body.k).lower,0)
  for(const [n,v] of Object.entries(body.rig.prop||{}))b(n).scale.setScalar(v)
  return fitSkeleton(base,body,carry)
@@ -1369,7 +1371,7 @@ export function makeActor(kind,livery=0,island=0){
  if(typeof kind!=='number'||!validLivery(livery))livery=0
  const [weapon,outfit]=unpackLivery(livery)
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
- if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(.75);a.painted=false;return a}
+ if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(type==='tally'?1.15:.75);a.painted=false;return a}
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:wreckBodies[type]||BEASTS[type]||(quad?makeWolf:aerial?makeRay:swim?makeSwimmer:makeFoe)
@@ -1397,13 +1399,13 @@ export function makeActor(kind,livery=0,island=0){
  const finish=isHuman?null:{value:0,light:{value:new T.Vector4(0,0,0,0)}}
  const bodyMat=mat?.clone()
  // Old brass and wood, no brighter than the painted cloth beside them.
- if(king&&painted)bodyMat?.color.setRGB(.56,.52,.47)
+ if(king&&painted)bodyMat?.color.setRGB(...painted.rig.iron||[.56,.52,.47])
  if(bodyMat){
   if(light)bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);trimKit(shader,weapon,outfit,painted?.2:1);lit(shader,light);cel(shader)}
   else{
    const artisan=['host','stag','whale','watch'].includes(type)
-   bodyMat.customProgramCacheKey=()=>artisan?type:wreckBodies[type]?'brine':(kit?'island-':'')+(coat?'coated-beast':'beast')
-   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);if(wreckBodies[type])brine(shader);if(kit)tidemark(shader,kit);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
+   bodyMat.customProgramCacheKey=()=>artisan?type:wreckBodies[type]&&!painted?'brine':(kit?'island-':'')+(coat?'coated-beast':'beast')
+   bodyMat.onBeforeCompile=shader=>{mat.onBeforeCompile(shader);if(coat)dyed(shader,coat);if(artisan)heirloom(shader,type);if(wreckBodies[type]&&!painted)brine(shader);if(kit)tidemark(shader,kit);finishFoe(shader,finish);cel(shader,[1,.62,.42])}
   }
  }
  const props=new T.SkinnedMesh(geo,bodyMat)
@@ -1462,7 +1464,7 @@ export function makeActor(kind,livery=0,island=0){
  if(cloak){cloak.material=cloakMat;cloakMat.defines={...cloakBase.defines};cloakMat.onBeforeCompile=shader=>{cloakBase.onBeforeCompile(shader);lit(shader,light);cel(shader)}}
  const clips=isHuman?motion(all,look,h0):null
  const life=isHuman?null:attention(type)
- const wet=wreckBodies[type]?wreckMotion(type):null
+ const wet=wreckBodies[type]?wreckMotion(type,king&&painted):null
  const rates=[0,2.05,2.28,2.85,1.87,2,2,2.58,1.98,2.41,2.14,2.2,2.62,2.73]
  let braced=0,form=''
  let gait=Math.random()*6,move=0,lastYaw=null,turn=0,loss=0,broken=0
@@ -1578,9 +1580,10 @@ export function makeActor(kind,livery=0,island=0){
     }
    }
   }
-  if(!isHuman)habit(all,type,{sec,gait,move,turn,windup,swing,loss,unit,dt})
+  if(!isHuman)habit(all,type,{sec,gait,move,turn,windup,swing,loss,unit,dt,action,phase})
   // What a painted hand holds sits in the fist measured on it.
   if(king&&painted&&all.stave)all.stave.position.fromArray(all.handR.userData.palm)
+  if(king&&painted&&all.tether)all.tether.position.fromArray(all.handR.userData.palm)
   if(form)strikePose(all,form,action,phase,reduced)
   if(!isHuman&&unit?.foe){
    const weight=unit.boss ? 1 : (unit.elite||unit.chief) ? .55 : 0
