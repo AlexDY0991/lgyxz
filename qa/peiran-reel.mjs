@@ -1,6 +1,6 @@
 /** Phone comparison, one recording per branch, four 1.25 s takes.
  * node qa/peiran-reel.mjs out     QUICK=1 for only the selected frames.
- * HERO=1, 8 or 9 for the next group. REEL=1 records highlights plus stills. */
+ * HERO=1, 7, 8, 9, 10, 11 or 13 for the next group. REEL=1 records highlights plus stills. */
 import {launch,execGame} from './browser.mjs'
 import {sequence,FPS} from './peiran-sequence.mjs'
 import {startHost} from '../server.mjs'
@@ -15,13 +15,13 @@ try{
  page.setDefaultTimeout(120000)
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading)
  const hero=Number(process.env.HERO||12),sets=[]
- const lengths={1:[16,52,16,115],9:[17,45,15,29],8:[18,29,20,84]}[hero]
+ const lengths={7:[20,30,18,30],10:[20,32,22,31],11:[16,30,19,31],13:[30,20,23,32],1:[16,52,16,115],9:[17,45,15,29],8:[18,29,20,84]}[hero]
  for(let style of [0,1])for(let i=0;i<4;i++){
   const fork=Number(process.env.FORK??(style?[2,2,1,1]:[2,1,2,1])[i])
   sets.push(sequence(style,i,hero===12?fork:0,{hero,count:lengths?.[i]}))
  }
  const meta=await page.evaluate(async({sets,fps,initialHero})=>{
-  const a=qaGame,e=a.engine,v=e.detail,focus={x:initialHero===9?477:initialHero===8?452:439,y:301}
+  const a=qaGame,e=a.engine,v=e.detail,focus={x:initialHero===9?477:initialHero===8?452:initialHero===11?419:439,y:301}
   a.drawing=false;e.shake=false;e.targetWidth=a.settings.zoom
   const c=document.createElement('canvas'),g=c.getContext('2d')
   c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio
@@ -57,8 +57,8 @@ try{
   const i=idx%4,dir=folder+'/'+Math.floor(idx/4)+(lengths?'/'+i:'')
   if(process.env.TAKES&&!process.env.TAKES.includes(String(idx)))continue
   fs.mkdirSync(dir,{recursive:true})
-  const sample={1:[[6],[11],[5],[10,106]],9:[[5],[13],[5],[10]],8:[[8],[12,21],[8],[10,30,50]]}[hero]
-  const reel={1:[0,52,0,0],9:[17,0,0,0],8:[0,0,0,36]}[hero]
+  const sample={11:[[5],[12],[7],[10,26]],13:[[11],[7],[10],[8]],7:[[6],[11],[7],[9,17]],10:[[7],[12,26],[12],[10]],1:[[6],[11],[5],[10,106]],9:[[5],[13],[5],[10]],8:[[8],[12,21],[8],[10,30,50]]}[hero]
+  const reel={11:[0,30,0,0],13:[30,0,0,0],7:[0,0,0,30],10:[0,0,0,31],1:[0,52,0,0],9:[17,0,0,0],8:[0,0,0,36]}[hero]
   for(let n=0;n<set.length;n++){
    const skip=(quick||process.env.REEL&&n>=reel?.[i])&&![0,...(sample||[[7,9],[4,8],[5,7],[10,14]])[i]].includes(n)
    const data=await page.evaluate(a=>take(...a),[idx,n,skip])

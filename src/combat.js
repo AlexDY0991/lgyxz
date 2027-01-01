@@ -112,7 +112,24 @@ export class Combat {
    }
   }else if(props.source&&/^H\d\d[QWER]$/.test(props.key)){
    const p=this.players.find(q=>q.id===props.source),s=way(p),fork=s>=0?p.fork?.['QWER'.indexOf(props.key[3])]:0
-   if(s===1||fork||s===0&&[1,8,9].includes(p.hero))props={way:s,...fork?{fork}:{},...props}
+   if(s>=0){
+    props={way:s,...fork?{fork}:{},...props}
+    // Describe who actually receives the group effect at each pulse.
+    // The moonlight hits the ground, but healing is centred on its caster.
+    if(type==='cast'&&!s&&['H07W','H07R','H10R'].includes(props.key)||
+     s&&props.key==='H13R'&&(type==='nova'||type==='burst')){
+     props.links=unitsIn(this.friends(p),p,10*U).map(q=>q.id)
+    }
+    if(s&&type==='cast'&&(props.key==='H11W'||props.key==='H10W')){
+     props.ally=p.id;props.to=at(p)
+    }
+   }
+  }else if(props.source&&(props.key==='H11K'||props.key==='H13P'||type==='hit'&&!props.key&&props.heavy&&!props.hero)){
+   const p=this.players.find(q=>q.id===props.source),s=way(p)
+   if(s>=0&&props.key)props={...props,way:s}
+   // The retaliation in styleHurt emits an unkeyed heavy contact. Normal
+   // hero hits always include the hero, even when they have no skill key.
+   else if(s===1&&p.hero===11)props={...props,thorn:true}
   }
   this.fxQueue.push({type,x:pos.x,y:pos.y,...props})
  }

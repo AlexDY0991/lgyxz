@@ -1,3 +1,4 @@
+import {supportArt,supportLife} from './support-art.js'
 import {styleArt,styleLife} from './style-art.js'
 import {bladeArt,bladeLife,bindBlade} from './peiran.js'
 import {spirits} from './apparitions.js'
@@ -1177,10 +1178,10 @@ function paint(g,e,vis,floor,low){
  if(quietDawn&&floor)opacity*=.48
  g.globalAlpha=opacity*(vis.reduced?.72:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}
- if(e.key==='H13P'&&e.type==='bolt'||e.key==='H03X'&&e.type==='slash')g.globalAlpha*=.58
+ if(e.key==='H13P'&&e.type==='bolt'&&!(e.way&&e.duration===.3)||e.key==='H03X'&&e.type==='slash')g.globalAlpha*=.58
  if(e.key==='H08P'&&e.type==='nova')g.globalAlpha*=floor?.61:.35
  if(e.key==='H08X'&&e.type==='wave')g.globalAlpha*=.52
- if(styleArt(g,e,vis,floor,low)||bladeArt(g,e,vis,floor,low)){g.restore();return}
+ if(supportArt(g,e,vis,floor,low)||styleArt(g,e,vis,floor,low)||bladeArt(g,e,vis,floor,low)){g.restore();return}
  decal(g,e,k,t,x,y,floor)
  switch(e.type){
  case 'knack':if(wayLife[e.key])wayFx(g,e,t,k,floor,low);else knackArt(g,e,P,t,k,x,y,floor,low);break
@@ -1248,7 +1249,7 @@ export class SpellLayer{
  constructor(){this.fx=[];this.serial=0;this.casters=new Set();preloadDecals()}
  clear(){this.fx.length=0}
  add(e){
-  const life=bladeLife(e)||styleLife(e)||lifespan(e)
+  const life=bladeLife(e)||styleLife(e)||supportLife(e)||lifespan(e)
   if(!life)return false
   const fx=this.fx
   // Recasting replaces the old link / stance, but not delayed damage.

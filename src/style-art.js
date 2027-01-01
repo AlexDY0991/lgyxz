@@ -330,15 +330,26 @@ export function styleArt(g,e,v,floor,low){
 
 // An upper-body accent on the real cast. Later attacks, rolls and stuns win.
 export function styleBeat(fx,u){
- if(!sets[u.model]||u.dead||u.stun||u.stagger||u.pose==='dodge'||u.pose?.startsWith('attack'))return
+ const support=[7,10,11,13].includes(u.model)
+ if(!support&&!sets[u.model]||u.dead||u.stun||u.stagger||u.pose==='dodge'||u.pose?.startsWith('attack'))return
  for(let i=fx.length-1;i>=0;i--){
   const c=fx[i]
   if(c.source!==u.id||c.type!=='cast')continue
-  if(c.way==null||!/^H0[189][QWER]$/.test(c.key)||+c.key[2]!==u.model)return
+  if(c.way==null||!/^H(0[1789]|1[013])[QWER]$/.test(c.key)||+c.key.slice(1,3)!==u.model)return
   const brace=c.key==='H01W',s=c.way,t=c.age
   const duration=brace?c.life:Math.min(c.life,c.key[3]==='R'?.68:.43)
   if(t>=duration)return
   const w=px(t/.08)*px((duration-t)/.16),pull=sin(t/duration*PI)*w
+  if(support){
+   // Opening embrace / pluck / gathering a flame / bracing into the surf.
+   const accent=sin(t/duration*tau)*w
+   switch(u.model){
+   case 11:return {form:true,brace:!s&&c.key==='H11W'?w:0,bend:(s?.36:-.13)*pull,turn:s?.59*accent:-.28*pull,arm:(s?.42:-.28)*pull}
+   case 13:return {form:true,bend:(s?-.24:.19)*pull,turn:(s?.22:-.42)*pull,arm:s?-.46*pull:.38*accent}
+   case 7:return {form:true,bend:(s?.29:-.2)*pull,turn:s?.46*accent:-.26*pull,arm:s?.38*sin(3*PI*t/duration)*w:-.46*pull}
+   case 10:return {form:true,bend:s?-.4*accent:-.21*pull,turn:(s?.44:-.3)*pull,arm:(s?.38:-.55)*pull}
+   }
+  }
   if(u.model===1)return {form:true,brace:brace?w:0,bend:(s?.31:-.09)*w,turn:(s?-.32:.12)*pull,arm:0}
   if(u.model===9)return {form:true,bend:(s?.18:-.22)*pull,turn:s?.43*sin(t/duration*tau)*w:-.29*pull,arm:(s?.22:-.19)*pull}
   return {form:true,bend:(s?.22:-.17)*pull,turn:(s?.27:-.26)*pull,arm:(s?.28:-.48)*pull}
