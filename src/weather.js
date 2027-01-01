@@ -79,7 +79,7 @@ export class Details {
    if(o.type!=='number')return
   }
   imprint(this,o)
-  if(this.spells.add(o))return
+  if(this.spells.add(o,this.zone?.id))return
   const duration=o.duration||life[o.type]||.42,c=o.c||GOLD
   if(o.type==='number'&&this.hideText)return
   // Rapid hits from one source on one target fold into a single growing

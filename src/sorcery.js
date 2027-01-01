@@ -1,3 +1,4 @@
+import {caveEvent,caveFloor} from './cave-stamps.js'
 import {bindCue} from './fork-cues.js'
 import {supportArt,supportLife} from './support-art.js'
 import {styleArt,styleLife} from './style-art.js'
@@ -1028,6 +1029,25 @@ function beast(g,e,P,k,t,x,y,floor,low){
   g.restore()
  }
  switch(e.mob){
+ case 'fork':case 'pour':case 'slips':case 'gaze':case 'gong':case 'breach':case 'inhale':
+  if(floor)caveFloor(g,e,k,x,y,low)
+  break
+ case 'crate':{
+  if(!floor)break
+  shift(g,0,0,1,S)
+  // Keep both edges of the ring legible even without particles.
+  for(const radius of [19,e.r])arc(g,radius,col('#86e2ee',.84*f),1.24)
+  if(!e.depth)arc(g,19+(e.r-19)*out(k),col('#a8ffff',f),2.2)
+  g.restore();break
+ }
+ case 'beam':{
+  if(!floor||!e.to)break
+  const length=Math.hypot(x,y/S)
+  shift(g,0,0,1,S);g.rotate(Math.atan2(y/S,x))
+  for(let j=0;j<=10;j++)light(g,'#ff912e',length*j/10,0,14,.42*f,e.r)
+  if(!e.depth)light(g,'#ffdc88',length*px((t-.045)/.33),0,21,f,e.r)
+  g.restore();break
+ }
  case 'leap':{ // a pounce: dust ring and three raking claw marks
   shift(g,0,0,1,S)
   if(floor){
@@ -1248,10 +1268,25 @@ function paint(g,e,vis,floor,low){
  }
  g.restore()
 }
+// In a group, reserve each target's fresh impact for the local player.
+// Otherwise keep the strongest allied hit in that 80 ms interval. Do not
+// merge separate targets, enemy blows, numbers or status events.
+export function sharedContacts(fx,vis,chosen){
+ chosen.clear()
+ for(const e of fx){
+  if(e.type!=='hit'||e.who==null||!e.hero||e.mob||e.thorn)continue
+  const own=e.source===vis.me?.id,u=vis.actors.get(e.source)
+  if(!own&&(!u?.player||u.foe))continue
+  const key=e.who,prev=chosen.get(key)
+  if(!prev||e.age<prev.age-.08||Math.abs(e.age-prev.age)<=.08&&
+   (own||prev.source!==vis.me?.id&&((e.crit?2:e.heavy?1:0)>=(prev.crit?2:prev.heavy?1:0))))chosen.set(key,e)
+ }
+}
 export class SpellLayer{
- constructor(){this.fx=[];this.serial=0;this.casters=new Set();preloadDecals()}
- clear(){this.fx.length=0}
- add(e){
+ constructor(){this.fx=[];this.serial=0;this.casters=new Set();this.contacts=new Map();preloadDecals()}
+ clear(){this.fx.length=0;this.contacts.clear()}
+ add(e,zone){
+  e=caveEvent(e,zone)
   const life=bladeLife(e)||styleLife(e)||supportLife(e)||lifespan(e)
   if(!life)return false
   const fx=this.fx
@@ -1287,6 +1322,7 @@ export class SpellLayer{
    if(!e.mob&&source?.player&&!source.foe)this.casters.add(e.source)
   }
   vis.crowded=casts>=4||this.casters.size>=3
+  if(vis.crowded)sharedContacts(this.fx,vis,this.contacts)
   const pressure=vis.risk&&this.casters.size>=6
   g.save();g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round'
   // Reserve hit slots for the local hero. Cull repeated ally impacts before
@@ -1299,7 +1335,10 @@ export class SpellLayer{
    const own=e.source===vis.me?.id
    let show=true
    if(e.type==='hit'){
-    if(floor)show=!low&&(e.heavy||e.crit)&&(own||!vis.risk)
+    const winner=vis.crowded&&!own&&e.hero&&!e.mob&&!e.thorn&&this.contacts.get(e.who)
+    const actor=winner&&vis.actors.get(e.source)
+    if(winner&&winner!==e&&actor?.player&&!actor.foe&&Math.abs(winner.age-e.age)<=.08)show=false
+    else if(floor)show=!low&&(e.heavy||e.crit)&&(own||!vis.risk)
     else if(own)show=hits++<cap
     else show=shared-- > 0
    }else if(low&&!own&&!e.mob&&e.basic)show=extras++<4

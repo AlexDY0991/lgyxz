@@ -1,3 +1,5 @@
+import {caveStrike,dragAnchor} from './cave-contact.js'
+import {activeDepth} from './active-depth.js'
 // Local skill silhouettes. Map x,z and model height are in the same units.
 // Two bounded draws, independent of the number of links, shards and trails.
 import * as T from 'three'
@@ -310,8 +312,22 @@ export class SkillDepth{
   const skip=blocked||!actor?.group.visible||me?.dead||fx.length>25
   const {body,light}=this
   body.n=light.n=0;this.hits.clear()
+  for(const e of fx)e.depth=false
+  // Reserve room for nearby hostile strikes before decorative local skills.
+  if(!blocked&&fx.length<=25){
+   if(view.zone?.id===75)for(const u of frame.units){
+    const a=view.actors.get(u.id)
+    if(a?.role==='ballast')dragAnchor(this,a,u,frame.t)
+   }
+   for(const e of fx)if(e.mob&&e.age<e.life){
+    const n=body.n,m=light.n
+    body.overflow=light.overflow=false
+    if(!caveStrike(this,e))continue
+    if(body.overflow||light.overflow){body.n=n;light.n=m}
+    else e.depth=true
+   }
+  }
   for(const e of fx){
-   e.depth=false
    if(skip||e.source!==me.id||e.mob||e.age>=e.life)continue
    const {key,type}=e
    const heavy=key==='H09K'&&type==='knack'
@@ -329,7 +345,7 @@ export class SkillDepth{
     // their own contact, while a later burn (no hero) keeps its ember art.
     if(this.hits.get(e.who)===e.age)continue
     this.hits.set(e.who,e.age);impact(this,e)
-   }else if(!supportDepth(this,e,frame,actor))continue
+   }else if(!supportDepth(this,e,frame,actor)&&!activeDepth(this,e,frame))continue
    // Never replace the original stroke with a partial mesh on overload.
    if(body.overflow||light.overflow){body.n=n;light.n=m}
    else e.depth=true

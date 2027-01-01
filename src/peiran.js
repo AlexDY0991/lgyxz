@@ -344,6 +344,7 @@ export function bladeArt(g,e,v,floor,low){
   return true
  }
  if(!active(e))return false
+ if(e.depth&&!floor&&(e.type==='rush'||e.type==='burst'))return true
  const risk=v.frame.threats?.length||v.risk
  if(risk)g.globalAlpha*=floor?.23:.58
  low=low||!!risk

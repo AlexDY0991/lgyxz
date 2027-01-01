@@ -1,6 +1,7 @@
 /** One transient light shared by the floor and the skinned meshes.
  * Resolve a batch before drawing so a weaker spell cannot take the
  * position of another player's flash while inheriting its intensity. */
+import {lampProgress} from './cave-contact.js'
 import {S,clamp} from './core.js'
 
 export function flare(e,me){
@@ -62,6 +63,11 @@ export function passingLight(fx,me,blocked){
  if(blocked||me==null)return null
  for(let i=fx.length-1;i>=0;i--){
   const e=fx[i]
+  if(e.mob==='beam'&&e.type==='wave'&&e.to&&e.age<.51){
+   const k=lampProgress(e.age)
+   return {x:e.x+(e.to.x-e.x)*k,y:e.y+(e.to.y-e.y)*k,c:'#ffad4d',
+    height:.49,rank:2,radius:37,power:.69*Math.min(1,(.51-e.age)*7)}
+  }
   if(e.source===me&&e.to&&e.age<.3&&!e.mob&&!e.silent&&
    (e.type==='knack'&&e.key==='H09K'||e.type==='bolt'&&e.key==='H09Q'&&e.way===1)){
    const k=arrowProgress(e.age),x=e.x+(e.to.x-e.x)*k,y=e.y+(e.to.y-e.y)*k

@@ -1,6 +1,7 @@
 import {SkillDepth} from './skill-depth.js'
 import {styleBeat} from './style-art.js'
 import {bladeBeat} from './peiran.js'
+import {seatAnchor} from './cave-contact.js'
 import {wreckRole} from './wreck.js'
 import {StoneStage} from './stone-cut.js'
 import {StoneDrops} from './stone-drop.js'
@@ -728,6 +729,7 @@ export class Theatre{
    const prey=creature&&e.gaze!=null&&(e.gaze===this.me?frame.me:frame.units.find(u=>u.id===e.gaze))
    const bearing=prey&&!prey.dead?dir(e,prey):undefined
    const notice=a.pose(face,speed,clock,still?1e-4:dt,pose,play,e.dead,e,flinch,frame.threats,this.detail.reduced,blow,bearing,e.model===12?bladeBeat(this.detail.spells.fx,e):styleBeat(this.detail.spells.fx,e))
+   if(a.role==='ballast')seatAnchor(a,e,dt)
    if(notice>0&&a.finish&&!kick&&!low&&!warning&&bearing!=null){
     a.finish.light.value.set(Math.sin(bearing)*.86,.48,Math.cos(bearing)*.86,.23*notice)
    }
