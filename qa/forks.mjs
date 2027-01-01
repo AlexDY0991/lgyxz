@@ -33,7 +33,7 @@ const say=(p,i,n)=>gearAction(p,{op:'fork',i,n})
  // A level taken back takes the choice out of the fight, not out of the save.
  assert.deepEqual(forksAt(p,11),[0,0,0,0,0]);assert.deepEqual(forksAt(p,12),[2,0,0,0,0])
  // Heroes who are not ready say so quietly.
- const q=at(40,1);assert.ok(!FORKED.includes(1)&&!say(q,0,1));assert.equal(forksWait(q,40),0)
+ const q=at(40,2);assert.ok(!FORKED.includes(2)&&!say(q,0,1));assert.equal(forksWait(q,40),0)
 }
 { // 天赋: one of three, changed at will; the old lists come back empty, points go nowhere.
  const p=at(30),pick=(i,n)=>gearAction(p,{op:'talent',i,n})

@@ -1520,6 +1520,83 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 {} 级开放变体	Unlocks at level {}
 
 # src/forktalk.js
+震慑	Daze
+命中的小怪眩晕 0.8 秒	Stuns normal enemies hit for 0.8s
+厚甲	Thick Plate
+命中后获得 8% 生命的护盾，持续 4 秒	On hit, gain a shield for 8% of Life for 4s
+久守	Long Watch
+举盾时间 2 → 3 秒	Guard lasts 2s → 3s
+重震	Aftershock
+反震伤害 150% → 220%，并击退小怪	Ending shockwave 150% → 220%. Knocks back normal enemies
+铁壁	Ironwall
+冲刺后减伤 40%，持续 3 秒	Take 40% reduced damage for 3s after the charge
+领路	Vanguard
+冲刺后附近队友移动加快 25%，持续 3 秒	Nearby allies gain +25% Movement Speed for 3s after the charge
+怒翼	Wrathwing
+收翼震荡的伤害翻倍	The closing shockwave deals double damage
+厚翼	Broadwing
+全队护盾 20% → 30% 生命	Party shield 20% → 30% of Life
+回敬	Payback
+挡下伤害后的反击，伤害翻倍	Your counter after blocking deals double damage
+不动	Unmoved
+生命低于 50% 时，减伤 20%	Below 50% Life, take 20% reduced damage
+对精英和首领削韧 +8	+8 Stagger damage to Elites and bosses
+碎甲	Sunder
+旁边敌人受到的伤害 70% → 130%	Damage to nearby enemies 70% → 130%
+3 秒内可再冲一次，伤害减半	Can be cast again within 3s for half damage
+旁边的敌人也受到全额伤害	Nearby enemies take full damage too
+快反	Riposte
+举盾反击成功后，下一招伤害 +35%	After a timed block counters, your next skill deals +35% damage
+稳守	Steadfast
+举盾时间 1 → 2 秒	Guard lasts 1s → 2s
+连冲	Double Dash
+3 秒内可再冲一次	Can be cast again within 3s
+冲散	Scatter
+撞到的小怪眩晕 1 秒	Stuns normal enemies hit for 1s
+狂龙	Wild Dragon
+展翼时自己的伤害加成 20% → 30%	Damage bonus while winged 20% → 30%
+龙鳞	Dragonscale
+展翼时减伤 30%	Take 30% reduced damage while winged
+乘胜	Press On
+对破韧的敌人，伤害 +15%	+15% damage to Staggered enemies
+回锋	Backswing
+每第 3 次普攻回复 3% 生命	Every 3rd basic attack restores 3% Life
+集火	Focus Fire
+撞到的敌人 4 秒内受到的伤害 +8%	Enemies hit take +8% damage for 4s
+护心	Heartguard
+冲撞后获得 8% 生命的护盾	Gain a shield for 8% of Life after the charge
+同心	One Heart
+护盾给到 8 码内所有队友	Shields all allies within 8m
+厚盾	Heavy Shield
+护盾 15% → 22% 生命	Shield 15% → 22% of Life
+花雨	Petal Rain
+6 码内队友回复 5% 生命	Allies within 6m restore 5% Life
+常春	Evergreen
+减伤时间 2 → 4 秒	Damage reduction lasts 2s → 4s
+长开	Long Bloom
+花盾领域 5 → 8 秒	The flower ward lasts 5s → 8s
+满开	Full Bloom
+领域内队友每秒回复 3% 生命	Allies in the ward restore 3% Life per second
+并蒂	Twin Blossom
+满 5 瓣盾击的回血翻倍	The 5-petal strike heals twice as much
+守望	Watchful
+6 码内队友减伤 10% → 15%	Allies within 6m take 15% reduced damage, up from 10%
+缠根	Rootbind
+拉过来的小怪眩晕 1 秒	Stuns pulled normal enemies for 1s
+重撞	Heavy Ram
+硬刺	Hard Thorns
+护盾在身时，反伤再提高一半	Reflects 50% more damage while shielded
+厚叶	Thick Leaves
+护盾 20% → 30% 生命	Shield 20% → 30% of Life
+三转	Third Turn
+转两圈变三圈，每圈伤害 -10%	Three spins instead of two, each dealing -10% damage
+荆墙	Briar Wall
+疾刺	Rapid Thorns
+花刺弹出的次数翻倍	Thorns burst twice as often
+花刺每次命中，回复 3% 生命	Each burst that hits restores 3% Life
+倒钩	Barbs
+反伤 30% → 45%	Reflected damage 30% → 45%
+落红	Fallen Red
 余火	Embers
 点燃敌人，4 秒内再造成 60% 伤害	Burns enemies for 60% damage over 4s
 饮血	Bloodthirst
@@ -1528,37 +1605,215 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 三圈变五圈，每圈伤害 -20%	Five spins instead of three, each dealing 20% less damage
 卷风	Whirlpull
 先把 5 码内的小怪拉到身边	Pulls in normal enemies within 5m first
-连冲	Double Dash
-3 秒内可再冲一次	Can be cast again within 3s
 火影	Fire Shade
-冲刺后无敌 1 秒，下一刀算第三刀	Invulnerable for 1s after the dash. Your next cut counts as the third
+冲刺后无敌 1 秒，下次普攻直接打出第三刀	Invulnerable for 1s after the dash. Your next basic attack counts as the third cut
 入定	Steady Hand
-期间减伤 40%，最后一刀追加 120% 伤害	Take 40% reduced damage while cutting. The last cut deals an additional 120%
+连砍时减伤 40%，最后一刀追加 120% 伤害	Take 40% reduced damage while cutting. The last cut deals an additional 120%
 斩尽	Reaper
-击杀返还一半冷却	Kills refund half the cooldown
+击杀目标，返还一半冷却	Killing the target refunds half the cooldown
 无间	Unbroken
-普攻加速上限提高到 36%	Maximum Attack Speed bonus raised to 36%
+普攻最多加快 24% → 36%	Maximum Attack Speed bonus 24% → 36%
 背水	Last Stand
 生命低于 50% 时，伤害 +10%，第三刀回血翻倍	Below 50% Life: +10% damage, and third cuts heal twice as much
 崩山	Landslide
-对精英和首领削韧 +8	+8 Stagger damage to Elites and bosses
 裂地	Earthsplitter
 刀劲飞出 9 码，沿途造成 130% 伤害	The slash travels 9m, dealing 130% damage along the way
 借力	Momentum
 命中精英或首领后，4 秒内下一招伤害 +35%	Hitting an Elite or boss grants +35% damage to your next skill within 4s
 震开	Shockwave
 击退小怪 3 码，眩晕 1 秒	Knocks normal enemies back 3m and Stuns them for 1s
-沉肩	Shoulder In
-冲刺后下一招的伤害加成提高到 60%	Your next skill after the dash deals +60% damage
+沉肩	Lowered Shoulder
+冲刺后下一招的伤害加成 35% → 60%	Damage bonus to your next skill after the dash 35% → 60%
 铁身	Iron Body
-冲刺后减伤 40%，持续 3 秒	Take 40% reduced damage for 3s after the dash
 压城	Siege Weight
 目标 8 秒内受到的伤害 +8%	The target takes 8% increased damage for 8s
 开天	Worldmaker
-破军	Breaker
-破韧后断岳立即可用，冷却 15 秒	Staggering an enemy resets Cliffsplitter. 15s cooldown
+破军	Vanquisher
+把敌人打到破韧时，断岳立即可用，15 秒一次	Staggering an enemy resets Cliffsplitter. 15s cooldown
 千钧	Dead Weight
 第三刀对 3 码内敌人造成 60% 伤害	Third cuts deal 60% damage to enemies within 3m
+第一个敌人是精英或首领时，削韧 +8	+8 Stagger damage if the first enemy hit is an Elite or boss
+穿透	Run Through
+后面的敌人也受到全额伤害	Enemies behind the first take full damage too
+久静	Long Silence
+小怪眩晕 1.2 → 2.5 秒	Normal enemies are Stunned 1.2s → 2.5s
+光阵留下，再造成三次 20% 伤害	The light lingers, dealing 20% damage three more times
+重箭	Heavy Arrow
+下一箭的伤害再 +80%	Your next arrow deals +80% damage
+藏身	Out of Sight
+后跃后无敌 1 秒	Invulnerable for 1s after the leap
+满弦	Full Draw
+每支箭的追加伤害 60% → 85%	Bonus damage per arrow 60% → 85%
+长昼	Long Day
+持续时间 6 → 8 秒	Lasts 6s → 8s
+远射的伤害加成 40% → 60%	Long-range damage bonus 40% → 60%
+风行	Windrunner
+普攻暴击后移动加快 20%，持续 2 秒	Basic attack crits grant +20% Movement Speed for 2s
+密雨	Dense Rain
+五支箭变七支	Seven arrows instead of five
+寒羽	Cold Feathers
+减速 30% → 50%，持续 3 秒	Slow 30% → 50%, lasting 3s
+骤雨	Downpour
+箭雨三轮变五轮	Five volleys instead of three
+聚风	Gathering Wind
+先把范围内的小怪拉到中心	Pulls normal enemies in the area to the center first
+回射	Parting Shot
+落地时射出三支箭，各 70% 伤害	Fire three arrows on landing for 70% damage each
+连跃	Double Leap
+3 秒内可再跃一次	Can be cast again within 3s
+满天	Skyful
+弹射伤害 55% → 75%	Ricochet damage 55% → 75%
+分羽	Split Feather
+普攻再多射一支箭	Basic attacks fire one more arrow
+碎星	Shattered Star
+击败的敌人会炸开，造成 60% 伤害	Enemies you defeat burst for 60% damage
+大晶	Great Crystal
+范围 3 → 4 码	Radius 3m → 4m
+双晶	Twin Crystal
+半秒后再炸一次，造成 30% 伤害	Bursts again after half a second for 30% damage
+深寒	Deep Cold
+冻结时间 1.5 → 2.5 秒	Freeze lasts 1.5s → 2.5s
+冰爆	Ice Burst
+1.5 秒后再炸开，造成 60% 伤害	Bursts after another 1.5s for 60% damage
+碎镜	Broken Mirror
+护盾碎裂的伤害翻倍	The shield burst deals double damage
+厚冰	Thick Ice
+护盾 18% → 26% 生命	Shield 18% → 26% of Life
+雪原	Snowfield
+范围 4 → 5 码	Radius 4m → 5m
+急雪	Driving Snow
+每次伤害 35% → 45%	Damage per hit 35% → 45%
+冰碎开的伤害 115% → 150%	Shatter damage 115% → 150%
+快凝	Quick Freeze
+打精英和首领，8 → 6 下就碎开	Elites and bosses shatter after 6 hits instead of 8
+透骨	Bone Chill
+命中目标多叠两层寒	Applies two more stacks of cold to the target
+溅冰	Ice Splash
+长锁	Long Lock
+目标多受伤害的时间 6 → 9 秒	The target takes increased damage for 6s → 9s
+双锁	Double Lock
+同时锁住旁边的另一个敌人	Locks down another nearby enemy too
+镜步	Mirror Step
+移动加快的时间 2 → 4 秒	Movement Speed bonus lasts 2s → 4s
+寒镜	Cold Mirror
+护盾碎裂时，冻住周围小怪 1 秒	When the shield breaks, Freezes nearby normal enemies for 1s
+追寒	Relentless Cold
+每次命中多削韧 2	+2 Stagger damage per hit
+冰甲	Ice Armor
+施放时减伤 40% → 60%	Damage reduction while channeling 40% → 60%
+极寒	Absolute Zero
+满 10 层炸开的伤害提高一半	The 10-stack burst deals 50% more damage
+残寒	Lingering Cold
+炸开后，目标仍留 2 层寒	The target keeps 2 stacks of cold after the burst
+蛾潮	Moth Tide
+飞蛾 6 → 9 只	Nine moths instead of six
+长印	Lasting Mark
+蝶印时间 5 → 8 秒	The mark lasts 5s → 8s
+久惑	Long Spell
+小怪迷惑 2.5 → 4 秒	Normal enemies are Charmed 2.5s → 4s
+重铃	Heavy Bell
+对精英和首领削韧 20 → 35	Stagger damage to Elites and bosses 20 → 35
+厚茧	Thick Cocoon
+护盾 80% → 120% 法强	Shield 80% → 120% of Spell Power
+蝶步	Butterfly Step
+两人移动加快 25%，持续 3 秒	You both gain +25% Movement Speed for 3s
+长潮	Long Tide
+蝶潮 5 → 7 次	Seven waves instead of five
+迷粉	Dazing Dust
+范围内的小怪减速 50%	Slows normal enemies in the area by 50%
+群飞	Full Flight
+月蛾 3 → 4 只，每只伤害 -5%	Four moths instead of three, each dealing -5% damage
+饮露	Dewdrinker
+月蛾每次咬中，自己回复 0.5% 生命	Each moth bite restores 0.5% Life to you
+三灯	Three Lanterns
+治疗两名队友变为三名	Heals three allies instead of two
+明灯	Bright Lantern
+治疗 45% → 65% 法强	Healing 45% → 65% of Spell Power
+安神	Calm
+8 码内队友回复 40% 法强的生命	Allies within 8m restore Life for 40% of Spell Power
+广照	Wide Glow
+多护住一名最虚弱的队友	Also protects one more ally, the weakest
+厚护	Deep Ward
+护盾 90% → 130% 法强	Shield 90% → 130% of Spell Power
+长明	Long Light
+治疗和伤害 5 → 7 次	Heals and strikes seven times instead of five
+护灯	Lantern Guard
+全队先获得 80% 法强的护盾	First shields the party for 80% of Spell Power
+双灯	Paired Lanterns
+月蛾每次治疗两名队友	Each moth bite heals two allies
+续命	Lifeline
+治疗生命低于 35% 的队友时，效果 +25%	+25% healing to allies below 35% Life
+音符再多弹一次	The note bounces one more time
+安抚	Soothe
+最虚弱的队友回复 40% 法强的生命	The weakest ally restores Life for 40% of Spell Power
+全队普攻加快 10% → 18%	Party Attack Speed bonus 10% → 18%
+长调	Long Tune
+移动加快的时间 3 → 6 秒	Movement Speed bonus lasts 3s → 6s
+长休	Long Rest
+命中的小怪眩晕 1.5 秒	Stuns normal enemies hit for 1.5s
+护音	Guarding Note
+10 码内队友获得 50% 法强的护盾	Shields allies within 10m for 50% of Spell Power
+绕梁	Echoing Hall
+全队增伤 8 → 12 秒	Party damage bonus lasts 8s → 12s
+自己前三招的冷却缩短 3 秒	Your first three skills come back 3s sooner
+队友的伤害加成 6% → 9%	Ally damage bonus 6% → 9%
+安歌	Gentle Song
+10 码内的队友减伤 6%	Allies within 10m take 6% reduced damage
+连音	Legato
+音符五次变六次	The note strikes six times instead of five
+重音	Accent
+首击对精英和首领削韧 +8	The first hit deals +8 Stagger damage to Elites and bosses
+快弦	Quick Strings
+普攻同时加快 15%，持续 7 秒	Also +15% Attack Speed for 7s
+长弦	Long Strings
+多飞音符的时间 7 → 10 秒	Extra notes last 7s → 10s
+爆音	Blast
+伤害 175% → 260%	Damage 175% → 260%
+震耳	Deafening
+三叠	Third Wave
+再响第三道音浪，造成 170% 伤害	A third wave follows for 170% damage
+忘我	Lost in Song
+自己增伤 8 → 12 秒	Your damage bonus lasts 8s → 12s
+强音	Fortissimo
+音符追加的伤害 75% → 115%	Bonus damage from notes 75% → 115%
+10 码内没有队友时，伤害 +8%	+8% damage with no allies within 10m
+柔波	Soft Wave
+治疗 65% → 90% 法强	Healing 65% → 90% of Spell Power
+回潮	Returning Tide
+音浪折返，再治疗一次，效果减半	The wave returns and heals again at half strength
+厚泡	Thick Bubble
+水泡 150% → 210% 法强	Bubble 150% → 210% of Spell Power
+双泡	Twin Bubbles
+同时给自己也套上一个	Gives you a bubble as well
+长泉	Long Spring
+珊瑚泉 4 → 5 秒	The spring lasts 4s → 5s
+宽泉	Wide Spring
+救急	First Aid
+生命低于 35% 的队友，回血翻倍	Allies below 35% Life are healed twice as much
+长歌	Long Ballad
+全队增伤 6 → 10 秒	Party damage bonus lasts 6s → 10s
+重唱	Duet
+每 5 秒的治疗，变为治疗两人	Your 5-second heal reaches two allies
+护歌	Warding Song
+受她治疗的队友减伤 8%，持续 4 秒	Allies she heals take 8% reduced damage for 4s
+重浪折返，再造成 50% 伤害	The wave returns for 50% damage
+推浪	Breaker
+把命中的小怪推开 3 码	Pushes normal enemies hit back 3m
+急泡	Bursting Bubble
+炸开伤害 170% → 260%	Burst damage 170% → 260%
+缠泡	Clinging Bubble
+炸开时减速敌人 50%，持续 3 秒	The burst Slows enemies by 50% for 3s
+涌泉	Gushing Spring
+每秒伤害 95% → 114%	Damage per second 95% → 114%
+漩涡	Maelstrom
+先把 4 码内的小怪拉到中心	Pulls normal enemies within 4m to the center first
+怒潮	Raging Tide
+伤害 380% → 520%	Damage 380% → 520%
+余韵	Resonance
+自己增伤 6 → 10 秒	Your damage bonus lasts 6s → 10s
+伴潮	Chorus Tide
+每 5 秒的浪花，伤害 100% → 170%	Damage of the 5-second wave 100% → 170%
+浪花打中敌人时，自己回复 4% 生命	Restore 4% Life when the 5-second wave hits
 
 # src/frontier.js
 风雪路	The Blizzard Road
@@ -6066,6 +6321,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 钟鸣原野约每 15 分钟一次，共三波，4 分钟内击退，参与者都有奖励。	Strikes the Chiming Fields about every 15 minutes. Defeat three waves within 4 minutes and everyone who fought is rewarded.
 宝石镶嵌	Gem Sockets
 20 级开放。每个部位三个孔，换装备后宝石保留，取下免费。同一部位不能镶两颗同种宝石。三颗同级同种可合成高一级。	Unlocks at level 20. Each slot has three sockets. Gems stay in the slot when you change gear, and can be removed for free. A slot can't hold two gems of the same type. Combine three gems of the same type and level into one of the next level.
+削韧与破韧	Stagger
+精英和首领有韧性，写着“削韧”的招式会削掉它。韧性打空就是破韧：5 秒内不能行动，受到的伤害提高 25%。首领血条下方能看到韧性。	Elites and bosses have a Stagger bar. Skills with Stagger damage wear it down. Once empty, the enemy is Staggered: it cannot act for 5 seconds and takes 25% increased damage. A boss shows the bar under its Life.
 
 # src/ui/anvil.js
 先把它放进背包	Move it to your inventory first
@@ -6240,6 +6497,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 请选一个	Choose one
 每类选一个	Pick one per category
 每招选一种	Pick one per move
+免费，不在战斗中随时能换	free to change out of combat
+削韧：打空敌人的韧性，它会倒下 5 秒	Stagger damage: empty the bar to down an enemy for 5s
 攻击开关	Attack Mode
 打开后，招式会伤到附近玩家（队友除外）。关闭时仍可还手。	While on, your skills damage nearby players outside your party. While off, you can still fight back.
 橙名	Orange Name

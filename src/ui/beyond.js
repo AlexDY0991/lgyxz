@@ -48,7 +48,9 @@ export function talentPage(v){
    g.restore()
   })
  })
- v.center(tab?'每类选一个':'每招选一种',x+620,y+668,21,antique,0,ui,500)
+ const free=tab?'每类选一个 · 免费，不在战斗中随时能换':'每招选一种 · 免费，不在战斗中随时能换'
+ if(tab)v.center(free,x+620,y+668,21,antique,0,ui,500)
+ else{v.text(free,a+6,y+668,21,antique,'left',ui,500);v.text('削韧：打空敌人的韧性，它会倒下 5 秒',a+wide-6,y+668,21,dim,'right',ui,500)}
 }
 
 // ---- 野外 PK ---------------------------------------------------------------

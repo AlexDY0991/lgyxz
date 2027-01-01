@@ -5,7 +5,7 @@
 import {STYLES,styleOfSave} from './styles.js'
 export const FORK_LV=[12,18,24,28,40]
 /** Heroes whose choices are ready to be made. */
-export const FORKED=[12]
+export const FORKED=[1,7,8,9,10,11,12,13]
 const slot=(hero,style)=>hero+'.'+(style?1:0)
 const none=()=>[0,0,0,0,0]
 export const forked=hero=>FORKED.includes(hero)&&!!STYLES[hero]

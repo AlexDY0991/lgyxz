@@ -481,8 +481,8 @@ export function supportLife(e){
 }
 export function supportArt(g,e,v,floor,low){
  const {key,type,way}=e
- // The passive uses the same coral beam for damage and healing. Leave
- // its colour neutral and keep the larger active wave readable.
+ // The passive is coral when it strikes, green when it mends (e.mend).
+ // Keep the larger active wave readable.
  if(key==='H10P'&&type==='beam'&&e.source===v.me?.id&&
   v.spells?.fx.some(q=>q.depth&&(q.key==='H10Q'||q.key==='H10E')))g.globalAlpha*=.38
  if(type==='hit'&&!e.thorn)return false

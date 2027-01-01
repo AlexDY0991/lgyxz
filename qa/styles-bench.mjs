@@ -7,7 +7,7 @@ import {seedRng,heroes,U,dst,step} from '../src/core.js'
 import {STYLES} from '../src/styles.js'
 import {geared} from './runs.mjs'
 
-export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3,fork=null,talent=null,hurt=.7,elite=false}={}){
+export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3,fork=null,talent=null,hurt=.7,elite=false,near=0}={}){
  const w=new Game({rng:seedRng(seed),online:true,marks:false,swarm:false}),d=geared(hero,lv,rank,up,hero)
  d.styles[hero-1]=style
  if(fork)d.forks={[hero+'.'+style]:fork}
@@ -15,7 +15,7 @@ export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3,fork=nul
  const p=w.join(d);w.card(p,w.now()+1e9);w.begin([p],20,false)
  const g=p.scene;for(const m of g.mobs)m.gone=true
  w.tick();p.x=356;p.y=452
- const melee=p.stat.reach<6,big=n===1,away=melee?26:p.stat.reach*U*.8,at0={x:p.x,y:p.y}
+ const melee=p.stat.reach<6,big=n===1,away=near?near*U:melee?26:p.stat.reach*U*.8,at0={x:p.x,y:p.y}
  const foes=Array.from({length:n},(_,i)=>{
   const o=big?step(p,Math.PI/2,away):melee?step(p,Math.PI/2+(i-(n-1)/2)*.8,30):step(step(p,Math.PI/2,away),i*2*Math.PI/n,24)
   const v=g.spawn('moss',o,'none')
@@ -29,6 +29,8 @@ export function bench(hero,{style=0,n=1,lv=20,rank=3,up=4,sec=80,seed=3,fork=nul
   p.hp=p.mhp*hurt;p.invuln=0
   foes.forEach((v,j)=>{Object.assign(v,places[j],{dash:null,stun:1e9,hp:1e9});if(big&&v.stagger>0&&v.stagger<=g.t){v.stagger=0;v.tough=100}})
   if(big&&foes[0].stagger>g.t)broken++
+  // Close in, the flute keeps moving about, which is what fills it.
+  if(near&&hero===7&&i%60===0)p.stack=Math.min(2,p.stack+1)
   if(!p.dash&&!(p.busy>g.t)&&!p.hold){
    if(dst(p,at0)>4)Object.assign(p,at0)
    const v=foes[0],aim={x:v.x,y:v.y,manual:true}

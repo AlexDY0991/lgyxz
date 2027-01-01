@@ -1,6 +1,7 @@
 /** 招式与天赋 on the screen, on a real server: shut for a beginner, chosen and
  * changed with a tap, remembered by each way, shown in the skill book.
- *   node qa/forks-page.mjs out-folder phone|desk zh|en */
+ * With `all`, every hero's cards as well: no text cut off.
+ *   node qa/forks-page.mjs out-folder phone|desk zh|en [all] */
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -11,7 +12,7 @@ import {createSecret} from '../src/saves.js'
 import {launch} from './browser.mjs'
 import {geared} from './runs.mjs'
 import {touch,required} from '../src/loot.js'
-const [out='build/forks',kind='phone',lang='zh']=process.argv.slice(2),phone=kind==='phone',errors=[]
+const [out='build/forks',kind='phone',lang='zh',all='']=process.argv.slice(2),phone=kind==='phone',errors=[]
 fs.mkdirSync(out,{recursive:true})
 const file=path.join(fs.mkdtempSync(path.join(tmpdir(),'forks-')),'t.sqlite'),host=await startHost({port:0,host:'127.0.0.1',file}),browser=await launch()
 try{
@@ -43,6 +44,16 @@ try{
  await open('skills');await shot('6-book')
  await grow(40);w.send(me,{op:'gear',action:{op:'style',i:1}});await seen(()=>me.style===1);assert.deepEqual(me.fork,[0,0,0,0,0]);await open('talents');await tap('forkTab0',500);await tap('fork4-0',500);await seen(()=>me.fork[4]===1);await shot('7-heavy')
  if(phone){await open('camp');await shot('8-menu')}else{await open('sheet');await shot('8-sheet')}
+ if(all)for(const hero of [1,7,8,9,10,11,12,13])for(const style of [0,1]){
+  await page.evaluate(([hero,style])=>{
+   const v=qaGame.ui,p=structuredClone(v.profile);p.hero=hero;p.styles=p.styles.map((n,i)=>i===hero-1?style:n);p.forks={[hero+'.'+style]:[1,2,1,2,1]}
+   Object.defineProperty(v,'profile',{configurable:true,get:()=>p,set(){}})
+   window.cut=[];const para=Object.getPrototypeOf(Object.getPrototypeOf(v)).para||v.para
+   v.para=function(...a){const n=this.lines(a[0],a[3],a[4],a[7],a[9]).length;if(n>(a[8]??20))cut.push(a[0]);return para.apply(this,a)}
+   v.close();v.forkTab=0;v.open('talents')
+  },[hero,style]);await page.waitForTimeout(450);await shot('hero'+hero+'-'+style)
+  assert.deepEqual(await page.evaluate(()=>[...new Set(cut)]),[],'cut off');await page.evaluate(()=>{delete qaGame.ui.para})
+ }
  const missed=lang==='en'?await page.evaluate(()=>[...TONGUE.missed]):[]
  assert.deepEqual(errors,[]);assert.deepEqual(missed,[]);console.log('PASS forks page',kind,lang)
 }catch(e){await browser.contexts().at(-1)?.pages()[0]?.screenshot({path:`${out}/stopped.jpg`,type:'jpeg'}).catch(()=>{});console.log(errors.join('\n'));throw e

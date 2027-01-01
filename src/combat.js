@@ -12,7 +12,7 @@ import { bondsFor,applyBonds } from './bonds.js'
 import { appearance } from './livery.js'
 import { applyBoons,RIFT } from './boons.js'
 import { wound } from './fallen.js'
-import { styleCast,styleEdge,styleLand,styleHurt,styleFell,styleSwing,styleBreak,bloom,bite,moths,answer,haste,heft,thirdCut } from './stylecast.js'
+import { styleCast,styleEdge,styleLand,styleHurt,styleFell,styleSwing,styleBreak,styleTake,styleHeal,novaWorth,novaTouch,refrain,retort,shade,reachOut,dawnShot,bloom,bite,moths,answer,haste,heft,thirdCut } from './stylecast.js'
 import { way,styleOfSave,OWN_LV } from './styles.js'
 import { forksAt } from './forks.js'
 import { applyMarks,markBasic,markSkill,markCast,markRoll,markHurt,markKill,markEdge,markHaste,markTick } from './markcraft.js'
@@ -212,7 +212,7 @@ export class Combat {
  frostNova(p){
   cd(p,'pass',this.t,10)
   this.fx('nova',p,{c:sky,r:3*U,flash:.3,shake:.4,source:p.id,key:'H08P'})
-  for(const v of unitsIn(this.foes(p),p,3*U)){this.slowMob(v,.5,2);this.hit(p,v,1.1)}
+  for(const v of unitsIn(this.foes(p),p,3*U)){this.slowMob(v,.5,2);novaTouch(this,p,v);this.hit(p,v,novaWorth(p))}
  }
  /** Lending a hand: striking a foe, or mending and shielding somebody else.
   * What a dungeon pays asks for it (journey.js). Kept in world time, which
@@ -238,6 +238,7 @@ export class Combat {
   if(!live(p)||this.parted(owner,p))return 0
   const weak=p.hp<p.mhp*.6
   if(!quiet&&owner?.state?.warm>this.t){n*=1.6;owner.state.warm=0}
+  if(owner?.player&&!owner.duel)n*=styleHeal(this,owner,p)
   const total=n*(1+(owner?.stat?.heal||0))*this.temper(p),amount=Math.min(total,p.mhp-p.hp)
   p.hp+=amount;if(owner?.sum)owner.sum.healed+=amount
   if(owner&&owner!==p&&amount>=1)this.lend(owner)
@@ -504,7 +505,7 @@ export class Combat {
   let damage=props.must?p.mhp*ratio:(blow??ratio*foeHit(L))*(1-mitigation(props.physical?p.stat?.arm||0:p.stat?.res||0,foeLv))
   if(!props.must)damage*=block?.35:p.state.shell>time?.60:1
   if(!props.must){
-   damage*=this.cover(p)*(1-(p.stat?.bless?.plate||0))
+   damage*=this.cover(p)*(p.state?styleTake(this,p):1)*(1-(p.stat?.bless?.plate||0))
    if(p.state.breath?.until>time)damage*=1-p.state.breath.n
    if(!blow)damage*=this.menace||1
    if(this.law)damage*=lawTake(this,p,e)
@@ -579,7 +580,7 @@ export class Combat {
    if(w?.end>this.t&&inside(p,w,6*U)&&(dst(p,w)<14||angleDist(dir(w,p),w.a)>1.45))wall=.55
    if(this.playing(g,p,2))slow=.88
    if(g.hero!==11||way(g)===1)continue
-   if(g!==p&&inside(p,g,6*U))k=Math.min(k,.9)
+   if(g!==p&&inside(p,g,6*U))k=Math.min(k,shade(g))
    if(g.state.bastion>this.t&&inside(p,g.state.bastionAt,3.5*U))k=Math.min(k,k*.7)
   }
   return k*wall*slow
@@ -630,7 +631,7 @@ export class Combat {
   // or a cut already on screen, retains its direction and one hit.
   const cut=p.strike=ranged?null:{a:p.a,until:this.t+(heavy?.2:.13),keen,temper,bash,stack,combo,comboAt}
   // 黎晓: the farther the shot, the harder it lands (up to 40% at 8 yards).
-  const far=p.hero===9&&way(p)!==1?1+.4*clamp((span-3*U)/(5*U),0,1):1
+  const far=p.hero===9&&way(p)!==1?1+reachOut(p)*clamp((span-3*U)/(5*U),0,1):1
   if(ranged)this.fx('bolt',p,{to:at(v),c,duration:span/475+.05,arch:p.hero===2?5:0,source:p.id,basic:p.hero})
   else this.after(heavy?.12:.06,()=>{
    if(cut.cancelled)return
@@ -655,7 +656,7 @@ export class Combat {
      if(way(p)!==1)this.heal(p,p,p.mhp*.04)
     }
    }
-   if(landed)styleSwing(this,p,v,{heavy,third})
+   if(landed)styleSwing(this,p,v,{heavy,third,crit})
    if(bash&&way(p)>=0)bloom(this,p,v)
    else if(bash){
     this.fx('burst',p,{c:rose,r:3*U,flash:.3,shake:.5,source:p.id,silent:true,key:'H11P'});this.fx('number',p,{text:'盾击',c:rose,style:'word',who:p.id})
@@ -663,16 +664,16 @@ export class Combat {
     this.heal(p,p,p.mhp*.06)
    }
    if(p.hero===9&&live(v)&&(v.boss||v.elite||v.chief)){this.stagger(p,v,4);v.sunBy=p.id;v.sunMark=this.t+3}
-   if(dawnUp&&way(p)===0&&live(v))this.hit(p,v,.6,null,'followup')
+   if(dawnUp&&way(p)===0&&live(v))this.hit(p,v,dawnShot(p),null,'followup')
    else if(dawnUp){
     const seen=new Set([v.id])
     for(let i=0;i<(way(p)===1?4:2);i++){
      const u=closest(this.foes(p),v,5*U,u=>!seen.has(u.id))
      if(!u)break
-     seen.add(u.id);this.fx('bolt',v,{to:at(u),c:dawn,duration:.12,source:p.id,basic:9});this.hit(p,u,.55,null,'followup')
+     seen.add(u.id);this.fx('bolt',v,{to:at(u),c:dawn,duration:.12,source:p.id,basic:9});this.hit(p,u,dawnShot(p),null,'followup')
     }
    }
-   if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,way(p)===1?1.6:.8,fire);if(way(p)!==1)this.heal(p,p,p.mhp*.05)}
+   if(p.state.retort){p.state.retort=false;this.splash(p,v,2.6*U,retort(p),fire);if(way(p)!==1)this.heal(p,p,p.mhp*.05)}
    if(p.state.roots){p.state.roots=false;this.heal(p,p,p.mhp*.04)}
    if(p.hero===2&&span>=6*U&&p.stack<3){
     p.stack++
@@ -1364,11 +1365,10 @@ export class Combat {
   if(p.stat?.regen&&p.hp<p.mhp)this.heal(null,p,p.stat.regen*dt,true)
   if(p.hero===8&&!p.ward&&t-p.lastHit>4&&ready(p,'pass',t))this.guard(p,p,p.mhp*.12,3600,sky,false,true)
   if(p.hero===10&&p.engaged>t&&ready(p,'pass',t)){
-   const s=way(p),q=unitsIn(this.friends(p),p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)[0]
-   const v=s===1&&(this.target(p,step(p,p.a,60),8*U)||closest(this.foes(p),p,8*U,v=>v.aggro))
-   if(q||v)cd(p,'pass',t,5)
-   if(v){this.fx('beam',p,{to:at(v),c:coral,key:'H10P',source:p.id});this.hit(p,v,1.1)}
-   if(q){this.fx('beam',p,{to:at(q),c:coral,key:'H10P',source:p.id});this.heal(p,q,p.stat.power*(s===1?.25:s===0?.6:.5))}
+   const hurt=unitsIn(this.friends(p),p,8*U).filter(q=>q.hp<q.mhp).sort((a,b)=>a.hp/a.mhp-b.hp/b.mhp)
+   const v=way(p)===1&&(this.target(p,step(p,p.a,60),8*U)||closest(this.foes(p),p,8*U,v=>v.aggro))
+   if(hurt.length||v)cd(p,'pass',t,5)
+   refrain(this,p,v,hurt)
   }
   const companion=p.hero===6?'wolf':p.hero===13?'moon':null
   if(companion&&p.companionAt<=t){
