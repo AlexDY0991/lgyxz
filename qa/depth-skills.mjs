@@ -122,4 +122,26 @@ for(const [hero,i] of [[11,1],[13,2],[7,1]]){
  f.units=f.units.filter(u=>u!==target)
  assert.deepEqual(take(),alone)
 }
+// The party version of Journey uses less light geometry for six
+// recipients than it would for six separate full staves.
+{
+ const f=sequence(0,1,0,{hero:7,count:3})[2]
+ const cue=f.events.find(e=>e.key==='H07W')
+ const friend=f.units.find(u=>u.id===cue.links.find(id=>id!==f.me.id))
+ const lightCount=()=>{
+  spells.clear();emit(cue);renderer.paint(view,f,false)
+  assert(spells.fx[0].depth)
+  return renderer.light.n
+ }
+ const pair=lightCount()
+ for(let i=0;i<5;i++){
+  const id=501+i
+  f.units.push({...friend,id,x:friend.x+18*i,y:friend.y-32})
+  cue.links.push(id)
+ }
+ const seven=lightCount()
+ assert(seven>0&&seven<3*pair)
+ cue.links=[f.me.id]
+ assert(lightCount()<seven)
+}
 console.log('PASS skill geometry, contact, fallback, fixed buffers, peak vertices per pass',peak,'draws',draws)

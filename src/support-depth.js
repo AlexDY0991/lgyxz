@@ -228,7 +228,16 @@ function music(ctx,e,frame,z){
   const o=pos(frame.me)
   if(s)lyre(ctx,lift(o,65+4*sin(t*6)),t,z)
   else{
-   friends(e,frame,q=>phrase(ctx,lift(o,13),lift(q,13),t,z,true))
+   // With three or more recipients, leave one pulse at each player's
+   // shoulder. Multiple full staves crossing the party hide the ground.
+   const compact=(e.links?.filter(id=>id!==frame.me.id).length||0)>=3
+   friends(e,frame,q=>{
+    if(!compact)return phrase(ctx,lift(o,13),lift(q,13),t,z,true)
+    const path=u=>lift(mix(o,q,u),16+10*sin(PI*u))
+    stroke(ctx.light,path,10,.51*z,0x17978d,mint,.53)
+    glint(ctx.light,path((t*1.6)%1),z*2.25,mint)
+    note(ctx,lift(q,33+2*sin(7*t)),.72*z,-.22,mint)
+   })
    const path=u=>lift(add(o,dir(u*tau+t*2.7),z*25),24+10*sin(u*tau+t*4))
    stroke(ctx.light,path,40,.48*z,0x1ca6ad,mint,.62)
    for(let i=0;i<3;i++)note(ctx,path(i/3),z,.35*sin(t*3+i),i?mint:gold)

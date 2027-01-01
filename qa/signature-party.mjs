@@ -104,6 +104,7 @@ try{
    e.draw(f,focus,.016,true)
    if(rings)throw Error('solo group call')
    g.stroke=stroke
+   let ensemble
    if(trio||quartet){
     // Switch the local guard or wave between a real mesh and its painted fallback
     // while the other six casters are still present.
@@ -125,14 +126,25 @@ try{
     f.threats=[];v.reduced=true
     expectDepth(false)
    }
-   return {metrics,live,splits,risk,crowded,count,clear:!v.risk,gl:e.gpu.getContext().getError(),jpg}
+   if(quartet&&!low){
+    spells.clear();v.reduced=false
+    const p=f.me=f.units.find(q=>q.kind===7)
+    spells.add({type:'cast',key:'H07W',way:0,x:p.x,y:p.y,source:p.id,links:f.units.slice(0,7).map(u=>u.id)})
+    spells.fx[0].age=.37
+    e.draw(f,focus,.016,true)
+    if(!spells.fx[0].depth||!e.depthSkills.body.mesh.visible)throw Error('missing ensemble')
+    for(const source of [document.getElementById('stage'),v.canvas])ctx.drawImage(source,0,0,c.width,c.height)
+    ensemble=c.toDataURL('image/jpeg',.94).split(',')[1]
+   }
+   return {metrics,live,splits,risk,crowded,count,clear:!v.risk,gl:e.gpu.getContext().getError(),jpg,ensemble}
   },{quality,seven,blade,trio,quartet})
-  const {jpg,metrics,...state}=res
+  const {jpg,ensemble,metrics,...state}=res
   console.log(mobile?'mobile':'desktop',quality,state,metrics)
   if(seven)assert.ok(metrics.strokes>0&&metrics.strokes<80,"too many overlapping spell strokes")
   assert.deepEqual(state,{live:2,splits:0,risk:true,crowded:true,count:quartet?(quality==='low'?12:11):trio?(quality==='low'?9:8):blade?9:seven?7:5,clear:true,gl:0})
   if(out&&!out.startsWith('--')){
    fs.mkdirSync(out,{recursive:true})
+   if(ensemble)fs.writeFileSync(out+'/ensemble.jpg',Buffer.from(ensemble,'base64'))
    fs.writeFileSync(out+'/'+(quartet?'quartet':trio?'trio':blade?'blade':seven?'seven':mobile?'party':'desktop')+(quality==='low'?'-low':'')+'.jpg',Buffer.from(jpg,'base64'))
   }
  }
