@@ -192,11 +192,12 @@ function lyre({body:b,light:l},o,t,z){
    b.point(p,q,z*1.68,0xa16433,white)
   }
  }
- l.point(at(0,-21,-4),at(0,22,-4),15*z,0x28114f,0x561876,6,.5)
  band(b,u=>at((u-.5)*28,11),1,()=>z*1.15,bronze,gold)
  for(let i=-3;i<=3;i++){
   const x=i*3.3,rush=sin(17*t-1.4*i)
   const path=u=>at(x+sin(PI*u)*rush*1.2,10-u*(24-3*(i/3)**2),1.2)
+  // Let the light follow the plucked string, keeping air between adjacent strings.
+  stroke(l,path,10,z*1.22,0x714ab4,0x8b49f9,.13+.08*rush)
   stroke(l,path,10,z*(.34+.17*rush),0x7944ff,0xffcbee,.82)
   if(rush>.37)glint(l,path((t*2.6+i*.2+1)%1),z*3.6,white)
   b.point(at(x,10),at(x,13.6),z*1.18,bronze,gold)
