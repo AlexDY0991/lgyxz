@@ -66,6 +66,13 @@ spells.clear()
 const view={actors:new Map([[1,{group,space}]]),detail:{spells}},frame={me:{id:1,x:416,y:306}}
 const burst={type:'burst',key:'H08R',source:1,x:441,y:301,r:31.5,way:1}
 const emit=e=>{spells.add(e);spells.fx.at(-1).age=.12}
+const quick=sequence(0,0,1,{hero:12,count:40}).flatMap(f=>f.events.filter(e=>e.type==='hit'))
+assert.equal(quick.length,3)
+quick.forEach(emit)
+spells.fx[0].age=.21
+renderer.paint(view,frame,false)
+assert.deepEqual(spells.fx.map(q=>q.depth),[true,true,false])
+spells.clear()
 emit(burst)
 renderer.paint(view,frame,false)
 const sizes=[renderer.body.n,renderer.light.n]

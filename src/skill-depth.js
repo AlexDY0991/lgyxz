@@ -287,7 +287,7 @@ function impact({body:b,light:l},e){
 export class SkillDepth{
  constructor(scene){
   this.body=new Batch(scene,false);this.light=new Batch(scene,true)
-  this.hits=new Set()
+  this.hits=new Map()
  }
  paint(view,frame,blocked){
   const {me}=frame,fx=view.detail.spells.fx,actor=view.actors.get(me?.id)
@@ -306,8 +306,11 @@ export class SkillDepth{
    else if((heavy||key==='H09Q'&&type==='bolt')&&e.to)arrow(this,e,actor)
    else if(/^H08[QWR]$/.test(key)&&(type==='burst'||(type==='beam'||type==='bolt')&&e.to))frost(this,e,actor)
    else if(key==='H12Q'&&type==='slash')cut(this,e,actor)
-   else if(type==='hit'&&/^H(01W|08[QWR]|09Q|12Q)$/.test(key)&&!this.hits.has(e.who)&&e.age<.3){
-    this.hits.add(e.who);impact(this,e)
+   else if(type==='hit'&&e.hero&&/^H(01W|08[QWR]|09Q|12Q)$/.test(key)&&e.age<.3){
+    // The five arrows share a tick. Two cuts separated by 0.16s each get
+    // their own contact, while a later burn (no hero) keeps its ember art.
+    if(this.hits.get(e.who)===e.age)continue
+    this.hits.set(e.who,e.age);impact(this,e)
    }else continue
    // Never replace the original stroke with a partial mesh on overload.
    if(body.overflow||light.overflow){body.n=n;light.n=m}
