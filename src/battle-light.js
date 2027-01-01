@@ -55,6 +55,11 @@ export function passingLight(fx,me,blocked){
  if(blocked||me==null)return null
  for(let i=fx.length-1;i>=0;i--){
   const e=fx[i]
+  if(e.source===me&&e.to&&e.age<.3&&!e.mob&&!e.silent&&
+   (e.type==='knack'&&e.key==='H09K'||e.type==='bolt'&&e.key==='H09Q'&&e.way===1)){
+   const k=arrowProgress(e.age),x=e.x+(e.to.x-e.x)*k,y=e.y+(e.to.y-e.y)*k
+   if(Number.isFinite(x+y))return {x,y,c:e.way?'#5affd7':'#ffb433',height:1,rank:3,radius:46,power:.53*(1-e.age/.3)}
+  }
   if(e.type!=='bolt'||e.source!==me||!e.to||e.silent||e.mob)continue
   const id=e.basic||Number(e.key?.slice(1,3)),c=hues[id]
   if(!c)continue
@@ -71,3 +76,6 @@ export function passingLight(fx,me,blocked){
  }
  return null
 }
+
+// The hit is instant. Only the arrowhead and its light travel down the lit path.
+export const arrowProgress=t=>.32+.68*(1-Math.max(0,1-t/.23)**2)

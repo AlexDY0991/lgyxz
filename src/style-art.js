@@ -305,6 +305,7 @@ export function styleLife(e){
 export function styleArt(g,e,v,floor,low){
  const heavy=e.key==='H09K'&&e.type==='knack'
  if(e.type==='hit'||(!heavy&&(e.way==null||!/^H0[189][QWER]$/.test(e.key))))return false
+ if(e.depth&&!floor)return true
  const fn=sets[e.key[2]],u=v.actors.get(e.source)
  if(e.type==='cast'){
   if(!u||u.dead)return true

@@ -399,6 +399,7 @@ export function bladeArt(g,e,v,floor,low){
   return true
  }
  if(e.type==='slash'){
+  if(e.depth&&!floor)return true
   if(h){
    if(floor)split(g,e.r*sin(e.a),S*e.r*cos(e.a),k,low,s==='R')
    else cleave(g,e,k,low)

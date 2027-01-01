@@ -1,3 +1,4 @@
+import {SkillDepth} from './skill-depth.js'
 import {styleBeat} from './style-art.js'
 import {bladeBeat} from './peiran.js'
 import {wreckRole} from './wreck.js'
@@ -291,6 +292,7 @@ export class Theatre{
   this.crystals=new StoneStage()
   this.cam=new T.OrthographicCamera(-14,14,8,-8,.01,420)
   this.scene=new T.Scene()
+  this.depthSkills=new SkillDepth(this.scene)
   this.fixtures=new Fixtures(this.scene)
   this.scene.environment=lighting();this.scene.environmentIntensity=1.65
   this.scene.background=new T.Color(0x181819)
@@ -755,6 +757,7 @@ export class Theatre{
   }
   for(const [id,a] of this.actors)if(!living.has(id)){a.dispose();a.group.removeFromParent();this.actors.delete(id)}
   this.covers.follow(frame.me)
+  this.depthSkills.paint(this,frame,low||warning||this.detail.reduced)
   this.detail.prepare(this,frame,dt)
   this.signs.needsUpdate=true
   this.fixtures.paint(frame,this.clock)

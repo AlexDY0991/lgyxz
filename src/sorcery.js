@@ -1175,6 +1175,7 @@ function paint(g,e,vis,floor,low){
  if(ally&&!guard&&vis.crowded)opacity*=floor?.52:.31
  if(vis.crowded&&!e.mob&&!floor&&!guard&&['burst','hit','nova'].includes(e.type))opacity*=ally?.46:.76
  if(dawn&&e.type==='nova')opacity*=floor?.52:.23
+ if(e.depth&&e.type==='hit'&&!floor)opacity*=.64
  if(quietDawn&&floor)opacity*=.48
  g.globalAlpha=opacity*(vis.reduced?.72:1)
  if(e.mob){beast(g,e,P,k,t,x,y,floor,low);g.restore();return}

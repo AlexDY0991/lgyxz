@@ -104,6 +104,24 @@ try{
    e.draw(f,focus,.016,true)
    if(rings)throw Error('solo group call')
    g.stroke=stroke
+   if(trio){
+    // Switch the local guard between a real mesh and its painted fallback
+    // while the other six casters are still present.
+    const hero=f.me
+    spells.add({type:'cast',key:'H01W',source:hero.id,way:0,x:hero.x,y:hero.y,a:1})
+    const guard=spells.fx.at(-1)
+    function expectDepth(wanted){
+     e.draw(f,focus,.016,true)
+     if(guard.depth!==wanted||e.depthSkills.body.mesh.visible!==wanted)throw Error('guard depth '+wanted)
+    }
+    v.reduced=false
+    f.threats=[]
+    expectDepth(!low)
+    f.threats=[mark,group]
+    expectDepth(false)
+    f.threats=[];v.reduced=true
+    expectDepth(false)
+   }
    return {metrics,live,splits,risk,crowded,count,clear:!v.risk,gl:e.gpu.getContext().getError(),jpg}
   },{quality,seven,blade,trio,quartet})
   const {jpg,metrics,...state}=res
