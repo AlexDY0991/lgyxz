@@ -35,7 +35,7 @@ export function tickGuest(g){
  const o=siteOf(s.id),at=g.grid.nearest(o.x,o.y)
  g.guestId=v.id
  g.guest={id:v.id,until:v.until,lv:Math.min(MAX_LEVEL,s.lv+1),name:s.name,x:at.x,y:at.y,hops:0}
- g.spawnPack({id:'guest',...at,held:true,enemies:['fennec'],chief:{name:'金色来客',hp:14,skill:'sand',rest:0}})
+ g.spawnPack({id:'guest',...at,held:true,enemies:['golden'],chief:{name:'金色来客',hp:14,skill:'sand',rest:0}})
  const e=g.mobs.find(m=>m.group==='guest'&&live(m));if(!e)return
  e.scale*=1.7;e.affix='gold';g.guest.mob=e.id;g.guest.base=e.mhp
  g.fx('nova',e,{c:GOLD,r:80,flash:.4})

@@ -26,9 +26,9 @@ for(const id of Object.keys(caves)){const z=zones[id],king='king'+id;if(z.packs.
  * light, other foes, and one floor only. */
 const night=[.4,.45,.68]
 const nights={
- 40:[[27,30],{shell:'drowned',spark:'lantern',miner:'echoes',shard:'skiff',drowned:'echoes',echoes:'drowned',lantern:'skiff',skiff:'shard',crystal:'verger',dial:'upstream',upstream:'verger',verger:'dial'}],
- 52:[[34,36],{snowmoss:'mourner',frostwolf:'hanger',snowmoth:'patron',frozen:'mourner',hanger:'patron',icecrab:'frozen',burier:'icelk',icelk:'burier',patron:'frostwolf',mourner:'hanger'}],
- 53:[[38,40],{sandmoss:'goldbug',fennec:'hawker',goldbug:'buyer',sander:'hawker',buyer:'sandray',brasscrab:'sander',sandray:'fennec',dunelk:'hourguard',hourguard:'dunelk',hawker:'buyer'}]}
+ 40:[[27,30],{shell:'drowned',spark:'lantern',miner:'echoes',shard:'skiff',drowned:'ember',echoes:'drowned',lantern:'ember',skiff:'shard',crystal:'verger',dial:'upstream',upstream:'verger',verger:'dial'}],
+ 52:[[34,36],{snowmoss:'mourner',frostwolf:'hanger',snowmoth:'patron',frozen:'snowman',hanger:'snowman',icecrab:'frozen',burier:'icelk',icelk:'burier',patron:'frostwolf',mourner:'hanger'}],
+ 53:[[38,40],{sandmoss:'goldbug',fennec:'hawker',goldbug:'buyer',sander:'camel',buyer:'camel',brasscrab:'sander',sandray:'fennec',dunelk:'hourguard',hourguard:'dunelk',hawker:'buyer'}]}
 for(const [b,[band,sub]] of Object.entries(nights)){
  const base=+b,z=zones[base],id=layerId(base,3),grid=nav(base)
  const far=z.points.find(q=>q.id==='campfire'+({40:'',52:2,53:3})[base]),gate=grid.nearest(far.x+70,far.y+34),back=grid.nearest(z.spawn[0]+40,z.spawn[1]-20)

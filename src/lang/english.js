@@ -203,7 +203,7 @@ export function start(Base){
   return list.length*gap*k
  }
  const eye=watch(true),sheet=document.head.appendChild(document.createElement('style'));sheet.textContent=CSS.replace(/(^|\n)([#.])/g,'$1html[lang=en] $2')
- walk(document.body);const title=document.title;document.title='Legends of Longge'
+ walk(document.body);const title=document.title;document.title='The Thirteenth Chime'
  eye.observe(document.body,seen)
  return {tr,span,missed,dress,stop(){
   eye.disconnect();sheet.remove();document.title=title

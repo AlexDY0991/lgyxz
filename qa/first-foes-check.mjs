@@ -7,6 +7,8 @@ import {Playbill} from '../src/playbill.js'
 import {updated} from './foe-coverage.mjs'
 
 // Include alternate coats and other encounters that reuse this batch's rigs.
+// 飘在空中的和还没换上身体时顶着的飞虫、鱼、陶罐。
+const afloat=['jelly','ember','ashmoth','blindfish','lampfish','waterjar']
 const field=Object.keys(beasts).filter(k=>updated.has(beasts[k][1].split('.')[0])&&beasts[k][4]!=='dummy')
 for(const kind of field){
  const model=beasts[kind][1],base=model.split('.')[0],actor=makeActor(model),g=actor.mesh.geometry
@@ -15,7 +17,7 @@ for(const kind of field){
  assert.ok(g.attributes.color.count===g.attributes.position.count)
  for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite))
  g.computeBoundingBox()
- if(['jar','stag','whale','moth','wisp','ray','scribe','warden'].includes(base))assert.ok(g.boundingBox.min.y>0,kind+' below ground')
+ if(['jar','stag','whale','moth','wisp','ray','scribe','warden',...afloat].includes(base))assert.ok(g.boundingBox.min.y>0,kind+' below ground')
  else assert.ok(Math.abs(g.boundingBox.min.y)<.02,kind+' bind pose off ground')
  const bones=actor.mesh.skeleton.bones
  const u={foe:true,boss:beasts[kind][4]==='boss',id:22,model,hp:100,mhp:100}

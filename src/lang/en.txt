@@ -672,7 +672,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 复制密钥	Copy Key
 已请求下载存档	Save file requested
 更换浏览器前请保存文件	Keep the file before switching browsers
-龙哥传说-{}-{}-{}.json	LegendsOfLongge-{}-{}-{}.json
+第十三声-{}-{}-{}.json	TheThirteenthChime-{}-{}-{}.json
 本地存档	Local Saves
 单机角色自动保存在当前浏览器。换浏览器或清理网站数据前，请逐个导出角色。	Offline characters are stored in this browser. Export each one before switching browsers or clearing site data.
 导入角色	Import Character
@@ -1508,7 +1508,6 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 # src/films/prologue.js
 第十三声	The Thirteenth Chime
 龙骁	Drake
-龙哥传说	Legends of Longge
 暮色停在钟鸣原野，已经三天。	Dusk has hung over the Chiming Fields for three days.
 云冠港的大钟，再没走过一格。	The great bell of Cloudcrown has not moved since.
 可是今夜，风里传来——	Yet tonight, on the wind—
@@ -9184,7 +9183,7 @@ Alex Chen 签名	Signature of Alex Chen
 一直停在这里？请用新版 Chrome、Edge 或 Safari 打开，并开启硬件加速。	Stuck here? Use a recent version of Chrome, Edge or Safari with hardware acceleration on.
 
 # sky/pad.html
-返回龙哥传说	Back to Legends of Longge
+返回第十三声	Back to The Thirteenth Chime
 拖动摇杆：左右转向，上下升降	Drag the stick: left and right to turn, up and down to climb and dive
 自动前进。氮气充满后点一下冲刺	You move forward automatically. When the nitro is full, tap it to boost
 
@@ -9306,3 +9305,107 @@ AI / 镜像	AI / Mirrors
 首领克制 +{}	+{} Boss Damage
 破韧 +{}	+{} Stagger
 翻滚恢复 +{}	+{} Dodge Recovery
+缆绳蛇	Hawser Snake
+灯笼水母	Lantern Jelly
+晶甲虫	Crystal Beetle
+吃灯油的灰蛾	Lamp-Oil Moth
+骨缝里的盲鱼	Blind Bonefish
+抱骨头的寄居蟹	Bone-Hugger Crab
+送葬的灯鱼	Funeral Lampfish
+刻名人	Name Carver
+冰水獭	Ice Otter
+提着冰灯的溺水人	Drowned Lantern-Bearer
+冰针虫	Ice Needle
+凿冰人	Ice Cutter
+没吹灭的烛人	Unsnuffed Candle
+抄经的手	The Copying Hand
+石化的读书人	Stone Scholar
+查夜的师父	Night Prior
+没散场的戏偶	Last-Act Puppet
+卖水的陶罐	Water-Seller's Jar
+沙猫	Sand Cat
+收摊的更夫	Closing Watchman
+倒着走的影子	Backward Shadow
+沙漏蝎	Hourglass Scorpion
+量时辰的铜人	Bronze Timekeeper
+补沙人	Sand Mender
+掉下来没灭的星	Fallen Ember
+替人守夜的雪人	Snowman on Watch
+点灯的骆驼骨架	Lamp-Lit Camel Bones
+凿冰	Ice Split
+倒沙	Sand Spill
+插骨片	Bone Slips
+开灯查夜	Lights Out
+收摊锣	Closing Gong
+顶破冰面	Ice Breach
+吸一口气	Deep Breath
+无人认领	Unclaimed
+“一口没丢！全擦亮了！这算什么贼？”	"Not one missing! All polished! What kind of thief is that?"
+几百口小钟，往我这儿一放，你们倒是痛快。	Hundreds of little bells. You drop them on me and off you go. Lovely.
+它们夜里说梦话！三天了，我一眼没合！	They talk in their sleep! Three nights! I haven't shut an eye!
+说什么了？	What do they say?
+这口哎哟哎哟。这口一直吐。这口，笑了一晚上。	This one goes ow, ow. This one keeps throwing up. And this one laughed all night.
+这三口我送。	I'll take those three.
+送！少一口，是一口。	Take them! Every one gone is one gone.
+哎哟哎哟的那口	The One That Goes Ow
+谁喊哎哟？……大点声，我左耳聋。	Who's saying ow? ...Speak up, I'm deaf on the left.
+（钟里有人挨了一巴掌。很响。）	(Inside the bell, somebody gets slapped. Hard.)
+……我师父。	...That's my old master.
+他就打过我那一回。我把手伸炉子里去了。	Only time he ever hit me. I'd put my hand in the forge.
+疼不疼？	Did it hurt?
+不记得了。光记得他的手，抖得比我厉害。	Can't remember. I just remember his hand was shaking worse than mine.
+一直吐的那口	The One That's Seasick
+谁晕船？我船上没人晕船。	Who's seasick? Nobody gets seasick on my ship.
+（钟里的人吐得更厉害了。）	(Whoever's in the bell throws up even harder.)
+……小点声！船员还没睡呢。	...Keep it down! The crew's still awake.
+头一回出海？	Your first time out?
+吐了三天。第四天早上一抬头，一条鲸，从帆上头过去。	Three days of that. Fourth morning I look up, and there's a whale going over the sails.
+就为那一眼。三十年了。	All for that one look. Thirty years now.
+笑了一晚上的那口	The One That Laughed All Night
+离主人越近，它响得越急	It rings faster the closer you get
+听着钟，找它的主人	Follow the bell to its owner
+它认得路	It Knows the Way
+抢钟的影子	Bell Snatchers
+它们想把钟要回去	They want that bell back
+收昨天的影子	Yesterday Collector
+嘘！别让我媳妇听见！	Shh! Don't let my wife hear!
+成亲那天的事，我一点都想不起来。她一问，我就说我值班。	Our wedding day. I can't remember a thing about it. Every time she asks, I say I'm on duty.
+（钟里好多人在笑。雨下得很大。）	(A lot of people laughing in there. It's pouring rain.)
+……下雨。那天下雨！	...Rain. It was raining!
+大半夜的，你跟谁嚷呢？	Who are you shouting at, this time of night?
+咱们成亲那天，下雨。	The day we got married. It rained.
+（周嫂愣住了。）	(Mrs. Tanner goes very still.)
+……你鞋还穿反了。	...You had your shoes on the wrong feet.
+昨晚进贼了。	We had a thief last night.
+丢什么了？	What did he take?
+一口没丢！全擦亮了！还从小到大给我排好了！	Nothing! He polished the lot! And lined them up by size!
+……这算什么贼？	...What kind of thief is that?
+今晚我陪您等。	I'll wait up with you tonight.
+躲到墙根底下	Hide by the wall
+灯一灭，他就来	He comes when the lamps go out
+（他拿起一口钟，贴着耳朵听。）	(He picks up a bell and holds it to his ear.)
+（听完，他说了一个名字。太轻了，没听清。）	(When it's done, he says a name. Too quiet to catch.)
+（他把钟擦干净，放回原处，拿起下一口。）	(He wipes the bell clean, puts it back, and picks up the next.)
+（最后一口是空的。里头什么都没有。）	(The last one is empty. There's nothing in it at all.)
+（这一口，他听得最久。）	(He listens to that one the longest.)
+他还没发现你	He hasn't seen you
+“您找谁？”	"Who are you looking for?"
+不出声	Stay quiet
+轻轻敲一下钟	Tap the bell
+……不是这个。	...Not this one.
+（不知道他是不是在跟你说话。）	(You can't tell if he's talking to you.)
+（他一下子转过来。等那一声响完，他又低下头。）	(He spins around. When the sound dies away, he lowers his head again.)
+……也不是这个。	...Not this one either.
+守住这些钟	Protect the Bells
+别让影子碰到	Don't let the shadows touch them
+我的仓库！按口赔！	My warehouse! You'll pay by the bell!
+剩下的钟	Bells Left
+跟着湿脚印走	Follow the wet footprints
+（湿脚印一直走到栈桥尽头，就没有了。）	(The wet footprints go to the end of the pier, and stop.)
+（外面是海。）	(After that, it's just sea.)
+这贼，擦得比我干净。	Cleans better than I do, that thief.
+那口空的呢？	What about the empty one?
+没法记账。里头没东西，写谁的？	Can't enter it. There's nothing in there. Whose do I say it is?
+（他写下“无人认领”。想了想，划掉了。）	(He writes "Unclaimed". Thinks about it. Crosses it out.)
+（他改成：有人来找过。）	(He writes: Somebody came looking.)
+他要找的那一天，没有人卖过。	The day he's looking for, nobody ever sold.

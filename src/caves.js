@@ -53,7 +53,7 @@ function cave(id,{title,under,band,floor,up,upName,down,downName,keep=['A'],menu
 }
 
 /* 星矿深井, 24-28: dark; the lamps show far and call something. */
-const pit=[['hollow','spark'],['hollow','hollow','lantern'],['lamplighter','hollow'],['shard','spark','shard'],['hollow','shard','hollow'],['crystal','spark'],['shard','lantern','shard'],['hollow','lantern','hollow']]
+const pit=[['hollow','beetle'],['beetle','beetle','ashmoth'],['lamplighter','hollow'],['hollow','ashmoth'],['beetle','hollow','beetle'],['ashmoth','beetle'],['hollow','hollow','ashmoth']]
 cave(71,{title:'星矿深井 · 一层',under:40,mood:'sea',band:[24,25],floor:1,dark:[.68,.7,.79],lantern:.34,
  subtitle:'灯灭了很多年。点亮它，矿里的东西也看得见你。',
  upName:'回坠星群岛',downName:'坐绞盘下二层',menu:pit,
@@ -65,11 +65,11 @@ cave(72,{title:'星矿深井 · 二层',under:40,mood:'sea',band:[25,27],floor:2
 cave(73,{title:'星矿深井 · 三层',under:40,mood:'sea',band:[27,28],floor:3,dark:[.66,.69,.78],lantern:.34,
  subtitle:'矿挖到这里就停了。那块大晶石，没人敢动第一镐。',
  upName:'回二层',menu:pit,
- king:{room:'D',name:'没升井的人',body:'delver',hp:5.4,skill:'echo',rest:900,enemies:['dial','hollow','hollow']},
+ king:{room:'D',name:'没升井的人',body:'delver',hp:5.4,skill:'echo',rest:900,enemies:['dial','beetle','beetle']},
  points:[...posts(73),hoard(73),told(73,'meal','没动过的饭盒','饭盒还是满的，摆了两双筷子。\n\n盒盖里刻着：“等你上来一起吃。”')]})
 
 /* 沉船底舱, 21-24: the tide. Low water shows a way across and what sank. */
-const hold=[['shell','sailor'],['skiff','shell','skiff'],['sailor','echoes','sailor'],['tally','sailor'],['shell','shell','lantern'],['sailor','skiff'],['echoes','sailor','echoes']]
+const hold=[['ropesnake','sailor'],['jelly','ropesnake'],['sailor','ropesnake','sailor'],['tally','sailor'],['ropesnake','ropesnake','jelly'],['sailor','jelly'],['ropesnake','sailor','jelly']]
 const fords=id=>[1,2].flatMap(n=>{const a=at(id,'ford'+n+'a'),b=at(id,'ford'+n+'b'),way=(s,p,q)=>({...thing('ford'+n+s,'露出来的船板',...p),to:[k(q[0]),k(q[1])]});return [way('a',a,b),way('b',b,a)]})
 const crates=id=>[1,2,3].map(n=>thing('sunk'+n,'露出来的木箱',...at(id,'sunk'+n)))
 cave(74,{title:'沉船底舱 · 一层',under:40,mood:'sea',band:[21,22],floor:1,dark:[.94,.94,.96],lantern:.1,
@@ -85,7 +85,7 @@ cave(75,{title:'沉船底舱 · 二层',under:40,mood:'sea',band:[23,24],floor:2
   hoard(75),told(75,'boots','船长的靴子','一双靴子整整齐齐摆在舱门口，鞋尖朝外。\n\n船沉的时候，他没打算跑，只是不想把地板踩脏。')]})
 
 /* 鲸骨墓, 27-30: now and then it sings, and everything stands still. */
-const bones=[['drowned','echoes'],['skiff','lantern','skiff'],['echoes','echoes','drowned'],['shell','drowned','shell'],['verger','drowned'],['skiff','echoes','lantern'],['drowned','drowned','skiff']]
+const bones=[['hermit','blindfish'],['blindfish','lampfish','blindfish'],['hermit','hermit','lampfish'],['blindfish','hermit','blindfish'],['carver','blindfish'],['lampfish','hermit'],['blindfish','blindfish','lampfish']]
 cave(76,{title:'鲸骨墓 · 一层',under:40,mood:'sea',band:[27,28],floor:1,dark:[.94,.95,.98],lantern:.1,
  subtitle:'骨头里能听见海。每隔一阵，它还会唱一次。',
  upName:'回鲸骨湾',downName:'走进鲸的头骨',menu:bones,
@@ -93,11 +93,11 @@ cave(76,{title:'鲸骨墓 · 一层',under:40,mood:'sea',band:[27,28],floor:1,da
 cave(77,{title:'鲸骨墓 · 二层',under:40,mood:'sea',band:[29,30],floor:2,dark:[.9,.92,.96],lantern:.12,
  subtitle:'鲸头下面挂着一口裂钟。歌声就是从这里传出去的。',
  upName:'回一层',menu:bones,
- king:{room:'D',name:'听歌的守墓人',body:'listener',hp:5.6,skill:'toll',rest:900,enemies:['verger','echoes','echoes']},
+ king:{room:'D',name:'听歌的守墓人',body:'listener',hp:5.6,skill:'toll',rest:900,enemies:['verger','lampfish','blindfish']},
  points:[hoard(77),told(77,'cracked','裂开的大钟','钟裂了一道口子，里面塞满了叠好的纸船。\n\n每只船上写着一个名字，字都是孩子写的。')]})
 
 /* 冰下暗河, 31-34: the ice will not hold a long fight in one place. */
-const ice=[['icecrab','frostwolf'],['snowmoth','frostwolf','frostwolf'],['hanger','frozen','snowmoth'],['icecrab','icecrab','snowmoss'],['icelk','frostwolf'],['frozen','hanger','frozen'],['frostwolf','icecrab','frostwolf']]
+const ice=[['otter','drownling'],['icepin','otter','otter'],['drownling','icepin'],['otter','otter','icepin'],['icecutter','otter'],['drownling','otter','drownling'],['icepin','drownling','icepin']]
 cave(78,{title:'冰下暗河 · 一层',under:52,mood:'ice',band:[31,32],floor:1,dark:[.94,.96,1],lantern:.1,
  subtitle:'河在冰底下走，人在冰上头走。哪一个地方都别站太久。',
  upName:'回蓝冰峡',downName:'钻进冰窟窿',menu:ice,
@@ -105,11 +105,11 @@ cave(78,{title:'冰下暗河 · 一层',under:52,mood:'ice',band:[31,32],floor:1
 cave(79,{title:'冰下暗河 · 二层',under:52,mood:'ice',band:[33,34],floor:2,dark:[.9,.93,.98],lantern:.1,
  subtitle:'冰很厚，也很透。低头看，下面那个影子一直跟着你。',
  upName:'回一层',menu:ice,
- king:{room:'D',name:'冰底下的东西',hp:5.8,skill:'saw',rest:900,enemies:['icelk','frostwolf','frostwolf']},
+ king:{room:'D',name:'冰底下的东西',body:'underice',hp:5.8,skill:'breach',rest:900,enemies:['icelk','otter','otter']},
  points:[hoard(79),told(79,'steps','停住的脚印','脚印走到冰面正中间，停住了，没有往回走的。\n\n旁边搁着一把凿子，和一盏没点过的灯。')]})
 
 /* 修院地窖, 33-36: a great blow wakes the statues along the walls. */
-const cells=[['mourner','hanger'],['patron','patron','snowmoth'],['mourner','frozen','mourner'],['hanger','patron'],['burier','mourner'],['frozen','patron','hanger'],['mourner','snowmoth','patron']]
+const cells=[['candle','copyhand'],['scholar','candle','copyhand'],['candle','candle'],['copyhand','scholar'],['prior','candle'],['scholar','copyhand','candle'],['candle','scholar','candle']]
 const statue=(n,x,y,hx,hy)=>thing('statue'+n,'墙边的石像',x,y,hx,hy)
 const statues=id=>[1,2,3,4,5,6].filter(n=>shapes[id].marks['statue'+n]).map(n=>statue(n,...at(id,'statue'+n),...at(id,'statue'+n+'h')))
 cave(80,{keep:[0],title:'修院地窖 · 一层',under:52,mood:'ice',band:[33,34],floor:1,dark:[.92,.93,.97],lantern:.1,
@@ -125,11 +125,11 @@ cave(81,{title:'修院地窖 · 二层',under:52,mood:'ice',band:[34,35],floor:2
 cave(82,{title:'修院地窖 · 三层',under:52,mood:'ice',band:[35,36],floor:3,dark:[.88,.89,.95],lantern:.12,
  subtitle:'石像坐在最里面。它没有头，却好像一直在看你。',
  upName:'回二层',menu:cells,
- king:{room:'D',name:'没有头的石像',body:'headless',hp:6,skill:'past',rest:900,enemies:['burier','mourner','mourner']},
+ king:{room:'D',name:'没有头的石像',body:'headless',hp:6,skill:'past',rest:900,enemies:['burier','scholar','candle']},
  points:[...statues(82),hoard(82),told(82,'neck','平平的脖颈','石像没有头，脖颈断得很平。\n\n底座上刻着：“它睁过一次眼，大家就把它的头请走了。”')]})
 
 /* 埋城地下, 36-38: each day another door stands open. */
-const town=[['sander','buyer'],['fennec','goldbug','fennec'],['hawker','hawker','buyer'],['sander','sandmoss','sander'],['hourguard','sander'],['buyer','goldbug','hawker'],['fennec','sander','fennec']]
+const town=[['puppet','waterjar'],['sandcat','puppet','sandcat'],['waterjar','waterjar','sandcat'],['puppet','sandcat','puppet'],['nightwatch','puppet'],['waterjar','puppet'],['sandcat','waterjar','sandcat']]
 const doors=id=>[1,2,3,4,5].map(n=>thing('door'+n,'关着的门',...at(id,'door'+n),...at(id,'door'+n+'h')))
 cave(83,{title:'埋城地下 · 一层',under:53,mood:'fire',band:[36,36],floor:1,dark:[.97,.95,.93],lantern:.08,
  subtitle:'沙子底下还是一座城。每天，有一扇门会自己开。',
@@ -142,11 +142,11 @@ cave(84,{title:'埋城地下 · 二层',under:53,mood:'fire',band:[37,37],floor:
 cave(85,{title:'埋城地下 · 三层',under:53,mood:'fire',band:[37,38],floor:3,dark:[.95,.93,.92],lantern:.08,
  subtitle:'城主的院子。大门朝外，锁却在里面。',
  upName:'回二层',menu:town,
- king:{room:'D',name:'还在收税的城主',body:'taxer',hp:6,skill:'sand',rest:900,enemies:['hourguard','sander','sander']},
+ king:{room:'D',name:'还在收税的城主',body:'taxer',hp:6,skill:'sand',rest:900,enemies:['hourguard','puppet','puppet']},
  points:[...doors(85),hoard(85),told(85,'tax','收税的木箱','箱子上了三把锁，里面全是沙。\n\n账上写着：“城主说，沙也算钱，一粒都不许少。”')]})
 
 /* 沙漏地宫, 38-40: the way to the bottom opens every three hours. */
-const glass=[['hourguard','goldbug'],['sandray','goldbug','sandray'],['brasscrab','sander','brasscrab'],['sander','sander','goldbug'],['dunelk','fennec'],['hourguard','sander'],['sandray','brasscrab','goldbug']]
+const glass=[['backward','scorpion'],['hourman','backward'],['scorpion','hourman','scorpion'],['backward','backward','scorpion'],['mender','hourman'],['hourman','scorpion'],['scorpion','backward','hourman']]
 cave(86,{title:'沙漏地宫 · 一层',under:53,mood:'fire',band:[38,39],floor:1,dark:[.94,.92,.92],lantern:.1,
  subtitle:'上面的沙漏到底，往下的门才开一会儿。',
  upName:'回沙漏坟场',downName:'下到沙漏底下',menu:glass,
@@ -154,7 +154,7 @@ cave(86,{title:'沙漏地宫 · 一层',under:53,mood:'fire',band:[38,39],floor:
 cave(87,{title:'沙漏地宫 · 二层',under:53,mood:'fire',band:[39,40],floor:2,hours:true,dark:[.92,.9,.92],lantern:.12,
  subtitle:'这里的沙往上流，也往下流。站久了，就不知道来了多久。',
  upName:'回一层',menu:glass,
- king:{room:'B',name:'倒沙的人',body:'pourer',hp:9,skill:'sand',held:true,enemies:['hourguard','sander','sander','sandray']},
+ king:{room:'B',name:'倒沙的人',body:'pourer',hp:9,skill:'sand',held:true,enemies:['hourguard','backward','backward','scorpion']},
  points:[hoard(87),told(87,'leak','漏沙的裂缝','玻璃裂了一道缝，沙从缝里往外漏，漏掉的比剩下的还多。\n\n有人拿手帕堵过。手帕也快成沙了。')]})
 
 /** Where they hang together with the open air. */

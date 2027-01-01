@@ -42,8 +42,21 @@ KINGS = {
  'suit':     dict(sh=(.13,.9), el=(.21,.76), wr=(.295,.6), fi=(.36,.46), neck=.965, waist=.64, hip=(.085,.48), hem=.29, leg=.1, top=.45, pit=.78, plate=(9,0), head=.16, gap=(.15,.2)),
  'lamplighter': dict(sh=(.13,.885), el=(.225,.73), wr=(.285,.6), fi=(.35,.45), neck=.945, waist=.68, hip=(.08,.54), hem=.25, leg=.075, top=.33, pit=.78, plate=(9,0), head=.11, gap=(.14,.215)),
  'ballast':  dict(sh=(.165,.8), el=(.235,.665), wr=(.29,.54), fi=(.33,.41), neck=.885, waist=.61, hip=(.1,.5), hem=-1, leg=0, top=-1, pit=.69, plate=(9,0), head=.1, gap=(.15,.2)),
+ # 七座洞穴自己的人（2026 年第二批）。pack=背上的东西单独一根骨头，低于这个 z、高于这个 y 的都算
+ 'carver':    dict(sh=(.12,.885), el=(.205,.77), wr=(.3,.625), fi=(.365,.475), neck=.94, waist=.675, hip=(.1,.5), hem=.235, leg=.07, top=.33, pit=.77, plate=(9,0), head=.1, gap=(.13,.2), pack=(.62,-.085)),
+ 'icecutter': dict(sh=(.13,.87), el=(.22,.715), wr=(.3,.61), fi=(.338,.488), neck=.92, waist=.64, hip=(.1,.5), hem=.305, leg=.09, top=.4, pit=.75, plate=(.77,.14), head=.1, gap=(.175,.2)),
+ 'prior':     dict(sh=(.125,.89), el=(.21,.745), wr=(.3,.615), fi=(.335,.485), neck=.925, waist=.68, hip=(.085,.54), hem=.1, leg=.05, top=.2, pit=.79, plate=(9,0), head=.11, gap=(.12,.2)),
+ 'scholar':   dict(sh=(.135,.88), el=(.215,.74), wr=(.305,.615), fi=(.355,.48), neck=.955, waist=.645, hip=(.09,.54), hem=.08, leg=.05, top=.2, pit=.785, plate=(9,0), head=.1, gap=(.13,.21)),
+ 'nightwatch':dict(sh=(.13,.88), el=(.215,.745), wr=(.285,.625), fi=(.345,.47), neck=.955, waist=.655, hip=(.09,.5), hem=.25, leg=.07, top=.36, pit=.775, plate=(9,0), head=.1, gap=(.125,.2)),
+ 'mender':    dict(sh=(.125,.79), el=(.22,.66), wr=(.295,.52), fi=(.338,.41), neck=.83, waist=.585, hip=(.1,.46), hem=.285, leg=.085, top=.36, pit=.69, plate=(9,0), head=.12, gap=(.125,.2)),
+ 'hourman':   dict(sh=(.13,.895), el=(.2,.735), wr=(.28,.59), fi=(.313,.47), neck=.97, waist=.69, hip=(.085,.54), hem=.31, leg=.07, top=.42, pit=.82, plate=(9,0), head=.1, gap=(.117,.2)),
+ 'puppet':    dict(sh=(.125,.82), el=(.212,.675), wr=(.3,.56), fi=(.354,.44), neck=.885, waist=.61, hip=(.095,.42), hem=.34, leg=.06, top=.4, pit=.765, plate=(9,0), head=.1, gap=(.11,.17)),
+ 'drownling': dict(sh=(.125,.91), el=(.2,.787), wr=(.284,.64), fi=(.357,.51), neck=.965, waist=.7, hip=(.085,.55), hem=.15, leg=.055, top=.3, pit=.8, plate=(9,0), head=.1, gap=(.118,.19)),
  'pourer':   dict(sh=(.11,.845), el=(.195,.72), wr=(.265,.63), fi=(.33,.545), neck=.93, waist=.72, hip=(.07,.57), hem=.045, leg=.05, top=.05, pit=.76, plate=(.82,.08), head=.145),
 }
+
+# 不是人形的：不分部位，骨头和权重在 src/creatures.js
+WILD = ['beetle','hermit','otter','copyhand','scorpion','camel','golden','ropesnake','ashmoth','blindfish','lampfish','underice','candle','waterjar','sandcat','snowman']
 
 def seg(P, A, B):
     """每个点到线段 AB 的距离（只看左右和上下）和走到了几成。"""
@@ -152,6 +165,17 @@ def reign(name, V, I):
         arm |= flood(side & (along > far * .6) & (off < .05), side & ((y < j['pit']) | ((up < .06) & (u > j['sh'][0]) & (y < j['sh'][1]))))
     arm |= (u > j['sh'][0] + .08) & (y > j['waist'] + .06)
     if name == 'tally': arm |= (u > .17 + (.55 - y) * .2) & (y > .41) & (y < .6) & (z > -.1)      # 垂到腰下的袖角
+    # 袖子里的碎布片不和袖子连着：整片都在袖子那一侧、挨着手臂的，跟着手臂走
+    lone = rep.copy()
+    root = np.arange(m)
+    while True:
+        low2 = root.copy(); np.minimum.at(low2, edge[:, 0], root[edge[:, 1]]); np.minimum.at(low2, edge[:, 1], root[edge[:, 0]])
+        if (low2 == root).all(): break
+        root = low2[low2]
+    lone = root[rep]
+    for c in np.unique(lone):
+        bit = lone == c
+        if bit.sum() < 400 and (y[bit] < j['sh'][1]).all() and (u[bit] > gap[bit]).mean() > .8 and y[bit].min() > j['hip'][1] - .12 and np.minimum(up, low)[bit].min() < .09: arm |= bit
     part[arm] = 6; part[arm & (along > -.01) & (off < .055)] = 4; part[arm & (np.minimum(up, low) < .045) & (along < 0)] = 4
     if name in ('soaked', 'ballast'): part[arm] = 4      # 短袖、光膀子，没有垂下来的大袖
     foot = y < j['hem']; part[foot & ~arm] = 1
@@ -163,14 +187,25 @@ def reign(name, V, I):
     part[(y > j['neck'] + .005) & (u < np.where(y > j['neck'] + .075, j['head'], min(j['head'], .085)))] = 5
     if name == 'listener': part[y > 1.0] = 5
     if name == 'tally': part[(y > .5) & (z < -.075 - .115 * (y - .53))] = 7      # 背后的木箱，自己一根骨头
+    if 'pack' in j: part[(y > j['pack'][0]) & (z < j['pack'][1])] = 7
+    if name == 'mender':       # 背上的沙斗，斗口伸到头顶上；斗笠是单独一块
+        box = ((z < -.085) & (y > .63)) | ((y > .84) & ((z < (y - .85) * .7 - .03) | (y > 1) | (u > .13)))
+        for c in np.unique(lone):
+            bit = lone == c
+            if z[bit].max() > .2 and y[bit].min() > .85: box[bit] = False
+            elif bit.sum() < 400 and y[bit].min() > .85: box[bit] = True
+        part[box] = 7
+    if name == 'hourman':      # 铜人是一节一节的：整节归手臂
+        for c in np.unique(lone):
+            if u[lone == c].min() > .09 and y[lone == c].min() > .4: part[lone == c] = 4
     if name == 'pourer': part[(y > .95) | ((y > .9) & (u < .07))] = 5
     return part
 
 kinds = ['躯干', '腿', '后发', '裙摆', '手臂', '头前发', '袖口', '肩甲', '披风']
-for name in a.who or [*J, *KINGS]:
+for name in a.who or [*J, *KINGS, *WILD]:
     q = dict(np.load(f'{a.dir}/{name}.npz'))
     if name == 'pourer': q['i'] = unlined(q['v'], q['i'].astype(int), .06, .6).astype(q['i'].dtype)
-    part = reign(name, q['v'], q['i']) if name in KINGS else cut(name, q['v'], q['i'], q['uv'], q['img']); q['part'] = part.astype(np.float32)
+    part = np.zeros(len(q['v'])) if name in WILD else reign(name, q['v'], q['i']) if name in KINGS else cut(name, q['v'], q['i'], q['uv'], q['img']); q['part'] = part.astype(np.float32)
     if name == 'tally': box = (part == 7)[q['i']]; c = q['v'][q['i']].mean(1); q['i'] = q['i'][box.all(1) | (~box.any(1) & ~((c[:, 1] > .74) & (c[:, 2] < -.05)))]      # 箱子要举起来，和后背粘着的面、翘在肩后的绳头去掉
     np.savez(f'{a.dir}/{name}.npz', **q); note = {k: int((part == i).sum()) for i, k in enumerate(kinds) if (part == i).any()}
     if not a.out: print(name, len(q['i']), '面', note); continue
@@ -201,6 +236,6 @@ for name in a.who or [*J, *KINGS]:
            'samplers': [{'magFilter': 9729, 'minFilter': 9987}], 'images': images, 'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': 0}}}],
            'extensionsUsed': ['EXT_texture_webp', 'KHR_mesh_quantization'], 'extensionsRequired': ['EXT_texture_webp', 'KHR_mesh_quantization'], 'accessors': accs, 'bufferViews': views, 'buffers': [{'byteLength': len(out)}]}
     text = json.dumps(new, separators=(',', ':')).encode(); text += b' ' * (-len(text) % 4)
-    with open(f'{a.out}/{name if name in KINGS else J[name]["file"]}.glb', 'wb') as w:
+    with open(f'{a.out}/{J[name]["file"] if name in J else name}.glb', 'wb') as w:
         w.write(struct.pack('<4sII', b'glTF', 2, 28 + len(text) + len(out)) + struct.pack('<I4s', len(text), b'JSON') + text + struct.pack('<I4s', len(out), b'BIN\0') + out)
     print(name, len(q['i']), '面', len(q['v']), '点', (28 + len(text) + len(out)) // 1024, 'KB', note)

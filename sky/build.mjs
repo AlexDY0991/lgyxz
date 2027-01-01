@@ -1,6 +1,6 @@
 /** Packs the flying game for the host: one script, one stylesheet, one page,
  * each named by its content so phones keep them for good. The game itself is
- * in game/ (see README.md); pad.js and pad.css are what 龙哥传说 adds. */
+ * in game/ (see README.md); pad.js and pad.css are what 第十三声 adds. */
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'

@@ -496,7 +496,7 @@ export async function boot(){
  $('loading').dataset.boot='loading'
  const game=new Client(),en=game.lang==='en'
  if(en){
-  $('loading').querySelector('h1').textContent='Legends of Longge'
+  $('loading').querySelector('h1').textContent='The Thirteenth Chime'
   $('loadline').textContent='Lighting the harbor lamps'
   $('startup')?.setAttribute('aria-label','Loading progress')
  }

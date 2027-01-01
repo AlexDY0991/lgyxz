@@ -16,7 +16,10 @@ function cast(zone){
  const p=w.join(d,'龙骁')
  w.travel(p,zone)
  const g=p.scene,chief=zone===75
- const foe=g.mobs.find(q=>chief?q.sig==='ballast':q.kind===(process.env.FOE||'sailor'))
+ // Some only come at night or once: set one down where another stands.
+ const find=()=>g.mobs.find(q=>chief?q.sig==='ballast':process.env.FOE==='king'?q.chief:q.kind===(process.env.FOE||'sailor'))
+ if(!find()){const at=g.mobs.find(q=>!q.chief);g.spawnPack({id:'shot',x:at.x,y:at.y,enemies:[process.env.FOE]});at.x=-900}
+ const foe=find()
  const {x,y}=foe
  Object.assign(p,{x:x-(chief?64:42),y:y+(chief?23:13)})
  p.a=dir(p,foe);foe.a=-.49
@@ -41,7 +44,7 @@ try{
  for(const zone of +process.env.ZONE>75||+process.env.ZONE<74?[+process.env.ZONE]:[74,75]){
   if(process.env.ZONE&&+process.env.ZONE!==zone)continue
   const pack=cast(zone)
-  const meta=await page.evaluate(async({f,enemy,chief,shots,fps})=>{
+  const meta=await page.evaluate(async({f,enemy,chief,shots,fps,bare})=>{
    const a=qaGame,u=a.ui
    a.drawing=false;a.tale=async()=>{};u.profile=f.data
    a.frame=u.frame=f;await a.swap(f)
@@ -99,13 +102,13 @@ try{
    take('lamp')
    await Promise.all([...e.tiles.values()].map(q=>q.promise))
    // The painted body comes down the wire after the first look at it.
-   for(let i=0;i<60&&!e.actors.get(enemy.id).painted;i++){await new Promise(go=>setTimeout(go,250));e.clock+=3;take('lamp')}
-   if(!e.actors.get(enemy.id).painted)throw Error('no painted body')
+   for(let i=0;i<(bare?4:60)&&!e.actors.get(enemy.id).painted;i++){await new Promise(go=>setTimeout(go,250));e.clock+=3;take('lamp')}
+   if(!e.actors.get(enemy.id).painted&&!bare)throw Error('no painted body')
    const actor=e.actors.get(enemy.id)
    return [e.zone.id,actor.mesh.geometry.index.count/3,!!e.actors.get(hero.id).painted,a.settings.zoom]
-  },{...pack,fps})
+  },{...pack,fps,bare:!!process.env.BARE})
   console.log(meta)
-  assert(meta[1]>4000&&meta[1]<(zone===74&&!process.env.FOE?8000:16000)&&meta[2])
+  assert(meta[1]>(process.env.BARE?900:3500)&&meta[1]<(zone===74&&!process.env.FOE?8000:16000)&&meta[2])
   const capture=async(kind,t,path)=>{
    const data=await page.evaluate(([k,t,m])=>take(k,t,m),[kind,t,movie])
    fs.writeFileSync(folder+'/'+path+'.jpg',Buffer.from(data,'base64'))

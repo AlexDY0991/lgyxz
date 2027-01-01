@@ -1,5 +1,5 @@
 /**
- * 龙哥传说 · world host. Run with Node.js 22.13 or newer.
+ * 第十三声 · world host. Run with Node.js 22.13 or newer.
  * The default bind is local only. GAME_HOST=0.0.0.0 is opt-in for a private LAN.
  * Public deployment needs HTTPS termination and an explicit public origin.
  */
@@ -806,7 +806,7 @@ export async function startHost(opts={}){
 }
 if(process.argv[1]&&resolve(process.argv[1])===ownFile){
  const proc=await startHost()
- console.log('龙哥传说 Legends of Longge\n本机游玩 '+proc.url+'/')
+ console.log('第十三声 The Thirteenth Chime\n本机游玩 '+proc.url+'/')
  if(proc.share)console.log('队友可访问 '+proc.share+'/')
  console.log('世界运行中。按 Ctrl+C 保存并结束。')
  for(const sig of ['SIGTERM','SIGINT','SIGHUP'])process.once(sig,()=>proc.close().then(()=>process.exit(0)))

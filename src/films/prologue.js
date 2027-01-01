@@ -103,7 +103,7 @@ export const prologue={
     const low=g.createLinearGradient(0,H*.44,0,H*.8);low.addColorStop(0,'rgba(6,6,10,0)');low.addColorStop(1,'rgba(6,6,10,'+.9*q+')');g.fillStyle=low;g.fillRect(0,H*.44,W,H*.56)
     motes(g,u+30,W,H,{n:60,rise:.09,a:.9*q,seed:31})
     if(q<=0)return
-    const name=either('龙哥传说','Legends of Longge'),s=H*either(.2,.125)*(1.14-.14*out(px((u-1.1)/2.6))),y=H*.765
+    const name=either('第十三声','The Thirteenth Chime'),s=H*either(.2,.125)*(1.14-.14*out(px((u-1.1)/2.6))),y=H*.765
     glowAt(g,'#ffb45e',W/2,y,W*.32*q,.3*q,H*.2)
     g.save();g.globalAlpha=q;g.textAlign='center';g.textBaseline='middle';g.font='800 '+s+'px '+textFace;g.letterSpacing=s*.08+'px'
     g.shadowColor='#0a0806';g.shadowBlur=s*.3;g.shadowOffsetY=5;g.fillStyle='#201811';g.fillText(name,W/2+s*.04,y+2)

@@ -1,6 +1,6 @@
 # 飞行挑战（CoolFly Dream ST）
 
-玩家在云冠港找试飞员「凌空」对话进入。飞行游戏本身来自 `AlexDY0991/productvideo` 仓库的 `dream-st-coast`（提交 `b98deb9`），在这里只加了手机操作和与龙哥传说的连接。
+玩家在云冠港找试飞员「凌空」对话进入。飞行游戏本身来自 `AlexDY0991/productvideo` 仓库的 `dream-st-coast`（提交 `b98deb9`），在这里只加了手机操作和与第十三声的连接。
 
 ## 文件
 
@@ -10,7 +10,7 @@
 - `fonts.py`：改了飞行游戏里的文字后，用它重做 `public/sky/` 里的字体。
 - 图片和字体在 `public/sky/`；港口里的人物图是 `public/npc10.webp`，由游戏里的飞机模型渲染。
 
-## 在龙哥传说里
+## 在第十三声里
 
 - `src/sky.js`：总开关 `SKY_OPEN`、六条航线、成绩判定、排行排序。航线数据必须和 `game/js/levels.js` 一致，`qa/sky.mjs` 会对照。
 - `src/ui/airfield.js`：凌空的页面，以及盖在游戏上的飞行层。

@@ -227,7 +227,7 @@ const mp = new V3(), mn = new V3(), draw = (dt = 1 / 60) => {
   post.render(scene, cam, dt);
 };
 let last = 0, ft = 16, ftN = 0, good = 0; const loop = now => {
-  requestAnimationFrame(loop); const raw = Math.max(0, now - last), dt = Math.min(raw / 1000, .1); /* 接入龙哥传说：.05 改 .1，帧率低到 10 帧时计时仍与真实时间一致 */ last = Math.max(last, now); /* 首帧时间戳可能早于 last，dt 不得为负 */ if (S.mode === 'pause' || S.hold || S.busy || !S.ready) return; sim(dt); draw(dt); hud(dt); { const o = S.nightT ? 0 : 1; if (S.mode !== 'count' && G.Sky.job[o] && ft < 30) G.Sky.step(o, 1); } // 另一套天空在后台分块烘焙
+  requestAnimationFrame(loop); const raw = Math.max(0, now - last), dt = Math.min(raw / 1000, .1); /* 接入第十三声：.05 改 .1，帧率低到 10 帧时计时仍与真实时间一致 */ last = Math.max(last, now); /* 首帧时间戳可能早于 last，dt 不得为负 */ if (S.mode === 'pause' || S.hold || S.busy || !S.ready) return; sim(dt); draw(dt); hud(dt); { const o = S.nightT ? 0 : 1; if (S.mode !== 'count' && G.Sky.job[o] && ft < 30) G.Sky.step(o, 1); } // 另一套天空在后台分块烘焙
   // 自适应分辨率，优先保证流畅
   if (raw < 250) { ft += (raw - ft) * .06; if (++ftN > 50) { if (ft > 23 && scale <= .75 && post.fx > 0) { post.fx = 0; ftN = 0; } else if (ft > 23 && scale > .5) { scale = Math.max(.5, scale * .86); ftN = 0; good = 0; resize(); } else if (ft < 14 && scale < 1 && ++good > 240) { scale = Math.min(1, scale * 1.1); good = 0; ftN = 0; resize(); } } }
 };

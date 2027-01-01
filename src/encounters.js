@@ -36,6 +36,22 @@ export const beasts={
  drowned:['溺钟人','scribe.wreck',1.12,3,'fan'],sailor:['泡胀的水手','scribe.wreck',1.12,3,'fan'],tally:['点货的','tally',1.16,10,'crate',true],echoes:['昨日之影','soldier.echo',1.08,3.6,'slash'],
  lantern:['引灯蛾','moth',1.34,2.3,'heal'],skiff:['云鳐','ray',.72,3.3,'arc'],
  crystal:['晶壳巨蟹','crab',1.5,9.5,'rush',true],dial:['铜晷守卫','warden.brass',.66,11,'rush',true],
+ // Under the large fields every cave keeps its own (creatures.js, kings.js).
+ ropesnake:['缆绳蛇','ropesnake',1,2.5,'line'],jelly:['灯笼水母','jelly',1,2.3,'heal'],
+ beetle:['晶甲虫','beetle',1,2.7,'leap'],ashmoth:['吃灯油的灰蛾','ashmoth',1,2.3,'heal'],
+ blindfish:['骨缝里的盲鱼','blindfish',1,2.4,'leap'],hermit:['抱骨头的寄居蟹','hermit',1,3.7,'rush'],
+ lampfish:['送葬的灯鱼','lampfish',1,3.2,'arc'],carver:['刻名人','carver',1.18,10.3,'slips',true],
+ otter:['冰水獭','otter',1,2.7,'rush'],drownling:['提着冰灯的溺水人','drownling',1.08,3.3,'fan'],
+ icepin:['冰针虫','icepin',1,2.4,'line'],icecutter:['凿冰人','icecutter',1.2,10.8,'fork',true],
+ candle:['没吹灭的烛人','candle',1,3,'slash'],copyhand:['抄经的手','copyhand',1,2.6,'line'],
+ scholar:['石化的读书人','scholar',1.08,3.8,'slash'],prior:['查夜的师父','prior',1.24,11,'gaze',true],
+ puppet:['没散场的戏偶','puppet',1,3,'slash'],waterjar:['卖水的陶罐','waterjar',1,3.6,'rush'],
+ sandcat:['沙猫','sandcat',1,2.7,'leap'],nightwatch:['收摊的更夫','nightwatch',1.2,11.2,'gong',true],
+ backward:['倒着走的影子','backward',1.08,3.5,'slash'],scorpion:['沙漏蝎','scorpion',1,3.8,'line'],
+ hourman:['量时辰的铜人','hourman',1.1,4,'fan'],mender:['补沙人','mender',1.2,11.6,'pour',true],
+ // Only after dark, on the large fields.
+ ember:['掉下来没灭的星','ember',1,2.8,'rush'],snowman:['替人守夜的雪人','snowman',1,3.9,'arc'],camel:['点灯的骆驼骨架','camel',1,5,'arc'],
+ golden:['金色来客','golden',1,2.7,'leap'],
  keeper:['第八守钟人','keeper',1.12,0,'boss'],jar:['空时钟罩','jar',1,1,'slash'],
  upstream:['逆流幼龙','wyrm.ice',.5,9.5,'fan',true],verger:['守名人','scribe.vigil',1.4,10.5,'arc',true],
  // 七人庭.
@@ -66,6 +82,11 @@ export const ring=(o,r,inner,extra={})=>({shape:'ring',...at(o),r,inner,...extra
 const act=(m,sec)=>m.attackAt=sec
 const traits=['rage','ward','split','swift','burst','leech']
 const originNames={4:'stag',6:'curator',3:'warden',7:'wyrm',5:'whale',43:'watch',47:'keeper',51:'judge',56:'host',60:'mute',63:'peddler',67:'sandman'}
+/** A cave's own people answer its master. */
+const native={73:{iron:'lamplighter'},75:{acolyte:'sailor'},77:{acolyte:'lampfish',drake:'blindfish'},79:{hound:'otter'},85:{spike:'nightwatch',drake:'sandcat'},87:{spike:'mender',drake:'scorpion'}}
+/** How a strike is drawn when its style has no picture of its own. */
+const drawn={fork:'beam',pour:'beam',gong:'crate',slips:'fan',gaze:'fan'}
+const near={rush:89,fan:58,beam:96,leap:44,fork:90,pour:92,slips:64,gaze:70,gong:46}
 const tolls=['一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
 
 /** Field bosses: a signature skill on its own clock, help called at health
@@ -76,7 +97,8 @@ export const fieldBoss={
  sand:{first:3.5,cd:10,calls:[[.5,['spike','drake']]]},
  past:{first:2.5,cd:8,calls:[]},
  toll:{first:3,cd:8,calls:[[.6,['acolyte','drake']],[.3,['acolyte','acolyte']]],rage:.3},
- ballast:{first:3,cd:8,calls:[[.6,['acolyte','acolyte']]],rage:.3}
+ ballast:{first:3,cd:8,calls:[[.6,['acolyte','acolyte']]],rage:.3},
+ breach:{first:3,cd:8.5,calls:[[.5,['hound','hound']]],rage:.3}
 }
 /** Who answers a field boss's call out on the newer maps. */
 const help={40:{hound:'miner',iron:'dial',spike:'crystal',drake:'skiff',acolyte:'echoes'},
@@ -275,7 +297,7 @@ export class Encounters extends Combat {
  harmful(e,marks,n,props={}){
   for(const h of marks){
    // Ordinary foes tag the strike with their style so it is drawn as theirs.
-   const mob=!e.boss&&!e.dummy&&e.style?h.impact||(e.style==='heal'?'line':e.style):undefined
+   const mob=!e.boss&&!e.dummy&&e.style?h.impact||(e.style==='heal'?'line':drawn[e.style]||e.style):undefined
    this.fx(h.shape==='line'?'wave':h.shape==='cone'?'slash':'burst',h,{c:h.c||red,r:h.r,a:h.cue==='leap'?dir(e,h):h.a,angle:h.angle,to:h.to,mob,flash:e.boss?.27:.12,shake:e.boss?.5:.08})
   }
   for(const p of this.allies())if(live(p)&&marks.some(h=>expose(p,h))){
@@ -348,7 +370,7 @@ export class Encounters extends Combat {
   if(e.openUntil>this.t){e.speed=0;return}
   const isRanged=['arc','heal','line'].includes(e.style)
   const harm=e.elite?.114:this.z.id===1?.038:this.z.party?.066:.054
-  const distance=dst(e,target),reach=isRanged?119:e.style==='rush'?89:e.style==='fan'?58:e.style==='beam'?96:e.style==='leap'?44:28
+  const distance=dst(e,target),reach=isRanged?119:near[e.style]||28
   const slow=(e.slowUntil>this.t?1-e.slow:1)*(e.affix==='swift'?1.45:1)
   if(!this.z.dungeon&&this.habit(e,target,distance,harm,dt))return
   const ready=this.t>=e.attackAt
@@ -412,6 +434,25 @@ export class Encounters extends Combat {
   }else if(e.style==='beam'){
    // The lamp goes down and its light runs straight out along the floor.
    this.strikeWind(e,1.5,'按灯',false,[bar(e,step(e,a,Math.max(140,distance+30)),12)],h=>this.harmful(e,h,harm*1.35,{slow:1}),2.2)
+  }else if(e.style==='fork'){
+   // 凿冰人: one blow, and the ice opens three ways from it.
+   this.strikeWind(e,1.5,'凿冰',false,[-.5,0,.5].map(q=>bar(e,step(e,a+q,Math.max(128,distance+24)),10)),h=>this.harmful(e,h,harm*1.35,{physical:true,slow:1}),2.2)
+  }else if(e.style==='pour'){
+   // 补沙人 tips the hopper; what has run out lies in the way for a while.
+   const to=step(e,a,Math.max(138,distance+28))
+   this.strikeWind(e,1.5,'倒沙',false,[bar(e,to,13)],h=>{
+    this.harmful(e,h,harm*1.3,{slow:1.2})
+    const lie={id:this.id(),source:e.id,start:this.t,end:this.t+2.6,c:amber,...bar(e,to,13)}
+    this.threats.push(lie);this.after(2.6,()=>this.harmful(e,[lie],harm*.9,{slow:1.4}),e)
+   },2.4)
+  }else if(e.style==='slips'){
+   this.strikeWind(e,1.45,'插骨片',s%2===0,[fan(e,target,92,1.15)],h=>this.harmful(e,h,harm*1.4,{physical:true}),2.1)
+  }else if(e.style==='gaze'){
+   // 查夜的师父 opens the lamp: get behind him.
+   this.strikeWind(e,1.65,'开灯查夜',true,[fan(e,target,112,1.9)],h=>this.harmful(e,h,harm*1.45,{slow:1.4}),2.3)
+  }else if(e.style==='gong'){
+   // Right beside the gong it is quiet.
+   this.strikeWind(e,1.5,'收摊锣',false,[ring(e,78,24)],h=>this.harmful(e,h,harm*1.35,{stun:.5}),2.2)
   }else if(e.style==='arc'){
    this.strikeWind(e,1.45,'坠星',true,[disk(target,30,{cue:'arc'})],h=>this.harmful(e,h,harm*1.35,{slow:1}),2.25)
   }else if(e.style==='leap'){
@@ -517,7 +558,7 @@ export class Encounters extends Combat {
    c.done=true
    this.announce(e.name+' 呼来了援手','','info')
    const from=this.mobs.length
-   const aid=help[this.z.base||this.z.under||this.z.id];this.addWave(e,aid?c[1].map(k=>aid[k]):c[1],e.group)
+   const aid=native[this.z.id]||help[this.z.base||this.z.under||this.z.id];this.addWave(e,aid?c[1].map(k=>aid[k]):c[1],e.group)
    for(const m of this.mobs.slice(from))m.calledBy=e.id
   }
   if(def.rage&&!e.rage&&e.hp<e.mhp*def.rage){
@@ -553,6 +594,14 @@ export class Encounters extends Combat {
    }else{
     const far=near.sort((a,b)=>dst(b,e)-dst(a,e))[0]||target
     this.strikeWind(e,1.15,'钟索',false,[bar(e,step(e,dir(e,far),175),14)],h=>this.harmful(e,h,.46,{physical:true}),1.3)
+   }
+  }else if(e.sig==='breach'){
+   // 冰底下的东西: a shadow grows under whoever is near and the ice comes up;
+   // then a long breath in, and only close to its jaw is it still.
+   if((e.tolls=(e.tolls||0)+1)%2){
+    this.strikeWind(e,1.7,'顶破冰面',false,[...near.map(p=>disk(p,40)),disk(step(e,this.rng()*6.28,80),40)],h=>this.harmful(e,h,.5,{physical:true,stun:.5}),1.4)
+   }else{
+    this.strikeWind(e,2,'吸一口气 · 可打断',true,[ring(e,128,46)],h=>this.harmful(e,h,.5,{slow:1.6}),1.5)
    }
   }else if(e.sig==='ballast'){
    // 压舱的人: the anchor chain swung round him, safe close to his stones, and
