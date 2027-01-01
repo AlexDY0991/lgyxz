@@ -481,6 +481,10 @@ export function supportLife(e){
 }
 export function supportArt(g,e,v,floor,low){
  const {key,type,way}=e
+ // The passive uses the same coral beam for damage and healing. Leave
+ // its colour neutral and keep the larger active wave readable.
+ if(key==='H10P'&&type==='beam'&&e.source===v.me?.id&&
+  v.spells?.fx.some(q=>q.depth&&(q.key==='H10Q'||q.key==='H10E')))g.globalAlpha*=.38
  if(type==='hit'&&!e.thorn)return false
  let fn=e.thorn?garden:null
  if(type==='knack'){
@@ -493,6 +497,7 @@ export function supportArt(g,e,v,floor,low){
   if(key==='H13P'&&way&&e.duration===.3)fn=moon
  }
  if(!fn)return false
+ if(e.depth&&!floor)return true
  const p=v.actors.get(e.source)
  if(type==='cast'&&(!p||p.dead))return true
  const risk=v.risk||v.frame.threats?.length

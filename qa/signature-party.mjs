@@ -104,15 +104,18 @@ try{
    e.draw(f,focus,.016,true)
    if(rings)throw Error('solo group call')
    g.stroke=stroke
-   if(trio){
-    // Switch the local guard between a real mesh and its painted fallback
+   if(trio||quartet){
+    // Switch the local guard or wave between a real mesh and its painted fallback
     // while the other six casters are still present.
     const hero=f.me
-    spells.add({type:'cast',key:'H01W',source:hero.id,way:0,x:hero.x,y:hero.y,a:1})
-    const guard=spells.fx.at(-1)
+    const cue={source:hero.id,x:hero.x,y:hero.y,a:1}
+    spells.add(quartet?{...cue,type:'wave',key:'H10Q',way:1,to:foe}:
+     {...cue,type:'cast',key:'H01W',way:0})
+    const stamp=spells.fx.at(-1)
+    stamp.age=.16
     function expectDepth(wanted){
      e.draw(f,focus,.016,true)
-     if(guard.depth!==wanted||e.depthSkills.body.mesh.visible!==wanted)throw Error('guard depth '+wanted)
+     if(stamp.depth!==wanted||e.depthSkills.body.mesh.visible!==wanted)throw Error(stamp.key+' depth '+wanted)
     }
     v.reduced=false
     f.threats=[]

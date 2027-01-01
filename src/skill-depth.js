@@ -1,16 +1,13 @@
 // Local skill silhouettes. Map x,z and model height are in the same units.
 // Two bounded draws, independent of the number of links, shards and trails.
 import * as T from 'three'
-import {S,U} from './core.js'
+import {U} from './core.js'
 import {arrowProgress} from './battle-light.js'
 
-const {sin,cos,PI}=Math,tau=2*PI,up=[0,1,0],right=[1,0,0]
-const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>1-(1-sat(x))**3
-const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]
-const unit=a=>{const d=Math.hypot(...a)||1;return [a[0]/d,a[1]/d,a[2]/d]}
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
-const mix=(a,b,k)=>add(a,add(b,a,-1),k),dir=a=>[sin(a),0,cos(a)]
-const pos=(e,h=0)=>[e.x,h,e.y/S]
+import {tau,up,right,sat,ease,add,unit,cross,mix,dir,pos,joint} from './skill-shapes.js'
+import {supportDepth} from './support-depth.js'
+
+const {sin,cos,PI}=Math
 const white=0xfff5cc,gold=0xffb637,bronze=0x8b421b,red=0xff4116,ice=0x9eefff
 const palette=new Map()
 class Batch{
@@ -60,15 +57,6 @@ class Batch{
  }
 }
 
-// Keep shaft positions fixed on release. A guard, in contrast, follows the wrist.
-function joint(actor,name,reach,fallback){
- const mounts=actor.skillJoints??={}
- const b=mounts[name]??=actor.space.getObjectByName(name)
- if(!b)return fallback
- b.updateWorldMatrix(true,false)
- const m=b.matrixWorld.elements,p=[0,1,2].map(i=>U*(m[12+i]+reach*m[4+i]))
- return Math.hypot(...add(p,fallback,-1))<43&&p[1]>1?p:fallback
-}
 function guard({body:b,light:l},e,me,actor){
  const t=e.age,k=(.36+.64*ease(t*4))*sat((e.life-t)*5)
  const f=dir(e.a),base=pos(me,18)
@@ -299,7 +287,7 @@ export class SkillDepth{
    if(skip||e.source!==me.id||e.mob||e.age>=e.life)continue
    const {key,type}=e
    const heavy=key==='H09K'&&type==='knack'
-   if(!heavy&&e.way==null)continue
+   if(!heavy&&e.way==null&&!(key==='H13K'&&type==='knack'))continue
    const n=body.n,m=light.n
    body.overflow=light.overflow=false
    if(key==='H01W'&&type==='cast')(e.way?wyrm:guard)(this,e,me,actor)
@@ -311,7 +299,7 @@ export class SkillDepth{
     // their own contact, while a later burn (no hero) keeps its ember art.
     if(this.hits.get(e.who)===e.age)continue
     this.hits.set(e.who,e.age);impact(this,e)
-   }else continue
+   }else if(!supportDepth(this,e,frame,actor))continue
    // Never replace the original stroke with a partial mesh on overload.
    if(body.overflow||light.overflow){body.n=n;light.n=m}
    else e.depth=true

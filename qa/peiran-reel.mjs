@@ -16,7 +16,10 @@ try{
  await page.waitForFunction(()=>qaGame.demo&&qaGame.engine?.zone?.id===7&&!qaGame.loading)
  const hero=Number(process.env.HERO||12),sets=[]
  // DEPTH=1 captures the same shot against two builds of the renderer.
- const depth=!!process.env.DEPTH,shot={1:1,9:0,8:3,12:0}[hero]
+ // DEPTH=extra captures one additional support skill per hero.
+ const depth=!!process.env.DEPTH,extra=process.env.DEPTH==='extra'
+ const shot=extra?{11:2,13:2,7:0,10:2}[hero]:{11:1,13:0,7:1,10:0,1:1,9:0,8:3,12:0}[hero]
+ if(depth)assert(shot!=null,'missing shot for hero '+hero)
  const lengths={7:[20,30,18,30],10:[20,32,22,31],11:[16,30,19,31],13:[30,20,23,32],1:[16,52,16,115],9:[17,45,15,29],8:[18,29,20,84]}[hero]
  for(let style of [0,1])for(let i=0;i<4;i++){
   const fork=Number(process.env.FORK??(style?[2,2,1,1]:[2,1,2,1])[i])
@@ -67,7 +70,7 @@ try{
   fs.mkdirSync(dir,{recursive:true})
   const sample={11:[[5],[12],[7],[10,26]],13:[[11],[7],[10],[8]],7:[[6],[11],[7],[9,17]],10:[[7],[12,26],[12],[10]],1:[[6],[11],[5],[10,106]],9:[[5],[13],[5],[10]],8:[[8],[12,21],[8],[10,30,50]]}[hero]
   const reel={11:[0,30,0,0],13:[30,0,0,0],7:[0,0,0,30],10:[0,0,0,31],1:[0,52,0,0],9:[17,0,0,0],8:[0,0,0,36]}[hero]
-  const picks={1:[7,11,16,24],8:[10,14,20,24],9:[3,4,5,7],12:[5,7,9,10,11,12]}[hero]
+  const picks=extra?{11:[6,12],13:[11],7:[4,6],10:[10]}[hero]:{11:[7,12,17],13:[9,11,12,14],7:[8,11,16],10:[5,6,7,8],1:[7,11,16,24],8:[10,14,20,24],9:[3,4,5,7],12:[5,7,9,10,11,12]}[hero]
   const limit=depth?Math.min(set.length,hero===9?17:25):set.length
   for(let n=0;n<limit;n++){
    const skip=depth?quick&&n&&!picks.includes(n):(quick||process.env.REEL&&n>=reel?.[i])&&![0,...(sample||[[7,9],[4,8],[5,7],[10,14]])[i]].includes(n)

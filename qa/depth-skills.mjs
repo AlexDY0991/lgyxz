@@ -12,7 +12,8 @@ hand.name='heldR';hand.position.set(.5,1,0)
 space.add(hand);group.add(space)
 const arrays=scene.children.map(m=>m.geometry.attributes.position.array)
 let peak=0,draws=0
-for(const [hero,i] of [[1,1],[9,0],[8,0],[8,1],[8,3],[12,0]]){
+const support=[[11,1],[11,2],[13,0],[13,2],[7,1],[7,0],[10,0],[10,2]]
+for(const [hero,i] of [[1,1],[9,0],[8,0],[8,1],[8,3],[12,0],...support]){
  const shapes=[]
  for(const way of [0,1]){
   spells.clear()
@@ -24,10 +25,16 @@ for(const [hero,i] of [[1,1],[9,0],[8,0],[8,1],[8,3],[12,0]]){
    for(const e of f.events)spells.add(e)
    renderer.paint(view,f,false)
    const chosen=spells.fx.filter(e=>e.depth&&e.type!=='hit')
+   if(hero===13&&i===0){
+    const moths=chosen.filter(e=>e.key==='H13K'),returns=chosen.filter(e=>e.key==='H13P')
+    if(f===frames[6]&&!way)assert.deepEqual(moths.map(e=>e.i),[0,1,2,3,4,5])
+    if(f===frames[8]&&way)assert.equal(returns.length,2)
+    assert(!chosen.some(e=>e.key==='H13P'&&e.duration!==.3))
+   }
    if(chosen.length){
     assert(!renderer.body.overflow&&!renderer.light.overflow)
     const n=renderer.body.n
-    if(n)shapesHere.add(n+' '+arrays[0][0])
+    if(n)shapesHere.add([n,...arrays[0].slice(0,12),...arrays[0].slice(n*3-9,n*3)].join(','))
     if(hero===9){
      assert.equal(chosen.length,way?5:1)
      const shot=chosen[0]
@@ -92,4 +99,27 @@ assert(!spells.fx.some(e=>e.depth))
 spells.clear()
 renderer.paint({actors:new Map(),detail:{spells}},{},false)
 assert(!scene.children.some(m=>m.visible))
+// A continuing link follows only a live and explicitly selected ally.
+for(const [hero,i] of [[11,1],[13,2],[7,1]]){
+ const f=sequence(0,i,0,{hero,count:3})[2]
+ const target=f.units.find(u=>u.id!==f.me.id&&u.player)
+ assert(target)
+ spells.clear()
+ for(const e of f.events)emit(e)
+ const take=()=>{
+  renderer.paint(view,f,false)
+  assert(renderer.body.n>0)
+  return arrays[0].slice(0,renderer.body.n*3)
+ }
+ const first=take()
+ target.x+=23
+ const moved=take()
+ assert.equal(first.length,moved.length)
+ assert.notDeepEqual(first,moved)
+ target.dead=true
+ const alone=take()
+ assert(alone.length<moved.length)
+ f.units=f.units.filter(u=>u!==target)
+ assert.deepEqual(take(),alone)
+}
 console.log('PASS skill geometry, contact, fallback, fixed buffers, peak vertices per pass',peak,'draws',draws)
