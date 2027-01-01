@@ -2512,7 +2512,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 霜语	Frostwhisper
 月蚀	Moon Eclipse
 裂空	Skyrend
-流火	Falling Fire
+流火	Thaw
 深渊	Abyss
 幽冥	Netherworld
 苍穹	Firmament
@@ -9409,3 +9409,257 @@ AI / 镜像	AI / Mirrors
 （他写下“无人认领”。想了想，划掉了。）	(He writes "Unclaimed". Thinks about it. Crosses it out.)
 （他改成：有人来找过。）	(He writes: Somebody came looking.)
 他要找的那一天，没有人卖过。	The day he's looking for, nobody ever sold.
+
+# Round 41 · skills and styles
+每 6 秒一次：挨打后，下一记盾击多打 60% + 护甲的一半，并回 7% 生命。	After taking a hit, your next shield bash deals an extra 60% plus half your Armor and restores 7% HP. Once every 6s.
+扇形盾拍 110%，减速，被打中的怪都转头打你。	Bash in a cone for 110%, slowing and taunting enemies hit.
+列盾	Brace
+举盾 2.5 秒，正面伤害少受 65%；放下时反震 30% + 护甲的一半 + 生命的 5%。	Block 65% of frontal damage for 2.5s. Release a shockwave for 30% plus half your Armor and 5% of your HP.
+援阵	Intercede
+冲到一名队友身边，两人各得 15% 生命的护盾，落点 70%。	Rush to an ally. Deal 70% on arrival and shield both of you for 15% HP.
+立门	Hold the Gate
+立起一扇门，砸地 200%，削韧 20；门后所有人 8 秒少受 40%。	Slam down a gate for 200% and 20 Break. Allies behind it take 40% less damage for 8s.
+周围怪物强制打你 4 秒，期间自己少受 30%，并打 120%。	Taunt nearby enemies for 4s, deal 120% and take 30% less damage.
+看准大招举盾，挡完反震；谁残血就冲过去站到他前面。	Brace for the big hit, then rush to shield a wounded ally.
+站在最前面，替全队把伤害吃下来。	Take the front line and soak up damage for the party.
+离手	Unbound
+盾在手：少受 15%。盾离手：多受 10%，普攻 +25% 并能打两个，吸血 1.5 倍。暴击伤害常驻 +40%。	Shield in hand, take 15% less damage. Without it, take 10% more, hit two foes with basic attacks for +25% damage and gain 1.5× life steal. Always gain +40% crit damage.
+没有专职坦克时顶上去，同时打出像样的伤害。	Fill in for a missing tank while keeping up the pressure.
+掷盾	Shield Hurl
+把盾砸出去 140%，削韧 5，盾落地 8 秒。	Hurl your shield for 140% and 5 Break. It stays on the ground for 8s.
+龙爪	Dragon Claw
+连抓三下，每下 45%；盾离手时每下 65%。	Claw three times for 45% each, or 65% each without your shield.
+扑盾	Reclaim
+扑到盾边捡起，震开周围 110%，得 8% 生命护盾，立刻刷新龙爪。	Leap to your shield and pick it up. Deal 110% around you, gain an 8% HP shield and reset Dragon Claw.
+龙落	Dragonfall
+跃起砸地 320%，削韧 25，之后 8 秒伤害 +15%。	Leap and slam for 320% and 25 Break. Gain +15% damage for 8s.
+震关	Gatecrasher
+把盾一路踢出去，直线 190%，削韧 12。	Kick your shield through a line of foes for 190% and 12 Break.
+把盾扔出去，进入“离手”状态空手猛攻；快撑不住就扑回去捡盾。	Throw your shield, fight barehanded, then leap back to it before you get overwhelmed.
+把自己致命的一半（最多 15%）、急速的六成分给全队。	Share half your crit chance (up to 15%) and 60% of your Haste with the party.
+音符在两个怪之间弹，80% 再 50%，顺便给两名队友各回 50%。	Bounce a note between two foes for 80% then 50%. Heal two allies for 50% each.
+5 秒全队急速 +10%，再加上你自己的急速。	Give the party 10% Haste plus your own Haste for 5s.
+一圈打断 110%，削韧 20。	Interrupt nearby foes for 110% and 20 Break.
+最多弹 3 秒，每拍 50%；再按一次收尾，收得越晚，全队伤害加成越高（10%→20%），持续 8 秒。	Play for up to 3s, dealing 50% per beat. Tap again to end. The longer you play, the greater the party damage bonus (10% to 20%) for 8s.
+6 秒全队少受 12%，用来替掉旅歌，适合难打的首领。	The party takes 12% less damage for 6s. Replace the travel song for tough bosses.
+旅歌别断，终章等队友爆发时再收。	Keep your song up and time the finale for the party’s burst.
+自己打得少，但让每个队友都变强。	Your own hits are light, but everyone hits harder with you there.
+余响	Resonance
+最多攒 5 个音。必暴的音，超过 150% 的致命伤害再多算六成。拨弦按拍子走，不受急速影响。	Store up to 5 notes. Guaranteed crits gain an extra 60% of crit damage above 150%. Haste does not change Pluck’s beat.
+攒几个音，一口气全弹出去，再滑开。	Gather notes, release them together, then slip away.
+拨弦	Pluck
+135%，攒一个音。	Deal 135% and gain one note.
+回弦	Reprise
+把音全收回来：一个音 80%，每多一个 +55%；四个以上必暴，再加终响 150%，每个音削韧 3。	Recall all notes for 80% plus 55% for each extra note. With 4+ notes, always crit and add a 150% finale. Each note deals 3 Break.
+滑音	Glissando
+滑开，躲过一招，攒一个音。	Slide clear of one attack and gain a note.
+一人千声	Choir of One
+必暴 320%，直接攒满 5 个音，刷新回弦。	Crit for 320%, gain all 5 notes and reset Reprise.
+断弦	Snap the Strings
+把音炸在一处，每个音 80%，旁边 60%。	Detonate notes at a point for 80% each and 60% nearby.
+拨弦攒音，四个音以上再回弦；滑音躲招顺便多一个音。	Pluck until you have four notes, then use Reprise. Dodge with Glissando for an extra note.
+霜裂	Frostfracture
+每次打中加一层霜。普通怪约 4 层冻住并碎开，打 70%，溅到旁边；首领冻不住，约 8 层碎一次，打 120%，削韧 6。	Hits add Frost. At about 4 stacks, freeze and shatter foes for 70% with splash. Bosses resist freeze and shatter at about 8 stacks for 120% and 6 Break.
+一地冰刺 115%。	Raise ice spikes in an area for 115%.
+圈住一群怪 110%，冻住 2 秒，削韧 8。	Trap a group for 110%, 2s of freeze and 8 Break.
+冰镜	Ice Mirror
+15% 生命的护盾，3 秒后碎开 110%。	Gain a 15% HP shield that shatters after 3s for 110%.
+引导 4 秒，八波雪各 52%，里面的怪走不快。	Channel 8 waves of snow over 4s for 52% each, slowing foes inside.
+往前铺一条冰，打 90%，自己顺着滑过去，怪过不来。	Lay an icy path for 90%. Slide across and block enemies.
+把怪聚在一起放冰，让霜自己攒起来，冻住就碎。	Group enemies and cover them in frost until they freeze and shatter.
+怪一多就找她：冻住、打碎，再冻下一批。	Freeze a pack, shatter it, then turn to the next.
+火招会留下燃烧，6 秒烧完，新的叠在旧的上面。燃烧可以暴击。走动中放的飞火，燃烧少三成半。常驻多受 5%。	Fire skills stack burns over 6s. Burns can crit. Casting Firebolt on the move reduces its burn by 35%. You always take 5% more damage.
+盯住一个硬目标，先点着慢慢烧，再一次全化开。	Focus on one tough target. Stack burns, then cash them in.
+飞火	Firebolt
+追着目标飞 90%，再留下 100% 的燃烧。	Home in for 90% and apply a 100% burn.
+把剩下的燃烧一次放出来，必定暴击，致命率越高放得越多；旁边的怪吃三成，削韧 10。	Consume the remaining burn in a guaranteed crit. Higher crit chance releases more damage. Splash 30% nearby and deal 10 Break.
+烬步	Cinderstep
+从火里穿过去 50%，给目标加 80% 燃烧。	Dash through the flames for 50% and apply an 80% burn.
+8 秒内飞火只要 1 秒冷却，燃烧会烧到旁边两个。	For 8s, Firebolt has a 1s cooldown and burns spread to two nearby enemies.
+0.8 秒后砸下一团火 180%，再留 100% 燃烧，削韧 8。	After 0.8s, strike for 180%, apply a 100% burn and deal 8 Break.
+不断飞火叠燃烧，攒够了按“化开”。早按伤害小，晚按怕它死了。	Stack burns with Firebolt, then use Flashover before the target falls.
+瞄准	Steady Aim
+站定不动伤害 +25%，走动时只有 +5%。暴击伤害 +40%。致命率越高，首领克制效果越大，最多翻倍。	Gain +25% damage while still or +5% on the move, plus 40% crit damage. Crit chance boosts boss damage bonuses up to double.
+贯日	Sunpiercer
+穿透一箭 190%，后面的怪 90%。	Pierce the first foe for 190% and those behind for 90%.
+钉星	Pinpoint
+钉住目标 180%，打断，削韧 12；5 秒内你对它的致命 +15%。	Pin a foe for 180%, interrupt and deal 12 Break. Gain 15% crit chance against it for 5s.
+向后跳开，5 秒内下一支贯日 +60%。	Leap back. Your next Sunpiercer within 5s deals 60% more damage.
+望日	Sunwatch
+站定连射六箭，从 100% 一路涨到 200%；走动只剩七成半。	Fire six shots rising from 100% to 200%. Moving cuts damage to 75%.
+蓄 1.4 秒，一线贯穿 350%。	Charge for 1.4s to pierce a line for 350%.
+找好位置站定，钉住要害，别浪费后跳后的那一箭。	Stand your ground, pin the weak spot and make the shot after your leap count.
+队里打首领最疼的人，离得越远越稳。	Fight bosses from a safe distance.
+候鸟	On the Wing
+走动时照常射箭。普攻 85%，另分两支小箭各 40%（只有一个目标时合成一支 16%）。常驻少受 10%。	Shoot freely while moving. Basic shots deal 85% plus two 40% arrows, merged into one 16% arrow against a lone foe. Take 10% less damage.
+一边跑一边清场，走位难的地方她最舒服。	Clear the field on the run, especially when you need to keep moving.
+插桩	Stake Shot
+射一支留在地上的箭 75%，最多留三支。	Deal 75% and plant an arrow. Up to three can remain.
+收网	Draw the Net
+所有箭一起拉起 80%，每支桩再加 40%，并短暂定住。	Pull up every arrow for 80% plus 40% per stake and briefly root foes.
+燕回	Swallow Dive
+连滑两段，每段沿路 50%。	Slide twice, dealing 50% along each path.
+满天星	Starfall
+6 秒箭雨跟着你走，共十二波，每波 50%。	Rain arrows around you in twelve waves of 50% over 6s.
+候鸟阵	Flight Formation
+从桩上起飞的箭群 140%，每支桩加 50%。	Launch a volley from your stakes for 140% plus 50% per stake.
+不停地走，沿路插桩，插满三根再一次收网。	Plant three arrows on the move, then draw the net.
+潮息	Tidepulse
+每 3 秒一次，10 码内每人回 5% + 你自己“生命回复”的 3 倍。	Every 3s, heal everyone within 10 yards for 5% plus three times your HP regen.
+三个怪 110%，三名队友各回 45%。	Hit three foes for 110% and heal three allies for 45% each.
+给一人 120% 的护盾。	Shield one target for 120%.
+珊瑚泉	Coral Spring
+地上 6 秒一口泉，四名队友每秒回 20%，怪每秒 22%。	Place a spring for 6s. Each second, heal four allies for 20% and hit foes for 22%.
+全队立刻回 140%，之后 5 秒每秒再回 15%。	Heal the party for 140% now, then 15% per second for 5s.
+8 秒把两人连起来，治一个，另一个也得一半。	Link two allies for 8s. Each receives half the healing given to the other.
+站在队伍中间，潮水自己会涨；泉放在大家要站的地方。	Stay among your allies. Place the spring where they will gather.
+五个人一起掉血也能稳稳拉回来。	Keep five allies alive through steady damage.
+撞岸	Landfall
+被推去撞墙、撞怪的，再受 72% 撞击伤害并晕一下；首领推不动，改成削韧 8。	Foes pushed into walls or each other take 72% impact damage and a brief stun. Bosses take 8 Break instead.
+把怪推到墙上、拉成一堆，让它们没法好好打。	Group foes and slam them into walls to disrupt attacks.
+一面浪 120% 往前推；刚用过暗流时 +40%。	Push foes forward for 120%. Gain 40% more after Undertow.
+水牢	Water Prison
+困住 1.5 秒后炸开 170%，旁边 100%。	Trap for 1.5s, then burst for 170% and 100% nearby.
+暗流	Undertow
+把怪拉成一堆 100%。	Pull foes together for 100%.
+鲸落	Whalefall
+鲸从上面砸下 300%，浪再推一次 160%。	A whale strikes for 300%, then a wave pushes foes for 160%.
+潮眼	Maelstrom
+漩涡吸住 5 秒，每秒 60%。	Pull foes into a vortex for 5s, dealing 60% per second.
+先拉后推，推向墙角或别的怪，撞得越狠越疼。	Pull first, then push into a corner or another foe to maximize impact.
+留瓣	Last Petal
+6 码内所有人少受 10%。每挨两下攒一瓣，满 5 瓣自动盾击 150%，附近队友各回她生命的 4%，自己回 5%。	Allies within 6 yards take 10% less damage. Every two hits taken grant a petal. At 5, bash for 150%, heal nearby allies for 4% of your HP and yourself for 5%.
+扇形 120%，把怪推开，打断小怪。	Hit a cone for 120%, pushing foes back and interrupting common enemies.
+给一名队友 14% 她的生命的护盾，自己得一半。	Shield an ally for 14% of your HP and yourself for half that.
+飞花	Petal Leap
+跳到队友身边 100%，两人 3 秒少受 20%。	Leap to an ally for 100%. Both take 20% less damage for 3s.
+全队护盾 18% 她的生命，6 秒内每秒再回 1.5%；周围 150%。	Shield the party for 18% of your HP and heal 1.5% each second for 6s. Deal 150% nearby.
+5 秒内，一名队友受到的伤害有一半转到她身上，转来的部分少受 30%。	For 5s, redirect half an ally’s damage to yourself. Take 30% less of the redirected damage.
+挨打攒花瓣，盯着队友血条分盾、跳过去挡。	Take hits to gather petals. Watch ally health and jump in with shields.
+自己不是最硬的，但她在，全队都更难死。	Less sturdy alone, but she keeps the whole team standing.
+还刺	Barbed Reprisal
+常驻少受 25%。每次挨打，反伤 17% + 护甲的 19%，并溅到旁边四个怪（两成）。反伤也能吸血。	Take 25% less damage. Reflect 17% plus 19% of Armor per hit. Splash 20% to four nearby enemies. Reflections can steal life.
+一次拉一大群，让它们打着打着自己倒下。	Draw in a crowd and let their attacks bring them down.
+把周围的怪拉到身边 90%，并让它们打你，削韧 6。	Pull nearby foes to you for 90%, taunt them and deal 6 Break.
+敞怀	Open Guard
+4 秒内多受 15%，但反伤变成 2.2 倍、吸血 1.5 倍。	For 4s, take 15% more damage, reflect 2.2× as much and gain 1.5× life steal.
+荆棘篱	Briar Fence
+脚下长 5 秒荆棘，每秒 36%。	Grow thorns underfoot for 5s, dealing 36% per second.
+满庭棘	Court of Thorns
+6 秒每秒 50%，最后一起收刺 180%。	Deal 50% per second for 6s, then retract the thorns for 180%.
+拔根	Uproot
+指定地点突刺 220%。	Skewer a chosen area for 220%.
+把怪缠过来，敞开怀让它们打，越多越好。	Pull them close and open your guard. The more the better.
+趁热	Hot Steel
+每次普攻加一层，暴击多加一层，最多 8 层，每层普攻快 4%。3 秒不打就冷。暴击伤害 +50%，暴击回 1.2% 生命。	Basic attacks add a stack, crits add another. Each grants 4% attack speed, up to 8. Lose them after 3s idle. Gain 50% crit damage and heal 1.2% HP on crit.
+连砍两刀，每刀 75%。	Cut twice for 75% each.
+边走边转三圈，每圈 50%，打中就回 1.2% 生命。	Spin three times while moving for 50% each. Heal 1.2% HP on hit.
+穿过目标 80%，1.6 秒内可以再穿一次；刀直接烧到满层。	Dash through for 80%. Repeat within 1.6s. Instantly gain full heat.
+一线千刃	Thousand Cuts
+锁住一人连斩七刀各 75%，收尾 200%。	Lock on for seven cuts of 75% each and a 200% finisher.
+一记收刀 200%，立刻刷新赤弧斩。	Sheathe for 200% and immediately reset your first slash.
+别断刀。刀热了就别离开，躲招用掠火穿过去。	Keep your blade hot. Dash through attacks to stay close.
+贴住一个目标一直砍，越打越快，还能自己回血。	Stick to one foe, strike faster and heal as you fight.
+锤印	Hammer Mark
+普攻慢三成、重三成，第三刀再加 40%。蓄满的一刀必定暴击，蓄力中不会被小招打断，常驻少受 8%。	Basic attacks are 30% slower and 30% stronger. Third hits gain 40%. Full charges always crit. Minor hits cannot interrupt charging. Take 8% less damage.
+首领韧性条就靠他砸；蓄满一刀劈开半条血。	Shatter a boss’s guard with a fully charged blow.
+劈炉	Furnace Cleave
+蓄 1 秒劈下 220%，旁边 110%，削韧 8。	Charge for 1s and cleave for 220%, 110% nearby and 8 Break.
+架刀	Blade Guard
+横刀硬扛 1 秒少受 60%，随后反砍 150%，削韧 5。	Take 60% less damage for 1s, then counter for 150% and 5 Break.
+拖刀	Dragging Edge
+拖着刀往前走，地上三下各 25%，最后撩起 150%。	Advance with three ground hits of 25% each and an upward cut for 150%.
+开炉	Stoke the Forge
+6 秒内每刀都算蓄满：连劈四刀各 260%，旁边 130%，每刀削韧 8。	For 6s, every cut counts as fully charged. Cleave four times for 260%, 130% nearby and 8 Break each.
+蓄 1.4 秒，一条直线 340%，削韧 18。	Charge for 1.4s to strike a line for 340% and 18 Break.
+按一下开始蓄，再按一下出刀；蓄满自动出手。看准破绽再蓄。	Tap to charge and tap again to release, or let a full charge swing automatically. Wait for an opening.
+常伴	Constant Companions
+身边一直有 4 只月蛾，每只 1.5 秒咬一口 21%。常驻少受 7%。	Four moths follow you, each biting for 21% every 1.5s. Take 7% less damage.
+蛾印	Mothmark
+打上印记 80%，8 秒内蛾子集中咬它并 +50% 伤害，它的伤害 -8%。	Mark for 80%. For 8s, moths focus on the target for 50% extra damage and it deals 8% less.
+一片 110%，打断，迷住小怪 1.5 秒，削韧 8。	Hit an area for 110%, interrupt, charm common enemies for 1.5s and deal 8 Break.
+收翅	Fold Wings
+蛾子合成 14% 生命的护盾，3 秒后炸开 140%。	Turn moths into a 14% HP shield that bursts for 140% after 3s.
+月下蛾潮	Moonlit Swarm
+再来 8 只蛾，持续 8 秒，周围每秒 28%。	Call 8 more moths for 8s. Deal 28% per second nearby.
+逐月	Moonchaser
+放出一只大蛾追 10 秒，每秒 42%。	Send a great moth after a foe for 10s, dealing 42% per second.
+给目标打上蛾印，然后专心走位。	Mark a target, then focus on staying out of danger.
+人可以一直躲，蛾子一直咬；被咬的目标打人更轻。	Keep dodging while your moths bite and weaken their prey.
+一盏灯	A Single Light
+灯每 2 秒给附近血最少的人回 40%，急速越高亮得越勤。	Every 2s, the lamp heals the weakest nearby ally for 40%. Haste makes it pulse faster.
+盯住快死的那个人，把他拉回来。	Watch the ally closest to falling and bring them back.
+递灯	Pass the Light
+给一人回 100%，同时照伤两个怪 100%。	Heal one ally for 100% and strike two foes for 100%.
+回魂铃	Soul Bell
+给两人各回 100%，血量低于 35% 的翻倍；周围 80%。	Heal two allies for 100% each, doubled below 35% HP. Deal 80% nearby.
+灯罩	Lantern Veil
+给一人 150% 的护盾。	Shield one ally for 150%.
+万家灯	A Thousand Lights
+先给一人回 160%，8 秒内全队每秒回 20%；周围 150%。	Heal one ally for 160%, then the party for 20% per second for 8s. Deal 150% nearby.
+引路灯	Guiding Light
+第二盏灯跟着一名队友走 10 秒，每秒给他和你回 30%。	A second lamp follows an ally for 10s, healing both of you for 30% per second.
+把灯放在坦克旁边，铃留给残血的人。	Set the lamp by the tank and save the bell for emergencies.
+纯坦克	Frontline tank
+全游戏最硬、拉住一群怪、给自己和队友套盾	Exceptional durability, group taunts and shields
+伤害低、几乎没有控制	Low damage and little control
+护甲（反震、盾击按护甲加伤害；护甲本身也减伤），生命（护盾、回血都按生命比例算）	Armor reduces damage and empowers shield strikes and retaliation. HP improves shields and healing.
+半坦半输出	Bruiser
+单体群体都不差、打得越狠回血越多、削韧不错	Reliable single and area damage, life steal and Break
+盾离手时更脆、没有嘲讽和护队友	Vulnerable after throwing the shield. Cannot taunt or protect allies
+吸血（每 1% 吸血，伤害再 +1.5%），致命（暴击比别人更疼）	Every 1% life steal adds 1.5% damage. Crits hit harder.
+护队坦克	Guardian
+给全队护盾最多、带一点团队治疗、适合没有治疗的小队	Party shields and healing for groups without a healer
+自己比守阵脆、伤害低	Less durable than a frontline tank and deals little damage
+生命（所有护盾和回血按她的生命算），治疗加成（护盾和回血一起变多）	Shields and heals scale with HP and healing bonus.
+反伤群攻坦克	Reflect tank
+怪越多越强、群体伤害接近专职群攻、靠反伤回血	Reflect damage scales with crowd size and heals you
+怪少时很弱、护不了队友	Weak against isolated foes and cannot cover allies
+护甲（反伤按护甲涨），吸血（反伤也回血，挨打就是回血）	Armor raises reflected damage. Life steal turns it into healing.
+近战持续单体	Sustained melee
+单体稳定、暴击回血，能独自扛一会儿、好上手	Steady damage on one foe and self-healing crits. Easy to learn
+离开目标层数就掉、没有削韧和控制	Loses stacks away from the target. No control or Break
+致命（多攒层、多回血、暴击更疼），急速（普攻也跟着变快，每 1% 快 2%）	Crits add heat, healing and damage. Every 1% Haste grants 2% attack speed.
+近战爆发 + 破韧	Heavy melee
+全游戏削韧最高、刀刀顺劈，群体也强、蓄力时少受伤害	Exceptional Break and cleave with protection while charging
+目标乱跑就砍空、出手慢，会被打断节奏	Slow windup can miss moving targets
+致命伤害（蓄满必暴，这条全吃满），破韧（削韧更快，伤害也每 1% 加 0.5%）	Charged hits always crit. Each 1% Break adds 0.5% damage.
+远程单体狙击	Sharpshooter
+对首领伤害第一、远处安全、能打断	Excellent boss damage and ranged interrupts
+被追着跑就少两成、群体最弱的输出	Loses about 20% while moving and struggles with packs
+首领克制（效果随致命率放大），致命（暴击更疼，还放大首领克制）	Crit chance amplifies boss bonuses and critical hits.
+移动群攻	Mobile area damage
+跑动完全不掉伤害、清场快、不容易被打到	Full damage while moving. Clears packs and avoids hits
+单体一般、没有爆发	Average against one foe, little burst
+移速（每 1% 移速，伤害 +1.5%），急速（普攻也变快，每 1% 快 1.5%）	Each 1% move speed adds 1.5% damage. Each 1% Haste grants 1.5% attack speed.
+法师群攻 + 控制	Frost control
+全游戏群体伤害第一、控制最强、护盾保命	Outstanding area damage, control and a personal shield
+单体很弱、大招要站着引导	Weak against one foe. Channels in place
+破韧（每 1%，结霜快 2%），急速（每 1%，结霜也快 2%）	Every 1% of Break or Haste speeds Frost buildup by 2%.
+法师单体：持续燃烧 → 爆发	Burn and burst
+单体第一档、8 秒爆发最高、躲招时燃烧照样烧	Powerful single-target damage and eight-second bursts. Burns persist while dodging
+很脆，没有护盾也没有控制、换目标、一直走动都亏	Fragile, no shield or control. Moving or switching targets hurts damage
+致命伤害（化开必暴，这条全吃满），致命（燃烧能暴击，也让化开放得更多）	Flashover always crits. Crit chance boosts its release and lets burns crit.
+召唤 + 削弱	Summoner
+走着打不掉伤害、让首领伤害 -8%、能打断、能护身	Mobile damage, interrupts, shielding and 8% less damage from marked bosses
+换目标时蛾子要重新飞过去、群体只算中等	Moths need time to switch targets. Average area damage
+技能等级（装备上每 1 级技能等级，多一只蛾，最多多 4 只），急速（蛾子咬得更快）	Each skill level from gear adds one moth, up to four. Haste speeds up bites.
+单点急救治疗	Emergency healer
+救一个人最快、小队和双人最稳、治疗不用站桩	Fast single-target saves while moving. Excels in duos and small groups
+全队一起掉血时吃力、伤害很低	Limited group healing and very low damage
+治疗加成（所有回血和护盾），急速（灯更勤，铃更快）	Healing bonus improves heals and shields. Haste speeds the lamp and bell.
+团队增益	Party support
+全队伤害约 +24%、一圈打断 + 削韧、补一点血	About 24% more party damage, area interrupts, Break and light healing
+自己伤害很低、两个人时不划算	Very low personal damage. Less value in a duo
+致命（一半直接变成全队的致命），急速（分给全队，旅歌也更勤）	Share half your crit chance and part of your Haste. Haste also speeds your travel song.
+爆发连招	Burst combos
+8 秒爆发第二、走着打不掉伤害、最灵活	Mobile, agile and second in eight-second burst
+攒音时平平、断了要重来	Low output while building notes. Losing the combo forces a restart
+致命伤害（四音以上全是必暴），闪避（每 1% 闪避，伤害 +1.5%）	Crit damage powers guaranteed crits at four notes. Each 1% dodge adds 1.5% damage.
+全队治疗第一、越多人越强、不怕持续掉血	Excels at sustained healing for large groups
+救一个快死的人不如引灯、伤害很低	Weaker emergency saves and low damage
+生命回复（原本只回自己，这里分给全队），治疗加成（所有回血和护盾）	Share your HP regen with the party. Healing bonus improves heals and shields.
+位移控制 + 群攻	Displacement
+能挪动整片怪、群体伤害高、削韧不错	Move packs, deal area damage and break guards
+单体偏低、首领推不动，只能削韧	Lower single-target damage. Bosses take Break instead of displacement
+破韧（撞击伤害每 1% 加 4%），致命（撞击伤害再随致命涨）	Each 1% Break adds 4% impact damage. Crit chance also increases impact damage.
