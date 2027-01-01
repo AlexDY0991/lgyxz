@@ -9663,3 +9663,86 @@ AI / 镜像	AI / Mirrors
 能挪动整片怪、群体伤害高、削韧不错	Move packs, deal area damage and break guards
 单体偏低、首领推不动，只能削韧	Lower single-target damage. Bosses take Break instead of displacement
 破韧（撞击伤害每 1% 加 4%），致命（撞击伤害再随致命涨）	Each 1% Break adds 4% impact damage. Crit chance also increases impact damage.
+护住前排	Cover the front
+护甲与生命	Armor and HP
+列盾挡重击，立门护住身后的队友。	Brace before a heavy hit. Raise the gate in front of allies.
+掷盾抢攻	Throw and strike
+吸血与致命	Life steal and crit
+掷盾后连抓，扑盾捡回再接龙爪。	Throw, claw, reclaim, then claw again.
+扇形盾击造成 110%，减速，命中后嘲讽目标。	Bash in a cone for 110%, slowing and taunting enemies hit.
+立起盾门，砸地 200%，削韧 20；门后所有人 8 秒少受 40%。	Slam down a gate for 200% and 20 Break. Allies behind it take 40% less damage for 8s.
+把盾掷出 140%，削韧 5，盾落地 8 秒。	Hurl your shield for 140% and 5 Break. It stays on the ground for 8s.
+向前踢出战盾，沿直线造成 190%，削韧 12。	Kick your shield through a line of foes for 190% and 12 Break.
+堵住缺口	Protect allies
+生命与治疗	HP and healing
+先给残血队友套盾，再用飞花赶到他身边。	Shield a wounded ally and leap to their side.
+聚怪反伤	Reflect damage
+护甲与吸血	Armor and life steal
+先铺荆棘再拉怪，血量充足时才用敞怀。	Plant thorns, pull foes in and open your guard at high HP.
+6 码内所有人少受 10%。每受到两次攻击攒一瓣，满 5 瓣自动盾击 150%，附近队友各回她生命的 4%，自己回 5%。	Allies within 6 yards take 10% less damage. Every two hits taken grant a petal. At 5, bash for 150%, heal nearby allies for 4% of your HP and yourself for 5%.
+常驻少受 25%。每次受击，反伤 17% + 护甲的 19%，并溅到旁边四个怪（两成）。反伤也能吸血。	Take 25% less damage. Reflect 17% plus 19% of Armor per hit. Splash 20% to four nearby enemies. Reflections can steal life.
+贴身连斩	Stay close
+致命与急速	Crit and Haste
+掠火穿身升温，贴住目标连斩回血。	Dash through to heat up, then stay close to heal.
+蓄力破韧	Charge to break
+暴伤与破韧	Crit damage and Break
+架刀接住反击，等对手停下再蓄满劈炉。	Parry, then charge a cleave while the foe is still.
+连砍两刀，每刀造成 75%。	Cut twice for 75% each.
+穿过目标 80%，1.6 秒内可以再穿一次；热度立即叠满。	Dash through for 80%. Repeat within 1.6s. Instantly gain full heat.
+锁定目标连斩七刀各 75%，收尾 200%。	Lock on for seven cuts of 75% each and a 200% finisher.
+蓄力 1 秒劈下 220%，旁边 110%，削韧 8。	Charge for 1s and cleave for 220%, 110% nearby and 8 Break.
+横刀格挡 1 秒少受 60%，随后反砍 150%，削韧 5。	Take 60% less damage for 1s, then counter for 150% and 5 Break.
+蓄力 1.4 秒，一条直线 340%，削韧 18。	Charge for 1.4s to strike a line for 340% and 18 Break.
+站定狙击	Stand and snipe
+首领克制与致命	Boss damage and crit
+钉星打断，后跳站稳再放贯日。	Interrupt, leap back, then fire Sunpiercer.
+边跑边射	Shoot on the run
+移速与急速	Speed and Haste
+沿路插三根桩，等怪聚拢再收网。	Plant three stakes and snare the pack.
+蓄力 1.4 秒，一线贯穿 350%。	Charge for 1.4s to pierce a line for 350%.
+连续滑行两段，每段沿途造成 50%。	Slide twice, dealing 50% along each path.
+冻结一群	Freeze packs
+破韧与急速	Break and Haste
+冻住追兵，站在安全处引导八波雪。	Freeze pursuers and channel eight waves from safety.
+集火首领	Burn one foe
+暴伤与致命	Crit damage and crit
+站定连放飞火，趁燃烧未尽用化开。	Chain Firebolt while still. Detonate before the burn fades.
+在目标区域升起冰刺，造成 115%。	Raise ice spikes in an area for 115%.
+圈住一群怪 110%，冻结 2 秒，削韧 8。	Trap a group for 110%, 2s of freeze and 8 Break.
+引导 4 秒，八波风雪各造成 52%，减速范围内的敌人。	Channel 8 waves of snow over 4s for 52% each, slowing foes inside.
+向前铺开冰桥，打 90%，沿冰面滑行，阻挡敌人通过。	Lay an icy path for 90%. Slide across and block enemies.
+火招会留下燃烧，6 秒烧完，新的叠在旧的上面。燃烧可以暴击。走动中放的飞火，燃烧少三成半。常驻多受 5% 伤害。	Fire skills stack burns over 6s. Burns can crit. Casting Firebolt on the move reduces its burn by 35%. You always take 5% more damage.
+一次结算剩余燃烧伤害，必定暴击，致命率越高放得越多；旁边的怪吃三成，削韧 10。	Consume the remaining burn in a guaranteed crit. Higher crit chance releases more damage. Splash 30% nearby and deal 10 Break.
+从火里穿过去 50%，并对目标附加 80% 燃烧。	Dash through the flames for 50% and apply an 80% burn.
+0.8 秒后火陨落下，造成 180%，再留 100% 燃烧，削韧 8。	After 0.8s, strike for 180%, apply a 100% burn and deal 8 Break.
+标记集火	Mark prey
+技能等级与急速	Skill levels and Haste
+蛾印指路，走位避险，遇险收翅护身。	Mark prey, dodge and fold the wings for cover.
+抢救一人	Rescue one ally
+治疗与急速	Healing and Haste
+灯靠近前排，回魂铃留给低血量队友。	Keep the lamp near the front and save the bell for low HP.
+施加蛾印并造成 80%，8 秒内蛾子集中咬它并 +50% 伤害，它的伤害 -8%。	Mark for 80%. For 8s, moths focus on the target for 50% extra damage and it deals 8% less.
+灯每 2 秒为附近生命最低的队友回 40%，急速越高亮得越勤。	Every 2s, the lamp heals the weakest nearby ally for 40%. Haste makes it pulse faster.
+为一人回 100%，同时照伤两个怪 100%。	Heal one ally for 100% and strike two foes for 100%.
+为一人 150% 的护盾。	Shield one ally for 150%.
+先为一人回 160%，8 秒内全队每秒回 20%；周围 150%。	Heal one ally for 160%, then the party for 20% per second for 8s. Deal 150% nearby.
+第二盏灯跟着一名队友走 10 秒，每秒为双方恢复 30%。	A second lamp follows an ally for 10s, healing both of you for 30% per second.
+全队增益	Buff the party
+旅歌起手，等队友准备好再收住终章。	Open with your song and finish as allies burst.
+四音爆发	Burst at four notes
+暴伤与闪避	Crit damage and dodge
+攒四音再回弦，大招补满后再弹一次。	Recall four notes, refill with your ultimate and repeat.
+打断周围敌人，造成 110%，削韧 20。	Interrupt nearby foes for 110% and 20 Break.
+最多弹 3 秒，每拍造成 50%；再按一次收尾，收得越晚，全队伤害加成越高（10%→20%），持续 8 秒。	Play for up to 3s, dealing 50% per beat. Tap again to end. The longer you play, the greater the party damage bonus (10% to 20%) for 8s.
+6 秒全队少受 12%，可替换旅歌，适合难打的首领。	The party takes 12% less damage for 6s. Replace the travel song for tough bosses.
+收回全部音符：一个音 80%，每多一个 +55%；四个以上必暴，再加终响 150%，每个音削韧 3。	Recall all notes for 80% plus 55% for each extra note. With 4+ notes, always crit and add a 150% finale. Each note deals 3 Break.
+持续群疗	Group healing
+生命回复与治疗	Regen and healing
+人群脚下铺泉，全队掉血时唱安可。	Place the spring under allies and sing when HP drops.
+推怪撞墙	Wall slam
+破韧与致命	Break and crit
+暗流聚怪，绕到外侧把怪推向墙角。	Pull foes together, circle and push them into a corner.
+为一人 120% 的护盾。	Shield one target for 120%.
+地上 6 秒一口泉，四名队友每秒回 20%，每秒对敌人造成 22%。	Place a spring for 6s. Each second, heal four allies for 20% and hit foes for 22%.
+敌人被推向墙壁或撞上其他敌人时，再受 72% 撞击伤害并晕一下；首领推不动，改成削韧 8。	Foes pushed into walls or each other take 72% impact damage and a brief stun. Bosses take 8 Break instead.
+聚拢敌人，造成 100%。	Pull foes together for 100%.
