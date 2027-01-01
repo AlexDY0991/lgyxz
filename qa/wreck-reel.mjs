@@ -38,7 +38,7 @@ try{
   "window.LONGGE_MOBILE=true;localStorage.setItem('longge.chimes.v3.config',JSON.stringify({quality:'high',sound:false,music:false}))")
  page.setDefaultTimeout(100000)
  await page.waitForFunction(()=>qaGame.ui.screen==='home')
- for(const zone of [74,75]){
+ for(const zone of +process.env.ZONE>75||+process.env.ZONE<74?[+process.env.ZONE]:[74,75]){
   if(process.env.ZONE&&+process.env.ZONE!==zone)continue
   const pack=cast(zone)
   const meta=await page.evaluate(async({f,enemy,chief,shots,fps})=>{
@@ -117,8 +117,8 @@ try{
    }
   }else{
    for(const kind of quick?['lamp']:['lamp','dark','phone'])await capture(kind,0,zone+'-'+kind)
-   // FOE=tally, HITS=1: his wind-up and his blow, without the server's warning.
-   if(zone===74&&process.env.HITS)for(const t of [1.2,1.5,1.62,1.8])await capture('walk',t,'walk-'+t)
+   // FOE=tally, HITS=1 (ZONE=72 FOE=hollow or lamplighter for the mine): his wind-up and his blow, without the server's warning.
+   if(zone!==75&&process.env.HITS)for(const t of [1.2,1.5,1.62,1.8])await capture('walk',t,'walk-'+t)
    if(zone===75&&!quick)for(const [kind,t] of [['ring',1.44],['ring',2.02],['line',1.25],['line',1.58]])await capture(kind,t,kind+'-'+t)
   }
  }

@@ -124,15 +124,28 @@ export function habit(b,type,{sec,gait,move,turn,windup,swing,loss,unit,dt=0,act
   b.crate.position.set(x,y+.16*up-.62*down,z+.05*up+.34*down)
   b.chest.rotation.y*=1-aim;b.chest.rotation.x+=.1-.22*up+.55*down
   for(const s of ['L','R']){const k=s==='L'?-1:1;b['arm'+s].rotation.set(-.2-2.35*up+1.1*down,0,k*(.24-.1*up));b['fore'+s].rotation.set(-.25-.5*up+.35*down,0,0)}
- }else if(type==='delver'||type==='listener'||type==='taxer'){
+ }else if(type==='lamplighter'&&b.oil){
+  // He lifts the lamp to look at you, then puts it down hard on the floor.
+  const ease=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)}
+  const up=action==='wind'?ease(phase/.85):action==='slam'?1-ease(phase/.14):0
+  const down=action==='slam'?ease(phase/.14)*(1-ease((phase-.5)/.42)):0
+  b.chest.rotation.y*=1-aim;b.chest.rotation.x+=.16-.2*up+.72*down;b.neck.rotation.x+=-.1-.15*up-.2*down
+  b.hips.position.y-=.12*down
+  b.armR.rotation.set(-.55-1.75*up-.55*down,0,.14+.1*up-.1*down);b.foreR.rotation.set(-.45+.25*up+.35*down,0,0)
+  b.armL.rotation.x+=.25*up-.5*down
+  b.oil.rotation.set(-b.armR.rotation.x-b.foreR.rotation.x-b.handR.rotation.x-b.chest.rotation.x+.12*late*alive-.1*move,0,.08*slow-.2*turn)
+ }else if(type==='delver'||type==='suit'||type==='listener'||type==='taxer'){
   // One long tool over the shoulder, and something heavy that lags behind.
   b.chest.rotation.y*=1-.6*aim
   b.armR.rotation.x+=1.02*windup;b.armR.rotation.z+=.6*windup+.1*swing;b.foreR.rotation.x+=.47*windup
   b.stave.rotation.set(.12,0,-.3)
-  staff(b,windup,Math.max(0,swing),type==='delver'?2.2:1.9)
+  staff(b,windup,Math.max(0,swing),type==='delver'||type==='suit'?2.2:1.9)
   if(type==='delver'){
    // The arm that is ore does not bend much.
    b.foreL.rotation.x*=.45;b.armL.rotation.x+=1.6*windup+1.1*swing;b.neck.rotation.x+=.1+.03*slow
+  }else if(type==='suit'){
+   // The hat is balanced on nothing much.
+   b.neck.rotation.z+=.07*late-.1*turn;b.neck.rotation.x+=.05*slow+.16*swing;b.armL.rotation.x+=1.1*windup+.8*swing
   }else if(type==='listener'){
    b.armL.rotation.x+=-.45+1.3*windup+1*swing;b.foreL.rotation.x-=.35;b.neck.rotation.z+=.2*(1-aim);b.neck.rotation.y+=.2*(1-aim)
    b.bell.rotation.set(-b.armL.rotation.x-b.foreL.rotation.x-b.handL.rotation.x+.1*late+.5*swing,0,.09*slow-.3*turn)

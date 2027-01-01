@@ -999,7 +999,7 @@ export class Details {
     if(u.player&&!me&&!f.duel?.trio)text((this.mobile?'救援 ':'F  救援 ')+u.name,...this.screen(u,10),'#ffdd91',size+1)
     continue
    }
-   const height=(({wolf:18,crab:16,hound:17,wisp:21,ray:21,elk:39,stag:47,warden:60,wyrm:62,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52,delver:46,listener:47,headless:48,taxer:46,pourer:50,tally:33})[shape(u.model)]||29)*stature(u)
+   const height=(({wolf:18,crab:16,hound:17,wisp:21,ray:21,elk:39,stag:47,warden:60,wyrm:62,curator:43,watch:42,keeper:47,judge:49,jar:36,whale:56,host:41,mute:50,buyer:44,bare:43,sands:52,delver:46,listener:47,headless:48,taxer:46,pourer:50,tally:33,suit:31,lamplighter:36})[shape(u.model)]||29)*stature(u)
    const [x,y]=this.screen(u,(height+(u.lift||0)*12)*(u.scale||1))
    // A large boss can be standing inside the view with its head above it.
    // Clamp only the interrupt cue. Don't resurrect a bar or an offscreen cast.

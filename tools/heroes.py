@@ -39,6 +39,8 @@ KINGS = {
  'taxer':    dict(sh=(.17,.83), el=(.25,.7), wr=(.315,.62), fi=(.355,.52), neck=.93, waist=.56, hip=(.11,.5), hem=.06, leg=.055, top=.07, pit=.68, plate=(.78,.13), head=.1, gap=(.185,.245)),
  'soaked':   dict(sh=(.15,.92), el=(.24,.79), wr=(.325,.645), fi=(.375,.505), neck=.985, waist=.7, hip=(.085,.56), hem=.48, leg=.13, top=.5, pit=.815, plate=(9,0), head=.12, gap=(.155,.21)),
  'tally':    dict(sh=(.135,.745), el=(.21,.615), wr=(.275,.5), fi=(.315,.375), neck=.735, waist=.5, hip=(.085,.42), hem=.24, leg=.09, top=.3, pit=.62, plate=(9,0), head=.11, gap=(.14,.2)),
+ 'suit':     dict(sh=(.13,.9), el=(.21,.76), wr=(.295,.6), fi=(.36,.46), neck=.965, waist=.64, hip=(.085,.48), hem=.29, leg=.1, top=.45, pit=.78, plate=(9,0), head=.16, gap=(.15,.2)),
+ 'lamplighter': dict(sh=(.13,.885), el=(.225,.73), wr=(.285,.6), fi=(.35,.45), neck=.945, waist=.68, hip=(.08,.54), hem=.25, leg=.075, top=.33, pit=.78, plate=(9,0), head=.11, gap=(.14,.215)),
  'ballast':  dict(sh=(.165,.8), el=(.235,.665), wr=(.29,.54), fi=(.33,.41), neck=.885, waist=.61, hip=(.1,.5), hem=-1, leg=0, top=-1, pit=.69, plate=(9,0), head=.1, gap=(.15,.2)),
  'pourer':   dict(sh=(.11,.845), el=(.195,.72), wr=(.265,.63), fi=(.33,.545), neck=.93, waist=.72, hip=(.07,.57), hem=.045, leg=.05, top=.05, pit=.76, plate=(.82,.08), head=.145),
 }

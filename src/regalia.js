@@ -57,5 +57,23 @@ function pourer(){
 }
 /** His crate is part of the painted body; this is only what it hangs by. */
 function tally(){const b=walker();ring(bone(b.chest,'crate'),0x4a4038,[0,-.02,.05],.045,.012);return b}
+/** Nobody in the suit, but the pick still goes where he used to swing it. */
+function suit(){
+ const b=walker(),h=held(b)
+ link(h,WOOD,[0,-.5,0],[0,.62,0],.026,.032,'leather')
+ link(h,0x4a4644,[-.07,.6,0],[.07,.6,0],.055,.055)
+ for(const s of [-1,1])lock(h,0x4a4644,0xa09a98,[[s*.05,.6,0],[s*.22,.59,0],[s*.4,.5,0]],[.05,.038,.004],.8,7,'metal')
+ return b
+}
+/** The one on his chest has been out for years; he still fills the other. */
+function lamplighter(){
+ const b=walker(),g=bone(b.handR,'oil',0,-.1,.04),IRON=0x3d3632
+ curve(g,IRON,row(t=>{const a=PI*t;return [Math.cos(a)*.1,-.16+.16*Math.sin(a),0]},10),.009,'metal',6)
+ brass(g,[[-.14,.001],[-.15,.05],[-.19,.1],[-.205,.1],[-.205,.085]],IRON)
+ brass(g,[[-.42,.085],[-.43,.11],[-.47,.115],[-.48,.001]],IRON)
+ for(let i=0;i<4;i++){const a=i*half+.4;link(g,IRON,[Math.sin(a)*.09,-.2,Math.cos(a)*.09],[Math.sin(a)*.09,-.43,Math.cos(a)*.09],.008,.008)}
+ lozenge(g,0xffb65a,[0,-.33,0],[.035,.075,.035],O,'glow')
+ return b
+}
 const cut=f=>()=>freezeParts(f().root)
-export const KINGS={delver:cut(delver),listener:cut(listener),headless:cut(headless),taxer:cut(taxer),pourer:cut(pourer),tally:cut(tally)}
+export const KINGS={delver:cut(delver),listener:cut(listener),headless:cut(headless),taxer:cut(taxer),pourer:cut(pourer),tally:cut(tally),suit:cut(suit),lamplighter:cut(lamplighter)}

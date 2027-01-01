@@ -1209,7 +1209,7 @@ function makeFoe(type){
  return freezeParts(root)
 }
 const TAU=2*Math.PI
-const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,tally:1.12,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
+const mobScale={ballast:1.96,soaked:1.12,whale:2.53,ray:1.08,moon:.54,moth:.91,hound:1.05,wolf:1.12,stag:1.55,elk:1.00,wyrm:2.34,crab:1.04,warden:2.22,curator:1.68,watch:1.66,keeper:1.8,judge:1.78,host:1.62,mute:1.84,buyer:1.72,bare:1.72,sands:1.86,delver:1.8,listener:1.8,headless:1.9,taxer:1.9,pourer:1.8,tally:1.12,suit:1.12,lamplighter:1.12,jar:1.12,wisp:1.01,scribe:1.05,soldier:1.12,moss:1.25,mirror:1.1,acolyte:1.12}
 function damp(x,y,s){return x+(y-x)*s}
 /** The light of a fully forged hero: the outline glows and a band of light
  * climbs the body. xyz is the colour, w the strength (0 costs nothing). Dark
@@ -1371,7 +1371,7 @@ export function makeActor(kind,livery=0,island=0){
  if(typeof kind!=='number'||!validLivery(livery))livery=0
  const [weapon,outfit]=unpackLivery(livery)
  const type=shape(kind),coat=type!==kind&&coats[kind.slice(type.length+1)]
- if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(type==='tally'?1.15:.75);a.painted=false;return a}
+ if(standIn[type]&&!bodyFor(type)){const a=makeActor(standIn[type]);a.setScale(['tally','suit','lamplighter'].includes(type)?1.15:.75);a.painted=false;return a}
  const isHuman=typeof type==='number',look=isHuman?manner(type):type,quad=['hound','wolf','stag','elk','wyrm'].includes(type)
  const aerial=['moon','moth','wisp','ray'].includes(type),swim=type==='whale'||aerial
  const f=isHuman?makeHuman:wreckBodies[type]||BEASTS[type]||(quad?makeWolf:aerial?makeRay:swim?makeSwimmer:makeFoe)

@@ -18,12 +18,13 @@ for(const [id,type] of Object.entries(hallOf)){
 const bill=new Playbill('H01R')
 for(const id of [73,77,82,85,87]){
  const g=bill.world.scene(id),pack=g.z.packs.find(p=>p.id==='king'+id);g.mobs=[];g.spawnPack(pack)
- const e=g.mobs[0];assert.equal(e.model,hallOf[id]);assert.equal(e.name,pack.chief.name);assert.equal(e.kind,pack.enemies[0]);assert.ok(e.chief&&e.radius===14&&g.mobs.slice(1).every(m=>!kings[m.model]))
+ const e=g.mobs[0];assert.equal(e.model,hallOf[id]);assert.equal(e.name,pack.chief.name);assert.equal(e.kind,pack.enemies[0]);assert.ok(e.chief&&e.radius===14&&g.mobs.slice(1).every(m=>!Object.values(hallOf).includes(m.model)))
 }
-// 沉船底舱：模型键和动作没变，身体按地图换上；别的海上溺钟人不换。
+// 沉船底舱、星矿深井：模型键和动作没变，身体按地图换上；别的海上溺钟人不换。
+const fresh=new Playbill('H02R')
 for(const [id,types] of Object.entries(holdOf)){
- const seen=new Set(bill.world.scene(+id).mobs.map(e=>wreckRole(+id,{foe:true,model:e.model,chief:e.chief,elite:e.elite})||e.model).filter(t=>kings[t]))
- assert.deepEqual([...seen].sort(),[...types].sort(),'底舱 '+id)
+ const seen=new Set(fresh.world.scene(+id).mobs.map(e=>wreckRole(+id,{foe:true,model:e.model,chief:e.chief,elite:e.elite})||e.model).filter(t=>kings[t]&&!Object.values(hallOf).includes(t)))
+ assert.deepEqual([...seen].sort(),[...types].sort(),'洞里 '+id)
 }
 for(const type of Object.keys(kings)){
  const a=makeActor(type);assert.equal(a.painted,false);a.type=type;assert.ok(current(a),type+' 顶着的时候不该反复换')
@@ -68,6 +69,7 @@ try{
   for(const n of ['sleeveL','sleeveR','footL','skirtFL'])assert.ok(names.includes(n),r.type+' 缺 '+n)
   if(r.type==='soaked')assert.ok(names.includes('pool'),'领口里没有水')
   else if(r.type==='tally')assert.ok(names.includes('crate'),'背上没有箱子')
+  else if(r.type==='lamplighter')assert.ok(names.includes('oil'),'手里没有灯')
   else if(r.type==='ballast')assert.ok(['keel','tether','chain6','anchor'].every(n=>names.includes(n)),'没有锚')
   else if(!['headless','pourer'].includes(r.type))assert.ok(names.includes('stave'),r.type+' 手里是空的')
  }

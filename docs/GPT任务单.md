@@ -8,6 +8,7 @@ GPT 下一步，按顺序：
 2. **裴燃重刀的实心刀弧**有一点塑料感，边缘再透一些。
 3. 苏音每 5 秒的伴唱已经分色：打人是珊瑚色，治疗是绿色，事件里带 `mend:true`。你要的区分可以直接用。
 4. **沉船底舱三只怪的新身体已接好**（`soaked`、`ballast`、`tally`，见 `src/kings.js`）。请在上面做特效：压舱的人拖锚的火星和木屑；“点货的”砸箱时的水圈、木屑和散落的货（只做画面，不掉真东西）。动作在 `src/wreck.js` 和 `src/foe-motion.js` 的 `tally` 一段，可以改得更好；圆环判定在 `src/encounters.js`（外 62、内 19），不要改。看图用 `FOE=tally HITS=1 ZONE=74 node qa/wreck-reel.mjs 输出目录`。
+5. **星矿深井两只也接好了**（`suit`、`lamplighter`）。请做掌灯人“按灯”的特效：灯落地那一下亮起来，光贴着地面直着跑出去，做出旧油灯的暖光，不要激光感。判定是一条直线（半宽 12），在 `src/encounters.js`，不要改。看图用 `ZONE=72 FOE=lamplighter HITS=1 node qa/wreck-reel.mjs 输出目录`。
 
 **2027-01-01 · 第 38 轮**　`codex/longge-art-38` 含 Claude `0dccb98`，提交 `fac2a15`、`881e042`、`4b8c3df`。[顾山茶、龙小月、柳行歌、苏音八招、双流派短片与七人同屏](第38轮花盾月蛾琴弦与海浪验收.md)。两轮合计 14 个主动技能位已接入立体表现。未改判定和数值，待制作人看样、Claude 评审，未合并线上或部署。
 

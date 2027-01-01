@@ -48,6 +48,7 @@ console.log('PASS '+Object.keys(caves).length+' floors and three nights: levels,
  g.interact(p,'lamp2');run(w,2);assert(b.lit&&w.snapshot(p,false).points.find(q=>q.id==='lamp2').lit,'lit')
  run(w,4);const came=g.mobs.filter(v=>v.group==='lamp2'&&!v.gone)
  assert(came.length>=3&&came.filter(v=>v.elite&&v.affix).length===1,'one elite and company')
+ assert(came.find(v=>v.elite&&v.affix).kind==='lamplighter','不是掌灯人走出来')
  const e=came[0];for(const v of came)if(v!==e)v.gone=true
  Object.assign(e,{aggro:0,x:b.x+30,y:b.y+20,speed:0});p.x=b.x+LAMP.own+60;p.y=b.y
  assert(foes(w.snapshot(p,false)).some(u=>u.id===e.id),'seen by lamplight')
@@ -55,6 +56,15 @@ console.log('PASS '+Object.keys(caves).length+' floors and three nights: levels,
  assert(!foes(w.snapshot(p,false)).some(u=>u.id===e.id),'gone with the light')
  clear(g);still(b.x,b.y);g.interact(p,'lamp2');run(w,1.5);assert(!b.lit,'rests')
  clear(g);b.cold=g.t;still(b.x,b.y);g.interact(p,'lamp2');run(w,2);assert(b.lit,'can be lit again')
+}
+// 掌灯人: two to a floor, and his light runs out in one straight line you can step off.
+for(const id of [MINE,MINE+1,MINE+2]){
+ const {w,p,g}=enter(id,28),all=g.mobs.filter(v=>v.kind==='lamplighter'),e=all[0]
+ assert(all.length>=1&&all.length<=3&&all.every(v=>v.elite),'掌灯人 '+id+' '+all.length)
+ clear(g);g.mobs.push(e);e.gone=false;e.hp=e.mhp;let h
+ const at=g.grid.nearest(e.x+60,e.y);p.x=at.x;p.y=at.y;p.hp=p.mhp;e.aggro=p.id;e.attackAt=0
+ for(let i=0;i<300&&!h;i++){run(w,.05);p.hp=p.mhp;h=g.threats.find(t=>t.source===e.id)}
+ assert(h?.shape==='line'&&h.end-h.start>=1.4,'他没有按灯')
 }
 // 沉船: nothing at high water; at low, a crate each and a way across.
 {

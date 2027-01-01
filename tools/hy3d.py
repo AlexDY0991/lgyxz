@@ -1,6 +1,12 @@
-"""混元图生 3D：hy3d.py submit 名字 图.jpg [key=value..] 交图；hy3d.py query 名字 取结果（WAIT=80 会等）。钥匙由环境带上，只用免费额度。"""
+"""混元图生 3D：hy3d.py submit 名字 图.jpg [key=value..] 交图；hy3d.py query 名字 取结果（WAIT=80 会等）。钥匙由环境带上，只用免费额度。
+省额度的做法（一只 25 点，分在两份额度上）：
+  hy3d.py submit 名字 图.jpg generate_type=Geometry     只出形状，flash 10 点
+  hy3d.py query 名字
+  hy3d.py paint 名字 图.jpg                             给形状上色，texture-3.6-flash 15 点
+  hy3d.py query 名字-paint
+每次实际扣的点数记在 art/refs/hunyuan/credits.tsv。"""
 import sys,json,base64,urllib.request,urllib.error,time,os
-D=os.environ.get('HY3D_DIR','build/hy3d')+'/';H='https://tokenhub.tencentmaas.com/v1/api/3d/'
+D=os.environ.get('HY3D_DIR','build/hy3d')+'/';BOOK=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../art/refs/hunyuan/credits.tsv');H='https://tokenhub.tencentmaas.com/v1/api/3d/'
 def post(p,b):
     r=urllib.request.Request(H+p,json.dumps(b).encode(),{'Content-Type':'application/json','Authorization':'Bearer proxy-injected'})
     try:return json.load(urllib.request.urlopen(r,timeout=90))
@@ -12,13 +18,27 @@ if op=='submit':
         k,v=a.split('=');b[k]=json.loads(v) if v[:1] in '0123456789tf[{' and v not in('2k','4k') else v
     r=post('submit',b);print({k:v for k,v in b.items() if k!='image_base64'},r)
     if r.get('id'):json.dump({'id':r['id'],'model':b['model']},open(D+name+'.json','w'))
+elif op=='paint':
+    # 形状的下载地址 24 小时内有效，直接交给上色的型号。
+    url=json.load(open(D+name+'.json'))['glb']
+    b={'model':'hy-3d-texture-3.6-flash','file_3d':{'url':url,'type':'glb'},'image':{'base64':base64.b64encode(open(sys.argv[3],'rb').read()).decode()},'texture_resolution':'2k'}
+    for a in sys.argv[4:]:
+        k,v=a.split('=');b[k]=v
+    r=post('submit',b);print(b['model'],r)
+    if r.get('id'):json.dump({'id':r['id'],'model':b['model']},open(D+name+'-paint.json','w'))
 else:
     j=json.load(open(D+name+'.json'));t=time.time()
     while True:
-        r=post('query',j)
+        r=post('query',{k:j[k] for k in('id','model')})
         if r.get('status') in('completed','failed') or 'http' in r or time.time()-t>float(os.environ.get('WAIT','0')):break
         time.sleep(8)
     print(name,json.dumps({k:v for k,v in r.items() if k!='data'},ensure_ascii=False)[:700])
+    if r.get('status')=='completed':
+        for d in r.get('data') or []:
+            if d.get('type')=='glb' or '.glb' in str(d.get('url')):j['glb']=d.get('url')
+        json.dump(j,open(D+name+'.json','w'))
+        row='\t'.join([j['id'],name,j['model'],str(r.get('result_credit_consumed'))])
+        if row.split('\t')[0] not in(open(BOOK).read() if os.path.exists(BOOK) else ''):open(BOOK,'a').write(row+'\n')
     for i,d in enumerate(r.get('data') or []):
         u=d.get('url') or d.get('glb_url');print(' ',d.get('type'),str(u)[:90])
         if u and r.get('status')=='completed':

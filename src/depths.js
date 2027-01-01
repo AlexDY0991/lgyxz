@@ -21,7 +21,7 @@ export const hourTurn=now=>Math.floor(now/HOURS.every)
 /** Seconds a lamp burns, then rests; before it draws somebody; how far a
  * lantern and a lamp reach (what stands outside is not even sent). */
 export const LAMP={burn:75,rest:45,lure:4,own:205,reach:235}
-const mob=['miner','shard','spark','lantern']
+const mob=['hollow','shard','spark','lantern']
 const lit=(g,b)=>b.until>g.t
 export const mine={
  use(g,p,b){
@@ -62,8 +62,9 @@ function drawn(g,b){
  if(!who||g.mobs.some(v=>live(v)&&v.group===b.id))return
  const traits=['rage','ward','split','swift','burst','leech'],a=g.rng()*6.28
  for(let i=0;i<3;i++){
-  const e=g.spawn(i?mob[Math.floor(g.rng()*mob.length)]:g.rng()<.5?'miner':'shard',step(b,a+(i-1)*.5,120+14*i),b.id)
-  if(!i)g.crown(e,g.rng()<.12?'hoard':traits[Math.floor(g.rng()*traits.length)])
+  const e=g.spawn(i?mob[Math.floor(g.rng()*mob.length)]:'lamplighter',step(b,a+(i-1)*.5,120+14*i),b.id)
+  // The old lamplighter himself; he is tall enough without growing.
+  if(!i){const s=e.scale;g.crown(e,g.rng()<.12?'hoard':traits[Math.floor(g.rng()*traits.length)]);e.scale=s*1.06}
   e.home=g.grid.nearest(b.x,b.y);e.aggro=who.id;e.drawn=b
   g.fx('smoke',e,{c:'#b48cff',r:24})
  }

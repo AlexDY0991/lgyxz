@@ -53,7 +53,7 @@ function cave(id,{title,under,band,floor,up,upName,down,downName,keep=['A'],menu
 }
 
 /* 星矿深井, 24-28: dark; the lamps show far and call something. */
-const pit=[['miner','spark'],['miner','miner','lantern'],['shard','spark','shard'],['miner','shard','miner'],['crystal','spark'],['shard','lantern','shard'],['miner','lantern','miner'],['dial','miner']]
+const pit=[['hollow','spark'],['hollow','hollow','lantern'],['lamplighter','hollow'],['shard','spark','shard'],['hollow','shard','hollow'],['crystal','spark'],['shard','lantern','shard'],['hollow','lantern','hollow']]
 cave(71,{title:'星矿深井 · 一层',under:40,mood:'sea',band:[24,25],floor:1,dark:[.68,.7,.79],lantern:.34,
  subtitle:'灯灭了很多年。点亮它，矿里的东西也看得见你。',
  upName:'回坠星群岛',downName:'坐绞盘下二层',menu:pit,
@@ -65,7 +65,7 @@ cave(72,{title:'星矿深井 · 二层',under:40,mood:'sea',band:[25,27],floor:2
 cave(73,{title:'星矿深井 · 三层',under:40,mood:'sea',band:[27,28],floor:3,dark:[.66,.69,.78],lantern:.34,
  subtitle:'矿挖到这里就停了。那块大晶石，没人敢动第一镐。',
  upName:'回二层',menu:pit,
- king:{room:'D',name:'没升井的人',body:'delver',hp:5.4,skill:'echo',rest:900,enemies:['dial','miner','miner']},
+ king:{room:'D',name:'没升井的人',body:'delver',hp:5.4,skill:'echo',rest:900,enemies:['dial','hollow','hollow']},
  points:[...posts(73),hoard(73),told(73,'meal','没动过的饭盒','饭盒还是满的，摆了两双筷子。\n\n盒盖里刻着：“等你上来一起吃。”')]})
 
 /* 沉船底舱, 21-24: the tide. Low water shows a way across and what sank. */

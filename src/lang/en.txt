@@ -1147,6 +1147,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 溺钟人	Drowned Bellman
 泡胀的水手	Bloated Sailor
 点货的	The Tally Man
+没人穿的空矿服	Empty Mining Suit
+掌灯人	The Lamplighter
 昨日之影	Yesterday's Shadow
 引灯蛾	Lamplure Moth
 云鳐	Cloud Ray
@@ -1204,6 +1206,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 飞扑	Pounce
 劈击	Cleave
 砸箱	Crate Slam
+按灯	Lamp Press
 后撤	Retreat
 追击	Follow-up
 贯穿	Pierce
