@@ -14,7 +14,7 @@ const HP=1500,HP3=1750,POWER=155,GUARD=130 // three foes at once need a little m
 export const EDGE={1:[.98,.98],2:[1.3,1.3],3:[1,1],4:[.95,.95],7:[1.22,1.22],8:[1.08,1.08],9:[.99,.99],10:[1.18,1.18],11:[.92,.92],12:[.88,.88],13:[.69,.69]}
 /** The same for three against three, where healing and shields reach friends;
  * measured with qa/trio-balance.mjs. */
-export const EDGE3={1:[1.12,1.12],2:[1.11,1.11],3:[1.05,1.05],4:[.92,.92],7:[1.16,1.16],8:[.99,.99],9:[1.01,1.01],10:[.95,.95],11:[.89,.89],12:[.96,.96],13:[.9,.9]}
+export const EDGE3={1:[1.11,1.11],2:[1.2,1.2],3:[1.19,1.19],4:[.85,.85],7:[1.03,1.03],8:[1.02,1.02],9:[.94,.94],10:[1.17,1.17],11:[.9,.9],12:[1.03,1.03],13:[.72,.72]}
 const cache=new Map()
 export function levelled(hero,trio=false){
  const key=trio?-hero:hero

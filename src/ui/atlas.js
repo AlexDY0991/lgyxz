@@ -1,3 +1,4 @@
+import {STYLES} from '../styles.js'
 import {Base,ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number,vert,horiz,emblem,sides,trim,cutPath,mark,score,inBox} from './base.js'
 import {path,poly,arc,star,shade,glowAt,cloudLayer,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {span,english,own,either,tr} from '../tongue.js'
@@ -234,12 +235,13 @@ export class Atlas extends Base {
   const big=this.app.mobile?1.28:1,wide=either(480,Math.max(480,w*.36))*(big>1?1.25:1),head=big>1?1.14:1
   this.text('选择职业   ·   创建后职业不能更换',left+either(163,300),53,14*big,dim)
   const labelY=clamp(h*.192,145,211)
+  const kits=STYLES[this.select]
   this.text(hero.job+'  ·  '+hero.role+'  ·  '+armorOf(this.select)+'     /     '+hero.tag.replace(' / ','与'),left,labelY,16.3*big,accent,'left',ui,500,1.44)
   this.paintedTitle(hero.name,left-3,labelY+66,65,'left')
   line(g,[left,labelY+119,left+403,labelY+119],horiz(g,left,403,shade(antique,.78),shade(antique,0)),1)
   this.text('「'+hero.quote+'」',left-7,labelY+155,21*head,ivory,'left',serif,600,1.11,450*big,true)
-  this.text(own(tr('独行')+'  ·  '+keyed(hero.solo,this.app.settings.control)),left,labelY+200,15.5*big,pale,'left',ui,400,0,wide)
-  this.text(own(tr('组队')+'  ·  '+keyed(hero.team,this.app.settings.control)),left,labelY+231,15.5*big,pale,'left',ui,400,0,wide)
+  this.text(own(tr(kits?kits[0].name:'独行')+'  ·  '+keyed(hero.solo,this.app.settings.control)),left,labelY+200,15.5*big,pale,'left',ui,400,0,wide)
+  this.text(own(tr(kits?kits[1].name:'组队')+'  ·  '+keyed(hero.team,this.app.settings.control)),left,labelY+231,15.5*big,pale,'left',ui,400,0,wide)
   let y=Math.max(labelY+263,(labelY+bottom)*.5-6)
   let list=[hero.passiveSkill,...hero.skills]
   const spells=spellButtons(this.app.settings.control)

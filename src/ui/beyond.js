@@ -23,7 +23,7 @@ import {trim,vert,horiz,score,mark,coin,timer,ivory,antique,gold,jade,danger,pal
 // ---- 招式与天赋 ------------------------------------------------------------
 /** Columns of cards; a tap chooses, a tap on another changes it. */
 export function talentPage(v){
- const {x,y}=v.shell('招式与天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),h=heroes[p.hero-1],style=styleOfSave(p),pairs=forked(p.hero)&&forkPairs(p.hero,style)
+ const {x,y}=v.shell(forked(v.profile.hero)?'招式与天赋':'天赋','',1240,724),g=v.g,p=v.profile,lv=level(p),h=heroes[p.hero-1],style=styleOfSave(p),pairs=forked(p.hero)&&forkPairs(p.hero,style)
  const tab=v.forkTab=pairs?v.forkTab||0:1,a=x+34,wide=1172
  const wait=[forksWait(p,lv),talentsWait(p.talent,lv)]
  ;['招式变体','天赋'].forEach((s,i)=>{if(i||pairs){v.button('forkTab'+i,s,x+either(270,330)+i*196,y+12,184,58,()=>{v.forkTab=i;v.refresh()},tab===i);badge(v,x+either(270,330)+i*196+176,y+18,wait[i])}})

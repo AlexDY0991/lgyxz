@@ -6691,8 +6691,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 
 # src/ui/beyond.js
 招式与天赋	Moves & Talents
-招式变体	Move Variants
 天赋	Talents
+招式变体	Move Variants
 终结	Capstone
 请选一个	Choose one
 每类选一个	Pick one per category
@@ -6844,7 +6844,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 坠星群岛、霜钟雪岭、沉日沙海	Fallen Star Isles, Frostbell Ridge, Sunken Sun Desert
 七座新副本	Seven new dungeons
 失钟镇、雪下驿站、沙漏集市，和四座团队副本	Lostbell Town, the Snowbound Inn, the Hourglass Bazaar and four raids
-第五招 25 级解锁，招式变体和天赋	Fifth skill at level 25, move variants and talents
+第五招 25 级解锁，天赋每层三选一	Fifth skill at level 25, and a talent from each tier
 正在打开 App Store…	Opening the App Store…
 正在查询…	Checking…
 这笔购买在等待批准，批准后会自动生效。	Waiting for approval. Your pass activates automatically once approved.
@@ -7882,7 +7882,6 @@ AI 队友	AI Allies
 {}2 件 {}	{}2 pieces: {}
 {}4 件 特效	{}4 pieces: effect
 前往行装	To Gear
-招式与天赋{}	Moves & Talents{}
 {}的招式	{}'s Skills
 前三格保留至少一招本职技能	Keep at least one class skill in the first three slots
 本职招式	Class Skills
@@ -8427,11 +8426,10 @@ AI 队友	AI Allies
 
 # src/design.json
 重装战士	Heavy Guardian
-承伤	Tanking
 说到做到	A Promise Kept
 每 6 秒一次：挨打后，下一记盾击多打 60% + 护甲的一半，并回 7% 生命。	Once every 6s: after you are hit, your next attack deals an extra 60% + half your Armor, and you restore 7% Life.
-先吃准重击再反震，护盾换回血。	Take the heavy blow, then answer it. Shields keep you healthy.
-把冲锋路线上最危险的一击拦在队友身前。	Stop the deadliest blow before it reaches your party.
+站在最前面，替全队扛伤害，谁残血就过去护着。	Stand in front, take the hits, and go to whoever is low.
+把盾扔出去空手猛攻，快撑不住再扑回去捡。	Throw the shield and fight bare-handed. Leap back for it when it gets rough.
 都往我后面站，这波算我的！	Everybody behind me. This one's on me!
 拍岸	Shorebreaker
 扇形盾拍 110%，减速，被打中的怪都转头打你。	Shield sweep: 110%. Slows, and everything hit turns on you.
@@ -8442,7 +8440,6 @@ AI 队友	AI Allies
 立门	Stand the Gate
 立起一扇门，砸地 200%，削韧 20；门后所有人 8 秒少受 40%。	Raise a gate: 200%, Stagger 20. Everyone behind it takes 40% less damage for 8s.
 周围怪物强制打你 4 秒，期间自己少受 30%，并打 120%。	Nearby monsters must attack you for 4s while you take 30% less damage; 120%.
-普攻回血，改由成功格挡启动。	Successful blocks make your basic attacks heal.
 守线	Hold the Line
 举盾吃大招，援阵补位，立门收场。	Raise the shield for big hits, charge to whoever needs you, and finish with the gate.
 护住后排	Guard the Back
@@ -8603,9 +8600,8 @@ AI 队友	AI Allies
 复制扑击只多一段伤害，换位躲线后等待黑日。	Copying Pounce adds one hit. Trade Places to dodge the lines and wait for Black Sun.
 1.5 秒	1.5 seconds
 吟游诗人	Bard
+爆发	Burst
 把自己致命的一半（最多 15%）、急速的六成分给全队。	Shares half your Crit Chance (up to 15%) and 60% of your Cooldown Reduction with the party.
-边走边弹。只剩一只怪时，余音会折回原目标。	Play as you walk. Against a single enemy, the echo returns to it.
-用休止符打断读条，破韧后再开合奏。	Interrupt casts with Rest, and play the finale after a Stagger.
 风景不错。走吧。	Nice view. Let's go.
 跳音	Staccato
 音符在两个怪之间弹，80% 再 50%，顺便给两名队友各回 50%。	A note bounces between two enemies for 80%, then 50%, and heals two allies for 50% each.
@@ -8615,7 +8611,6 @@ AI 队友	AI Allies
 巡游终章	Grand Finale
 最多弹 3 秒，每拍 50%；再按一次收尾，收得越晚，全队伤害加成越高（10%→20%），持续 8 秒。	Play for up to 3s, 50% per beat. Press again to finish: the later, the more party damage (10%→20%) for 8s.
 6 秒全队少受 12%，用来替掉旅歌，适合难打的首领。	The party takes 12% less damage for 6s. Replaces Travel Song for hard bosses.
-走动蓄力，转化为伤害和回复。	Walking builds up damage and healing.
 巡游伴奏	Accompaniment
 旅歌别断，终章留给全队爆发的时候。	Keep Travel Song going and save the Finale for the party's burst.
 稳住全场	Steady Tempo
@@ -8637,12 +8632,12 @@ AI 队友	AI Allies
 一把炸开	All at Once
 用断弦代替滑音，攒满就炸，打一群更快。	Snapped String instead of Slide: fill up and burst a whole group.
 霜语法师	Frostwhisper Mage
-控制	Control
-范围	Area
+群攻	Area
+单体	Single Target
 霜裂	Frostcrack
 每次打中加一层霜。普通怪约 4 层冻住并碎开，打 80%，溅到旁边；首领冻不住，约 8 层碎一次，打 120%，削韧 6。	Every hit adds frost. About 4 layers freeze and shatter a monster for 80%, splashing nearby. Bosses don't freeze, but crack at about 8 for 120%, Stagger 6.
-Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears and Slows. The shattering shield keeps enemies off you.
-冻结和暴风雪负责控场，让队友安心输出。	Control the field with Freeze and Blizzard.
+成片冻住，再一起打碎。怪越多越好用。	Freeze whole packs and shatter them. The more, the better.
+点燃一个硬目标，慢慢烧，再一次全放出来。	Set one tough target alight, let it burn, then release it all.
 别动，冻住就不疼了。	Hold still. Once you're frozen, it stops hurting.
 霜晶迸裂	Ice Burst
 一地冰刺 130%。	A field of ice spikes: 130%.
@@ -8653,7 +8648,6 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 引导 4 秒，八波雪各 60%，里面的怪走不快。	Channel for 4s: eight waves of snow, 60% each. Enemies inside are slowed.
 冰桥	Ice Bridge
 往前铺一条冰，打 90%，自己顺着滑过去，怪过不来。	Lay ice ahead for 90% and slide along it. Monsters can't cross.
-不挨打时自带护盾，被近身时自动炸开减速。	Shields you while you avoid hits, and bursts when enemies get close.
 冰封控场	Deep Freeze
 先圈住，再铺冰刺，冻住的一起碎。	Trap them, lay the spikes, and let them shatter together.
 踏冰走位	Walk on Ice
@@ -8671,10 +8665,11 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 再添一把火	More Fuel
 用落星代替烬步，目标不乱跑时更疼。	Falling Stars instead of Emberstep: stronger on targets that stay put.
 破晓弓手	Daybreak Markswoman
+狙击	Sniper
 瞄准	Take Aim
 站定不动伤害 +25%，走动时只有 +5%。暴击伤害 +40%。致命率越高，首领克制效果越大，最多翻倍。	+25% damage standing still, +5% moving. +40% Crit Damage. Crit Chance magnifies Boss Damage, up to double.
-先用 W 封住冲过来的怪，退到射程边缘再普攻。	Stop chargers with W, then shoot from the edge of your range.
-站最远的位置持续输出，R 开着时清怪也很快。	Shoot from as far as you can. With R up, you clear fast too.
+站稳了射，打首领最疼，离得越远越稳。	Stand steady and shoot. Hits bosses hardest, from as far as you can.
+一边跑一边清场，沿路插箭，再一次收网。	Clear on the run: plant arrows along the way, then haul them in.
 光到了，箭就到了。	When the light arrives, so does the arrow.
 贯日	Sunpiercer
 穿透一箭 190%，后面的怪 90%。	A piercing arrow: 190%, and 90% to those behind.
@@ -8686,7 +8681,6 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 站定连射六箭，从 100% 一路涨到 200%；走动只剩七成半。	Stand and loose six arrows, rising from 100% to 200%. Only three quarters while moving.
 晨星箭	Morning Star Arrow
 蓄 1.4 秒，一线贯穿 350%。	Draw for 1.4s, then pierce a whole line for 350%.
-站得越远越疼，专门啃硬目标。	The farther away, the harder it hits.
 站桩狙击	Hold and Shoot
 钉住要害，后跳接贯日，再站定放望日。	Pin the target, leap back into Sunpiercer, then stand for Gaze at the Sun.
 一箭成排	Down the Line
@@ -8708,10 +8702,11 @@ Q 清怪顺带减速，护盾碎裂时把近身的怪推开冻住。	Q clears an
 群鸟齐飞	Whole Flock
 用候鸟阵代替燕回，少一次躲招，多一轮箭。	Flock Formation instead of Swallow's Return: one dodge less, one volley more.
 海歌者	Sea Singer
+控制	Control
 潮息	Tidebreath
 每 3 秒一次，10 码内每人回 5% + 你自己“生命回复”的 3 倍。	Every 3s everyone within 10m is healed for 5% plus 3× your own Life Regen.
-Q 打怪的同时给自己回血，E 放脚下边打边站。	Q attacks and heals you. Stand in your own E.
-W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快转好。	W for the front line, E under the group, R for shorter cooldowns.
+站在队伍中间，五个人一起掉血也拉得回来。	Stand among your party and keep all five alive.
+把怪拉成一堆，再推去撞墙，撞得越狠越疼。	Drag monsters together, then push them into walls.
 来，跟着我的节拍！	Come on, follow my beat!
 人鱼之歌	Mermaid's Song
 三个怪 110%，三名队友各回 45%。	110% to three enemies and 45% healing to three allies.
@@ -8722,7 +8717,6 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 深海安可	Deep Encore
 全队立刻回 140%，之后 5 秒每秒再回 15%。	Heals the party for 140% at once, then 15% a second for 5s.
 8 秒把两人连起来，治一个，另一个也得一半。	Links two for 8s: heal one, and the other receives half.
-不用操作也在奶，跟着她跑得更快。	Heals even when idle. Stay close to run faster.
 海歌治疗	Sea Song Healing
 泉放在大家要站的地方，泡泡留给要挨打的人。	Put the spring where they'll stand, and save Bubble for whoever gets hit next.
 两人同唱	Duet
@@ -8742,12 +8736,11 @@ W 给前排套泡泡，E 铺在人堆里，关键时刻 R 让大家技能更快�
 漩涡收怪	Whirlpool
 用潮眼代替水牢，怪被吸住，推浪更好放。	Eye of the Tide instead of Water Cell: held enemies are easier to push.
 誓约守卫	Oath Guardian
-守护	Guarding
-嘲讽	Taunt
+护队	Guardian
 留瓣	Kept Petals
 6 码内所有人少受 10%。每挨两下攒一瓣，满 5 瓣自动盾击 150%，附近队友各回她生命的 4%，自己回 5%。	Allies within 6m take 10% less damage. Two hits taken make a petal. At 5 she strikes for 150%, healing nearby allies 4% of her Life, herself 5%.
-Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, sweep with E, and heal with the fully charged bash.
-站在队友前面吸收伤害，W 给最危险的队友上盾，R 在团战中撑起花城。	Stand in front. Shield others with W, raise the city with R.
+给队友分护盾，跳过去替他们挡。	Share shields with your allies and leap in to cover them.
+拉一大群怪围着自己打，让它们自己倒下。	Draw a crowd and let it beat itself down on your thorns.
 有我在，谁也别想碰你们。	Nobody touches you while I'm here.
 花盾猛击	Flower Charge
 扇形 120%，把怪推开，打断小怪。	120% ahead. Pushes enemies away and interrupts normal ones.
@@ -8758,7 +8751,6 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 不落花城	Unfallen City
 全队护盾 18% 她的生命，6 秒内每秒再回 1.5%；周围 150%。	Shields the party for 18% of her Life, then heals 1.5% a second for 6s; 150% around her.
 5 秒内，一名队友受到的伤害有一半转到她身上，转来的部分少受 30%。	For 5s half the damage an ally takes goes to her instead, reduced by 30%.
-站在队友身边就是一面墙，越挨打越能反击。	A wall for the party. The more she takes, the harder she hits back.
 花城守护	Guardian of the Flower City
 誓言给最残的人，飞花跳过去一起减伤。	Oath for whoever is lowest, then Petal Leap to share the cover.
 替人挨打	Take the Blow
@@ -8778,11 +8770,11 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 远处补刺	Long Thorns
 用拔根代替荆棘篱，怪站得远也打得到。	Uproot instead of Bramble Hedge: reaches those who stay away.
 赤锋战士	Redblade Warrior
+重击	Heavy Blows
 趁热	While It's Hot
 每次普攻加一层，暴击多加一层，最多 8 层，每层普攻快 4%。3 秒不打就冷。暴击伤害 +50%，暴击回 1.2% 生命。	Each attack adds a stack, a crit one more, up to 8. Each makes attacks 4% faster. Cools after 3s. +50% Crit Damage; crits restore 1.2% Life.
-穿插普攻，第三刀能帮你站稳前线。	Weave in basic attacks. The third one keeps you alive.
-掠火切进怪群，回风斩清场，靠三叠劲续战。	Dash in with Skimming Fire and clear with Whirlwind.
-从侧面切入，留断岳收割残血目标。	Come in from the side and save Cliffsplitter for low-Life targets.
+贴住一个目标一直砍，越砍越快，还能回血。	Stay on one target. Cut faster and faster, and heal as you go.
+蓄满一刀劈下去，首领的韧性条靠他砸。	One full swing at a time. The one who breaks a boss's Stagger bar.
 看准了，第三刀。	Watch closely. Third cut.
 赤弧斩	Red Arc
 连砍两刀，每刀 75%。	Two cuts of 75%.
@@ -8815,11 +8807,10 @@ Q 冲进怪堆眩晕，E 减伤旋扫，满层盾击回血。	Charge in with Q, 
 两刀都蓄	Two Full Draws
 用断岳代替拖刀，站得住就更疼，削韧更多。	Cliffsplitter instead of Dragging Blade: harder and more Stagger if you can stand.
 月蛾铃师	Moonmoth Ringer
+急救	First Aid
 常伴	Always Near
 身边一直有 4 只月蛾，每只 1.5 秒咬一口 25%。常驻少受 7%。	Four moon moths stay with you, each biting for 25% every 1.5s. Takes 7% less damage.
-先挂蝶印，月蛾会帮你持续追击。	Mark them first, and the moth stays on them.
-蝶印点名，惑心铃挑起内斗，蝶护保命。	Mark with the Moth, Charm with the Bell, survive with the Guard.
-惑心铃打断小怪，蝶护救助队友，与龙骁同队激活父女同心。	Interrupt with the Bell, save with Moth Guard. Bonds with Drake.
+人一直躲，蛾子一直咬，被咬的怪打人更轻。	You keep dodging, the moths keep biting, and what they bite hits softer.
 爹爹，听见我的铃声了吗？	Daddy, can you hear my bell?
 打上印记 80%，8 秒内蛾子集中咬它并 +50% 伤害，它的伤害 -8%。	Marks a target for 80%. For 8s the moths go for it with +50% damage, and it deals 8% less.
 惑心铃	Charm Bell
@@ -9571,3 +9562,11 @@ AI / 镜像	AI / Mirrors
 首领克制 +{}	+{} Boss Damage
 破韧 +{}	+{} Stagger
 翻滚恢复 +{}	+{} Dodge Recovery
+坦克 / 输出	Tank / Damage
+增益 / 爆发	Support / Burst
+群攻 / 单体	Area / Single Target
+狙击 / 清场	Sniper / Area
+治疗 / 控制	Healer / Control
+护队 / 反伤	Guardian / Thorns
+连斩 / 重击	Flurry / Heavy Blows
+召唤 / 急救	Summoner / Healer

@@ -12,6 +12,7 @@ import {ivory,antique,gold,dust,dim,faint,pale,danger,jade,serif,latin,ui,number
 import {path,poly,arc,star,shade,glowAt,makeCanvas,tau,PI,sin,cos,px,wrap,line,lozenge,dot} from '../ink.js'
 import {heroes,skills,learned,mastery,clamp,code,lerp,dst,dungeons,LEVEL_CAP} from '../core.js'
 import {ownLv,styleName,styleOfSave,STYLES,wayText} from '../styles.js'
+import {forked} from '../forks.js'
 import {forkTold} from './markdoor.js'
 import {typeOf,powerText,materials,MATS,gain,armorOf,wearError,SETS,STATS,STAT_HELP,affixLines,rerollGold,CRAFT_FROM,CRAFT_ORE,worth,gearScore,scoreOf,STR_ARM,INT_RES,mainStat} from '../gear.js'
 import {auraLine,studyHint,studied,level,required,gearName,rarity,findItem,worn,slots,ranks,slotNames,protectedBy,kept,suitText,stats,legal,active,armed,inHand as dealt,ownSkills,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,SKILL_CAP,full} from '../loot.js'
@@ -479,7 +480,7 @@ export class Sheets extends HUD {
   if(training)signaturePair(this,h,x+w-298,y+17,190,45)
   this.divider(b-26,y+101,567)
   const lv=level(p),st=stats(p)
-  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents','招式与天赋'+(n?'  ·  '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
+  if(!training&&talentsOn(this)){const n=talentsWait(this,p);this.button('toTalents',tr(forked(p.hero)?'招式与天赋':'天赋')+(n?'  ·  '+n:''),x+w-300,y+24,190,40,()=>this.open('talents'),true)}
   if(!training&&STYLES[p.hero])this.button('toStyles',either('流派 · ','Style · ')+tr(styleName(p.hero,styleOfSave(p))),x+w-(talentsOn(this)?510:300),y+24,190,40,()=>this.open('styles'),true)
   this.heading(h.name+'的招式',a,y+110,617,training?'前三格保留至少一招本职技能':'')
   const entries=book.map(k=>skills[k]).concat([h.passiveSkill]),gap=124,early=s=>!training&&level(p)<ownLv(s.id)?ownLv(s.id)+' 级学会':''
