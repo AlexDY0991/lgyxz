@@ -483,8 +483,9 @@ export function supportArt(g,e,v,floor,low){
  const {key,type,way}=e
  // The passive is coral when it strikes, green when it mends (e.mend).
  // Keep the larger active wave readable.
+ if(key==='H10K'&&type==='knack'&&v.spells?.fx.some(q=>q.depth&&q.key==='H10R'&&q.type==='cast'&&q.source===e.source))return true
  if(key==='H10P'&&type==='beam'&&e.source===v.me?.id&&
-  v.spells?.fx.some(q=>q.depth&&(q.key==='H10Q'||q.key==='H10E')))g.globalAlpha*=.38
+  v.spells?.fx.some(q=>q.depth&&(q.key==='H10Q'||q.key==='H10E'||q.key==='H10R'&&q.type==='cast')))g.globalAlpha*=.38
  if(type==='hit'&&!e.thorn)return false
  let fn=e.thorn?garden:null
  if(type==='knack'){
@@ -497,7 +498,11 @@ export function supportArt(g,e,v,floor,low){
   if(key==='H13P'&&way&&e.duration===.3)fn=moon
  }
  if(!fn)return false
- if(e.depth&&!floor)return true
+ if(e.depth&&!floor){
+  // Let the persistent buff take over as the opening geometry folds away.
+  if(e.type!=='cast'||!e.key.endsWith('R')||e.age<=.94)return true
+  g.globalAlpha*=px((e.age-.94)/.26)
+ }
  const p=v.actors.get(e.source)
  if(type==='cast'&&(!p||p.dead))return true
  const risk=v.risk||v.frame.threats?.length

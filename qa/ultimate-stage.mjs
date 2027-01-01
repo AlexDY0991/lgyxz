@@ -25,7 +25,7 @@ for(const id of playable){
  assert.equal(performanceCast(view,{...f,boss:42}).spill,null)
  assert.equal(performanceCast({...view,strained:true},f).spill,null)
  assert.equal(performanceCast(view,{...f,me:{...f.me,id:999}}),undefined)
- for(const patch of [{trial:{}},{duel:{}},{pk:{on:true}},{hush:true},{threats:[{}]},{me:{...f.me,dead:true}}]){
+ for(const patch of [{trial:{}},{duel:{}},{pk:{on:true}},{hush:true},{threats:[{}]},{me:{...f.me,dead:true}},{me:{...f.me,stun:1}},{me:{...f.me,pose:'dodge'}}]){
   detail.spells.fx=[{...e}]
   assert.equal(performanceCast(view,{...f,...patch}),undefined)
   assert.equal(performanceCast(view,f),undefined,'resumed after danger '+key)

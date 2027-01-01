@@ -7,6 +7,12 @@ export function flare(e,me){
  const own=me!=null&&me===e.source
  const strike=own&&e.type==='hit'&&(e.heavy||e.crit)
  if(!(Number.isFinite(e.flash)&&e.flash>0||strike)||!Number.isFinite(e.x)||!Number.isFinite(e.y))return null
+ // A landed strike takes priority over its own simultaneous area flash.
+ if(strike&&e.hero&&e.way!=null&&Number.isFinite(e.a)){
+  const blade=[1,11,12].includes(e.hero),r=blade?7:3
+  return {x:e.x-r*Math.sin(e.a),y:e.y-r*S*Math.cos(e.a),height:blade?.62:1.12,
+   c:e.c||'#ffd39c',rank:4,power:blade?.56:.43,radius:blade?44:37}
+ }
  const power=clamp(e.flash||(e.heavy?.41:.31),.08,.85)
  const rank=own?3:e.fracture||e.mob||e.source==null?2:1
  return {ally:rank===1,x:e.x,y:e.y,c:e.c||'#ffd39c',power,rank,radius:clamp((e.r||18)*1.45,32,76)}
@@ -20,6 +26,7 @@ export function brighter(a,b){
 
 export function fadeLight(a,dt){
  if(!a)return null
+ if(a.rank===4&&dt>0)a.rank=3
  a.power*=Math.exp(-dt*6.8)
  if(a.power<.055)a.rank=0
  return a.power>.003?a:null

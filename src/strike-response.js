@@ -22,6 +22,18 @@ export function bindPhase(p,third){
  const delay=third?.16:.144
  return contact+Math.max(0,p-contact-delay)*(.85-contact)/(.85-contact-delay)
 }
+// Return the animation hold, spine load, and directional displacement for
+// confirmed local skills. Never extend a hold beyond the engine's old cap.
+const weight={
+ cut:{freeze:1,load:1.1,push:1},pierce:{freeze:.55,load:.7,push:1.25},
+ spell:{freeze:.65,load:.73,push:.48},flurry:{freeze:.36,load:.68,push:.53}
+}
+export function contactWeight(e){
+ if(e.way==null||e.type!=='hit'||!e.hero||!/^H(0[1789]|1[0123])[QWER]$/.test(e.key))return
+ if(e.hero===9)return weight.pierce
+ if(e.hero===12&&!e.way)return weight.flurry
+ return [1,11,12].includes(e.hero)?weight.cut:weight.spell
+}
 // A compression wave reaches the head a beat after the chest. The smaller
 // return lobe arrests the bend. Signed attack bearing is relative to the rig.
 function pulse(t){
@@ -32,10 +44,11 @@ export function respond(b,k,yaw,unit){
  if(t<0||t>=1)return
  const dx=Math.sin(k.a-yaw),dz=Math.cos(k.a-yaw)
  const power=(unit.boss?.2:unit.elite||unit.chief?.56:1)*(k.w>1?.47:.285)
- const bend=pulse(t)*power,lag=pulse((t-.09)/.91)*power
+ const load=power*(k.response?.load??1)
+ const bend=pulse(t)*load,lag=pulse((t-.09)/.91)*load
  // Let the shoulder take the blow before a guard loses his weapon line.
  // A quadruped absorbs it with the far leg pair and unloads the near one.
- const catchUp=pulse((t-.17)/.83)*power
+ const catchUp=pulse((t-.17)/.83)*load
  if(b.pawfL){
   for(const s of [-1,1]){
    const side=s<0?'L':'R'

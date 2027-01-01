@@ -361,3 +361,4 @@ export function supportDepth(ctx,e,frame,actor){
  else return false
  return true
 }
+export {front,rise,stroke,glint,petal,moth,lantern,note,friends,bridge,shell}

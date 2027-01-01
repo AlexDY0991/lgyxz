@@ -6,7 +6,7 @@ import {StoneStage} from './stone-cut.js'
 import {StoneDrops} from './stone-drop.js'
 export {rangedCue} from './ranged-audio.js'
 export {gloom} from './gloom.js'
-import {bindPhase,contactSound,finishView} from './strike-response.js'
+import {bindPhase,contactSound,contactWeight,finishView} from './strike-response.js'
 import {performanceCast} from './ultimate-stage.js'
 /**
  * Orthographic theatre. The painted diffuse plate supplies complex architecture.
@@ -583,7 +583,7 @@ export class Theatre{
   if(flash&&this.sees(e))this.nextLight=brighter(this.nextLight,flash)
   if(e.shake&&this.shake!==false)this.tremor=Math.max(this.tremor,e.shake)
   if(e.type==='hit'&&e.who!=null&&e.a!=null){
-   const w=weigh(e,this.me),old=this.kicks.get(e.who)
+   const w=weigh(e,this.me),old=this.kicks.get(e.who),response=w?contactWeight(e):null
    // A flurry must not pin a body in place: one hold per .22 s.
    const held=old?.held>this.clock-.22?old.held:0
    const pose=this.detail.me?.pose
@@ -595,8 +595,11 @@ export class Theatre{
     }
    }
    // Allied ticks cannot erase the first contact of a local strike.
-   if(w||!old?.w||this.clock-old.t>.16)
-    this.kicks.set(e.who,{t:this.clock,a:e.a,reverse:pose==='attack2',m:e.heavy?1.6:e.crit?1.3:1,w,held:held||(HOLD[w]?this.clock:0),stop:held?0:this.clock+HOLD[w]})
+   if(w||!old?.w||this.clock-old.t>.16){
+    const stop=held?0:this.clock+HOLD[w]*(response?.freeze??1)
+    this.kicks.set(e.who,{t:this.clock,a:e.a,reverse:pose==='attack2',m:e.heavy?1.6:e.crit?1.3:1,
+     w,held:held||(HOLD[w]?this.clock:0),response,stop})
+   }
   }
   // The target recoils independently. Never freeze a previous world frame:
   // the camera, other actors and floor warnings must follow the live state.
@@ -693,7 +696,7 @@ export class Theatre{
      // none for bosses (their spine can still react).
      const motion=!this.detail.reduced&&!braced
      const push=creature?(kick.w>1?.23:.16):(kick.w>1?.42:.34)
-     const m=motion?kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*recoil(age,span)*push:0
+     const m=motion?kick.m*(e.boss?0:e.elite?.35:e.player?.5:1)*recoil(age,span)*push*(kick.response?.push??1):0
      if(creature&&motion&&kick.w){
       kick.age=age;blow=kick
      }else if(creature&&motion)flinch=Math.sin(age/span*Math.PI)*recoil(age,span)*kick.m*(e.boss?.24:e.elite?.65:1.55)

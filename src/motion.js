@@ -1,3 +1,4 @@
+import {castWeight} from './cast-weight.js'
 // Baked on the game's own armour skeleton from measured Pro Sword & Shield
 // poses. No source rig, root travel, FBX loader or independent combat clock.
 // Clip channels: local pelvis offset (leg lengths), local bone quaternions,
@@ -212,6 +213,7 @@ export function motion(b,id,h0){
    b.armR.rotation.z+=form.arm
    b.armL.rotation.z-=form.arm
   }
+  if(!reduced&&!dying&&!unit?.stun&&!unit?.dash&&!unit?.stagger)castWeight(b,id,action,p,move,blade||form)
   if(!dying)floor()
   else base.position.y=Math.max(.28,base.position.y)
   balance(velocity,dt,cycle,action,p,reduced||dying||unit?.stun||unit?.dash||unit?.lift>0)

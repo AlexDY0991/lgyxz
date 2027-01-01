@@ -11,7 +11,7 @@ export function performanceCast(view,frame){
   const e=fx[i]
   if(e.type!=='cast'||e.source!==me.id||e.mob||e.age>=1.56||!/^H\d\dR$/.test(e.key))continue
   // Once interrupted, never flash back in after a short telegraph.
-  if(v.reduced||me.dead||frame.hush||frame.duel||frame.pk?.on||frame.trial||frame.threats?.length)e.skipArt=true
+  if(v.reduced||me.dead||me.stun||me.pose==='dodge'||frame.hush||frame.duel||frame.pk?.on||frame.trial||frame.threats?.length)e.skipArt=true
   if(e.skipArt)return
   const id=+e.key.slice(1,3)
   if(!spirits[id])return

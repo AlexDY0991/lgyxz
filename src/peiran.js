@@ -89,7 +89,7 @@ export function bladeBeat(fx,u){
    weight=n?1-smooth((k-.65)/.35):smooth(t/.05)
    turn=(n%2?1:-1)*.26*weight;bend=last?.23*weight:0
   }
-  return {clip,phase,turn,bend,weight,guard}
+  return {clip,phase,turn,bend,weight,guard,charged:charge}
  }
 }
 

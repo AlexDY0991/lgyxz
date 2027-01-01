@@ -5,6 +5,7 @@ import {U} from './core.js'
 import {arrowProgress} from './battle-light.js'
 
 import {tau,up,right,sat,ease,add,unit,cross,mix,dir,pos,joint} from './skill-shapes.js'
+import {finale} from './finale.js'
 import {supportDepth} from './support-depth.js'
 
 const {sin,cos,PI}=Math
@@ -223,7 +224,7 @@ function frost(ctx,e,actor){
 // Two crossing cuts travel in opposite directions. The heavy blade travels
 // in a vertical plane and throws out stone along the actual forward vector.
 function cut({body:b,light:l},e,actor){
- const k=e.age/e.life,h=e.way,flip=e.flip?-1:1,sweep=ease(k*1.86)
+ const k=e.age/e.life,h=e.way||e.key==='H12R'&&e.heavy,flip=e.flip?-1:1,sweep=ease(k*1.86)
  const base=pos(e),f=dir(e.a),side=dir(e.a+PI/2),fade=sat((1-k)*2)
  const weapon=joint(actor,'heldL',1.21,pos(e,20))
  const end=h?.82+.18*ease(k*5):.45+.55*sweep
@@ -259,16 +260,35 @@ function cut({body:b,light:l},e,actor){
  }
 }
 
+// One stamp per target per server tick. A shaft exits on the far side,
+// a cleave chips the ground, magic breaks outwards in a ring.
 function impact({body:b,light:l},e){
- const t=e.age,k=sat(t/.3),a=e.a||0,p=pos(e,15),frost=e.hero===8
- const c=frost?ice:e.hero===9?e.way?0x56ffce:gold:red
+ const k=sat(e.age/.3),a=e.a||0,p=pos(e,15),f=dir(a)
+ const id=e.hero,shaft=id===9,blade=id===12||id===1||id===11
+ const c=id===8?ice:id===11?0xff7494:id===7?0xca91ff:id===10||id===13?0x49ffdc:shaft?e.way?0x56ffce:gold:red
+ const w=(e.heavy?1.24:1)*(1-k),r=ease(k*1.7)
+ if(shaft){
+  const q=add(p,f,7+35*r)
+  l.point(add(p,f,-18+37*k),q,2.4*w,c,white,4,.75)
+ }else if(blade){
+  const side=dir(a+PI/2),o=pos(e,.5)
+  for(const s of [-1,1]){
+   let last=o
+   for(let i=1;i<=5;i++){
+    const q=add(add(o,side,i*s*5*r),f,(i%2?i*4:i)*r)
+    l.point(last,q,1.3*w,c,gold,3)
+    last=q
+   }
+  }
+ }
  for(let i=0;i<9;i++){
-  const v=dir(a+sin(9*i)*1.72)
-  const q=add(add(p,v,(12+i*2)*k),up,k*(14+i%5*9)-38*k*k)
+  const v=dir(a+(shaft?.37*sin(i*9):blade?sin(i*9)*1.7:i*tau/9))
+  const q=add(add(p,v,(shaft?16+i*4:12+i*2)*r),up,shaft?cos(i)*9*r:k*(9+i%5*10)-38*k*k)
   if(q[1]<0)continue
   const tail=mix(p,q,.48+.52*k)
-  if(frost)b.point(tail,q,2*(1-k),0x2f69da,ice)
-  l.point(tail,q,(frost?3:1.34)*(1-k),c,white,3)
+  if(blade&&e.heavy)b.point(add(q,up,-2*w),q,1.7*w,0x49232a,c,4)
+  if(!blade&&!shaft)b.point(tail,q,1.8*w,0x32308d,c)
+  l.point(tail,q,(shaft?.88:blade?1.2:1.72)*w,c,white,3)
  }
 }
 
@@ -290,11 +310,13 @@ export class SkillDepth{
    if(!heavy&&e.way==null&&!(key==='H13K'&&type==='knack'))continue
    const n=body.n,m=light.n
    body.overflow=light.overflow=false
-   if(key==='H01W'&&type==='cast')(e.way?wyrm:guard)(this,e,me,actor)
+   if(type==='cast'&&/^H(0[1789]|1[0123])R$/.test(key)){
+    if(!finale(this,e,frame,actor,view))continue
+   }else if(key==='H01W'&&type==='cast')(e.way?wyrm:guard)(this,e,me,actor)
    else if((heavy||key==='H09Q'&&type==='bolt')&&e.to)arrow(this,e,actor)
    else if(/^H08[QWR]$/.test(key)&&(type==='burst'||(type==='beam'||type==='bolt')&&e.to))frost(this,e,actor)
-   else if(key==='H12Q'&&type==='slash')cut(this,e,actor)
-   else if(type==='hit'&&e.hero&&/^H(01W|08[QWR]|09Q|12Q)$/.test(key)&&e.age<.3){
+   else if((key==='H12Q'||key==='H12R')&&type==='slash')cut(this,e,actor)
+   else if(type==='hit'&&e.hero&&Number.isFinite(e.a)&&/^H(0[1789]|1[0123])[QWER]$/.test(key)&&e.age<.3){
     // The five arrows share a tick. Two cuts separated by 0.16s each get
     // their own contact, while a later burn (no hero) keeps its ember art.
     if(this.hits.get(e.who)===e.age)continue
