@@ -1,3 +1,4 @@
+import {later} from './later.js'
 import {wayText} from '../styles.js'
 import {lens} from './gear-view.js'
 import {lookSlots,appearance} from '../livery.js'
@@ -7,7 +8,7 @@ import {heroes,clamp,LEVEL_CAP} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,MATS,gain,affixLines,gearScore,scoreOf,rerollGold,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold} from '../gear.js'
 import {aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,full} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
-import {held,use,over,stone,inHand,play,stepOf,grab,strike} from './anvil.js'
+import {drop,held,use,over,stone,inHand,play,stepOf,grab,strike} from './anvil.js'
 import {gemsOn} from './jewelcase.js'
 import {serif,ui,number,gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,vert,horiz,score} from './base.js'
 
@@ -15,6 +16,7 @@ const keys=['一','二','三','四']
 const headings=['角色','背包','仓库','锻造']
 export function openArmory(v,tab,uid,mode=0){
  const p=v.profile
+ if(tab!==3)drop(v)
  const index=tab===1?p.bag.filter(t=>t.page===0).findIndex(t=>t.uid===uid):-1
  v.armory={tab,uid,mode,picks:new Set(),page:0,at:index,bulk:false,extra:false}
  v.media.load('hero'+(v.peek||p).hero)
@@ -137,7 +139,7 @@ function equipped(v,p,x,y,w){
  }
 }
 
-function itemInfo(v,p,t,x,y,bank=false,inspect=false){
+export function itemInfo(v,p,t,x,y,bank=false,inspect=false){
  const s=t.slot,wear=!bank&&p.equip.includes(t.uid),up=t.up||0,color=rarity[t.rank]
  const points=gearScore(t,up),cur=worn(p,s)
  v.artIcon(t,x,y+20,102,color)
@@ -185,7 +187,7 @@ export function changes(p,t){
  return out
 }
 /** The picked piece beside the one it replaces, and the difference below. */
-function compare(v,p,t,x,y,bank){
+export function compare(v,p,t,x,y,bank){
  const cur=worn(p,t.slot),wear=!bank&&p.equip.includes(t.uid),W=316
  const cards=wear||!cur?[[t,wear?'已装备':bank?'仓库':t.page===2?'待领取':'新装备']]:[[t,bank?'仓库':t.page===2?'待领取':'选中'],[cur,'当前装备']]
  for(const [i,[item,tag]] of cards.entries()){
@@ -232,7 +234,7 @@ export function pager(v,q,x,y,list,per){
  return list.slice(per*q.page,per*(q.page+1))
 }
 
-function bulkActions(v,p,list,x,y,bank,hub,pending,per){
+export function bulkActions(v,p,list,x,y,bank,hub,pending,per,visible){
  const q=v.armory,chosen=list.filter(t=>q.picks.has(t.uid)),n=chosen.length
  const safe=t=>bank?!t.lock:!protectedBy(p,t),junk=chosen.filter(safe)
  const send=action=>{v.gear(action);q.picks.clear()}
@@ -245,7 +247,7 @@ function bulkActions(v,p,list,x,y,bank,hub,pending,per){
   v.rect(x+i*112+6,y+226,92,3,rarity[i])
  })
  const uids=chosen.map(t=>t.uid)
- v.button('pickAll','全选本页',x,y+265,266,65,()=>list.slice(q.page*per,q.page*per+per).forEach(t=>q.picks.add(t.uid)))
+ v.button('pickAll','全选本页',x,y+265,266,65,()=>(visible||list.slice(q.page*per,q.page*per+per)).forEach(t=>q.picks.add(t.uid)))
  v.button('pickNone','清空',x+281,y+265,271,65,()=>q.picks.clear(),false,false,n>0)
  for(const [i,label] of ['上锁','解锁'].entries())v.button('bulkLock'+i,label,x+281*i,y+344,267,64,()=>send({op:bank?'bankLock':'lockMany',uids,lock:!i}),false,false,n>0&&(!bank||hub))
  v.text((got?'拆解得 '+got+'    或    ':'')+'卖得 '+coin(pay)+' 金'+(n>junk.length?'    '+(n-junk.length)+' 件用着或上锁':''),x,y+457,23,jade,'left',ui,500,0,552)
@@ -451,6 +453,7 @@ export const room=v=>clamp(v.W-2*Math.max(v.safeL,v.safeR)-24,1280,1560)-1280
 
 export function drawArmory(v){
  const q=v.armory,who=v.panel==='sheet'?v.peek:null,p=who||v.profile
+ if(!who&&q.tab<=1&&!q.extra)return later(v,'satchel','行装',1280,760,()=>import('./satchel.js'))?.satchel(v)
  const more=room(v),{x,y}=v.shell(who?'查看装备':'','',1280+more,760)
  if(!who)tabs(v,'armory',headings,q.tab,x+20,y+4,674,i=>{
   if(q.tab===i)return

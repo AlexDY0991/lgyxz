@@ -9746,3 +9746,11 @@ AI / 镜像	AI / Mirrors
 地上 6 秒一口泉，四名队友每秒回 20%，每秒对敌人造成 22%。	Place a spring for 6s. Each second, heal four allies for 20% and hit foes for 22%.
 敌人被推向墙壁或撞上其他敌人时，再受 72% 撞击伤害并晕一下；首领推不动，改成削韧 8。	Foes pushed into walls or each other take 72% impact damage and a brief stun. Bosses take 8 Break instead.
 聚拢敌人，造成 100%。	Pull foes together for 100%.
+
+# Inventory
+威力	Power
+随身行囊	Inventory
+失败回到 +6。再点一次强化	Failure returns to +6. Tap again to confirm.
+拖到装备或轻点强化	Drop or tap to enhance
+放回	Cancel
+拖动装备穿戴，宝石拖到装备上强化	Drag gear to equip. Drop a stone on gear to enhance.

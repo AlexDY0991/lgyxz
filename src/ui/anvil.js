@@ -13,6 +13,7 @@ const tone={bless:'#ffd27a',soul:'#b48cff'}
 let art=null,asked=false
 const fetchArt=()=>{if(!asked){asked=true;import('./anvil-art.js').then(m=>art=m,()=>{asked=false})}}
 const kit=v=>v.anvil??={held:'',sure:0,wait:0,play:[],spots:new Map(),from:{}}
+export function stoneOrigin(v,k,x,y){kit(v).from[k]=[x,y]}
 const still=(v,s)=>v.time<s.at+(v.app.settings.motion?LAND[s.stone]:.05)
 
 /** The player's own bag, on a phone also reached from the character page. */
@@ -29,7 +30,7 @@ export function grab(v,k){
  else v.notice(materials[k].name+'　'+materials[k].help,materials[k].icon)
 }
 /** Which stone the next step of a piece takes, '' at the top. */
-const wants=t=>{const at=t.up||0;return at>=MAX_UP?'':upCost(at+1)[0]?'bless':'soul'}
+export const wants=t=>{const at=t.up||0;return at>=MAX_UP?'':upCost(at+1)[0]?'bless':'soul'}
 /** Puts the stone in the hand on a piece. False when there is none in it. */
 export function use(v,t){
  const k=held(v),a=v.anvil;if(!k||!t)return false
@@ -54,19 +55,20 @@ export function struck(v,m){
 }
 
 /** On a piece while a stone is in the hand: does it fit, and what are the odds. */
-export function over(v,t,x,y,n){
+export function over(v,t,x,y,w,h=w){
+ const n=Math.min(w,h),cx=x+w/2,cy=y+h/2
  if(!own(v)||!t||t.page!==0)return
  const a=kit(v),old=a.spots.get(t.uid),g=v.g
- if(!old||old.n<=n||old.frame!==v.time)a.spots.set(t.uid,{x,y,n,frame:v.time})
+ if(!old||old.n<=n||old.frame!==v.time)a.spots.set(t.uid,{x:cx-n/2,y:cy-n/2,n,frame:v.time})
  const k=held(v);if(!k)return
  const fits=wants(t)===k
- if(!fits){g.save();g.globalAlpha=.62;v.rect(x,y,n,n,'#07070b');g.restore();return}
+ if(!fits){g.save();g.globalAlpha=.62;v.rect(x,y,w,h,'#07070b');g.restore();return}
  const pulse=v.app.settings.motion?.5+.5*Math.sin(v.time*5):.7,sure=a.sure===t.uid
- g.save();g.globalCompositeOperation='lighter';glowAt(g,tone[k],x+n/2,y+n/2,n*.8,.16+.16*pulse);g.restore()
- trim(g,x-2,y-2,n+4,n+4,sure?danger:tone[k],null,5,sure?3.4:2+pulse)
+ g.save();g.globalCompositeOperation='lighter';glowAt(g,tone[k],cx,cy,n*.8,.16+.16*pulse);g.restore()
+ trim(g,x-2,y-2,w+4,h+4,sure?danger:tone[k],null,5,sure?3.4:2+pulse)
  if(sure||k==='soul'){
   const size=Math.max(12,n*.2)
-  v.rect(x+3,y+n*.36,n-6,n*.3,'#0a0710d8');v.center(sure?'再点一下':upCost((t.up||0)+1)[2]+'%',x+n/2,y+n*.51,size,sure?'#ffb3a0':'#e6d8ff',0,ui,700,n-10)
+  v.rect(x+3,cy-n*.14,w-6,n*.3,'#0a0710d8');v.center(sure?'再点一下':upCost((t.up||0)+1)[2]+'%',cx,cy,size,sure?'#ffb3a0':'#e6d8ff',0,ui,700,n-10)
  }
 }
 /** A stone to pick up: its picture, its count. */
