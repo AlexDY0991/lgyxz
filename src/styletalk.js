@@ -1,7 +1,7 @@
 /** 流派 in words, and the page that shows both. Comes with the 3D view, not
  * with the first screen. Percentages are what the blow is worth after POWER in
  * stylecast.js, to the nearest five. */
-import {heroes,skills} from './core.js'
+import {heroes} from './core.js'
 import {STYLES,STYLE_LV,OWN_LV,styleOfSave} from './styles.js'
 import {MASTERY_LV} from './core.js'
 import {level} from './loot.js'
@@ -96,8 +96,7 @@ export const TALK=Object.fromEntries(Object.entries(hints).map(([id,ways])=>{
  const hero=heroes[id-1]
  return [id,ways.map(([use,ease],i)=>{
   const kit=i?hero.second:hero
-  const on=kit.passiveSkill.detail
-  return {use,ease,on:on.length>20?on:use+'。'+on}
+  return {use,ease,on:kit.passiveSkill.detail}
  })]
 }))
 export function styleText(hero,style,id){
@@ -130,7 +129,7 @@ export function stylePage(v){
   v.artIcon(s.icon,X+12,Y+14,66,known?gold:dim)
   if(!known)mark(g,'lock',X+45,Y+47,24,ivory)
   v.center(s.passive?'被动':s.lv+' 级',X+45,Y+100,18,known?antique:dim,0,ui,500)
-  v.text(s.name,X+96,Y+20,23,known?ivory:dim,'left',serif,600,1,half-240)
+  v.text(s.id==='K08W'?either(s.name,'Flashover'):s.name,X+96,Y+20,23,known?ivory:dim,'left',serif,600,1,half-240)
   if(!s.passive)v.text('冷却 '+s.cd+' 秒',X+half-14,Y+20,18,dim,'right',ui,400)
   const say=styleText(p.hero,pick,s.passive?h.passiveSkill.id:s.id)||s.detail,rows=v.lines(say,half-112,19,ui,500),tight=rows.length>3
   v.para(say,X+96,Y+48,half-112,tight?17:19,pale,tight?20:26,ui,tight?4:3)
