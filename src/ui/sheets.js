@@ -211,7 +211,7 @@ export class Sheets extends HUD {
   })
  }
  inventory(){
-  if(this.app.pad)return drawArmory(this)
+  if(this.app.pad||this.armory&&!this.peek&&this.inv.page!==1&&!this.inv.make)return drawArmory(this)
   this.wares();const b=this.bounds
   if(!this.inv.make){inHand(this,b.x+33,b.y+664,1078,14.5);play(this)}
  }
@@ -402,7 +402,7 @@ export class Sheets extends HUD {
  /** C: portrait, worn gear and every stat; also shows another player. */
  attributeRows(st){return statRows(st)}
  characterSheet(){
-  if(this.app.pad)return drawArmory(this)
+  if(this.app.pad||!this.peek)return drawArmory(this)
   const peek=this.peek,p=peek||this.profile,h=heroes[p.hero-1],st=stats(p),g=this.g
   const {x,y,w}=this.shell(peek?'查看装备':'角色',peek?.name||'',1120,690)
   const ax=x+33,bx=x+372,cx=x+748,keys=spellButtons(this.app.settings.control)

@@ -71,7 +71,7 @@ export class UI extends Panels {
   if(which==='sheet'||which==='bag'){
    this.lookSlot=null
    if(which==='bag')this.peek=null
-   if(this.app.pad)openArmory(this,which==='bag'?1:0)
+   if(this.app.pad||!this.peek)openArmory(this,which==='bag'?1:0)
   }
   if(which==='pickup')this.pickDraft=p.gather||0
   if(which==='outfit')this.fitting=null

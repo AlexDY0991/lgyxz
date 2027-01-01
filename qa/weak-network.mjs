@@ -45,10 +45,10 @@ try{
  })
  // The 3D view and its map data, the prologue a new player is about to see, and the pages
  // nobody has opened yet: outfit, gems, arena, rankings, the flying field, the reporting dialogs, the English words,
- // the game without a server, what opens with level 31 with the page of the day, the choice of bell marks, the page of stories, the board of bounties, the auction, and the page of what was met on the road.
- const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,17)
- const closed=['applyLook','gemTurn','trioQueue','rankNext','takeoff','care-note','Fallen Star Cliffs','stagCharge','feudSwitch','markShade','talePage','wordSheet','questBounty','auctionPage'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
- assert.equal(new Set(closed).size,14)
+ // the game without a server, what opens with level 31 with the page of the day, the choice of bell marks, the page of stories, the board of bounties, the auction, and the page of what was met on the road, and the multi-cell inventory.
+ const all=[...new Set(String(entry).match(/part-[A-Z0-9]{8}\.js/g))];assert.equal(all.length,18)
+ const closed=['applyLook','gemTurn','trioQueue','rankNext','takeoff','care-note','Fallen Star Cliffs','stagCharge','feudSwitch','markShade','talePage','wordSheet','questBounty','auctionPage','sortPack'].map(word=>{const f=all.filter(f=>readFileSync('build/'+f,'utf8').includes(word));assert.equal(f.length,1,word);return f[0]})
+ assert.equal(new Set(closed).size,15)
  const named=new Set(all.filter(f=>!closed.includes(f)))
  // The flying game itself comes with a tap on its own button.
  assert.ok(!/\/sky-[A-F0-9]{8}/.test(String(entry)))
@@ -69,6 +69,13 @@ try{
  }
  await preview();await preview()
  assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named,closed[0]].sort())
+ // The shared character and inventory page arrives once on first use.
+ for(const panel of ['bag','sheet']){
+  await c.page.evaluate(panel=>qaGame.ui.open(panel),panel)
+  await c.page.waitForFunction(id=>qaGame.ui.areas.some(a=>a.id===id),panel==='bag'?'sortPack':'detailsBag')
+  await c.page.evaluate(()=>qaGame.ui.close())
+ }
+ assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named,closed[0],closed.at(-1)].sort())
  for(const u of parts())assert.ok((await fetch(u,{method:'HEAD'})).headers.get('cache-control').includes('immutable'))
  assert.deepEqual(c.errors,[])
  await c.page.close()

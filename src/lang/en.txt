@@ -9570,3 +9570,9 @@ AI / 镜像	AI / Mirrors
 护队 / 反伤	Guardian / Thorns
 连斩 / 重击	Flurry / Heavy Blows
 召唤 / 急救	Summoner / Healer
+威力	Power
+随身行囊	Inventory
+失败回到 +6。再点一次强化	Failure returns to +6. Tap again to confirm.
+拖到装备或轻点强化	Drop or tap to enhance
+放回	Cancel
+拖动装备穿戴，宝石拖到装备上强化	Drag gear to equip. Drop a stone on gear to enhance.
