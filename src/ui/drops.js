@@ -23,6 +23,38 @@ export function beacon(rank,age,motion,danger,material){
  const height=material?24:([25,40,58,88,118][rank]+flash*(rank===4?78:51))
  return {height:height*(danger?.45:1),flash,alpha:danger?.2:material?.35:rare?.74+.26*flash:.54}
 }
+// Project a split halo onto the ground. Two rising prongs for epic,
+// a crown with a third point and a second orbit for legendary.
+function seal(g,x,y,rank,age,light,motion,low){
+ const royal=rank===4,k=motion?clamp((age-.46)/.64,0,1):1
+ const burst=Math.sin(k*Math.PI),r=(royal?40:30)*(1+.4*burst)
+ g.save();g.translate(x,y);g.scale(1,.37)
+ g.globalCompositeOperation='source-over'
+ g.strokeStyle=shade(light,.9);g.lineWidth=2.6
+ g.beginPath()
+ for(let i=0;i<4;i++){
+  const a=i*Math.PI/2+.12+k*.6
+  g.moveTo(Math.cos(a)*r,Math.sin(a)*r)
+  g.arc(0,0,r,a,a+1.23)
+ }
+ g.save();g.lineWidth=5;g.strokeStyle='#15091899';g.stroke();g.restore()
+ g.stroke()
+ if(royal){
+  g.beginPath();g.arc(0,0,r*.79,0,Math.PI*2);g.stroke()
+  for(let i=0;i<4;i++){
+   const a=i*Math.PI/2-.05+k*.6
+   lozenge(g,Math.cos(a)*r,Math.sin(a)*r,5,light)
+  }
+ }
+ g.restore()
+ if(low||k>=1)return
+ for(let i=0;i<(royal?12:6);i++){
+  const a=i*2.4,h=28+i%5*14
+  const u=x+Math.cos(a)*r*(1-.54*k),v=y+Math.sin(a)*11-h*k
+  line(g,[u,v,u+Math.cos(a)*2,v+10*burst],shade(light,burst),1.6)
+  if(i%3===0)star(g,u,v,4*burst,light)
+ }
+}
 export function ground(view,f){
  const engine=view.app.engine,g=view.g
  if(!engine||view.panel)return
@@ -84,7 +116,13 @@ export function ground(view,f){
     glowAt(g,light,x,y-height*.34,rare?24:13,.8,height*.75)
     view.rect(x-1,y-height,2,height,vert(g,y-height,height,'#ffffff00','#ffffffe3'))
     if(rare&&!danger){
+     if(!dock)seal(g,x,y,t.rank,age,light,motion,view.app.settings.quality==='low')
      const top=y-height*.78
+     for(const s of [-1,1]){
+      const a=t.rank===4?16:10
+      line(g,[x,top+15,x+s*a,top+1,x+s*a*.68,top+14,x+s*3,top+23],shade(light,.85),1.8)
+      if(t.rank===4)lozenge(g,x+s*a,top-3,2.8,ivory)
+     }
      lozenge(g,x,top,t.rank===4?7:5,'#fffbe9',light)
      if(flash>0){
       const w=(t.rank===4?47:30)*flash
@@ -98,7 +136,8 @@ export function ground(view,f){
     }
    }
    g.restore()
-   if(!dock||k<1)view.artIcon(mat?.icon||t,u-15,v-27,30,c,near)
+   const size=rare&&big&&!danger?41:30
+   if(!dock||k<1)view.artIcon(mat?.icon||t,u-size/2,v+3-size,size,c,near)
    if(k<1)continue
   }
   const prefix=d.rolling?'掷骰中  ':near&&!view.app.mobile?'F  ':''
@@ -118,11 +157,15 @@ export function ground(view,f){
   if(gem&&!dock){
    const r=big?34:24
    view.action('icon'+d.id,label,x-r,y-r*2.5,r*2,r*2.5,pick)
-  }else if(!d.rolling)view.action('icon'+d.id,label,ix,iy,30,30,pick)
+  }else if(!d.rolling){
+   const extra=rare&&big&&!dock?11:0
+   view.action('icon'+d.id,label,ix-extra/2,iy-extra,30+extra,30+extra,pick)
+  }
   if(gem&&top<y-30&&!dock)line(g,[x,y-(big?79:56),clamp(x,left+5,left+w-5),top+tall],shade(c,.68),1.5)
   else if(top>y+6||x>left+w)line(g,[x,y+1,clamp(x,left+5,left+w-5),top],shade(c,.5),1)
-  const fill=gem?vert(g,top,tall,gem.ink,'#100d18f7'):'#0b0b12dc'
+  const fill=gem?vert(g,top,tall,gem.ink,'#100d18f7'):rare?vert(g,top,tall,t.rank===4?'#41270f':'#291d3d','#0a0c14f7'):'#0b0b12dc'
   trim(g,left,top,w,tall,hover||near?ivory:shade(c,.83),hover?'#2a2522f5':fill,gem?8:4,gem?1.6:1)
+  if(rare)line(g,[left+w*.16,top,left+w*.84,top],horiz(g,left,w,shade(c,0),c,shade(c,0)),1.8)
   if(gem)line(g,[left+w*.24,top,left+w*.76,top],gem.rim,2)
   if(dock)view.artIcon(mat?.icon||t,ix,iy,30,c,near)
   else if(gem)star(g,left+(big?17:12),top+tall/2,big?10:6,c,gem.soul?Math.PI/4:0)

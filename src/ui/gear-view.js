@@ -1,10 +1,13 @@
 import {affixLines,gearScore,SETS,QUALITY,QCOLOR,SLOTS,typeOf,powerText,itemName} from '../gear.js'
 import {level,price} from '../loot.js'
 import {arc,line,dot,glowAt,lozenge,shade} from '../ink.js'
+import {labelFace} from './type.js'
 import {spellButtons} from './atlas.js'
 import {tr,either} from '../tongue.js'
 import {gold,antique,ivory,jade,pale,danger,trim,vert,horiz,ui,serif,score,sides} from './base.js'
 import {previewPiece,comparison} from './dungeon-loot.js'
+
+export const itemTitle=t=>tr(itemName(t)).replace(/\s*·\s*/g,' · ')+(t.up?'  +'+t.up:'')
 
 // Use this same lens for an actual item, unclaimed loot and a shop preview.
 // Only the separate buy / equip controls on the originating page mutate state.
@@ -46,7 +49,7 @@ function showcase(v,m,x,y,w,h){
  }
  g.restore()
  v.artIcon(t,cx-84,cy-84,168,c)
- v.center(itemName(t),cx,y+302,34,c,1,serif,600,w-40)
+ v.center(itemTitle(t),cx,y+302,33,c,.2,labelFace,600,w-32)
  center(v,[tr(QUALITY[t.rank]),tr(typeOf(t)),either(t.lv+' 级','Lv '+t.lv)].join('   ·   '),cx,y+350,23,pale,w-42)
  score(g,x+25,y+385,w-50)
  const set=SETS[t.set]
@@ -79,30 +82,31 @@ export function gearView(v){
  const compare=current&&!same
  const header=compare?either('同部位对比','Slot comparison'):either('装备属性','Item stats')
  v.text(header,X,Y+30,28,gold,'left',serif,600,1,W*.48)
- v.text(either('基础属性 · 未强化','Base stats · unboosted'),X+W,Y+30,21,antique,'right',ui,500,0,W*.5)
+ v.text(either('含现有强化','Includes upgrades'),X+W,Y+30,21,antique,'right',ui,500,0,W*.5)
  const card=(piece,label,j,rows,extras)=>{
   const left=X+j*354,w=compare?334:W,top=Y+62,c=QCOLOR[piece.rank]
-  trim(g,left,top,w,451,j||!compare?c:'#675742',vert(g,top,451,'#21232b','#10141d','#10131a'),7,1.4)
+  trim(g,left,top,w,451,piece===t?c:'#675742',vert(g,top,451,'#21232b','#10141d','#10131a'),7,1.4)
   v.rect(left+3,top+3,w-6,115,horiz(g,left,w,shade(c,.11),shade(c,.015)))
-  v.artIcon(piece,left+16,top+18,80,c)
-  v.text(label,left+110,top+32,21,antique,'left',ui,500,0,w-122)
-  v.text(itemName(piece),left+110,top+65,25,c,'left',serif,600,0,w-124)
+  v.artIcon(piece,left+16,top+11,68,c)
+  v.text(label,left+102,top+28,23,antique,'left',labelFace,600,0,w-116)
+  v.center(itemTitle(piece),left+w/2,top+99,24,c,.2,labelFace,600,w-24)
   const note=either(piece.lv+' 级','Lv '+piece.lv)+(shop&&piece===t?'   ·   '+either('数值随机','Random rolls'):'   ·   '+either('评分 ','Score ')+gearScore(piece))
-  v.text(note,left+110,top+96,20,pale,'left',ui,500,0,w-124)
+  v.text(note,left+102,top+60,21,pale,'left',labelFace,500,0,w-116)
   const row=(s,i,ink,highlight)=>{
    const y0=top+145+42*i
    if(highlight)v.rect(left+9,y0-18,w-18,36,'#f6cc760d')
    if(!s)return
    lozenge(g,left+27,y0,5,ink,highlight?gold:null)
-   v.text(s,left+47,y0,24,ink,'left',ui,500,0,w-63)
+   v.text(s,left+47,y0,24,ink,'left',labelFace,500,0,w-63)
   }
   rows.forEach((s,i)=>row(s,i,ivory,compare&&pairs[i].matched))
   score(g,left+18,top+293,w-36)
   extras.forEach((s,i)=>row(s,i+4,jade))
  }
- if(compare)card(current,either('当前穿戴','Equipped'),0,pairs.map(r=>r.a),extra)
+ const first=compare&&focus.source==='bag'
+ if(compare)card(current,either('当前穿戴','Equipped'),first?1:0,pairs.map(r=>r.a),extra)
  const label=shop?either('可能获得','Possible roll'):same?either('当前穿戴','Equipped'):focus.source==='loot'?either('本次掉落','Dropped'):either('选中装备','Selected')
- card(t,label,compare?1:0,pairs.map(r=>r.b),bonus)
+ card(t,label,compare&&!first?1:0,pairs.map(r=>r.b),bonus)
  const hint=shop?either('购买后随机生成款式、数值与附加属性','Style, values and bonuses roll on purchase'):focus.source==='loot'?either('在战场拾取或掷骰分配','Collect on the field or roll in a party'):either('青色为附加属性','Bonus stats shown in teal')
  center(v,error?tr(error):hint,X+W/2,Y+554,23,error?danger:jade,W-14)
 }

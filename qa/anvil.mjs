@@ -60,7 +60,7 @@ try{
     await page.waitForTimeout(70)
     if(record)await sample(1)
    }
-   if(record)await shot('drag')
+   if(record){await shot(from==='stone-soul'?'risk':'drag');await sample(10)}
    await point(cancel?'Cancel':'End');await page.waitForTimeout(100)
   }
   await page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='stone-bless'))
@@ -95,12 +95,18 @@ try{
   const after=await position('stone-soul')
   assert.ok(Math.abs(after.y-before.y)>50)
   await set(7);const count=me.data.soul
-  await drag('stone-soul',target)
+  await drag('stone-soul',target,false,true)
   assert.equal(me.data.soul,count)
   await shot('confirm');await sample(15)
-  await tap('releaseStone')
+  luck=.999
+  await tap(target,0)
+  await until(()=>piece.up===6,'failed +8 must return to +6')
+  assert.equal(me.data.soul,count-1)
+  await page.waitForFunction(()=>qaGame.ui.anvil.play.at(-1)?.ok===false)
+  await at(1.12,'fallback')
+  await rest();await tap('releaseStone')
   await tap('sortPack');await page.waitForTimeout(500)
-  assert.equal(me.data.soul,count)
+  assert.equal(me.data.soul,count-1)
   const chest='item'+spare.uid,prev=me.data.equip[2]
   await drag(chest,'item'+prev)
   await until(()=>me.data.equip[2]===spare.uid,'equip the spare chest')

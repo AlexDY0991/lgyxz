@@ -4,11 +4,12 @@ import {heroes,clamp} from '../core.js'
 import {wayText} from '../styles.js'
 import {MATS,materials,armorOf,scoreOf,gearScore,wearError,SAFE_UP,upCost,sellGold} from '../gear.js'
 import {level,stats,slots,gearName,rarity,slotNames,better,protectedBy,haulText,salvageAll} from '../loot.js'
-import {either} from '../tongue.js'
+import {either,tr} from '../tongue.js'
 import {COLS,ROWS,footprint,entries,pack,fits} from './bag-grid.js'
 import {wants,grab,held,use,over,play,drop,stepOf,stoneOrigin} from './anvil.js'
+import {impact,relic} from './relic.js'
 import {character} from './character.js'
-import {openArmory,toggleDock,inspectStats,bulkActions,upgrades,itemInfo,compare,tabs} from './armory.js'
+import {openArmory,toggleDock,inspectStats,bulkActions,upgrades,tabs} from './armory.js'
 import {gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,ui,serif,number,vert,horiz,emblem,cutPath} from './base.js'
 import {line,lozenge} from '../ink.js'
 
@@ -45,7 +46,7 @@ function select(v,key){
  }
  const t=resolve(v,key)
  if(!t)return
- if(!use(v,t)){q.material=null;q.uid=q.uid===key?null:key}
+ if(!use(v,t)){q.material=null;q.breakdown=null;q.uid=q.uid===key?null:key}
 }
 // Empty slots find a candidate, never equip it or spend a held gem.
 function findGear(v,slot){
@@ -216,17 +217,16 @@ function loadout(v,p,x,y,w){
 function detail(v,p,t,x,y,w){
  const q=v.armory,g=v.g,wear=p.equip.includes(t.uid),hub=v.frame.zone===8
  box(g,x-6,y-6,w+12,648,metal,vert(g,y,648,'#201d1a','#101319','#111116'))
- const b=w>=668?652:552,a=x+(w-b)/2
- if(b===652)compare(v,p,t,a,y,false)
- else itemInfo(v,p,t,a,y)
+ const b=w-12,a=x+6
+ relic(v,p,t,a,y,b)
  if(wear&&q.tab===1&&v.app.pad)zone(v,'item'+t.uid,gearName(t),a+126,y+10,b-140,95,()=>select(v,t.uid),{key:t.uid,slot:t.slot})
  const why=wear?'':wearError(p.hero,level(p),t),locked=protectedBy(p,t)
  const send=op=>v.gear({op,uid:t.uid})
  button(v,'showStats',q.tab?'收起':'返回属性',a,y+505,b*.23,()=>q.uid=null)
- button(v,'equip',wear?'卸下':why||'装备',a+b*.24,y+505,b*.43,()=>send('equip'),!why,true)
+ button(v,'equip',wear?'卸下':why||either('装备','Equip'),a+b*.24,y+505,b*.43,()=>send('equip'),!why,true)
  button(v,'forge','前往锻造',a+b*.68,y+505,b*.32,()=>openArmory(v,3,t.uid))
  button(v,'lock',t.lock?'解锁':'上锁',a,y+572,b*.19,()=>send('lock'))
- button(v,'store','存入仓库',a+b*.2,y+572,b*.28,()=>send('deposit'),hub&&!locked&&!t.bind)
+ button(v,'store',either('存入仓库','Stash'),a+b*.2,y+572,b*.28,()=>send('deposit'),hub&&!locked&&!t.bind)
  button(v,'dismantle','拆解',a+b*.49,y+572,b*.2,()=>v.ask('确认拆解',gearName(t)+' 将被永久拆解，获得 '+haulText(salvageAll([t]))+'。',()=>{v.back();send('dismantle')},'确认拆解'),!locked)
  button(v,'sell',hub?'卖 '+coin(sellGold(t))+' 金':'回港可卖',a+b*.7,y+572,b*.3,()=>v.ask('卖给红绫',gearName(t)+' 卖 '+coin(sellGold(t))+' 金，无法买回。',()=>{v.back();v.gear({op:'sell',uids:[t.uid]})},'卖出'),hub&&!locked)
 }
@@ -317,7 +317,7 @@ function grid(v,p,x,y,w){
  if(note)text(v,note.name+' · '+note.help,hintX+hintW/2,footer,pc?16:20,gold,hintW)
  else if(selected){
   const sure=v.anvil.sure&&resolve(v,v.anvil.sure)
-  const msg=sure?gearName(sure)+' · '+either('失败回到 +6。再点一次强化','Failure returns to +6. Tap again to confirm.'):materials[selected].name+' · '+either('拖到装备或轻点强化','Drop or tap to enhance')
+  const msg=sure?'+'+sure.up+' → +'+(sure.up+1)+'   '+upCost(sure.up+1)[2]+'%   ·   '+either('失败退回 +6，再点装备确认','Failure drops to +6. Tap again.'):materials[selected].name+' · '+either('拖到装备或轻点强化','Drop or tap to enhance')
   v.text(msg,hintX,footer,pc?16:21,sure?danger:gold,'left',ui,600,0,hintW-103)
   v.action('releaseStone','放回',x+w-100,footer-23,102,46,()=>drop(v))
   text(v,'放回',x+w-50,footer,pc?17:22,jade,90)
@@ -336,11 +336,18 @@ function grid(v,p,x,y,w){
    const need=wants(target),valid=need===hand.key,at=target.up||0
    const color=valid?at>SAFE_UP?danger:amber:danger
    trim(g,b.x,b.y,b.w,b.h,color,valid?'#f7d88d44':'#ec44332a',3,3)
-   const msg=valid?'+'+at+'  →  +'+(at+1)+'    '+upCost(at+1)[2]+'%':need?materials[need].name:'已达最高强化'
-   const x=clamp(cx+(cx>v.W/2?-342:62),10,v.W-290)
-   box(g,x,cy-47,280,94,color,'#0d1016f5')
-   text(v,gearName(target),x+140,cy-18,21,ivory,256)
-   text(v,msg,x+140,cy+19,24,color,260)
+   const x=clamp(cx+(cx>v.W/2?-432:62),10,v.W-380),y=clamp(cy-78,10,v.H-168)
+   const chance=valid?upCost(at+1)[2]:0
+   box(g,x,y,370,156,color,vert(g,y,156,'#20232b','#090d15','#121c23'))
+   v.center(gearName(target),x+185,y+25,23,ivory,0,labelFace,600,336)
+   rail(g,x+14,y+48,342)
+   if(valid){
+    v.text('+'+at+'  →  +'+(at+1),x+22,y+77,32,amber,'left',figures,600)
+    v.text(chance+'%',x+348,y+77,32,chance===100?jade:amber,'right',figures,600)
+    for(let j=0;j<5;j++)v.rect(x+20+67*j,y+98,62,5,j*20<chance?hand.key==='soul'?'#cfaffe':amber:'#484451')
+    const fail=at>SAFE_UP?either('失败退回 +6','Failure drops to +6'):either('失败保留 +6','Failure keeps +6')
+    v.center(chance===100?materials[need].name+' ×1':fail,x+185,y+128,23,at>SAFE_UP?danger:ivory,0,labelFace,600,330)
+   }else v.center(need?either('需要','Requires ')+tr(materials[need].name):'已达最高强化',x+185,y+94,24,color,0,labelFace,600,340)
   }
   if(t||materials[hand.key])v.artIcon(t||materials[hand.key].icon,cx-45,cy-45,90,gold,true)
  }
@@ -350,17 +357,7 @@ function grid(v,p,x,y,w){
 // slot in a temporary list. Hovering never sends a gear command.
 function compareInGap(v,p,t){
  const g=v.g,{x,y,second}=v.bounds,w=Math.min(382,x-second.x-second.w-22),a=x-w-11
- const worn=p.equip[t.slot]===t.uid,reason=!worn&&wearError(p.hero,level(p),t)
- const equip=[...p.equip]
- equip[t.slot]=worn?null:t.uid
- const after=reason?[]:v.attributeRows(stats({...p,equip}))
- const diffs=[]
- if(!reason)for(const [i,[name,n,key]] of v.attributeRows(stats(p)).entries()){
-  const value=after[i][1]
-  if(n===value)continue
-  const color=key==='sk'?gold:parseFloat(value)>parseFloat(n)?jade:danger
-  diffs.push({name,n,value,color})
- }
+ const {wear:worn,reason,diffs}=impact(v,p,t)
  const h=139+Math.max(1,diffs.length)*26,b=clamp(v.mouse.y-h/2,y+7,y+752-h)
  box(g,a,b,w,h,metal,'#0a171ffa')
  v.artIcon(t,a+14,b+13,57,rarity[t.rank])
@@ -427,7 +424,7 @@ function desktop(v,p){
    const Y=clamp(v.mouse.y-192,y+14,y+306)
    g.save();g.translate(x-582,Y);g.scale(.82,.82)
    box(g,0,0,688,512,metal,'#0f1014f7')
-   compare(v,p,t,18,3,false,true)
+   relic(v,p,t,18,3,652,true)
    g.restore()
   }else if(m&&!held(v)&&q.tab&&!pick){
    const Y=clamp(v.mouse.y-65,y+18,y+570)

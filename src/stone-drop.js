@@ -23,13 +23,22 @@ export function ringStone(bells,kind,delay=0){
  else if(kind==='soul'){strike(1990,delay,.84);strike(2650,delay+.165,.74)}
 }
 
+// A short metallic edge for equipment. Keep the higher glass register for gems.
+export function ringGear(bells,rank){
+ const bright=rank===4,hz=bright?1510:1160
+ bells.voice(4200,.038,.024,0,'wind',2200,.001)
+ bells.voice(hz,bright?.83:.42,.073,0,'sine',hz*.998,.002)
+ bells.voice(hz*1.68,.21,.026,.003,'sine',hz*1.67,.001)
+ if(bright)bells.voice(hz*1.004,.7,.033,.016,'sine',hz*1.003,.008)
+}
+
 // Consume only the owner's existing snapshots and loot events. No new
 // reward messages, inventory inference, or timers that outlive a scene.
 export class StoneDrops{
  constructor(){this.reset()}
  reset(){
   this.frame=null;this.live=new Map();this.recent=new Map()
-  this.last={};this.trails=[];this.handled=new Set()
+  this.gear=new Map();this.last={};this.trails=[];this.handled=new Set()
  }
  step(f,queue,bells,now,enabled,beat){
   this.handled.clear()
@@ -48,9 +57,18 @@ export class StoneDrops{
   if(this.frame!==f){
    this.frame=f;this.at=now
    for(const [id,t] of this.recent)if(f.t-t>2)this.recent.delete(id)
-   const next=new Map()
+   const next=new Map(),gear=new Map()
    for(const d of f.drops||[]){
     const kind=d.item.material
+    if(!kind&&d.item.rank>=3){
+     if(this.gear.has(d.id))gear.set(d.id,this.gear.get(d.id))
+     else if(fresh&&enabled&&f.t-d.start<.46&&!this.recent.has(d.id)){
+      const show=beat?.beat==='fell'?beat.at+1500:0
+      gear.set(d.id,{drop:d,show})
+     }
+     this.recent.set(d.id,f.t)
+     continue
+    }
     if(kind!=='bless'&&kind!=='soul')continue
     const ready=fresh&&enabled&&f.t-d.start<.55&&!this.recent.has(d.id)
     const wait=beat?.beat==='fell'?Math.max(0,beat.at+1500-now):0
@@ -70,13 +88,24 @@ export class StoneDrops{
      this.trails.push({ev,gem:s.gem,start:now})
     }
    }
-   this.live=next
+   this.live=next;this.gear=gear
   }
   this.trails=this.trails.filter(t=>enabled&&now-t.start<460)
   for(const s of this.live.values()){
    s.age=Math.min(f.t-s.drop.start+Math.min(.12,(now-this.at)/1000),s.show?(now-s.show)/1000:Infinity)
    if(!enabled)s.ready=false
    if(s.age>=impact)ring(s)
+  }
+  // One accent per cluster, with gems taking priority. Receipts still
+  // trigger the original pickup sound even if auto-loot beat the fall.
+  let rank=0
+  for(const [id,{drop,show}] of this.gear){
+   if(enabled&&(f.t-drop.start<.46||show&&now<show+460))continue
+   this.gear.delete(id)
+   if(enabled&&dst(f.me,drop)<=205)rank=Math.max(rank,drop.item.rank)
+  }
+  if(rank&&['bless','soul','gear'].every(k=>!(now-this.last[k]<480))){
+   ringGear(bells,rank);this.last.gear=now
   }
   this.now=now
  }

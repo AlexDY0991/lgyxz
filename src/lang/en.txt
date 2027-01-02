@@ -2630,7 +2630,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 适合 {}	Best for {}
 特效「{}」{}	Effect “{}” {}
 旧版传说装备：洗炼一次可获得传说特效。	Older Legendary. Reforge it once to gain a Legendary effect.
-{} 技能 +{} 级	{} Skill +{} Level[s]
+{} 技能 +{} 级	Skill {} · +{} Level[s]
 终极	Ultimate
 键	key
 祝福之石	Blessing Stone
@@ -9596,3 +9596,13 @@ AI / 镜像	AI / Mirrors
 穿戴后	On equip
 右键卸下	Right-click to remove
 右键穿戴	Right-click to equip
+
+# Equipment comparison and enhancement
+保留 +	Kept +
+技能 {}	Skill {}
+返回词条	Back to affixes
+失败退回 +6，再点装备确认	Failure drops to +6. Tap again.
+失败退回 +6	Failure drops to +6
+失败保留 +6	Failure keeps +6
+需要	Requires
+含现有强化	Includes upgrades

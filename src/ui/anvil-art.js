@@ -2,7 +2,10 @@
  * one that did not. Drawn over the page, in its own units. */
 import {glowAt,px,out,tau,star,shade} from '../ink.js'
 import {seedRng} from '../core.js'
-import {ivory,number,serif} from './base.js'
+import {clamp} from '../core.js'
+import {either} from '../tongue.js'
+import {labelFace} from './type.js'
+import {trim,vert,ivory} from './base.js'
 import {LAND} from './anvil.js'
 import {EDGE} from '../radiance.js'
 
@@ -32,7 +35,19 @@ function sound(v,s,late){
   v1(2600,.34,.13,0,'wind',420,.002);v1(210,.9,.09,.06,'sine',84,.02)
  }
 }
-const say=(v,text,x,y,size,c,a)=>{v.g.save();v.g.globalAlpha=a;v.text(text,x,y,size,c,'center',/\d/.test(text)?number:serif,700,1,undefined,true);v.g.restore()}
+// Only server receipts reach draw(). A failed +7 remains +6.
+function result(v,s,mx,my,n,alpha){
+ const g=v.g,w=248,h=78,x=clamp(mx-w/2,10,v.W-w-10)
+ const y=my>n*.5+h+20?my-n*.5-h-8:my+n*.5+8
+ const c=s.ok?'#ffe7a6':'#ffb1a1'
+ const title=s.ok?either('强化成功','Enhanced'):'没有成'
+ const level=s.was===s.up?either('保留 +','Kept +')+s.up:'+'+s.was+'   →   +'+s.up
+ g.save();g.globalAlpha*=alpha
+ trim(g,x,y,w,h,c,vert(g,y,h,s.ok?'#41301e':'#3b1823','#090d15'),7,1.6)
+ v.center(title,x+w/2,y+22,22,c,.3,labelFace,600,w-18)
+ v.center(level,x+w/2,y+54,28,ivory,.5,labelFace,600,w-18)
+ g.restore()
+}
 
 export function draw(v,s,age,{x,y,n},from){
  const g=v.g,mx=x+n/2,my=y+n/2,land=LAND[s.stone],soul=s.stone==='soul',c=hue[s.stone],win=s.ok&&s.up>=7?step[s.up]:c,after=age-land
@@ -43,7 +58,7 @@ export function draw(v,s,age,{x,y,n},from){
   // Reduced motion: one steady light and the word, nothing flies.
   const a=px((1.6-age)*2)
   add(g,()=>glowAt(g,s.ok?win[0]:'#8a2f2a',mx,my,big,.5*a))
-  say(v,s.ok?'+'+s.up:'没有成',mx,y-big*.2,big*.34,s.ok?win[1]:'#ff9d8a',a);return
+  result(v,s,mx,my,n,a);return
  }
  // The stone goes from its place to the piece.
  const fly=.3
@@ -82,8 +97,7 @@ export function draw(v,s,age,{x,y,n},from){
   })
   for(let i=0;i<=Math.min(rank,2);i++){const q=px((after-i*.12)/.6);ring(g,mx,my,big*(.5+(.9+.25*rank)*out(q)),win[i%2],3.4*(1-q)+.6,(1-q)*.9)}
   g.save();g.globalAlpha=fade;g.strokeStyle=win[1];g.lineWidth=3;g.strokeRect(x-1,y-1,n+2,n+2);g.restore()
-  const pop=after<.16?.6+.65*ease(after/.16):1.25-.25*px((after-.16)/.14)
-  say(v,'+'+s.up,mx,y-big*.16-14*p,big*(.36+.05*rank)*pop,win[1],fade);return
+  result(v,s,mx,my,n,fade);return
  }
  // It broke: the piece jolts dark, the shards fall and go out.
  const fade=px((1.3-after)*1.6),jolt=after<.32?Math.sin(after*88)*(1-after/.32)*5:0
@@ -97,6 +111,5 @@ export function draw(v,s,age,{x,y,n},from){
   const a=-Math.PI/2+(rng()-.5)*4.6,sp=big*(1+rng()*1.7),r=3+rng()*7,X=mx+Math.cos(a)*sp*after,Y=my+Math.sin(a)*sp*after+big*3.1*after*after,spin=(rng()-.5)*16*after,dull=px(after*1.7)
   g.save();g.globalAlpha=px((1.05-after)*2);g.translate(X,Y);g.rotate(spin);g.fillStyle=dull>.55?i%2?'#6b6078':'#4a4356':i%2?c[1]:c[0];g.beginPath();g.moveTo(0,-r);g.lineTo(r*.7,r*.4);g.lineTo(-r*.5,r*.7);g.closePath();g.fill();g.restore()
  }
- say(v,'没有成',mx,y-big*.2+10*px(after*2),big*.28,'#ff9d8a',fade)
- if(s.was>s.up)say(v,'+'+s.was+' → +'+s.up,mx,y+n+big*.2,big*.22,'#cbb9c0',fade)
+ result(v,s,mx,my,n,fade)
 }
