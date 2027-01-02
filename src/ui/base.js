@@ -1,4 +1,4 @@
-import {labelFace} from './type.js'
+import {labelFace,reading} from './type.js'
 import {itemIcon} from '../gear.js'
 import {setArt} from './set-art.js'
 import {stepOf} from './anvil.js'
@@ -339,19 +339,28 @@ export class Base {
  tipDraw(){
   if(!this.tip)return
   const {title,line:subtitle,detail,icon,note}=this.tip,g=this.g
-  const w=detail?334:Math.min(358,Math.max(108,span(title)*17+39))
-  let a=detail?this.lines(detail,w-38,15.2):[]
+  const w=detail?either(334,357):Math.min(358,Math.max(108,span(title)*17+39))
+  const prose=either(15.2,18)
+  let a=detail?this.lines(detail,w-38,prose,reading,500):[]
   const h=(icon?83:51)+a.length*23+(note?37:0)+(subtitle&&!icon?21:0)
   let x=clamp(this.mouse.x+21,12,this.W-w-14),y=this.mouse.y-h-15
   if(this.mouse.x>this.W-w-18)x=this.mouse.x-w-13
+  if(!this.panel&&/^cast[0-6]$/.test(this.moused)){
+   x=clamp(this.tip.x-w/2-26,12,this.W-w-14)
+   y=this.H-146-h
+  }
   if(y<10)y=this.mouse.y+21
   y=clamp(y,10,this.H-h-10)
   g.save();g.shadowBlur=16;g.shadowColor='#000c'
-  trim(g,x,y,w,h,'#957955','#101115fb',5);g.restore()
+  trim(g,x,y,w,h,'#ac8754',vert(g,y,h,'#20323b','#101c25','#0a121afc'),6);g.restore()
+  if(detail){
+   trim(g,x+3,y+3,w-6,h-6,'#d7b27142',null,4,.8)
+   if(icon)this.rect(x+15,y+65,w-30,1,horiz(g,x,w,'#ac835366','#eacd9388','#ac835311'))
+  }
   if(icon)this.artIcon(icon,x+13,y+14,45)
   this.text(title,x+(icon?71:18),y+(icon?26:25),17.3,gold,'left',serif,600,.45,w-(icon?81:36))
-  if(subtitle)this.text(subtitle,x+(icon?71:18),y+49,13,jade,'left',ui,400,0,w-86)
-  for(let [i,l] of a.entries())this.text(l,x+18,y+(!icon?56+(subtitle?21:0):81)+23*i,15.2,pale,'left',ui,400,0,w-34)
+  if(subtitle)this.text(subtitle,x+(icon?71:18),y+49,either(13,16),jade,'left',reading,500,0,w-(icon?86:36))
+  for(let [i,l] of a.entries())this.text(l,x+18,y+(!icon?56+(subtitle?21:0):81)+23*i,prose,'#ece2cc','left',reading,500,0,w-34)
   if(note)this.text(note,x+18,y+h-22,13.26,antique,'left',ui,400,0,w-35)
  }
  notice(text,icon='',mode='info',materials=0){
@@ -366,6 +375,14 @@ export class Base {
     return
    }
   }else if(this.notes.some(q=>q.text===text&&this.time-q.t<1))return
+  // A midnight refresh can arrive as three separate server events. Only
+  // combine the matching pair, preserving the named bounty and all loot.
+  const last=this.notes.at(-1)
+  if(mode==='learn'&&last?.mode==='learn'&&this.time-last.t<1&&
+     last.text==='今日委托已更新 · 打开菜单 → 委托'&&text==='新的通缉贴出来了 · 打开菜单 → 委托 → 今日活动'){
+   last.text='委托和通缉已更新 · 菜单 → 委托 → 今日活动'
+   return
+  }
   this.notes.push({text,icon,t:this.time,mode,materials})
   if(this.notes.length>4)this.notes.shift()
  }

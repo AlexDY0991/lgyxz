@@ -76,13 +76,13 @@ export function character(v,p,paired=false){
  if(!pad)v.iconButton(paired?'closeSheet':'close','close','返回',X+W-27,Y+26,()=>toggleDock(v,0),32)
  const name=p.name||heroes[p.hero-1].name,brief='Lv. '+st.lv+'  ·  '+wayText(p,heroes[p.hero-1])
  v.text(name,x+10,top+(pad?36:32),pad?46:38,'#fff1c9','left',nameFace(p,heroes[p.hero-1]),400,2,pad?256:170,true)
- v.text(brief,x+10,top+(pad?79:64),pad?23:17,cream,'left',labelFace,500,0,pad?310:213,true)
+ v.text(brief,x+10,top+(pad?79:64),pad?either(23,26):either(17,18),cream,'left',labelFace,500,0,pad?310:213,true)
  const lo=required(st.lv),total=Math.max(1,required(st.lv+1)-lo),part=full(p)?1:clamp((p.xp-lo)/total,0,1)
  const xp=full(p)?st.lv<LEVEL_CAP?'有月卡才能继续升级':'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+total
  const bar=top+(pad?112:103)
  v.rect(x,bar,w,4,'#393128');v.rect(x,bar,w*part,4,horiz(g,x,w,'#316358','#85c3af','#ebc275'))
  lozenge(g,x+w*part,bar+2,4,cream)
- v.text(xp,pad?X+W-103:x+10,pad?Y+40:bar-14,pad?21:14,pale,pad?'right':'left',ui,400,0,pad?W-900:258)
+ v.text(xp,pad?X+W-103:x+10,pad?Y+40:bar-14,pad?either(21,23):either(14,16),pale,pad?'right':'left',labelFace,400,0,pad?W-900:258)
  const score=coin(scoreOf(slots(p),p.inlay))
  v.text('评分 '+score,pad?x+w-13:x+w-5,pad?top+76:bar-14,pad?25:18,gold,'right',figures,600,0,pad?184:133,true)
  v.text(armorOf(p.hero),pad?x+w-13:x+w-5,pad?top+36:bar-38,pad?23:16,ivory,'right',labelFace,500,0,132,true)
@@ -118,7 +118,7 @@ export function character(v,p,paired=false){
  for(const [i,k] of [main,'hp'].entries()){
   const a=majorX+i*majorW,[label,n]=rows[k],tone=select(k,a,majorY,majorW,76)
   seal(v,a+36,majorY+38,k)
-  v.text(label,a+73,majorY+20,pad?23:17,ivory,'left',labelFace,600,0,majorW-81,true)
+  v.text(label,a+73,majorY+20,pad?either(23,27):either(17,20),ivory,'left',labelFace,600,0,majorW-81,true)
   v.text(coin(n),a+73,majorY+52,pad?35:30,tone||(i?'#ffab94':cream),'left',displayDigits,600,0,majorW-81,true)
  }
  v.divider(mid,majorY+7,62)
@@ -135,9 +135,10 @@ export function character(v,p,paired=false){
    const [label,n]=rows[k]
    const tone=select(k,A,B,side,step)
    line(g,[A+5,B+step,A+side-5,B+step],'#c6a87a25')
-   const frac=k==='sk'?.48:.55
-   v.text(label,A+(tone&&q.changes?.[k]?.until>v.time?17:9),B+step/2,pad?23:16.5,tone||'#e9d8b9','left',labelFace,500,0,side*frac-5)
-   v.text(n,A+side-8,B+step/2,pad?28:20,tone||'#fff2d9','right',figures,500,0,side*(1-frac)-21)
+   const frac=k==='sk'?.48:either(.55,.61)
+   const caption=k==='haste'&&!pad?either(label,'CD Reduction'):label
+   v.text(caption,A+(tone&&q.changes?.[k]?.until>v.time?17:9),B+step/2,pad?either(23,26):either(16.5,18),tone||'#e9d8b9','left',labelFace,500,0,side*frac-5)
+   v.text(n,A+side-8,B+step/2,pad?28:20,tone||'#fff2d9','right',figures,500,0,side*(1-frac)-either(21,12))
   }
  }
  const mouseItem=paired&&(q.hand||v.mouse.x>=v.bounds.x)
@@ -147,18 +148,18 @@ export function character(v,p,paired=false){
   if(pad){
    const b=Y+610
    v.text(label+'  '+n,x+10,b,25,cream,'left',serif,600,0,w*.25)
-   v.text(source,x+w-10,b,22,jade,'right',ui,500,0,w*.68)
-   v.para(tip,x+10,b+43,w-20,22,pale,28,ui,2)
+   v.text(source,x+w-10,b,either(22,24),jade,'right',labelFace,500,0,w*.68)
+   v.para(tip,x+10,b+43,w-20,either(22,24),pale,28,labelFace,2,500)
   }else{
    const A=X+W+9,width=paired?Math.min(375,v.bounds.x-A-8):375
-   const height=111+21*clamp(v.lines(tip,width-32,16,ui).length-1,0,2)
+   const height=111+21*clamp(v.lines(tip,width-32,either(16,18),labelFace,500).length-1,0,2)
    const B=clamp((hover?.y||Y+186)-height/2,Y+8,Y+728-height)
    trim(g,A,B,width,height,brass,'#0a171ffa',5,1.5)
    v.text(label,A+17,B+25,19,cream,'left',serif,600,0,width*.62)
    v.text(n,A+width-17,B+25,20,ivory,'right',number,600,0,width*.30)
    rule(g,A+10,B+45,width-20)
-   v.text(source,A+16,B+65,16,jade,'left',ui,500,0,width-32)
-   v.para(tip,A+16,B+94,width-32,16,pale,21,ui,3)
+   v.text(source,A+16,B+65,either(16,18),jade,'left',labelFace,500,0,width-32)
+   v.para(tip,A+16,B+94,width-32,either(16,18),pale,21,labelFace,3,500)
   }
  }
  const bottom=Y+(pad?682:676),gap=14,bw=pad?260:(w-gap)/2

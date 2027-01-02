@@ -1,4 +1,5 @@
-import {brush} from './type.js'
+import {brush,reading} from './type.js'
+import {dial,objective,toolTray,gemFrame,identity,place} from './horizon.js'
 import {either} from '../tongue.js'
 import {LAWS} from '../decree.js'
 import {mobileHUD} from './mobile.js'
@@ -82,6 +83,11 @@ export class HUD extends Atlas {
   g.restore()
   if(shield>0){arc(g,r,shade(jade,.92),3.2,PI*1.5,PI*(1.5+2*px(shield/max)));glowAt(g,jade,0,-r,r*.6,.24)}
   this.image('sigil',-size/2,-size/2,size,size)
+  arc(g,r+.5,vert(g,-r,2*r,'#ffdea0','#61391e','#e0a25a'),1.8)
+  arc(g,r-3,'#ffd7a886',1.6,3.55,4.71)
+  arc(g,r+8,'#ffdfa5ba',1.1,.28,1.16)
+  arc(g,r+8,'#ffdfa5ba',1.1,1.99,2.87)
+  for(const sign of [-1,1])lozenge(g,sign*(r+9),0,6,'#d2a363','#3c9a91')
   this.text(hp,0,-6,21.5,'#fff6e3','center',latin,600,.26,72,true)
   line(g,[-18,5,18,5],'#e6c4aa7f',.84)
   this.text(max,0,15,13.2,'#ead7c0','center',latin,500,1,70,true)
@@ -94,39 +100,34 @@ export class HUD extends Atlas {
  keyTag(x,y,w,label,active=false){
   const g=this.g
   trim(g,x-w/2,y-8,w,16,active?'#b29062':'#6e5b41','#101016f0',1.9,.85)
-  this.center(label,x,y+.55,label.length>1?10.4:12.5,active?ivory:'#e5d4b7',0,label.length>1?ui:latin,600,w-2)
+  this.center(label,x,y+.55,label.length>1?14:15,active?ivory:'#e5d4b7',0,reading,600,w-2)
  }
  bar(f,p){
   const g=this.g,b=this.H-27,me=f.me,t=f.t,h=heroes[me.model-1],lv=me.stat.lv
-  const extent=476
+  const k=52,gap=60,x0=155,y0=b-60,width=gap*6+8
+  const extrasInfo=extras[zones[f.zone].region],hasExtra=extrasInfo&&(me.extra>0||me.insulated)
   glowAt(g,'#030407',160,b+32,731,.99,188)
+  toolTray(this,87,y0-45,width+76+(hasExtra?gap:0),116)
   this.orb(85,b-53,146,me.hp,me.mhp,me.shield,lv)
-  const onOrb=this.action('vitals','角色状态',18,b-119,127,132,()=>this.open('bag'),{
+  this.action('vitals','角色状态',18,b-119,127,132,()=>this.open('bag'),{
    title:me.name+' · '+lv+' 级',icon:'face'+me.model,line:wayText(p,h)+'   /   '+(me.stat.main==='str'?'攻击力 ':'法术强度 ')+coin(me.stat.power),detail:'生命 '+me.hp+' / '+me.mhp+(me.shield?'  护盾 '+me.shield:'')+(lv<20?'    下一级还需 '+(required(lv+1)-p.xp)+' 经验':'   等级已达上限'),note:'B  打开背包与强化'})
-  const x0=155,y0=b-54,k=46
-  const width=6*52+21
-  const strip=y0-11,exp=!full(p)?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
-  this.text(me.name,x0+1,y0-24,15.8,ivory,'left',serif,600,1.7,100,true)
-  const nameW=me.name.length*17+1
-  this.text('·  '+wayText(p,h),x0+nameW+6,y0-24,12.5,antique,'left',ui,400,.34,120,true)
+  const strip=y0-10,exp=!full(p)?(p.xp-required(lv))/(required(lv+1)-required(lv)):1
+  identity(this,me,wayText(p,h),readout(f),x0,y0-26,width)
   this.rect(x0,strip,width-4,2.5,'#100d0e')
   this.rect(x0,strip,(width-4)*exp,1.62,horiz(g,x0,width,'#bb8441','#f8d18c','#ad7c49'))
   if(!full(p))star(g,x0+(width-4)*exp,strip,3.7,'#ffedb2')
-  const pass=readout(f)
-  if(pass)this.text(pass,x0+width-6,y0-24,13.1,jade,'right',ui,400,.3,157,true)
-  const extrasInfo=extras[zones[f.zone].region]
-  const list=me.book.map(k=>skills[k]);this.slotAt=[x0,y0,52,k]
+  const list=me.book.map(k=>skills[k]);this.slotAt=[x0,y0,gap,k]
   const keys=spellButtons(this.app.settings.control)
   const med=remedy(lv)
   const pot={icon:'potion',name:med.name+'  '+me.potion+' / '+MAX_POTIONS,cd:POTION_CD,detail:'恢复 '+med.percent+'% 最大生命 · 冷却 '+POTION_CD+' 秒。'+(f.training?'演练专用补给。':'云冠港 · 红绫处购买。')}
   const dash={icon:'dodge',name:'闪避',cd:6,detail:'顺移动方向闪出 3 米，有 0.35 秒无敌。最多存两次。闪避不能代替分摊或点坛。'}
   list.push(dash,pot);keys.push('空格','1')
-  if(extrasInfo&&(me.extra>0||me.insulated)){
+  if(hasExtra){
    list.push({name:extrasInfo[1],icon:extrasInfo[0],detail:extrasInfo[2]})
    keys.push(me.insulated?'被动':'2')
   }
   for(let i=0;i<list.length;i++){
-   const x=x0+i*52+(i>=4?15:0),y=y0
+   const x=x0+i*gap+(i>=4?15:0),y=y0
    const s=list[i],extra=i>=4,title=s.name
    const on=this.action('cast'+i,title,x-1,y-2,k+3,k+15,()=>this.app.skill(i),!extra?{...skillHelp(s),detail:s.detail}:{title:s.name,icon:s.icon,line:i===4?'两次充能':i===5?'药剂':'本场道具',detail:s.detail})
    const remain=Math.max(0,(i===4?me.rollAt:me.cd[i===5?'potion':s.id])||0)
@@ -139,6 +140,7 @@ export class HUD extends Atlas {
    }
    const shut=!extra&&!me.loan&&!f.duel&&lv<ownLv(s.id)
    this.artIcon(s.icon,x,y,k,i===3?'#ce9d58':on?gold:null,on)
+   gemFrame(g,x,y,k,i===3||on)
    if(s.id==='T01'&&!off&&me.status.rewindUntil>t)this.rect(x,y-5,k*(me.status.rewindUntil-t)/3,4,jade)
    if(shut){this.rect(x+3,y+3,k-6,k-6,'#06070ab8');mark(g,'lock',x+k/2,y+k/2-6,17,ivory);this.center(ownLv(s.id)+' 级',x+k/2,y+k-10,12,ivory,0,ui,600)}
    else if(off){
@@ -157,7 +159,7 @@ export class HUD extends Atlas {
     this.text(count,x+k-5,y+10,13.7,ivory,'right',number,600,0,15,true)
     if(i===4&&count<2)this.rect(x+3,y+2,(k-6)*(1-ratio),1.93,jade)
    }
-   this.keyTag(x+k/2,y+k+2,keys[i].length>1?32:20,keys[i],on)
+   this.keyTag(x+k/2,y+k+2,keys[i].length>1?44:24,keys[i],on)
   }
   if(f.me.hold){
    const {start,end,text}=f.me.hold
@@ -182,9 +184,9 @@ export class HUD extends Atlas {
   const g=this.g,p=f.me,k=r/238,zone=zones[f.zone]
   const on=this.action('minimap','展开地图',x-r-8,y-r-8,2*r+16,2*r+16,()=>this.open('map'))
   g.save();g.translate(x,y)
-  dot(g,0,0,r+2,'#09090970')
+  dot(g,0,0,r+2,'#091720cd')
   g.save();g.beginPath();g.arc(0,0,r,0,tau);g.clip()
-  const grad=g.createRadialGradient(0,0,10,0,0,r);grad.addColorStop(0,'#17201e2f');grad.addColorStop(1,'#0a0b0c80')
+  const grad=g.createRadialGradient(0,0,10,0,0,r);grad.addColorStop(0,'#264f5660');grad.addColorStop(1,'#081a26b0')
   this.rect(-r,-r,2*r,2*r,grad)
   const [mw,mh]=sizeOf(zone)
   g.drawImage(walkMask(f.zone),-p.x*k,-p.y*k,mw*k,mh*k)
@@ -216,13 +218,13 @@ export class HUD extends Atlas {
   if(f.guest){let x=(f.guest.x-p.x)*k,y=(f.guest.y-p.y)*k;const d=Math.hypot(x,y),l=r-8;if(d>l){x*=l/d;y*=l/d}star(g,x,y,6.4,'#ffd23f')}
   if(f.star)star(g,(f.star.x-p.x)*k,(f.star.y-p.y)*k,4,ICE)
   g.save();g.rotate(PI-p.a)
-  poly(g,[0,-6,4.7,5,0,3,-4.7,5],ivory)
+  glowAt(g,'#82f4dc',0,0,18,.62)
+  poly(g,[0,-10,7,8,0,5,-7,8],'#0d1e25')
+  poly(g,[0,-8,5,6,0,3,-5,6],'#b2fff2')
   g.restore();g.restore()
-  arc(g,r,shade('#c4a875',on?.97:.52),.93)
-  arc(g,r+2.98,'#100f0ede',.95)
-  for(let j=0;j<4;j++){g.rotate(PI/2);line(g,[0,r-3,0,r+5],'#dec18c',.94)}
-  arc(g,r+2.4,shade('#f7dc9d',.76),1.6,-1.91,-1.24)
-  this.text('N',0,-r-11,11,'#f6d9a6','center',latin,600,0,18,true)
+  dial(g,0,0,r,true)
+  if(on)arc(g,r-1,'#f6d19b',2)
+  this.text('N',0,-r-17,this.app.pad?17:13,'#ffe8b2','center',reading,600,0,20,true)
   const goal=f.objective
   if(goal?.x!=null){
    const dx=(goal.x-p.x)*k,dy=(goal.y-p.y)*k
@@ -242,7 +244,7 @@ export class HUD extends Atlas {
   if(b){
    const x=w*.5,ww=431,l=x-ww/2
    glowAt(g,'#030306',x,32,468,.91,161)
-   this.text(b.name,x,28,23.4,'#f1dfbf','center',serif,700,4.4,340,true)
+   this.text(b.name,x,28,either(25,23),'#f1dfbf','center',brush,600,either(4,1),415,true)
    const ratio=b.hp/b.mhp,thick=10
    gild(g,l-7,45,ww+14,thick+7,false,6)
    this.rect(l,49,ww,thick-1,'#281319')
@@ -268,22 +270,14 @@ export class HUD extends Atlas {
   const b=f.units.find(q=>q.id===f.boss)
   if(this.app.settings.map)this.minimap(f,w-108,111,73)
   feudPill(this,f,w-108,212)
-  glowAt(g,'#050609',45,41,425,.66,189)
-  this.text(zone.name,35,39,either(29,22.5),ivory,'left',brush,400,2.8,320,true)
+  glowAt(g,'#050b10',95,35,440,.91,144)
+  if(!this.entering)place(this,zone.name,28,36,344)
   const goal=f.objective
-  if(!b&&goal){
-   const on=this.action('objective','指引目标',26,59,301,goal.step?82:59,()=>this.app.track())
-   line(g,[34,61,265,61],horiz(g,34,231,'#e7c487b6','#96745100'),.91)
-   lozenge(g,41,82,4.3,'#ffdda8','#a26b3d')
-   this.text(goal.title,56,83,16.7,on?ivory:gold,'left',serif,600,.7,300,true)
-   const rows=this.lines(goal.hint,262,13.56).slice(0,3),down=(rows.length-1)*18;this.goalDown=down
-   rows.forEach((row,i)=>this.text(row,56,106+i*18,13.56,'#ebe5d9','left',ui,500,.2,310,true))
-   if(goal.step)this.text(goal.step,41,131+down,12.6,'#dfc598','left',ui,500,.2,300,true)
-  }
+  if(!b&&goal)objective(this,goal)
   if(b)this.bossBar(f,b)
   // Every party mate: health live on this map, the map's name elsewhere.
   const peers=f.peers.filter(q=>q.id!==f.id).sort((a,b)=>b.same-a.same)
-  const y=b?75:(goal?.step?163:145)+(goal?this.goalDown||0:0)
+  const y=b?75:(goal?.step?173:153)+(goal?this.goalDown||0:0)
   for(let [i,m] of peers.entries()){
    const yy=y+39*i,far=!m.same
    const hot=!far&&this.action('ally'+m.id,'锁定 '+m.name+' 为辅助目标',28,yy-14,147,36,()=>this.app.ally(m.id))
@@ -314,12 +308,14 @@ export class HUD extends Atlas {
   const gap=list.length>9?43:48,y=h-56
   let x=w-43-(list.length-1)*gap
   glowAt(g,'#040507',w-78,h,443,.98,115)
+  toolTray(this,x-gap/2-5,y-26,gap*list.length+10,67)
   for(let [i,[id,key,label,tag]] of list.entries()){
    let tx=x+gap*i,on=this.action('panel'+id,label,tx-21,y-21,42,54,()=>{if(id==='friends')return this.app.friends();if(id==='sheet')this.peek=null;this.open(id)},{title:label+' · '+tag})
-   if(on)glowAt(g,'#f9bf64',tx,y,29,.31)
-   g.save();g.shadowColor='#090908';g.shadowBlur=4;mark(g,key,tx,y,22.5,on?ivory:'#e1c69a',1.45);g.restore()
+   if(i)line(g,[tx-gap/2,y-13,tx-gap/2,y+24],vert(g,y-13,37,'#d7ac5b00','#c7a96890','#d7ac5b00'),1)
+   if(on)glowAt(g,'#f9bf64',tx,y,29,.41)
+   g.save();g.shadowColor='#090908';g.shadowBlur=4;mark(g,key,tx,y,25,on?ivory:'#eac88d',1.45);g.restore()
    if(id==='friends'&&this.app.friendAlerts)dot(g,tx+12,y-10,4.5,'#fb8158')
-   this.text(tag,tx,y+23,12.4,on?gold:'#d1c5ac','center',latin,500,0,32,true)
+   this.text(tag,tx,y+23,15,on?gold:'#f3e2c5','center',reading,500,0,32,true)
   }
   banner(this,f,h-(f.prep?190:152))
   if(f.prep){
@@ -331,6 +327,7 @@ export class HUD extends Atlas {
  hud(){
   const f=this.frame,p=this.profile
   if(!f||!p||this.hidden)return
+  if(!this.app.pad&&(this.panel==='sheet'||this.panel==='bag')&&!this.peek&&!f.boss&&!f.duel&&!f.trial)return
   castArt(this,f)
   if(this.app.pad)return mobileHUD(this,f)
   if(f.duel){

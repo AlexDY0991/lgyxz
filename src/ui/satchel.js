@@ -27,7 +27,7 @@ function button(v,id,label,x,y,w,cb,on=true,main=false){
  const h=v.app.pad?58:38
  const hot=v.action(id,label,x,y,w,h,cb,null,on)
  lacquerButton(v,x+2,y+2,w-4,h-4,hot,on,main)
- v.center(label,x+w/2,y+h/2,v.app.pad?22:17,on?main||hot?amber:ivory:dim,1,labelFace,600,w-17)
+ v.center(label,x+w/2,y+h/2,v.app.pad?either(22,25):either(17,19),on?main||hot?amber:ivory:dim,1,labelFace,600,w-17)
 }
 const zone=(v,id,label,x,y,w,h,cb,piece)=>{
  if(!v.active)return
@@ -161,7 +161,7 @@ function socket(v,p,item,i,x,y,w,h){
  }else mark(g,['duel','hero','gear','hero','hero','skill','skill'][i],cx,cy-foot*.4,pc?24:40,'#88735a')
  if(label){
   v.rect(x+5,y+h-foot-6,w-10,foot+2,vert(g,y+h-foot-6,foot+2,'#1d191988','#0b0b0ef5'))
-  v.text(slotNames[i],cx,y+h-foot/2-4,pc?14:19,item?ivory:antique,'center',ui,500,0,w-10,true)
+  v.text(slotNames[i],cx,y+h-foot/2-4,pc?15:either(19,23),item?ivory:antique,'center',labelFace,500,0,w-10,true)
  }
  for(const side of [-1,1]){
   const a=cx+side*(w/2-4)
@@ -193,7 +193,7 @@ function loadout(v,p,x,y,w){
  }
  g.restore()
  v.text(p.name||hero.name,x+30,y+43,39,ivory,'left',nameFace(p,hero),400,2,w*.35)
- v.text('Lv. '+st.lv+'  ·  '+wayText(p,hero),x+w-30,y+44,22,gold,'right',ui,500,0,w*.55)
+ v.text('Lv. '+st.lv+'  ·  '+wayText(p,hero),x+w-30,y+44,either(22,25),gold,'right',labelFace,500,0,w*.55)
  rail(g,x+24,y+79,w-48)
  const side=Math.min(167,(w-90)/3),mid=side+16,offset=(w-mid)/4+mid/2-5
  const positions=[
@@ -209,7 +209,7 @@ function loadout(v,p,x,y,w){
  row.forEach(([s,z],i)=>{
   const X=x+21+(i+.5)*(w-42)/4
   text(v,s,X,y+547,20,antique,(w-48)/4)
-  v.center(coin(z),X,y+584,30,i===3?amber:ivory,0,number,600,w/4-20)
+  v.center(coin(z),X,y+584,30,i===3?amber:ivory,0,figures,600,w/4-20)
   if(i)v.divider(X-(w-42)/8,y+540,52)
  })
 }
@@ -252,11 +252,11 @@ function grid(v,p,x,y,w){
  }
  const pending=p.bag.filter(t=>t.page===2).length
  const bar=y+(pc?20:32),end=X+s*COLS
- v.text('随身行囊',X,bar,pc?23:30,gold,'left',brush,400,2,pc?109:170)
- v.text((p.bag.length-pending)+' / 36',X+(pc?115:178),bar+1,pc?17:23,ivory,'left',number,500,0,pc?80:103)
+ v.text(either('随身行囊','Bag'),X,bar,pc?23:30,gold,'left',brush,600,either(2,1),pc?109:170)
+ v.text((p.bag.length-pending)+' / 36',X+(pc?either(115,88):either(178,124)),bar+1,pc?19:25,ivory,'left',figures,500,0,pc?80:103)
  if(pc){
   mark(g,'coin',X+218,bar,20,gold)
-  v.text(coin(p.gold),X+236,bar,17,amber,'left',number,600,0,88)
+  v.text(coin(p.gold),X+236,bar,19,amber,'left',figures,600,0,88)
  }
  button(v,'pack1','待取  '+pending,end-(pc?171:256),y+2,pc?89:132,()=>{drop(v);q.uid=null;q.bulk=false;q.extra=true;q.page=0})
  button(v,'sortPack','整理',end-(pc?78:114),y+2,pc?78:114,()=>{v.satchel=null;q.page=0;v.gear({op:'sort'})})

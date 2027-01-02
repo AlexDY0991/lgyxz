@@ -53,7 +53,7 @@ export function panelTitle(v,text,x,y,width,h){
   const right=tx+d*13*scale
   line(g,[right+d*24,y+h/2-4*scale,right,y+h/2-4*scale,tx+d*8,y+h/2,right,y+h/2+4*scale,right+d*24,y+h/2+4*scale],'#c59853a8',1)
  }
- v.text(text,cx,y+h*.51,either(24,17)*scale,'#ffe5ac','center',brush,400,either(3,1),114*scale,true)
+ v.text(text,cx,y+h*.51,either(24,18)*scale,'#ffe5ac','center',brush,400,either(3,1),114*scale,true)
 }
 export function lacquerButton(v,x,y,w,h,hot=false,on=true,primary=false){
  const g=v.g
@@ -75,5 +75,5 @@ export function silkTab(v,title,x,y,w,h,selected,hot){
   line(g,[x+9,y+6,x+9,y+h-10,cx,y+h-3,x+w-9,y+h-10,x+w-9,y+6],'#f6d79855',1)
   if(selected){glowAt(g,'#ffad68',cx,cy,w*.46,.22,h*.52);lozenge(g,cx,y+h,4,gold,'#fff3bf')}
  }
- v.text(title,cx,cy+1,either(h>55?34:28,h>55?22:18),selected?'#fff1ca':hot?ivory:'#e2d9c6','center',brush,400,either(2,0),w-12,true)
+ v.text(title,cx,cy+1,either(h>55?34:28,h>55?26:18),selected?'#fff1ca':hot?ivory:'#e2d9c6','center',brush,400,either(2,0),w-12,true)
 }

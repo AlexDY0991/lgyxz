@@ -1,3 +1,6 @@
+import {reading,brush} from './type.js'
+import {either} from '../tongue.js'
+import {glowAt} from '../ink.js'
 import {gearView} from './gear-view.js'
 import {winter,wintry} from '../season.js'
 import {later} from './later.js'
@@ -205,18 +208,22 @@ export class UI extends Panels {
   else if(this.screen==='play'){
    if(this.app.demo){(this.app.demo.draw||drawDemo)(this,this.app.demo);this.tipDraw();return}
    if(!this.hidden&&this.frame)ground(this,this.frame)
-   const tale=this.app.episode;if(!tale||this.inGame)this.hud()
+   const tale=this.app.episode,dt=this.time-this.startTime
+   this.entering=!tale&&!this.hidden&&!this.panel&&dt<3.4&&!this.frame?.trial&&!this.frame?.marks?.offer&&!this.frame?.boss&&!this.frame?.duel&&!this.duelEnd
+   if(!tale||this.inGame)this.hud()
    if(!this.app.pad&&!this.panel&&!this.hidden&&this.frame)drawCard(this,this.frame)
    if(tale)tale.draw(this)
    if(!tale&&!this.hidden&&!this.panel){
-    const dt=this.time-this.startTime
     verdict(this)
-    if(dt<3.4&&!this.frame.trial&&!this.frame.marks?.offer&&!this.frame.boss&&!this.frame.duel&&!this.duelEnd){
+    if(this.entering){
      g.save();g.globalAlpha=clamp(Math.min(dt*2,(3.4-dt)*1.5),0,1)
      const n=zones[this.frame.zone],x=this.W/2,y=this.H*.214
-     this.text(n.name,x,y,31.4,ivory,'center',serif,600,6,511,true)
-     score(g,x-137,y+31,274,gold)
-     this.lines(wintry(n.id)?winter.line:n.subtitle,620,17).slice(0,2).forEach((row,i)=>this.text(row,x,y+56+i*24,15.6,antique,'center',ui,400,1.26,650,true))
+     const sz=this.app.pad?23:20,step=sz+4
+     const lines=this.lines(wintry(n.id)?winter.line:n.subtitle,586,sz,reading,500).slice(0,2)
+     glowAt(g,'#04111d',x,y+26,560,.91,122)
+     this.text(n.name,x,y,either(39,34),ivory,'center',brush,600,either(5,2),553,true)
+     score(g,x-148,y+29,296,gold)
+     lines.forEach((row,i)=>this.text(row,x,y+54+i*step,sz,ivory,'center',reading,500,0,601,true))
      g.restore()
     }
     if(this.frame.clear&&this.frame.rewards)this.button('result','通关结算',this.W/2-87,31,174,40,()=>this.open('victory'),true)

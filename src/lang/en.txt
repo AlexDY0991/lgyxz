@@ -2424,7 +2424,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 引潮	Tidecaller
 远程命中时附加 50% 范围水花。6 秒一次。	Ranged hits splash for 50% area damage (6-second cooldown).
 重甲	Plate
-皮甲	Leathers
+皮甲	Leather
 布甲	Cloth
 战盾	War Shield
 长弓	Longbow
@@ -2869,6 +2869,8 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 {} 经验	{} XP
 新手指引完成	First Steps complete
 跟着左上角的目标走，故事会一章一章打开	Follow the objective at the top left. The story unlocks chapter by chapter
+委托和通缉已更新	New quests and wanted notices
+菜单 → 委托 → 今日活动	Menu → Quests → Today
 今日委托已更新	New Daily Quests
 打开菜单 → 委托	Open Menu → Quests
 新的通缉贴出来了	New Wanted notices posted
@@ -3170,7 +3172,7 @@ LG- 开头，可在游戏内 P 队伍页查看	Starts with LG-. Find it on the P
 打倒路边的怪物，阿芯在城门口等你	Fight along the road. Wick is waiting at the gate
 攒够 {} 金再买装备{}	Save {} gold for new gear {}
 打怪会掉金币，现在有 {} 金	Monsters drop gold. You have {} gold
-主线新的一章开始了，点这里继续	A new chapter of the main story is available. Tap to continue
+主线新的一章开始了，点这里继续	Select this quest to continue the story.
 新的一章	New Chapter
 前往{}刷怪	Fight at {}
 刷怪升到 {} 级	Reach level {}
@@ -8231,7 +8233,7 @@ AI 队友	AI Allies
 
 # src/world.js
 唤醒首领	Wake the Boss
-钟停在午夜，晨光却一直没散。	The clock stopped at midnight, yet the morning light never left.
+钟停在午夜，晨光却一直没散。	The clock stopped at midnight. Dawn never faded.
 铸匠铺	Smithy
 装备与血药	Gear and Potions
 城门灯下	Under the Gate Lamps
@@ -8783,7 +8785,7 @@ AI 队友	AI Allies
 掠火	Skimming Fire
 穿过目标 80%，1.6 秒内可以再穿一次；刀直接烧到满层。	Pass through for 80%, and once more within 1.6s. The blade is at full heat at once.
 一线千刃	A Thousand Edges
-锁住一人连斩七刀各 75%，收尾 200%。	Locks on for seven cuts of 75% and a finish of 200%.
+锁住一人连斩七刀各 75%，收尾 200%。	Strike one target 7 times for 75% damage per hit, then finish with a 200% strike.
 收刀	Sheathed
 一记收刀 200%，立刻刷新赤弧斩。	One sheathing cut of 200%. Red Arc is ready again.
 赤锋追击	Red Pursuit

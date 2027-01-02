@@ -1,11 +1,12 @@
-import {brush} from './type.js'
+import {dial,ribbon,bell} from './horizon.js'
+import {reading} from './type.js'
 import {span,either} from '../tongue.js'
 import {level,required,full} from '../loot.js'
 import {reminders,badge} from './pocket.js'
 import {layout,candidates} from '../touch.js'
 import {clamp,skills,dst,U} from '../core.js'
 import {zones} from '../world.js'
-import {arc,dot,line,glowAt,shade} from '../ink.js'
+import {arc,dot,line,glowAt,shade,poly} from '../ink.js'
 import {drawCard,banner} from './people.js'
 import {versusBar,waitingPill,waits} from './versus.js'
 import {surgePill} from './nightdoor.js'
@@ -25,23 +26,32 @@ function roundIcon(v,icon,x,y,r,rim,cd=0,caption='',count=null,pressed=false){
  g.save();g.beginPath();g.arc(0,0,r-3,0,Math.PI*2);g.clip()
  if(icon)v.image(icon,-r,-r,2*r,2*r)
  else{
-  v.rect(-r,-r,2*r,2*r,vert(g,-r,r*2,'#785733','#37271e','#181519'))
-  line(g,[-32,31,21,-32,32,-35,29,-20,-28,35],'#ffe1a1',6)
-  line(g,[-39,-27,28,34,35,32,-28,-35,-38,-36],'#d4b17a',6)
-  for(const i of [-1,1])line(g,[i*35,5,i*5,35],'#fae6bb',6)
+  v.rect(-r,-r,2*r,2*r,vert(g,-r,r*2,'#44616a','#182e3a','#091825'))
+  glowAt(g,'#ffa94f',0,-10,r*.96,.27)
+  // Crossed blades with faceted edges, brass guards and leather grips.
+  for(const sign of [-1,1]){
+   g.save();g.scale(sign,1);g.translate(0,-9);g.rotate(.78)
+   v.rect(-4,25,8,27,'#5a3022')
+   for(let k=30;k<49;k+=5)line(g,[-4,k,4,k-3],'#c68c50',2)
+   poly(g,[-7,25,-7,-40,0,-58,7,-40,7,25],'#ffedc0')
+   poly(g,[0,25,0,-56,6,-39,5,25],'#a98d68')
+   line(g,[-16,21,-11,26,11,26,16,21],'#ffcf7e',5)
+   dot(g,0,25,4,'#81472c');dot(g,0,52,5,'#e2b469');g.restore()
+  }
  }
  if(cd>0||count===0)dot(g,0,0,r,'#07090cbb')
  if(caption){
   v.rect(-r,r*.13,2*r,r,vert(g,0,r,'#0a0a0b00','#05050ade'))
-  v.text(caption,0,r*.54,19,ivory,'center',serif,600,.4,r*1.55,true)
+  v.text(caption,0,r*.54,either(21,27),ivory,'center',reading,600,.4,r*1.55,true)
  }
  g.restore();arc(g,r-2,rim,2)
  arc(g,r,pressed?'#fff6cc':'#ffe0a898',1.6,3.63,5.29)
+ if(!icon||icon?.startsWith('face')||rim==='#ffd285')dial(g,0,0,r)
  if(count!==null){
   dot(g,r*.68,r*.64,17,'#141416');g.save();g.translate(r*.68,r*.64);arc(g,17,rim,1.6)
-  v.center(String(count),0,1,24,ivory,0,number,600);g.restore()
+  v.center(String(count),0,1,26,ivory,0,reading,600);g.restore()
  }
- if(cd>0)v.text(cd>1?Math.ceil(cd):cd.toFixed(1),0,0,32,ivory,'center',number,600,0,72,true)
+ if(cd>0)v.text(cd>1?Math.ceil(cd):cd.toFixed(1),0,0,34,ivory,'center',reading,600,0,72,true)
  g.restore()
 }
 
@@ -62,38 +72,38 @@ export function mobileHUD(v,f){
   shut.push([w/2-400,0,800,130])
  }
  if(!duel){
- v.rect(l,17,380,96,horiz(g,l,380,'#0b0e11ef','#0b0e11da','#0b0e1100'))
- v.rect(l+42,17,296,2,horiz(g,l+42,296,'#94623a','#e4bc81','#70432900'))
+ ribbon(v,l+25,14,355,99)
  roundIcon(v,'face'+p.model,l+42,65,41,gold)
  if(!a.episode)v.action('sheet','角色',l,14,315,92,show('sheet'))
- v.text(p.name,l+98,42,24,ivory,'left',serif,600,1,158,true)
- v.text('Lv.'+p.stat.lv,l+298,43,19,gold,'right',number,600)
+ v.text(p.name,l+98,42,either(25,29),ivory,'left',reading,600,.35,147,true)
+ v.text('Lv.'+p.stat.lv,l+310,43,22,gold,'right',reading,600)
  const lv=level(v.profile),from=required(lv),to=required(lv+1),part=to>from&&!full(v.profile)?clamp((v.profile.xp-from)/(to-from),0,1):1
  v.rect(l+98,79,203,5,'#110d0fcc');v.rect(l+98,79,203*part,5,horiz(g,l+98,203,'#a57a3e','#ffdf9c'))
  health(l+98,63,203,p)
- v.text(p.hp+' / '+p.mhp,l+98,99,19,ivory,'left',number,500,.4,200,true)
+ v.text(p.hp+' / '+p.mhp,l+98,98,23,ivory,'left',reading,500,.4,200,true)
  const actions=[['bag','bag','背包'],['skills','skill','招式'],['party','party','队伍'],...(a.online?[['friends','mail','好友']]:[]),['camp','gear','菜单']]
  if(!a.episode)for(const [i,[key,icon,label]] of actions.entries()){
   const x=r-216-(actions.length-1-i)*82,y=55
   const cb=key==='friends'?()=>a.friends():show(key)
   v.action('touch-'+key,label,x-39,10,78,93,cb)
-  dot(g,x,y-10,31,'#121215e8')
+  dot(g,x,y-10,32,vert(g,y-42,64,'#2d4a55','#10242e','#09161c'))
   g.save();g.translate(x,y-10);arc(g,30,'#a57a47',1.6);arc(g,27,'#ffdc967f',1,3.4,5.6);g.restore()
   mark(g,icon,x,y-10,36,gold,1.45)
-  v.text(label,x,y+34,19,ivory,'center',serif,600,1,72,true)
+  v.text(key==='bag'?either(label,'Bag'):label,x,y+36,either(20,24),ivory,'center',reading,600,.3,80,true)
   badge(v,x+26,y-31,now[key])
  }
  }
- if(a.settings.map)v.minimap(f,r-83,108,80)
- v.text(zones[f.zone].name,r-83,217,either(26,21),gold,'center',brush,400,1,220,true)
+ if(a.settings.map)v.minimap(f,r-91,108,77)
+ if(!v.entering)v.text(zones[f.zone].name,r-109,215,either(26,23),gold,'center',reading,600,.25,248,true)
  if(f.boss)v.bossBar(f,f.units.find(q=>q.id===f.boss))
  else if(f.objective&&!duel&&!f.trial){
   const o=f.objective,step=(o.step||'').split('  ·  ')[0].trim(),far=o.x!==undefined&&(o.zone===undefined||o.zone===f.zone)?Math.round(dst(p,o)/U):null
-  v.rect(l,121,370,72,horiz(g,l,370,'#151214e6','#151214a0','#15121410'))
-  v.rect(l,121,4,72,gold)
-  v.text(o.title,l+18,144,24,gold,'left',ui,600,0,300,true)
-  v.text([zones[f.zone].dungeon?(o.step||'').split('  ·  ').slice(0,2).join('  '):step,far>3?far+' 码':''].filter(Boolean).join('  '),l+18,175,20,'#d8cdb9','left',ui,500,0,300,true)
-  mark(g,'right',l+336,157,26,gold,2.2)
+  ribbon(v,l,121,388,74)
+  bell(g,l+25,156,1.18)
+  v.text(o.title,l+52,143,either(23,25),gold,'left',reading,600,0,292,true)
+  const sub=[zones[f.zone].dungeon?(o.step||'').split('  ·  ').slice(0,2).join('  '):step,far>3?far+' 码':''].filter(Boolean).join('  ')
+  v.text(sub,l+52,174,either(19,22),'#bde1d5','left',reading,500,0,287,true)
+  mark(g,'right',l+356,157,23,gold,2.2)
   v.action('objective','前往目标',l,114,370,84,()=>a.track())
  }
  const peers=duel?[]:f.peers.filter(m=>m.id!==p.id)
@@ -128,11 +138,11 @@ export function mobileHUD(v,f){
  }
  g.save();g.translate(stick.x,stick.y)
  const active=pad.moveId!==null
- dot(g,0,0,116,'#080d17' +(active?'aa':'70'))
+ dot(g,0,0,116,'#0c1c28' +(active?'aa':'70'))
  arc(g,116,shade(antique,.7),2);arc(g,101,'#e6c89142',1.8)
  for(let i=0;i<4;i++){g.rotate(Math.PI/2);line(g,[-10,-87,0,-94,10,-87],antique,3)}
  g.translate(pad.mx*73,pad.my*73)
- dot(g,0,0,48,'#121419df');dot(g,0,0,43,vert(g,-43,86,'#aa9271','#493e34','#211e1e'))
+ dot(g,0,0,48,'#121419df');dot(g,0,0,43,vert(g,-43,86,'#4d7378','#213f49','#0f1b28'))
  arc(g,47,pad.run?jade:antique,3);arc(g,38,'#d0b78988',1)
  g.restore()
  buttons.forEach(([x,y,radius],i)=>{

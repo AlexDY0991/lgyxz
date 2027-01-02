@@ -111,13 +111,13 @@ function span(s){
 }
 const P=CanvasRenderingContext2D.prototype,plainly=P.measureText,plain=new Map()
 /** Small capitals cannot be read on a phone: below this size the title letters
- * give way to the ordinary ones. */
+ * give way to the mixed-case reading face. */
 const READ=15.5
 const face=(g,always)=>{
  const f=g.font;if(!f.includes('Cinzel'))return f
  const t=g.getTransform(),size=sizeOf(f)*Math.hypot(t.a,t.b)/(g.canvas.id==='ui'?devicePixelRatio||1:1)
  if(!always&&(size>=READ||!g.canvas.id))return f
- let q=plain.get(f);if(!q){if(plain.size>400)plain.clear();plain.set(f,q=f.replace(/([\d.]+)px.*$/s,'$1px system-ui,-apple-system,"PingFang SC",sans-serif'))}
+ let q=plain.get(f);if(!q){if(plain.size>400)plain.clear();plain.set(f,q=f.replace(/([\d.]+)px.*$/s,'$1px LonggeStory,Georgia,LonggeSerif,serif'))}
  return q
 }
 const measure=function(s){const f=this.font,q=face(this);if(q===f)return plainly.call(this,s);this.font=q;const m=plainly.call(this,s);this.font=f;return m}
