@@ -1,3 +1,5 @@
+import {titleFace} from './type.js'
+import {lacquer,bindings} from './folio.js'
 import {lens} from './gear-view.js'
 import {span,either,english,tr} from '../tongue.js'
 import {skillPage,signaturePair} from './handheld.js'
@@ -63,19 +65,9 @@ export class Sheets extends HUD {
  shell(title,sub,w=1090,h=677){
   const g=this.g,x=Math.round((this.W-w)/2),y=Math.round((this.H-this.safeBottom-h)/2)
   this.rect(0,0,this.W,this.H,'#04060996')
-  g.save();g.shadowColor='#000d';g.shadowBlur=48;g.shadowOffsetY=10
-  trim(g,x-1,y-1,w+2,h+2,'#0d0a09','#101014',10);g.restore()
-  trim(g,x,y,w,h,vert(g,y,h,'#b79a6c','#403a34','#766347'),vert(g,y,h,'#1d1b1b','#101418','#101115','#181619'),9,1.31)
-  trim(g,x+5,y+5,w-10,h-10,'#4e4131',null,6,.84)
-  g.save();cutPath(g,x+6,y+6,w-12,h-12,6);g.clip()
-  g.globalAlpha=.064;this.image('surface3',x,y,w,h)
-  g.globalAlpha=.96;glowAt(g,'#43321f',x+208,y+3,w*.46,.28,h*.45)
-  this.rect(x+6,y+6,w-12,69,horiz(g,x,w,'#8e5a2c42','#50382719','#221b1600'))
-  this.rect(x+25,y+25,3,30,vert(g,y+25,30,'#916239','#ffe2a9','#916239'))
-  g.restore()
-  sides(g,x,y,w,h)
-  line(g,[x+26,y+76,x+w-26,y+76],horiz(g,x+15,w-30,'#b79a6b','#625139','#796446'),.87)
-  this.text(title,x+35,y+40,26.5,ivory,'left',serif,600,3.46)
+  lacquer(this,x,y,w,h,76)
+  bindings(this,x,y,w,h,75)
+  this.text(title,x+36,y+40,either(33,26),ivory,'left',titleFace(title),400,either(2,1),span(title)*30+18,true)
   if(sub)this.text(sub,x+63+span(title)*30,y+43,14.2,antique,'left',ui,400,.37,w-span(title)*30-144)
   this.iconButton('close','close','返回',x+w-38,y+39,()=>this.back(),this.app.pad?68:42)
   return this.bounds={x,y,w,h}

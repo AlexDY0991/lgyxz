@@ -1,3 +1,5 @@
+import {silkTab} from './folio.js'
+import {titleFace} from './type.js'
 import {later} from './later.js'
 import {styleOfSave} from '../styles.js'
 import {lens} from './gear-view.js'
@@ -42,7 +44,8 @@ export function tabs(v,id,labels,active,x,y,width,on,h=68){
  const g=v.g,step=width/labels.length
  labels.forEach((name,i)=>{
   const X=x+step*i,sel=i===active
-  v.action(Array.isArray(id)?id[i]:id+i,name,X,y,step,h,()=>on(i))
+  const hot=v.action(Array.isArray(id)?id[i]:id+i,name,X,y,step,h,()=>on(i))
+  if(id==='armory')return silkTab(v,name,X,y,step,h,sel,hot)
   if(sel){
    v.rect(X,y,step,h,vert(g,y,h,'#b38b4900','#c5934836'))
    line(g,[X,y+h,X+step,y+h],horiz(g,X,step,'#aa82442f','#fbd795','#aa82442f'),2)
@@ -52,7 +55,7 @@ export function tabs(v,id,labels,active,x,y,width,on,h=68){
  })
 }
 export function title(v,text,x,y,w,sub=''){
- v.text(text,x,y,26,gold,'left',serif,600,1.4,w*.56)
+ v.text(text,x,y,29,gold,'left',titleFace(text),400,1.4,w*.56)
  v.text(sub,x+w,y,22,antique,'right',ui,500,0,w*.54)
  score(v.g,x,y+26,w)
 }

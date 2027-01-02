@@ -1,3 +1,5 @@
+import {brush} from './type.js'
+import {either} from '../tongue.js'
 import {LAWS} from '../decree.js'
 import {mobileHUD} from './mobile.js'
 import {surgePill} from './nightdoor.js'
@@ -267,7 +269,7 @@ export class HUD extends Atlas {
   if(this.app.settings.map)this.minimap(f,w-108,111,73)
   feudPill(this,f,w-108,212)
   glowAt(g,'#050609',45,41,425,.66,189)
-  this.text(zone.name,35,39,22.5,ivory,'left',serif,600,2.8,320,true)
+  this.text(zone.name,35,39,either(29,22.5),ivory,'left',brush,400,2.8,320,true)
   const goal=f.objective
   if(!b&&goal){
    const on=this.action('objective','指引目标',26,59,301,goal.step?82:59,()=>this.app.track())

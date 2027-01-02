@@ -1,4 +1,5 @@
-import {span} from '../tongue.js'
+import {brush} from './type.js'
+import {span,either} from '../tongue.js'
 import {level,required,full} from '../loot.js'
 import {reminders,badge} from './pocket.js'
 import {layout,candidates} from '../touch.js'
@@ -84,7 +85,7 @@ export function mobileHUD(v,f){
  }
  }
  if(a.settings.map)v.minimap(f,r-83,108,80)
- v.text(zones[f.zone].name,r-83,217,21,gold,'center',serif,600,1,220,true)
+ v.text(zones[f.zone].name,r-83,217,either(26,21),gold,'center',brush,400,1,220,true)
  if(f.boss)v.bossBar(f,f.units.find(q=>q.id===f.boss))
  else if(f.objective&&!duel&&!f.trial){
   const o=f.objective,step=(o.step||'').split('  ·  ')[0].trim(),far=o.x!==undefined&&(o.zone===undefined||o.zone===f.zone)?Math.round(dst(p,o)/U):null

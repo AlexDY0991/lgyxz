@@ -12,8 +12,8 @@ if(frames)mkdirSync(frames,{recursive:true})
 const browser=await launch()
 let page,frame=0
 try{
- const p=geared(12,20,4,6,5),rng=seedRng(27)
- Object.assign(p,{name:lang==='zh'?'裴燃':'Blaze',gold:17380,bless:14,soul:5,stone:9,ore1:18,pos:{zone:8,x:450,y:350}})
+ const mage=!!process.env.FOLIO_MAGE,p=geared(mage?8:12,20,4,6,5),rng=seedRng(27)
+ Object.assign(p,{name:lang==='zh'?mage?'温雪':'裴燃':'Blaze',gold:17380,bless:14,soul:5,stone:9,ore1:18,pos:{zone:8,x:450,y:350}})
  const [blade,coat]=[0,2,1,4,3,5,6].map((s,i)=>addItem(p,i<2?4:2+i%3,s,-1,rng,15))
  touch(p)
  const setup="window.LONGGE_MOBILE="+phone+";"+Object.entries({hero0:p,lang,config:{quality:'low',sound:false,hints:false}}).map(([k,v])=>'localStorage.setItem("longge.chimes.v3.'+k+'",JSON.stringify('+JSON.stringify(v)+'))').join(';')
@@ -87,6 +87,11 @@ try{
  }else await click('armory0')
  await ready('statarm');await check()
  await snap('hero')
+ if(lang==='zh'){
+  await page.evaluate(()=>document.fonts.ready.then(()=>true))
+  assert(await page.evaluate(()=>[...document.fonts].some(f=>f.family==='BellBrush'&&f.status==='loaded')))
+  assert(await page.evaluate(()=>qaGame.ui.media.get('moonHarbor')?.naturalWidth===1200))
+ }
  assert.equal(await page.evaluate(()=>qaGame.ui.areas.filter(a=>a.id.startsWith('stat')).length),20)
  if(!phone){
   await page.mouse.move(...await point('statarm'))

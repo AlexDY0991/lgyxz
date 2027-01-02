@@ -1,3 +1,4 @@
+import {brush,figures,labelFace,nameFace,lacquer,bindings,lacquerButton} from './folio.js'
 /** Shared landscape armory. All positions are a local view over the room inventory. */
 import {heroes,clamp} from '../core.js'
 import {wayText} from '../styles.js'
@@ -25,9 +26,8 @@ const text=(v,s,x,y,n,c,w)=>v.center(s,x,y,n,c,0,ui,500,w)
 function button(v,id,label,x,y,w,cb,on=true,main=false){
  const h=v.app.pad?58:38
  const hot=v.action(id,label,x,y,w,h,cb,null,on)
- const ink=!on?'#49453e':main||hot?amber:metal
- box(v.g,x+2,y+2,w-4,h-4,ink,vert(v.g,y,h-2,...(main?['#70532e','#412d19','#382417']:['#2c3034','#191c21','#111316'])))
- v.center(label,x+w/2,y+h/2,v.app.pad?22:17,on?main?amber:ivory:dim,1,serif,600,w-14)
+ lacquerButton(v,x+2,y+2,w-4,h-4,hot,on,main)
+ v.center(label,x+w/2,y+h/2,v.app.pad?22:17,on?main||hot?amber:ivory:dim,1,labelFace,600,w-17)
 }
 const zone=(v,id,label,x,y,w,h,cb,piece)=>{
  if(!v.active)return
@@ -179,7 +179,8 @@ function socket(v,p,item,i,x,y,w,h){
 }
 function loadout(v,p,x,y,w){
  const g=v.g,st=stats(p),cx=x+w/2,items=slots(p),hero=heroes[p.hero-1]
- box(g,x,y,w,624,metal,vert(g,y,624,'#221e1a','#141419','#0e1016','#201c1a'))
+ lacquer(v,x,y,w,624)
+ bindings(v,x,y,w,624,70)
  g.save();cutPath(g,x+5,y+5,w-10,614,4);g.clip()
  g.globalAlpha=.11;v.image('surface3',x,y,w,624);g.globalAlpha=1
  // A fine chased bronze ring ties the three columns together behind the gear.
@@ -191,7 +192,7 @@ function loadout(v,p,x,y,w){
   line(g,[cx+211*Math.cos(a),y+290+211*Math.sin(a),cx+(211+l)*Math.cos(a),y+290+(211+l)*Math.sin(a)],'#c79f654f',1.6)
  }
  g.restore()
- v.text(p.name||hero.name,x+30,y+43,30,ivory,'left',serif,600,2,w*.35)
+ v.text(p.name||hero.name,x+30,y+43,39,ivory,'left',nameFace(p,hero),400,2,w*.35)
  v.text('Lv. '+st.lv+'  ·  '+wayText(p,hero),x+w-30,y+44,22,gold,'right',ui,500,0,w*.55)
  rail(g,x+24,y+79,w-48)
  const side=Math.min(167,(w-90)/3),mid=side+16,offset=(w-mid)/4+mid/2-5
@@ -251,7 +252,7 @@ function grid(v,p,x,y,w){
  }
  const pending=p.bag.filter(t=>t.page===2).length
  const bar=y+(pc?20:32),end=X+s*COLS
- v.text('随身行囊',X,bar,pc?20:27,gold,'left',serif,600,2,pc?109:170)
+ v.text('随身行囊',X,bar,pc?23:30,gold,'left',brush,400,2,pc?109:170)
  v.text((p.bag.length-pending)+' / 36',X+(pc?115:178),bar+1,pc?17:23,ivory,'left',number,500,0,pc?80:103)
  if(pc){
   mark(g,'coin',X+218,bar,20,gold)
@@ -279,7 +280,7 @@ function grid(v,p,x,y,w){
   if(isGem)stoneOrigin(v,b.key,a+W/2,c+H/2)
   g.save()
   if(hand?.key===b.key||q.bulk&&!t)g.globalAlpha=.4
-  trim(g,a+1,c+1,W-2,H-2,ink,black,3,active?3:1)
+  trim(g,a+1,c+1,W-2,H-2,ink,'#07131a',3,active?3:1)
   const pad=Math.max(0,(H-W*1.46)/2)
   if(pad)v.rect(a+4,c+4,W-8,H-8,vert(g,c,H,'#16161a','#090b10','#16161a'))
   if(t)v.gearPicture(t,a+4,c+4+pad,W-8,H-8-2*pad)
@@ -361,7 +362,7 @@ function compareInGap(v,p,t){
   diffs.push({name,n,value,color})
  }
  const h=139+Math.max(1,diffs.length)*26,b=clamp(v.mouse.y-h/2,y+7,y+752-h)
- box(g,a,b,w,h,metal,'#101116fa')
+ box(g,a,b,w,h,metal,'#0a171ffa')
  v.artIcon(t,a+14,b+13,57,rarity[t.rank])
  v.text(gearName(t)+(t.up?'  +'+t.up:''),a+83,b+28,20,rarity[t.rank],'left',serif,600,0,w-98)
  v.text(worn?'卸下后':'穿戴后',a+83,b+57,16,ivory,'left',ui,500,0,w*.32)
@@ -389,7 +390,8 @@ function desktop(v,p){
  v.bounds={x,y,w,h,dock:'right'}
  v.rect(x-68,0,w+88,v.H,horiz(g,x-68,70,'#07090d00','#07090da8'))
  if(q.paired&&!q.bulk&&!resolve(v,q.uid))character(v,p,true)
- box(g,x,y,w,h,metal,vert(g,y,h,'#241e19','#101317','#101014','#211a16'))
+ lacquer(v,x,y,w,h,51)
+ bindings(v,x,y,w,h,56)
  tabs(v,'armory',['角色','背包','仓库','锻造'],q.tab,x+10,y+3,474,i=>{
   if(i===0){toggleDock(v,0);return}
   if(q.tab===i){q.uid=null;return}
@@ -397,9 +399,9 @@ function desktop(v,p){
  },46)
  v.iconButton('close','close','返回',x+w-34,y+27,()=>toggleDock(v,1),38)
  const hero=heroes[p.hero-1],gear=slots(p)
- v.text(p.name||hero.name,x+24,y+76,22,ivory,'left',serif,600,1,145)
+ v.text(p.name||hero.name,x+24,y+76,27,ivory,'left',nameFace(p,hero),400,1,145)
  v.text('Lv. '+level(p)+'  ·  '+wayText(p,hero),cx,y+76,16,gold,'center',ui,500,0,208)
- v.text('评分 '+coin(scoreOf(gear,p.inlay)),x+w-24,y+76,17,amber,'right',number,600,0,134)
+ v.text('评分 '+coin(scoreOf(gear,p.inlay)),x+w-24,y+76,19,amber,'right',figures,600,0,134)
  const coords=[[0,0,103,154],[115,0,72,72],[199,0,106,154],[115,82,72,72],
   [400,0,104,106],[317,0,71,72],[317,82,71,72]]
  for(const [i,t] of gear.entries()){
