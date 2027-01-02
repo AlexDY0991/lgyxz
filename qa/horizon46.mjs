@@ -69,6 +69,20 @@ try{
   console.log('PASS field, live keyboard cast and cooldown')
  }else{
   if(!phone){
+   // The roster moved to Backquote upstream. Tab must reach the
+   // targeting handler in both directions even on a map without foes.
+   await page.evaluate(()=>{
+    const a=qaGame,cycle=a.cycleTarget.bind(a)
+    window.cycles=[]
+    a.cycleTarget=dir=>{cycles.push(dir);cycle(dir)}
+   })
+   await page.keyboard.press('Tab')
+   await page.keyboard.press('Shift+Tab')
+   assert.deepEqual(await page.evaluate(()=>window.cycles),[1,-1])
+   await page.keyboard.down('Backquote')
+   assert(await page.evaluate(()=>qaGame.ui.tab))
+   await page.keyboard.up('Backquote')
+   assert(!await page.evaluate(()=>qaGame.ui.tab))
    if(frames)for(let i=0;i<3;i++){
     await page.mouse.move(...await point('cast'+i))
     await snap('skill'+i,11)
