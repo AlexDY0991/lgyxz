@@ -114,7 +114,7 @@ try{
  await tap('touch-skills');await shot('skills');await tap('skillTab1');await tap('suggest0');await tap('bind');await tap('close')
  await tap('minimap');await shot('map');await tap('close')
  await tap('touch-camp');await shot('menu');await tap('pref');await shot('settings');await tap('done');await tap('ranks');await tap('rank-score');await shot('ranks');await tap('close');await tap('unpause')
- await tap('sheet');await shot('hero');await tap('worn0');await shot('equipment')
+ await tap('sheet');await shot('hero');await tap('detailsBag');await tap('item'+await page.evaluate(()=>qaGame.ui.profile.equip[0]));await shot('equipment')
  await tap('forge');await shot('forge');await tap('forgeTab1');await shot('wash')
  await tap('armory1');await shot('bag');await tap('armory2');await shot('bank')
  await tap('close')

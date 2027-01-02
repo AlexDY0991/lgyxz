@@ -6,7 +6,7 @@ import {launch,execGame} from './browser.mjs'
 import {geared} from './runs.mjs'
 import {addItem,touch} from '../src/loot.js'
 import {seedRng} from '../src/core.js'
-const [out='build/look42',device='pc',lang='zh']=process.argv.slice(2),phone=device==='phone',frames=process.env.REEL
+const [out='build/equipment',device='pc',lang='zh']=process.argv.slice(2),phone=device==='phone',frames=process.env.REEL
 mkdirSync(out,{recursive:true})
 if(frames)mkdirSync(frames,{recursive:true})
 const browser=await launch()
@@ -36,7 +36,7 @@ try{
  await page.waitForFunction(()=>qaGame.ui.screen==='home')
  await page.evaluate(()=>qaGame.enter(0))
  await page.waitForFunction(()=>!qaGame.loading&&qaGame.ui.inGame)
- await page.evaluate(()=>{const a=qaGame;a.ui.close();a.ui.notes=[];const e=a.engine,draw=e.draw.bind(e);let size=[innerWidth,innerHeight].join();e.draw=(...args)=>{const next=[innerWidth,innerHeight].join();if(next!==size){size=next;draw(...args)}}})
+ await page.evaluate(()=>{const a=qaGame;a.ui.close();a.ui.notes=[];const e=a.engine,draw=e.draw.bind(e);let size=[innerWidth,innerHeight].join();e.draw=(...args)=>{const next=[innerWidth,innerHeight].join();if(next!==size||!a.ui.panel){size=next;draw(...args)}}})
  await page.keyboard.press('b');await ready('sortPack')
  await page.mouse.move(30,48)
  await snap('bag',21)
@@ -58,6 +58,11 @@ try{
   await page.mouse.move(30,50);await snap('worn',10)
   await click(target,'right')
   await page.waitForFunction(()=>!qaGame.actor.data.equip[0])
+  await click('worn0')
+  await ready('inspectGear')
+  assert.equal(await page.evaluate(()=>qaGame.ui.armory.uid),p.equip[0])
+  assert(!await page.evaluate(()=>qaGame.actor.data.equip[0]))
+  await click('showStats')
   await click('item'+p.equip[0],'right')
   await page.waitForFunction(id=>qaGame.actor.data.equip[0]===id,p.equip[0])
   if(frames){
@@ -78,11 +83,17 @@ try{
  }else await click('armory0')
  await ready('statTab1');await check()
  await snap('hero')
+ assert(!await page.evaluate(()=>qaGame.ui.areas.some(a=>a.piece||['sortPack','outfit','equip'].includes(a.id))))
+ await click('statarm');await snap('defense',10)
+ await click('statTab1');await click('statten')
+ assert.equal(await page.evaluate(()=>qaGame.ui.armory.stat),'ten')
+ await snap('advanced',0)
+ await click('detailsBag');await ready('sortPack')
  await click('outfit');await ready('look0')
- await click('mode1');await click('look1');await snap('preview',18)
+ await snap('collection',0)
+ await click('mode1');await click('look1');await snap('imprint',0)
+ assert(!await page.evaluate(()=>qaGame.engine.sample||qaGame.ui.areas.some(a=>['view0','view1','compare'].includes(a.id))))
  assert.equal(await page.evaluate(()=>qaGame.actor.data.equip[0]),p.equip[0])
- await click('view1');await snap('back',12)
- await click('compare');await snap('original',12)
  assert.equal(await page.evaluate(()=>qaGame.actor.data.bag.length),p.bag.length)
  await click('close')
  if(!phone){
@@ -93,8 +104,32 @@ try{
   await page.setViewportSize({width:2048,height:900});await wait(550);await page.mouse.move(100,100)
   await snap('wide',0)
  }
+ if(phone){
+  await click('armory1')
+  await click(target)
+  await snap('card',0)
+  await click('equip')
+  await page.waitForFunction(id=>qaGame.actor.data.equip[0]===id,blade.uid)
+  await click('showStats')
+  await snap('worn',0)
+  await click('close')
+  await page.waitForFunction(()=>!qaGame.ui.panel)
+  await snap('map',0)
+ }
+ // Inspecting another player with overlapping item IDs must stay read-only.
+ await page.evaluate(()=>{
+  const v=qaGame.ui
+  v.close();v.peek={...structuredClone(qaGame.actor.data),name:'Guest'}
+  v.open('sheet')
+ })
+ await click(phone?'worn2':'look2')
+ await page.waitForFunction(phone=>phone?qaGame.ui.armory.uid===qaGame.ui.peek.equip[2]:qaGame.ui.lookSlot===2,phone)
+ assert(!await page.evaluate(()=>qaGame.ui.areas.some(a=>a.piece||['equip','outfit','viewBag'].includes(a.id))))
+ await page.keyboard.press('c')
+ await ready('statTab1')
+ assert(await page.evaluate(()=>!qaGame.ui.peek&&qaGame.ui.armory.tab===0&&!qaGame.ui.armory.uid))
  assert.deepEqual(c.errors,[])
- console.log('PASS',device,lang,'portrait, bag, gear, preview',frame,'frames')
+ console.log('PASS',device,lang,'equipment, bag, gear, collection',frame,'frames')
 }catch(err){
  if(page){await page.screenshot({path:out+'/stop.jpg'}).catch(()=>{});console.log(await page.evaluate(()=>qaGame.ui.areas.map(a=>a.id)).catch(()=>[]))}
  throw err

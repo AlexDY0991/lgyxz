@@ -463,7 +463,8 @@ export class Theatre{
   await breath();if(on())thumb()
  }
  sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
- fitting(...a){return fitting(this,...a)}
+ // Offscreen comparisons for the rendering regression tests only.
+ fitting(...a){if(globalThis.qaGame)return fitting(this,...a)}
  /** Puts a body on the stage, or takes the one that has been waiting. */
  cast(e,zone=this.zone?.id){
   let a=this.understudy

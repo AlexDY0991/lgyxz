@@ -1,10 +1,10 @@
 import {later} from './later.js'
-import {wayText,styleOfSave} from '../styles.js'
+import {styleOfSave} from '../styles.js'
 import {lens} from './gear-view.js'
 import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
-import {heroes,clamp,LEVEL_CAP} from '../core.js'
-import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,MATS,gain,affixLines,gearScore,scoreOf,rerollGold,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold} from '../gear.js'
+import {clamp,LEVEL_CAP} from '../core.js'
+import {fitsText,typeOf,powerText,worth,sumGear,mainStat,wearError,STAT_HELP,SETS,materials,MATS,gain,affixLines,gearScore,scoreOf,rerollGold,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold} from '../gear.js'
 import {aura,AURA,auraLine,level,required,stats,slots,worn,gearName,ranks,rarity,slotNames,protectedBy,kept,suitText,better,MAX_UP,SAFE_UP,upCost,haulText,salvageAll,sellGold,full} from '../loot.js'
 import {line,lozenge,glowAt} from '../ink.js'
 import {drop,held,use,over,stone,inHand,play,stepOf,grab,strike} from './anvil.js'
@@ -18,7 +18,6 @@ export function openArmory(v,tab,uid,mode=0){
  if(tab!==3)drop(v)
  const index=tab===1?p.bag.filter(t=>t.page===0).findIndex(t=>t.uid===uid):-1
  v.armory={tab,uid,mode,picks:new Set(),page:0,at:index,bulk:false,extra:false}
- v.media.load('hero'+(v.peek||p).hero)
  if(tab===3&&!p.bag.some(t=>t.uid===uid&&t.page===0))v.armory.uid=p.equip.find(Boolean)||p.bag.find(t=>t.page===0)?.uid
  v.panelAt=v.time
  v.refresh()
@@ -65,31 +64,13 @@ export function tile(v,t,id,x,y,n,sel,cb,label='',badge=''){
  }
  if(badge)mark(g,badge,x+20,y+20,24,badge==='lock'?gold:jade,3)
 }
-function equipped(v,p,x,y,w){
- const q=v.armory,g=v.g,h=heroes[p.hero-1],st=stats(p),who=v.peek
+export function inspectStats(v,p,b,y){
+ const q=v.armory,g=v.g,st=stats(p)
  const t=p.bag.find(i=>i.uid===q.uid&&p.equip.includes(i.uid))
- trim(g,x,y+12,w,593,'#766041','#0d1117',7)
- v.image('hero'+p.hero,x+3,y+15,w-6,587,'cover',.5,.2)
- v.rect(x+3,y+15,w-6,587,horiz(g,x,w,'#090b11cc','#090b1100','#090b11aa'))
- v.rect(x+3,y+350,w-6,252,vert(g,y+350,252,'#0a0c1200','#080c13fa'))
- for(const [i,item] of slots(p).entries()){
-  const X=x+(i<4?18:w-114),Y=y+30+(i%4)*114
-  tile(v,item,'worn'+i,X,Y,95,!!item&&t===item,()=>{
-   if(item){q.uid=t===item?null:item.uid;q.stat=null}
-   else if(!who)openArmory(v,1,p.bag.find(s=>s.page===0&&s.slot===i)?.uid)
-  },slotNames[i])
-  plus(v,item,X+87,Y+18)
- }
- v.text(p.name||h.name,x+30,y+500,36,ivory,'left',serif,600,2,315,true)
- v.text('Lv. '+st.lv,x+w-29,y+500,29,gold,'right',number,600)
- v.text([wayText(p,h),armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
- const lo=required(st.lv),fraction=full(p)?1:clamp((p.xp-lo)/(required(st.lv+1)-lo),0,1)
- v.rect(x+29,y+580,w-58,5,'#504637');v.rect(x+29,y+580,(w-58)*fraction,5,gold)
- const b=x+w+57
+ const lo=required(st.lv)
  if(t){
-  itemInfo(v,p,t,b,y,false,!!who)
+  itemInfo(v,p,t,b,y,false,true)
   v.button('showStats','返回属性',b,y+548,260,71,()=>q.uid=null)
-  if(!who)v.button('forge','前往锻造',b+278,y+548,275,71,()=>openArmory(v,3,t.uid),true)
   return
  }
  title(v,'角色属性',b,y+39,553,'装备评分   '+scoreOf(slots(p),p.inlay))
@@ -108,11 +89,7 @@ function equipped(v,p,x,y,w){
   v.para(STAT_HELP[q.stat.key]||'',b,y+536,552,22,pale,32,ui,3)
  }else{
   v.text(full(p)?level(p)<LEVEL_CAP?'有月卡才能继续升级':'已满级':'经验  '+(p.xp-lo)+' / '+(required(st.lv+1)-lo),b,y+493,22,dim)
-  if(who&&!p.bot&&!p.away&&v.app.online)v.button('askTrade','请求交易',b,y+542,553,75,()=>v.app.send({op:'trade',act:'ask',id:p.id}),true)
-  else if(!who){
-   v.button('detailsBag','更换装备',b,y+542,265,75,()=>openArmory(v,1))
-   v.button('detailsSkills','招式配置',b+279,y+542,274,75,()=>v.open('skills'),true)
-  }
+  if(!p.bot&&!p.away&&v.app.online)v.button('askTrade','请求交易',b,y+542,553,75,()=>v.app.send({op:'trade',act:'ask',id:p.id}),true)
  }
 }
 
@@ -431,21 +408,20 @@ function forge(v,p,x,y,w){
 export const room=v=>clamp(v.W-2*Math.max(v.safeL,v.safeR)-24,1280,1560)-1280
 
 export function drawArmory(v){
- const q=v.armory,who=v.panel==='sheet'?v.peek:null,p=who||v.profile
- if(!who&&q.tab<=1&&!q.extra)return later(v,'satchel','行装',1280,760,()=>import('./satchel.js'))?.satchel(v)
- const more=room(v),{x,y}=v.shell(who?'查看装备':'','',1280+more,760)
- if(!who)tabs(v,'armory',headings,q.tab,x+20,y+4,674,i=>{
+ const q=v.armory,who=v.panel==='sheet'?v.peek:null,p=v.profile
+ if(who||q.tab<=1&&!q.extra)return later(v,'satchel','行装',1280,760,()=>import('./satchel.js'))?.satchel(v)
+ const more=room(v),{x,y}=v.shell('','',1280+more,760)
+ tabs(v,'armory',headings,q.tab,x+20,y+4,674,i=>{
   if(q.tab===i)return
   const uid=q.tab===2||i===2?undefined:q.uid
   openArmory(v,i,uid,q.mode)
  })
- if(!who)v.button('pickup','自动拾取',x+905,y+10,207,58,()=>v.open('pickup'))
- if(!who)v.button('outfit','外观',x+731,y+10,156,58,()=>v.open('outfit'))
+ v.button('pickup','自动拾取',x+905,y+10,207,58,()=>v.open('pickup'))
+ v.button('outfit','外观册',x+731,y+10,156,58,()=>v.open('outfit'))
  // Side by side comparison needs a wider right half than the other pages.
  const wide=q.tab!==0&&q.tab!==3&&more>=150,left=606+(wide?more-100:more)
  v.divider(x+left+65,y+111,595)
- if(q.tab===0)equipped(v,p,x+32,y+90,left)
- else if(q.tab===3)forge(v,p,x+32,y+90,left)
+ if(q.tab===3)forge(v,p,x+32,y+90,left)
  else storage(v,p,x+32,y+90,left,wide)
- if(!who&&(q.tab===1||q.tab===3&&q.mode===0)){inHand(v,x+40,y+741,1200+more,17);play(v)}
+ if(q.tab===1||q.tab===3&&q.mode===0){inHand(v,x+40,y+741,1200+more,17);play(v)}
 }

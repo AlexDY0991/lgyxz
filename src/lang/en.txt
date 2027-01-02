@@ -9581,3 +9581,9 @@ AI / 镜像	AI / Mirrors
 左键查看	Inspect
 右键穿脱	Right-click to equip or remove
 拖宝石强化	Drag a stone to enhance
+
+# Defense against same-level enemies
+面对同级怪物，物理伤害减免 {}	Take {} less physical damage from same-level foes.
+面对同级怪物，法术伤害减免 {}	Take {} less magic damage from same-level foes.
+天赋 +{}	Talents +{}
+轻身提高翻滚恢复速度，含天赋上限 60%。	Light Body speeds up dodge recovery. With this talent the cap is 60%.

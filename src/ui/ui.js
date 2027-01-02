@@ -28,7 +28,7 @@ export class UI extends Panels {
   this.startTime=this.time;this.hidden=false
  }
  pickup(){later(this,'outfit','自动拾取',864,714,()=>import('./outfit.js'))?.pickup(this)}
- outfit(){later(this,'outfit','龙骁外观',1216,738,()=>import('./outfit.js'))?.outfit(this)}
+ outfit(){later(this,'outfit','外观册',680,444,()=>import('./outfit.js'))?.outfit(this)}
  news(){newsPanel(this)}
  jewels(){jewelDoor(this)}
  talents(){talentDoor(this)}
@@ -74,7 +74,7 @@ export class UI extends Panels {
    if(this.app.pad||!this.peek)openArmory(this,which==='bag'?1:0)
   }
   if(which==='pickup')this.pickDraft=p.gather||0
-  if(which==='outfit')this.fitting=null
+  if(which==='outfit')this.collection=null
   if(which==='gems')this.jewel=null
   if(which==='auction')this.auction=null
   if(which==='bells')this.bellAt=undefined
@@ -87,7 +87,6 @@ export class UI extends Panels {
    this.inv={uid:it?.uid,page:it?.page||0,offset:0,slot:it?.slot||0}
   }
   if(which==='codex'){this.page=f?1:0;this.entry=0}
-  if(which==='sheet')this.media.load('hero'+(this.peek||p).hero)
   if(which==='map'){this.mapAt=f.zone;this.chart=null;this.mapChapter=undefined}
   if(which==='ranks')this.openRanks()
   if(which==='party'){
@@ -170,7 +169,10 @@ export class UI extends Panels {
   if(markKey(this,code))return true
   const which={KeyB:'bag',KeyK:'skills',KeyM:'map',KeyP:'party',KeyJ:'codex',KeyC:'sheet',KeyL:'ranks',KeyN:'quests',...this.frame?.pk&&{KeyZ:'feud'}}[code]
   if(which&&this.panel!=='confirm'){
-   if(which==='sheet'&&this.peek){this.peek=null;if(this.panel==='sheet')return true}
+   if(which==='sheet'&&this.peek){
+    this.peek=null
+    if(this.panel==='sheet'){openArmory(this,0);return true}
+   }
    if(this.panel&&this.panel!==which)this.close()
    this.open(which);return true
   }

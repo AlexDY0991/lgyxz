@@ -58,7 +58,7 @@ try{
  // Finish the out-of-combat lockout from the potion scenario before opening a paused menu.
  await page.waitForFunction(()=>!qaGame.frame.me.fighting,null,{timeout:9000})
  await area('touch-bag');await test('touch-bag')
- await area('armory0');await area('worn0');await test('touch-detail')
+ await area('armory0');await area('detailsBag');await area('item'+await page.evaluate(()=>qaGame.ui.profile.equip[0]));await test('touch-detail')
  await area('forge');await test('touch-forge')
  const canUpgrade=()=>page.evaluate(()=>qaGame.ui.areas.some(a=>a.id==='upgrade'))
  await area('worn1');await test('touch-lack',150);assert.ok(!await canUpgrade())

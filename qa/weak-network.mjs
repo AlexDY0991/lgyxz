@@ -60,14 +60,14 @@ try{
  assert.ok(await c.page.evaluate(()=>qaGame.latency>0))
  assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named].sort())
  assert.ok(!c.requests.some(u=>/\/sky-|\/public\/sky\//.test(u)))
- // The outfit panel is not needed for joining. Verify the first web
- // preview loads its own part, renders an actor and reuses the same part.
- const preview=async()=>{
+ // Open the collection twice. It must reuse one lazy bundle without a 3D preview.
+ const collection=async()=>{
   await c.page.evaluate(()=>qaGame.ui.open('outfit'))
-  await c.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='look0')&&qaGame.engine.sample?.canvas)
+  await c.page.waitForFunction(()=>qaGame.ui.areas.some(a=>a.id==='look0'))
+  assert.equal(await c.page.evaluate(()=>!!qaGame.engine.sample),false)
   await c.page.evaluate(()=>qaGame.ui.close())
  }
- await preview();await preview()
+ await collection();await collection()
  assert.deepEqual(parts().map(u=>u.split('/').pop()).sort(),[...named,closed[0]].sort())
  // The shared character and inventory page arrives once on first use.
  for(const panel of ['bag','sheet']){

@@ -30,9 +30,11 @@ export function statRows(st){
  const main=st.main,b=st.base,a=st.add,src=(k,f=x=>Math.round(x))=>'基础 '+f(b[k])+'  ·  装备 +'+f(a[k])
  const p1=x=>Math.round(x*10)/10+'%',r=Math.round
  const uses=k=>(k==='atk')===(main==='str')
- const pow=(k,label,attr)=>[label,r(st[k]),k,'等级 '+r(b[k])+'  ·  '+attr+' +'+r(a[k])+(uses(k)?'  ·  主属性':''),false,uses(k)]
- const attr=k=>[k==='str'?'力量':'智力',st[k],k,k==='str'?'攻击力 +'+r(a.atk)+'  ·  护甲 +'+r(STR_ARM*a.str):'法术强度 +'+r(a.mag)+'  ·  魔抗 +'+r(INT_RES*a.int)]
- const guard=(k,label,from,n)=>[label,st[k],k,'基础 '+r(b[k])+'  ·  装备 +'+r(a[k]-n)+(n?'  ·  '+from+' +'+r(n):'')]
+ const bonus=k=>r(st[k])-r(b[k])
+ const pow=(k,label,attr)=>[label,r(st[k]),k,'基础 '+r(b[k])+'  ·  '+attr+' +'+bonus(k)+(uses(k)?'  ·  主属性':''),false,uses(k)]
+ const attr=k=>[k==='str'?'力量':'智力',st[k],k,k==='str'?'攻击力 +'+bonus('atk')+'  ·  护甲 +'+r(STR_ARM*a.str):'法术强度 +'+bonus('mag')+'  ·  魔抗 +'+r(INT_RES*a.int)]
+ // Round the final defense once, then allocate the remaining displayed points.
+ const guard=(k,label,from,n)=>[label,st[k],k,'基础 '+r(b[k])+'  ·  装备 +'+(bonus(k)-r(n))+(r(n)?'  ·  '+from+' +'+r(n):'')]
  return [
   pow('atk','攻击力','力量'),pow('mag','法术强度','智力'),
   ['生命',st.hp,'hp',src('hp')],
@@ -50,7 +52,7 @@ export function statRows(st){
   ['生命回复',Math.round(st.regen*10)/10+'/秒','regen',src('regen',x=>Math.round(x*10)/10)],
   ['首领克制',pct(st.boss),'boss',src('boss',p1)],
   ['破韧',pct(st.brk),'brk',src('brk',p1)],
-  ['翻滚恢复',pct(st.roll),'roll',src('roll',p1)],
+  ['翻滚恢复',pct(st.roll),'roll',src('roll',p1)+(st.tal?.roll?'  ·  天赋 +'+pct(st.tal.roll):'')],
   ['技能等级',st.skill.map(n=>'+'+n).join(' '),'sk','装备上的技能等级词条，按技能栏顺序']
  ]
 }
@@ -220,7 +222,7 @@ export class Sheets extends HUD {
   const {x,y,w}=this.shell('行装','',1144,681)
   const g=this.g,q=this.inv
   this.button('pickup','自动拾取',x+292,y+18,140,42,()=>this.open('pickup'))
-  this.button('outfit','外观',x+170,y+18,114,42,()=>this.open('outfit'))
+  this.button('outfit','外观册',x+170,y+18,114,42,()=>this.open('outfit'))
   this.currency(p,x+w-265,y+40)
   if(this.inv.make)return this.craftDesk(p,x,y)
   const ax=x+33,bx=x+373,cx=x+765
@@ -399,7 +401,7 @@ export class Sheets extends HUD {
   this.button('craftBack','返回行装',b+262,y+546,132,52,()=>{this.inv.make=null})
  }
 
- /** C: portrait, worn gear and every stat; also shows another player. */
+ /** Inspect another player’s equipment and attributes. */
  attributeRows(st){return statRows(st)}
  characterSheet(){
   if(this.app.pad||!this.peek)return drawArmory(this)
@@ -407,11 +409,14 @@ export class Sheets extends HUD {
   const {x,y,w}=this.shell(peek?'查看装备':'角色',peek?.name||'',1120,690)
   const ax=x+33,bx=x+372,cx=x+748,keys=spellButtons(this.app.settings.control)
   this.divider(bx-22,y+103,560);this.divider(cx-24,y+103,560)
-  // Portrait and who this is.
-  trim(g,ax,y+100,300,368,'#6d5a40','#0d0e12',6)
-  g.save();cutPath(g,ax+3,y+103,294,362,5);g.clip()
-  this.image('hero'+p.hero,ax+3,y+103,294,362,'cover',.5,.16)
-  this.rect(ax+3,y+383,294,82,vert(g,y+383,82,'#0d0e1200','#0d0e12e8'));g.restore()
+  // Focus on the inspected item; without a selection show the weapon.
+  const focus=worn(p,this.lookSlot??0)||slots(p).find(Boolean)
+  trim(g,ax,y+100,300,368,'#6d5a40','#0d1118',6)
+  if(focus){
+   const big=focus.slot===0||focus.slot===2,W=big?164:232
+   this.gearPicture(focus,ax+(300-W)/2,y+113,W,big?246:232)
+   this.text(gearName(focus)+(focus.up?' +'+focus.up:''),ax+150,y+383,18,rarity[focus.rank],'center',serif,600,0,276)
+  }
   this.text(peek?peek.name:p.name||h.name,ax+18,y+420,25,ivory,'left',serif,600,1.4,270,true)
   this.text(h.name+'  ·  '+wayText(p,h)+'  ·  '+armorOf(p.hero)+'   /   '+st.lv+' 级',ax+18,y+449,14.2,antique,'left',ui,400,0,270,true)
   const lv=st.lv,lo=required(lv),hi=required(lv+1),part=full(p)?1:clamp((p.xp-lo)/Math.max(1,hi-lo),0,1)
