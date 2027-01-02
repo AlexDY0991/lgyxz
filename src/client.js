@@ -126,6 +126,17 @@ export class Client extends Wire {
    else{this.home();this.ui.notice('没有打开，请检查网络后再试。')}
   }
  }
+ /** English chapter line, if this sentence has one. Stage directions stay quiet. */
+ hearStory(){
+  const e=this.episode,tracks=this.bells?.tracks
+  if(!e||!tracks)return
+  const key=this.settings.sound&&e.lines?.[e.line]?.voice||''
+  const stamp=key?(e.said||0)+':'+e.line+':'+key:''
+  if(stamp===this.storyHeard)return
+  this.storyHeard=stamp
+  if(key)tracks.speak(key)
+  else if(String(tracks.line).startsWith('ch1_'))tracks.speak('')
+ }
  /** Back to where the story was opened from. */
  finishStory(){
   const e=this.episode;if(!e)return
@@ -155,6 +166,8 @@ export class Client extends Wire {
  }
  endEpisode(){
   if(!this.episode)return
+  if(String(this.bells?.tracks?.line||'').startsWith('ch1_'))this.bells.tracks.speak('')
+  this.storyHeard=''
   this.episode=null;this.leaveWorld()
   this.online=!!this.lobby;this.lobby=false
  }
@@ -372,6 +385,7 @@ export class Client extends Wire {
   this.ec+=u.paused?0:dt*(this.episode?.slow||1)
   let n=0
   while(this.ec>=frameDt&&n<7){this.ec-=frameDt;n++;this.world.tick()}
+  if(this.episode)this.hearStory()
   if(n||this.dirty){
    this.dirty=false
    const f=this.world.snapshot(this.actor,this.actor.data.v!==this.savedVersion)
