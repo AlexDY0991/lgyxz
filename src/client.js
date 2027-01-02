@@ -93,7 +93,7 @@ export class Client extends Wire {
    if(this.revision!==revision)return
    const d=this.demo=new FirstChime(row?.hero||this.vault.get('firstChime'),this.settings.motion)
    d.draw=drawChime;d.row=row
-   if(this.settings.sound)this.bells.tracks?.buffer(d.voice[0])
+   if(this.settings.sound&&d.voice)this.bells.tracks?.buffer(d.voice[0])
    this.playTime=0
    this.receive(d.advance(0))
   }catch(e){

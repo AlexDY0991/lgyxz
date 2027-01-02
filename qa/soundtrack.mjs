@@ -76,10 +76,11 @@ try{
   assert.equal(long.length,16);assert.ok(long.every(n=>n>1.2&&n<5.6),long.join())
   await page.evaluate(()=>qaGame.bells.tracks.buffer('pick3'))
   assert.deepEqual(asked.filter(k=>/pick|ult/.test(k)),[...debut.flatMap(i=>['en_pick'+i,'en_ult'+i]),'pick3'])
-  // Until the producer has heard them, English players get the first voices too.
+  // English selection and ultimate lines play whenever that file exists, with or without ?voice.
+  // An older hero with no English file still uses the Chinese selection line.
   asked.length=0;await page.goto(host.url+'/?qa');await page.waitForFunction(()=>globalThis.TONGUE&&globalThis.qaGame?.ui.areas.some(a=>a.id==='sound'));await page.mouse.click(5,5)
   await page.waitForFunction(()=>qaGame.bells.tracks?.song);await page.evaluate(()=>qaGame.bells.tracks.buffer('ult1'))
-  assert.ok(asked.includes('ult1')&&!asked.some(k=>k.startsWith('en_')),asked.join())
+  assert.ok(asked.includes('en_ult1')&&!asked.includes('ult1'),asked.join())
   await page.close();console.log('English voices PASS')
  }
 }finally{await browser.close();await host.close()}

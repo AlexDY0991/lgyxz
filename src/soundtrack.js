@@ -13,9 +13,12 @@ export class Soundtrack{
   this.music.gain.setTargetAtTime(volume,this.ctx.currentTime,.12)
  }
  buffer(key){
-  // English lines are files of their own; whoever has none keeps the first.
-  if(dubbed()&&asset('en_'+key))key='en_'+key
-  if(!asset(key))return Promise.resolve(null)
+  // Battle calls are English. A missing English file stays silent.
+  // Chinese recordings remain in public/audio and are not played.
+  if(/^(?:ult|pick)\d+$/.test(key)){
+   key=asset('en_'+key)?'en_'+key:''
+  }else if(dubbed()&&asset('en_'+key))key='en_'+key
+  if(!key||!asset(key))return Promise.resolve(null)
   let entry=this.cache.get(key)
   if(entry){this.cache.delete(key);this.cache.set(key,entry);return entry.load}
   const song=/^[psm]\d$/.test(key)

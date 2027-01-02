@@ -4,8 +4,6 @@ import {Game,frameDt} from './game.js'
 import {dir,seedRng,playable,lerp,clamp} from './core.js'
 import {createProfile} from './loot.js'
 import {expose,at,animate} from './combat.js'
-import {dubbed} from './tongue.js'
-
 const gold='#ffd482',mint='#83efdc',red='#ff654a'
 // Short, self-contained calls from the existing cast, in seconds. Keep the
 // rest of the selection and ultimate lines out of the opening attack.
@@ -27,7 +25,7 @@ export class FirstChime{
  constructor(hero,motion=true){
   this.motion=motion
   this.hero=playable.includes(hero)?hero:1
-  this.voice=dubbed()&&englishCalls[this.hero]||calls[this.hero]||calls[1]
+  this.voice=englishCalls[this.hero]||null
   this.width=346;this.focus={x:435,y:296,dy:0,dx:0};this.slow=1
   this.reset()
  }
@@ -143,7 +141,7 @@ export class FirstChime{
   while(this.bank>=frameDt){this.bank-=frameDt;this.step()}
   const f=this.world.snapshot(this.actor)
   for(const e of f.events){
-   if(e.type==='cast'&&e.source===this.actor.id&&e.key===this.actor.book[0])e.opening=this.voice
+   if(this.voice&&e.type==='cast'&&e.source===this.actor.id&&e.key===this.actor.book[0])e.opening=this.voice
    if(e.type!=='number'||e.source!==this.actor.id||e.who!==this.foe.id||!(+e.text>0))continue
    this.damage+=+e.text
    if(this.phase==='strike'){this.phase='hit';this.until=this.time+.95}
