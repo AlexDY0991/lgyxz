@@ -21,7 +21,7 @@ export {cutIn} from './ui/cutin.js'
 export {wayHud} from './ui/wayhud.js'
 import {themeFor,hot,meadow,regionalGLSL} from './regions.js'
 import {flare,brighter,fadeLight,lightLevel,contact,passingLight} from './battle-light.js'
-import {fitting,shimmer} from './tryon.js'
+import {fitting} from './tryon.js'
 import {weigh,HOLD,PUSH,GLOW,recoil} from './impact.js'
 import * as T from 'three'
 import { S, U, MW, MH, sizeOf, clamp, lerp, link, code, dir } from './core.js'
@@ -464,7 +464,6 @@ export class Theatre{
  }
  sees(e){return e.x>=this.x-80&&e.x<this.x+this.W/this.scale+80&&e.y>this.y-80&&e.y<this.y+this.H/this.scale+120}
  fitting(...a){return fitting(this,...a)}
- shimmer(...a){return shimmer(this,...a)}
  /** Puts a body on the stage, or takes the one that has been waiting. */
  cast(e,zone=this.zone?.id){
   let a=this.understudy

@@ -1,11 +1,12 @@
 // Draw a still with the stage's own WebGL context. Read pixels only after
 // a selection changes, never per frame. GPU resources stay out of the UI.
+import {S} from './core.js'
 import * as T from 'three'
 import {makeActor} from './models.js'
 import {bodyFor} from './bodies.js'
 /** One picture of the figure. Raised pieces give their light as it is at sec. */
 function still(engine,value,back,hero,edge,glow,sec,canvas=document.createElement('canvas')){
- const gpu=engine.gpu,n=576,scene=new T.Scene(),cam=new T.OrthographicCamera(-1.34,1.34,1.34,-1.34,.1,16)
+ const gpu=engine.gpu,n=256,scene=new T.Scene(),cam=new T.OrthographicCamera(-1.34,1.34,1.34,-1.34,.1,16)
  scene.environment=engine.scene.environment;scene.environmentIntensity=1.48
  const sun=new T.DirectionalLight(0xffe4b9,2.5),rim=new T.DirectionalLight(0xabdcff,3.3)
  sun.position.set(-3,4,4);rim.position.set(2,2,-3)
@@ -16,7 +17,7 @@ function still(engine,value,back,hero,edge,glow,sec,canvas=document.createElemen
  // Keep the lyre below the face and the bow out of its edge-on angle.
  const yaw=hero===2?.48:hero===7?-.86:hero===3?.42:-.37
  a.pose(back?Math.PI+.34:yaw,0,.3,.016,'',0,0,{})
- cam.position.set(0,1.53,5);cam.lookAt(0,1.13,0)
+ cam.position.set(0,1.06+S*5,Math.sqrt(1-S*S)*5);cam.lookAt(0,1.06,0)
  const target=new T.WebGLRenderTarget(n,n,{colorSpace:T.SRGBColorSpace})
  const previous=gpu.getRenderTarget(),color=gpu.getClearColor(new T.Color()),alpha=gpu.getClearAlpha()
  const bytes=new Uint8Array(n*n*4)
@@ -36,19 +37,8 @@ function still(engine,value,back,hero,edge,glow,sec,canvas=document.createElemen
  g.putImageData(img,0,0)
  return canvas
 }
-/** Six moments of the light, made one per call and then faded into each other,
- * so a glowing piece moves without a body being drawn every frame. */
-const SETS=2,BEATS=6
-export function shimmer(engine,value,back,hero,edge,glow,time,moving=true){
- const key=[value,!!back,!!bodyFor(hero),hero,edge,glow].join(),all=engine.shimmers??=[]
- let s=all.find(s=>s.key===key)
- if(!s){s={key,list:[]};all.unshift(s);all.length=Math.min(all.length,SETS)}
- if(s.list.length<(moving?BEATS:1))s.list.push(still(engine,value,back,hero,edge,glow,1.1+s.list.length*.31))
- const at=moving?time*2.6%s.list.length:0,i=Math.floor(at)
- return [s.list[i],s.list[(i+1)%s.list.length],at-i]
-}
-export function fitting(engine,value,back,hero=1){
- const painted=!!bodyFor(hero),key=value+':'+back+':'+painted+':'+hero
+export function fitting(engine,value,back,hero=1,edge=0,glow=0){
+ const painted=!!bodyFor(hero),key=value+':'+back+':'+painted+':'+hero+':'+edge+':'+glow
  if(engine.sample?.key===key)return engine.sample.canvas
  // Keep exactly the last two poses, so A/B toggles never read the GPU again.
  if(engine.previousSample?.key===key){
@@ -56,7 +46,7 @@ export function fitting(engine,value,back,hero=1){
   engine.sample=engine.previousSample;engine.previousSample=last
   return engine.sample.canvas
  }
- const canvas=still(engine,value,back,hero,0,0,0,engine.previousSample?.canvas)
+ const canvas=still(engine,value,back,hero,edge,glow,1.4,engine.previousSample?.canvas)
  engine.previousSample=engine.sample
  engine.sample={key,canvas}
  return canvas

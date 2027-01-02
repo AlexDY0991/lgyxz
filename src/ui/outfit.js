@@ -1,10 +1,11 @@
 import {MATERIALS} from '../gather.js'
-import {ranks,rarity,gearName,worn,imprintError} from '../loot.js'
-import {figure} from './armory.js'
+import {aura,ranks,rarity,gearName,worn,imprintError} from '../loot.js'
+import {edges} from '../radiance.js'
+import {heroes} from '../core.js'
 import {kindOf,armorOf} from '../gear.js'
 import {lookSlots,pattern,sample,collected,appearance,unpackLivery,packLivery} from '../livery.js'
-import {trim,vert,serif,ui,gold,ivory,jade,antique,score,danger,dim} from './base.js'
-import {glowAt,tau,line,lozenge} from '../ink.js'
+import {trim,horiz,vert,serif,ui,gold,ivory,jade,antique,score,danger,dim} from './base.js'
+import {glowAt,line,lozenge} from '../ink.js'
 
 const labels=['武器','衣服']
 function template(p,slot,id){
@@ -20,9 +21,46 @@ function confirmPrint(v,t){
   v.gear({op:'imprint',uid,slot,pattern:id,consume:true})
  },'消耗并拓印')
 }
+// Keep the world camera pitch and cap the physical size at the live map's
+// pixels per world unit. Fitting is a separate still, never an actor mutation.
+function fittingScene(v,p,cx,y,look,back){
+ const {g}=v,e=v.app.engine,cam=e.cam,x=cx-262
+ const side=Math.min(126,2.68*v.H/(cam.top-cam.bottom))
+ trim(g,x,y,524,609,'#826642',vert(g,y,609,'#15151a','#34404a','#0a0f15','#0d1015'),6)
+ g.save();g.beginPath();g.rect(x+3,y+3,518,476);g.clip()
+ v.image('hero'+p.hero,x+3,y+3,518,430,'cover',.5,.06)
+ v.rect(x,y,524,415,horiz(g,x,524,'#0d0c13d8','#0e131400','#0a0d1080'))
+ v.rect(x,y+134,524,290,vert(g,y+134,290,'#13192300','#17212b80','#475358','#19242d'))
+ v.text(heroes[p.hero-1].name,x+26,y+42,27,ivory,'left',serif,600,3,210,true)
+ // Layered ridges, copper rails and a small stone landing.
+ for(let j=0;j<3;j++){
+  g.beginPath();g.moveTo(x,y+479)
+  for(let i=0;i<=526;i+=2){
+   const a=i+j*55
+   g.lineTo(x+i,y+316+j*38+Math.sin(i*.006)*42+22*Math.sin(a*.0173)+12*Math.cos(a*.049)+5*Math.sin(a*.131))
+  }
+  g.lineTo(x+526,y+479);g.fillStyle=['#33434b','#1e303a','#101c24'][j];g.fill()
+ }
+ const ground=y+429
+ for(const offset of [-214,-156,156,214]){
+  const X=cx+offset
+  line(g,[X,ground,X,ground-62],'#101017',9)
+  line(g,[X,ground-58,X,ground-62],'#aa7d54',6)
+  lozenge(g,X,ground-67,7,'#ffd38c')
+  glowAt(g,'#ef9a50',X,ground-67,44,.55)
+ }
+ for(const [r,h,c] of [[208,41,'#0a0e15'],[202,37,'#967654'],[200,36,'#20262c'],[158,27,'#746043'],[154,26,'#343335']]){
+  g.beginPath();g.ellipse(cx,ground+3,r,h,0,0,Math.PI*2);g.fillStyle=c;g.fill()
+ }
+ glowAt(g,'#f4c17a',cx,ground-side*.37,118,.28)
+ glowAt(g,'#050609',cx,ground,side*.64,.98,side*.14)
+ const still=e.fitting(look,back,p.hero,edges(p.up),aura(p))
+ g.drawImage(still,cx-side/2,ground-side*.79,side,side)
+ g.restore()
+}
 export function outfit(v){
  const {g,profile:p}=v,q=v.fitting??={slot:0,press:false,page:0}
- const {x,y}=v.shell('外观册','',1216,738),cx=x+288,cy=y+355,X=x+570,w=608
+ const {x,y}=v.shell('外观册','',1216,738),cx=x+288,X=x+570,w=608
  const i=q.slot,slot=lookSlots[i],gear=worn(p,slot),pin=p.pins?.[i]??null
  // Wait for the server to return the print. Previewing never changes the profile.
  if(q.press&&q.uid&&!p.bag.some(t=>t.uid===q.uid)&&collected(p,i,q.id)){
@@ -46,25 +84,12 @@ export function outfit(v){
  const current=appearance(p),preview=unpackLivery(current)
  if(picked)preview[i]=pattern(picked)
  if(!press)preview[i]=choice??pattern(gear)
- trim(g,x+26,y+97,524,609,'#655841',vert(g,y+97,609,'#101a21','#1a303b','#0c1117'),6)
- g.save();g.translate(cx,cy)
- glowAt(g,'#68849a',0,-14,245,.8)
- for(const r of [182,187,218]){
-  g.beginPath();g.arc(0,0,r,0,tau);g.strokeStyle='#d2b57855';g.stroke()
- }
- for(let j=0;j<72;j++){
-  line(g,[0,-187,0,j%6?-193:-207],'#ebd4a966',1)
-  if(!(j%6))lozenge(g,0,-218,4,'#e7c98f88')
-  g.rotate(tau/72)
- }
- glowAt(g,'#010305',0,197,193,.95,32)
- g.restore()
  const next=packLivery(preview),trying=press?!!picked:choice!==pin
  const canCompare=trying&&current!==next
  const comparing=canCompare&&q.compare
  const source=pin===null?'跟随装备':'已固定'
  const state=!trying||comparing?source:next===current?'外观相同':press?'拓印预览':'试穿中'
- figure(v,p,comparing?current:next,!!q.back,cx-238,cy-238,476)
+ fittingScene(v,p,cx,y+98,comparing?current:next,!!q.back)
  v.center(state,cx,y+596,23,!trying||comparing?ivory:jade,1,ui,500,440)
  for(const [j,name] of ['正面','背面'].entries())
   v.button('view'+j,name,cx-244+j*143,y+626,135,62,()=>q.back=!!j,false,!!q.back===!!j)

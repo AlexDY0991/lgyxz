@@ -1,12 +1,12 @@
 /** Shared landscape armory. All positions are a local view over the room inventory. */
 import {heroes,clamp,LEVEL_CAP} from '../core.js'
 import {wayText} from '../styles.js'
-import {MATS,materials,itemIcon,armorOf,scoreOf,wearError,STAT_HELP,SAFE_UP,upCost,sellGold} from '../gear.js'
+import {MATS,materials,armorOf,scoreOf,wearError,STAT_HELP,SAFE_UP,upCost,sellGold} from '../gear.js'
 import {level,full,required,stats,slots,gearName,rarity,slotNames,better,protectedBy,haulText,salvageAll} from '../loot.js'
 import {either} from '../tongue.js'
 import {COLS,ROWS,footprint,entries,pack,fits} from './bag-grid.js'
 import {wants,grab,held,use,over,play,drop,stepOf,stoneOrigin} from './anvil.js'
-import {openArmory,posed,bulkActions,upgrades,itemInfo,compare,tabs} from './armory.js'
+import {openArmory,bulkActions,upgrades,itemInfo,compare,tabs} from './armory.js'
 import {gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,ui,serif,number,vert,horiz,emblem,cutPath} from './base.js'
 import {line,lozenge} from '../ink.js'
 
@@ -22,12 +22,14 @@ function rail(g,x,y,w){
 }
 const text=(v,s,x,y,n,c,w)=>v.center(s,x,y,n,c,0,ui,500,w)
 function button(v,id,label,x,y,w,cb,on=true,main=false){
- const hot=v.action(id,label,x,y,w,58,cb,null,on)
+ const h=v.app.pad?58:38
+ const hot=v.action(id,label,x,y,w,h,cb,null,on)
  const ink=!on?'#49453e':main||hot?amber:metal
- box(v.g,x+2,y+2,w-4,54,ink,vert(v.g,y,56,...(main?['#70532e','#412d19','#382417']:['#2c3034','#191c21','#111316'])))
- v.center(label,x+w/2,y+29,22,on?main?amber:ivory:dim,1,serif,600,w-14)
+ box(v.g,x+2,y+2,w-4,h-4,ink,vert(v.g,y,h-2,...(main?['#70532e','#412d19','#382417']:['#2c3034','#191c21','#111316'])))
+ v.center(label,x+w/2,y+h/2,v.app.pad?22:17,on?main?amber:ivory:dim,1,serif,600,w-14)
 }
 const zone=(v,id,label,x,y,w,h,cb,piece)=>{
+ if(!v.active)return
  v.action(id,label,x,y,w,h,cb)
  v.areas.at(-1).piece=piece
 }
@@ -90,10 +92,19 @@ function bind(v){
  const handle=e=>{
   const q=v.armory,x=e.clientX/v.scale,y=e.clientY/v.scale
   if(e.type==='pointerdown'){
-   if(e.target!==v.canvas||!live(v)||!q.grid||e.button!==0)return
+   if(e.target!==v.canvas||!live(v)||!q.grid)return
    const a=v.hit(x,y)
    if(h){e.stopPropagation();return}
-   if(!a?.piece)return
+   if(e.button===2&&!v.app.pad){
+    e.stopPropagation();e.preventDefault()
+    if(held(v)){drop(v);return}
+    const t=resolve(v,a?.piece?.key)
+    if(!t)return
+    const why=!v.profile.equip.includes(t.uid)&&wearError(v.profile.hero,level(v.profile),t)
+    if(why)return v.notice(why)
+    q.uid=null;q.material=null;v.gear({op:'equip',uid:t.uid});return
+   }
+   if(e.button!==0||!a?.piece)return
    const s=q.grid.s
    q.hand=h={q,id:e.pointerId,key:a.piece.key,x,y,ox:x,oy:y,dx:Math.floor((x-a.x)/s),dy:Math.floor((y-a.y)/s)}
    try{v.canvas.setPointerCapture(e.pointerId)}catch{}
@@ -117,13 +128,15 @@ function socket(v,p,item,i,x,y,w,h){
  const legal=carrying&&carrying.slot===i
  box(g,x,y,w,h,legal?jade:c,vert(g,y,h,'#272728','#090a0d','#211f20'))
  if(item){
-  v.image(itemIcon(item),x+4,y+4,w-8,h-8,'stretch')
+  v.gearPicture(item,x+4,y+4,w-8,h-8)
   const up=stepOf(v,item)
-  if(up)v.text('+'+up,x+w-7,y+18,21,up>6?amber:ivory,'right',number,700,0,w-8,true)
+  if(up)v.text('+'+up,x+w-5,y+(w<60?12:18),w<60?15:21,up>6?amber:ivory,'right',number,700,0,w-8,true)
  }else mark(g,['duel','hero','gear','hero','hero','skill','skill'][i],x+w/2,y+h*.41,33,'#776958')
- v.rect(x+3,y+h-33,w-6,30,vert(g,y+h-33,30,'#05070b00','#05070bdb','#05070bf7'))
- v.text(slotNames[i],x+w/2,y+h-15,18,item?ivory:antique,'center',ui,500,0,w-8,true)
- if(item&&q.tab===1)over(v,item,x+(w-Math.min(w,h))/2,y+(h-Math.min(w,h))/2,Math.min(w,h))
+ if(w>=60){
+  v.rect(x+3,y+h-33,w-6,30,vert(g,y+h-33,30,'#05070b00','#05070bdb','#05070bf7'))
+  v.text(slotNames[i],x+w/2,y+h-15,18,item?ivory:antique,'center',ui,500,0,w-8,true)
+ }
+ if(item&&(q.tab===1||!v.app.pad))over(v,item,x+(w-Math.min(w,h))/2,y+(h-Math.min(w,h))/2,Math.min(w,h))
  if(legal)trim(g,x-3,y-3,w+6,h+6,jade,null,4,3)
  zone(v,q.tab===1&&item?'item'+k:'worn'+i,item?gearName(item):slotNames[i],x,y,w,h,()=>item?select(v,k):openArmory(v,1),{key:k,slot:i})
 }
@@ -131,9 +144,7 @@ function portrait(v,p,x,y,w){
  const g=v.g,q=v.armory,hero=heroes[p.hero-1],st=stats(p),cx=x+w/2,items=slots(p),high=624
  box(g,x,y,w,high,metal)
  g.save();cutPath(g,x+4,y+4,w-8,high-8,3);g.clip()
- const model=v.asModel===true&&v.app.engine?.scene
- if(model)posed(v,p,x,y,w,high,551,9)
- else v.image('hero'+p.hero,x+2,y+2,w-4,high-4,'cover',.5,.03)
+ v.image('hero'+p.hero,x+2,y+2,w-4,high-4,'cover',.5,.03)
  v.rect(x,y,w,high,horiz(g,x,w,'#050609e6','#10111700','#10111700','#050609e6'))
  v.rect(x,y+340,w,285,vert(g,y+340,285,'#080a0e00','#0a0e16cf','#08090dfd'))
  for(let i=0;i<2;i++){
@@ -150,7 +161,6 @@ function portrait(v,p,x,y,w){
   const [side,row]=[[0,1],[0,0],[1,1],[0,2],[1,2],[1,0],[1,3]][i]
   socket(v,p,items[i],i,x+(side?w-n-20:20),y+22+row*113,n,n)
  }
- if(v.app.engine?.scene)button(v,'asModel',model?'看立绘':'看模型',x+16,y+375,112,()=>v.asModel=!model)
  v.text(p.name||hero.name,cx,y+418,36,ivory,'center',serif,600,2,w-254,true)
  v.text('Lv. '+st.lv+'  ·  '+wayText(p,hero),cx,y+459,22,gold,'center',ui,500,0,w-205,true)
  rail(g,x+40,y+491,w-80)
@@ -201,7 +211,7 @@ function detail(v,p,t,x,y,w){
  const b=w>=668?652:552,a=x+(w-b)/2
  if(b===652)compare(v,p,t,a,y,false)
  else itemInfo(v,p,t,a,y)
- if(wear&&q.tab===1)zone(v,'item'+t.uid,gearName(t),a+126,y+10,b-140,95,()=>select(v,t.uid),{key:t.uid,slot:t.slot})
+ if(wear&&q.tab===1&&v.app.pad)zone(v,'item'+t.uid,gearName(t),a+126,y+10,b-140,95,()=>select(v,t.uid),{key:t.uid,slot:t.slot})
  const why=wear?'':wearError(p.hero,level(p),t),locked=protectedBy(p,t)
  const send=op=>v.gear({op,uid:t.uid})
  button(v,'showStats',q.tab?'收起':'返回属性',a,y+505,b*.23,()=>q.uid=null)
@@ -225,18 +235,23 @@ function grid(v,p,x,y,w){
  const layout=v.satchel.layout,pages=Math.max(1,...layout.map(t=>t.page+1))
  if(q.at>=0){q.page=layout.find(t=>t.key===q.uid)?.page??0;q.at=-1}
  q.page=clamp(q.page,0,pages-1)
- const s=Math.min((w-10)/COLS,80),X=x+(w-s*COLS)/2,Y=y+78
+ const pc=!v.app.pad,s=Math.min((w-10)/COLS,80),X=x+(w-s*COLS)/2,Y=y+(pc?52:78)
  q.grid={x:X,y:Y,s,layout}
  if(q.bulk){
   const list=layout.map(b=>resolve(v,b.key)).filter(Boolean)
   const visible=layout.filter(b=>b.page===q.page).map(b=>resolve(v,b.key)).filter(Boolean)
-  bulkActions(v,p,list,q.bulkX,y,false,v.frame.zone===8,false,0,visible)
+  bulkActions(v,p,list,q.bulkX,pc?q.bulkY:y,false,v.frame.zone===8,false,0,visible)
  }
  const pending=p.bag.filter(t=>t.page===2).length
- v.text('随身行囊',X,y+32,27,gold,'left',serif,600,2,170)
- v.text((p.bag.length-pending)+' / 36',X+178,y+33,23,ivory,'left',number,500,0,103)
- button(v,'pack1','待取  '+pending,X+s*COLS-256,y+3,132,()=>{drop(v);q.uid=null;q.bulk=false;q.extra=true;q.page=0})
- button(v,'sortPack','整理',X+s*COLS-114,y+3,114,()=>{v.satchel=null;q.page=0;v.gear({op:'sort'})})
+ const bar=y+(pc?20:32),end=X+s*COLS
+ v.text('随身行囊',X,bar,pc?20:27,gold,'left',serif,600,2,pc?109:170)
+ v.text((p.bag.length-pending)+' / 36',X+(pc?115:178),bar+1,pc?17:23,ivory,'left',number,500,0,pc?80:103)
+ if(pc){
+  mark(g,'coin',X+218,bar,20,gold)
+  v.text(coin(p.gold),X+236,bar,17,amber,'left',number,600,0,88)
+ }
+ button(v,'pack1','待取  '+pending,end-(pc?171:256),y+2,pc?89:132,()=>{drop(v);q.uid=null;q.bulk=false;q.extra=true;q.page=0})
+ button(v,'sortPack','整理',end-(pc?78:114),y+2,pc?78:114,()=>{v.satchel=null;q.page=0;v.gear({op:'sort'})})
  box(g,X-5,Y-5,s*COLS+10,s*ROWS+10,metal,'#090a0e')
  for(let i=0;i<COLS;i++)for(let j=0;j<ROWS;j++){
   const a=X+i*s,b=Y+j*s
@@ -260,11 +275,12 @@ function grid(v,p,x,y,w){
   trim(g,a+1,c+1,W-2,H-2,ink,black,3,active?3:1)
   const pad=Math.max(0,(H-W*1.46)/2)
   if(pad)v.rect(a+4,c+4,W-8,H-8,vert(g,c,H,'#16161a','#090b10','#16161a'))
-  v.image(t?itemIcon(t):m.icon,a+4,c+4+pad,W-8,H-8-2*pad,'stretch')
+  if(t)v.gearPicture(t,a+4,c+4+pad,W-8,H-8-2*pad)
+  else v.image(m.icon,a+4,c+4,W-8,H-8,'contain')
   v.rect(a+3,c+3,W-6,H-6,vert(g,c,H,'#00000000','#00000000','#0504087a'))
   if(t){
    const up=stepOf(v,t)
-   if(up)v.text('+'+up,a+W-7,c+17,20,up>6?amber:ivory,'right',number,600,0,W-10,true)
+   if(up)v.text('+'+up,a+W-6,c+14,pc?15:20,up>6?amber:ivory,'right',number,600,0,W-10,true)
    if(t.lock||better(p,t))mark(g,t.lock?'lock':'plus',a+15,c+16,21,t.lock?gold:jade,2.5)
    if(t.set>=0)lozenge(g,a+W/2,c+H-6,5,amber)
    if(selected)trim(g,a+2,c+2,W-4,H-4,ink,null,3,2)
@@ -273,29 +289,32 @@ function grid(v,p,x,y,w){
     v.rect(a+3,c+3,W-6,H-6,'#082523ad')
     mark(g,'check',a+W/2,c+H/2,50,jade,4)
    }
-  }else v.text(coin(p[b.key]),a+W-6,c+H-14,20,ivory,'right',number,700,0,W-12,true)
+  }else v.text(coin(p[b.key]),a+W-6,c+H-13,pc?16:20,ivory,'right',number,700,0,W-12,true)
   g.restore()
  }
  const Y2=Y+ROWS*s+13
  if(pages>1){
   const page=delta=>{q.page+=delta;q.material=null;q.uid=null}
   button(v,'prev','‹',X+COLS*s-207,Y2,62,()=>page(-1),q.page>0)
-  text(v,(q.page+1)+' / '+pages,X+COLS*s-104,Y2+29,21,pale,78)
+  text(v,(q.page+1)+' / '+pages,X+COLS*s-104,Y2+(pc?19:29),pc?17:21,pale,78)
   button(v,'next','›',X+COLS*s-63,Y2,62,()=>page(1),q.page<pages-1)
  }
  const best=upgrades(p),ww=pages>1?(s*COLS-222)/2:(s*COLS-14)/2
  button(v,'multi',q.bulk?'完成':'批量管理',X,Y2,ww,()=>{drop(v);q.uid=null;q.material=null;q.bulk=!q.bulk;q.picks.clear()},true,q.bulk)
  button(v,'wearBest',best.length?'一键换装':'已是最佳',X+ww+14,Y2,ww,()=>{for(const u of best)v.gear({op:'equip',uid:u.uid});q.uid=null},!q.bulk&&best.length>0)
- const note=q.material&&materials[q.material]
+ const note=q.material&&materials[q.material],footer=pc?Y2+61:y+648
+ if(pc)button(v,'pickup','自动拾取',X,footer-19,113,()=>v.open('pickup'))
+ const hintX=pc?X+122:x,hintW=pc?w-130:w
  if(q.bulk)return
- if(note)text(v,note.name+' · '+note.help,x+w/2,y+648,20,gold,w)
+ if(note)text(v,note.name+' · '+note.help,hintX+hintW/2,footer,pc?16:20,gold,hintW)
  else if(selected){
   const sure=v.anvil.sure&&resolve(v,v.anvil.sure)
   const msg=sure?gearName(sure)+' · '+either('失败回到 +6。再点一次强化','Failure returns to +6. Tap again to confirm.'):materials[selected].name+' · '+either('拖到装备或轻点强化','Drop or tap to enhance')
-  v.text(msg,x,y+648,21,sure?danger:gold,'left',ui,600,0,w-103)
-  v.action('releaseStone','放回',x+w-100,y+625,102,46,()=>drop(v))
-  text(v,'放回',x+w-50,y+648,22,jade,90)
- }else text(v,'拖动装备穿戴，宝石拖到装备上强化',x+w/2,y+648,19,antique,w)
+  v.text(msg,hintX,footer,pc?16:21,sure?danger:gold,'left',ui,600,0,hintW-103)
+  v.action('releaseStone','放回',x+w-100,footer-23,102,46,()=>drop(v))
+  text(v,'放回',x+w-50,footer,pc?17:22,jade,90)
+ }else if(pc)text(v,either('左键查看   ·   右键穿脱   ·   拖宝石强化','Inspect  ·  Right-click to equip  ·  Drag to enhance'),hintX+hintW/2,footer,16,antique,hintW)
+ else text(v,'拖动装备穿戴，宝石拖到装备上强化',x+w/2,y+648,19,antique,w)
  if(hand){
   const to=destination(v,hand),t=resolve(v,hand.key)
   if(to&&hand.x>=X&&hand.y>=Y&&hand.x<X+COLS*s&&hand.y<Y+ROWS*s){
@@ -319,8 +338,70 @@ function grid(v,p,x,y,w){
  }
  play(v)
 }
+// Desktop leaves the map visible. B and C share one right dock. A mouse
+// preview has no controls and cannot steal a hit from the item under it.
+function desktop(v,p){
+ const q=v.armory,g=v.g,w=552,h=760,x=v.W-v.safeR-w-14,y=Math.round((v.H-v.safeBottom-h)/2)
+ const cx=x+w/2,top=y+58
+ v.bounds={x,y,w,h}
+ v.rect(0,0,v.W,v.H,'#04060933')
+ v.rect(x-68,0,w+88,v.H,horiz(g,x-68,70,'#07090d00','#07090da8'))
+ box(g,x,y,w,h,metal,vert(g,y,h,'#241e19','#101317','#101014','#211a16'))
+ tabs(v,'armory',['角色','背包','仓库','锻造'],q.tab,x+10,y+3,474,i=>{
+  if(q.tab===i){q.uid=null;return}
+  openArmory(v,i,i===3?q.uid:undefined,q.mode)
+ },46)
+ v.iconButton('close','close','返回',x+w-34,y+27,()=>v.back(),38)
+ g.save()
+ g.beginPath();g.rect(x+9,top,w-18,214);g.clip()
+ v.image('hero'+p.hero,cx-175,top,350,294,'cover',.5,.21)
+ v.rect(x,top,w,220,horiz(g,x,w,'#101116','#101116','#13131800','#13131800','#13131800','#101116','#101116'))
+ v.rect(x,top+96,w,122,vert(g,top+96,122,'#0a0e1300','#0b0e14c8','#0c1016'))
+ g.restore()
+ const hero=heroes[p.hero-1],gear=slots(p)
+ const coords=[[0,1],[0,0],[1,0],[0,2],[1,1],[2,0],[2,1]]
+ for(const [i,t] of gear.entries()){
+  const [col,row]=coords[i]
+  const a=x+[21,415,477][col]
+  socket(v,p,t,i,a,top+12+row*62,54,54)
+ }
+ v.text(p.name||hero.name,cx,top+161,24,ivory,'center',serif,600,2,268,true)
+ v.text('Lv. '+level(p)+'  ·  '+wayText(p,hero),cx,top+190,17,gold,'center',ui,500,0,270,true)
+ button(v,'outfit','外观',x+417,top+148,112,()=>v.open('outfit'))
+ rail(g,x+16,y+268,w-32)
+ const pick=resolve(v,q.uid),left=x-706
+ if(q.bulk){
+  box(g,x-608,y+62,594,630,metal)
+  q.bulkX=x-586;q.bulkY=y+66
+ }else if(pick){
+  detail(v,p,pick,left+12,y+62,682)
+ }else if(!q.tab){
+  box(g,v.safeL+15,y+46,524,666,metal,vert(g,y,666,'#211f1d','#0d1219','#100f12'))
+  attributes(v,p,v.safeL+34,y+63,486)
+ }
+ grid(v,p,x+21,y+274,510)
+ const hover=v.hit(v.mouse.x,v.mouse.y),key=hover?.piece?.key
+ if(!q.bulk&&!q.hand&&key!=null){
+  const t=resolve(v,key),m=materials[key]
+  trim(g,hover.x,hover.y,hover.w,hover.h,amber,'#fcd39016',3,2)
+  if(t&&!pick&&q.tab&&!held(v)){
+   const Y=clamp(v.mouse.y-192,y+14,y+306)
+   g.save();g.translate(x-582,Y);g.scale(.82,.82)
+   box(g,0,0,688,512,metal,'#0f1014f7')
+   compare(v,p,t,18,3,false,true)
+   g.restore()
+  }else if(m&&!held(v)&&q.tab&&!pick){
+   const Y=clamp(v.mouse.y-65,y+18,y+570)
+   box(g,x-400,Y,386,158,metal,'#101116f7')
+   v.artIcon(m.icon,x-384,Y+16,52)
+   v.text(m.name,x-318,Y+41,22,gold,'left',serif,600,1,290)
+   v.para(m.help,x-382,Y+85,350,17,pale,22,ui,3)
+  }
+ }
+}
 export function satchel(v){
  bind(v)
+ if(!v.app.pad)return desktop(v,v.profile)
  const q=v.armory,p=v.profile,g=v.g,W=clamp(v.W-2*Math.max(v.safeL,v.safeR)-20,1300,1560)
  const {x,y}=v.shell('','',W,760),left=W-60-Math.min(810,(W-60)*.52),right=W-left-60
 

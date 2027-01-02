@@ -1,8 +1,7 @@
 import {later} from './later.js'
 import {wayText,styleOfSave} from '../styles.js'
 import {lens} from './gear-view.js'
-import {lookSlots,appearance} from '../livery.js'
-import {edges} from '../radiance.js'
+import {lookSlots} from '../livery.js'
 import {either} from '../tongue.js'
 import {heroes,clamp,LEVEL_CAP} from '../core.js'
 import {fitsText,typeOf,powerText,worth,sumGear,mainStat,armorOf,wearError,STAT_HELP,SETS,materials,MATS,gain,affixLines,gearScore,scoreOf,rerollGold,CRAFT_FROM,CRAFT_ORE,CRAFT_BLESS,craftTier,craftGold} from '../gear.js'
@@ -66,32 +65,11 @@ export function tile(v,t,id,x,y,n,sel,cb,label='',badge=''){
  }
  if(badge)mark(g,badge,x+20,y+20,24,badge==='lock'?gold:jade,3)
 }
-/** The figure of p in a look, with the light of what p has raised. */
-export function figure(v,p,look,back,x,y,n){
- const e=v.app.engine,edge=edges(p.up),glow=aura(p),g=v.g
- if(!edge)return g.drawImage(e.fitting(look,back,p.hero),x,y,n,n)
- const [a,b,mix]=e.shimmer(look,back,p.hero,edge,glow,v.time,v.app.settings.motion),old=g.globalAlpha
- g.drawImage(a,x,y,n,n)
- if(mix>.02&&a!==b){g.globalAlpha=old*mix;g.drawImage(b,x,y,n,n);g.globalAlpha=old}
-}
-/** Whether a character page shows the figure or the painting. */
-export const asModel=(v,p)=>(v.asModel??edges(p.up)>0)&&!!v.app.engine?.scene
-/** The figure on its dark ground, n wide, dy below the top of the frame. */
-export function posed(v,p,x,y,w,h,n,dy){
- const g=v.g,cx=x+w/2
- g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
- v.rect(x,y,w,h,vert(g,y,h,'#101a21','#1b2f39','#0c1117'))
- glowAt(g,'#68849a',cx,y+dy+n*.55,n*.53,.7);glowAt(g,'#010305',cx,y+dy+n*.92,n*.32,.95,n*.06)
- figure(v,p,appearance(p),false,cx-n/2,y+dy,n);g.restore()
-}
 function equipped(v,p,x,y,w){
  const q=v.armory,g=v.g,h=heroes[p.hero-1],st=stats(p),who=v.peek
  const t=p.bag.find(i=>i.uid===q.uid&&p.equip.includes(i.uid))
  trim(g,x,y+12,w,593,'#766041','#0d1117',7)
- // A raised piece shows on the figure; the painting is one tap away.
- const model=asModel(v,p)
- if(model)posed(v,p,x+3,y+15,w-6,587,470,15)
- else v.image('hero'+p.hero,x+3,y+15,w-6,587,'cover',.5,.2)
+ v.image('hero'+p.hero,x+3,y+15,w-6,587,'cover',.5,.2)
  v.rect(x+3,y+15,w-6,587,horiz(g,x,w,'#090b11cc','#090b1100','#090b11aa'))
  v.rect(x+3,y+350,w-6,252,vert(g,y+350,252,'#0a0c1200','#080c13fa'))
  for(const [i,item] of slots(p).entries()){
@@ -102,7 +80,6 @@ function equipped(v,p,x,y,w){
   },slotNames[i])
   plus(v,item,X+87,Y+18)
  }
- if(v.app.engine?.scene)v.button('asModel',model?'看立绘':'看模型',x+w-158,y+526,132,48,()=>v.asModel=!model)
  v.text(p.name||h.name,x+30,y+500,36,ivory,'left',serif,600,2,315,true)
  v.text('Lv. '+st.lv,x+w-29,y+500,29,gold,'right',number,600)
  v.text([wayText(p,h),armorOf(p.hero)].join('  ·  '),x+31,y+553,23,antique,'left',ui,500,0,w-60)
@@ -187,14 +164,14 @@ export function changes(p,t){
  return out
 }
 /** The picked piece beside the one it replaces, and the difference below. */
-export function compare(v,p,t,x,y,bank){
+export function compare(v,p,t,x,y,bank,preview=false){
  const cur=worn(p,t.slot),wear=!bank&&p.equip.includes(t.uid),W=316
  const cards=wear||!cur?[[t,wear?'已装备':bank?'仓库':t.page===2?'待领取':'新装备']]:[[t,bank?'仓库':t.page===2?'待领取':'选中'],[cur,'当前装备']]
  for(const [i,[item,tag]] of cards.entries()){
   const X=x+i*(W+20),color=rarity[item.rank],wide=cards.length===1?652:W
   trim(v.g,X,y+8,wide,352,i?'#554938':color,i?'#0a0d1299':'#12151ccc',6,i?1:1.6)
   v.artIcon(item,X+14,y+22,82,color)
-  if(!i)lens(v,'inspectGear',item,X+14,y+22,82,bank?'bank':'bag')
+  if(!i&&!preview)lens(v,'inspectGear',item,X+14,y+22,82,bank?'bank':'bag')
   v.text(gearName(item)+(item.up?'  +'+item.up:''),X+110,y+42,27,color,'left',serif,600,.6,wide-124)
   v.text(ranks[item.rank]+' · '+item.lv+' 级',X+110,y+73,21,antique,'left',ui,500,0,wide-124)
   v.text(item.bind?tag+' · 绑定':tag,X+110,y+100,20,i?dim:jade,'left',ui,500,0,110)

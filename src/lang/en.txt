@@ -9576,3 +9576,8 @@ AI / 镜像	AI / Mirrors
 拖到装备或轻点强化	Drop or tap to enhance
 放回	Cancel
 拖动装备穿戴，宝石拖到装备上强化	Drag gear to equip. Drop a stone on gear to enhance.
+
+# Desktop equipment controls
+左键查看	Inspect
+右键穿脱	Right-click to equip or remove
+拖宝石强化	Drag a stone to enhance

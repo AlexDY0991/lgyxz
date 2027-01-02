@@ -308,11 +308,24 @@ export class Base {
   mark(this.g,icon,x,y,s*.55,on?ivory:antique)
   return on
  }
+ // The 15/20 blade and leather samples have their own transparent art.
+ // Named sets retain the set picture. No effect on the equipped 3D pattern.
+ gearPicture(item,x,y,w,h){
+  const art=item.slot===0&&item.kind==='利刃'?'riverBlade':item.slot===2&&item.armor==='皮甲'?'riverCoat':''
+  if(!art||item.set>=0||![15,20].includes(item.lv))return this.image(itemIcon(item),x,y,w,h,'stretch')
+  const key=art+(item.lv===15?'Steel':'')
+  if(!this.media.get(key))return this.image(itemIcon(item),x,y,w,h,'contain')
+  const g=this.g
+  this.rect(x,y,w,h,'#100c0f')
+  glowAt(g,item.lv===15?'#757f98':'#98411f',x+w/2,y+h*.54,w*.76,.55,h*.64)
+  this.image(key,x,y,w,h,'contain')
+ }
  artIcon(key,x,y,w,color,focus=false){
   const g=this.g
   gild(g,x,y,w,w,focus,3.5)
   const item=Number.isInteger(key?.slot)?key:null
-  this.image(item?itemIcon(item):key,x+4,y+4,w-8,w-8)
+  if(item)this.gearPicture(item,x+4,y+4,w-8,w-8)
+  else this.image(key,x+4,y+4,w-8,w-8)
   if(item?.set>=0)setArt(g,item,x+4,y+4,w-8)
   if(w>=40){
    this.rect(x+4,y+4,w-8,w-8,vert(g,y,w,'#ffe2ad26','#ffde9400','#100a072e'))
