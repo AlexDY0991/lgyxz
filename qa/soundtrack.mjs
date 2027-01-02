@@ -9,7 +9,7 @@ const third=billing[3]
 const host=await startHost({file:':memory:',host:'127.0.0.1',port:0})
 const browser=await launch()
 try{
- for(const name of ['p0','p1','p2','s1','s2','m1','m2',...playable.flatMap(i=>['pick'+i,'ult'+i]),...debut.flatMap(i=>['en_pick'+i,'en_ult'+i])]){
+ for(const name of ['p0','p1','p2','s1','s2','m1','m2','ch1_s01',...playable.flatMap(i=>['pick'+i,'ult'+i]),...debut.flatMap(i=>['en_pick'+i,'en_ult'+i])]){
   const r=await fetch(host.url+'/public/audio/'+name+'.mp3',{method:'HEAD'})
   assert.equal(r.headers.get('content-type'),'audio/mpeg')
  }

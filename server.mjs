@@ -85,7 +85,7 @@ function publicFile(req,res){
  else if(/^\/privacy(-en)?(\.html)?$/.test(key)){file=resolve(assets,key.includes('-en')?'privacy-en.html':'privacy.html');mime='text/html; charset=utf-8'}
  else if(/^\/support(\.html)?$/.test(key)){file=resolve(assets,'support.html');mime='text/html; charset=utf-8'}
  else if(/^\/public\/fonts\/(cinzel|serif|story)\.woff2$/.test(key)){file=resolve(assets,key.slice(8));mime='font/woff2'}
- else if(/^\/public\/audio\/(?:[psm]\d|film\d|(?:en_)?(?:pick|ult)\d{1,2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
+ else if(/^\/public\/audio\/(?:[psm]\d|film\d|(?:en_)?(?:pick|ult)\d{1,2}|ch\d+_[a-z]\d{2})\.mp3$/.test(key)){file=resolve(assets,key.slice(8));mime='audio/mpeg'}
  // The flying game (sky/): three files named by their content, plus pictures and fonts.
  else if(/^\/sky-[A-F0-9]{8}\.(js|css|html)$/.test(key)){file=resolve(build,key.slice(1));mime={js:'application/javascript',css:'text/css',html:'text/html'}[key.slice(key.lastIndexOf('.')+1)]+'; charset=utf-8'}
  else if(/^\/public\/sky\/[a-z0-9-]+\.(jpg|webp|woff2)$/.test(key)){file=resolve(assets,key.slice(8));mime={jpg:'image/jpeg',webp:'image/webp'}[key.split('.').pop()]||'font/woff2'}
