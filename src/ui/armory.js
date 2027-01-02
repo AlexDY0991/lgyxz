@@ -23,6 +23,21 @@ export function openArmory(v,tab,uid,mode=0){
  v.refresh()
 }
 
+// C and B independently toggle the two personal desktop windows. Keep only
+// one inventory state so a click cannot reach a second copy of an item.
+export function toggleDock(v,tab){
+ const q=v.armory
+ if(q.tab===tab&&!q.paired){v.back();return}
+ if(q.paired&&tab===1){openArmory(v,0);return}
+ if(!q.tab)openArmory(v,1)
+ const bag=v.armory
+ // A pinned item or bulk list currently occupies the left pane. C should
+ // show the character in its place, even if both panes were open before.
+ bag.paired=!bag.paired||bag.bulk||bag.uid!=null
+ bag.uid=null;bag.bulk=false;bag.stat=null;bag.previous=null;bag.changes=null
+ v.refresh()
+}
+
 export function tabs(v,id,labels,active,x,y,width,on,h=68){
  const g=v.g,step=width/labels.length
  labels.forEach((name,i)=>{

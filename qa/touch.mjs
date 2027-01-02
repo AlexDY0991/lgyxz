@@ -102,7 +102,7 @@ try{
  assert.equal(await page.evaluate(()=>qaGame.actor.data.bag.length),7)
  await area('close')
  await area('sheet');await test('touch-sheet')
- await area('statTab1');await area('statten');await test('touch-attributes');await area('close')
+ await area('statten');await test('touch-attributes');await area('close')
  for(const [id,mode] of [['smith',0],['reforge',1],['vault',0]]){
   await page.evaluate(id=>qaGame.send({op:'use',id}),id)
   // Walking to the next station takes simulation time. Software-rendered

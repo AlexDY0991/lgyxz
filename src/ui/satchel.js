@@ -1,14 +1,15 @@
 /** Shared landscape armory. All positions are a local view over the room inventory. */
-import {heroes,clamp,LEVEL_CAP} from '../core.js'
+import {heroes,clamp} from '../core.js'
 import {wayText} from '../styles.js'
-import {MATS,materials,armorOf,scoreOf,gearScore,mitigation,wearError,STAT_HELP,SAFE_UP,upCost,sellGold} from '../gear.js'
-import {level,full,required,stats,slots,gearName,rarity,slotNames,better,protectedBy,haulText,salvageAll} from '../loot.js'
+import {MATS,materials,armorOf,scoreOf,gearScore,wearError,SAFE_UP,upCost,sellGold} from '../gear.js'
+import {level,stats,slots,gearName,rarity,slotNames,better,protectedBy,haulText,salvageAll} from '../loot.js'
 import {either} from '../tongue.js'
 import {COLS,ROWS,footprint,entries,pack,fits} from './bag-grid.js'
 import {wants,grab,held,use,over,play,drop,stepOf,stoneOrigin} from './anvil.js'
-import {openArmory,inspectStats,bulkActions,upgrades,itemInfo,compare,tabs} from './armory.js'
+import {character} from './character.js'
+import {openArmory,toggleDock,inspectStats,bulkActions,upgrades,itemInfo,compare,tabs} from './armory.js'
 import {gold,ivory,antique,jade,danger,pale,dim,mark,coin,trim,ui,serif,number,vert,horiz,emblem,cutPath} from './base.js'
-import {line,lozenge,glowAt} from '../ink.js'
+import {line,lozenge} from '../ink.js'
 
 const metal='#a98757',rub='#5a4837',black='#090c10',amber='#f8d58c'
 const stone=k=>k==='soul'||k==='bless'
@@ -211,72 +212,6 @@ function loadout(v,p,x,y,w){
   if(i)v.divider(X-(w-42)/8,y+540,52)
  })
 }
-// The sheet explains one live stat at a time. Never cache its value or
-// sources: equipment, talents or a level can change while the page is open.
-function attributes(v,p){
- const q=v.armory,g=v.g,st=stats(p),hero=heroes[p.hero-1],pad=v.app.pad
- const W=pad?clamp(v.W-2*Math.max(v.safeL,v.safeR)-20,1300,1480):1140
- const {x,y}=v.shell('','',W,760),X=x+25,Y=y+99,w=Math.round(W*.422),cx=X+w/2
- const R=X+w+30,B=W-w-82
- emblem(g,x+70,y+38,.74)
- tabs(v,'armory',['角色','背包','仓库','锻造'],0,x+126,y+3,630,i=>{if(i)openArmory(v,i)})
- v.text('Lv. '+st.lv+'  ·  '+wayText(p,hero),x+W-100,y+39,22,gold,'right',ui,500,0,W-870)
- const rows=v.attributeRows(st),physical=st.main==='str',main=physical?'atk':'mag'
- const order=q.extraStats?['boss','ten','brk','dodge','leech','regen','heal','roll','sk','speed']:
-  [main,'hp',st.main,'arm','crit','res','cdmg',physical?'int':'str','haste',physical?'mag':'atk']
- const key=order.includes(q.stat)?q.stat:order[0]
- const [label,value,,source]=rows.find(a=>a[2]===key)
- box(g,X,Y,w,630,metal,vert(g,Y,630,'#2b231d','#15141a','#0b1014','#1b1717'))
- v.text(p.name||hero.name,X+28,Y+42,33,ivory,'left',serif,600,2,w*.41)
- v.text(armorOf(p.hero)+'  ·  评分 '+coin(scoreOf(slots(p),p.inlay)),X+w-26,Y+43,21,antique,'right',ui,500,0,w*.46)
- const lo=required(st.lv),total=Math.max(1,required(st.lv+1)-lo),part=full(p)?1:clamp((p.xp-lo)/total,0,1)
- const xp=full(p)?st.lv<LEVEL_CAP?'有月卡才能继续升级':'已满级':'经验  '+Math.floor(p.xp-lo)+' / '+total
- v.text(xp,X+28,Y+91,20,pale,'left',ui,500,0,w-128)
- v.text(Math.floor(part*100)+'%',X+w-27,Y+91,21,jade,'right',number)
- box(g,X+27,Y+112,w-54,12)
- v.rect(X+30,Y+115,(w-60)*part,6,horiz(g,X,w,'#286762','#74b7a5','#d7c28c'))
- lozenge(g,X+30+(w-60)*part,Y+118,6,ivory)
- // The engraved ring is a frame, not a meter with an invented stat cap.
- const cy=Y+287,guard=key==='arm'||key==='res'
- glowAt(g,guard?'#277985':key==='hp'?'#9d3928':'#905127',cx,cy,221,.46,154)
- for(const [r,c] of [[133,'#8e714a'],[126,'#584936'],[108,'#b59458'],[103,'#846a4180']]){
-  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.strokeStyle=c;g.lineWidth=1.3;g.stroke()
- }
- for(let i=0;i<60;i++){
-  const a=i*Math.PI/30,dx=Math.cos(a),dy=Math.sin(a),l=i%5?117:111
-  line(g,[cx+l*dx,cy+l*dy,cx+124*dx,cy+124*dy],i%5?'#80633e':'#efc988',i%5?1:2)
-  if(!(i%15))lozenge(g,cx+133*dx,cy+133*dy,7,gold)
- }
- for(const s of [-1,1]){
-  const end=cx+s*(w/2-26)
-  line(g,[cx+s*141,cy,end,cy],metal,1.2)
-  lozenge(g,cx+s*157,cy,5,metal)
- }
- v.center(label,cx,cy-42,26,gold,1,serif,600,165)
- v.center(value,cx,cy+12,54,ivory,0,number,600,183)
- mark(g,guard?'gem':key==='atk'?'duel':'skill',cx,cy+67,30,antique)
- text(v,source,cx,Y+460,22,amber,w-32)
- rail(g,X+20,Y+488,w-40)
- const pct=guard?(mitigation(st[key],st.lv)*100).toFixed(1)+'%':''
- const tip=key==='roll'&&st.tal?.roll?'轻身提高翻滚恢复速度，含天赋上限 60%。':guard?(key==='arm'?'面对同级怪物，物理伤害减免 '+pct:'面对同级怪物，法术伤害减免 '+pct):STAT_HELP[key]
- v.para(tip,X+29,Y+525,w-58,22,pale,31,ui,3)
- v.text('角色属性',R,Y+32,29,gold,'left',serif,600,2,B*.46)
- tabs(v,'statTab',['基础','进阶'],q.extraStats?1:0,R+B*.48,Y,B*.52,i=>{q.extraStats=!!i;q.stat=null},64)
- rail(g,R,Y+67,B)
- const a=(B-14)/2
- order.forEach((k,i)=>{
-  const [name,n]=rows.find(a=>a[2]===k),sel=key===k,A=R+i%2*(a+14),b=Y+86+Math.floor(i/2)*91
-  const hot=v.action('stat'+k,name,A,b,a,80,()=>q.stat=k)
-  trim(g,A,b,a,80,sel?gold:hot?metal:'#463d32',horiz(g,A,a,sel?'#604523':hot?'#343130':'#22242a',sel?'#35261e':'#131519'),4,sel?2:1)
-  if(sel)lozenge(g,A+2,b+40,6,gold)
-  v.text(name,A+17,b+40,23,sel?amber:k===main?jade:antique,'left',ui,500,0,a*.51)
-  v.text(n,A+a-15,b+40,26,sel?amber:ivory,'right',number,600,0,a*.347)
- })
- rail(g,R,Y+548,B)
- const bottom=Y+(pad?571:581)
- button(v,'detailsBag','更换装备',R,bottom,a,()=>openArmory(v,1))
- button(v,'detailsSkills','招式配置',R+a+14,bottom,a,()=>v.open('skills'))
-}
 function detail(v,p,t,x,y,w){
  const q=v.armory,g=v.g,wear=p.equip.includes(t.uid),hub=v.frame.zone===8
  box(g,x-6,y-6,w+12,648,metal,vert(g,y,648,'#201d1a','#101319','#111116'))
@@ -410,20 +345,57 @@ function grid(v,p,x,y,w){
  }
  play(v)
 }
+// Use the same capped, talent-aware numbers as the sheet. Only replace the
+// slot in a temporary list. Hovering never sends a gear command.
+function compareInGap(v,p,t){
+ const g=v.g,{x,y,second}=v.bounds,w=Math.min(382,x-second.x-second.w-22),a=x-w-11
+ const worn=p.equip[t.slot]===t.uid,reason=!worn&&wearError(p.hero,level(p),t)
+ const equip=[...p.equip]
+ equip[t.slot]=worn?null:t.uid
+ const after=reason?[]:v.attributeRows(stats({...p,equip}))
+ const diffs=[]
+ if(!reason)for(const [i,[name,n,key]] of v.attributeRows(stats(p)).entries()){
+  const value=after[i][1]
+  if(n===value)continue
+  const color=key==='sk'?gold:parseFloat(value)>parseFloat(n)?jade:danger
+  diffs.push({name,n,value,color})
+ }
+ const h=139+Math.max(1,diffs.length)*26,b=clamp(v.mouse.y-h/2,y+7,y+752-h)
+ box(g,a,b,w,h,metal,'#101116fa')
+ v.artIcon(t,a+14,b+13,57,rarity[t.rank])
+ v.text(gearName(t)+(t.up?'  +'+t.up:''),a+83,b+28,20,rarity[t.rank],'left',serif,600,0,w-98)
+ v.text(worn?'卸下后':'穿戴后',a+83,b+57,16,ivory,'left',ui,500,0,w*.32)
+ v.text('评分 '+gearScore(t),a+w-15,b+57,16,gold,'right',number,600,0,w*.30)
+ rail(g,a+9,b+80,w-18)
+ for(const [i,{name,n,value,color}] of diffs.entries()){
+  const z=b+100+i*26
+  v.text(name,a+14,z,16,antique,'left',ui,500,0,w*.35)
+  v.text(n,a+w*.61,z,16,pale,'right',number,500,0,w*.22)
+  v.center('→',a+w*.665,z,16,antique,0,ui)
+  v.text(value,a+w-14,z,17,color,'right',number,600,0,w*.24)
+ }
+ if(!diffs.length)v.center(reason||'属性没有变化',a+w/2,b+101,16,reason?danger:pale,0,ui,500,w-22)
+ if(!reason)ruleHint(v,a,b+h-25,w,worn)
+}
+function ruleHint(v,x,y,w,worn){
+ rail(v.g,x+9,y-20,w-18)
+ v.center(worn?'左键查看  ·  右键卸下':'左键查看  ·  右键穿戴',x+w/2,y,15,antique,0,ui,500,w-16)
+}
 // Desktop leaves the map visible. B opens the right dock. A mouse
 // preview has no controls and cannot steal a hit from the item under it.
 function desktop(v,p){
  const q=v.armory,g=v.g,w=552,h=760,x=v.W-v.safeR-w-14,y=Math.round((v.H-v.safeBottom-h)/2)
  const cx=x+w/2
- v.bounds={x,y,w,h}
- v.rect(0,0,v.W,v.H,'#04060933')
+ v.bounds={x,y,w,h,dock:'right'}
  v.rect(x-68,0,w+88,v.H,horiz(g,x-68,70,'#07090d00','#07090da8'))
+ if(q.paired&&!q.bulk&&!resolve(v,q.uid))character(v,p,true)
  box(g,x,y,w,h,metal,vert(g,y,h,'#241e19','#101317','#101014','#211a16'))
  tabs(v,'armory',['角色','背包','仓库','锻造'],q.tab,x+10,y+3,474,i=>{
+  if(i===0){toggleDock(v,0);return}
   if(q.tab===i){q.uid=null;return}
   openArmory(v,i,i===3?q.uid:undefined,q.mode)
  },46)
- v.iconButton('close','close','返回',x+w-34,y+27,()=>v.back(),38)
+ v.iconButton('close','close','返回',x+w-34,y+27,()=>toggleDock(v,1),38)
  const hero=heroes[p.hero-1],gear=slots(p)
  v.text(p.name||hero.name,x+24,y+76,22,ivory,'left',serif,600,1,145)
  v.text('Lv. '+level(p)+'  ·  '+wayText(p,hero),cx,y+76,16,gold,'center',ui,500,0,208)
@@ -449,6 +421,7 @@ function desktop(v,p){
   const t=resolve(v,key),m=materials[key]
   trim(g,hover.x,hover.y,hover.w,hover.h,amber,'#fcd39016',3,2)
   if(t&&!pick&&q.tab&&!held(v)){
+   if(q.paired)return compareInGap(v,p,t)
    const Y=clamp(v.mouse.y-192,y+14,y+306)
    g.save();g.translate(x-582,Y);g.scale(.82,.82)
    box(g,0,0,688,512,metal,'#0f1014f7')
@@ -456,6 +429,14 @@ function desktop(v,p){
    g.restore()
   }else if(m&&!held(v)&&q.tab&&!pick){
    const Y=clamp(v.mouse.y-65,y+18,y+570)
+   if(q.paired){
+    const width=Math.min(386,x-v.bounds.second.x-v.bounds.second.w-20),a=x-width-10
+    box(g,a,Y,width,158,metal,'#101116f7')
+    v.artIcon(m.icon,a+13,Y+15,48)
+    v.text(m.name,a+72,Y+39,21,gold,'left',serif,600,1,width-88)
+    v.para(m.help,a+15,Y+83,width-30,16,pale,21,ui,3)
+    return
+   }
    box(g,x-400,Y,386,158,metal,'#101116f7')
    v.artIcon(m.icon,x-384,Y+16,52)
    v.text(m.name,x-318,Y+41,22,gold,'left',serif,600,1,290)
@@ -470,7 +451,7 @@ export function satchel(v){
   inspectStats(v,v.peek,x+w-590,y+92)
   return
  }
- if(v.armory.tab===0)return attributes(v,v.profile)
+ if(v.armory.tab===0)return character(v,v.profile)
  bind(v)
  if(!v.app.pad)return desktop(v,v.profile)
  const q=v.armory,p=v.profile,g=v.g,W=clamp(v.W-2*Math.max(v.safeL,v.safeR)-20,1300,1560)

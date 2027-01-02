@@ -1,7 +1,7 @@
 import {gearView} from './gear-view.js'
 import {winter,wintry} from '../season.js'
 import {later} from './later.js'
-import {openArmory} from './armory.js'
+import {openArmory,toggleDock} from './armory.js'
 import {lootBook} from './dungeon-loot.js'
 import {ground,distribution} from './drops.js'
 import {drawDemo} from './demo.js'
@@ -122,7 +122,8 @@ export class UI extends Panels {
   if(a)return this.invoke(a)
   if(this.panel&&this.bounds){
    const b=this.bounds
-   if((x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)&&this.panel!=='confirm')this.back()
+   const outside=r=>x<r.x||x>r.x+r.w||y<r.y||y>r.y+r.h
+   if(outside(b)&&(!b.second||outside(b.second))&&this.panel!=='confirm')this.back()
    return true
   }
   return !this.inGame
@@ -172,6 +173,11 @@ export class UI extends Panels {
    if(which==='sheet'&&this.peek){
     this.peek=null
     if(this.panel==='sheet'){openArmory(this,0);return true}
+   }
+   if(!this.app.pad&&!this.peek&&['bag','sheet'].includes(this.panel)&&['bag','sheet'].includes(which)
+    &&this.armory?.tab<=1&&!this.armory.extra){
+    if(!this.armory.hand)toggleDock(this,which==='bag'?1:0)
+    return true
    }
    if(this.panel&&this.panel!==which)this.close()
    this.open(which);return true

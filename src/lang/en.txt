@@ -9587,3 +9587,9 @@ AI / 镜像	AI / Mirrors
 面对同级怪物，法术伤害减免 {}	Take {} less magic damage from same-level foes.
 天赋 +{}	Talents +{}
 轻身提高翻滚恢复速度，含天赋上限 60%。	Light Body speeds up dodge recovery. With this talent the cap is 60%.
+
+# Paired PC character and inventory panels
+卸下后	On removal
+穿戴后	On equip
+右键卸下	Right-click to remove
+右键穿戴	Right-click to equip
