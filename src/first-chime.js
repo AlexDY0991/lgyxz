@@ -25,7 +25,7 @@ export class FirstChime{
  constructor(hero,motion=true){
   this.motion=motion
   this.hero=playable.includes(hero)?hero:1
-  this.voice=englishCalls[this.hero]||null
+  this.voice=englishCalls[this.hero]||calls[this.hero]||null
   this.width=346;this.focus={x:435,y:296,dy:0,dx:0};this.slow=1
   this.reset()
  }
