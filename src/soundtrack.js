@@ -13,8 +13,10 @@ export class Soundtrack{
   this.music.gain.setTargetAtTime(volume,this.ctx.currentTime,.12)
  }
  buffer(key){
-  // English lines are files of their own; whoever has none keeps the first.
-  if(dubbed()&&asset('en_'+key))key='en_'+key
+  // Use the English battle line whenever that file exists, even without ?voice.
+  // A hero who has no English file keeps the Chinese one.
+  if(/^(?:ult|pick)\d+$/.test(key)&&asset('en_'+key))key='en_'+key
+  else if(dubbed()&&asset('en_'+key))key='en_'+key
   if(!asset(key))return Promise.resolve(null)
   let entry=this.cache.get(key)
   if(entry){this.cache.delete(key);this.cache.set(key,entry);return entry.load}

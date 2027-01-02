@@ -16,6 +16,7 @@ import {blankMarks,dealMarks} from './marks.js'
 import {burnTick} from './markcraft.js'
 import {tales} from './tales/index.js'
 import {taleOf} from './tales/list.js'
+import {openingClip} from './tales/opening-voice.js'
 
 const ease=t=>{const x=clamp(t,0,1);return x*x*(3-2*x)}
 /** Whoever has a painted figure for the map (public/npc*.webp). */
@@ -257,7 +258,11 @@ export class Episode extends Game{
  /** A blow about to land where the hero stands. */
  danger(){const p=this.actor,g=this.g;return !(p.invuln>g.t)&&g.threats.some(h=>h.cue&&!h.support&&expose(p,h))}
  say(...lines){
-  this.lines=lines.map(([who,text,more])=>({who:who==='me'?this.hero:who,text,...more})).filter(l=>l.text)
+  this.said=(this.said||0)+1
+  this.lines=lines.map(([who,text,more])=>{
+   const voice=openingClip(who,text)
+   return {who:who==='me'?this.hero:who,text,...more,...(voice?{voice}:{})}
+  }).filter(l=>l.text)
   this.line=0;this.lineAt=this.time;this.hintNow=null
   for(const v of this.g.mobs)this.g.cancel(v)
   this.g.threats=[];const p=this.actor;Object.assign(p,{input:{},lock:0,pin:0,route:null,buffer:null})

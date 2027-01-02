@@ -7522,7 +7522,8 @@ Shift 奔跑	Shift to run
 同图	Same map
 远行中	Far away
 同行名册	Travelers
-松开 Tab 关闭	Release Tab to close
+松开 ` 关闭	Release ` to close
+上一个敌人	Previous foe
 还没有队伍	Not in a party
 本地旅途	Offline
 {} 邀请你入队	{} invites you to a party

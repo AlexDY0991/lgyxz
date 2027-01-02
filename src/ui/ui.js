@@ -186,7 +186,8 @@ export class UI extends Panels {
    this.open(which);return true
   }
   if(this.panel)return true
-  if(code==='Tab'){this.tab=true;return true}
+  if(code==='Backquote'){this.tab=true;return true}
+  if(code==='Tab')return false
   if(code==='KeyH'){this.hidden=!this.hidden;return true}
   return false
  }
@@ -195,7 +196,7 @@ export class UI extends Panels {
   const e=this.app.episode,press=id=>{const a=this.areas.find(a=>a.id===id);if(a)this.invoke(a);return true}
   if(code==='Escape')return press(e.leap?'introSkip':'storySkip')
   if(['Enter','NumpadEnter','Space','KeyF'].includes(code)){if(e.ending)return press('storyDone');if(e.talking)return press('talkNext')}
-  return !this.inGame||!e.actor.dealt&&['Tab','KeyH','KeyB','KeyK','KeyM','KeyP','KeyJ','KeyC','KeyL','KeyN','KeyZ','KeyO'].includes(code)
+  return !this.inGame||!e.actor.dealt&&['KeyH','KeyB','KeyK','KeyM','KeyP','KeyJ','KeyC','KeyL','KeyN','KeyZ','KeyO'].includes(code)
  }
  draw(t){
   this.time=t;this.areas=[];this.moused='';this.tip=null;this.active=!this.panel&&!this.app.modal
