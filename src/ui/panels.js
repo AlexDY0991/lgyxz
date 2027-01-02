@@ -194,7 +194,7 @@ export class Panels extends RankBoard(Sheets) {
  roster(){
   const w=574,h=this.frame.peers.length*59+111,a=(this.W-w)/2,y=(this.H-h)*.5
   trim(this.g,a,y,w,h,'#8b7250','#0e1015ed')
-  this.heading('同行名册',a+29,y+32,w-58,'松开 Tab 关闭')
+  this.heading('同行名册',a+29,y+32,w-58,'松开 ` 关闭')
   this.friends(a+29,y+69,w-58)
  }
  /** Party on the left (online), dungeon call on the right. */

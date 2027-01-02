@@ -8,7 +8,7 @@ import {clamp,dir,dst,step,skills,S,U} from './core.js'
 import {zones} from './world.js'
 const basic=['Space','Digit1','Digit2']
 const inputSet=new Set(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'])
-const wantsKeyboard=new Set(['Tab','Space','Escape','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'])
+const wantsKeyboard=new Set(['Tab','Backquote','Space','Escape','Enter','ArrowLeft','ArrowRight','ArrowDown','ArrowUp'])
 // How a held key is aimed: ['fan',reach,radius,half angle], ['line',length,half
 // width] or ['spot',reach,radius], in yards. Skills not listed need no aim.
 const shapes={
@@ -83,6 +83,7 @@ export class Controls extends Social {
     return
    }
    if(basic.includes(code)){this.skill(4+basic.indexOf(code));return}
+   if(code==='Tab'){this.cycleTarget(e.shiftKey?-1:1);return}
    if(code==='KeyY'){this.cycleTarget();return}
    if(code==='KeyF'){this.send({op:'use'});return}
    if(code==='KeyG'){this.track();return}
@@ -93,7 +94,7 @@ export class Controls extends Social {
   document.addEventListener('keyup',e=>{
    this.keys.delete(e.code)
    if(this.typing)return
-   if(e.code==='Tab')this.ui.tab=false
+   if(e.code==='Backquote')this.ui.tab=false
    if(this.modal||!this.ui.inGame)return
    if(this.manual?.code===e.code){
     const i=this.manual.i;this.manual=null;this.skill(i,true)
@@ -173,6 +174,7 @@ export class Controls extends Social {
  release(){
   this.pad?.reset()
   this.keys?.clear();this.holdAttack=false;this.right=false;this.manual=null
+  if(this.ui)this.ui.tab=false
   if(this.frame)this.send({op:'input',cancel:true})
   this.lastInput='';this.nextSend=0
  }
@@ -212,7 +214,7 @@ export class Controls extends Social {
    if((d<Math.max(9,min)||label)&&d<best){this.hotPoint=b;best=d;this.hover=null}
   }
  }
- cycleTarget(){
+ cycleTarget(step=1){
   const f=this.frame
   if(!f||f.me.dead||f.locked||this.rejoining)return
   // Stable IDs, not distance order: moving enemies mustn't swap places
@@ -220,7 +222,7 @@ export class Controls extends Social {
   const list=candidates(f,this.engine).sort((a,b)=>a.id-b.id)
   if(!list.length)return
   const i=list.findIndex(u=>u.id===(f.me.lock||f.me.target))
-  const q=i<0?nearestEnemy(f,this.engine):list[(i+1)%list.length]
+  const q=i<0?nearestEnemy(f,this.engine):list[(i+step+list.length)%list.length]
   this.send({op:'go',select:true,id:q.id,x:q.x,y:q.y})
  }
  aim(ground=false){
